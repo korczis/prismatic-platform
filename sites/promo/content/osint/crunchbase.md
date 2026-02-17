@@ -353,3 +353,10 @@ The platform constructs investment network graphs from Crunchbase data, revealin
 - [Hunter.io](@/osint/hunter-io.md) - Email discovery for Crunchbase contact outreach
 - LinkedIn - Professional network for personnel verification
 - [Hlidac statu](@/osint/hlidac-statu.md) - Czech government watchdog for public contract intelligence
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

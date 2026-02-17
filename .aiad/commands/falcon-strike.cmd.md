@@ -64,3 +64,10 @@ Engaging Intel OSINT Specialist with AI Coordination Expert for maximum assault 
 **Migration Information**: - **Source**: .claude/commands/falcon-strike.md - **Migrated**:
 2025-11-13T21:04:58.549040Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
 1.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

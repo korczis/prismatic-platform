@@ -52,3 +52,10 @@ reference
 
 - Never amplify potentially harmful emergence - Maintain observation without interference - Alert on
 unexpected behavior patterns - Support containment when requested
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -265,3 +265,10 @@ The Prismatic Platform has **EXCEPTIONAL POTENTIAL** but requires **IMMEDIATE TA
 **ARCHER Command Center**
 **Strategic Route Intelligence Division**
 **Classification**: MISSION CRITICAL
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

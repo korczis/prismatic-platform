@@ -124,3 +124,10 @@ The stratified counterfactuals system has been successfully hardened to achieve 
 *Final Version: v1.5.0*
 *Date: 2026-01-20*
 *Status: PRODUCTION READY*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

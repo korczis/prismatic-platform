@@ -260,3 +260,10 @@ Docker was chosen as the platform's containerization technology for its ecosyste
 - [prismatic_api](@/apps/prismatic-api.md) - API gateway exposed on port 4004 in the container
 - [prismatic_web](@/apps/prismatic-web.md) - Main web application exposed on port 4000 in the container
 - [prismatic_perimeter](@/apps/prismatic-perimeter.md) - Security scanning services running within the containerized environment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

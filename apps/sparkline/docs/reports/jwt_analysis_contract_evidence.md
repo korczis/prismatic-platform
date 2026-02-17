@@ -219,3 +219,10 @@ This evidence report represents a complete and accurate record of Phase 2 tactic
 **Evidence Quality**: HIGH (static analysis)
 **Audit Trail**: COMPLETE
 **Anti-Hallucination**: ENFORCED
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

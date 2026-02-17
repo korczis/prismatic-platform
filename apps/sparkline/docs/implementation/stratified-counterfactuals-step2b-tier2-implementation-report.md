@@ -750,3 +750,10 @@ Total: 8 tests, 0 failures, 15.6ms total runtime
 ---
 
 **Step 2b implementation complete when Tier 2 produces causal, signal-driven counterfactuals without altering legacy output and with canonical decision safety fully verified.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

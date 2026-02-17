@@ -549,3 +549,10 @@ This comprehensive route testing strategy ensures the Prismatic Platform has rob
 **Last Updated**: 2025-10-04
 **Status**: Implementation Started ✅
 **Progress**: 3/150 deliverables (2%)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

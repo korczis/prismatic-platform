@@ -163,3 +163,10 @@ The STRICT Phase 2 Discovery implementation is complete and fully compliant with
 *Specification: CANONICAL_MVP_SPECIFICATION.md*
 *Mode: STRICT atomic persistence*
 *Status: COMPLETE ✅*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

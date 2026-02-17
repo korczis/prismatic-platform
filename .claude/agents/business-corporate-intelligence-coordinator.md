@@ -433,3 +433,10 @@ end
 ---
 
 *Business Corporate Intelligence Coordinator - Specialized coordinator providing comprehensive corporate analysis across 50+ business intelligence sources for systematic due diligence, corporate investigation, and business relationship analysis.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

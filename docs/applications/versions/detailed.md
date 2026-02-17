@@ -21,3 +21,10 @@ into **text, speech, and messaging impact**.
 - **Cybersecurity Professionals** – Detect deception, misinformation, and psychological manipulation.
 
 🔗 [Back to overview](/docs/applications/versions/concise.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

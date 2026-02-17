@@ -97,3 +97,10 @@ To prevent similar issues in the future:
 2. Use pattern matching to destructure tuples/complex types
 3. Add tests that specifically verify data structure handling
 4. Consider using `@spec` annotations to make return types explicit
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

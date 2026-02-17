@@ -481,3 +481,10 @@ CATCHMycelia.propagate_evidence_capabilities() # => %{
 **Classification**: SPECIALIST | **Authority**: SUPREME | **Domain**: Mycelial Propagation + Network Intelligence
 
 *Revolutionary mycelial propagation system enabling living network intelligence distribution across all agent societies with emergent collective capability development.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

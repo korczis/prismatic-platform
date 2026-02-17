@@ -124,3 +124,10 @@ Created comprehensive documentation:
 - ✅ Is fully documented
 
 The change is PRODUCTION READY and significantly improves the developer experience by removing the need to manage workspace IDs in client applications.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

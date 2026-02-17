@@ -45,3 +45,10 @@ The Oath must be:
 ---
 
 *These appendices provide the practical tools for implementing the license's ceremonial and visual requirements.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../README.md)

@@ -1434,3 +1434,10 @@ File: .claude/wave-2-time-log.md
 ---
 
 **END OF TACTICAL EXECUTION PLAN**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

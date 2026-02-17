@@ -78,3 +78,10 @@ navigate the application.
 - **Compatibility**: Hybrid (supports both human users and automated session handling).
 - **Complexity**: Medium.
 - **Automation Potential**: Full (automated session handling and user notifications).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

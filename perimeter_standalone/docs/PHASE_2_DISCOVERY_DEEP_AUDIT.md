@@ -681,3 +681,10 @@ Based on raw evidence:
 **Raw Evidence**: 100% provided
 **"ARCHER SUPREME" Attribution**: REMOVED (not supported by git evidence)
 **Root Cause**: Confirmed - mocks hard-coded in commit 707fcf771 by user nguyen43
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

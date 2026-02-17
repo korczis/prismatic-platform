@@ -806,3 +806,10 @@ end
 ---
 
 **This authentication system is designed for security, scalability, and maintainability. Regular security reviews and updates are essential to maintain effectiveness against evolving threats.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

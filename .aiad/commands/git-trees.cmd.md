@@ -167,3 +167,10 @@ loops
 ### v1.0.0 (2025-12-20) - Initial release - Full command suite (stats, list, find, count, size,
 recent, apps, elixir, docs, tree) - JSON output support - Justfile integration - Bash script for
 shell users - AIAD command specification - Claude protocol enforcement
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

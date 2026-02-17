@@ -111,3 +111,10 @@ The zero-downtime deployment mechanism leverages the [BEAM](@/glossary/beam.md)'
 ## Enforcement
 
 All deployment operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No deployment proceeds without passing all [quality gates](@/glossary/quality-gates.md), including zero compilation warnings, complete test coverage, and specification schema validation. The [Trinity Gate](@/glossary/trinity-gate.md) validates every deployment changeset for structural consistency, logical coherence with existing specifications, and formal correctness of configuration changes. The [NABLA Infinity](@/glossary/nabla-infinity.md) framework requires multiple independent health signals during canary observation before promotion to full deployment. Failed deployments trigger automatic rollback with no manual intervention required. Every deployment is recorded with full [audit trail](@/glossary/audit-trail.md) including the triggering session, changed specifications, and deployment outcome.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

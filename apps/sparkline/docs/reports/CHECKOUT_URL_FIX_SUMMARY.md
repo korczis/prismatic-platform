@@ -79,3 +79,10 @@ Logger.debug("DodoClient config - environment: #{inspect(env_value)}, config: #{
 ```
 
 Check server logs for lines starting with `[debug] DodoClient config` to verify the environment being used.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

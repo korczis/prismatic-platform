@@ -417,3 +417,10 @@ See [LICENSE](../../../LICENSE) for details.
 ---
 
 **Built with precision. Designed for excellence. Ready for the future.** 🚀
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

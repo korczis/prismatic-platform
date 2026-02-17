@@ -110,3 +110,10 @@ fly releases rollback --config fly.production.toml
 5. Post-mortem documentation
 
 **Deployment command ready. What deployment operation?**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

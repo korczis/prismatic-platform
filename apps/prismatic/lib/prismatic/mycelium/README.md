@@ -514,3 +514,10 @@ Copyright © 2025 Prismatic Platform Team. All rights reserved.
 **Last Updated**: November 9, 2025
 **Version**: 1.0.0
 **Maintainer**: Prismatic Platform Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

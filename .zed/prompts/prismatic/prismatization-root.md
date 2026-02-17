@@ -170,3 +170,10 @@ FINAL NOTES
 - **Účel:** Definuje základní zákony prismatizace a univerzální postup pro integraci všeho do Prismaticu.
 - **Použití:** První prompt, který musíš aktivovat v Zedu před jakoukoliv integrací.
 - **Závislosti:** žádné; další prompty (Auto-Prismatizer, Self-Heal, ADR Runner) budou rozšiřovat tento root.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

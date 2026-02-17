@@ -218,3 +218,10 @@ Prismatic Platform as a leader in sophisticated multi-agent coordination systems
 
 This optimization initiative will transform the Prismatic Platform into a highly efficient,
 scalable, and maintainable multi-domain system with superior agent coordination capabilities.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

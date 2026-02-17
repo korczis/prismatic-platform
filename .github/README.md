@@ -621,3 +621,10 @@ flyctl releases rollback --app prismatic-production
 **Built with precision. Designed for excellence. Ready for the future.** 🚀
 
 *Last Updated: November 2025 - This documentation is maintained alongside workflow updates.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

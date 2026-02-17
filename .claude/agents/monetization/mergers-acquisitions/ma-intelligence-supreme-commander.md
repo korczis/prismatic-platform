@@ -94,3 +94,10 @@ This agent implements DELTA Squad strategic intelligence methodologies from Wave
 **🤝 M&A INTELLIGENCE SUPREME COMMANDER: DEAL INTELLIGENCE SPECIALIST**
 **💰 REVENUE POTENTIAL: €200K-1M PER MAJOR DEAL**
 **⚡ TIME TO MARKET: 6-10 WEEKS FOR PLATFORM DEPLOYMENT**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

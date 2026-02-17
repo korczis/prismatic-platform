@@ -59,3 +59,10 @@ description: Living AIAD ecosystem evolution with quality debt elimination
 - Updated registries
 - Quality metrics
 - Session context saved
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

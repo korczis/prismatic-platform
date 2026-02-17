@@ -140,3 +140,10 @@ All L3 Linguistic operations are governed by the [NO MERCY, NO DOUBTS](@/glossar
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Cross-agent intelligence coordination
 - [Technologies](@/technologies/_index.md) -- Platform technology stack including NLP infrastructure
 - [Glossary](@/glossary/_index.md) -- Technical terminology and domain concepts
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

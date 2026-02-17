@@ -982,3 +982,10 @@ This diff list provides all necessary code changes while maintaining:
 - Clear separation of concerns
 - Database as source-of-truth
 - Optional LLM features (default OFF)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

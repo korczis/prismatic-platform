@@ -354,3 +354,10 @@ Based on testing with real Czech companies:
 **Version**: 1.0.0
 **Author**: BRAVO Squad - Multi-Source Coordination Mission
 **Date**: December 5, 2025
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

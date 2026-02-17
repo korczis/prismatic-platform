@@ -94,3 +94,10 @@ Anomaly detection identifies entities and relationships that deviate significant
 ## Enforcement
 
 All intelligence operations are governed by [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No intelligence assessment reaches consumers without meeting [Trinity Gate](@/glossary/trinity-gate.md) validation requirements: structural consistency of the evidence graph, logical consistency of inferences, and [formal verification](@/glossary/formal-verification.md) of critical claims. Single-source intelligence is flagged as preliminary and blocked from distribution as verified assessment. The NABLA Contradiction Preservation axiom prevents conflicting signals from being silently discarded. Intelligence products that fail confidence threshold requirements are returned to the fusion pipeline for additional evidence collection rather than released with inadequate support.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -92,3 +92,10 @@ This flow ensures that findings are safety-reviewed before distribution and that
 ## Enforcement
 
 The Gray Explorer Commander operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine with strict boundary enforcement. All exploration must occur within defined campaign scopes. Read-only exploration is the default mode; active probing requires explicit campaign authorization. The [gray-escalation-guard](@/agents/gray-escalation-guard.md) maintains override authority to halt any operation. All findings undergo [Trinity Gate](@/glossary/trinity-gate.md) validation for structural, logical, and formal consistency before distribution. Evidence grading follows [NABLA](@/glossary/nabla-infinity.md) axioms with signal plurality and provenance tracking for every finding.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

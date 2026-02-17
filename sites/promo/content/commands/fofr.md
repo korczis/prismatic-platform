@@ -217,3 +217,10 @@ The FoFR system operationalizes the NO MERCY doctrine's quality standards by mak
 - [/refactor](@/commands/refactor.md) - Safe refactoring with zero-regression guarantee
 - [/evolve](@/commands/evolve.md) - Living AIAD ecosystem evolution with 5-phase cycle
 - [/analyze](@/commands/analyze.md) - System architecture analysis with dependency mapping
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

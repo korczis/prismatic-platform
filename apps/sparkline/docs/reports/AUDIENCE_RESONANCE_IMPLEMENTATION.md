@@ -231,3 +231,10 @@ The system provides valuable insights into potential audience response without a
 **Performance Target Met** ✅
 **Tests Passing** ✅
 **Integration Verified** ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

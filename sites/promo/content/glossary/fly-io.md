@@ -255,3 +255,10 @@ Fly.io is the production hosting platform for the entire Prismatic Platform. Key
 - [Technologies](@/technologies/_index.md) - Technology stack
 - [Fault Tolerance](@/glossary/fault-tolerance.md) - Multi-region resilience through Fly.io
 - [Observability](@/glossary/observability.md) - Monitoring Fly.io deployments
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

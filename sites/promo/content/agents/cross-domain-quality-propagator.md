@@ -88,3 +88,10 @@ Quality dashboards present these metrics to operators and domain owners, enablin
 ## Enforcement
 
 All quality propagation operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Quality gate bypasses are forbidden. Quality metric manipulation is treated as a security incident. Cross-domain quality regressions detected by the propagator trigger immediate investigation with blocking severity. Quality chain of custody records are immutable and tamper-evident. Every quality measurement must include methodology documentation sufficient for independent reproduction. Domains that consistently fail quality gates are escalated for remediation with mandatory improvement timelines.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

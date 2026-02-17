@@ -233,3 +233,10 @@ Flowbite was chosen for the Prismatic Platform because it provides the best bala
 - [Architecture](@/architecture/_index.md) - Platform UI architecture and component strategy
 - [Technologies](@/technologies/_index.md) - Technology stack details
 - [Apps](@/apps/_index.md) - Applications using Flowbite components
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

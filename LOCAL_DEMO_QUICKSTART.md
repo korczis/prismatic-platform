@@ -373,3 +373,10 @@ mix credo --strict                          # Linting (MANDATORY)
 **Last Updated**: 2025-11-27
 **Platform Version**: 3.2.0
 **Maintainer**: Prismatic Platform Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

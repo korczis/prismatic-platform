@@ -96,3 +96,10 @@ mix test --cover &&
 mix credo --strict &&
 mix dialyzer &&
 mix phx.server
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -21,3 +21,10 @@ Prismatic is an enterprise-grade AI-orchestrated development and intelligence pl
 ## Navigation
 
 Use the sidebar on the left to explore specific technical sections.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

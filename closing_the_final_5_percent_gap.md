@@ -723,3 +723,10 @@ ROI: 1.5M EUR revenue / 0.37M EUR cost = 4× return
 ---
 
 **End of Final Gap Closure Strategy**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

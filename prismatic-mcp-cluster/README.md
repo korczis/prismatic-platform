@@ -120,3 +120,10 @@ Tato architektura umožní:
 5. **Horizontal scaling** - Přidání nových nodes zvýší kapacitu
 
 Pokračuji s implementací v dalších fázích.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

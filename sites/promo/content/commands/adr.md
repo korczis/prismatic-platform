@@ -225,3 +225,10 @@ The ADR system also supports the platform's [NABLA Infinity](@/glossary/nabla-in
 - [/scan-mycelium](@/commands/scan-mycelium.md) - Mycelial pattern scanning across documentation and code
 - [/fix](@/commands/fix.md) - Bug fix implementation with mandatory [regression tests](@/capabilities/regression-tests.md)
 - [/refactor](@/commands/refactor.md) - Safe refactoring with zero-regression guarantee
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

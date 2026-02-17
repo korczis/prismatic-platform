@@ -227,3 +227,10 @@ end) and response.meta.warnings != []
 ```
 
 This detection works but doesn't fix the semantic incorrectness of `meta.deterministic`.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

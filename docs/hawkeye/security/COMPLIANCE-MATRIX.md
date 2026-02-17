@@ -236,3 +236,10 @@ This compliance matrix certifies that the Hawkeye platform has been validated ag
 | Consent Storage | `compliance/consent_manager.ex` | `record_consent/2` |
 | Data Deletion | `context.ex` | `delete_visitor/1` |
 | Data Export | `context.ex` | `export_visitor_data/1` |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

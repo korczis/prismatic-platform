@@ -267,3 +267,10 @@ The platform's [structured logging](@/glossary/structured-logging.md) and teleme
 
 - [Architecture](@/architecture/_index.md) -- Platform architectural patterns and event-driven design
 - [Technologies](@/technologies/_index.md) -- Implementation technologies for event sourcing
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -275,3 +275,10 @@ The DateTime microsecond truncation issue (affecting 0.03% of frames) was traced
 - [LLM Comparison](@/lab/llm-comparison.md) -- Context management across model switches
 - [Multi-Agent Coordination](@/lab/multi-agent-coordination.md) -- Multi-agent session coordination
 - [Quality Evolution](@/lab/quality-evolution.md) -- Quality DNA uses similar persistence patterns
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

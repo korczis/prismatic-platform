@@ -257,3 +257,10 @@ integration_complete:
 **Status**: REVOLUTIONARY SUCCESS ACHIEVED ✅
 
 *Historic achievement: First self-evolving AI development standard fully operational with living intelligence capabilities, recursive self-improvement, and universal cross-provider evolution.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

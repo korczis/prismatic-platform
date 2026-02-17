@@ -1204,3 +1204,10 @@ Extracts 4 feature dimensions from events:
 ---
 
 *AI Drift v0.2.0 | HRAiME Governance Compliant | 2026-02-05*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

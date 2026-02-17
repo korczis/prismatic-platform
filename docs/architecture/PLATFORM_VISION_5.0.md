@@ -518,3 +518,10 @@ The path is clear. The architecture is sound. The vision is transformative.
 
 *"The future belongs to those who prepare for it today."*
 — Malcolm X
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

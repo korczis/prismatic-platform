@@ -203,3 +203,10 @@
 3. Phase 2: Content enrichment for L4 agents (31 agents)
 4. Phase 2: Content enrichment for first L3 batch (15 agents)
 5. Target: Raise average score from current baseline to 80+
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

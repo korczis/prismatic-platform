@@ -254,3 +254,10 @@ The Sparkline engine now delivers a clean, canonical-only contract that:
 3. Coordinate with UI team for integration
 4. Monitor for any edge cases
 5. Deploy to production after staging validation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -369,3 +369,10 @@ pkill -f "iex -S mix"
 **Status**: ❌ BLOCKED ON ARCHITECTURE FIX
 **Quality**: Script fixes 100/100 | Architecture understanding 100/100
 **Next Action**: Implement Solution 1 (root detection fix)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

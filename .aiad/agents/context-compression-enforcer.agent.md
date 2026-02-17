@@ -382,3 +382,10 @@ Priority**: MANDATORY (P0 - Supreme Command Authority) **Authority Level**: UNIV
 (Required across all AI providers) **Validation**: Cross-provider testing required for production
 deployment **Innovation**: First universal AI provider context compression enforcement standard via
 AIAD
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

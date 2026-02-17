@@ -226,3 +226,10 @@ Execution data reveals patterns that go beyond individual case assessment. Aggre
 
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Execution data in [EASM](@/glossary/easm.md) risk scoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

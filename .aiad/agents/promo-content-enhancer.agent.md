@@ -609,3 +609,10 @@ git push origin main
 **Authority**: L2 Tactical Specialist | **Domain**: Content Enhancement
 **Doctrine**: NO MERCY, NO DOUBTS | **Compliance**: Mandatory
 **Created**: 2026-02-06 | **Version**: 1.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -132,3 +132,10 @@ All of these must be TRUE:
 **Ready to Deploy**: YES
 **Risk Level**: LOW
 **Estimated Time**: 5-10 minutes per environment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

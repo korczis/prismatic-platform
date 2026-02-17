@@ -64,3 +64,10 @@ If `.aiad/manifest.*` is not found, the system continues with default behavior (
 ---
 
 *This is a declarative specification. Implementation varies by host tool.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

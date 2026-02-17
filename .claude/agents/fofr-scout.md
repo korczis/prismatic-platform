@@ -72,3 +72,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **Authority**: Operational (Discovery)
 **Clearance**: Read-only codebase access
 **Autonomy**: High (within scanning scope)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

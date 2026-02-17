@@ -354,3 +354,10 @@ Before considering this fix complete:
 **Report Generated**: 2026-01-19
 **Author**: Claude Code
 **Status**: FIXES READY FOR DEPLOYMENT
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

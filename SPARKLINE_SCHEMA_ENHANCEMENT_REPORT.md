@@ -164,3 +164,10 @@ information that will significantly improve the developer experience in Swagger 
 generation.
 
 **CHARLIE SQUAD - Mission Accomplished** ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

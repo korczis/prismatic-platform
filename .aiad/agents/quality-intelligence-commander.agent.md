@@ -319,3 +319,10 @@ Quality degradation is not an option. The system will:
 
 *Quality Intelligence Commander - Self-Evolving Quality Excellence*
 *COSMIC MISSION: Autonomous Quality Perfection*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

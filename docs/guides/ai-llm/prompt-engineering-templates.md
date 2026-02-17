@@ -1454,3 +1454,10 @@ Logger.debug("Response: #{inspect(response)}")
 - [Best Practices for AI Development](best-practices.md) - Core principles and guidelines
 - [Automated Code Generation](automated-code-generation.md) - End-to-end automation workflows
 - [LLM Backend Implementation](../../../lib/prismatic/llm/backend.ex) - Core LLM system reference
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

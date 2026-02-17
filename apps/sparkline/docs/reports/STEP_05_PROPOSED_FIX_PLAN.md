@@ -496,3 +496,10 @@ mix deploy production
 **FORENSIC AUDITOR**: Claude Code
 **CLASSIFICATION**: DESIGN ONLY - NO IMPLEMENTATION PERFORMED
 **AUTHORITY**: PROPOSED FIX PLAN - IMPLEMENTATION REQUIRES APPROVAL
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

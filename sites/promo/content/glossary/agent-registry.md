@@ -163,3 +163,10 @@ The Agent Registry integrates with several core platform systems:
 - [Agents](@/agents/_index.md) -- Full agent catalog
 - [Capabilities](@/capabilities/_index.md) -- Platform capability catalog
 - [Technologies](@/technologies/_index.md) -- Technology stack details
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

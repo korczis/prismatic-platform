@@ -380,3 +380,10 @@ GET  /api/v1/reports/:type/:entity_id
 
 *Technical Specification v2.0.0*
 *Last Updated: 2025-12-08*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -206,3 +206,10 @@ rate >90% for coherence violations
 **Agent Status**: Ready for Deployment **Estimated Implementation Time**: 2 days **ROC Score**:
 8.0/10 **Dependencies**: Epistemic graph, ETS storage, UI dashboard system **Last Updated**:
 2025-11-12
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

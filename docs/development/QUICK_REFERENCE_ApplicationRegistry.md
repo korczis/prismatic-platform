@@ -396,3 +396,10 @@ end
 **Last Updated**: 2025-10-16
 **Status**: ✅ Production Ready
 **Next**: Create comprehensive test suite
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

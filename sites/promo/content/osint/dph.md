@@ -296,3 +296,10 @@ The DPH adapter cross-references published bank accounts with payment records an
 - [Justice.cz](@/osint/justice-cz.md) - Commercial Register for company details and beneficial ownership
 - [EU Sanctions](@/osint/eu-sanctions.md) - EU sanctions screening complementing VAT compliance checks
 - [Insolvencni rejstrik](@/osint/insolvencni-rejstrik.md) - Insolvency data for entities with VAT compliance issues
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

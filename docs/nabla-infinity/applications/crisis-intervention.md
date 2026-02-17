@@ -671,3 +671,10 @@ defmodule CrisisIntervention.Training do
         team_collaboration: assess_team_collaboration_effectiveness(results, scenario),
         family_engagement: evaluate_family_engagement_skills(results, scenario),
         community_resource_utilization: assess
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

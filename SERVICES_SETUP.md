@@ -265,3 +265,10 @@ curl http://localhost:4000/health
 - GitHub Actions: `.github/workflows/ci.yml`
 - GitLab CI: `.gitlab-ci.yml`
 - MCP Setup: `.claude/docs/MCP-SETUP.md`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

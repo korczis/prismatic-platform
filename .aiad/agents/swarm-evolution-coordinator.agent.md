@@ -391,3 +391,10 @@ mycelial_intelligence:
 **Maintained by**: Prismatic SEADF Framework
 **Last Updated**: 2025-12-16
 **Status**: Production Ready
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -399,3 +399,10 @@ For integration support:
 - Documentation: `/docs/api`
 - Schema validation: `Sparkline.Billing.AIADContracts.validate/2`
 - OpenAPI spec: `GET /api/v1/schemas/openapi`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

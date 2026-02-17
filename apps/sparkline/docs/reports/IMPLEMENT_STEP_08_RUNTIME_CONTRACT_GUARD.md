@@ -443,3 +443,10 @@ export RELEASE_SHA=$(git rev-parse HEAD)
 **Documentation Quality**: No placeholders, all evidence from real command execution
 **Production Readiness**: Environment detection, error handling, performance optimized, comprehensive testing
 **Deployment Status**: Ready for immediate staging deployment and production rollout
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

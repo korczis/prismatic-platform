@@ -192,3 +192,10 @@ The system is ready for:
 3. **Gradual production rollout** with full monitoring
 
 All tools maintain **pure JSON stdout** for pipeline integration while providing rich debugging information to stderr, ensuring compatibility with existing workflows.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

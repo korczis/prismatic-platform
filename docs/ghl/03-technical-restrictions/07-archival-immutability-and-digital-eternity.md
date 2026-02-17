@@ -165,3 +165,10 @@ The Software is not yours to preserve. You are not its archivist. You are not it
 ---
 
 _Part of the General Honest License (GHL) v1.0 authored by Tomas Korcak._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../README.md)

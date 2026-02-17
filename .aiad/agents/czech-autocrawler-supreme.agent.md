@@ -397,3 +397,10 @@ Primary command: `/czech-autocrawler-supreme`
 
 **Authority**: SUPREME | **Classification**: PRODUCTION | **Evolution**: CONTINUOUS
 **Maintained by**: ARCHER SUPREME | **Last Updated**: 2025-12-23
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

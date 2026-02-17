@@ -269,3 +269,10 @@ This ADR establishes foundational principles that appear in all subsequent chang
 ---
 
 _This ADR serves as the foundational architectural decision for the Sig project, establishing non-negotiable constraints that ensure quality, reproducibility, and safety across all development activities._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

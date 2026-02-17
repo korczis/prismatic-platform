@@ -124,3 +124,10 @@ The ETL Pipeline Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/
 - [**adapter-pattern-specialist**](@/agents/adapter-pattern-specialist.md) (L3) - Source adapter design patterns and interface standards
 - [**data-sync-specialist**](@/agents/data-sync-specialist.md) (L3) - Cross-system data consistency and bidirectional synchronization
 - [**data-integrity-specialist**](@/agents/data-integrity-specialist.md) (L3) - Data integrity validation and enforcement
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

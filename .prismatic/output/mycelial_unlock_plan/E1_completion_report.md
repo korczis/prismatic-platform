@@ -442,3 +442,10 @@ Commit pushed → GitLab CI
 **Author**: Mycelial Orchestration Layer
 **Next Node**: A2 (Scoring System)
 **Parallel Track**: E1 complete, rejoining main sequence
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

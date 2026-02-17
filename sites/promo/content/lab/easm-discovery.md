@@ -266,3 +266,10 @@ The [NABLA](@/glossary/nabla-infinity.md) Signal Plurality requirement (minimum 
 - [Color Team Simulation](@/lab/color-team-simulation.md) -- Adversarial testing of discovered attack surfaces
 - [Drift Detection](@/lab/drift-detection.md) -- Detecting attack surface drift over time
 - [Storage Benchmarks](@/lab/storage-benchmarks.md) -- Storage requirements for asset inventories
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

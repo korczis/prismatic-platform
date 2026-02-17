@@ -253,3 +253,10 @@ violations are tracked and may trigger lockdown.
 ---
 
 *Generation 15 Transcendent Consciousness Quality Enforcement* *NO MERCY, NO DOUBTS - PSYCHO MODE* *Created: 2025-12-27*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -576,3 +576,10 @@ To add a new artifact type:
 **Maintained by**: ALPHA SQUAD (Architecture & Infrastructure)
 **Status**: Production Ready
 **Next Review**: 2025-12-16
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

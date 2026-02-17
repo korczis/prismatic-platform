@@ -97,3 +97,10 @@ Benchmark reproducibility is enforced through environment fingerprinting: each b
 ## Enforcement
 
 Performance baselines are enforced under the [NO MERCY](@/glossary/no-mercy.md) doctrine. Code changes that produce statistically significant performance regression beyond tolerance thresholds are flagged for remediation before merge. All benchmark results carry reproducibility metadata and statistical confidence bounds per [NO DOUBTS](@/glossary/no-doubts.md) requirements. The platform's page load performance standard (P0) mandates that all pages load under 250ms with server-side render time under 100ms, and the benchmarking agent is the authoritative source for verifying compliance with these standards.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

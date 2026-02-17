@@ -294,3 +294,10 @@ The system is ready for Dodo API integration and can begin processing payments i
 **Mission Status**: COMPLETE ✅
 **Delta Squad**: Standing by for deployment
 **Financial Crimes Detection**: READY
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

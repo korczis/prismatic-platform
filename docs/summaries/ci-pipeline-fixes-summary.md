@@ -183,3 +183,10 @@ mix adr.validate --staged-only                               # ✅ Pre-commit ho
 **Artifacts:** ✅ Generated Successfully  
 
 The GitLab CI pipeline ADR validation issues have been completely resolved while maintaining full compatibility with the existing project structure and documentation format.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

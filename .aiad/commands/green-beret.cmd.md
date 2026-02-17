@@ -150,3 +150,10 @@ Engaging Green Beret A-Team for unconventional intelligence warfare operations..
 **Migration Information**: - **Source**: .claude/commands/green-beret.md - **Migrated**:
 2025-11-13T21:04:57.699845Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
 1.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

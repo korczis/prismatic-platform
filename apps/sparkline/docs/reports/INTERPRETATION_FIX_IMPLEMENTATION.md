@@ -172,3 +172,10 @@ mix test test/sparkline/analysis/response_formatter_contract_test.exs
 ---
 
 **END OF IMPLEMENTATION DOCUMENT**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

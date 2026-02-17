@@ -99,3 +99,10 @@ fly deploy --app sparkline-staging --config fly.staging.toml
 ## Mission Status: TACTICAL EXECUTION COMPLETE
 
 The CORS fix for api.viral.expert on staging is ready for deployment. All code changes are isolated to staging environment with multiple safety checks to prevent production impact.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

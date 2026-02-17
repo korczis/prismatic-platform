@@ -563,3 +563,10 @@ diff baseline.json extended_without_cf.json  # should be empty
 ---
 
 **This report is additive, reversible, and preserves the integrity of the existing engine and JSON contract.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

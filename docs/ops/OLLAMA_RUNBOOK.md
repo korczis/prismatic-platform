@@ -462,3 +462,10 @@ ollama show <model>                 # Model info
 **Document Owner:** Platform Engineering
 **Last Review:** 2026-01-21
 **Next Review:** 2026-04-21
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

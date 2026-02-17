@@ -205,3 +205,10 @@ ETS provides the performance-critical hot path, with write-through replication t
 - [Architecture](@/architecture/_index.md) - Platform architecture overview and multi-agent coordination patterns
 - [Technologies](@/technologies/_index.md) - Technology stack details for blackboard backends
 - [Agents](@/agents/_index.md) - Agent specifications and knowledge source definitions
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -352,3 +352,10 @@ Sparkline aplikace využívá **moderní a minimalistický frontend stack** s d�
 *Audit provedl: ARCHER SUPREME Agent*
 *Framework: Phoenix 1.8.3 + LiveView 1.1.0*
 *Deployment target: Production SaaS*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

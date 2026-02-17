@@ -600,3 +600,10 @@ blackboard.append("darwin_session:#{session_id}", %{
 **Integration**: Complete | **Status**: Production Ready
 
 *Advanced Darwinian evolution command enabling natural selection-based optimization through multi-population island evolution, neural-guided mutations, and gradient-based optimization for IR case improvement.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

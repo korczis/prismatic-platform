@@ -225,3 +225,10 @@ All M&A Intelligence operations enforce the seven [NABLA Infinity](@/glossary/na
 - [ma-integration-planner](@/agents/ma-integration-planner.md) -- Post-acquisition integration planning
 - [AIAD Standard](@/glossary/aiad.md) -- Agent specification framework
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework governing deal intelligence
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

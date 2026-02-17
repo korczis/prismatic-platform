@@ -153,3 +153,10 @@ For questions or issues, please contact the development team.
 **Deployment Status**: ✅ COMPLETE
 **Platform Integrity**: MAINTAINED
 **Quality Score**: 100/100
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

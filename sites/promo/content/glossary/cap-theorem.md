@@ -201,3 +201,10 @@ The platform minimizes consensus operations by structuring data flows so that wr
 
 - [Architecture](@/architecture/_index.md) -- Distributed storage architecture and CAP decisions
 - [Technologies](@/technologies/_index.md) -- Storage backend trade-offs and implementations
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -344,3 +344,10 @@ The analysis retention policy is **fully implemented**, **automatically enforced
 **Audit Completed**: 2026-01-18
 **Status**: ✅ RETENTION POLICY FULLY OPERATIONAL
 **Action Required**: None - System working as designed
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

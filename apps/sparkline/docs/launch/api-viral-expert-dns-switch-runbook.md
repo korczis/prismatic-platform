@@ -346,3 +346,10 @@ ab -n 100 -c 10 https://api.viral.expert/webhooks/health
 3. **Zero Downtime**: Both staging and production remain operational during switch
 4. **Gradual Migration**: DNS TTL allows gradual traffic migration
 5. **Testing Window**: Best performed during low-traffic period
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

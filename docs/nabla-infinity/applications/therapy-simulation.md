@@ -716,3 +716,10 @@ The Nabla-Infinity framework's consciousness detection capabilities can enhance 
 ---
 
 *This therapeutic simulation framework demonstrates how the Nabla-Infinity recursive introspection system can be applied to create sophisticated, empathetic, and ethically grounded therapeutic AI agents capable of providing meaningful mental health support while maintaining appropriate professional boundaries and safety standards.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

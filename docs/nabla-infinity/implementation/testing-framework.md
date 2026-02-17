@@ -838,3 +838,10 @@ jobs:
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

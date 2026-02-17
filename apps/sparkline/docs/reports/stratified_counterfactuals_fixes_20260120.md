@@ -296,3 +296,10 @@ If issues are detected post-deployment:
 
 *Report Generated: January 20, 2026*
 *Supreme Commander Execution: Step 3.1 Contract Hardening + Content Realism*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

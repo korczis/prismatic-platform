@@ -472,3 +472,9 @@ end
 
 **Next action**: Start Phase 1 - Reverse-engineer OR.justice.cz page structure by inspecting live site
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

@@ -111,3 +111,10 @@ The Blue Commander participates in the Red-Blue adversarial loop that forms the 
 ## Enforcement
 
 The Blue Commander operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine with Color Team operational security protocols. All defensive assessments must be evidence-based with verifiable provenance. Single-signal defensive conclusions are blocked under NABLA Signal Plurality. Defensive posture reports undergo Trinity Gate validation before distribution. Contradictions between Red findings and Blue assessments are preserved and escalated to Purple for synthesis, never suppressed. The five core Lean4 theorems must verify after every posture update, and verification failure blocks the update until the invariant violation is resolved.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

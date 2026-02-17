@@ -1568,3 +1568,10 @@ The integration of NGA GeoNames provides the Prismatic Platform with **authorita
 **Next Review**: Upon Phase 1 Completion
 **Prepared By**: OSINT Intelligence Operative
 **Date**: {{current_date}}
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

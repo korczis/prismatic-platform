@@ -224,3 +224,10 @@ The implementation follows the strategy document exactly and provides a solid fo
 
 *Implementation completed: 2025-01-26*  
 *Next phase: Content migration and production deployment*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

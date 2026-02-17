@@ -97,3 +97,10 @@ fly secrets set STAGING_EMAIL_ALLOWLIST_DOMAINS="futuretics.com,anotherdomain.co
 ## Mission Summary
 
 Successfully implemented domain-based email filtering for staging environment with comprehensive safety controls, full test coverage, and zero impact on production. The system now allows all @futuretics.com emails while maintaining existing individual email allowlist as fallback.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

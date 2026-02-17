@@ -93,3 +93,10 @@ The app uses a system-generated launch screen. To customize:
 3. Add to Assets.xcassets
 4. Optional: Create custom launch screen
 5. Test on device to verify appearance
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

@@ -472,3 +472,10 @@ PostgreSQL (L3 - all 150,000):
 1. Implement multi-tier caching
 2. Build orchestration layer
 3. Deploy first 50 sources
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../../docs/ghl/README.md)

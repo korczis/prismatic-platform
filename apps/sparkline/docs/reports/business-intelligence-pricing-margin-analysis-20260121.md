@@ -265,3 +265,10 @@ The Sparkline platform demonstrates **exceptional unit economics** with gross ma
 *Analysis prepared by: Business Intelligence Team*
 *Data sources: Codebase analysis, configuration files, billing domain*
 *Confidence level: High (based on actual implementation)*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

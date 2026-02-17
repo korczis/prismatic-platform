@@ -383,3 +383,10 @@ priv/schemas/
 **Last Updated**: 2026-01-28
 **Next Review**: 2026-02-15
 **Owner**: Strategic Command / SPARKLINE Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

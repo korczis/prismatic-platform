@@ -302,3 +302,10 @@ License**: ARCHIVE OPTIMIZATION **Quality Guarantee**: ARCHER LEVEL PRECISION
 
 This command operates with supreme tactical authority for ChatGPT archive creation, ensuring optimal
 information packaging for AI consultation workflows.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

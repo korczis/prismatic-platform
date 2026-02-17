@@ -49,3 +49,10 @@ voting | Robust predictions | | `attention` | Dynamic weight allocation | Adapti
 
 All 3NL processing adheres to the doctrine: - Zero incomplete processing - Full confidence
 validation before output - Evidence-based reasoning chains - Verified results only
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

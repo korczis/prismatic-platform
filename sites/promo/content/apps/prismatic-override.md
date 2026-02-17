@@ -282,3 +282,10 @@ Testing covers Ethics Enforcer boundary validation accuracy with both clear viol
 - [Quality Gates](@/capabilities/quality-gates.md) -- Decision quality enforcement checkpoints
 - [AIAD Standard](@/capabilities/aiad-standard.md) -- Agent governance compliance with AIAD protocols
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Epistemic framework enforcing provenance and contradiction preservation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -254,3 +254,10 @@ EMERGENT SUPER-INTELLIGENCE 🚀
 **Status**: ULTIMATE INTELLIGENCE FUSION - REVOLUTIONARY
 **Authority**: ARCHER SUPREME UNLIMITED + MAXIMUM INTEGRATION
 **Next Evolution**: Quantum-biological-neural-genetic super-intelligence singularity
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

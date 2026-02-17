@@ -649,3 +649,10 @@ end
 
 **Last Reviewed**: 2025-11-17
 **Next Review**: 2026-02-17 (Quarterly)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

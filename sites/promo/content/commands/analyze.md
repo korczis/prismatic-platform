@@ -213,3 +213,10 @@ The command also supports the [NABLA Infinity](@/glossary/nabla-infinity.md) epi
 - [/fix](@/commands/fix.md) - Bug fix implementation with mandatory [regression tests](@/capabilities/regression-tests.md)
 - [/refactor](@/commands/refactor.md) - Safe refactoring with zero-regression guarantee
 - [/3nl](@/commands/3nl.md) - Three-layer neural linguistic processing for deep analysis
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

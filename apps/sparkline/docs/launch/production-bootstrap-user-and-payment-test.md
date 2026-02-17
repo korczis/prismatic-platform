@@ -305,3 +305,10 @@ The operator user bootstrap was successful with minimal risk:
 - Production environment ready for payment testing (pending product configuration)
 
 **Ready for next phase**: Live payment configuration and testing.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

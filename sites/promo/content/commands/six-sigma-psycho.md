@@ -240,3 +240,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/spec-coverage](@/commands/spec-coverage.md) - Analyze @spec coverage for typespec completeness
 - [/verify-patterns](@/commands/verify-patterns.md) - Pattern matching audit for file, module or entire codebase
 - [/code](@/commands/code.md) - Core coding implementation and feature development
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

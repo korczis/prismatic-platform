@@ -168,3 +168,10 @@ The new documentation integrates seamlessly with existing Nabla-Infinity theoret
 ---
 
 **Summary:** Comprehensive Nabla-Infinity documentation successfully created, covering architecture, usage, examples, and troubleshooting. All code examples validated. Documentation ready for team use and external users.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

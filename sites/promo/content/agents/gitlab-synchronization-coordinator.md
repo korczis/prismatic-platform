@@ -92,3 +92,10 @@ The coordinator also supports strategic simulation operations where the ARCHER S
 ## Enforcement
 
 The GitLab Synchronization Coordinator operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Synchronization freshness guarantees are treated as SLAs with automatic escalation when thresholds are exceeded. Consistency drift is treated as an L2 violation requiring immediate investigation and corrective action. No platform agent is permitted to access GitLab state outside of the synchronized representation, ensuring that all agents operate on consistent data. Synchronization failures that cannot be automatically recovered trigger immediate escalation to the [Prismatic Safety](@/apps/prismatic-safety.md) [quality floor guardian](@/glossary/quality-floor-guardian.md).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

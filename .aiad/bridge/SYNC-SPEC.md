@@ -887,3 +887,10 @@ git diff .claude/AGENT_REGISTRY.md
 **Overall**: W9 (1/6 tasks) - 16.7% complete
 
 *Specification version 1.0.0 - 2025-11-11*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

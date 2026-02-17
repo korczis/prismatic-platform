@@ -1048,3 +1048,10 @@ end
 ---
 
 **🚀 BEAM VM Tip**: BEAM VM optimization is highly dependent on your specific workload. Always measure performance before and after applying optimizations, and tune parameters based on your application's actual usage patterns.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

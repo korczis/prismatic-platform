@@ -94,3 +94,10 @@ All security intelligence outputs comply with the [NO MERCY](@/glossary/no-mercy
 ## Related Agents
 
 Agents in the **osint** domain work collaboratively to provide multi-layered intelligence coverage. The OSINT Technical Security Specialist contributes the technical infrastructure assessment dimension, complementing entity-focused investigation agents, financial intelligence specialists, and reputation analysis agents within the broader [OSINT](@/glossary/osint.md) ecosystem.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

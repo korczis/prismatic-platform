@@ -216,3 +216,10 @@ enforcement:
 ---
 
 Black Hacking Epistemic Model v1.0.0 -- Theoretical threat modeling for defensive intelligence.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

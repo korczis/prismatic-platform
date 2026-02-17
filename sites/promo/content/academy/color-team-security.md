@@ -461,3 +461,10 @@ The 6 color teams provide continuous epistemic security through adversarial-defe
 - [Formal Verification with Lean4](@/academy/formal-verification-guide.md) -- White Team's formal proof methods
 - [Self-Evolving Agent Ecosystems](@/academy/evolution-patterns.md) -- how color team findings drive evolution
 - [Building EASM Features](@/academy/easm-development.md) -- security concepts applied to external attack surfaces
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

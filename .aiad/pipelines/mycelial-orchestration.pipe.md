@@ -483,3 +483,10 @@ This pipeline integrates with:
 **Created**: 2025-11-27
 **AIAD Version**: 1.0.0
 **Integration**: Full Mycelial Stack
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

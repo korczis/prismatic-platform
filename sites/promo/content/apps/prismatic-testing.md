@@ -234,3 +234,10 @@ The testing framework satisfies the Provenance Mandatory axiom by requiring that
 **Coverage**: 100% on business logic
 **Property Tests**: StreamData generators for all core types
 **Contract Tests**: Full adapter [protocol](@/glossary/protocol.md) verification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

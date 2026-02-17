@@ -381,3 +381,10 @@ fly deploy --image registry.fly.io/prismatic-prod:PREVIOUS_SHA
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
 - [Technologies](@/technologies/_index.md) -- Infrastructure as code tooling
 - [Commands](@/commands/_index.md) -- Platform commands including deployment operations
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

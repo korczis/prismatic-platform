@@ -143,3 +143,10 @@ Users can now make informed decisions understanding exactly what each metric rep
 - ✅ Zero breaking changes
 
 **Mission Status: COMPLETE** 🎯
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -898,3 +898,10 @@ These patterns can be reused for:
 **Last Updated**: 2025-10-03
 **Author**: UI/UX Flowbite Specialist
 **Status**: Design Complete - Ready for Implementation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

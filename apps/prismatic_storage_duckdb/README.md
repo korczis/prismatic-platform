@@ -1,7 +1,12 @@
 # PrismaticStorageDuckdb
+## Abstract
 
-[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
-[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+[PROMPT: Describe this application.]
+
+
+
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 
 High-performance analytical database adapter using DuckDB for in-process OLAP workloads.
 
@@ -26,6 +31,18 @@ PrismaticStorageDuckdb provides a storage adapter implementation for DuckDB, an 
 - **Streamable**: High-throughput streaming operations for batch processing
 - **Transactional**: ACID transactions for data consistency
 
+
+---
+
+## 5. Platform Integration
+
+This application is deeply integrated into the Prismatic Platform ecosystem:
+
+- **[Glossary (docs/PLATFORM_GLOSSARY.md)]**: Technical terminology used in this application is defined in the centralized platform glossary.
+- **[Prismatic Academy (/academy)]**: Interactive learning paths and tutorials for this component are available in the Academy.
+- **[Prismatic Labs (/labs)]**: Experimental configurations and stress-testing scenarios for this application can be launched in the Labs.
+- **[Prismatic IDE (/ide)]**: Open this application's source code in the integrated development environment for live modification.
+
 ## Usage Examples
 
 ### Basic Operations
@@ -37,7 +54,7 @@ data = %{user_id: 123, event: "page_view", timestamp: DateTime.utc_now()}
 
 # Retrieve data
 {:ok, retrieved_data} = PrismaticStorage.get(:duckdb, "events:123")
-```
+```elixir
 
 ### Analytical Query Example
 
@@ -51,7 +68,7 @@ GROUP BY user_id, day
 ORDER BY day DESC
 """
 {:ok, results} = PrismaticStorage.query(:duckdb, query)
-```
+```text
 
 ### Streaming Analytics Example
 
@@ -61,7 +78,7 @@ PrismaticStorage.stream(:duckdb, {:events, limit: 10_000})
 |> Stream.chunk_every(1000)
 |> Stream.map(&process_batch/1)
 |> Stream.run()
-```
+```text
 
 ### Transactional Batch Processing Example
 
@@ -72,7 +89,7 @@ PrismaticStorage.transaction(:duckdb, fn ->
     PrismaticStorage.put(:duckdb, event.id, event)
   end)
 end)
-```
+```text
 
 ## Performance Characteristics
 
@@ -97,7 +114,7 @@ config :prismatic_storage_duckdb,
   database_path: "priv/analytics.duckdb",
   memory_limit: "4GB",
   threads: System.schedulers_online()
-```
+```text
 
 ## Installation
 
@@ -109,7 +126,7 @@ def deps do
     {:prismatic_storage_duckdb, "~> 1.0"}
   ]
 end
-```
+```elixir
 
 ## Testing
 
@@ -151,3 +168,14 @@ This adapter provides **analytical OLAP capabilities** for the AIAD ecosystem wi
 ---
 
 _Prismatic Storage DuckDB provides blazing-fast analytical queries with efficient columnar storage._
+
+---
+---
+---
+---
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

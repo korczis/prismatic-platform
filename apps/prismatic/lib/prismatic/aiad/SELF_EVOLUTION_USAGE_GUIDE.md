@@ -539,3 +539,10 @@ The Self-Evolution Coordinator is fully integrated with the AIAD standard:
 
 **Generated with Claude Code**
 **Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

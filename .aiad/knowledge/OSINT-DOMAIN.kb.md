@@ -891,3 +891,10 @@ Systems | 7 | 7 | ✅ Complete | | Financial Sources | 15+ | 18 | ✅ Above targ
 
 **Classification**: Knowledge Base v1.0 **Domain**: OSINT Operations **Mycelial Status**: CONNECTED
 **Last Updated**: 2025-12-15 **Maintained By**: Intelligence Operations Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

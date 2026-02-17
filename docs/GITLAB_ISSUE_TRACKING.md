@@ -440,3 +440,10 @@ MIX_LOG_LEVEL=debug mix issues sync gitlab
 ---
 
 **Built with ARCHER SUPREME Authority** - Enterprise GitLab Integration for Prismatic Platform
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

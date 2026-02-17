@@ -118,3 +118,10 @@ The Supreme Coordinator operates continuously as a core platform service, provid
 ## Related Agents
 
 The Supreme Coordinator works under the strategic direction of the [supreme-commander](@/agents/supreme-commander.md), translating supreme-level directives into coordinated execution plans. It delegates tactical execution to the [tactical-command](@/agents/tactical-command.md) agent and leverages the [unified-orchestrator](@/agents/unified-orchestrator.md) for intelligent task routing within individual domains. The [trinity-integration-coordinator](@/agents/trinity-integration-coordinator.md) provides formal verification support for coordination decisions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

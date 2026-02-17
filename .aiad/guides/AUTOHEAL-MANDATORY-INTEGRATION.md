@@ -440,3 +440,10 @@ Authority: NO MERCY, NO DOUBTS v2.0.0
 ---
 
 *This integration is non-negotiable. Every AI system interaction MUST improve platform health.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

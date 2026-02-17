@@ -222,3 +222,10 @@ Suggested additional scenarios (from playbook):
 2. Documentation - Is the CHAOS_PLAYBOOK.md comprehensive enough?
 3. Coverage - Do we cover the critical resilience mechanisms?
 4. Maintainability - Are the tests easy to understand and extend?
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

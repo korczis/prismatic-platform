@@ -277,3 +277,10 @@ TLS 1.3 was chosen as the platform's primary security protocol because it provid
 - [prismatic_perimeter](@/apps/prismatic-perimeter.md) - TLS assessment scanning for external domains as part of EASM
 - [prismatic_web](@/apps/prismatic-web.md) - HTTPS endpoint serving all dashboards and LiveView connections
 - [prismatic_api](@/apps/prismatic-api.md) - HTTPS-only API gateway on port 4004
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

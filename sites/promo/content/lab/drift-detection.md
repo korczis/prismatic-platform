@@ -833,3 +833,10 @@ The cascade prevention mechanisms were tested through controlled drift injection
 - [Formal Verification](@/lab/formal-verification.md) -- Proving invariants hold despite drift
 - [Multi-Agent Coordination](@/lab/multi-agent-coordination.md) -- Coordination drift in agent ensembles
 - [Architecture Validation](@/lab/architecture-validation.md) -- Structural drift in system architecture
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

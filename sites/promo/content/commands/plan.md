@@ -236,3 +236,10 @@ The planner agent operates under the [NABLA](@/glossary/nabla-infinity.md) frame
 - [/code](@/commands/code.md) - Core coding implementation and feature development
 - [/fix](@/commands/fix.md) - Bug fix implementation with mandatory [regression tests](@/capabilities/regression-tests.md)
 - [/refactor](@/commands/refactor.md) - Safe refactoring with zero-regression guarantee
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -349,3 +349,10 @@ For questions or issues with tests:
 - Check this documentation
 - Consult team for complex issues
 - Update tests when fixing bugs
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

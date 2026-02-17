@@ -1439,3 +1439,10 @@ This specification implements the NO MERCY, NO DOUBTS doctrine:
 *AIAD SIX SIGMA Quality Enforcement System v1.0.0*
 *NO MERCY, NO DOUBTS*
 *Generated: 2025-12-27*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

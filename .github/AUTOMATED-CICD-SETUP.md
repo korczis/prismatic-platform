@@ -569,3 +569,9 @@ Both pipelines are configured identically with the same services and quality gat
 
 ---
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

@@ -118,3 +118,10 @@ The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that all identified sec
 ## Related Agents
 
 Agents in the **development** domain collaborate with the security-audit-specialist to ensure that security considerations are embedded throughout the development lifecycle rather than applied as an afterthought. The agent's audit findings propagate to quality gates, deployment pipelines, and operational monitoring to create a continuous security improvement loop.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

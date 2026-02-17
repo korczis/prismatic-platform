@@ -122,3 +122,10 @@ All analysis operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-
 - [Applications](@/apps/_index.md) -- Platform applications providing reference project structures
 - [Commands](@/commands/_index.md) -- Commands available for knowledge transfer operations
 - [Architecture Overview](@/architecture/_index.md) -- Platform architecture patterns
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

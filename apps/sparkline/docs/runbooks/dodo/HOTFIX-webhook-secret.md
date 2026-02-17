@@ -173,3 +173,10 @@ The webhook secret was either:
 ---
 
 **REDACTION NOTE**: All webhook secret values in this document have been properly redacted. The actual secret should only be handled via secure channels and never committed to version control.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

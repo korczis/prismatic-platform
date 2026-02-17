@@ -812,3 +812,10 @@ MEGA-EVOLVE generates:
 **Revolutionary Achievement**: First unified evolution orchestrator with full GitLab observability and AIAD statistics integration
 
 *The /mega-evolve command unifies all evolution mechanisms into a single comprehensive cycle with real-time GitLab tracking and AIAD ecosystem statistics.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

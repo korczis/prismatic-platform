@@ -457,3 +457,10 @@ iex> Supervisor.restart_child(Prismatic.MCP.Supervisor, Prismatic.MCP.Server)
 **Welcome to the team!**
 
 *For questions, use `/explain` or check the [Knowledge Index](.claude/KNOWLEDGE_INDEX.md).*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -152,3 +152,10 @@ This is the initial public release. No migration required.
 
 [Unreleased]: https://gitlab.com/korczis/prismatic-platform/compare/v0.1.0...HEAD
 [0.1.0]: https://gitlab.com/korczis/prismatic-platform/releases/tag/v0.1.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

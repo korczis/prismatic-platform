@@ -359,3 +359,10 @@ All investigations must be conducted within applicable legal frameworks and with
 ---
 
 **DISCLAIMER**: This framework is for educational and methodological purposes only. Any actual investigation must be conducted by authorized personnel with proper legal authority and in compliance with all applicable laws and regulations.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

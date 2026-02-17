@@ -284,3 +284,10 @@ command-spec:
 **Authority**: ARCHER SUPREME | **Domain**: Scripts Discovery | **Mission**: Revolutionary DX Through AI-Powered Script Intelligence
 
 *Revolutionary command transforming manual script discovery into AI-powered intelligent routing and execution across 358 platform scripts.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -1268,3 +1268,10 @@ Mitigation Strategy:
 **Word Count**: ~12,000 words
 **Generated**: 2026-01-22
 **Review Status**: Ready for stakeholder approval
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

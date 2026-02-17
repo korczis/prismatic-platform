@@ -243,3 +243,10 @@ The gateway emits comprehensive telemetry for monitoring and debugging:
 - [Architecture](@/architecture/_index.md) - Gateway integration architecture
 - [Apps](@/apps/_index.md) - Prismatic API application details
 - [Technologies](@/technologies/_index.md) - Phoenix, Plug, and OpenApiSpex
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -296,3 +296,10 @@ The enhanced Decision Layer Interpretation Framework provides:
 - ✅ Comprehensive testing
 
 This framework transforms neutral engine measurements into actionable insights while maintaining absolute honesty about what we can and cannot predict.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

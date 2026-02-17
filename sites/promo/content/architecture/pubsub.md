@@ -591,3 +591,10 @@ Phoenix PubSub was chosen as the primary event bus because it eliminates externa
 ## Summary
 
 Phoenix PubSub serves as the central nervous system of the Prismatic Platform, routing domain events between [LiveView dashboards](@/architecture/phoenix-liveview.md), [GraphQL subscriptions](@/architecture/graphql.md), [agent coordinators](@/apps/prismatic-agents.md), search indexers, and monitoring systems. Its design leverages the BEAM's native process messaging to deliver sub-millisecond local event propagation and single-digit millisecond cross-cluster delivery without requiring external message brokers. The topic-based routing, combined with Elixir's pattern matching in `handle_info/2`, creates a system where adding new event consumers is a matter of subscribing to a topic and writing a pattern match -- no configuration changes, no routing rules, no deployment coordination. This architectural simplicity is the direct result of building on a runtime ([OTP](@/glossary/otp.md)) that treats inter-process messaging as a first-class primitive rather than an afterthought bolted onto a thread-based model.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -949,3 +949,10 @@ end
 ---
 
 **👩‍💻 Development Tip**: Security and performance are not afterthoughts—they should be integral to your development workflow. Use automated tools to catch issues early, but also develop a security and performance mindset that guides your coding decisions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

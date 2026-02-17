@@ -172,3 +172,10 @@ The operative also maintains a "knowledge gap register" for each operation -- a 
 ## Enforcement
 
 All intelligence operations comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: no intelligence product is published without complete sourcing and confidence assessments, analytical limitations are always stated explicitly, and the distinction between fact and analytical judgment is maintained throughout all products. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires evidence-based assessments with [NABLA Infinity](@/glossary/nabla-infinity.md) provenance chains for every factual claim.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

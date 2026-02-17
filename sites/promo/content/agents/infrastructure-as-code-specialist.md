@@ -185,3 +185,10 @@ The IaC Specialist continuously monitors for configuration drift across all infr
 ## Enforcement
 
 The Infrastructure as Code Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No manual infrastructure changes are permitted in any environment. Every infrastructure modification must be defined in code, reviewed, and applied through automated pipelines. Configuration drift is treated as an L2 violation requiring immediate remediation. Infrastructure state files are secured with mandatory encryption and access controls. All infrastructure changes maintain full [audit trail](@/glossary/audit-trail.md) provenance for compliance and forensic analysis.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

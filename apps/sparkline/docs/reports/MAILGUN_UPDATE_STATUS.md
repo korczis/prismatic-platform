@@ -100,3 +100,10 @@ fly secrets list --app sparkline-staging
 **Mission Status**: COMPLETE ✅
 **Tactical Objectives**: ALL ACHIEVED
 **System Readiness**: 100%
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

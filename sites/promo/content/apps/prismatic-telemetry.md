@@ -235,3 +235,10 @@ The telemetry system is the primary mechanism for satisfying the Provenance Mand
 **Reporter Backends**: Prometheus, StatsD, Console
 **Metric Coverage**: All 90 applications instrumented
 **Alert Latency**: Sub-second event processing
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

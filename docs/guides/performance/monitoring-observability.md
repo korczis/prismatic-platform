@@ -103,3 +103,10 @@ This guide establishes comprehensive monitoring and observability practices to e
 **📝 Note**: This is a placeholder guide that will be expanded with detailed monitoring setup instructions, dashboard configurations, and observability best practices specific to Elixir/Phoenix applications.
 
 **📈 Performance Impact**: Proper monitoring and observability are essential for maintaining system reliability and identifying performance optimization opportunities.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

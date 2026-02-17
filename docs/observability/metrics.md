@@ -433,3 +433,10 @@ end
 
 This comprehensive metrics system provides the foundation for reliable system monitoring and
 performance optimization.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

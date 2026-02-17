@@ -1228,3 +1228,10 @@ Typical results on modern hardware:
 **Maintained by**: Prismatic Platform Team
 **AIAD Compliant**: YES
 **NO MERCY / NO DOUBTS**: ENFORCED
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

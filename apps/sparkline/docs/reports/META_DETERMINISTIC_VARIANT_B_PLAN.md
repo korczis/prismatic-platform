@@ -177,3 +177,10 @@ To validate a JSON response:
 - **No Contract Risk**: `meta.deterministic` remains `true`
 - **Clear Semantics**: Explicit signal for LLM usage
 - **Easy Rollback**: Remove warning creation if issues
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

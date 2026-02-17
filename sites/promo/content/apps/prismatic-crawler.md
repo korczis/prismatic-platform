@@ -167,3 +167,10 @@ The crawler feeds into the [EASM](@/glossary/easm.md) pipeline for web-based ass
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Crawl job health and throughput monitoring
 - [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Automatic retry and circuit breaker recovery
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Crawled data feeds into multi-source intelligence fusion
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

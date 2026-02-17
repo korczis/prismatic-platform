@@ -195,3 +195,10 @@ After lock:
 This document represents the complete canonical field mapping resolution for Epistemic Engine output exposure. Implementation may proceed immediately under ARCHER SUPREME authority with COSMIC CLEARANCE.
 
 🏹 **BLOCKING RESOLVED. FIELD MAPPING CANONICALLY AUTHORIZED. STEP 2 UNBLOCKED.** 🎯
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

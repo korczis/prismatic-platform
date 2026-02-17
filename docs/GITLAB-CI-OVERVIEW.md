@@ -234,3 +234,10 @@ prefix: "v5-deps-elixir-1.17-${MIX_ENV}"  # Bump v4 → v5
 ---
 
 *Last Updated: 2025-11-29*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

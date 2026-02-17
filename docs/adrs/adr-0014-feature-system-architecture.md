@@ -576,3 +576,10 @@ If failure criteria are met, this ADR should be marked as "Failed" and alternati
 ---
 
 **This ADR establishes the FEATURE System as a critical component of Sig's implementation management architecture, providing systematic bridge between architectural decisions and user value delivery while maintaining strict quality standardsw and multi-agent coordination capabilities.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

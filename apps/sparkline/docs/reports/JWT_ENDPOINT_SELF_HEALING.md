@@ -214,3 +214,10 @@ For questions or issues with this implementation:
 *Implementation Date: January 13, 2025*
 *Version: 1.0.0*
 *Status: Production Ready*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

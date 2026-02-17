@@ -173,3 +173,10 @@ Malicious web pages could attempt to exploit browser vulnerabilities. Sandboxed 
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Combines browser-rendered content with other OSINT sources
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Monitors browser pool utilization and render latency in real time
 - [Quality Gates](@/capabilities/quality-gates.md) -- Validates content extraction accuracy and pool management reliability
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

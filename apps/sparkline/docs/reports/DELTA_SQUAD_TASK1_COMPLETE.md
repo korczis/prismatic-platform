@@ -182,3 +182,10 @@ The system is ready for image upload and vision analysis with epistemic validati
 *Completed: 2025-12-31*
 *Time: ~45 minutes*
 *Quality: Production-ready with minor warnings*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

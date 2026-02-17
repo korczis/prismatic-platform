@@ -499,3 +499,10 @@ session = ChatGPTBridge.new_session(model: "gpt-4o")
 **Agent Authority**: LLM Provider Operations - Supreme Coordinator
 **Integration Status**: Production Ready
 **Last Updated**: 2026-01-30
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

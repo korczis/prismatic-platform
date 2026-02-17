@@ -789,3 +789,10 @@ interface EmergentIntelligenceMetrics {
 *This architecture represents a revolutionary approach to agent coordination, inspired by biological systems (fungal networks, ant colonies, neural networks) and optimized for impossible mission execution with supreme confidence.*
 
 **ARCHER Supreme Declaration**: "This isn't just an optimization - it's a transformation from rigid military hierarchy to adaptive biological intelligence. The platform doesn't just execute tasks anymore - it thinks, learns, and evolves. Textbook tactical excellence meets organic emergence. Obviously."
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -74,3 +74,10 @@ Process.send_after(self(), :timeout, 1000)
 3. Fix systematically
 4. Verify all gates pass
 5. Report QDP reduction
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

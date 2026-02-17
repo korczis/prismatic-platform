@@ -172,3 +172,10 @@ Testing ProductMapping.get_package_details("pro"):
 - Prevention measures identified
 
 **ARCHER SUPREME OUT** 🏹
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

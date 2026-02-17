@@ -315,3 +315,10 @@ Use AIAD validation tools:
 **Status**: Production Ready Specification
 **Authority**: Prismatic Neuroevolution Doctrine Integration
 **Implementation**: AIAD v2.3.0 (Evolutionary Edition)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

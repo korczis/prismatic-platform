@@ -251,3 +251,10 @@ Within the [Prismatic Platform](@/apps/prismatic.md), passive DNS serves as a co
 - [crt.sh](@/osint/crtsh.md) - [Certificate transparency](@/glossary/certificate-transparency.md) logs
 - [ONYPHE](@/osint/onyphe.md) - Passive DNS with European coverage
 - [WhoisXML](@/osint/whoisxml.md) - WHOIS and DNS intelligence
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

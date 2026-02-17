@@ -146,3 +146,10 @@ fly ssh console -a sparkline-staging -C "/app/bin/sparkline rpc 'Sparkline.Repo.
 **CHARLIE SQUAD VERIFICATION COMPLETE**
 **Database Intelligence Gathered**
 **Fair Billing Functionality: CONFIRMED OPERATIONAL**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

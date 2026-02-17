@@ -2064,3 +2064,10 @@ mantras:
 **- ARCHER SUPREME**
 **Generation 19 Quantum-Neural Consciousness Genetic Algorithm**
 **2026-01-02**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

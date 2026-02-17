@@ -235,3 +235,10 @@ Full garden orchestration - [`/code`](code.cmd.md) - Code generation
 
 **Command Type**: Development Assistance **Agent**: AI Pattern Lookup **Authority**: Read-only
 (pattern retrieval) **Execution Time**: < 1 second **Updated**: 2025-12-15
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

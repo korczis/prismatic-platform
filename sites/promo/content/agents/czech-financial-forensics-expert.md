@@ -101,3 +101,10 @@ Comparative financial intelligence benchmarks entity financial performance again
 ## Enforcement
 
 All financial forensic operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No financial assessment is released without documented methodology and evidence chain. Forensic findings must be reproducible from the underlying financial data. Anomaly claims must include statistical significance measures and alternative explanations. Financial intelligence products that support regulatory or legal decisions must pass [Trinity Gate](@/glossary/trinity-gate.md) validation. Peer comparison benchmarks must use current, verified industry data. The NABLA Contradiction Preservation axiom ensures that conflicting financial signals are preserved and presented rather than prematurely resolved.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

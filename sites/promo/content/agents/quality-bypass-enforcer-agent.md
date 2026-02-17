@@ -172,3 +172,10 @@ Continuous Monitoring Loop
 ## Enforcement
 
 The bypass enforcer applies [NO MERCY](@/glossary/no-mercy.md) at the meta-enforcement level: there is zero tolerance for any weakening of the platform's quality enforcement infrastructure. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that bypass detections are evidence-based, preventing false accusations while ensuring genuine bypasses are caught. The [Trinity Gate](@/glossary/trinity-gate.md) validates the integrity of the enforcement system itself, ensuring that the enforcer's own detection mechanisms have not been compromised.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

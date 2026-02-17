@@ -34,3 +34,10 @@ System. All logic, memory, flows, simulation, and reasoning emerge from primitiv
 - Protocols for flow, composition, scoring, observability
 
 See `kernel/protocol/` for protocol definitions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

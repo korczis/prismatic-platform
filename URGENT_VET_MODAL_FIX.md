@@ -146,3 +146,10 @@ curl -X POST https://prismatic-prod.fly.dev/api/test \
 - **Fix**: Add defensive checks before modal display
 - **Deploy**: v136 hotfix ready
 - **ETA**: 15 minutes to production
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

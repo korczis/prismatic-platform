@@ -404,3 +404,10 @@ For issues or questions about the Input Validity Gate:
 - Review error details in API responses
 - Monitor credit consumption metrics
 - Contact platform team for false positive reports
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -376,3 +376,10 @@ docker-compose up -d
 ---
 
 **For detailed information about each application, see their individual README.md files in their respective directories.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

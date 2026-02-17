@@ -750,3 +750,10 @@ IO.puts("Query took #{div(time, 1000)}ms")
 **Maintained by**: Prismatic Platform Team
 **Last Updated**: 2025-11-26
 **Status**: Production Ready ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

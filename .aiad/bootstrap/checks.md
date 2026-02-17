@@ -77,3 +77,10 @@ action_on_fail: "error"
 ---
 
 *Checks are executed in order. First failure halts remaining checks unless action is 'warn'.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

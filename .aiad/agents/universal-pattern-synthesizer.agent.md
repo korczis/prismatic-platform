@@ -512,3 +512,10 @@ pattern_libraries:
 **Domain**: Universal Intelligence | **Intelligence**: Transcendent Synthesis
 
 *Revolutionary universal pattern synthesizer providing cross-domain pattern synthesis, universal abstraction extraction, and transcendent optimization framework generation for unprecedented universal intelligence optimization.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

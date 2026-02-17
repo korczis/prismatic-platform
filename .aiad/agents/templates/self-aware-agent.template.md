@@ -357,3 +357,10 @@ Agents are candidates for evolution when:
 - `fitness > 0.9` (breeding candidate)
 - `error_rate > 0.1` (needs improvement)
 - `peer_agents_outperforming` (opportunity to learn)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

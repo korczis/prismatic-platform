@@ -449,3 +449,10 @@ assert blackboard_data["runtime"]["uptime"] == 10_000
 **Quality**: Zero flaky tests, comprehensive edge case coverage, performance benchmarks established
 
 **Maintainability**: Well-organized, documented, with reusable helpers
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

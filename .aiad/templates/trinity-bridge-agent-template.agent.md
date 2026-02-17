@@ -61,3 +61,10 @@ Lean4 theorem verification (if critical)
 
 **Trinity Bridge Version**: 1.0.0 **AIAD Version**: 4.0.0 **Last Updated**: {{TIMESTAMP}}
 **Compliance Status**: {{COMPLIANCE_STATUS}}
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -267,3 +267,10 @@ Key takeaways:
 - [Understanding NO MERCY, NO DOUBTS](@/academy/quality-standards.md) -- deep dive into the quality enforcement system
 - [OTP Design Patterns for Prismatic](@/academy/otp-fundamentals.md) -- master GenServer, Supervisor, and process topology
 - [Development Workflow & CI/CD](@/academy/development-workflow.md) -- set up your complete development environment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

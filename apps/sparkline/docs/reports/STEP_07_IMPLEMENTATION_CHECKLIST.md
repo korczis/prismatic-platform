@@ -408,3 +408,10 @@ curl [...] | jq -r '.meta.engine_version' # Should be "1.3.0"
 **FORENSIC AUDITOR**: Claude Code  
 **CLASSIFICATION**: IMPLEMENTATION-READY CHECKLIST - HANDOFF COMPLETE
 **AUTHORITY**: ANALYSIS → EXECUTION HANDOFF COMPLETE
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

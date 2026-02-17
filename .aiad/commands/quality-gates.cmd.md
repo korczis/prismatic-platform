@@ -81,3 +81,10 @@ expected **Cross-Domain Benefits**: OSINT, Performance, Development, ALL agent o
 **Evolution Source**: Wave 3 orchestration session patterns **Implementation Priority**: Highest
 (Foundation for all other patterns) **Validation**: Based on 100% successful Wave 3 ECHO Squad
 mission
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -344,3 +344,10 @@ The Blackboard system is ready for production use. Potential enhancements:
 ---
 
 **Status:** ✅ COMPLETE - Production-ready Blackboard implementation with comprehensive tests, examples, and documentation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

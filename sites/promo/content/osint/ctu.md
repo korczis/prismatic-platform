@@ -250,3 +250,10 @@ The Prismatic adapter caches operator registry data with 7-day TTL, spectrum all
 - [UOHS](@/osint/uohs.md) - Competition cases in telecom markets
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - NIS2 compliance assessment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -224,3 +224,10 @@ When it fails — the singularity collapses; when it succeeds — it keeps the w
 | **Výstupy** | Markdown reporty, JSON evidence, PubSub události |
 | **Cíl** | Udržet systém v sebe-koherentním, plně introspektivním, stabilním stavu |
 | **Spouštění** | Ručně (`guardian check`) nebo automaticky každých 6 hodin |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

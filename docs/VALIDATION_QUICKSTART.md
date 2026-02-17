@@ -405,3 +405,10 @@ See the complete example in [examples/company_validator.exs](../examples/company
 - **Documentation**: [docs/VALIDATION_ORCHESTRATOR.md](./VALIDATION_ORCHESTRATOR.md)
 - **Issues**: Create an issue in the repository
 - **Examples**: Check the `examples/` directory for more use cases
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

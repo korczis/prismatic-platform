@@ -322,3 +322,10 @@ Purple Team (Synthesis & Closure)
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) — Foundational signal source for all detection
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) — Monitoring infrastructure Blue Team operates within
 - [Quality Gates](@/capabilities/quality-gates.md) — Deployment gates incorporating Blue posture assessments
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

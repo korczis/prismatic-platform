@@ -268,3 +268,10 @@ The discovery process is optimized for rapid scanning. Git Trees provides fast f
 - [/analyze](@/commands/analyze.md) - System architecture analysis with dependency mapping
 - [/integrate](@/commands/integrate.md) - Cross-system integration design and implementation
 - [/ramon-mode](@/commands/ramon-mode.md) - Ramon mode guardian for specialized help and assistance
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -287,3 +287,10 @@ Target: 0 QDP (100% elimination)
 **Performance**: ✅ <100ms Target Met
 **Quality Impact**: ✅ Real-Time Debt Prevention
 **User Experience**: ✅ Seamless Zed Integration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

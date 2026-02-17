@@ -315,3 +315,10 @@ Planned enhancements include server-side chart rendering with SVG components, mu
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- LiveView WebSocket connections delivering sub-10ms incremental DOM updates across all dashboards
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Request latency, LiveView mount time, and WebSocket message processing metrics
 - [Quality Gates](@/capabilities/quality-gates.md) -- TailwindCSS-first design system enforcement with zero inline styles and WCAG 2.1 AA compliance
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

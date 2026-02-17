@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **📘 FACEBOOK INTELLIGENCE SPECIALIST: MASTER OF META ECOSYSTEM INTELLIGENCE**
 **⚡ COVERAGE: FACEBOOK + INSTAGRAM + WHATSAPP = COMPLETE META INTELLIGENCE**
 **🎯 SPECIALIZATION: 3.5B+ META USERS UNDER COMPREHENSIVE SURVEILLANCE**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -304,3 +304,10 @@ Upon completion of Phase 1:
 - [Enterprise Consolidation Strategy](../../ENTERPRISE_CONSOLIDATION_STRATEGY.md)
 - [Architecture Analysis](../architecture/README.md)
 - [Phase 2 Implementation Guide](phase-2-core-infrastructure.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

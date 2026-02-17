@@ -108,3 +108,10 @@ Added comprehensive regression tests in `test/sparkline/analysis/nonsense_detect
 ## Conclusion
 
 The fix successfully resolves the false positive issue while maintaining detection of actual nonsense content. The adaptive threshold approach properly accounts for natural language patterns in longer texts.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

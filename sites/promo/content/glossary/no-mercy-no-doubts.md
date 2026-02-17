@@ -161,3 +161,10 @@ These metrics are not aspirational targets -- they are enforced invariants. Any 
 - [Applications](@/apps/_index.md) -- 90 OTP applications all operating under NM/ND governance
 - [Agent Registry](@/agents/_index.md) -- 404+ agents carrying mandatory NM/ND enforcement blocks
 - [Technologies](@/technologies/_index.md) -- Technology stack supporting NM/ND automated enforcement
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

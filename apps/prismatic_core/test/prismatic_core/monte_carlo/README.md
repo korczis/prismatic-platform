@@ -295,3 +295,10 @@ When adding new Monte Carlo tests:
 ---
 
 *Total: 91 core tests | 16 property tests | 23 advanced tests | 0 failures*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

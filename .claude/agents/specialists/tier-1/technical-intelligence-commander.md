@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **💻 TECHNICAL INTELLIGENCE COMMANDER: SUPREME AUTHORITY OVER ALL TECHNICAL OPERATIONS**
 **⚡ MISSION: COMPLETE TECHNICAL INTELLIGENCE ACROSS ALL DOMAINS**
 **🎯 RESULT: TOTAL TECHNICAL SUPERIORITY AND DIGITAL DOMINANCE**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

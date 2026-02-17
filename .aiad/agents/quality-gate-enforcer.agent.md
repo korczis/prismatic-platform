@@ -262,3 +262,10 @@ documentation - **Escalation Handling**: Rapid issue resolution and unblocking
 (Foundation for quality-first development) **Authority Level**: BLOCKING (Absolute gate enforcement)
 **Validation**: Proven 100% downstream success when gates enforced **Innovation**: Zero-tolerance
 quality enforcement with measurable timeline benefits
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

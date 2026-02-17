@@ -10,3 +10,10 @@ Rules:
 - AI-generated code = medium trust
 
 This snapshot exists to reduce context drift and re-explanation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

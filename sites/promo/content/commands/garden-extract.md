@@ -225,3 +225,10 @@ The command enforces the platform's meta-rule: if the extracted code could be wr
 - [/garden-sync](@/commands/garden-sync.md) - Synchronize GARDEN submodules to latest remote commits
 - [/propagate-pattern](@/commands/propagate-pattern.md) - Propagate successful patterns across the ecosystem
 - [/quality-gates](@/commands/quality-gates.md) - Enforce quality gate checkpoints with zero-warning compilation validation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

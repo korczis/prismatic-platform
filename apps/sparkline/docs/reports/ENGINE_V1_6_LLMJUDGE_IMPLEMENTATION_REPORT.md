@@ -236,3 +236,10 @@ Engine v1.6.1 with LLM Judge successfully implemented:
 **DEPLOYMENT**: Ready for staging
 **RISK**: Minimal (feature flagged, reversible)
 **CONFIDENCE**: High (12 tests passing, deterministic)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

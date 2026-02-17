@@ -388,3 +388,10 @@ Only after these are complete can M46 be considered an MVP.
 **Classification**: EVIDENCE-ONLY ASSESSMENT
 **Recommendation**: REQUIRES SIGNIFICANT WORK BEFORE MVP STATUS
 **Next Review**: After compilation fixes and HTTP API implementation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

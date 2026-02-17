@@ -258,3 +258,10 @@ Should NOT see these error messages:
 
 *Generated: 2024-01-09*
 *Purpose: Ensure Swagger UI reflects clean credits-based API without subscription legacy*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

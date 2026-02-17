@@ -286,3 +286,10 @@ View sync history via `mix chatgpt.status --history`.
 - [chatgpt-project-sync.sh](../../scripts/chatgpt-project-sync.sh) - Sync script
 - [.gitlab-ci/chatgpt-sync.yml](../../.gitlab-ci/chatgpt-sync.yml) - CI configuration
 - [AIAD Command](../../.aiad/commands/chatgpt-sync.cmd.md) - Command specification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

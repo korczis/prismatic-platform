@@ -25,3 +25,10 @@ By analyzing **communication patterns, word choices, and argument structure**, P
 🚀 **Make better hiring and talent management decisions with AI-driven insights.** 
 
 🔗 [Explore other applications](/docs/applications/readme.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

@@ -324,3 +324,10 @@ These issues represent immediate threats to platform security, user trust, and f
 **Audit Complete**
 Strategic Command
 January 11, 2025
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

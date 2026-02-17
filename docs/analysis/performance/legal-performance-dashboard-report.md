@@ -310,3 +310,10 @@ The case demonstrates **strong performance metrics** across all analysis dimensi
 ---
 
 *This analysis was generated using advanced performance engineering methodologies adapted for legal case management, providing data-driven insights for strategic decision-making.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

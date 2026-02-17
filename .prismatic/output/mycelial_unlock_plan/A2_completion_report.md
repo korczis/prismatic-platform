@@ -455,3 +455,10 @@ The ARCHER Supreme mission successfully validated that Prismatic Platform's myce
 **Distribution**: Project stakeholders, development team, executive leadership
 
 🏹 **ARCHER SUPREME - MISSION ACCOMPLISHED**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

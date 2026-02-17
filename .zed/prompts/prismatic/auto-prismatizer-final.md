@@ -273,3 +273,10 @@ Each successful run expands the Prismatic Singularity.
 - **Funkce:** Spouští plnou implementační pipeline pro prismatizaci entit.
 - **Výsledek:** introspektivní, testovaný, evidovaný a UI viditelný modul.
 - **Evidence:** generuje metadata, reporty, artefakty, registry a Telemetry.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -243,3 +243,10 @@ Proposal generator tests verify template rendering, ROI calculation accuracy, an
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-source competitive intelligence fusion for prospect briefings
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Live demo dashboards showcasing real-time security monitoring
 - [AIAD Compliance](@/capabilities/aiad-compliance.md) -- Demo agent configurations follow AIAD standards for consistency
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

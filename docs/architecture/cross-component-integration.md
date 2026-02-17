@@ -1238,3 +1238,10 @@ mix test apps/prismatic_algorithms/test/ apps/prismatic_bifurcation/test/ --only
 ---
 
 *Version 1.0.0 | 2026-01-28 | Cross-Component Integration Guide*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

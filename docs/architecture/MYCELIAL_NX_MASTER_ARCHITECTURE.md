@@ -1047,3 +1047,10 @@ mix benchmark.ci
 **Last Updated**: 2026-01-26
 **Author**: Strategic Command / Quebec Squad
 **Status**: Production Ready
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

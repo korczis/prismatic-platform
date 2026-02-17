@@ -204,3 +204,10 @@ Integration tests exercise the full crawl pipeline from seed URL through page fe
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous monitoring of crawl job health and throughput metrics
 - [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Automatic recovery from crawler failures via circuit breakers and retry
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Crawl performance metrics emitted through the telemetry pipeline
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

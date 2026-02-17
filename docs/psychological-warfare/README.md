@@ -1200,3 +1200,10 @@ end
 ---
 
 *The Prismatic Psychological Warfare System provides comprehensive capabilities for detecting, analyzing, and countering sophisticated psychological manipulation while maintaining strict ethical boundaries and enabling advanced training in psychological defense techniques.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

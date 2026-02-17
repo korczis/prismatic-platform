@@ -107,3 +107,10 @@ The Prismatic framework is built on solid architectural foundations that ensure 
 ---
 
 *The architecture documentation provides the foundation for building robust, scalable AI agent systems that can handle real-world complexity and failure scenarios.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

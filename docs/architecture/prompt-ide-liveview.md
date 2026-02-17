@@ -1044,3 +1044,10 @@ This architecture provides a comprehensive, production-ready Prompt-IDE LiveView
 **Document Version**: 1.0.0
 **Author**: Claude (Phoenix LiveView Specialist)
 **Last Updated**: 2025-10-04
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

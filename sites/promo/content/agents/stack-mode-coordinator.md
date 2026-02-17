@@ -269,3 +269,10 @@ theorem fork_independence (s : Stack) (n : Nat) :
 ## Authority Level
 
 **L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority to manage conversation state across all Claude interactions with the platform.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

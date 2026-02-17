@@ -104,3 +104,10 @@ The agent maintains a feedback loop where validation failures from downstream ag
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that every generated workflow passes basic structural validation before delivery. The ir-generator never produces workflows with known type errors, disconnected stages, or invalid parameter configurations. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that the generator explicitly communicates its confidence in the interpretation of ambiguous requirements, asking for clarification rather than guessing when the natural language input is genuinely ambiguous.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

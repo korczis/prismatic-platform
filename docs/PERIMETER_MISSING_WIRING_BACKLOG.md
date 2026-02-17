@@ -180,3 +180,10 @@ curl -X POST http://localhost:4001/api/v1/security-ratings \
 # Health check fast (200 in <1s)
 time curl http://localhost:4001/health
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

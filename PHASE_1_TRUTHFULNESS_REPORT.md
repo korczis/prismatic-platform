@@ -264,3 +264,10 @@ The API is now ready for incremental feature implementation while maintaining co
 **Delivered by**: Claude (Opus 4.1)
 **Date**: 2026-02-02
 **Compliance**: CANONICAL_MVP_SPECIFICATION.md Phase 1 Requirements ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

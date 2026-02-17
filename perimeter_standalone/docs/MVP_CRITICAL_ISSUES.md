@@ -244,3 +244,10 @@ No unified view of perimeter security exists. Need LiveView dashboard demonstrat
 *Strategic Command Authority*
 *MVP Sprint Execution Plan*
 *Ready for GitLab Import*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

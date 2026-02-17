@@ -236,3 +236,10 @@ end
 - [Architecture](@/architecture/_index.md) - Incident response architecture and integration patterns
 - [Technologies](@/technologies/_index.md) - Detection and response technology stack
 - [Capabilities](@/capabilities/_index.md) - Security operations capabilities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

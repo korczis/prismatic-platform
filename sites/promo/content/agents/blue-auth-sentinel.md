@@ -104,3 +104,10 @@ This adversarial testing ensures that the sentinel's detection thresholds are ca
 ## Enforcement
 
 The Blue Auth Sentinel operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine with [Color Team](@/glossary/color-teams.md) operational security protocols. All authentication evidence must include verifiable provenance. Single-signal authentication conclusions are blocked under [NABLA Infinity](@/glossary/nabla-infinity.md) [Signal Plurality](@/glossary/signal-plurality.md). Authentication boundary observations undergo [Trinity Gate](@/glossary/trinity-gate.md) validation before distribution. Contradictions between authentication evidence and expected behavior are preserved and escalated to Blue Commander for strategic assessment, never suppressed. The sentinel maintains continuous monitoring coverage with zero gaps -- authentication boundary evidence is treated as mission-critical telemetry.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

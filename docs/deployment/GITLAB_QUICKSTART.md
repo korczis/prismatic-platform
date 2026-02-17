@@ -252,3 +252,10 @@ mix gitlab.monitor $PIPELINE_ID
 Your GitLab CI/CD integration is now fully configured and ready to use.
 
 **Next Step**: Try deploying to staging with `./scripts/gitlab-deploy.sh staging deploy`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

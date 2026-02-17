@@ -144,3 +144,10 @@ The dashboard is now fully connected to real database data. To see it in action:
 4. Create more test data using the test script if needed
 
 All mock data has been successfully eliminated! The dashboard now shows 100% real database content with live updates via PubSub.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

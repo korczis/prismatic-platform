@@ -258,3 +258,10 @@ Within the [Prismatic Platform](@/apps/prismatic.md), Registr smluv serves as th
 - [CEDR](@/osint/cedr.md) - Central Register of Subsidies
 - [UOHS](@/osint/uohs.md) - Competition authority reviewing procurement
 - [Nahlizeni do KN](@/osint/nahlizeni-kn.md) - Property records for asset correlation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

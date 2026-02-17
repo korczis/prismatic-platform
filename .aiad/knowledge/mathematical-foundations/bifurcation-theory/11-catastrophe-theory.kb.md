@@ -584,3 +584,10 @@ Catastrophe theory remains valuable for:
 ---
 
 **Tags**: `catastrophe-theory`, `singularities`, `cusp`, `fold`, `potential-function`, `thom-classification`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

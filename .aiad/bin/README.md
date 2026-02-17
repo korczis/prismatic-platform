@@ -617,3 +617,10 @@ main "$@"
 *Doctrine: NO MERCY, NO DOUBTS v2.0.0*
 *Version: 2.0.0*
 *Last Updated: 2025-01-18*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

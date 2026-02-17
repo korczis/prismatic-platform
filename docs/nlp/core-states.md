@@ -360,3 +360,10 @@ Výzkum v oblasti transpersonální psychologie, neuroteologie a kontemplativní
 - **[Transcendence](/glossary/transcendence)** - překročení omezení běžného ego-identifikovaného stavu vědomí a zakoušení rozšířeného vědomí
 - **[Transpersonální psychologie](/glossary/transpersonal-psychology)** - odvětví psychologie zabývající se transcendentními nebo spirituálními aspekty lidské zkušenosti
 - **[Ventrovagální komplex](/glossary/ventral-vagal-complex)** - větev parasympatického nervového systému spojená se stavy sociálního zapojení, bezpečí a klidu
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

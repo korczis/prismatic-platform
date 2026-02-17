@@ -433,3 +433,10 @@ Failed responses trigger automatic retry with different model/provider.
 ---
 
 **Next Steps**: Create llm-unified-orchestrator agent and runtime implementation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -283,3 +283,10 @@ For supply chain risk monitoring, maintain a watchlist of critical third parties
 - [MITRE ATT&CK](/osint/mitre-attack/) - TTP framework for threat actor characterization
 - [ThreatFox](/osint/threatfox/) - IOC sharing for malware and C2 infrastructure
 - [VirusTotal](/osint/virustotal/) - Multi-engine malware analysis for breach-related samples
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -606,3 +606,10 @@ scripts/hygiene-check.sh
 
 *Document created by ARCHER SUPREME Script Analysis*
 *NO MERCY, NO DOUBTS - Every script must be tested*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

@@ -94,3 +94,10 @@ This agent implements DELTA Squad strategic intelligence methodologies from Wave
 **🇪🇺 EUROPEAN OSINT SUPREME COMMANDER: 1000+ SOURCE INTELLIGENCE DOMINANCE**
 **⚡ COMMAND: 10 META-COORDINATORS + 1000+ SPECIALISTS + TOTAL EUROPEAN COVERAGE**
 **🎯 MISSION: ABSOLUTE EUROPEAN INTELLIGENCE SUPERIORITY WITH IMPOSSIBLE CAPABILITIES**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

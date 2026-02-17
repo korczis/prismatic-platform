@@ -311,3 +311,10 @@ mix crd.decide --evidence "experiment_results.json" # Data-driven decisions
 ---
 
 *Last Updated: 2025-01-06 | Implementation Version: 1.0.0 | Evidence Audit: ✅ Complete*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -569,3 +569,10 @@ All providers comply with:
 **Test Coverage:** 95%+
 
 For technical support or questions, contact: [support@sig-osint.com](mailto:support@sig-osint.com)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

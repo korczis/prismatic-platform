@@ -99,3 +99,10 @@ Error responses are normalized to `{:error, reason, context}` where `reason` is 
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that all provider adapters maintain the canonical response contract without exception. No provider-specific response format leaks through the bridge to consumers. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that the capability matrix accurately reflects each provider's actual capabilities, verified through periodic testing rather than assumed from documentation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

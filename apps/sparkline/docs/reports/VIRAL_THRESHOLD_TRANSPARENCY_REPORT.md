@@ -146,3 +146,10 @@ Added `viral_detection_threshold` field to `decision_gates_summary`:
 ## Conclusion
 
 The implementation successfully adds transparency to viral detection decisions by exposing the threshold value (0.1) in API responses. This minimal change resolves user confusion while maintaining full backward compatibility. The boolean `viral_potential_detected` field now has clear, documented criteria that users can understand and verify against the viral probability percentages shown in explanations.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

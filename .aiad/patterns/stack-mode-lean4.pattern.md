@@ -295,3 +295,10 @@ complete) - **Invariant Preservation**: 95% (some sorry placeholders)
 
 **Domain**: Lean4 Formal Verification **Confidence**: 0.98 **Status**: Propagation Complete with
 Formal Guarantees
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

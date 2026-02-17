@@ -262,3 +262,10 @@ git push --> GitLab CI Pipeline
 
 - [Architecture](@/architecture/_index.md) - Deployment and release architecture
 - [Technologies](@/technologies/_index.md) - Infrastructure and hosting stack
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

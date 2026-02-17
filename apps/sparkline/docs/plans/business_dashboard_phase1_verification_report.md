@@ -321,3 +321,10 @@ CREATE INDEX idx_credit_transactions_workspace_latest
 **Report Generated**: 2026-01-19
 **Next Review**: After blocker resolution
 **Approvers Required**: Product Owner, Engineering Lead, Database Architect
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

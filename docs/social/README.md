@@ -912,3 +912,10 @@ mix prismatic.verify.drift
 **Last Updated:** 2025-10-09
 **Version:** 1.0.0
 **Maintainer:** Prismatic Platform Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

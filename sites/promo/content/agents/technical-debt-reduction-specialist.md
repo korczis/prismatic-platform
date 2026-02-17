@@ -111,3 +111,10 @@ Every remediation operation undergoes Trinity Gate verification to ensure that t
 ## Related Agents
 
 The Technical Debt Reduction Specialist receives remediation targets from the [tech-debt-analyst](@/agents/tech-debt-analyst.md) and verification support from the [systematic-verifier](@/agents/systematic-verifier.md). The [type-inference-debugger](@/agents/type-inference-debugger.md) assists with Type Mismatch CASCADE remediation. The [test-generator-agent](@/agents/test-generator-agent.md) produces regression tests for code areas undergoing refactoring.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

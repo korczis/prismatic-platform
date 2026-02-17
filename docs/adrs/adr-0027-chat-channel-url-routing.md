@@ -136,3 +136,10 @@ GET /chat/          → #general channel (default)
 ---
 
 *Routing must be URL-first: every channel must be directly accessible via URL.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

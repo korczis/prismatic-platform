@@ -77,3 +77,10 @@ Due to the nature of the issue, the proof is in the working code. The callback n
 - Unwraps control tuples when Finch passes them
 - Maintains clean architectural boundaries
 - Prevents BadMapError in all test scenarios
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

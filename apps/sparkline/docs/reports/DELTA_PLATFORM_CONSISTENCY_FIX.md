@@ -147,3 +147,10 @@ All 6 tests passing with comprehensive coverage of edge cases.
 
 **DELTA SQUAD MISSION: COMPLETE**
 Platform recommendations now consistent across all fields.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

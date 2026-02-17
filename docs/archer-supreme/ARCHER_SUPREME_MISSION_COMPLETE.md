@@ -520,3 +520,10 @@ Platform transformation ready to begin.
 *Classification: COSMIC CLEARANCE*
 *Authority: UNLIMITED*
 *Confidence: ARCHER LEVEL (100%)*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

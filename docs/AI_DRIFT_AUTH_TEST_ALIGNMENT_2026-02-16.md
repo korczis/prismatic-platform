@@ -342,3 +342,10 @@ test "does NOT bypass auth in production even with AI_DRIFT_REQUIRE_AUTH=false (
 **Session**: AI Drift Auth Test Alignment
 **Authority**: User Directive
 **NO MERCY, NO DOUBTS**: Fully Compliant
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

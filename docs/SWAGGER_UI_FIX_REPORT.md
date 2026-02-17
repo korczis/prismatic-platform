@@ -378,3 +378,10 @@ All Swagger UI rendering issues have been resolved through systematic OpenAPI sc
 **Report Generated**: 2026-01-30
 **Mission Status**: COMPLETE
 **Quality Gate**: PASSED
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

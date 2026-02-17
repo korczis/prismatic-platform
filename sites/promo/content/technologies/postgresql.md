@@ -275,3 +275,10 @@ PostgreSQL was chosen as the platform's primary database because of its extensio
 - [prismatic_storage_ecto](@/apps/prismatic-storage-ecto.md) - PostgreSQL adapter implementing the storage trait
 - [prismatic_storage_core](@/apps/prismatic-storage-core.md) - Storage abstractions and repository protocols
 - [prismatic_perimeter](@/apps/prismatic-perimeter.md) - Security data persistence for assets, ratings, and findings
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

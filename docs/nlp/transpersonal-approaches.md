@@ -380,3 +380,10 @@ Tyto adaptace zdůrazňují, že transpersonální přístupy nejsou univerzáln
 - **[Spirituální bypassing](/glossary/spiritual-bypassing)** - používání spirituálních idejí a praktik k vyhýbání se řešení nevyřešených psychologických problémů
 - **[Transpersonální psychologie](/glossary/transpersonal-psychology)** - odvětví psychologie zabývající se transcendentními nebo spirituálními aspekty lidské zkušenosti
 - **[Transpersonální zkušenost](/glossary/transpersonal-experience)** - zkušenost přesahující běžné hranice self, času a prostoru, zahrnující spirituální, mystické a transcendentní prožitky
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

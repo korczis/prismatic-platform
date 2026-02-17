@@ -124,3 +124,10 @@ Detects conflicts within and between beliefs; computes dissonance scores and res
 ## 🖥 UI
 
 - Conflict dashboard with severity and proposed actions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

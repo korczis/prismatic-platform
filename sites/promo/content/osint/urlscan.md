@@ -331,3 +331,10 @@ API key required for scan submission and advanced search. Browsing public result
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - URL analysis in [EASM](@/glossary/easm.md) threat assessment
 - [HAWKEYE](@/apps/prismatic-hawkeye.md) - Phishing detection in visitor intelligence
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

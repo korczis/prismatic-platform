@@ -310,3 +310,10 @@ advanced orchestration and correlation...
 **Migration Information**: - **Source**: .claude/commands/osint-engines.md - **Migrated**:
 2025-11-13T21:04:46.605696Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
 1.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

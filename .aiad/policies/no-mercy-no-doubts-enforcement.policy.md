@@ -372,3 +372,10 @@ Use `/nmnd-status` to verify doctrine compliance across the ecosystem:
 *Authority: SUPREME COMMAND*
 *Architectural Integration: NABLA/PRISMATIC VERIFIED*
 *Execute without mercy. Act without doubt. Deliver with perfection.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

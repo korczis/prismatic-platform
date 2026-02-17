@@ -630,3 +630,10 @@ The workflow is designed to evolve with your team:
 ---
 
 **Ready to get started?** Run `./scripts/setup-workflow.sh` and create your first feature branch with `mix branch.create feature/your-first-feature`!
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

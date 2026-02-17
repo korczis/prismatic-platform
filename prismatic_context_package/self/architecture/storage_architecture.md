@@ -563,3 +563,10 @@ The storage architecture positions Prismatic Platform for long-term success by:
 - **Supporting scale**: Architecture designed for enterprise-level requirements
 
 This storage system represents a **best-in-class implementation** of storage abstraction patterns, successfully balancing performance, flexibility, and maintainability in a production-ready architecture.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

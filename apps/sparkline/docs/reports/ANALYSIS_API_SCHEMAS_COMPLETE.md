@@ -166,3 +166,10 @@ The schema compilation is successful. There's an unrelated issue in auth_api.ex 
 **Bravo Squad Mission Complete** 🎯
 
 Analysis API schemas with critical PlatformIntelligence support have been successfully delivered and are ready for API contract governance.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

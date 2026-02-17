@@ -263,3 +263,10 @@ The AI Drift system has successfully passed all integration and load tests with 
 ---
 
 *End of Report*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

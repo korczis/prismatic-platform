@@ -174,3 +174,10 @@ This preliminary audit follows forensic evidence standards:
 **Evidence Location**: `docs/reports/prod_vs_staging_evidence/`
 **Next Phase**: Runtime JWT Analysis (Requires Authentication)
 **Authority**: Supreme Command - Controlled Forensic Analysis Mode
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

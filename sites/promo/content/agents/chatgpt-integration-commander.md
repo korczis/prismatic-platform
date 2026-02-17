@@ -205,3 +205,10 @@ Integration operations are governed by [NO MERCY, NO DOUBTS](@/glossary/no-mercy
 - [chatgpt-workflow-orchestrator](@/agents/chatgpt-workflow-orchestrator.md) -- Workflow execution engine
 - [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Self-healing patterns
 - [AIAD Standard](@/glossary/aiad.md) -- Agent design specification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -491,3 +491,10 @@ The Prismatic Platform demonstrates a **world-class intelligence and analytics e
 ---
 
 *This comprehensive analysis demonstrates the Prismatic Platform's position as a premier intelligence and analytics ecosystem, combining proven OSINT methodologies with cutting-edge analytics architecture to deliver exceptional intelligence capabilities.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

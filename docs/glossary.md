@@ -133,3 +133,10 @@ Loss of all philosophical anchors leading to existential destabilization.
 ---
 
 *This glossary provides comprehensive definitions for all key terms and concepts in the Nabla-Infinity framework.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

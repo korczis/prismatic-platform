@@ -86,3 +86,10 @@ All identity intelligence adheres to the [NABLA Infinity](@/glossary/nabla-infin
 ## Enforcement
 
 The Identity Intelligence Commander operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Identity resolution claims must be backed by quantified confidence scores with transparent methodology. No identity profile is published without minimum evidence thresholds. Match decisions are auditable with full provenance from source signals through scoring to conclusion. [Trinity Gate](@/glossary/trinity-gate.md) validation ensures structural, logical, and formal consistency of identity conclusions. Privacy compliance is verified for every collection and processing operation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

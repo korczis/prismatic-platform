@@ -135,3 +135,10 @@ Initiating Navy SEAL operation against deep target: **$1** with aquatic operatio
 | **CRITICAL** | Hostile actor engagement | Emergency extraction procedures |
 
 Engaging Intel OSINT Specialist with Backend Performance Engineer for deep water operations...
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

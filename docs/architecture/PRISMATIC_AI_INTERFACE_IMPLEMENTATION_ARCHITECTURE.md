@@ -9132,3 +9132,10 @@ The platform will achieve full production readiness within the 16-week timeline,
 [x] Provide implementation roadmap and completion timeline
 </todos>
 </update_todo_list>
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

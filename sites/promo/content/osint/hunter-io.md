@@ -233,3 +233,10 @@ Key integration features include:
 - [DNSdumpster](@/osint/dnsdumpster.md) - DNS reconnaissance for domain mapping
 - [Pulsedive](@/osint/pulsedive.md) - Threat intelligence enrichment for discovered indicators
 - [Intelligence X](@/osint/intelx.md) - Dark web and leak search for email exposure
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

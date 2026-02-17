@@ -240,3 +240,10 @@ The Prismatic adapter caches search results with 7-day TTL and full decision tex
 - [Executors](@/osint/executors.md) - Execution proceedings
 - [ARES](@/osint/ares.md) - Entity identification for case parties
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

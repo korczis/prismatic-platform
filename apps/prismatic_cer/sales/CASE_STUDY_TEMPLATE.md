@@ -178,3 +178,10 @@ Prismatic CER je jedina ceska platforma pro automatizaci CER compliance s primym
 
 *Case Study Template v1.0*
 *Prismatic CER Compliance Platform*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

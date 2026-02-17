@@ -241,3 +241,10 @@ Code analysis reveals TWO rendering paths:
 3. **Long-term** (P2):
    - Deprecate and remove legacy rendering path
    - Migrate all old data to canonical format
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

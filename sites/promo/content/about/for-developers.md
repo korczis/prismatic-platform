@@ -189,3 +189,10 @@ If you are a developer evaluating Prismatic, here is what to expect:
 - [Platform Capabilities](@/capabilities/_index.md) -- The full doctrinal framework
 - [Agent Ecosystem](@/agents/_index.md) -- Browse all 434 agents
 - [Glossary](@/glossary/_index.md) -- Precise definitions for platform terminology
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

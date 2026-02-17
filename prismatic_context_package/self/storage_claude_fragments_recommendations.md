@@ -401,3 +401,10 @@ PrismaticStorage.put_canonical(adapter, business_profile)
 - Update based on user feedback
 
 This fragment structure provides comprehensive domain expertise for storage architecture while maintaining practical, actionable guidance for development teams.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

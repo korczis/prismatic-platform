@@ -650,3 +650,10 @@ _This environment configuration follows ADR-0001 (Core System Instructions) and 
 **Last Updated**: December 19, 2024
 **Version**: 0.1.1
 **Maintainer**: Sig Development Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

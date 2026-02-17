@@ -238,3 +238,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/refactor](@/commands/refactor.md) - Safe refactoring with zero-regression guarantee
 - [/fix](@/commands/fix.md) - Bug fix implementation with mandatory [regression tests](@/capabilities/regression-tests.md)
 - [/code](@/commands/code.md) - Core coding implementation and feature development
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

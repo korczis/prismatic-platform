@@ -563,3 +563,10 @@ This milestone provides a clear, dependency-aware path from the completed Sparkl
 Total estimated effort: **31 weight points** across **8 issues** over **2 weeks**.
 
 The approach maintains Sparkline.Core as a pure, user-agnostic kernel while building the necessary business layers for production deployment.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

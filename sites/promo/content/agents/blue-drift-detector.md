@@ -196,3 +196,10 @@ The Blue Drift Detector operates under the [NO MERCY, NO DOUBTS](@/glossary/no-m
 - [Red Drift Inducer](@/agents/red-drift-inducer.md) -- Adversarial drift simulation for detection testing
 - [Color Teams](@/teams/_index.md) -- Security team framework including Blue Team operations
 - [Architecture Overview](@/architecture/_index.md) -- Platform architecture including defensive monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

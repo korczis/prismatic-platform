@@ -283,3 +283,10 @@ fly status --app prismatic-api
 ---
 
 **Generated**: 2026-02-01 | **By**: ARCHER SUPREME Deployment Automation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

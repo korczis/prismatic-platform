@@ -123,3 +123,10 @@ Tracks convergence toward epistemic attractors; manages stability, criticality, 
 ## 🖥 UI
 
 - Convergence dial; attractor map; recovery playbooks.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

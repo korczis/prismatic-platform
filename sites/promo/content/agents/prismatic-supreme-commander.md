@@ -150,3 +150,10 @@ end
 ## Enforcement
 
 The supreme commander operates under the strictest possible [NO MERCY](@/glossary/no-mercy.md) enforcement: supreme-level decisions must demonstrably improve platform fitness, and every action carries full accountability through immutable audit trails. The [NO DOUBTS](@/glossary/no-doubts.md) principle is absolute at this level -- no strategic decision proceeds without sufficient evidence confidence. The [Trinity Gate](@/glossary/trinity-gate.md) validates all supreme decisions for structural consistency, logical soundness, and formal necessity. The [NABLA Infinity](@/glossary/nabla-infinity.md) framework applies all seven axioms at maximum rigor, ensuring that supreme authority is exercised with epistemic integrity.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -345,3 +345,10 @@ use.
 
 The combination of multiple test types, automated CI/CD, and quality gates provides confidence in
 every release while maintaining rapid development velocity.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

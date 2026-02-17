@@ -786,3 +786,10 @@ gh pr create --title "docs: fix API examples and improve clarity"
 - Make your first contribution using this workflow
 - Read [Project Orientation Guide](project-orientation.md) to understand the codebase better
 - Study [Development Guide](../development/README.md) for deeper technical practices
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

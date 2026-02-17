@@ -244,3 +244,10 @@ PrismaticStorageCore.Health.verify_adapter_contracts()
 ---
 
 _This documentation describes the core foundation of Prismatic Storage's trait system and is maintained as part of the overall project documentation._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

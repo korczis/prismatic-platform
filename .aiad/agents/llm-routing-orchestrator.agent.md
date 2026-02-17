@@ -288,3 +288,10 @@ providers - Cost efficiency: <$0.03 per request average
 Medium Predator **Doctrine**: Prismatic Neuroevolution **Status**: Production Ready - **Mycelial
 Integration**: Complete (5 propagation functions) - **RouterV2 Integration**: Complete (genetic data
 access) - **Last Updated**: 2025-11-19
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

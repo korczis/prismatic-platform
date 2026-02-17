@@ -445,3 +445,10 @@ CREATE TABLE config_changes (
 - [Traits System](../traits/README.md) - Trait modeling and evolution
 - [Scenarios](../scenarios/README.md) - Scenario template system
 - [Agent System](../agents/README.md) - Agent configuration and management
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

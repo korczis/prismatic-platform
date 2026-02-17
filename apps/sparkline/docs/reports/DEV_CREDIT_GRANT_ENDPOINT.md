@@ -198,3 +198,10 @@ Potential improvements for future iterations:
 ---
 
 This implementation enables efficient testing workflows while maintaining absolute production safety through multiple protection layers.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

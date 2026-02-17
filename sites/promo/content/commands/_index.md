@@ -282,3 +282,10 @@ The registry's JSONL format enables external tooling integration. CI pipelines v
 The Prismatic Platform's command registry transforms a 93-application, 434-agent system into an approachable interface where a single slash command triggers precisely the right combination of agents, tools, and quality gates for any given task. The declarative AIAD specification format ensures that commands are self-documenting, automatically discoverable, and evolvable without code changes. The 14-domain organization provides navigability at scale, while the typed parameter system and doctrine enforcement blocks guarantee that every invocation meets the platform's quality standards.
 
 The command system continues to grow with each platform evolution cycle. New capabilities surface as new `.cmd.md` files, the indexer incorporates them within milliseconds, and the interaction surface expands without version bumps, router changes, or deployment ceremonies. This is the design goal realized: a platform where adding capability is as simple as writing a Markdown file.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

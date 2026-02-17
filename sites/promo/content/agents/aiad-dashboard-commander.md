@@ -130,3 +130,10 @@ All dashboard operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no
 - [Architecture Overview](@/architecture/_index.md) -- Platform architecture including observability layer
 - [Applications](@/apps/_index.md) -- Platform applications monitored on dashboards
 - [Color Teams](@/teams/_index.md) -- Security teams with dedicated dashboard views
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

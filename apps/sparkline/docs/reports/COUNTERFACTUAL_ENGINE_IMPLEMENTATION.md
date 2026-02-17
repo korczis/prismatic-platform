@@ -221,3 +221,10 @@ The Counterfactual Engine successfully delivers focused, actionable "what if" an
 The deterministic, research-backed approach ensures reliable predictions while maintaining ultra-fast performance well under the 150ms target.
 
 **Status**: ✅ READY FOR PRODUCTION
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

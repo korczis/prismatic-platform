@@ -92,3 +92,10 @@ Re-verification frequency is determined by finding severity and time since closu
 ## Enforcement
 
 Regression monitoring is enforced under the [NO MERCY](@/glossary/no-mercy.md) doctrine with absolute deployment blocking authority. No override mechanism exists for regression gate failures. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that all regression determinations are based on measurable trap execution results, not on assumptions about code change safety. The [NABLA Infinity](@/glossary/nabla-infinity.md) time decay axiom drives periodic re-verification of closed findings, ensuring that closure confidence remains calibrated to the current state of the platform rather than reflecting historical assessments that may no longer be valid.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

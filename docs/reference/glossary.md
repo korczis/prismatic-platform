@@ -452,3 +452,10 @@ ensuring that user-provided content is treated as data rather than executable co
   updates
 - [Cross-Reference Guide](../_meta/cross-reference-guide.md) - Linking standards
 - [Maintenance Process](../_meta/maintenance-process.md) - Regular review procedures
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

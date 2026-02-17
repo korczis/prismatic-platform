@@ -366,3 +366,10 @@ In educational contexts, ∇⁹ enables:
 ---
 
 *This chapter establishes the self-modeling and identity formation capabilities that enable agents to develop coherent, integrated understanding of their own nature and place in the world.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

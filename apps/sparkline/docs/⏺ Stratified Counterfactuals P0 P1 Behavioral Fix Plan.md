@@ -491,3 +491,10 @@ curl -X POST https://sparkline-staging.fly.dev/api/v1/analyze_jwt \
 ---
 
 **End of Plan**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

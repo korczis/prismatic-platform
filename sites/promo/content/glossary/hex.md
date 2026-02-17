@@ -213,3 +213,10 @@ The Prismatic Platform's CI pipeline enforces:
 
 - [Architecture](@/architecture/_index.md) - Platform architecture and dependency strategy
 - [Technologies](@/technologies/_index.md) - Technology stack and key packages
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

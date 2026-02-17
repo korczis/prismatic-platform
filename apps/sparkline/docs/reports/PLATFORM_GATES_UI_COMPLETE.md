@@ -138,3 +138,10 @@ Platform Decision Gates
 - [x] Consistent with existing Dev Console styling
 
 **Mission Complete!** The Platform Decision Gates section is now fully integrated into the Sparkline Dev Console with comprehensive display of gate evaluation results.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

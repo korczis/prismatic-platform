@@ -101,3 +101,10 @@ Epistemická_anihilace -->|vede k| Psychologická_obnova
 ## **Závěr**
 
 **Epistemická anihilace** je komplexní proces, který začíná **epistemickou krizí**, kdy se naše dosavadní rámce chápání světa zpochybní. Tento proces může být **vyvolán různými faktory**, včetně nových informací, sociálních změn, či vnitřních konfliktů. Pokud nejsou tyto nové informace integrovány do stávajícího porozumění světu, může to vést k **dezintegraci osobního vnímání a racionality**, což vyústí v **epistemickou anihilaci**. Tento proces může být bolestivý a vyvolat silné psychologické reakce, ale v některých případech také poskytuje příležitost pro **nový začátek** a vytvoření **silnějších a adaptivnějších epistemických rámců**.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

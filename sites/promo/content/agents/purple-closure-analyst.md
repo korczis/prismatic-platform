@@ -86,3 +86,10 @@ Historical false closure data informs the analyst's evaluation priorities. Findi
 ## Enforcement
 
 Closure decisions are governed by the [NO MERCY](@/glossary/no-mercy.md) doctrine with absolute zero tolerance for premature or unverified closure. No finding transitions to CLOSED without satisfying all four closure conditions. Self-certification is prohibited -- defensive teams cannot validate their own work. The [NABLA Infinity](@/glossary/nabla-infinity.md) provenance axiom requires that every closure decision includes the complete evidence chain supporting the determination. False closures that are detected after the fact trigger immediate investigation and are tracked as epistemic failure metrics that inform future closure evaluation rigor.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

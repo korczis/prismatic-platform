@@ -210,3 +210,10 @@ config :prismatic_evolution, Prismatic.Evolution.DarwinianCoordinator,
 - [SEADF Framework](@/glossary/seadf.md) -- Self-evolving development framework
 - [Trinity Gate](@/glossary/trinity-gate.md) -- Three-layer validation gate
 - [Mycelial Network](@/glossary/mycelial-network.md) -- Cross-domain pattern propagation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

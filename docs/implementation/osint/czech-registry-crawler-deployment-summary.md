@@ -343,3 +343,10 @@ The Czech Registry Investigation System is **fully deployed and ready for immedi
 ```bash
 mix czech_registry.investigate "Zdenek Svoboda"
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

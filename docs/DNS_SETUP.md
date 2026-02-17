@@ -300,3 +300,10 @@ deploy:api:production (auto)
 ---
 
 **Generated**: 2026-02-01 | **By**: ARCHER SUPREME DNS Configuration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

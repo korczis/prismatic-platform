@@ -469,3 +469,10 @@ iex -S mix
 *Session Date*: 2025-11-14
 *Completion Time*: ~2.5 hours
 *Next Milestone*: Step 3 (5-6 hours estimated)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

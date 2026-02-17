@@ -342,3 +342,10 @@ fly deploy --app sparkline-staging --remote-only
 **Authority**: P0 Implementation Protocol
 **Validation**: Surgical precision with minimal blast radius
 **Status**: READY FOR P0 VALIDATION
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

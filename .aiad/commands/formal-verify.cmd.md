@@ -183,3 +183,10 @@ command-spec:
     - benchmark_data
     - compliance_status
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

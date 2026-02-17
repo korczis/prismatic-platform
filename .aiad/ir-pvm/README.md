@@ -454,3 +454,10 @@ Part of the Prismatic Platform. See root LICENSE file.
 **Last Updated**: 2025-11-14
 **Status**: Step 1 Complete, Step 2 Ready
 **Next Command**: "Proceed implementation – Step 2: IR validator & invariants"
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

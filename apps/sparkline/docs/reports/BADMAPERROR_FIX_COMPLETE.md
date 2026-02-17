@@ -83,3 +83,10 @@ Key changes:
 ✅ Clean boundaries maintained (no tuple acceptance in business logic)
 
 The BadMapError is **ELIMINATED** with proper architectural boundaries.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

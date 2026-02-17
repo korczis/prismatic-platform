@@ -254,3 +254,10 @@ The scanner leverages Git Trees for file enumeration and parallel workers for co
 - [/quality-evolve](@/commands/quality-evolve.md) - Quality-focused evolution targeting specific quality domains
 - [/optimize](@/commands/optimize.md) - Performance optimization with measurement validation
 - [/pattern](@/commands/pattern.md) - AI pattern lookup and pattern library access
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

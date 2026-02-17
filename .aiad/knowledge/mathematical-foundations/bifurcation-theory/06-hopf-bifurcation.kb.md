@@ -457,3 +457,10 @@ Two pairs of eigenvalues on imaginary axis simultaneously:
 ---
 
 **Tags**: `hopf`, `bifurcation`, `limit-cycle`, `oscillation`, `periodic-orbit`, `codimension-1`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

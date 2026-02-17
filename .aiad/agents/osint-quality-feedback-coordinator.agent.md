@@ -26,3 +26,10 @@ patterns |
 - Receives quality events from all 85 OSINT agents - Publishes consolidated metrics to quality
 dashboard - Propagates improvements through mycelial network - Coordinates with core quality
 infrastructure
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -74,3 +74,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **Specialization**: M&A Due Diligence
 **Created**: 2025-10-03
 **Alpine Achievement**: Built in 2 hours, production-ready
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

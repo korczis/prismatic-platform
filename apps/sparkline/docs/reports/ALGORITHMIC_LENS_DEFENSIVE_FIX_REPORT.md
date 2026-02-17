@@ -121,3 +121,10 @@ AlgorithmicLens: Unexpected platform_gates type
 
 ## Conclusion
 The AlgorithmicLens module is now production-hardened with extreme defensive programming. It will handle any malformed input gracefully, always return valid results, and provide clear logging for debugging. This eliminates the critical BadMapError crashes while maintaining full backward compatibility.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

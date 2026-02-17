@@ -91,3 +91,10 @@ This fix ensures that:
 - **Date**: January 11, 2025
 - **Status**: ✅ Fix Verified and Working
 - **Test Result**: All checkout URLs use correct hostname format
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

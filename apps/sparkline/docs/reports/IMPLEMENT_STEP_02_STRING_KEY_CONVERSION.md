@@ -250,3 +250,10 @@ grep -n "ensure_string_keys" lib/sparkline_web/controllers/api/v1/analysis_json.
 **ATOM KEY GUARANTEE**: ZERO atom keys remain at any nesting level
 **EVIDENCE**: All changes documented with exact file paths and line numbers
 **NEXT ACTION**: Ready for STEP 3 implementation when authorized
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

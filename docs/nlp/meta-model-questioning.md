@@ -227,3 +227,10 @@ Výzkumy v oblasti kognitivní psychologie, psychoterapie a neurovědy poskytuj�
 - **Transformační gramatika** - lingvistická teorie Noama Chomského o vztahu mezi hloubkovou a povrchovou strukturou jazyka - [Odkaz do glosáře](/glossary/transformational_grammar.md)
 - **Univerzální kvantifikátory** - slova jako vždy, nikdy, všichni, nikdo - [Odkaz do glosáře](/glossary/universal_quantifiers.md)
 - **Vymazávání** - proces vynechávání informací při komunikaci - [Odkaz do glosáře](/glossary/deletion.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

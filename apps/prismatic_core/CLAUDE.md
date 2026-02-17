@@ -761,3 +761,10 @@ PrismaticCore.Utils.UUID.valid_uuid?(test_uuid)
 ---
 
 _This documentation describes the core foundation library of the Prismatic Platform, providing shared functionality and abstractions used throughout the ecosystem._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

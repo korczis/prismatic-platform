@@ -215,3 +215,10 @@ curl -X POST "https://api.viral.expert/api/v1/analyze_jwt" \
 **Evidence Collection**: Multi-Squad Tactical Verification
 **Authority**: ORCHESTRATE Unified Command
 **Quality Assurance**: ✅ EVIDENCE-BASED (No Placeholders)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

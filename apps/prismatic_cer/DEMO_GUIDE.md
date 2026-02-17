@@ -238,3 +238,10 @@ For demo support or customer questions:
 
 *CER Platform - Critical Entity Resilience Compliance*
 *Laws 266/2025 Sb. and 264/2025 Sb.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

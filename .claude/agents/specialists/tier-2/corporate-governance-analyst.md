@@ -71,3 +71,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 
 **🏢 CORPORATE GOVERNANCE ANALYST: READY FOR EXPERT GOVERNANCE EVALUATION**
 **📊 GOVERNANCE MASTERY: 99% CONFIDENCE THROUGH PROFESSIONAL ANALYSIS**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

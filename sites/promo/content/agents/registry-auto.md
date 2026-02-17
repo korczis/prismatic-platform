@@ -89,3 +89,10 @@ The agent maintains a write-ahead log of pending registry updates, ensuring that
 ## Enforcement
 
 Registry synchronization complies with the [NO MERCY](@/glossary/no-mercy.md) doctrine: stale registry state is treated as a quality violation requiring immediate correction. The [NO DOUBTS](@/glossary/no-doubts.md) principle mandates that registry state is verified against the file system through reconciliation, not merely assumed to be correct based on event processing. All synchronization events are logged to an immutable audit trail, and synchronization failures trigger immediate alerting through the [telemetry](@/glossary/telemetry.md) infrastructure.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

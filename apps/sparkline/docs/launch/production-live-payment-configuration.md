@@ -285,3 +285,10 @@ The production environment is now configured with live Dodo payment processing:
 **Credentials**:
 - Login: `linh@futuretics.com` / `TempOp2025!`
 - First checkout URL: https://checkout.dodopayments.com/session/cks_0NWmGEZkGV3OyFmsIBg8O
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -823,3 +823,10 @@ mcp_exec "mix format"
 ---
 
 _This ADR establishes MCP as a production-critical self-healing platform, completing the infrastructure, adding autonomous remediation capabilities, and proving reliability through dogfooding._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

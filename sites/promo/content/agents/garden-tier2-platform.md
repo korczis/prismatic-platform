@@ -104,3 +104,10 @@ The [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine applies to 
 - [**garden-tier1-production**](@/agents/garden-tier1-production.md) (L3) - Manages higher-priority production repositories with tighter monitoring cycles
 - [**garden-tier3-libraries**](@/agents/garden-tier3-libraries.md) (L3) - Manages lower-priority library repositories with less frequent synchronization
 - [**gardener-supreme**](@/agents/gardener-supreme.md) (L3) - Strategic oversight coordinating priorities across all GARDEN tiers
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

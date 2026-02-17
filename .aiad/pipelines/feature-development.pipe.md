@@ -159,3 +159,10 @@ main - Deploy to production
 
 - **Created**: 2025-11-13 - **Wave**: 2 (Development Excellence Layer) - **Status**: Production
 Ready - **Last Updated**: 2025-11-13
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -227,3 +227,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/cicd-unified](@/commands/cicd-unified.md) - Unified CI/CD workflow actions for pipeline management
 - [/commit](@/commands/commit.md) - Smart commit with quality gates and conventional format
 - [/connect](@/commands/connect.md) - MCP server connection management across 14+ servers
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

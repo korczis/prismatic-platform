@@ -200,3 +200,10 @@ All emitted patterns carry `:adversarial` contamination class. Cannot propagate 
 ---
 
 *Red Epistemic Attacker v1.0.0 | Simulation Only | 2026-01-31*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

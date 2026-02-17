@@ -119,3 +119,10 @@ TURBO FLASH [OK] 23s
 **Integration**: Full /auto + /evolve pipeline support
 
 *Speed is the ultimate advantage. Act now, perfect later, learn always.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

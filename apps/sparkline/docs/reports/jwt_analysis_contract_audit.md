@@ -672,3 +672,10 @@ jq 'has("interpretation") and has("platform_intelligence")' output.json
 **📊 COMPLIANCE SCORE**: 3/10 - Major contract drift detected
 **🎯 TARGET**: 10/10 - Full golden standard compliance
 **⏰ ETA**: 6.5 hours total implementation time across 3 phases
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

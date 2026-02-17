@@ -193,3 +193,10 @@ This foundation enables parallel development across all squads while maintaining
 **Version**: 1.0.0
 **GitLab Issue**: #1224
 **Status**: RESOLVED ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

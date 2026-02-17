@@ -267,3 +267,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/osint-engines](@/commands/osint-engines.md) - Multi-engine OSINT provider coordination and management
 - [/delta-force](@/commands/delta-force.md) - Precision OSINT operations with surgical data extraction
 - [/navy-seal](@/commands/navy-seal.md) - Deep-water OSINT operations in restricted information spaces
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -732,3 +732,10 @@ Week 1:
 **Last Updated:** October 2025
 **Target:** €34k-€42k Month 1, €50k+ Month 2
 **Success Rate Required:** 1.4% overall conversion (outreach → paid pilot)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

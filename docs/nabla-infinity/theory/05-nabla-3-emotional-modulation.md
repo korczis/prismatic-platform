@@ -212,3 +212,10 @@ Common failure modes at ∇³ include:
 ---
 
 *This chapter establishes the emotional and affective reasoning capabilities that enable agents to operate effectively in emotionally complex environments.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

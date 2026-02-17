@@ -237,3 +237,10 @@ Doporučené reporty: `Prometheus + Grafana` nebo `LiveDashboard` panely.
 ---
 
 Hotovo. Přesně tohle chtěl auditor i budoucí teď-hned kolega, co ti v pátek večer rozbije staging.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

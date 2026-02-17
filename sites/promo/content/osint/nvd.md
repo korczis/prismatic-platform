@@ -224,3 +224,10 @@ The local PostgreSQL mirror enables sub-millisecond vulnerability lookups for ca
 - [MITRE ATT&CK](@/osint/mitre-attack.md) - Technique mapping for exploited vulnerabilities
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Vulnerability-based security ratings
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

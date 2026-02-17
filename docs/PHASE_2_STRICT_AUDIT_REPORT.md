@@ -154,3 +154,10 @@ The Phase 2 Asset Discovery pipeline has been successfully converted to STRICT m
 **Implemented By**: Claude (Opus 4.1)
 **Date**: 2026-02-02
 **Authority**: CANONICAL_MVP_SPECIFICATION.md
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -150,3 +150,10 @@ mix spec_coverage --threshold 80 --fail-below
 
 **Classification**: QUALITY ASSURANCE | **Authority**: TACTICAL
 **Created**: 2025-12-23 | **Origin**: AIAD Auto-Evolution Session Reflection
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

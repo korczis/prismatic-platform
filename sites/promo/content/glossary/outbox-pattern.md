@@ -273,3 +273,10 @@ Change Data Capture (CDC) using tools like Debezium is the closest alternative, 
 
 - [Architecture](@/architecture/_index.md) - Platform architecture overview
 - [Technologies](@/technologies/_index.md) - Technology stack details
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

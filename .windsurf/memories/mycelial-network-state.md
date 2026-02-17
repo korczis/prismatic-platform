@@ -441,3 +441,10 @@ cleanup:
 **Memory Status**: ACTIVE
 **Checksum**: sha256:pending_calculation
 **Next Auto-Save**: +5 minutes
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

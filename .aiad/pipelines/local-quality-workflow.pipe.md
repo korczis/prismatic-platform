@@ -196,3 +196,10 @@ Developers unsure which commands to run - Push failures due to misaligned checks
 
 **Evolution Source**: CI/CD Diagnostic Session 2025-11-28 **Implementation Priority**: High
 **Validation**: Mirrors .github/workflows/quality-gates.yml
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

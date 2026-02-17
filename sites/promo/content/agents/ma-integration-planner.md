@@ -214,3 +214,10 @@ config :prismatic_ma, Prismatic.MA.IntegrationPlanner,
 - [AIAD Standard](@/glossary/aiad.md) -- Agent specification framework
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework for evidence-based planning
 - [SEADF](@/glossary/seadf.md) -- Self-healing subsystem integration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -177,3 +177,10 @@ If `auth.token_invalid` signals cluster (> 3 in 120 seconds) with distinct token
 **Domain**: Epistemic Defense (Auth Boundary)
 
 *Specialist agent providing authentication boundary evidence to the Blue Team Commander through continuous monitoring of prismatic_perimeter security modules.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

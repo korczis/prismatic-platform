@@ -300,3 +300,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/ghost-recon](@/commands/ghost-recon.md) - Maximum stealth intelligence operations
 - [/osint-engines](@/commands/osint-engines.md) - Multi-engine OSINT source coordination and parallel querying
 - [/czech-autocrawler-supreme](@/commands/czech-autocrawler-supreme.md) - Czech Registry intelligence with 3NL processing
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

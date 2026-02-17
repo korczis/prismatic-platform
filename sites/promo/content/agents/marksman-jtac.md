@@ -207,3 +207,10 @@ config :prismatic_tactical, Prismatic.Tactical.MarksmanJTAC,
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework for target intelligence
 - [Mycelial Network](@/glossary/mycelial-network.md) -- Inter-agent coordination infrastructure
 - [SEADF](@/glossary/seadf.md) -- Self-healing target identification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

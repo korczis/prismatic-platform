@@ -881,3 +881,10 @@ The Prismatic Enterprise Pilot Program provides a clear, executable path to rapi
 **Last Updated**: October 6, 2025  
 **Author**: Prismatic Platform Architecture Team  
 **Classification**: Business Confidential
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

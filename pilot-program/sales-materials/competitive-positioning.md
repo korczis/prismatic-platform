@@ -476,3 +476,10 @@ This competitive positioning framework provides the foundation for winning again
 **Last Updated:** October 6, 2025  
 **Classification:** Sales - Confidential  
 **Approval Required:** Sales Director and Product Marketing
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -114,3 +114,10 @@ Dynamic analysis monitors actual LLM client calls at runtime, tracking which res
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine prohibits deployment of code with known LLM client pattern violations. Every call site must correctly handle all documented response patterns including error cases and metadata. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that pattern analysis results include specific remediation guidance for each violation, enabling developers to resolve issues without consulting additional documentation. All pattern verification results pass through the [Trinity Gate](@/glossary/trinity-gate.md) validation framework, ensuring structural consistency of the analysis, logical consistency of violation classifications, and formal verification of contract compliance claims. The [NABLA Infinity](@/glossary/nabla-infinity.md) framework governs the epistemic rigor of pattern detection, requiring that violation claims are backed by concrete AST evidence with full provenance chains.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

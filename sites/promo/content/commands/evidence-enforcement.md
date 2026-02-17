@@ -212,3 +212,10 @@ Evidence enforcement is the operational bridge between the NABLA Infinity episte
 - [/migrate](@/commands/migrate.md) - Safe migration planning with rollback strategies
 - [/integrate](@/commands/integrate.md) - Cross-system integration design and implementation
 - [/evolve](@/commands/evolve.md) - Living AIAD ecosystem evolution with 5-phase cycle
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

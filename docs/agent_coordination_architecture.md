@@ -1258,3 +1258,10 @@ The system is designed for production deployment with battle-tested patterns fro
 - `/Users/korczis/dev/prismatic-platform/apps/prismatic/lib/prismatic/agent_coordination/orchestrator.ex`
 - `/Users/korczis/dev/prismatic-platform/apps/prismatic/lib/prismatic/agent_coordination/workflow.ex`
 - `/Users/korczis/dev/prismatic-platform/apps/prismatic/lib/prismatic/agent_coordination/load_balancer.ex`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

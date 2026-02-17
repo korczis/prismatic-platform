@@ -156,3 +156,10 @@ iex -S mix
 ---
 
 **Mission Status**: COMPLETE - All objectives achieved with tactical precision.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

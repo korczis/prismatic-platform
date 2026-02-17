@@ -328,3 +328,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/quality-gates](@/commands/quality-gates.md) - Enforce quality gate checkpoints
 - [/quality-enforce](@/commands/quality-enforce.md) - Progressive [quality debt](@/glossary/quality-debt.md) elimination
 - [/regression-check](@/commands/regression-check.md) - Execute 25 custom [Credo](@/glossary/credo.md) regression checks
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

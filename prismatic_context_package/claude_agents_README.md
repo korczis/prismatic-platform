@@ -232,3 +232,10 @@ Agents can be customized by:
 ---
 
 **The agent system provides comprehensive expert assistance for all aspects of Prismatic Storage platform development, ensuring high-quality, consistent, and maintainable code across the entire project lifecycle.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

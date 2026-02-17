@@ -127,3 +127,10 @@ The Email Intelligence Specialist operates under [NO MERCY, NO DOUBTS](@/glossar
 - [**delta-force-specialist**](@/agents/delta-force-specialist.md) (L3) - Precision intelligence operations targeting specific high-value objectives
 - [**falcon-strike-specialist**](@/agents/falcon-strike-specialist.md) (L3) - Rapid deployment intelligence operations with real-time monitoring
 - [**ghost-recon-specialist**](@/agents/ghost-recon-specialist.md) (L3) - Stealth intelligence collection with maximum operational security
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

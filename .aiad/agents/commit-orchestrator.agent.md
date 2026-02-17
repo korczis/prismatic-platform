@@ -361,3 +361,10 @@ The commit orchestration patterns learned from this session will propagate acros
 ---
 
 *Revolutionary agent evolved from successful ARCHER SUPREME patterns for intelligent atomic commit orchestration with zero regression and maximum organizational efficiency.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

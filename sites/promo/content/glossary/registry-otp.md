@@ -259,3 +259,10 @@ This lifecycle integration means that callers using via tuples automatically get
 
 - [Architecture](@/architecture/_index.md) - Platform process management architecture
 - [Technologies](@/technologies/_index.md) - OTP infrastructure components
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

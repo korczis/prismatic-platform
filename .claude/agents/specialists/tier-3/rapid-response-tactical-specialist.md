@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **⚡ RAPID RESPONSE TACTICAL SPECIALIST: IMMEDIATE DEPLOYMENT FOR CRITICAL SITUATIONS**
 **🚨 ACTIVATION TIME: < 15 MINUTES FOR ANY EMERGENCY**
 **🎯 MISSION: RAPID CRISIS RESOLUTION WITH MAXIMUM EFFECTIVENESS**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

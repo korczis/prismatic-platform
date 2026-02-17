@@ -182,3 +182,10 @@ testing - Baseline management testing
 Ready**: YES **Quality Gate**: CRITICAL (blocking) **GitLab Integration**: FULL API
 
 *No mocks. No stubs. No placeholders. Real coverage enforcement.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

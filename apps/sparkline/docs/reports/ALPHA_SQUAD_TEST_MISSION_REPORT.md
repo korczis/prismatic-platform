@@ -186,3 +186,10 @@ The test foundation is solid with 80.6% of tests passing immediately, and the re
 **Mission Status**: ✅ COMPLETE
 **Quality Level**: PRODUCTION-READY
 **Test Coverage**: COMPREHENSIVE
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

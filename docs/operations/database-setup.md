@@ -990,3 +990,10 @@ psql -c "CHECKPOINT;"
 ---
 
 **Database setup and maintenance are critical for application reliability and performance. Regular monitoring, maintenance, and backup verification are essential operational practices.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

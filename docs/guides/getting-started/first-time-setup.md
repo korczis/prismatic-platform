@@ -577,3 +577,10 @@ After completing this setup:
 - Join code reviews to learn faster
 - Set up git hooks for automatic quality checks
 - Use `iex -S mix` for interactive development
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

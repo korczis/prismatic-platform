@@ -26,3 +26,10 @@ handoff mechanism.
 **Python-centric:** It uses Python for code execution and scripting. - **UWDS Integrated:** It
 operates within the UWDS framework, ensuring session continuity. - **Quality Compliant:** The agent
 is required to adhere to all Prismatic Platform quality standards.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

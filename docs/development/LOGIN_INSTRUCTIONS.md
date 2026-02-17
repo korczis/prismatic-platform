@@ -284,3 +284,10 @@ Currently not implemented, but the infrastructure exists:
 **Last Updated**: 2025-10-11
 **Test User Created**: admin@prismatic.local
 **Status**: ✅ Working and tested
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

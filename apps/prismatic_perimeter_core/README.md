@@ -1,9 +1,14 @@
 # Prismatic Perimeter Core
+## Abstract
+
+[PROMPT: Describe this application.]
+
+
 
 > Core components for External Attack Surface Management (EASM) including workspaces, evidence chains, and audit infrastructure.
 
-[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
-[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 [![Status](https://img.shields.io/badge/Status-production-green.svg)]()
 [![Domain](https://img.shields.io/badge/Domain-osint-blue.svg)]()
 
@@ -61,7 +66,7 @@
   domain: "client-a.com",
   tenant_id: "tenant_123"
 })
-```
+```elixir
 
 ### Record Evidence
 
@@ -72,20 +77,20 @@
   source: :shodan,
   data: %{cve: "CVE-2024-1234", severity: :high}
 })
-```
+```text
 
 ### Calculate Risk
 
 ```elixir
 {:ok, risk} = PrismaticPerimeterCore.Risk.calculate(workspace.id)
 # => %{score: 0.45, level: :medium}
-```
+```text
 
 ---
 
 ## Architecture
 
-```
+```elixir
 lib/prismatic_perimeter_core/
 ├── application.ex      # OTP Application
 ├── workspace.ex        # Workspace management
@@ -94,9 +99,21 @@ lib/prismatic_perimeter_core/
 ├── risk.ex             # Risk calculations
 └── discovery/
     └── base.ex         # Base discovery
-```
+```text
 
 ---
+
+
+---
+
+## 5. Platform Integration
+
+This application is deeply integrated into the Prismatic Platform ecosystem:
+
+- **[Glossary (docs/PLATFORM_GLOSSARY.md)]**: Technical terminology used in this application is defined in the centralized platform glossary.
+- **[Prismatic Academy (/academy)]**: Interactive learning paths and tutorials for this component are available in the Academy.
+- **[Prismatic Labs (/labs)]**: Experimental configurations and stress-testing scenarios for this application can be launched in the Labs.
+- **[Prismatic IDE (/ide)]**: Open this application's source code in the integrated development environment for live modification.
 
 ## Testing
 
@@ -126,3 +143,14 @@ mix test
 ---
 
 **Part of the [Prismatic Platform](../../README.md)** - Enterprise-grade unified intelligence operations platform.
+
+---
+---
+---
+---
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

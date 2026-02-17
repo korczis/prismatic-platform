@@ -165,3 +165,10 @@ The following critical field analysis **CANNOT BE COMPLETED** without authentica
 **Next Phase**: Runtime JWT Analysis requires authentication access
 **Authority**: Supreme Command - Controlled Diff Analysis Mode
 **Evidence**: Complete infrastructure analysis, runtime analysis blocked
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

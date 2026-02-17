@@ -381,3 +381,10 @@ apps/prismatic_web/lib/prismatic_web/ops/black_ops/
 **Confidence Level**: Absolutely justified by results
 
 **Next Mission**: Ready for anything more challenging the platform requires.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../../docs/ghl/README.md)

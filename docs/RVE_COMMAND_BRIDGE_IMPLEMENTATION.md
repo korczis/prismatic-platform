@@ -202,3 +202,10 @@ The RVE Command Bridge is production-ready with:
 - ✅ Performance monitoring hooks
 
 The system can be safely deployed and will provide secure, auditable command execution capabilities for the Prismatic Platform.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

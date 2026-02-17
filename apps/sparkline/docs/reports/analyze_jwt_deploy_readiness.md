@@ -179,3 +179,10 @@ end
 ---
 
 **FINAL VERDICT: The JWT Contract Guard infinite loop fix is production-ready and safe to deploy immediately.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

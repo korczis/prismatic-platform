@@ -394,3 +394,10 @@ The system is designed to be bulletproof, extensible, and maintainable, providin
 ---
 
 *This architecture puts the Prismatic foundations on steroids, creating a bulletproof system that leverages the full power of Elixir/BEAM while maintaining clean, testable, and extensible code.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

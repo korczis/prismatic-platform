@@ -1085,3 +1085,10 @@ verzuz-be/
 **Date**: 2025-11-19
 **Implementation Completed**: 2025-11-19
 **Status**: ✅ **DEPLOYMENT COMPLETE**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

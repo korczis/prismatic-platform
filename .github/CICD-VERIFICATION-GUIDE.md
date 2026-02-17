@@ -551,3 +551,10 @@ The GitHub CI/CD pipeline is **fully automated** and will run on every push to `
 
 **Last Updated**: 2025-11-16
 **Status**: Production Ready
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

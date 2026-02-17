@@ -186,3 +186,10 @@ All simulation outputs comply with [NABLA Infinity](@/glossary/nabla-infinity.md
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that all simulation-based decisions include explicit confidence intervals and convergence diagnostics. The [NO DOUBTS](@/glossary/no-doubts.md) principle mandates that simulations are validated against known analytical solutions where available, and that convergence is demonstrated before results are published. No simulation result enters a decision pipeline without quantified uncertainty bounds.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -125,3 +125,10 @@ The Evolution Executor operates under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-
 - [**evolution-orchestrator-supreme**](@/agents/evolution-orchestrator-supreme.md) (L3) - Evolutionary strategy and plan approval
 - [**evolution-analyzer-specialist**](@/agents/evolution-analyzer-specialist.md) (L3) - Ecosystem health assessment for fitness baseline
 - [**cascade-quality-specialist**](@/agents/cascade-quality-specialist.md) (L3) - CASCADE pattern definitions for quality evolution
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

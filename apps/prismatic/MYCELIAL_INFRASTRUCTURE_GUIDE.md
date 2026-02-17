@@ -773,3 +773,10 @@ Prismatic.Runtime.MetricsExporter.push_statsd()
 **End of Guide**
 
 For questions or issues, see [GitHub Issues](https://github.com/prismatic/prismatic-platform/issues) or [Slack #runtime](https://prismatic.slack.com/archives/runtime).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -127,3 +127,10 @@ This will make the UI more self-documenting and prevent future confusion.
 ## Mission Status: ✅ COMPLETE
 
 Minimal, backward-compatible fix that adds semantic clarity without breaking existing functionality.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

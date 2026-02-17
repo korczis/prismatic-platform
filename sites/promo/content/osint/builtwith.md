@@ -312,3 +312,10 @@ The platform periodically re-profiles monitored domains, comparing current techn
 - [Censys](@/osint/censys.md) - Certificate and service data for cross-validation
 - [FullHunt](@/osint/fullhunt.md) - Attack surface discovery with technology detection
 - Wappalyzer - Alternative technology detection platform
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

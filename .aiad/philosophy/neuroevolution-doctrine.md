@@ -581,3 +581,10 @@ prismatic_nature:
 **Authority**: ARCHER SUPREME Command
 **Integration**: AIAD Standard v2.3.0 (Neuroevolution Edition)
 **Status**: Official Architectural Doctrine
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

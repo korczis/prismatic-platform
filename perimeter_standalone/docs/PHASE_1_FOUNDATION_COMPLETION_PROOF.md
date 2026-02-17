@@ -181,3 +181,10 @@ Found: 6 endpoint starts
 **Authority**: ORCHESTRATE Strategic Command
 **Compliance**: ABSOLUTE RULES 100% FOLLOWED
 **Evidence**: Verbatim script output captured
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

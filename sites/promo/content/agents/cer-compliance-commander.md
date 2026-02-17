@@ -195,3 +195,10 @@ config :prismatic_compliance, Prismatic.Compliance.CER.Commander,
 - [**compliance-auditing-specialist**](@/agents/compliance-auditing-specialist.md) -- Audit lifecycle management and findings resolution
 - [NIS2 Directive](@/glossary/nis2.md) -- EU Network and Information Security Directive 2022/2555
 - [ZKB](@/glossary/zkb.md) -- Czech Cybersecurity Act implementation measure 264/2025 Sb.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

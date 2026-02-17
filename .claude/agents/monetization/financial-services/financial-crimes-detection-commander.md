@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **🏦 FINANCIAL CRIMES DETECTION COMMANDER: AML/KYC INTELLIGENCE SPECIALIST**
 **💰 REVENUE POTENTIAL: €300K-2M ANNUAL PER MAJOR BANK**
 **⚡ TIME TO MARKET: 8-12 WEEKS FOR CORE PLATFORM**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

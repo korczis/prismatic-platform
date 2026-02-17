@@ -53,3 +53,10 @@ For new developers:
 - [Coding Standards](../guides/coding-standards.md) - Code quality guidelines
 - [Deployment Procedures](../operations/deployment-procedures.md) - How to deploy the system
 - [Troubleshooting](../operations/troubleshooting.md) - Common issues and solutions
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -165,3 +165,10 @@ Multi-agent koordinovaná operace úspěšně dokončena s maximální efektivit
 ---
 
 *Tato operace demonstruje nejmodernější capabilities v oblasti business intelligence, multi-agent coordination, a comprehensive due diligence s využitím advanced Czech database integration a real-time analytical dashboards.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

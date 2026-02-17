@@ -453,3 +453,10 @@ done
 **Report Generated**: 2026-01-23 15:45:00 UTC
 **Next Review Date**: 2026-01-30
 **Classification**: CONFIDENTIAL - INTERNAL USE ONLY
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

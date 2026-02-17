@@ -173,3 +173,10 @@ The DevSparklineConsole now properly receives extracted text through:
 ## Mission Status: COMPLETE ✅
 
 The vision perception pipeline now properly extracts text from images including memes and quote cards when an OpenAI API key is configured. The fix is minimal, surgical, and maintains all existing safety limits and budget ceilings.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -178,3 +178,10 @@ Core does not directly enforce NABLA axioms but provides the type system and pro
 - [Quality Gates](@/capabilities/quality-gates.md) -- Core protocols verified through comprehensive contract tests
 - [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Error types and validation protocols supporting platform-wide self-recovery
 - [AIAD Standard](@/capabilities/aiad-standard.md) -- Core abstractions define the foundation for AIAD component interoperability
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

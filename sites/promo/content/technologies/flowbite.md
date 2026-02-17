@@ -189,3 +189,10 @@ Flowbite was selected for the Prismatic Platform because of its combination of s
 - [prismatic_web](@/apps/prismatic-web.md) - All Flowbite-powered dashboard interfaces across the platform
 - [prismatic_perimeter](@/apps/prismatic-perimeter.md) - EASM dashboard using Flowbite tables, badges, and modals for security data display
 - [prismatic_api](@/apps/prismatic-api.md) - Swagger UI interface styled with Flowbite conventions
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

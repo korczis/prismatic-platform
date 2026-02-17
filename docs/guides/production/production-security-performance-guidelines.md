@@ -594,3 +594,10 @@ spec:
 ---
 
 **🏭 Production Tip**: Production deployments require careful balance between security and performance. Regular security audits, performance testing, and disaster recovery drills are essential for maintaining a robust production environment.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

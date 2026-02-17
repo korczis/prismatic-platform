@@ -51,3 +51,10 @@ The fix ensures:
 2. Timestamp handling is consistent throughout the codebase
 3. The membership schema correctly maps to database columns
 4. Tests verify the fix prevents regression
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

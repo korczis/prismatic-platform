@@ -236,3 +236,10 @@ git commit --no-verify
 **Questions?** Contact architecture@company.com
 
 **Last Updated**: 2026-01-24
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

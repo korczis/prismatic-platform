@@ -172,3 +172,10 @@ find apps lib -name "*.ex" -o -name "*.exs" | \
 
 *Generated: 2025-10-19*
 *Search-and-Destroy Commando - Elite Elimination Specialist*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -254,3 +254,10 @@ Within the [Prismatic Platform](@/apps/prismatic.md), MaxMind provides the geolo
 - [GreyNoise](@/osint/greynoise.md) - Scanner identification
 - [ONYPHE](@/osint/onyphe.md) - French cyber defense search engine
 - [Censys](@/osint/censys.md) - Internet-wide scanning and host intelligence
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

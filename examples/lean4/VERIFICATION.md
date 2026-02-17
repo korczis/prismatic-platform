@@ -283,3 +283,10 @@ All deliverables complete and verified. Examples directory is production-ready.
 
 **Signed**: Claude (CHARLIE SQUAD)
 **Date**: 2025-11-17T17:59:00Z
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

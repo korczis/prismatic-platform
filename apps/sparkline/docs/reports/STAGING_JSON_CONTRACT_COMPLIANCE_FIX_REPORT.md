@@ -379,3 +379,10 @@ The fixes are minimal, targeted, and maintain backward compatibility while ensur
 *Report Generated: 2025-01-25*
 *Author: QA Review Specialist*
 *Platform: Prismatic Platform v7.1.0*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -221,3 +221,10 @@ Claude was selected as the platform's primary AI model after evaluating multiple
 - [prismatic_claude](@/apps/prismatic-claude.md) - Claude integration layer with SessionLifecycle and StackConversation
 - [prismatic_agents](@/apps/prismatic-agents.md) - Claude-powered autonomous agent behaviors and decision making
 - [prismatic_safety](@/apps/prismatic-safety.md) - Quality enforcement applied to all Claude-generated output
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

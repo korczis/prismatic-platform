@@ -287,3 +287,10 @@ The Unified Orchestrator maintains a library of mission templates for common orc
 ## Authority Level
 
 **L1** - Supreme Authority - Platform-wide strategic and tactical control with authority to coordinate up to 12 parallel agents and direct any L2-L4 agent.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

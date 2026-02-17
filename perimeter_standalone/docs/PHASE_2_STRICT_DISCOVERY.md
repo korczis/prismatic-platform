@@ -260,3 +260,10 @@ This implementation strictly adheres to the canonical MVP specification:
 *Implementation Date: 2026-02-02*
 *Specification Version: Canonical MVP v1.0*
 *STRICT Mode: Enabled*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

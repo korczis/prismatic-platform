@@ -353,3 +353,10 @@ mix test test/prismatic_logic_prolog/contract_test.exs
 ---
 
 _This documentation describes the pure Elixir Prolog engine implementation for the Prismatic Platform._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

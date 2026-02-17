@@ -763,3 +763,10 @@ rollback_actions:
 **Integration**: Complete with /evolve, /mycelialize, SEADF, MCP
 
 *Revolutionary command achieving seamless evolution-mycelial fusion with 10x intelligence amplification, predictive analytics, autonomous triggers, and genetic pattern evolution for maximum ecosystem enhancement.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

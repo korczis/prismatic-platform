@@ -276,3 +276,10 @@ The key insight is that OpenApiSpex's `oneOf` is meant for code generation/valid
 5. **Update tests** if needed to match new schema structure
 
 This strategic approach ensures SwaggerUI becomes a powerful testing tool for the image analysis features while maintaining API compatibility and clear documentation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

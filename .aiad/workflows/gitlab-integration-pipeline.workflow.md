@@ -270,3 +270,10 @@ Establish GitLab as the central strategic intelligence hub that maintains perfec
 **Workflow Status**: Production Ready
 **Authority**: ARCHER SUPREME
 **Deployment**: Platform-Wide Strategic Integration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

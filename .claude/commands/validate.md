@@ -658,3 +658,10 @@ ALL GATES MUST PASS FOR DEPLOYMENT APPROVAL
 ---
 
 **SUPREME COMMAND NOTE**: This validation command provides comprehensive quality assurance through systematic multi-agent validation. All validations include mandatory data integrity verification and compliance assessment to ensure platform reliability and regulatory compliance.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -369,3 +369,10 @@ The failing tests are due to incorrect use of LiveView testing patterns (direct 
 *Last Updated*: 2025-10-01
 *Test Suite Version*: 1.0
 *Status*: Initial Implementation Complete, Refinements Needed
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

@@ -334,3 +334,10 @@ Pokud máte otázky:
 **Ready to integrate!** 🚀
 
 Cloudinary credentials jsou nahoře, API endpoint je ready, stačí implementovat ten upload flow.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

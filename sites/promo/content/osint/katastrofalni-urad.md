@@ -218,3 +218,10 @@ Within the [Prismatic Platform](@/apps/prismatic.md), ERU data feeds into the Cz
 - [Hlidac statu](@/osint/hlidac-statu.md) - Watchdog analytics on energy sector
 - [SZIF](@/osint/szif.md) - Agricultural fund (bioenergy subsidies)
 - [Nahlizeni do KN](@/osint/nahlizeni-kn.md) - Property records for energy infrastructure sites
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

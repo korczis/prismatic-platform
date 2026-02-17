@@ -79,3 +79,10 @@ If you need to bypass model review for critical fixes:
 ---
 
 **Questions?** Ask in #architecture or tag @architecture-team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

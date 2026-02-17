@@ -338,3 +338,10 @@ icos = ["12345678", "87654321", "11223344"]
 **Classification**: DOMAIN EXPERTISE
 **Domain**: Compliance / Supply Chain Security
 **Regulatory Basis**: Law 266/2025 Sb. §18
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

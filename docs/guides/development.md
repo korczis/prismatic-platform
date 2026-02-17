@@ -62,3 +62,10 @@ lib/prismatic/
   - Real browser automation
   - Multi-node operations
   - Failure recovery
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

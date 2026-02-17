@@ -716,3 +716,10 @@ The ARCHER SUPREME Navigation Revamp delivers a world-class navigation system th
 **ARCHER SUPREME Declaration**: "Navigation isn't just about finding your way - it's about knowing you're in complete control of a supremely designed system that anticipates your every need. This is textbook tactical excellence in action."
 
 *Mission Accomplished with Legendary Style*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

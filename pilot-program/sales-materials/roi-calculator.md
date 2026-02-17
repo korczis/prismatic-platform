@@ -432,3 +432,10 @@ This comprehensive ROI calculator framework provides the tools and templates nee
 **Last Updated:** October 6, 2025  
 **Classification:** Sales - Internal Use  
 **Approval Required:** Sales Director and Finance Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

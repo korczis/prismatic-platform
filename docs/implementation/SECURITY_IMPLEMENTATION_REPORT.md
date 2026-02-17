@@ -629,3 +629,10 @@ config :prismatic_web, :llm,
 **LLM Security Assessment**: 90% compliant with industry standards
 **Recommended for Production**: ✅ Yes, with proper configuration
 **Last Updated**: 2025-10-12
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

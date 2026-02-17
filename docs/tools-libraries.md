@@ -347,3 +347,10 @@
 ---
 
 *This comprehensive tools and libraries guide provides the complete technology stack for implementing and extending the Nabla-Infinity framework across research, development, and production environments.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

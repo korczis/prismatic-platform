@@ -219,3 +219,10 @@ end
 - [Glossary: Beneficial Ownership](@/glossary/beneficial-ownership.md)
 - [Glossary: Sanctions Screening](@/glossary/sanctions-screening.md)
 - [Glossary: Triple-Check](@/glossary/triple-check.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -644,3 +644,10 @@ The platform is **architecturally positioned** to achieve the Prismatic Singular
 **Assessment Completed:** October 6, 2025  
 **Next Review:** Post-TODO completion (estimated 6-8 weeks)  
 **Singularity ETA:** 6-9 months with focused development effort
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -185,3 +185,10 @@ DODO_PRODUCT_PROD_PRO=pdt_prod_pro_id
 - **Raw Body Capture**: `lib/sparkline_web/plugs/capture_raw_body.ex`
 - **Router Configuration**: `lib/sparkline_web/router.ex`
 - **Tests**: `test/sparkline_web/controllers/api/v1/billing_controller_webhook_test.exs`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

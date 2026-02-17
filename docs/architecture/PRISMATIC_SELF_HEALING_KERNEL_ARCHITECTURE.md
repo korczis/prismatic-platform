@@ -876,3 +876,10 @@ traceable, while the robust safety and rollback mechanisms ensure system stabili
 This architecture provides a solid foundation for building a production-grade self-healing system
 that enhances developer productivity while maintaining the high quality and reliability standards of
 the Prismatic platform.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

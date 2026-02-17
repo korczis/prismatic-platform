@@ -139,3 +139,10 @@ PrismaticStorage.test_connection(:database) # Test specific adapter
 - 🚨 Emergency access only with incident ticket
 
 **Connection command ready for tactical deployment** 🔗
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -290,3 +290,10 @@ end
 - [Architecture](@/architecture/_index.md) - Feature management architecture patterns
 - [Technologies](@/technologies/_index.md) - Runtime configuration infrastructure
 - [Apps](@/apps/_index.md) - Umbrella applications using feature flags
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

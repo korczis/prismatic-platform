@@ -174,3 +174,10 @@ The complete list of forbidden words checked:
 - [OutputRewriteLLM Module](../lib/sparkline/analysis/output_rewrite_llm.ex)
 - [SparklineAnalyzeController](../lib/sparkline_web/controllers/sparkline_analyze_controller.ex)
 - [FallbackController](../lib/sparkline_web/controllers/fallback_controller.ex)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

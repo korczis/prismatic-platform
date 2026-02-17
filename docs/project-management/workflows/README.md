@@ -251,3 +251,10 @@ Comprehensive code review ensuring quality and knowledge sharing:
 **Process Owner**: Engineering Manager
 
 For workflow questions or process improvement suggestions, contact the engineering manager or create a process improvement issue using the [process improvement workflow](process-improvement.md).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

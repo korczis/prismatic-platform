@@ -95,3 +95,10 @@ Explore "$1" across all garden repositories:
 - CONTEXT: Consider current project architecture
 
 Execute exploration now for: "$1"
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

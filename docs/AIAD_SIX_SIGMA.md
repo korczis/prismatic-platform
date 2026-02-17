@@ -1089,3 +1089,10 @@ Final Score = max(0, 100 - total_deductions)
 
 *AIAD SIX SIGMA Quality Enforcement - Version 1.0.0*
 *Last Updated: 2025-12-26*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

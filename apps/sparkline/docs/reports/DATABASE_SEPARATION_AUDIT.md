@@ -373,3 +373,10 @@ fly deploy --app sparkline-staging --strategy immediate
 **Report Generated**: 2026-01-19
 **Author**: Claude Code
 **Status**: READY FOR DECISION + EXECUTION
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

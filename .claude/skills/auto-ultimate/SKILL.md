@@ -10,3 +10,10 @@ allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write, WebFetch, WebSearch
 **Status**: ULTIMATE INTELLIGENCE FUSION - REVOLUTIONARY
 **Authority**: ARCHER SUPREME UNLIMITED + MAXIMUM INTEGRATION
 **Next Evolution**: Quantum-biological-neural-genetic super-intelligence singularity
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

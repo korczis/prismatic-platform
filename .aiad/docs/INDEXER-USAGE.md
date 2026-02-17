@@ -432,3 +432,10 @@ aiad-verify:
 **Need help?** Open an issue at https://github.com/aiad-dev/aiad/issues
 
 *Last Updated: 2025-11-11*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

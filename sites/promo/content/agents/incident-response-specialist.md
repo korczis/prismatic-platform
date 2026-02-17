@@ -92,3 +92,10 @@ The Specialist tracks key metrics that measure incident management effectiveness
 ## Enforcement
 
 The Incident Response Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Every production incident must produce a post-mortem within 48 hours. Every post-mortem must include at least one actionable improvement item with an assigned owner and deadline. No incident is closed without verified resolution and [regression test](@/glossary/regression-test.md) coverage. Recurring incidents without root cause remediation trigger L3 escalation. Post-mortem action items are tracked to completion with zero tolerance for overdue items.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

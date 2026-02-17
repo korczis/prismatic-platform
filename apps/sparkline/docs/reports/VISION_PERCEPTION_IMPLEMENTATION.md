@@ -151,3 +151,10 @@ Updated to use the existing `Req` library (already in dependencies) instead of H
 **Delivered by**: ALPHA SQUAD
 **Date**: December 31, 2024
 **Status**: COMPLETE
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

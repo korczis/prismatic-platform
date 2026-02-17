@@ -373,3 +373,10 @@ agent_coordination_dashboard:
 **Status**: ACTIVE - Revolutionary Interactive Command Intelligence Enabled
 
 *Revolutionary interactive command intelligence dashboard providing real-time command control, agent coordination, and intelligence amplification for unprecedented interactive intelligence optimization.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

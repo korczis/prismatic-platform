@@ -710,3 +710,10 @@ The API is ready for:
 **Total Files Created**: 20 core files
 **Lines of Code**: ~2,500+
 **Quality Score**: ✅ Production Ready
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

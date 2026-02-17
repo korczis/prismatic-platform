@@ -285,3 +285,10 @@ If you encounter issues:
 **Mission: Get Final Analysis Output** ✅ **Status: COMPLETE**
 
 This script eliminates all manual steps. Just set your credentials, run the command, and get your JSON results!
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

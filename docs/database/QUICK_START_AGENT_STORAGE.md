@@ -400,3 +400,10 @@ For issues or questions:
 ---
 
 **Quick Reference Complete** - You're ready to use the agent storage system!
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

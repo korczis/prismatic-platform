@@ -1037,3 +1037,10 @@ Zaujalo vás?
 **Last Updated:** October 2025
 **Target Revenue:** €50k/month (5 pilots/week)
 **Success Rate Required:** 1.4% overall conversion (outreach → paid pilot)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

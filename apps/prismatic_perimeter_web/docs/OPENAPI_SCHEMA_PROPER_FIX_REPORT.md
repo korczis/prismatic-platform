@@ -214,3 +214,10 @@ The fragile post-processing hack has been successfully replaced with a proper Op
 **Mission Status**: ✅ COMPLETE
 **Quality**: Production-ready
 **Maintenance**: Minimal - follows OpenApiSpex best practices
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

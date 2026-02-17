@@ -275,3 +275,10 @@ DONE REQUIRES:
 
 **Report Confidence**: HIGH (based on direct codebase analysis, test execution, and milestone forensics)
 **Severity**: CRITICAL (deadline miss imminent, customer commitments at risk)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

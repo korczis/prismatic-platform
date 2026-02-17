@@ -601,3 +601,10 @@ Production should be accepting real payments but is currently in test mode. This
 **Report Generated**: 2026-01-21 19:30 UTC
 **Last Updated**: 2026-01-21 19:50 UTC (Added Emergency Fix Protocol after SSH verification)
 **Verification Method**: Direct SSH to production machine, printenv commands
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

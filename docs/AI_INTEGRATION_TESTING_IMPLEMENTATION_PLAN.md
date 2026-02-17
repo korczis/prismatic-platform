@@ -307,3 +307,10 @@ The comprehensive AI integration testing framework provides:
 
 The implementation is ready for deployment with immediate attention required for the critical Kernel
 Core health check integration issue.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

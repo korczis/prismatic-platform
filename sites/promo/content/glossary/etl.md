@@ -332,3 +332,10 @@ ETL pipeline health requires monitoring at each stage to detect degradation befo
 - [Architecture](@/architecture/_index.md) - Data integration architecture and pipeline topology
 - [Technologies](@/technologies/_index.md) - ETL implementation stack and library ecosystem
 - [Apps](@/apps/_index.md) - Applications implementing ETL pipelines for OSINT and security data
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

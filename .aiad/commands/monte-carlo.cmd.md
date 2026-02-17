@@ -157,3 +157,10 @@ Run ensemble simulation across network nodes:
 ---
 
 _Monte Carlo Command: Probabilistic Intelligence at Your Fingertips_
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

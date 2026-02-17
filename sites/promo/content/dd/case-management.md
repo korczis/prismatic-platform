@@ -286,3 +286,10 @@ The Case Management System transforms due diligence from an unstructured collect
 - [Phoenix LiveView](@/glossary/liveview.md)
 - [RBAC](@/glossary/rbac.md)
 - [Audit Trail](@/glossary/audit-trail.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

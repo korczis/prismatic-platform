@@ -174,3 +174,10 @@ For access to simulation packs, scenario authoring guides, or to contribute rese
 ---
 
 *This appendix provides supplementary information, file format specifications, and practical guidance for implementing and extending the Nabla-Infinity framework.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

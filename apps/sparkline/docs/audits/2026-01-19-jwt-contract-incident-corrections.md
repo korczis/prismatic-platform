@@ -148,3 +148,10 @@ This invariant prevents the entire class of "contamination cascade" bugs where:
 ---
 
 *End of Document*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

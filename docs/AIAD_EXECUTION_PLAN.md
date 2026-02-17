@@ -397,3 +397,10 @@ See module documentation for complete API details.
 **Implementation Complete**: Phase 1.1 ✅
 **Next Phase**: Plan-from-Conversation LLM Integration (Phase 2)
 **Documentation**: Complete and ready for Phase 2 implementation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

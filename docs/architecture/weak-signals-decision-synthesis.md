@@ -370,3 +370,10 @@ This approach positions weak signals as a first-class capability within the Pris
 **Implementation Start**: 2025-12-22
 **Target Completion**: 2025-01-15
 **Review Date**: 2025-01-31
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

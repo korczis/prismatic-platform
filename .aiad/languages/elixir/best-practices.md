@@ -295,3 +295,10 @@ Repo.query("SELECT * FROM users WHERE email = '#{email}'")
 **Maintained by**: AIAD Language Standards Committee
 **Enforcement**: Automated quality gates
 **Updates**: Monthly review cycle
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -274,3 +274,10 @@ The Prismatic adapter caches entity verification results with 7-day TTL and batc
 - [RES](@/osint/res.md) - Register of Economic Subjects
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Entity verification in security ratings
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

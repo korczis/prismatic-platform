@@ -240,3 +240,10 @@ fly scale memory=2048 --app sparkline
 3. Run verification matrix
 4. Document results
 5. Prepare DNS switch runbook
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

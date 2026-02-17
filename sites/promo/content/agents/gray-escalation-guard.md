@@ -85,3 +85,10 @@ Finding sanitization uses a pattern-matching engine trained on a taxonomy of off
 ## Enforcement
 
 The Gray Escalation Guard operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine with safety-critical enforcement authority. The Guard has absolute authority to halt any Gray Team operation without requiring approval from the [gray-explorer-commander](@/agents/gray-explorer-commander.md). Escalation events are logged immutably with full operational context for post-incident review. Finding sanitization is non-bypassable; no Gray Team finding reaches other teams without Guard review. Campaign boundaries are enforced at the technical level through process sandboxing, not merely through policy compliance expectations. All Guard decisions pass [Trinity Gate](@/glossary/trinity-gate.md) validation to ensure consistency across structural, logical, and formal safety dimensions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

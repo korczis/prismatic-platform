@@ -209,3 +209,10 @@ The term represents an aspirational approach to professional work - doing things
 
 *"Rozumně, civilizovaně, efektivně, paralelně - to je Belossky způsob."*
 *("Rationally, civilly, efficiently, in parallel - that's the Belossky way.")*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

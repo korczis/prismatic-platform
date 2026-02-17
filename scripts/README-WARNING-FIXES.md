@@ -420,3 +420,10 @@ For issues with automated fixes:
 3. Try incremental approach instead of all-at-once
 4. Consult detailed analysis document
 5. Ask team for architectural decisions (InvestigationPlatform, CircuitBreaker, etc.)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

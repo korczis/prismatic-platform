@@ -245,3 +245,10 @@ Testing covers health check scheduling and aggregation logic, telemetry handler 
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous surveillance and adaptive frequency adjustment
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Semantic change significance scoring and cross-source alert correlation
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Collection health metrics and source performance monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

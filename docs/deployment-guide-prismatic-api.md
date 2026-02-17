@@ -328,3 +328,10 @@ deploy-api:
 ## Conclusion
 
 The Prismatic API service provides a zero-configuration REST gateway for all Prismatic modules. With automatic endpoint discovery, OpenAPI documentation, and Swagger UI, it offers a complete API solution that scales with your codebase. The deployment to Fly.io ensures global availability, automatic scaling, and minimal operational overhead.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

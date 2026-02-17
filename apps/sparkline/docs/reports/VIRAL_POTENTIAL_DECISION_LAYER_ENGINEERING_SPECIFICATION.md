@@ -642,3 +642,10 @@ test/sparkline/analysis/decision_layer_test.exs   # Test coverage
 **Engine Modification**: STRICTLY FORBIDDEN
 
 *"The engine tells truth. The decision layer provides meaning. Never confuse the two."*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

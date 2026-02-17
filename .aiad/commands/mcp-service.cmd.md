@@ -262,3 +262,10 @@ Multiple Claude Code instances can cooperate via:
 - [MCP Integration](.claude/docs/MCP-INTEGRATION.md)
 - [MCP Usage Guide](.claude/mcp/MCP-USAGE-GUIDE.md)
 - [Agent: mcp-service-controller](.aiad/agents/mcp-service-controller.agent.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -931,3 +931,10 @@ iex -S mix phx.server
 *Built for precision intelligence gathering and AI-powered analysis.*
 
 **Trinity Nexus v1.0.0** | Production Ready | 2026-02-12
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

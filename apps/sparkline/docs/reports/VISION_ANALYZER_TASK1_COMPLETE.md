@@ -134,3 +134,10 @@ opts = [provider: :openai, include_ocr: true, max_cost: Decimal.new("0.25")]
 The Vision Core Module has been successfully implemented with all requirements met. The module provides a robust foundation for vision analysis with strict cost control and comprehensive error handling.
 
 **Alpha Squad Task 1: COMPLETE** 🎯
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

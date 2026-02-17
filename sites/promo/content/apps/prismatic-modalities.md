@@ -211,3 +211,10 @@ Behavioral intelligence is inherently probabilistic and context-dependent. The N
 - [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Combines behavioral psychology, NLP, and statistical profiling paradigms
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Cross-modal entity resolution and behavioral intelligence fusion
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Contradiction detection between modalities surfaced as intelligence findings
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

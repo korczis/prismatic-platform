@@ -229,3 +229,10 @@ Key metrics to track:
 ## Version History
 
 - **v1.0.0** (2026-01-04): Initial implementation with 10 failure codes
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

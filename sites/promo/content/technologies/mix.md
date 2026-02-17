@@ -257,3 +257,10 @@ Mix is the natural and only build tool for Elixir projects. Its deep integration
 - All 90 Prismatic Platform applications are built, tested, and managed with Mix
 - [prismatic_safety](@/apps/prismatic-safety.md) - Quality gate tasks implemented as Mix tasks
 - [prismatic_web](@/apps/prismatic-web.md) - Phoenix-specific Mix tasks for web development
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

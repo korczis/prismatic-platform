@@ -109,3 +109,10 @@ The Elixir module references may cause:
 
 *BRAVO SQUAD - Intelligence Division*
 *Mission continues for complete resolution*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

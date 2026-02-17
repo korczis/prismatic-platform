@@ -206,3 +206,10 @@ The NM/ND doctrine is not theoretical - it is **proven by results**:
 **[NO MERCY | NO DOUBTS] CERTIFIED**
 *Version 2.0.0 - Nabla/Prismatic Integrated*
 *Execute without mercy. Act without doubt. Deliver with perfection.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

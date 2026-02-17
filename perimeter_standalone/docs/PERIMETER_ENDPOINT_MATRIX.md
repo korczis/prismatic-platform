@@ -181,3 +181,10 @@
 **MATRIX COMPLETED**: 2026-02-04 12:00 UTC
 **TOTAL ENDPOINTS AUDITED**: 20
 **PASS RATE**: 91.67% (canonical), 100% (non-canonical stubs)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

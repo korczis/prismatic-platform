@@ -116,3 +116,10 @@ Deployment metrics track pipeline execution times, success rates, rollback frequ
 - [**aiad-backup-manager**](@/agents/aiad-backup-manager.md) (L4) - Backup and recovery management coordinating with deployment procedures for data protection
 - [**aiad-deployment-engine**](@/agents/aiad-deployment-engine.md) (L4) - General deployment automation providing pipeline infrastructure used by the Fly.io specialist
 - [**aiad-verification-engine**](@/agents/aiad-verification-engine.md) (L4) - Pre-deployment verification ensuring manifest and configuration validity
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

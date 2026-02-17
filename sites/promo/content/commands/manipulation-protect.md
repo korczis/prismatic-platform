@@ -270,3 +270,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/emergency](@/commands/emergency.md) - Emergency response and crisis management activation
 - [/archer-supreme](@/commands/archer-supreme.md) - Supreme authority activation for platform-wide operations
 - [/dark-ops](@/commands/dark-ops.md) - NABLA structural crisis detection and dark operations analysis
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

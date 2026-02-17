@@ -474,3 +474,10 @@ This forensic documentation serves as both a historical record and a training re
 *Document prepared by CHARLIE Squad Documentation Specialist*
 *Reviewed and approved by Strategic Command*
 *Classification: UNCLASSIFIED - For Internal Distribution*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

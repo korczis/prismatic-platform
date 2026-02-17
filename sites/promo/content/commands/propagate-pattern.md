@@ -244,3 +244,10 @@ Pattern propagation enforces the [NABLA](@/glossary/nabla-infinity.md) Source In
 - [/fix](@/commands/fix.md) - Bug fix implementation with mandatory [regression tests](@/capabilities/regression-tests.md)
 - [/refactor](@/commands/refactor.md) - Safe refactoring with zero-regression guarantee
 - [/optimize](@/commands/optimize.md) - Performance optimization with measurement validation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

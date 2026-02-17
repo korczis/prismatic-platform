@@ -236,3 +236,10 @@ API key required for all tiers. Community tier available with free registration.
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Noise-filtered [EASM](@/glossary/easm.md) intelligence
 - [HAWKEYE](@/apps/prismatic-hawkeye.md) - Visitor intelligence with noise classification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

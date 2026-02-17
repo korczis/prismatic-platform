@@ -156,3 +156,10 @@ The AIAD specification at `.aiad/agents/api-design-specialist-agent.agent.md` de
 - [AIAD Standard](@/capabilities/aiad-standard.md) -- Agent specification standard
 - [Applications](@/apps/_index.md) -- Platform applications with API surfaces
 - [Technologies](@/technologies/_index.md) -- Technology stack including API frameworks
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

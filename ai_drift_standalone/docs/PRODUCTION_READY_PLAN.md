@@ -763,3 +763,10 @@ Každá fáze vytvoří tagged Git commit. Pokud narazíme na problémy:
 **Classification**: PRODUCTION READY
 **Approved By**: _____________
 **Start Date**: _____________
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

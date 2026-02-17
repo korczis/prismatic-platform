@@ -312,3 +312,10 @@ The system successfully addresses the "Benefits of Streamlined Architecture" phi
 5. **Optimize performance** based on telemetry insights
 
 This storage architecture represents a significant achievement in Elixir ecosystem storage abstraction and provides a strong foundation for scalable, maintainable applications.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

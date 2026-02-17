@@ -190,3 +190,10 @@ All storage operations follow [NO MERCY](@/capabilities/no-mercy.md) quality sta
 - [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) -- Meilisearch powers search across agents, OSINT sources, and platform documentation
 - [Quality Gates](@/capabilities/quality-gates.md) -- Contract tests verify adapter protocol compliance and search result accuracy
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Search latency and index health metrics emitted for performance monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

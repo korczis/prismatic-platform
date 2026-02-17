@@ -244,3 +244,10 @@ The Prismatic Platform operates at Phase 5 -- every public function has a `@spec
 
 - [Architecture](@/architecture/_index.md) - Platform quality architecture
 - [Technologies](@/technologies/_index.md) - Elixir type system and tooling
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

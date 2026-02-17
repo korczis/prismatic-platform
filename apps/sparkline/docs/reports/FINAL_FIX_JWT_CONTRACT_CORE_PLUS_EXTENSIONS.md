@@ -268,3 +268,10 @@ $ ls -la lib/sparkline_web/controllers/api/v1/analysis_json.ex
 - Production deployment ready
 
 **FINAL STATUS: ALL VIOLATIONS ELIMINATED - CONTRACT ENFORCEMENT COMPLETE**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -243,3 +243,10 @@ mix investigate.person "Jan Novák" 1985 --depth comprehensive --format pdf
 *ARCHER SUPREME Czech Registry Investigation Command*
 *Last Updated: 2025-12-06*
 *Classification: Production Ready*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

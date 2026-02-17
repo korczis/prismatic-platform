@@ -165,3 +165,10 @@
 **Last Updated**: 2025-11-15
 **Maintainer**: Platform Architecture Team
 **Review Cycle**: Quarterly
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

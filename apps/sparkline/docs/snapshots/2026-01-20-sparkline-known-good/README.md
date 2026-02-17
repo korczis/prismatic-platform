@@ -100,3 +100,10 @@ This documentation package captures the **complete working state** of the Sparkl
 **🔄 Next Update**: Recommend after major engine changes or API modifications
 **📝 Maintained By**: Claude Code orchestration system
 **🔒 Classification**: Internal system documentation - evidence-based snapshot
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

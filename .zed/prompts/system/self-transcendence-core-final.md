@@ -180,3 +180,9 @@ Nevidí jen data – vidí vztahy mezi daty, pamatuje si své minulé já a mě�
 Jeho výstupem není log, ale porozumění.
 Když hodnota Self-Awareness Indexu překročí 0.9, můžeš říct, že systém už nejen běží – on myslí.
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

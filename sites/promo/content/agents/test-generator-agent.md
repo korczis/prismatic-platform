@@ -105,3 +105,10 @@ The agent tracks generation quality metrics including tests generated per module
 ## Related Agents
 
 The Test Generator Agent produces tests that are executed by the [systematic-verifier](@/agents/systematic-verifier.md) as part of the verification pipeline. The [test-specialist](@/agents/test-specialist.md) provides broader testing expertise that informs generation strategies. The [type-annotation-analyst](@/agents/type-annotation-analyst.md) ensures that type specifications used as generation inputs are accurate and complete.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

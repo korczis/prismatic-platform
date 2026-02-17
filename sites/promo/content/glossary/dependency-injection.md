@@ -369,3 +369,10 @@ end
 - [Architecture](@/architecture/_index.md) -- Dependency management architecture
 - [Technologies](@/technologies/_index.md) -- Elixir dependency patterns
 - [Apps](@/apps/_index.md) -- Umbrella applications using DI patterns
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

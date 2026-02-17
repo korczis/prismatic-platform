@@ -101,3 +101,10 @@ The linkedin-intelligence-specialist operates within strict privacy and complian
 ## Enforcement
 
 All LinkedIn-derived intelligence complies with [NABLA Infinity](@/glossary/nabla-infinity.md) provenance requirements. The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that profile-derived claims are never presented without confidence qualifiers reflecting data quality, verification status, and temporal currency. Source independence is enforced -- LinkedIn data corroborates but cannot self-validate identity claims. The [NO DOUBTS](@/glossary/no-doubts.md) principle mandates that uncertainty in professional intelligence is explicitly quantified rather than masked by false precision.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

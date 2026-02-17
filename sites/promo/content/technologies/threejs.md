@@ -244,3 +244,10 @@ Three.js was chosen for the platform's 3D visualizations because it provides the
 - [prismatic_web](@/apps/prismatic-web.md) - 3D visualizations on LiveView dashboards including the agent constellation
 - [prismatic_perimeter](@/apps/prismatic-perimeter.md) - Attack surface topology visualization with 3D network graphs
 - [prismatic_agents](@/apps/prismatic-agents.md) - Agent data source for the constellation visualization
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

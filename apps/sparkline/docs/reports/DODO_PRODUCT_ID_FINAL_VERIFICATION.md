@@ -107,3 +107,10 @@ lib/sparkline/billing/providers/lemon_squeezy.ex:467
 - All production code uses database mappings with fail-fast behavior
 
 **Status**: ✅ READY FOR PRODUCTION with documented STUB limitations
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

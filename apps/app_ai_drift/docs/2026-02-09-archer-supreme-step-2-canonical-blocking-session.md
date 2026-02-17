@@ -295,3 +295,10 @@ All blocking decisions align with:
 **Technical State**: Ready for STEP 2 implementation when specification provided
 
 🏹 **SPECIFICATION BOUNDARY IDENTIFIED. MISSION PROPERLY HALTED.** 🎯
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

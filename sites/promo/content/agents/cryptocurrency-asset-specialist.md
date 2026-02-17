@@ -94,3 +94,10 @@ Anomaly reports highlight unusual asset activity that deviates from established 
 ## Enforcement
 
 All cryptocurrency asset intelligence operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine and validated through the [Trinity Gate](@/glossary/trinity-gate.md). No wallet attribution is published without explicit confidence scoring and methodology documentation. Asset valuations must include liquidity adjustment and risk metrics. Multi-chain tracking must maintain provenance records for cross-chain correlation claims. The [NABLA](@/glossary/nabla-infinity.md) Signal Plurality axiom requires that attribution assertions draw from multiple independent evidence sources before reaching verified status. Attribution confidence scores are calibrated against validation data and must maintain documented accuracy metrics.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

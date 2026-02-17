@@ -184,3 +184,10 @@ mix phx.server
 **Testing Status**: VERIFIED
 **Production Impact**: NONE (already working in prod)
 **Development Impact**: FIXED (now working properly)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

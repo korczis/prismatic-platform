@@ -147,3 +147,10 @@ Development agent effectiveness is measured through quantitative metrics that tr
 - [**Architecture**](@/agents/architecture-decision-specialist.md) - Provides architectural constraints that guide code generation decisions
 - [**Quality**](@/agents/cascade-quality-specialist.md) - Monitors quality metrics and triggers development agent interventions
 - [**Evolution**](@/agents/evolution-orchestrator-supreme.md) - Feeds development patterns into evolutionary improvement cycles
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

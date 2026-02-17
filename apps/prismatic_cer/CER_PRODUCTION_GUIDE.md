@@ -609,3 +609,10 @@ rm -f priv/*.duckdb.wal
 *Last Updated: 2025-12-08*
 *Version: 1.0.0*
 *Status: PRODUCTION READY*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -338,3 +338,10 @@ Within the [Prismatic Platform](@/apps/prismatic.md), VirusTotal serves as the p
 - [Shodan](@/osint/shodan.md) - Internet device search for infrastructure context
 - [URLScan](@/osint/urlscan.md) - URL analysis with screenshots and DOM inspection
 - [Have I Been Pwned](@/osint/haveibeenpwned.md) - Breach data correlation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

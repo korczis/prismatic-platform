@@ -238,3 +238,10 @@ These changes align with what the Prismatic Platform already enforces, as the pl
 - [Architecture](@/architecture/_index.md) - Authentication architecture
 - [Apps](@/apps/_index.md) - Prismatic API application with OAuth2 support
 - [Agents](@/agents/_index.md) - Agent authentication and authorization
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

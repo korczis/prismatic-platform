@@ -362,3 +362,10 @@ Result: GitLab Issue #13: "[QDP] Fix 5 unsafe map access violations"
 ---
 
 *Agent enables comprehensive GitLab automation across all AIAD workflows, making every development activity automatically tracked, documented, and integrated into the project management ecosystem.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

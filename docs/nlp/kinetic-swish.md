@@ -214,3 +214,10 @@ Longitudinální studie efektivity Kinetic Swish u fobických reakcí (Weitzenho
 - **Submodality** - jemnější vlastnosti smyslových zkušeností (např. jas, velikost, intenzita) - [Odkaz do glosáře](/glossary/submodalities.md)
 - **Task Positive Network (TPN)** - neuronální síť aktivní při úkolech vyžadujících pozornost - [Odkaz do glosáře](/glossary/tpn.md)
 - **Vtělená kognice (Embodied Cognition)** - teorie, že kognice je hluboce ovlivněna fyzickým tělem - [Odkaz do glosáře](/glossary/embodied_cognition.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

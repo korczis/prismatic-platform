@@ -652,3 +652,10 @@ Code.compile_file("apps/prismatic_ir_pvm/lib/beam/registry.ex")
 **Status**: DEMO MVP COMPLETE ✅
 **Next**: Full platform integration and production deployment
 **Classification**: PRODUCTION-READY EXAMPLES
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

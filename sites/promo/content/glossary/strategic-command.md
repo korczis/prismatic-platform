@@ -361,3 +361,10 @@ L5 Supreme Commander / Archer Supreme
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
 - [Agents](@/agents/_index.md) -- Full agent catalog
 - [Commands](@/commands/_index.md) -- Command catalog including strategic operations
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

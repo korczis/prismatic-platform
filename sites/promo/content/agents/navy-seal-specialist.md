@@ -84,3 +84,10 @@ Intelligence collected from dark web sources undergoes enhanced validation throu
 ## Enforcement
 
 Operations comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: no intelligence artifact is published without source assessment, no entity profile is released without confidence scoring, and no threat assessment is disseminated without validation against the NABLA axiom framework. All collection activities carry complete provenance chains per the provenance mandatory axiom, and all intelligence outputs include explicit confidence levels per the unknown valid axiom.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

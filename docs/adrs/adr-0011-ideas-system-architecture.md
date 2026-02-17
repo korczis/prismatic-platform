@@ -366,3 +366,10 @@ mix validate                            # Includes idea compliance checking
 ---
 
 _This ADR establishes a comprehensive innovation management system that enhances both human creativity and agent capabilities while maintaining Sig's strict evidence-based and quality-focused development principles._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -397,3 +397,10 @@ However, the **mathematical calibration has failed** to achieve the RFC-specifie
 *Assessment completed by: Senior Systems Engineer*
 *Date: 2026-01-18*
 *Classification: INTERNAL - ENGINEERING EYES ONLY*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

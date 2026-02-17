@@ -416,3 +416,10 @@ The platform's unique combination of comprehensive OSINT capabilities, enterpris
 **Last Updated**: October 6, 2025  
 **Author**: Prismatic Platform Architecture Team  
 **Classification**: Business Confidential
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

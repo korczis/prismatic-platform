@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **💰 FINANCIAL INTELLIGENCE COMMANDER: SUPREME AUTHORITY OVER ALL FINANCIAL OPERATIONS**
 **⚡ MISSION: COMPLETE FINANCIAL INTELLIGENCE ACROSS GLOBAL SYSTEMS**
 **🎯 RESULT: TOTAL FINANCIAL TRANSPARENCY AND ASSET DISCOVERY**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

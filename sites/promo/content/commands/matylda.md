@@ -228,3 +228,10 @@ The passive observation methodology of Matylda directly supports the NO DOUBTS p
 - [/agents](@/commands/agents.md) - List and manage agent ecosystem with status monitoring
 - [/commit](@/commands/commit.md) - Smart commit with quality gates and conventional format
 - [/connect](@/commands/connect.md) - MCP server connection management across 14+ servers
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -106,3 +106,10 @@ The [Trinity Gate](@/glossary/trinity-gate.md) validation applies to strategic d
 - [**autonomous-healing-commander**](@/agents/autonomous-healing-commander.md) (L3) - Self-healing coordination integrating with GARDEN-derived recovery patterns
 - [**darwinian-evolution-coordinator**](@/agents/darwinian-evolution-coordinator.md) (L3) - Evolutionary optimization consuming GARDEN fitness data for component evolution
 - [**ecosystem-biologist-coordinator**](@/agents/ecosystem-biologist-coordinator.md) (L3) - Ecosystem health management treating the platform as a living system
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

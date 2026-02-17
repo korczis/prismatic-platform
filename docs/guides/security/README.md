@@ -76,3 +76,10 @@
 ---
 
 **🔒 Security First**: Security is not optional in modern applications, especially those with AI/LLM capabilities. Start with the fundamentals in the Comprehensive Security Framework, then dive into specialized areas based on your needs.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

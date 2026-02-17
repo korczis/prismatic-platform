@@ -226,3 +226,10 @@ Integration tests exercise the full pipeline from vulnerability detection throug
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Enables immediate detection of active exploitation
 - [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Automated playbook execution during incident response
 - [Color Teams](@/capabilities/color-teams.md) -- Adversarial-defensive synthesis for vulnerability assessment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -126,3 +126,10 @@ The specialist implements three primary invalidation patterns appropriate to dif
 ## Enforcement
 
 The Caching Architecture Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Page load times must stay below 250ms, and caching is a primary mechanism for achieving this target. Cache strategies must be documented with explicit consistency guarantees. Cache invalidation must be verified to prevent stale data from affecting platform operations. The [Trinity Gate](@/glossary/trinity-gate.md) validates that caching decisions maintain structural consistency (cache layers do not create circular dependencies), logical consistency (consistency guarantees are satisfied for each data type), and formal correctness (TTL and invalidation logic produces correct behavior under all conditions). Performance regressions caused by cache misconfiguration are treated as production incidents requiring immediate remediation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

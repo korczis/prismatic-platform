@@ -381,3 +381,10 @@ The CORE engine is fully backward compatible with LITE. To migrate:
 - Counterfactual scenarios
 - Audience resonance modeling
 - Epistemic confidence splitting
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

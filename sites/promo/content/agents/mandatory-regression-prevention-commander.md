@@ -196,3 +196,10 @@ config :prismatic_quality, Prismatic.Quality.RegressionPreventionCommander,
 - [SEADF](@/glossary/seadf.md) -- Quality guardian integration
 - [BEAM](@/glossary/beam.md) -- Runtime environment for enforcement processes
 - [OTP](@/glossary/otp.md) -- Supervision hierarchy for fault-tolerant enforcement
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

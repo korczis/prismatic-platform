@@ -321,3 +321,10 @@ Add to `.claude/settings.json`:
 1. **Regular Syncs**: Sync to external systems frequently
 1. **Progress Updates**: Update progress as you work
 1. **Use Labels**: Leverage the label taxonomy for filtering
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

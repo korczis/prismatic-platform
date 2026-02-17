@@ -556,3 +556,10 @@ All validation rules are designed to catch errors **before compilation**, ensuri
 **Last Updated**: 2025-11-14
 **Status**: Complete for Step 2
 **Next**: Step 3 - IR → PVM Compiler
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

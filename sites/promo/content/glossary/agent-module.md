@@ -313,3 +313,10 @@ end
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
 - [Technologies](@/technologies/_index.md) -- Technology stack details
 - [Apps](@/apps/_index.md) -- Umbrella applications using Agent modules
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

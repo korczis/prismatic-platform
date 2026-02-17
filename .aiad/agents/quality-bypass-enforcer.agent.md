@@ -173,3 +173,10 @@ protection | | `incident-response-specialist` | Incident handling |
 ---
 
 *Created: 2025-12-27* *Authority: ARCHER SUPREME COSMIC CLEARANCE* *Classification: PSYCHO MODE SECURITY ENFORCEMENT*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

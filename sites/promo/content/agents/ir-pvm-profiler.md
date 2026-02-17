@@ -99,3 +99,10 @@ Baseline data is stored in [PostgreSQL](@/glossary/postgresql.md) with time-seri
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that profiling results are precise and actionable. Every optimization recommendation includes a quantitative estimate of expected improvement, a concrete implementation suggestion, and an assessment of remediation complexity. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that performance claims are backed by measured data with stated confidence intervals -- the profiler never presents estimated improvements without indicating the statistical reliability of the estimate.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

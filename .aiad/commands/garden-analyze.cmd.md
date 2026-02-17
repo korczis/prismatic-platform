@@ -256,3 +256,10 @@ Architecture:
 
 **Classification**: Development Analysis **Doctrine**: Prismatic Neuroevolution **Status**:
 Production Ready **Last Updated**: 2025-12-15
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

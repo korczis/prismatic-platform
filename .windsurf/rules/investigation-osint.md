@@ -72,3 +72,10 @@ Brief overview of findings.
 - Document all sources
 - Never fabricate or assume
 - Report confidence levels honestly
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

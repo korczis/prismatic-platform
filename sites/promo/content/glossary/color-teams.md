@@ -176,3 +176,10 @@ The result is a security architecture where the platform's epistemic capabilitie
 - [Technologies](@/technologies/_index.md) -- Technology stack details
 - [Capabilities](@/capabilities/_index.md) -- Platform capability catalog
 - [Agents](@/agents/_index.md) -- Full agent catalog including all Color Team agents
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

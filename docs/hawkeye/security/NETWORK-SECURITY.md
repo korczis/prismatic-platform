@@ -462,3 +462,10 @@ fly certs add hawkeye.example.com
 **Document Owner**: ARCHER SUPREME Protocol
 **Last Review**: 2025-12-25
 **Next Review**: 2026-03-25
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

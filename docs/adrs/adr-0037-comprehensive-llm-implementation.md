@@ -363,3 +363,10 @@ mix llm.models --costs --format json
 ---
 
 This ADR represents a comprehensive, production-ready LLM implementation that exceeds the original theoretical design from ADR-0005, providing practical solutions for real-world multi-backend LLM integration in the Sig system.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

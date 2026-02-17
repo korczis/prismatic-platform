@@ -245,3 +245,10 @@ The Business Dashboard page now has a professional, clean layout with:
 **Report Generated**: 2026-01-22
 **Author**: Claude Code (Anthropic)
 **Session**: Business Dashboard UX Hotfix
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

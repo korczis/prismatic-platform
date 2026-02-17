@@ -440,3 +440,10 @@ The platform is now ready for Engine v1.6.2 testing via Swagger UI, with confide
 **Implementation Complete** ✅
 **Hard Evidence Provided** ✅
 **Production Ready** ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

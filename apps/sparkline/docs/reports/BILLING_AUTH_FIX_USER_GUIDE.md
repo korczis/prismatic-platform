@@ -174,3 +174,10 @@ If you encounter any issues after the fix:
 2. Verify you have the latest code changes
 3. Ensure database migrations are up to date: `mix ecto.migrate`
 4. Try the alternative testing methods above
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

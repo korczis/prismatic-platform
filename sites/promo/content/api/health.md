@@ -296,3 +296,10 @@ readinessProbe:
 ```
 
 The health endpoint is the foundation of the platform's observability story. It feeds into the [Quality DNA](@/glossary/quality-dna.md) system and provides the baseline metrics that the [AIAD](@/glossary/aiad.md) agent framework uses to assess platform stability.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

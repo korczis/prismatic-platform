@@ -399,3 +399,10 @@ ORDER BY mean_time DESC LIMIT 10;
 - [Deployment Procedures](deployment-procedures.md) - Production deployment process
 - [Performance Optimization](../guides/performance-optimization.md) - Performance best practices
 - [Architecture Overview](../core/architecture-overview.md) - System design for context
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

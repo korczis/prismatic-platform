@@ -310,3 +310,10 @@ In case of integration failure:
 
 This workflow represents the complete transformation of the Prismatic Platform into a self-evolving,
 autonomous development ecosystem while maintaining the highest standards of quality and reliability.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

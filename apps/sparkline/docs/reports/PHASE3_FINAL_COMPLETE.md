@@ -99,3 +99,10 @@ The JWT Contract Audit is now complete with:
 *Phase 3 FINAL Complete*
 *Tactical Command*
 *Mission Accomplished*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

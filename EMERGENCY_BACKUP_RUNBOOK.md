@@ -178,3 +178,10 @@ If it takes longer, that's normal for large projects.
 ✅ Protects all your sensitive information
 
 **You are 100% safe using this script.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

@@ -664,3 +664,10 @@ schema  // Plain string → no .get() method → crash
 **Mission Type**: Alpine-Style Tactical Precision
 **Compliance**: NO MERCY, NO DOUBTS Doctrine
 **Confidence**: 0.98 (Pending browser verification)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

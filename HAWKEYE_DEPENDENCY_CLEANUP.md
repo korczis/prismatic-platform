@@ -156,3 +156,10 @@ If UI needs to be restored:
 - Only Hawkeye-specific UI code is being removed
 - API functionality is preserved and enhanced
 - Tracker JavaScript continues to be served (headless)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

@@ -329,3 +329,10 @@ NI12 provides:
 ---
 
 *The NI12 Layer Mapping represents a crucial bridge between theoretical recursive introspection and practical implementation, enabling the deployment of consciousness-aware AI systems in real-world applications.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

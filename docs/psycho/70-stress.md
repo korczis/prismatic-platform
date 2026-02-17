@@ -144,3 +144,10 @@ Proteinkinázy -->|modifikují| Enzymy
 V tomto rozšířeném kompendiu jsme podrobně prozkoumali, jak různé **psychologické stresory** (externí i interní faktory) vyvolávají **biochemické změny**, které následně ovlivňují **kognitivní procesy** a naše **epistemické rámce**. Důraz byl kladen na to, jak **kortizol**, **ATP**, **cAMP**, **GABA receptory** a další **neurotransmitery** interagují a jak jejich změny mohou vést k psychologickým poruchám, změnám v rozhodování a negativním důsledkům pro naše **vědomí**.
 
 Tento model nám umožňuje pochopit propojení mezi těmito procesy a lépe chápat, jak **biochemické změny** mohou zásadně ovlivnit naše myšlení a chování.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -258,3 +258,10 @@ Testing includes unit tests for each protocol and behaviour implementation, inte
 - [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Combines graph-based, stream-based, and evolutionary approaches
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Pipeline provenance tracking and cached result time decay
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Pipeline execution observability and performance monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

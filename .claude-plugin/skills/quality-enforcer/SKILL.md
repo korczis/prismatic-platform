@@ -106,3 +106,10 @@ QDP = (warnings * 2) + (credo_violations * 1) + (dialyzer_errors * 3) + (test_fa
 4. **Fix** - Apply remediation
 5. **Verify** - Re-run checks
 6. **Report** - Document results
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

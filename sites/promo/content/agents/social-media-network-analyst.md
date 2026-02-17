@@ -269,3 +269,10 @@ Cross-platform social media intelligence presents unique analytical challenges t
 ## Authority Level
 
 **L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority to initiate cross-platform intelligence collection and synthesis operations.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -287,3 +287,10 @@ Add metrics to track:
 **Status**: Ready for implementation
 **Estimated time**: 2-4 hours for full solution
 **Dependencies**: Tesseract OCR, ImageMagick (convert)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

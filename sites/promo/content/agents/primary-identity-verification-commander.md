@@ -142,3 +142,10 @@ Identity verification faces several systematic challenges that the agent address
 ## Enforcement
 
 Identity verification follows the strictest [NO MERCY](@/glossary/no-mercy.md) enforcement. No downstream agent may consume identity data that has not reached at least "probable" confidence through multi-source corroboration. The agent enforces [Trinity Gate](@/glossary/trinity-gate.md) validation on all identity claims, and the [time decay](@/glossary/time-decay.md) axiom ensures that verification currency is maintained through periodic re-verification cycles. Confirmed entities are re-verified quarterly, probable entities monthly, and possible entities are subject to continuous verification attempts until they either reach probable confidence or are reclassified as unverifiable.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

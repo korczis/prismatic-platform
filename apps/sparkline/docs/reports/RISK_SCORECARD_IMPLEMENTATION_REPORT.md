@@ -389,3 +389,10 @@ The system is competitive with industry leaders like BitSight while being:
 **Date**: 2026-01-23
 **Status**: PRODUCTION READY
 **Performance**: EXCEEDS REQUIREMENTS
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

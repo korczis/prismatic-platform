@@ -44,3 +44,10 @@ The data is visualized in:
 ## Updates
 
 To update the data, an external process (KuzuDB extractor or Crawler) must write to the `statistics.json` file. The Web App reads this file on demand (or can be cached).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

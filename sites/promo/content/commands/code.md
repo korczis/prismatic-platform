@@ -285,3 +285,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/debug-investigation](@/commands/debug-investigation.md) - Comprehensive debugging investigation
 - [/debug-types](@/commands/debug-types.md) - Troubleshoot Dialyzer type inference issues
 - [/commit](@/commands/commit.md) - Smart commit with quality gates and conventional format
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

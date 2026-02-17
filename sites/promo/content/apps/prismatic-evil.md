@@ -233,3 +233,10 @@ Integration tests exercise multi-step scenarios from generation through executio
 - [Color Teams](@/capabilities/color-teams.md) -- Red-Blue-Purple adversarial-defensive security synthesis
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-source evidence fusion for attack pattern analysis
 - [Quality Gates](@/capabilities/quality-gates.md) -- Simulation quality enforcement and finding validation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

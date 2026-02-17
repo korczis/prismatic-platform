@@ -528,3 +528,10 @@ HTTP/1.1 200 OK
 **REAL DATA ENDPOINTS**: 8/13 (61.5%)
 **SYNTHETIC DATA ENDPOINTS**: 5/13 (38.5%)
 **NEXT STEPS**: Fix P0 bug, retest, deploy to staging
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

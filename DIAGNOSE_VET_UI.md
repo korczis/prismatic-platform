@@ -192,3 +192,10 @@ If still not working after trying fixes, report:
 **Status**: Backend verified ✅ | Frontend diagnosis needed 🔍
 **Confidence**: 99% this is LiveView connection issue
 **Fix Time**: 30 seconds to 5 minutes depending on cause
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

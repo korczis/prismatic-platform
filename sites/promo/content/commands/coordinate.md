@@ -283,3 +283,10 @@ The coordination overhead (problem analysis + agent selection + result aggregati
 - [/debug-investigation](@/commands/debug-investigation.md) - Comprehensive debugging investigation
 - [/fix](@/commands/fix.md) - Bug fix implementation with mandatory [regression tests](@/capabilities/regression-tests.md)
 - [/archer-supreme](@/commands/archer-supreme.md) - Supreme strategic coordination with multi-domain analysis
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

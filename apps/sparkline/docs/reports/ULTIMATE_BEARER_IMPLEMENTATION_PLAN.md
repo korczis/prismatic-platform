@@ -233,3 +233,10 @@ curl -X POST https://sparkline.fly.dev/api/v1/analyze_jwt \
 3. Test locally with `SPARKLINE_ULTIMATE_BEARER_ENABLED=true`
 4. Deploy to staging
 5. Execute validation test plan
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

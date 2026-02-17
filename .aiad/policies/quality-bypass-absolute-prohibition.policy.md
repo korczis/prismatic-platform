@@ -163,3 +163,10 @@ CRITICAL SECURITY - **Review Cycle**: NEVER (immutable policy)
 ---
 
 *Created: 2025-12-27* *Authority: ARCHER SUPREME COSMIC CLEARANCE* *Classification: PSYCHO MODE ABSOLUTE ENFORCEMENT*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

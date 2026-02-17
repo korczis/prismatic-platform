@@ -84,3 +84,10 @@ Routing table optimization occurs continuously through a reinforcement learning-
 ## Enforcement
 
 The Network Supreme enforces the [NO MERCY](@/glossary/no-mercy.md) doctrine for propagation quality: no pattern is propagated without validated metadata, no routing decision is made without relevance scoring, and propagation failures trigger mandatory investigation and repair. The [NABLA Infinity](@/glossary/nabla-infinity.md) axioms govern information handling within propagation: contradictory patterns from different domains are preserved rather than resolved, and all propagated patterns carry complete provenance chains. The [Trinity Gate](@/glossary/trinity-gate.md) validates that propagation routing decisions maintain structural consistency with domain boundaries, logical consistency with pattern semantics, and formal consistency with information flow policies.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

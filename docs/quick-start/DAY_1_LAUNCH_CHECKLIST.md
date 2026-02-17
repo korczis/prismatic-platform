@@ -664,3 +664,10 @@ Personalization: "Vidím, že jste investovali do AI startupu. ..."
 **Est. Completion Time:** 8 hours
 **Difficulty:** Medium (lots of tools, but straightforward)
 **Next:** Day 2 - Start outreach (see `/docs/roadmap/30-day-implementation-plan.md`)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -104,3 +104,10 @@ The [NABLA Infinity](@/glossary/nabla-infinity.md) framework's Provenance Mandat
 - [**garden-analyzer**](@/agents/garden-analyzer.md) (L3) - Provides analytical assessments that guide extraction component selection
 - [**garden-explorer-agent**](@/agents/garden-explorer-agent.md) (L3) - Provides interactive discovery results with extraction referrals
 - [**garden-pattern-scout**](@/agents/garden-pattern-scout.md) (L3) - Provides pattern catalogs that inform extraction transformation strategies
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

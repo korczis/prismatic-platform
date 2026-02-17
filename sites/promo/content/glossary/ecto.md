@@ -289,3 +289,10 @@ Connection pooling is managed by DBConnection, with pool size configured per Rep
 - [Architecture](@/architecture/_index.md) - Platform architecture
 - [Data Pipeline](@/glossary/data-pipeline.md) - Data processing patterns using Ecto as persistence layer
 - [TimescaleDB](@/glossary/timescaledb.md) - Time-series extension for PostgreSQL used with Ecto
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

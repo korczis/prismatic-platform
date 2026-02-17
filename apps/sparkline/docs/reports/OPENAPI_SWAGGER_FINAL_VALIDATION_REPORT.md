@@ -176,3 +176,10 @@ The API is ready for production deployment and external consumer usage.
 **Validation Complete**: 2026-01-01
 **Status**: MISSION SUCCESS ✅
 **Approved for Production**: YES
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

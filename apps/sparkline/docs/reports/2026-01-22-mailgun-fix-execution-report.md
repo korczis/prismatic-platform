@@ -171,3 +171,10 @@ Despite copying the working staging API key to production and confirming success
 
 **Mission Status**: ❌ **FAILED**
 **Recommendation**: Escalate to Mailgun account review and domain verification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

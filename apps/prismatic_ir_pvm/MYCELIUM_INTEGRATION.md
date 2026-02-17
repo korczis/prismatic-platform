@@ -783,3 +783,10 @@ Results (Cached, Aggregated, Optimized)
 - Production-ready distributed execution
 
 The PVM execution engine is now **fully myceliumized** and ready for large-scale distributed OSINT investigations and data processing workflows! 🚀
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

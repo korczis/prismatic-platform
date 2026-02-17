@@ -305,3 +305,10 @@ For questions or boundary rule changes, contact the Platform Architecture team.
 ---
 
 *This document defines the operational boundaries for the Perimeter MVP. All development must follow these guidelines to maintain clean product separation while preserving AIAD functionality.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -209,3 +209,10 @@ config :prismatic_ma, Prismatic.MA.RiskAssessor,
 - [AIAD Standard](@/glossary/aiad.md) -- Agent specification framework
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework for evidence-based risk assessment
 - [Trinity Gate](@/glossary/trinity-gate.md) -- Three-layer validation for risk conclusions
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

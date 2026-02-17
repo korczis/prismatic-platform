@@ -289,3 +289,10 @@ The staging environment provides a safe, cost-effective platform for:
 **Deployment completed by**: AI Assistant
 **Tactical precision achieved**: 100%
 **Mission status**: SUCCESS
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -784,3 +784,10 @@ _Use this section for deployment-specific notes, observations, or exceptions._
 ```
 [Add notes here]
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

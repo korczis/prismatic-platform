@@ -249,3 +249,10 @@ end
 **END TACTICAL REPORT**
 
 *Tactical Command Assessment: Contract violations confirmed. Immediate remediation required.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -496,3 +496,10 @@ The implementation roadmap ensures incremental delivery while maintaining platfo
 **Document Classification**: COSMIC CLEARANCE
 **Authority**: ARCHER SUPREME
 **Doctrine**: NO MERCY, NO DOUBTS
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

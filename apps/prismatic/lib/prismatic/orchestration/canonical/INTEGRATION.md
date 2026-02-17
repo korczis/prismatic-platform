@@ -924,3 +924,10 @@ The orchestrator acts as a thin coordination layer, leveraging battle-tested com
 
 *Last Updated: 2025-11-25*
 *Version: 1.0.0*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../../docs/ghl/README.md)

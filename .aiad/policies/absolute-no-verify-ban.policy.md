@@ -106,3 +106,10 @@ If hooks fail, you MUST:
 **Created**: 2025-12-27
 **Authority**: ARCHER SUPREME COSMIC CLEARANCE
 **Classification**: MANDATORY ENFORCEMENT
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

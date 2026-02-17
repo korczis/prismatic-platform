@@ -680,3 +680,10 @@ end
 
 _Last updated: 2025-10-01_
 _For questions or improvements, see the main project documentation._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

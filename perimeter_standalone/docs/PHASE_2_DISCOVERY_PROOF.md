@@ -189,3 +189,10 @@ $ grep "FunctionClauseError\|String.to_charlist\|badarg" tmp/start_server.log
 - expired.badssl.com: 424 (certificate expired, no DB record)
 - NO TLS badarg errors
 - NO FunctionClauseError
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

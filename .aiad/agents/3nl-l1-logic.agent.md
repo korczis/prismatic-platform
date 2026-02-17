@@ -20,3 +20,10 @@ when available - **Knowledge Base**: Persistent fact and rule storage
 
 ### Default Rules - Transitivity: If A→B and B→C, then A→C - Symmetry: For certain predicates, if A
 rel B, then B rel A
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

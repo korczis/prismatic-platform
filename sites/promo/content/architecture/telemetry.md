@@ -627,3 +627,10 @@ The Prismatic Platform uses the `:telemetry` + OpenTelemetry combination, gettin
 ## Summary
 
 The [telemetry](@/glossary/telemetry.md) and [metrics](@/glossary/metrics.md) architecture of the Prismatic Platform provides comprehensive [observability](@/glossary/observability.md) with sub-microsecond emission overhead. By building on Erlang's `:telemetry` library for structured event dispatch, Prometheus for metric aggregation and alerting, OpenTelemetry for distributed tracing, and [Phoenix LiveView](@/glossary/phoenix-liveview.md) for [real-time dashboards](@/capabilities/real-time-monitoring.md), the platform achieves visibility into every operation without sacrificing performance. The hierarchical event naming convention, aligned with the [umbrella application](@/architecture/umbrella-apps.md) structure, enables both surgical investigation of specific subsystems and platform-wide health monitoring. Combined with the [supervision tree](@/architecture/supervision-trees.md) instrumentation and [event store](@/architecture/event-sourcing.md) metrics, the telemetry system ensures that every aspect of the platform's behavior is measurable, alertable, and debuggable in production.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

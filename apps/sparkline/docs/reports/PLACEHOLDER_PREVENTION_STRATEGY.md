@@ -411,3 +411,10 @@ This strategy was reviewed and approved by:
 ---
 
 **Remember**: Placeholders are NEVER acceptable in production APIs. When in doubt, return `null`. Honest APIs > "helpful" fake data. 🎯
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

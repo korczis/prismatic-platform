@@ -407,3 +407,10 @@ propagation = SessionContextSynthesizer.propagate_context_patterns([
 ---
 
 *Revolutionary agent evolved from ARCHER SUPREME session documentation patterns for comprehensive context synthesis with cryptographic audit integrity and intelligent compression.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

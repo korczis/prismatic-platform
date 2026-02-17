@@ -107,3 +107,10 @@ The specialist identifies financial relationships between entities through netwo
 ## Enforcement
 
 All financial intelligence operations are governed by [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Financial assessments must be derived from verifiable data sources with explicit provenance. No financial claim is published without meeting NABLA [Signal Plurality](@/glossary/signal-plurality.md) requirements from independent sources. The [Trinity Gate](@/glossary/trinity-gate.md) validates that financial conclusions are structurally consistent (financial models produce mathematically correct results), logically sound (conclusions follow from evidence), and formally defensible (methodology is documented and reproducible) before distribution to consuming agents. Financial contradictions between sources are preserved and documented, never silently resolved.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

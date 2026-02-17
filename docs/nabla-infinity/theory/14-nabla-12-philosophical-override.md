@@ -376,3 +376,10 @@ In educational contexts, ∇¹² enables:
 ---
 
 *This chapter establishes the philosophical override capabilities that enable agents to engage with ultimate questions and develop transcendent understanding of existence, consciousness, and meaning.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

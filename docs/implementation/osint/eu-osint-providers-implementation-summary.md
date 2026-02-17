@@ -421,3 +421,10 @@ ready for production deployment and can easily scale to handle additional provid
 The implementation follows all established Prismatic Platform patterns and integrates seamlessly
 with the existing architecture while providing a modern, accessible, and high-performance user
 experience.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

@@ -277,3 +277,10 @@ The quantitative impact of GreyNoise integration on alert accuracy:
 - [Architecture](@/architecture/_index.md) - EASM enrichment pipeline architecture
 - [Apps](@/apps/_index.md) - Prismatic Perimeter application
 - [OSINT](@/osint/_index.md) - Open-source intelligence collection methodology
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

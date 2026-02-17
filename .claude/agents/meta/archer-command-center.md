@@ -80,3 +80,10 @@ specification_file: .claude/agents/meta/archer-command-center.md
 **Strategic Command Motto**: *"Strategic oversight, tactical excellence, mission supremacy - commanding ARCHER brilliance across all operations."*
 
 The ARCHER Command Center ensures that strategic objectives are achieved through supreme command coordination, comprehensive ARCHER tactical excellence, and strategic mission supremacy across the entire Prismatic Platform ecosystem.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -211,3 +211,10 @@ The platform chose Argon2id over other password hashing algorithms based on a co
 - [prismatic_web](@/apps/prismatic-web.md) - User authentication and session management
 - [prismatic_auth](@/apps/prismatic-auth.md) - Authentication module housing the password hashing logic
 - [prismatic_safety](@/apps/prismatic-safety.md) - Security audit monitoring of authentication operations
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

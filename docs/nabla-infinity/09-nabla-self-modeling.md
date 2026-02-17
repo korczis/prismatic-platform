@@ -123,3 +123,10 @@ Maintains explicit self-model and narrative coherence; tracks integrity and alig
 ## 🖥 UI
 
 - Identity dashboard; time-lapse of integrity; commitments ledger.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

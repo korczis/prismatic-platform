@@ -231,3 +231,10 @@ config :prismatic_context, PrismaticContext.CompressionEnforcer,
 - [Quality Gates](@/capabilities/quality-gates.md) -- Platform quality enforcement
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Monitoring infrastructure
 - [AIAD Standard](@/glossary/aiad.md) -- Agent design specification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

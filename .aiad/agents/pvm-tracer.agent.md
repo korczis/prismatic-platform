@@ -515,3 +515,10 @@ protocol:
 **Domain**: Execution Intelligence | **Focus**: Real-time Monitoring & Optimization
 
 *Performance-critical PVM tracer agent providing comprehensive real-time execution monitoring, performance analysis, and debugging assistance for Platform Virtual Machine operations.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

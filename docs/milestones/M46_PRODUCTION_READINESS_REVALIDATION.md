@@ -296,3 +296,10 @@ The M46 MVP delivers:
 **Next Review**: Post-deployment validation
 
 *Built with precision. Validated for production. Ready for market.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -342,3 +342,10 @@ curl -X POST https://sparkline-staging.fly.dev/api/v1/analyze_jwt_dual \
 
 **Alpha Squad Critical Operations**
 Mission Complete - Contract Compliance Achieved
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

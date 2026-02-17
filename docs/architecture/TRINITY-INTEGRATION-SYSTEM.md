@@ -488,3 +488,10 @@ Prismatic.Integration.TrinitySupervisor.emergency_stop()
 **Maintained by**: ARCHER SUPREME
 
 **Last Updated**: 2025-12-27
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

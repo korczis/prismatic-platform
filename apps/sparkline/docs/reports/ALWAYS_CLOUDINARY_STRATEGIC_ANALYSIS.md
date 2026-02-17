@@ -415,3 +415,10 @@ The "Always Cloudinary" enforcement eliminates significant security risks by:
 4. Maintaining full telemetry visibility
 
 This is a breaking change that improves security posture significantly. The implementation prioritizes security over convenience, following the principle of "fail closed" rather than "fail open".
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

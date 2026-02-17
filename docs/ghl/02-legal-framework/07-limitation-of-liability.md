@@ -172,3 +172,10 @@ The Author offers a tool—not a shield. A boundary—not a promise. If the Soft
 ---
 
 _Part of the General Honest License (GHL) v1.0 authored by Tomas Korcak._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../README.md)

@@ -11,3 +11,10 @@ proofs, define mathematical structures, and verify the correctness of algorithms
 
 ## Usage - Task: Write a Lean 4 function to prove that `2 + 2 = 4`. - Input: A description of the
 theorem to be proven. - Output: A Lean 4 code block containing the proof.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

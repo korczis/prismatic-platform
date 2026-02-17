@@ -421,3 +421,10 @@ All without modifying core agent logic.
 **Classification**: Supreme Command **Authority**: Platform-wide **Doctrine**: Prismatic
 Neuroevolution **Status**: Production Ready v2.0 **Created**: 2025-12-15 **Updated**: 2025-12-15
 **Agent**: gardener-supreme.v2 **Maintained By**: ARCHER SUPREME
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

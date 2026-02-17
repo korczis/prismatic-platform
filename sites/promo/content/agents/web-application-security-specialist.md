@@ -294,3 +294,10 @@ The agent parallelizes scanning across OWASP categories, with each scanner opera
 - [NO MERCY Doctrine](@/glossary/no-mercy.md) -- Zero-tolerance enforcement for security violations
 - [LiveView](@/glossary/liveview.md) -- Phoenix real-time UI framework with specific security concerns
 - [AIAD Standard](@/glossary/aiad.md) -- Agent specification standard
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

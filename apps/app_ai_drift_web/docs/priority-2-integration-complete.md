@@ -173,3 +173,10 @@ Priority 2 is complete with a production-ready EventController fully integrated 
 - Handle errors gracefully
 
 The implementation follows Elixir/Phoenix best practices and is ready for production deployment.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

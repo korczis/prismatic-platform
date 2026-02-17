@@ -300,3 +300,10 @@ The system can now be deployed to production with complete confidence in its saf
 *Implementation: Final Production-Ready Polish Pass*
 *Version: v1.4.0 - Enterprise Production Grade*
 *Staging Verification: Complete*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -129,3 +129,10 @@ Overall, these consequences are acceptable. The workflow strengthens both techni
 - **Appendix C:** CI enforcement rules (alignment check, doc coverage, metric gates).  
 
 ---
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

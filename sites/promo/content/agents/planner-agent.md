@@ -177,3 +177,10 @@ Plans are living documents that adapt as execution progresses. The Planner Agent
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that all plans include measurable success criteria, explicit dependency ordering, and quality gates at every milestone. No task is marked complete without satisfying its acceptance criteria. The [NO DOUBTS](@/glossary/no-doubts.md) principle mandates that planning decisions are based on evidence (historical velocity, measured capacity, verified dependencies) rather than optimistic assumptions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

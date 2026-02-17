@@ -215,3 +215,10 @@ Integrate documentation quality into development workflows:
 ---
 
 **These documentation guides provide everything needed to implement, maintain, and optimize a comprehensive documentation navigation system that scales with your project and team.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

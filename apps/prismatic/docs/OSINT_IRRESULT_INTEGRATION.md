@@ -1540,3 +1540,10 @@ end
 **Implementation Status**: COMPLETE (ALPHA SQUAD)
 **Test Coverage**: 100% (639 lines of tests)
 **Total Implementation**: 993 lines of production code
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

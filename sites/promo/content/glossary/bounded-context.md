@@ -226,3 +226,10 @@ This is stronger than what most programming environments offer. In a typical mic
 
 - [Architecture](@/architecture/_index.md) -- Context boundary design and platform decomposition strategy
 - [Apps](@/apps/_index.md) -- Individual bounded context implementations across the umbrella
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

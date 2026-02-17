@@ -331,3 +331,10 @@ Tyto adaptace zdůrazňují flexibilitu IFS jako terapeutického rámce, který 
 - **[Parts Work](/glossary/parts-work)** - souhrnný termín pro terapeutické přístupy pracující s různými "částmi" nebo aspekty osobnosti
 - **[Polyvagální teorie](/glossary/polyvagal-theory)** - teorie o funkci autonomního nervového systému ve vztahu k sociálnímu chování a emoční regulaci
 - **[Self-leadership](/glossary/self-leadership)** - stav, kdy Jádro Self je v čele vnitřního systému a vede ho s moudrostí a soucitem
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

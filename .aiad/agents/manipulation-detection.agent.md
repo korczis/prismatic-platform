@@ -186,3 +186,10 @@ This agent integrates with:
 - manipulation-research.agent.md
 - manipulation-forensics.agent.md
 - content-safety.agent.md
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

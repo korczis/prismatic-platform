@@ -209,3 +209,10 @@ seed = EpistemicSafety.generate_deterministic_seed(
 The epistemic safety and determinism implementation ensures CORE maintains intellectual honesty while providing consistent, reproducible results. The system explicitly tracks its assumptions, acknowledges uncertainty, and never manufactures false confidence. This creates a foundation of trust for users relying on CORE's analysis.
 
 **Status:** ✅ TASK COMPLETE - All requirements met and tested.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -564,3 +564,10 @@ apps/prismatic_visitor_intelligence/lib/prismatic_visitor_intelligence/
 **Document Authority**: ARCHER SUPREME - COSMIC CLEARANCE
 **Implementation Status**: PRODUCTION READY
 **Last Audit**: 2025-12-25
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

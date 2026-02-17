@@ -535,3 +535,10 @@ Async keys: ["analysis",...,"virality_score",...] # missing extensions
 **Contract Verification**: ✅ **PROVEN** - Golden CORE + Always Extensions contract manually validated via HTTP endpoints
 
 **Production Readiness**: ✅ **READY** - Complete verification chain from unit tests to manual HTTP validation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

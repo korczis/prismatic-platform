@@ -753,3 +753,10 @@ Project/app-specific instructions for Claude Code. Define requirements, patterns
 ---
 
 *This glossary provides authoritative definitions for all key terms and concepts in the Prismatic Platform. For implementation details, refer to linked documentation.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

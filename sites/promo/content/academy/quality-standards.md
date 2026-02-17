@@ -284,3 +284,10 @@ Key takeaways:
 - [Applying NABLA Infinity Axioms](@/academy/nabla-infinity-guide.md) -- understand the epistemic framework behind NO DOUBTS
 - [Development Workflow & CI/CD](@/academy/development-workflow.md) -- see how quality gates integrate into the full pipeline
 - [The AIAD Standard Explained](@/academy/aiad-standard.md) -- learn how policies enforce the doctrine across all components
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

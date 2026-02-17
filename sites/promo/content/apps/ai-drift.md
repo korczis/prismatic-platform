@@ -284,3 +284,10 @@ Phase 4 integration pending: REST API endpoints, webhook HTTP dispatch, dashboar
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous drift surveillance infrastructure
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Epistemic confidence scoring for drift assessments
 - [Quality Gates](@/capabilities/quality-gates.md) -- Drift thresholds as quality enforcement checkpoints
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

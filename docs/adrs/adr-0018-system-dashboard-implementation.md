@@ -425,3 +425,10 @@ The dashboard serves as both a functional system overview and a demonstration of
 **Last Updated:** December 19, 2024  
 **Implementation Status:** ✅ Complete  
 **Version:** 1.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

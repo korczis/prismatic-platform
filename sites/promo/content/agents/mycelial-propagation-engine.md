@@ -91,3 +91,10 @@ The engine continuously monitors compliance with its five formal invariants thro
 ## Enforcement
 
 The Propagation Engine enforces the [NO MERCY](@/glossary/no-mercy.md) doctrine at the execution level: no pattern is silently dropped, no ordering violation is tolerated, and no capacity overflow is permitted. The [NO DOUBTS](@/glossary/no-doubts.md) principle is embodied in the formal verification approach: delivery guarantees are proven rather than merely tested. The [Trinity Gate](@/glossary/trinity-gate.md) validates that the engine's runtime behavior conforms to its formal specification, with structural, logical, and formal consistency checks applied to every state transition.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

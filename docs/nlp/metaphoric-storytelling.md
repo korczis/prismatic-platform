@@ -275,3 +275,10 @@ S rostoucím porozuměním kognitivním a neurologickým základům metaforické
 17. Paivio, A. (1990). *Mental Representations: A Dual Coding Approach*. Oxford University Press.
 18. Stephens, G. J., Silbert, L. J., & Hasson, U. (2010). Speaker-listener neural coupling underlies successful communication. *Proceedings of the National Academy of Sciences*, 107(32), 14425-14430.
 19. Zak, P. J. (2014). Why inspiring stories make us react: The neuroscience of narrative. *Cerebrum: The Dana Forum on Brain Science*, 2014, 2.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

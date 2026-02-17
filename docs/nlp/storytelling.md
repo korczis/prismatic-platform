@@ -653,3 +653,10 @@ Tyto adaptace podtrhují flexibilitu storytellingu jako komunikační techniky a
 - **[Wicked problems storytelling](/glossary/wicked-problems-storytelling)** - použití příběhů pro porozumění a řešení komplexních sociálních problémů
 - **[Zakladatelský mýtus](/glossary/founding-myth)** - příběh o vzniku organizace, komunity nebo národa
 - **[Změna perspektivy](/glossary/perspective-shift)** - narativní technika ukazující situaci z jiného úhlu pohledu
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -280,3 +280,10 @@ ls .rules .windsurfrules .zed/settings.json .windsurf/README.md
 **Version**: 1.0.0
 **Evolution Session**: 2025-11-27
 **Next Review**: 2025-12-27
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

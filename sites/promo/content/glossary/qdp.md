@@ -178,3 +178,10 @@ QDP differs from these approaches in its enforcement model: it is not advisory. 
 - [Architecture](@/architecture/_index.md) - Platform quality architecture and enforcement
 - [Capabilities](@/capabilities/_index.md) - Quality management capabilities
 - [Technologies](@/technologies/_index.md) - Static analysis and quality tooling
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

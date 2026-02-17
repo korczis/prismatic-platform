@@ -271,3 +271,10 @@ Multi-Phase Tasks**: Quality-first sequencing for maximum success rate
 Critical (Core orchestration command) **Validation**: 100% success rate proven in Wave 3 with 20-30%
 timeline improvement **Innovation**: Quality-first sequencing + phase dependencies + real-time
 tracking + context preservation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

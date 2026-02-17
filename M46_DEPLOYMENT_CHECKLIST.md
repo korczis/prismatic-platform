@@ -146,3 +146,10 @@ fly logs -a prismatic-perimeter-staging
 **Commander**: ARCHER SUPREME
 **Date**: 2026-01-29
 **Mission**: M46 PRODUCTION DEPLOYMENT
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

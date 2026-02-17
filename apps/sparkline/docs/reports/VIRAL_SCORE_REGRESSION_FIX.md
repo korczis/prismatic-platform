@@ -141,3 +141,10 @@ Created comprehensive test suite in `test/sparkline_web/controllers/viral_score_
 ## Conclusion
 
 The viral score regression has been partially fixed, with the main infrastructure in place to persist and return viral scores. The remaining work involves ensuring the full virality_scores structure flows through the entire analysis pipeline and implementing proper async processing for the v1 API endpoint.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

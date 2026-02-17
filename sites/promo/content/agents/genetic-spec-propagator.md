@@ -102,3 +102,10 @@ Specification tables are organized by domain and module, enabling rapid lookup o
 ## Enforcement
 
 Quality evolution operations execute under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No specification is propagated without demonstrated fitness improvement. Every propagation must pass Lean4 [formal verification](@/glossary/formal-verification.md) before deployment. Regressions in quality scores after propagation trigger immediate rollback and L3 investigation. The NABLA [Provenance Mandatory](@/glossary/provenance-mandatory.md) axiom ensures that every quality specification is traceable to its evolutionary origin and fitness history.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -214,3 +214,10 @@ config :prismatic_integration, Prismatic.Integration.DataSync.Specialist,
 - [adapter-pattern-specialist](@/agents/adapter-pattern-specialist.md) -- Store adapter implementations
 - [AIAD Standard](@/glossary/aiad.md) -- Agent specification framework
 - [NO MERCY, NO DOUBTS Doctrine](@/glossary/no-mercy-no-doubts.md) -- Quality enforcement
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

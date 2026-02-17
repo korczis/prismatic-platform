@@ -93,3 +93,10 @@ Critical optimization decisions are subject to formal verification through [Lean
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that optimization recommendations are backed by statistical evidence with stated significance levels. The [NABLA Infinity](@/glossary/nabla-infinity.md) framework ensures that optimization decisions consider multiple performance dimensions rather than optimizing a single metric at the expense of others. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that the optimizer explicitly quantifies its confidence in proposed parameter changes and flags high-uncertainty optimizations for human review before deployment.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -221,3 +221,10 @@ Integration tests exercise the full pipeline from content collection through ana
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-channel information fusion for campaign detection
 - [Nabla Axioms](@/capabilities/nabla-axioms.md) -- Signal plurality prevents single-indicator classification
 - [Color Teams](@/capabilities/color-teams.md) -- Red team simulates influence attacks while Blue validates detection
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

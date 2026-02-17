@@ -105,3 +105,10 @@ These commands integrate with the Mandatory Session Discipline Protocol. `mix au
 ## Enforcement
 
 The Autoheal Commander operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Every healing intervention must produce verifiable health improvement. Healing operations that fail to restore healthy state trigger immediate escalation -- there is no "wait and see" for platform health degradation. The [Trinity Gate](@/glossary/trinity-gate.md) validates all healing procedures before execution to ensure structural, logical, and formal consistency of the remediation approach. Health baselines are mandatory and non-negotiable: the platform must always know what "healthy" looks like in order to detect and remediate deviation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

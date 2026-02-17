@@ -306,3 +306,10 @@ In philosophical contexts, ∇⁷ enables:
 ---
 
 *This chapter establishes the paradox navigation and dialectical reasoning capabilities essential for operating in complex, paradoxical domains where simple logical resolution is insufficient.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

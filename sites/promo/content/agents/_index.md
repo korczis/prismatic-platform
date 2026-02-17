@@ -289,3 +289,10 @@ Browse the agent listings below to explore individual specifications, or use the
 ---
 
 *430 autonomous agents. 14 operational domains. One unified intelligence platform.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

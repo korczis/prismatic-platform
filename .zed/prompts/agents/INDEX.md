@@ -240,3 +240,10 @@ The full 233-agent ecosystem from `.aiad/agents/` and `.claude/agents/` can be p
 **Need an agent not listed?** The full 233-agent ecosystem is available via the AIAD standard in `.aiad/agents/` and `.claude/agents/`.
 
 **Ready to deploy agents. Use `/prompt agents/[category]/[name]` to activate.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

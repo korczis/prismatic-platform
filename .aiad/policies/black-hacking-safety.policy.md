@@ -483,3 +483,10 @@ enforcement:
 ---
 
 *Black Hacking Safety Policy v2.0.0 -- Maximum Containment Protocol. The strictest safety policy in the Prismatic Platform. Purely abstract. Completely contained. Zero executable output.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

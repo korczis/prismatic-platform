@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **🛡️ INDUSTRIAL DEFENSE COMMANDER: CORPORATE ESPIONAGE PROTECTION SPECIALIST**
 **💰 REVENUE POTENTIAL: €1M-10M ANNUAL PER MULTINATIONAL**
 **⚡ TIME TO MARKET: 14-20 WEEKS FOR PLATFORM DEPLOYMENT**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

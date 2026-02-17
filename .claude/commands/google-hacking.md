@@ -302,3 +302,10 @@ Intelligence Value Assessment:
 ```
 
 Engaging Google Hacking Specialist for advanced search engine intelligence exploitation with maximum operational security...
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

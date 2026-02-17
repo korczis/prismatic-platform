@@ -354,3 +354,10 @@ When activated, the AI Alignment Architect provides expert architectural guidanc
 **Quality Guarantee**: All recommendations follow established platform patterns
 
 *Architecture integrity is non-negotiable. No mercy, no doubts.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

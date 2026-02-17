@@ -316,3 +316,10 @@ The NABLA axioms serve as prerequisites for [Trinity Gate](@/capabilities/trinit
 - [Quality Gates](@/capabilities/quality-gates.md) include NABLA compliance as a gate criterion
 - Supports [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) epistemic operations across domains
 - Feeds [EASM](@/capabilities/easm.md) and [Compliance](@/capabilities/compliance.md) with calibrated intelligence
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

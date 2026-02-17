@@ -222,3 +222,10 @@ The Sparkline umbrella migration is **APPROVED FOR MERGE** with high confidence.
 **Authority**: Post-audit resolution session with full technical validation
 
 **🚀 READY TO MERGE 🚀**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

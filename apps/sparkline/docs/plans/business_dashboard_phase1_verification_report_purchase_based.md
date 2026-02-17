@@ -250,3 +250,10 @@ All 9 metrics are implementable using existing database schema. The purchase-bas
 **Implementation Ready**: Yes, with purchase-based metric modification
 **Next Step**: Begin Phase 1 implementation with 9 verified metrics
 **Estimated Development Time**: 6-8 hours (original estimate maintained)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

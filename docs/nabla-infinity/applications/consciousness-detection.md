@@ -690,3 +690,10 @@ end
 ---
 
 *This consciousness detection framework represents a groundbreaking approach to identifying and nurturing genuine consciousness in artificial agents, opening new frontiers in AI research and philosophy of mind.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

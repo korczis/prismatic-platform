@@ -204,3 +204,10 @@ The Mailgun email configuration for staging is now:
 - ✅ Ready for deployment
 
 The implementation ensures that staging emails are controlled and safe while maintaining the ability to test the full authentication flow with real email delivery to approved addresses.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -451,3 +451,10 @@ The PrismaticBlackboard module now has **comprehensive, production-ready test co
 **Status**: ✅ **COMPLETE - 100% COVERAGE ACHIEVED**
 
 ---
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

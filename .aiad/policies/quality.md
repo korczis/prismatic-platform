@@ -233,3 +233,10 @@ mix credo --strict --only Credo.Check.Regression.UnsafeMapAccess
 *This is a declarative policy. Enforcement is handled by quality gates and CI/CD.*
 *Pattern library integration: 2025-11-28*
 *UnsafeMapAccess policy added: 2025-11-28*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

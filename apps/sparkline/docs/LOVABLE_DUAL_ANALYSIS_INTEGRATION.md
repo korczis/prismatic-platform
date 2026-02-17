@@ -202,3 +202,10 @@ headers: {
 **Production URL**: `https://sparkline.fly.dev`
 **OpenAPI**: `https://sparkline.fly.dev/api/openapi`
 **Swagger**: `https://sparkline.fly.dev/swaggerui`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

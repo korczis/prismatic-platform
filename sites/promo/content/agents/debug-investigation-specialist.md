@@ -94,3 +94,10 @@ Monitoring enhancement adds or refines monitoring that would detect early sympto
 ## Enforcement
 
 All debugging operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Every root cause claim must be backed by reproduction evidence. Every fix must include a regression test that verifies the root cause has been eliminated. Production debugging operations must follow established safety protocols that prevent diagnostic activities from causing additional harm. Post-mortem analysis is mandatory for all significant production incidents. Hypotheses are never presented as conclusions without supporting evidence.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

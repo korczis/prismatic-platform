@@ -220,3 +220,10 @@ artifacts rejected as duplicates - `conflict_detection_rate` - Conflicts per 100
 
 - [Contract Architecture Knowledge](./../knowledge/epistemic/contract-architecture.md) - [OSINT
 Investigation Workflow](./osint-investigation.workflow.md) - [Quality Gate Enforcement](./quality-gate-enforcement.workflow.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

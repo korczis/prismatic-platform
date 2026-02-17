@@ -361,3 +361,10 @@ The system maintains:
 **Next Review**: Phase 1 Completion
 
 *"The goal is not to know more, but to know what we know and what we don't know."*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

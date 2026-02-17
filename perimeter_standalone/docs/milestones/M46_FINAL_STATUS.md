@@ -90,3 +90,10 @@ The M46 milestone delivers a competitive External Attack Surface Management solu
 **Quality Standard**: MAINTAINED (100/100)
 **Tactical Excellence**: DEMONSTRATED
 **Next Mission**: PRODUCTION DEPLOYMENT
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -363,3 +363,10 @@ The AIAD Standard is the connective tissue of the platform's agent ecosystem.
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) tracks runtime metrics against declared capabilities
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) agents carry OSINT-specific capability declarations
 - [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) paradigm availability encoded in tier definitions
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -516,3 +516,10 @@ All reports and documentation generated during this mission:
 **Next Review**: Phase 2 Completion
 
 🏹 **ARCHER SUPREME - TACTICAL EXCELLENCE DELIVERED**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

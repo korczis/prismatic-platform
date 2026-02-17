@@ -126,3 +126,10 @@ The quality intelligence domain maintains five core [Lean4](@/glossary/lean4.md)
 ## Enforcement
 
 Quality assurance operates under the [NO MERCY](@/glossary/no-mercy.md) doctrine at its most absolute level. Zero quality violations are accepted, zero exceptions are granted, and zero deferrals are permitted. The [QDP enforcement supreme](@/agents/qdp-enforcement-supreme.md) maintains the monotonic decrease invariant as an L1 Supreme Authority -- no other agent in the platform hierarchy can override quality enforcement decisions. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that all quality assessments are based on deterministic, reproducible measurements rather than subjective evaluation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

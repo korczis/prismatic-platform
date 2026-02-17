@@ -246,3 +246,10 @@ After completing your chosen getting started path:
 **🎉 Welcome to the Prismatic Community**: We're excited to have you contribute to this powerful AI agent framework. Every contribution, no matter how small, makes the project better for everyone.
 
 **📈 Track Your Progress**: Consider keeping a learning journal or contributing to the project's documentation about your onboarding experience to help future contributors.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

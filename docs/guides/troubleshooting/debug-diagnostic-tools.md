@@ -1285,3 +1285,10 @@ For more troubleshooting resources, see:
 - [Comprehensive Troubleshooting Guide](comprehensive-troubleshooting-guide.md)
 - [Error Reference Guide](error-reference-guide.md)
 - [FAQ](faq.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

@@ -184,3 +184,10 @@ Root Cause: Tests expected different field names than implementation provided
 Test Added: Field mapping tests added to event_test.exs
 Validation: ✅ Tests improved from 19 to 18 failures
 Coverage: Event schema validation, field mapping, timestamp handling
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -303,3 +303,10 @@ The Academy supports a mentorship model where advanced-track graduates can volun
 Academy content is reviewed and updated on a quarterly cycle to reflect platform changes. When the platform introduces new capabilities, the Academy team assesses which courses need updating and creates new content where necessary. The [Lab](@/lab/_index.md) provides a continuous stream of new experimental results that feed into course updates, and the [API](@/api/_index.md) reference layer updates automatically as new endpoints are discovered.
 
 The Academy's goal is not merely to document the platform but to accelerate mastery. Every design decision, from track structure to assessment methodology, serves this goal. Developers who complete the Academy curriculum are not just informed about the platform; they are prepared to contribute to its evolution.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

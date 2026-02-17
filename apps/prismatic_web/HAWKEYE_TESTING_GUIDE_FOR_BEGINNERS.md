@@ -358,3 +358,10 @@ Your website is now tracking visitors! Each visit will be recorded with:
 **Remember:** You don't need to understand how the code works. Just follow the steps exactly as shown, and tracking will work!
 
 **Good luck! You've got this! 🚀**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

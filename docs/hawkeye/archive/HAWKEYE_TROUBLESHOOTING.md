@@ -362,3 +362,10 @@ iex> :erlang.garbage_collect()
 - **Database Admin**: dba@prismatic.com
 - **Security Team**: security@prismatic.com
 - **Platform Lead**: platform@prismatic.com
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

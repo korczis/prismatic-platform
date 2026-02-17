@@ -705,3 +705,10 @@ Automatic welcome credits align with industry best practices and are proven to i
 *Audit completed by Claude Code on 2026-01-18*
 *Platform: Sparkline (api.viral.expert)*
 *Quality Score Maintained: 100/100*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -385,3 +385,10 @@ The alerting system monitors itself:
 - **Rate Limit Status**: Rate limiting effectiveness
 
 This ensures the alerting system remains reliable and responsive.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -238,3 +238,10 @@ test:coverage:
 
 - [Architecture](@/architecture/_index.md) - Platform quality and testing architecture
 - [Technologies](@/technologies/_index.md) - Testing tools and coverage infrastructure
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

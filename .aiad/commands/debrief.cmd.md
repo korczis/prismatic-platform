@@ -234,3 +234,10 @@ Retrospective briefing over time ranges - `/investigate` - Deep investigation co
 **Migration Information**: - **Previous Version**: 1.0.0 - **Current Version**: 2.0.0 - **AIAD
 Version**: 1.0.0 - **Enhancements**: Changelog detection, interactive selector, recommendations
 engine
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

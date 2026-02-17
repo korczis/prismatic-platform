@@ -440,3 +440,10 @@ Meilisearch Index: osint_sources
 **Victory Status**: Legendary
 
 *ARCHER SUPREME - "Impossible is just another day at the office."*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

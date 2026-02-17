@@ -79,3 +79,10 @@ All formatting functions follow a consistent pattern:
 ✅ No crashes on missing data - always shows clean fallback
 
 The UI now provides a robust, clean rendering experience for Platform Decision Gates data regardless of data quality or platform variations.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

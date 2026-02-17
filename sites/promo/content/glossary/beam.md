@@ -188,3 +188,10 @@ The [Observer](@/glossary/observer.md) tool provides a graphical interface for e
 - [Architecture](@/architecture/_index.md) - Platform architecture
 - [Fault Tolerance](@/glossary/fault-tolerance.md) - System reliability through BEAM primitives
 - [Distributed System](@/glossary/distributed-system.md) - Multi-node system design
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

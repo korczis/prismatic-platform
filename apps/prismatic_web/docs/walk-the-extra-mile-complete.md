@@ -253,3 +253,10 @@ This completes ARCHER SUPREME Wave 4 with LEGENDARY status.
 *Walk the Extra Mile - COMPLETE*
 *NO MERCY, NO DOUBTS*
 *Execute without compromise*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

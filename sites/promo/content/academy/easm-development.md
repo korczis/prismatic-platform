@@ -478,3 +478,10 @@ EASM development in Prismatic follows the pipeline pattern: discover assets, enu
 - [Color Team Security Operations](@/academy/color-team-security.md) -- adversarial testing of EASM features
 - [API Integration Guide](@/academy/api-integration.md) -- exposing EASM features through the REST API
 - [Formal Verification with Lean4](@/academy/formal-verification-guide.md) -- proving rating calculations are correct
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

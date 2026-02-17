@@ -266,3 +266,10 @@ The Route Testing Specialist collaborates with several other agents in the quali
 ## Authority Level
 
 **L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority to block deployments when route violations are detected.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

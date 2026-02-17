@@ -103,3 +103,10 @@ Level 1: Strategic Overview
 **Status**: Phase 1 Complete, Phase 2 Initiated
 **Next Update**: After Phase 2 completion
 **Authority**: ARCHER SUPREME with unlimited coordination
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

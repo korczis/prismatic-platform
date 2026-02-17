@@ -584,3 +584,10 @@ Based on comprehensive benchmarking (`OpenRouterBenchmarks.run_all()`):
 ---
 
 **🚀 Ready for Production**: This integration has undergone comprehensive testing and benchmarking, achieving 100% test coverage and meeting all performance targets. Deploy with confidence!
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

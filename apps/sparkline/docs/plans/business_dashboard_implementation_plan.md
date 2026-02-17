@@ -1277,3 +1277,10 @@ Pro large datasets zvážit:
 **Prepared by**: Claude Code (Anthropic AI)
 **Date**: 2026-01-18
 **Status**: Ready for Implementation 🚀
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -107,3 +107,10 @@ Performance optimization implementations follow the [NO MERCY](@/glossary/no-mer
 ## Related Agents
 
 The Performance Specialist works as the implementation arm of the performance optimization ecosystem, translating diagnostic insights from profiling and monitoring agents into concrete code changes that resolve performance issues and maintain the platform's strict performance budget compliance.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

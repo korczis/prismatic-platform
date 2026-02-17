@@ -324,3 +324,10 @@ flyctl apps restart sparkline
 **Deployment completed successfully!** 🚀
 
 The Sparkline backend is now ready for integration with Lovable frontend.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

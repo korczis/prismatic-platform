@@ -480,3 +480,10 @@ Before pressing deploy:
 *Generated: 2026-01-26*
 *Engine Version: v1.6.2 (Enhanced)*
 *Supreme Command Authority: CLEARED FOR DEPLOYMENT* ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

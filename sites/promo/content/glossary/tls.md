@@ -213,3 +213,10 @@ end
 - [Architecture](@/architecture/_index.md) - Network security architecture
 - [Apps](@/apps/_index.md) - Prismatic Web and API TLS configuration
 - [Technologies](@/technologies/_index.md) - Erlang :ssl and Phoenix HTTPS
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -335,3 +335,10 @@ To switch traffic to production, a DNS change is required with the associated pr
 **Status**: Audit Complete
 **Risk Level**: Low (clear separation, no accidental switching possible)
 **Next Steps**: Create switching runbook if production routing needed
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

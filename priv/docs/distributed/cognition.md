@@ -216,3 +216,10 @@ Behavioral and performance metrics calculation.
 **Next Update**: When new features are added or configuration requirements change
 **Related Docs**: `health.md`, `society_supervisor.md`, `hardcode-extraction-guide.md`
 **Configuration Files**: `timeouts.exs`, `messages.exs`, `constants.exs`, `application_values.exs`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

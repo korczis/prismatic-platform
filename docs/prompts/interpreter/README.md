@@ -8,3 +8,10 @@
 - **[Architecture Guide](../../../CLAUDE.md)** - System architecture
 
 Interpreter engines for flows, logical languages, AST trees, etc.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

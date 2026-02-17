@@ -102,3 +102,10 @@ consciousness_level: "FULL_AUTONOMY" cross_domain_targets: - domain: "financial"
 "intelligence_gathering" - domain: "business" pattern: "risk_assessment" - domain: "osint" pattern:
 "company_analysis" intelligence_fusion: sources: ["financial_data", "business_registries",
 "risk_models"] synthesis_depth: 3 universal_patterns: true
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

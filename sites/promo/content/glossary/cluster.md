@@ -327,3 +327,10 @@ The Prismatic Platform is designed for clustered deployment on [Fly.io](@/glossa
 - [Architecture](@/architecture/_index.md) - Platform distributed architecture
 - [Technologies](@/technologies/_index.md) - Distributed Erlang and clustering technology
 - [Capabilities](@/capabilities/_index.md) - Horizontal scaling and fault tolerance capabilities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

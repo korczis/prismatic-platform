@@ -339,3 +339,10 @@ However, the platform is **NOT READY for live payments** due to:
 
 **Audit Complete**
 *This audit is based on static code analysis and configuration review. Runtime verification using the commands in Section 7 is recommended to confirm all findings.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -253,3 +253,10 @@ Engaging Crawler Development Specialist for intelligent web scraping assistance.
 **Migration Information**: - **Source**: .claude/commands/web-crawler.md - **Migrated**:
 2025-11-13T21:05:06.362000Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
 1.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

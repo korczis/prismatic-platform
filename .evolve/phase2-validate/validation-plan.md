@@ -211,3 +211,10 @@ time mix test
 ---
 
 **ARCHER Assessment**: "Comprehensive validation plan established. Let's execute these gates systematically and gather evidence."
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

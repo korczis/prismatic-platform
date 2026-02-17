@@ -442,3 +442,10 @@ opts = %{
 **Agent Authority**: LLM Provider Operations
 **Integration Status**: Production Ready
 **Last Updated**: 2025-12-03
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

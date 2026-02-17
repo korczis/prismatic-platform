@@ -129,3 +129,10 @@ mix phx.server
 **Mission Status**: COMPLETE ✅
 **Restart Required**: YES (for body limit change)
 **Testing**: Manual tests + CURL test script provided
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

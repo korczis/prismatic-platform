@@ -418,3 +418,10 @@ The Prismatic Platform has a **well-managed TODO inventory** with:
 **Status**: ✅ APPROVED FOR IMPLEMENTATION
 **Priority**: P0 - CRITICAL PATH
 **Owner**: Development Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

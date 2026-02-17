@@ -197,3 +197,10 @@ The key advantage of 3NL over alternatives is its alignment with OTP's natural p
 - [Domain-Driven Design](@/glossary/domain-driven-design.md) - Design methodology complementing 3NL
 - [AIAD](@/glossary/aiad.md) - Agent standard following 3NL structure
 - [REST API](@/glossary/rest-api.md) - L1 interface pattern for external access
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

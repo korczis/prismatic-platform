@@ -478,3 +478,10 @@ Navigate to https://api.viral.expert/swaggerui and click "Authorize":
 **Evidence Quality**: DEFINITIVE (Real runtime HTTP responses)
 **Implementation Status**: ✅ COMPLETE AND VERIFIED
 **Production Readiness**: ✅ SAFE FOR IMMEDIATE USE
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

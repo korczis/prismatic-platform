@@ -484,3 +484,10 @@ The GARDEN philosophy ensures that nothing is wasted, everything contributes, an
 **Maintained By**: GARDENER SUPREME
 **Evolution**: Continuous
 **License**: Open AIAD Ecosystem
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

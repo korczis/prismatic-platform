@@ -808,3 +808,10 @@ A Postman collection is available for testing all API endpoints:
 ---
 
 **This API reference is automatically updated as endpoints are added or modified. For the most current information, refer to the interactive API documentation at `/api/docs`.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

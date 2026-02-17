@@ -145,3 +145,10 @@ HTTP Request → Controller → Context → Schema → Database
 - [System Diagrams](../architecture/system-diagrams.md) - Visual architecture representations
 - [Performance Guidelines](../guides/performance-optimization.md) - Optimization strategies
 - [Security Guidelines](../guides/security-guidelines.md) - Security implementation details
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

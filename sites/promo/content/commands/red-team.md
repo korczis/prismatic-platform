@@ -199,3 +199,10 @@ All Red Team operations additionally comply with the [Red Team Safety Policy](@/
 - [/manipulation-detect](@/commands/manipulation-detect.md) - Detect manipulation attempts using epistemic analysis
 - [/manipulation-protect](@/commands/manipulation-protect.md) - Activate manipulation protection defenses
 - [/manipulation-techniques](@/commands/manipulation-techniques.md) - View manipulation technique taxonomy and counter-measures
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

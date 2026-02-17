@@ -245,3 +245,10 @@ The platform follows the principle that PostgreSQL is the source of truth for al
 - [Architecture](@/architecture/_index.md) - Platform data architecture and storage patterns
 - [Technologies](@/technologies/_index.md) - Full technology stack overview
 - [Apps](@/apps/_index.md) - Applications using PostgreSQL storage
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

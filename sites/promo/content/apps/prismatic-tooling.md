@@ -168,3 +168,10 @@ Tooling tasks emit provenance metadata through telemetry events that record task
 - [Quality Gates](@/capabilities/quality-gates.md) -- Mix tasks implementing the 13-domain quality gate validation pipeline
 - [Regression Tests](@/capabilities/regression-tests.md) -- Test generators producing regression test infrastructure for bug fixes
 - [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Autoheal mix tasks performing automatic quality remediation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -256,3 +256,10 @@ The DX system enforces the platform's Session Discipline Protocol by ensuring th
 - [/commit](@/commands/commit.md) - Smart commit with quality gates and conventional format
 - [/analyze](@/commands/analyze.md) - System architecture analysis with dependency mapping
 - [/aiad-dashboard](@/commands/aiad-dashboard.md) - AIAD dashboard for intelligence and domain monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

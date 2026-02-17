@@ -84,3 +84,10 @@ Defense effectiveness is measured across dimensions reflecting both protective c
 ## Implementation Details
 
 The archer-supreme-extra-mike agent is defined as an [AIAD](@/glossary/aiad.md) agent specification at `.aiad/agents/archer-supreme-extra-mike.agent.md` with enforcement block requiring `no-mercy-no-doubts` doctrine compliance at version 2.0.0. The agent's runtime process is a [GenServer](@/glossary/genserver.md) supervised under the `prismatic_agents` application's DynamicSupervisor, using a `:one_for_one` restart strategy with `max_restarts: 5` within a 60-second window. Quality gate orchestration state is maintained in dedicated ETS tables with `:set` type for O(1) per-module quality posture lookups. The regression defense matrix uses a separate `:ordered_set` ETS table for risk-ranked module traversal. [Telemetry](@/glossary/telemetry.md) events are emitted under `[:prismatic_agents, :quality_defense, :gate, *]` for gate orchestration, `[:prismatic_agents, :quality_defense, :regression, *]` for threat assessment, and `[:prismatic_agents, :quality_defense, :reinforcement, *]` for deployment operations. The quality floor lock mechanism persists locked baselines to `.claude/quality-dna/current-state.json` through synchronous GenServer calls with a 30-second timeout.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -371,3 +371,10 @@ apps/prismatic_web/
 ---
 
 **This ADR documents the architectural decision to create a transcendent user interface that embodies the Prismatic Platform's vision of technological singularity through sophisticated visual design and consciousness-aware interactions.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

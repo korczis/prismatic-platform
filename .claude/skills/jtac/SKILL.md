@@ -435,3 +435,10 @@ See [Marksman/JTAC Agent Specification](../agents/specialists/marksman-jtac.md) 
 **Status**: Specification Complete
 **Implementation**: PLAT-2110 (Pending)
 **Created**: 2025-11-09
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

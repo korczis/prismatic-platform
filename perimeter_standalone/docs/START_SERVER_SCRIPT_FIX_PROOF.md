@@ -327,3 +327,10 @@ See: `docs/START_SERVER_SCRIPT_FIX_DIFF.md`
 *Generated: 2026-02-04*
 *Evidence Type: Proof Pack*
 *Verification: End-to-End Startup Script Execution*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

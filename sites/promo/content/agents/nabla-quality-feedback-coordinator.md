@@ -83,3 +83,10 @@ Each of the seven NABLA axioms has specific implications for quality feedback co
 ## Enforcement
 
 The coordinator enforces the [NO MERCY](@/glossary/no-mercy.md) doctrine for quality standards: no intelligence output with quality below configured thresholds passes quality gates, no producer operates without feedback awareness, and quality degradation triggers mandatory remediation regardless of operational pressure. The [Trinity Gate](@/glossary/trinity-gate.md) validates that quality feedback routing maintains structural consistency with the pipeline architecture, logical consistency with the NABLA axiom framework, and formal consistency with quality assurance policies.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

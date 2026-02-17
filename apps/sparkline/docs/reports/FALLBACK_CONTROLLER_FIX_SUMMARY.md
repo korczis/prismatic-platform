@@ -77,3 +77,10 @@ All errors now return consistent JSON structure:
 ## Mission Status: COMPLETE ✅
 
 The FallbackController now properly handles ALL error patterns from DodoClient and returns appropriate HTTP status codes. No more crashes, no more generic 500 errors for known patterns.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

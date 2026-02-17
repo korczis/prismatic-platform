@@ -248,3 +248,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/goto](@/commands/goto.md) - Restore conversation to named checkpoint
 - [/stack-utils](@/commands/stack-utils.md) - Advanced Stack Mode utility commands for maintenance and debugging
 - [/ramon-mode](@/commands/ramon-mode.md) - Ramon mode guardian for specialized help and assistance
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

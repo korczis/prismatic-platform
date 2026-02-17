@@ -398,3 +398,10 @@ For full Chronic Agent specification, see: [`.claude/agents/chronic-documentatio
 **Execution Time**: 20-30 minutes (full), 5 minutes (quick)
 **Frequency**: Weekly recommended
 **Last Updated**: 2025-10-03
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

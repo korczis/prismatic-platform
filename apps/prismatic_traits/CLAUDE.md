@@ -308,3 +308,10 @@ Migrated from `garden/prismatic-legacy` repository.
 ---
 
 *Documentation generated for Prismatic Platform Traits Library.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

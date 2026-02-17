@@ -542,3 +542,10 @@ mv tmp-backup-2025-10-25.tar.gz backups/
 ---
 
 **END OF STRATEGIC PLAN**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

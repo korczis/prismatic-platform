@@ -68,3 +68,10 @@ Same frameworks         Analysis patterns         Development flow
 **AIES Integration**: ✅ Complete
 **Cross-Platform Status**: ✅ Fully Compatible
 **Future Ready**: ✅ Extensible Architecture
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

@@ -147,3 +147,10 @@ Implementation package formatted for Claude Code.
 - **Agent**: `chatgpt-analyze`
 - **Conversation**: `.aiad/providers/chatgpt/conversations/analyze/`
 - **Provider**: `.aiad/providers/chatgpt/adapter.yaml`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

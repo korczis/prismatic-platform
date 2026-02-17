@@ -140,3 +140,10 @@ All backup operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-me
 - [Architecture Overview](@/architecture/_index.md) -- Platform architecture including backup infrastructure
 - [Applications](@/apps/_index.md) -- Platform applications with backup dependencies
 - [Technologies](@/technologies/_index.md) -- Technology stack including storage infrastructure
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

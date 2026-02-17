@@ -100,3 +100,10 @@ The [Trinity Gate](@/glossary/trinity-gate.md) validation applies before any for
 
 - [**financial-crimes-detection-commander**](@/agents/financial-crimes-detection-commander.md) (L3) - Strategic detection and coordination of financial crime investigations, providing case referrals to the forensics specialist
 - [**financial-intelligence-commander**](@/agents/financial-intelligence-commander.md) (L3) - Broad financial intelligence synthesis providing strategic context for forensic investigations
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

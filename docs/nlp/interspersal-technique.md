@@ -301,3 +301,10 @@ Tyto adaptace podtrhují potřebu individualizovaného a flexibilního přístup
 - **[Verbální markování](/glossary/verbal-marking)** - použití hlasových změn k zdůraznění určitých částí sdělení
 - **[Vědomé a nevědomé zpracování](/glossary/conscious-unconscious-processing)** - odlišné mentální procesy s různými úrovněmi uvědomění
 - **[Zakotvení](/glossary/anchoring)** - vytvoření asociace mezi určitým podnětem a psychologickou reakcí
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

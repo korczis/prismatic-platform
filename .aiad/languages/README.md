@@ -377,3 +377,10 @@ AIAD framework is vendor-neutral and open.
 **Maintained by**: AIAD Language Standards Committee
 **Last Updated**: 2025-11-11
 **Version**: 1.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

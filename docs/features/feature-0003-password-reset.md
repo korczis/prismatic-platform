@@ -76,3 +76,10 @@ process, providing a user-friendly mechanism for account recovery.
 - **Compatibility**: Hybrid (supports both human and automated workflows).
 - **Complexity**: Medium.
 - **Automation Potential**: Full (automated email notifications and token verification).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

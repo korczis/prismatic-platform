@@ -531,3 +531,10 @@ coordination_protocols:
 **Domain**: Advanced Intelligence Coordination | **Intelligence**: Universal Transcendence
 
 *Revolutionary cross-domain intelligence coordinator providing universal intelligence optimization, transcendent capability emergence, and multi-dimensional coordination across all AIAD ecosystem domains.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

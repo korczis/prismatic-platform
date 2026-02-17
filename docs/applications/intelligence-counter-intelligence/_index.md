@@ -61,3 +61,10 @@ This section documents all **Intelligence & Counter-intelligence** applications 
 ---
 
 *This section is part of the Prismatic Applications catalogue.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

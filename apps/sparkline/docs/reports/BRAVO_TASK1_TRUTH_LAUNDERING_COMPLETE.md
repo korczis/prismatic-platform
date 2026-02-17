@@ -161,3 +161,10 @@ The truth laundering detection system is fully operational and ready for product
 *Implemented by BRAVO SQUAD*
 *Date: 2024-12-31*
 *GitLab Issue: #1242*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

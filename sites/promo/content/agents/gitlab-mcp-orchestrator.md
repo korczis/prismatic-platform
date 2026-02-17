@@ -88,3 +88,10 @@ The MCP tool interface implements request validation that prevents injection att
 ## Enforcement
 
 The GitLab MCP Orchestrator operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Every GitLab operation must pass all three 3NL validation levels before execution. Blackboard contributions must include provenance information identifying the contributing agent and the evidence supporting the contribution. Operations that bypass the security boundary are logged as L3 violations and trigger immediate investigation. The [Trinity Gate](@/glossary/trinity-gate.md) framework validates that strategic decisions derived from Blackboard intelligence pass structural, logical, and formal consistency checks before influencing GitLab operations.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

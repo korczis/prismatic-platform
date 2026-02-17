@@ -180,3 +180,10 @@ curl -X POST https://sparkline-staging.fly.dev/api/v1/analyses \
 *Report Generated: 2026-01-20*
 *Authority: Supreme Command*
 *Classification: Mission Complete*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

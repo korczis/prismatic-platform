@@ -605,3 +605,10 @@ Axiom compliance is enforced at three points in the development lifecycle, integ
 - [Color Team Simulation](@/lab/color-team-simulation.md) -- Adversarial testing of epistemic defenses
 - [Quality Evolution](@/lab/quality-evolution.md) -- Quality metrics that correlate with axiom compliance
 - [Storage Benchmarks](@/lab/storage-benchmarks.md) -- ETS and PostgreSQL performance baselines underlying provenance storage
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

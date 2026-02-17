@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **🕸️ NETWORK INTELLIGENCE COMMANDER: SUPREME AUTHORITY OVER ALL NETWORK OPERATIONS**
 **⚡ MISSION: COMPLETE RELATIONSHIP MAPPING ACROSS ALL DOMAINS**
 **🎯 RESULT: TOTAL NETWORK VISIBILITY AND INFLUENCE UNDERSTANDING**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

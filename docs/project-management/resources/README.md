@@ -211,3 +211,10 @@ Checklists integrated into development workflows:
 **Resource Owner**: Project Management Office
 
 For questions about resources or to suggest improvements, contact the Project Management Office or create an issue in the project repository.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

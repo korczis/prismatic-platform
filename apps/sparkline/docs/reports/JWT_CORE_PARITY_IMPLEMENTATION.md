@@ -138,3 +138,10 @@ For existing JWT endpoint users:
 The JWT endpoint now has 100% feature parity with the CORE endpoint. Users authenticating with JWT tokens receive the same powerful analysis capabilities as those using API keys, including optional LLM-based interpretation for enhanced insights.
 
 **Mission Accomplished**: "JWT musí mít vše co má CORE" ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

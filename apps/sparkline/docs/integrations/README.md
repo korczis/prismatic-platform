@@ -217,3 +217,10 @@ curl https://api.viral.expert/api/v1/history?limit=10 \
 **Poslední aktualizace**: 2026-01-18
 **Verze API**: 1.0
 **Status**: ✅ Production Ready
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

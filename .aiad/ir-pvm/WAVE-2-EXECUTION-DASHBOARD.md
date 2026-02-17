@@ -412,3 +412,10 @@ cat > .claude/session-context/2025-11-14-emergency-wave2-abort.md
 **Last Updated**: Pre-execution
 **Update Frequency**: Real-time during execution
 **Location**: `.aiad/ir-pvm/WAVE-2-EXECUTION-DASHBOARD.md`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

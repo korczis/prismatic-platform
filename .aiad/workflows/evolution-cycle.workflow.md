@@ -269,3 +269,10 @@ new_population = elites ++ validated_offspring
 **Workflow Status**: PRODUCTION READY
 **Integration**: AIAD COMPATIBLE
 **Command**: `/mycelialize evolve`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -632,3 +632,10 @@ sessions = client.sessions.list(
 ---
 
 *For support, contact hawkeye-beta@prismatic.ai*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

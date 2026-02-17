@@ -226,3 +226,10 @@ For questions or issues, check logs with request_id for debugging:
 ```bash
 fly logs --app sparkline-staging | grep "request_id=YOUR_REQUEST_ID"
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

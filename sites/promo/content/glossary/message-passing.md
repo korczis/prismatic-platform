@@ -349,3 +349,10 @@ The BEAM runtime handles serialization (using Erlang's External Term Format), TC
 - [Architecture](@/architecture/_index.md) - Platform architecture and inter-process communication patterns
 - [Technologies](@/technologies/_index.md) - BEAM runtime and OTP framework details
 - [Agents](@/agents/_index.md) - Agent communication patterns using message passing
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

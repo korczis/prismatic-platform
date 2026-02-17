@@ -555,3 +555,10 @@ end
 ---
 
 *This enhanced protocol enables Prismatic agents to achieve unprecedented levels of self-awareness and cognitive sophistication through the Nabla-Infinity framework.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

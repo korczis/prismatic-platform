@@ -95,3 +95,10 @@ The pvm-tracer implements statistical anomaly detection across multiple executio
 ## Enforcement
 
 Trace data integrity is enforced under the [NO MERCY](@/glossary/no-mercy.md) doctrine. Trace records are immutable once captured, and causal ordering guarantees are maintained through vector clock validation. The [NABLA Infinity](@/glossary/nabla-infinity.md) provenance axiom applies to all trace-derived analysis: every behavioral claim references specific trace evidence with timestamps and execution context. Anomaly detection thresholds are evidence-based, calibrated from historical execution data rather than arbitrary configuration values.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

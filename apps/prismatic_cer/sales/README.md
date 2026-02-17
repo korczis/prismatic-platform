@@ -253,3 +253,10 @@ With 2% market penetration in Year 1:
 **Authority**: ARCHER SUPREME Revenue Generation Division
 
 *This package enables immediate outbound sales execution for the Prismatic CER Compliance Platform targeting the Czech critical infrastructure market.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

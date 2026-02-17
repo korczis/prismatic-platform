@@ -121,3 +121,10 @@ The District Court Specialist operates under [NO MERCY, NO DOUBTS](@/glossary/no
 - [**constitutional-court-specialist**](@/agents/constitutional-court-specialist.md) (L3) - Analysis of constitutional complaints and abstract review proceedings
 - [**czech-business-intelligence-specialist**](@/agents/czech-business-intelligence-specialist.md) (L3) - Czech Business Registry research operations and analysis
 - [**czech-financial-forensics-expert**](@/agents/czech-financial-forensics-expert.md) (L3) - Czech financial records analysis operations and forensic accounting
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -95,3 +95,10 @@ The auditor maintains a compliance dashboard that provides real-time visibility 
 ## Enforcement
 
 The Hawkeye Security Auditor operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Security findings must be backed by verifiable evidence following [NABLA](@/glossary/nabla-infinity.md) epistemic standards. No Hawkeye deployment proceeds with unresolved critical or high-severity security findings. Compliance evidence is generated continuously, not manufactured for audits. Security claims pass [Trinity Gate](@/glossary/trinity-gate.md) validation requiring structural, logical, and formal verification. Privacy impact assessments are mandatory for all data handling changes, with no bypass authority.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -69,3 +69,10 @@ The persistence system integrates with PostgreSQL, TimescaleDB, and other storag
 ---
 
 *The persistence system provides the data durability foundation for reliable operation and recovery across the Prismatic framework.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

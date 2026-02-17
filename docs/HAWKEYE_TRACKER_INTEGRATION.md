@@ -381,3 +381,10 @@ Hawkeye.init({
 ## License
 
 Hawkeye Tracker is proprietary software. See LICENSE for details.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -170,3 +170,10 @@ Cross-jurisdictional analysis is particularly valuable for identifying entities 
 ## Enforcement
 
 All risk assessments comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: no risk rating is published without meeting minimum evidence thresholds, critical findings trigger mandatory escalation, and risk scores are recalculated when new evidence emerges. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that every risk indicator is traceable to its source data with quantified confidence. The [Trinity Gate](@/glossary/trinity-gate.md) validates risk assessment consistency across all analyzed dimensions before publication.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

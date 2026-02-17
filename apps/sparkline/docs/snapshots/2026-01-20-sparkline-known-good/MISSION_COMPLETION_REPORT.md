@@ -186,3 +186,10 @@ The Sparkline system is fully documented and ready for production operations wit
 **Mission Commander**: Claude Code Orchestration
 **Documentation Standard**: Enterprise-grade technical documentation
 **Next Recommended Action**: Regular verification using provided playbooks
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

@@ -425,3 +425,10 @@ PrismaticCzechAutocrawler.L1Pattern.QualityAssessor
 
 **Authority**: TACTICAL | **Classification**: PRODUCTION | **Layer**: L1
 **Maintained by**: Czech Autocrawler Supreme | **Last Updated**: 2025-12-23
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

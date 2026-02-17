@@ -345,3 +345,10 @@ curl -X POST http://localhost:4004/api/v1/perimeter/assess_compliance \
 - [Architecture](@/architecture/_index.md) -- Compliance assessment architecture
 - [Apps](@/apps/_index.md) -- Prismatic Perimeter compliance features
 - [Technologies](@/technologies/_index.md) -- Technology stack details
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

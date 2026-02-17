@@ -344,3 +344,10 @@ end
 - [OTP Release Upgrades](https://erlang.org/doc/design_principles/release_handling.html)
 - [GenServer code_change/3](https://hexdocs.pm/elixir/GenServer.html#c:code_change/3)
 - [Hot Code Swapping in Production](https://learnyousomeerlang.com/relups)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

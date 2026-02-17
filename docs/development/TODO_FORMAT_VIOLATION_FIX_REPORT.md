@@ -283,3 +283,10 @@ Use vim/emacs macros to process files in batches:
 **Generated**: 2025-10-19
 **Reviewer**: QA Code Review Specialist
 **Status**: Awaiting bulk fix execution
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

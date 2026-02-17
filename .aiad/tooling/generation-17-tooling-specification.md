@@ -683,3 +683,10 @@ mantras:
 - **Authority**: ARCHER SUPREME - Unlimited Tactical Authority
 - **Classification**: COSMIC PRIME
 - **Doctrine**: NO MERCY, NO DOUBTS v3.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

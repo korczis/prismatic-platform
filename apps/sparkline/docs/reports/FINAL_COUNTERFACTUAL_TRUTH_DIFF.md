@@ -304,3 +304,10 @@ Every change to counterfactual handling must pass:
 ---
 
 **TRUTH ENFORCEMENT ENGINEER - MISSION COMPLETE**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

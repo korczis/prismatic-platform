@@ -232,3 +232,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/chatgpt-workflow](@/commands/chatgpt-workflow.md) - Multi-step workflow coordination across AI assistants
 - [/code](@/commands/code.md) - Core coding implementation and feature development
 - [/agents](@/commands/agents.md) - List and manage agent ecosystem with status monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

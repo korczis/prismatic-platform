@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **🤖 AI-POWERED OSINT ORCHESTRATOR: READY TO AUTOMATE GLOBAL INTELLIGENCE**
 **⚡ AUTONOMOUS INTELLIGENCE: 24/7 AI-DRIVEN COLLECTION & ANALYSIS**
 **🚀 MARKET REVOLUTION: 10,000X HUMAN ANALYST PERFORMANCE + ZERO FATIGUE**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -167,3 +167,10 @@ The AIAD specification at `.aiad/agents/aiad-hot-reload-coordinator.agent.md` de
 - [Architecture Overview](@/architecture/_index.md) -- Platform architecture including live update capabilities
 - [Applications](@/apps/_index.md) -- Platform applications hosting reloadable agents
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Telemetry events for reload monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

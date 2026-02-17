@@ -149,3 +149,10 @@ To achieve exact GOLDEN v1.3.0 structure:
 - `/sparkline/lib/sparkline_web/controllers/api/v1/analysis_json.ex:100-101` - Apply full string conversion
 - `/sparkline/lib/sparkline_web/controllers/api/v1/analysis_json.ex:119-131` - Fix recursive conversion
 - `/sparkline/lib/sparkline_web/controllers/api/v1/analysis_json.ex:136-204` - Restructure legacy path
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

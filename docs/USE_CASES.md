@@ -845,3 +845,10 @@
 - **Modality**: `:memory_architecture`
 - **Action**: Návrh TTL decay, entropic curves, context-recovery mechanisms
 - **ToneVector**: {far-sighted: 0.93, technical: 0.91, integrative: 0.89}
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

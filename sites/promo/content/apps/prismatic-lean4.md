@@ -217,3 +217,10 @@ All seven NABLA axioms have corresponding Lean4 theorems. The proofs verify that
 - [Trinity Gate](@/capabilities/trinity-gate.md) -- Lean4 implements Layer 3 (Formal Necessity)
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Formal proofs of axiom preservation
 - [Quality Gates](@/capabilities/quality-gates.md) -- Proof verification in quality gate pipeline
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -461,3 +461,10 @@ CATCHRegistryManager.sync_evidence_systems() # => %{
 **Classification**: SPECIALIST | **Authority**: AUTHORITATIVE | **Domain**: Registry Consistency + Cross-Platform Sync
 
 *Comprehensive registry management ensuring perfect synchronization across all AIAD ecosystem components with intelligent drift detection and automated correction.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -476,3 +476,10 @@ mcp__evolution__sync_platforms --platforms all --consistency eventual
 ---
 
 *Revolutionary MCP coordination agent evolved from ARCHER SUPREME blackboard patterns for multi-instance evolution coordination with cross-platform mycelial propagation.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -71,3 +71,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 
 **💰 FINANCIAL FORENSICS SPECIALIST: READY FOR ADVANCED FINANCIAL CRIME DETECTION**
 **🔍 FORENSICS MASTERY: 99% CONFIDENCE THROUGH EXPERT FINANCIAL ANALYSIS**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -220,3 +220,10 @@ The recommended workflow for API development with Swagger UI:
 6. Share the Swagger UI link with consumers for integration testing
 
 This workflow ensures that documentation, type safety, and testability are built into the development process from the start, embodying the [Quality DNA](@/glossary/quality-dna.md) principle of quality at creation rather than quality through inspection.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

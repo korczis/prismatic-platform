@@ -613,3 +613,10 @@ Set in `fly.*.toml`:
 ---
 
 **NO MERCY, NO DOUBTS** - Execute deployments with absolute confidence and zero compromise.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

@@ -38,3 +38,10 @@ mix feature.report --slug system-health-panel
 - [ ] Add comprehensive tests
 - [ ] Complete documentation
 - [ ] Add to navigation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

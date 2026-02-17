@@ -515,3 +515,10 @@ docker-compose logs app | grep ERROR
 ---
 
 *This CI/CD pipeline implements the quality standards and operational practices defined in the Prismatic project's Architecture Decision Records, ensuring reliable, secure, and efficient software delivery.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

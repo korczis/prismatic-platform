@@ -319,3 +319,10 @@ Within the [Prismatic Platform](@/apps/prismatic.md), WhoisXML API serves as the
 - [crt.sh](@/osint/crtsh.md) - Certificate transparency logs
 - [Shodan](@/osint/shodan.md) - IP-level service discovery
 - [Hunter.io](@/osint/hunter-io.md) - Email discovery for discovered domains
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

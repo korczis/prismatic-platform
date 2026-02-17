@@ -345,3 +345,10 @@ end
 **Report Generated**: 2026-01-30
 **Author**: Claude (Assisted)
 **Status**: Schema fixes applied, validation pending
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

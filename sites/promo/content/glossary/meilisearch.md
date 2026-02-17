@@ -271,3 +271,10 @@ end
 - [Architecture](@/architecture/_index.md) - Search architecture and storage layer integration
 - [Technologies](@/technologies/_index.md) - Search technology stack
 - [Capabilities](@/capabilities/_index.md) - Search and content discovery capabilities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

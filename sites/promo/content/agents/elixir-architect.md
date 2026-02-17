@@ -106,3 +106,10 @@ This meta-rule is not about language chauvinism. It is about ensuring that the p
 ## Enforcement
 
 The Elixir Architect enforces [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine with particular severity. Every Elixir module must use `{:ok, _}` / `{:error, _}` return patterns. No magic macros beyond boilerplate reduction. All code must compile with `--warnings-as-errors` and pass `mix credo --strict`. Violations trigger immediate L2 blocking with mandatory correction before any merge is permitted. There are no exceptions, no deferrals, and no "we will fix it later" concessions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

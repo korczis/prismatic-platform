@@ -94,3 +94,10 @@ docker run -p 4000:4000 prismatic-platform
 ## Performance SLA
 
 All pages on prismatic-prod.fly.dev MUST load under 250ms. Server-side render under 100ms.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

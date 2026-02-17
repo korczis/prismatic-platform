@@ -208,3 +208,10 @@ Example: "91 commits analyzed. Primary focus: infrastructure (45%), domain logic
 ---
 
 *NO MERCY. NO DOUBTS.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

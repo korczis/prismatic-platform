@@ -363,3 +363,10 @@ Telemetry Integration serves as the data backbone connecting all observability c
 | `/telemetry events` | List all registered telemetry events | Universal |
 | `/telemetry metrics` | Display current metric values | Universal |
 | `/telemetry handlers` | List attached handlers with configuration | System |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

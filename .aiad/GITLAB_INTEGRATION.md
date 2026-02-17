@@ -545,3 +545,10 @@ The Prismatic Platform now has **complete GitLab integration** with:
 **Maintained by**: AIAD Standard v1.0.0
 **Last Updated**: 2025-11-13
 **Status**: ✅ COMPLETE - PRODUCTION READY
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

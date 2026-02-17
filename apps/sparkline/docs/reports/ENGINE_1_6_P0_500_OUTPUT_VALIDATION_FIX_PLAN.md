@@ -322,3 +322,10 @@ fly logs --app sparkline-staging | grep "forbidden_words"
 This P0 bug represents a critical failure in error handling that damages user experience. The fix is straightforward: sanitize error data before JSON encoding and return structured errors instead of raising exceptions. Implementation should begin immediately with P0-A to stop 500 errors, followed by the proper refactoring in P0-B.
 
 **Strategic Command Recommendation**: Execute P0-A immediately on staging, monitor for 1 hour, then deploy to production. Complete P0-B refactoring within 24 hours.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

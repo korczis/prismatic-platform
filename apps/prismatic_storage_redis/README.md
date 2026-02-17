@@ -1,7 +1,12 @@
 # PrismaticStorageRedis
+## Abstract
 
-[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
-[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+[PROMPT: Describe this application.]
+
+
+
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 
 High-performance in-memory cache and pub/sub storage adapter for Prismatic Storage system using Redis. For example, it's perfect for session caching, real-time messaging, and distributed locks.
 
@@ -49,7 +54,7 @@ end)
   PrismaticStorageRedis.put(adapter, "counter", 1)
   PrismaticStorageRedis.query(adapter, ["INCR", "counter"])
 end)
-```
+```elixir
 
 ## Features
 
@@ -73,7 +78,7 @@ config :prismatic_storage_redis, PrismaticStorageRedis,
   max_connections: 50,              # Max concurrent connections
   ssl: false,                       # Enable SSL/TLS
   reconnect_interval: 1_000         # Reconnect delay (ms)
-```
+```text
 
 ## Traits
 
@@ -93,14 +98,14 @@ Implements the following Prismatic Storage traits:
 {:ok, len} = PrismaticStorageRedis.lpush(adapter, "queue", item)
 {:ok, item} = PrismaticStorageRedis.lpop(adapter, "queue")
 {:ok, len} = PrismaticStorageRedis.llen(adapter, "queue")
-```
+```elixir
 
 ### Sets
 
 ```elixir
 {:ok, added} = PrismaticStorageRedis.sadd(adapter, "set_key", member)
 {:ok, members} = PrismaticStorageRedis.smembers(adapter, "set_key")
-```
+```text
 
 ### Pub/Sub
 
@@ -120,7 +125,7 @@ Implements the following Prismatic Storage traits:
 
 # One-time listeners
 {:ok, msg} = PrismaticStorageRedis.Observable.listen_once(adapter, "urgent", 5_000)
-```
+```text
 
 ## Performance
 
@@ -137,7 +142,7 @@ Implements the following Prismatic Storage traits:
 
 ```elixir
 :ok = PrismaticStorageRedis.health_check(adapter)
-```
+```text
 
 Performs:
 1. PING connectivity test
@@ -157,7 +162,19 @@ metrics = PrismaticStorageRedis.get_metrics(adapter)
   pubsub_messages: 5,    # Published messages
   errors: 0              # Error count
 }
-```
+```text
+
+
+---
+
+## 5. Platform Integration
+
+This application is deeply integrated into the Prismatic Platform ecosystem:
+
+- **[Glossary (docs/PLATFORM_GLOSSARY.md)]**: Technical terminology used in this application is defined in the centralized platform glossary.
+- **[Prismatic Academy (/academy)]**: Interactive learning paths and tutorials for this component are available in the Academy.
+- **[Prismatic Labs (/labs)]**: Experimental configurations and stress-testing scenarios for this application can be launched in the Labs.
+- **[Prismatic IDE (/ide)]**: Open this application's source code in the integrated development environment for live modification.
 
 ## Testing
 
@@ -169,7 +186,7 @@ redis-server
 mix test
 mix test --cover
 mix credo --strict
-```
+```text
 
 ## Deployment
 
@@ -177,7 +194,7 @@ mix credo --strict
 
 ```bash
 docker run -d -p 6379:6379 redis:latest
-```
+```text
 
 ### Production (with persistence)
 
@@ -186,14 +203,14 @@ docker run -d \
   -p 6379:6379 \
   -v redis_data:/data \
   redis:latest redis-server --appendonly yes
-```
+```text
 
 ### Fly.io
 
 ```bash
 fly resource create redis
 fly secrets set REDIS_URL=redis://...
-```
+```text
 
 ## Integration
 
@@ -309,3 +326,14 @@ This adapter provides **distributed caching and pub/sub messaging** for the AIAD
 - [PrismaticStorage](../prismatic_storage) - Unified adapter interface
 - [Prismatic Platform](../../docs/architecture) - System design
 - [Redis Documentation](https://redis.io/documentation) - Redis reference
+
+---
+---
+---
+---
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

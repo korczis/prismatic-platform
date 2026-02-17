@@ -941,3 +941,10 @@ end
 **Document Version:** 1.0  
 **Maintained By:** Prismatic Platform Team  
 **License:** Proprietary
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

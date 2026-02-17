@@ -252,3 +252,10 @@ enforcement:
 | `apps/prismatic/lib/prismatic/formal/trinity_3nl_fusion.ex` | Core implementation |
 | `apps/prismatic/test/prismatic/formal/trinity_3nl_fusion_test.exs` | Test suite |
 | `.aiad/commands/trinity-3nl-fusion.cmd.md` | This command specification |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

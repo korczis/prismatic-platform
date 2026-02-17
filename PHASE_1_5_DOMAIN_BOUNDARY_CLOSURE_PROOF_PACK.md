@@ -200,3 +200,10 @@ Phase 1.5 successfully:
 - ✅ Maintained STRICT MVP constraints (no mocks, no ETS, no async)
 
 The web/domain boundary is now properly closed with the service pattern implemented correctly.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

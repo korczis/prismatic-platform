@@ -882,3 +882,10 @@ To add new AI-powered features:
 ---
 
 **For additional support, please refer to the [project documentation](../README.md) or contact the development team.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

@@ -123,3 +123,10 @@ Recursive ToM; models what others believe about self’s beliefs and intents.
 ## 🖥 UI
 
 - Matrix of self↔other belief attributions; depth selector.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

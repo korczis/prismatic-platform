@@ -846,3 +846,10 @@ The patterns defined here can be extended to additional enterprise pages and wor
 - [ ] Document agent assignment patterns
 - [ ] Set up alerting for agent failures
 - [ ] Create operational runbooks
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

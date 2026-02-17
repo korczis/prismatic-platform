@@ -217,3 +217,10 @@ Engine v1.6.1 LLM Judge integration successfully implemented with:
 The implementation solves the "OK but not viral" problem by providing nuanced coherence assessment in the 0.30-0.65 confidence range, ensuring coherent content gets constructive feedback rather than rejection.
 
 **Status**: ✅ READY FOR STAGING DEPLOYMENT
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

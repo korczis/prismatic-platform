@@ -441,3 +441,10 @@ curl http://localhost:4000/api/v1/billing/usage \
 | `insufficient_credits` | 402 | No credits available | Purchase credits |
 | `workspace_not_found` | 401 | Workspace doesn't exist | Check workspace ID |
 | `rate_limit_exceeded` | 429 | Too many requests | Wait and retry |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

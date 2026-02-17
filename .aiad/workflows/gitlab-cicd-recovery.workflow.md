@@ -366,3 +366,10 @@ git push origin main --force
 **Classification**: Crisis Response | **Authority**: Platform Command | **Recovery Time**: 30 minutes
 
 *Proven GitLab CI/CD recovery workflow achieving 8-16x faster recovery through hierarchical multi-agent orchestration with comprehensive safety mechanisms.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -312,3 +312,10 @@ Enforcement Phase: PERFECT_MAINTENANCE
 **Classification**: MANDATORY P0 | **Authority**: ABSOLUTE ENFORCEMENT | **Domain**: Quality Governance + Technical Debt Elimination
 
 *MANDATORY quality debt elimination system with absolute enforcement ensuring preservation of the platform's legendary 100/100 quality score through automatic blocking and zero-tolerance quality governance.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

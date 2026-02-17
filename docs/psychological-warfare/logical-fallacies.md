@@ -177,3 +177,10 @@ The system provides:
 ---
 
 *The Logical Fallacies Detection system strengthens critical thinking and protects against manipulative argumentation by providing real-time analysis and educational feedback on reasoning quality.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

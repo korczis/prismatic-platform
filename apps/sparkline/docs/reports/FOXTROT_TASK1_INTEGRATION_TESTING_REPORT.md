@@ -270,3 +270,10 @@ The test suite provides confidence that the vision analysis system will perform 
 **Coverage Goal**: 100% Critical Paths
 **Execution Time**: < 1 second
 **CI/CD Ready**: YES
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

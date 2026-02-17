@@ -225,3 +225,10 @@ Ecto was chosen for its explicit, composable design that aligns with the Prismat
 - [prismatic_storage_ecto](@/apps/prismatic-storage-ecto.md) - Ecto adapter implementation conforming to platform storage behaviors
 - [prismatic_perimeter](@/apps/prismatic-perimeter.md) - Security asset schemas and compliance query composition
 - [prismatic_web](@/apps/prismatic-web.md) - LiveView form integration with Ecto changesets for real-time validation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

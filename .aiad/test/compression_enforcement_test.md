@@ -288,3 +288,10 @@ The AIAD compression enforcement system is **READY FOR PRODUCTION DEPLOYMENT** w
 **Classification**: PRODUCTION READY
 **Deployment Status**: APPROVED FOR IMMEDIATE DEPLOYMENT
 **Quality Assurance**: 100% PASSED (22/22 test criteria)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -1,68 +1,94 @@
-# Prismatic Auth
+# Prismatic Auth (`prismatic_auth`)
 
-> Native ACL/RBAC/ABAC authorization system with pluggable storage adapters.
-
-[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
-[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 [![Status](https://img.shields.io/badge/Status-production-green.svg)]()
 [![Domain](https://img.shields.io/badge/Domain-infrastructure-blue.svg)]()
 
----
+## Abstract
 
-## Navigation
-
-| Level | Document | Description |
-|-------|----------|-------------|
-| **Platform** | [CLAUDE.md](../../CLAUDE.md) | Complete platform documentation |
-| **Repository** | [README.md](../../README.md) | Development setup and quick start |
-| **Agents** | [AGENTS.md](../../AGENTS.md) | Platform agent ecosystem |
-
-### App Documentation
-
-| Document | Purpose |
-|----------|---------|
-| [README.md](./README.md) | User-facing overview (this file) |
-| [CLAUDE.md](./CLAUDE.md) | Development and architecture guide |
-| [AGENTS.md](./AGENTS.md) | Agent deployment patterns |
-
-### Related Applications
-
-| App | Relationship | Description |
-|-----|--------------|-------------|
-| [prismatic_core](../prismatic_core/) | Dependency | Core platform utilities |
-| [prismatic_audit](../prismatic_audit/) | Sibling | Audit trail system |
-| [prismatic_web](../prismatic_web/) | Consumer | Web interface |
+`prismatic_auth` serves as the native, multi-model authorization system for the Prismatic Platform, implementing sophisticated Access Control Lists (ACL), Role-Based Access Control (RBAC), and Attribute-Based Access Control (ABAC) patterns. With pluggable storage adapters and a declarative policy syntax, it provides granular, context-aware access enforcement across the entire ecosystem, ensuring robust security and adherence to defined security policies.
 
 ---
 
-## Overview
+## 1. Theoretical Foundation
 
-`prismatic_auth` is a native authorization system implementing sophisticated multi-model authorization patterns including ACL, RBAC, ABAC, and RBAC with domains.
+### 1.1 Problem Space
 
-**Absorption Origin**: Core patterns absorbed from casbin-ex following the ABSORB > ADAPT > WRAP doctrine.
+In complex, enterprise-grade platforms like Prismatic, managing user permissions and access to resources is a critical and intricate task. Different scenarios require varying levels of granularity and flexibility in authorization. `prismatic_auth` addresses these challenges by drawing upon established access control models and policy management principles:
 
-### Key Features
-
-- **PERM Meta-Model** - Policy, Effect, Request, Matcher declarative syntax
-- **Multiple Authorization Models** - ACL, RBAC, ABAC, RBAC with domains
-- **Pluggable Storage** - ETS (in-memory), Ecto (database), extensible adapters
-- **Custom Matcher Functions** - Regex, key matching, IP matching, custom logic
-- **Role Grouping** - Transitive role hierarchy with inheritance
-- **GenServer-Based Enforcement** - Stateful, fault-tolerant authorization server
+-   **Access Control Models:**
+    -   **Access Control Lists (ACL):** Provides direct, explicit permissions for subjects on objects (e.g., "Alice can read Document X"). Simple for fine-grained control but can become unwieldy with many users and resources.
+    -   **Role-Based Access Control (RBAC):** Assigns permissions to roles, and users are assigned roles (e.g., "Admins can manage all documents"). Simplifies management in larger systems by abstracting permissions through roles. `prismatic_auth` extends this with role hierarchies.
+    -   **Attribute-Based Access Control (ABAC):** Evaluates access requests based on attributes of the user, resource, action, and environment (e.g., "Users in department 'Finance' can access 'Financial Reports' during business hours"). Offers the highest flexibility and context-awareness.
+-   **Policy-Based Access Management (PBAC):** The core of `prismatic_auth` utilizes a declarative Policy, Effect, Request, Matcher (PERM) meta-model, aligning with PBAC principles. This allows security policies to be defined separately from application logic, enhancing flexibility, auditability, and ease of management.
+-   **Distributed Authorization Challenges:** In a distributed environment, ensuring consistent policy enforcement, high-performance authorization checks, and dynamic context evaluation poses significant challenges. `prismatic_auth` uses a GenServer-based enforcement mechanism and pluggable storage to optimize for these concerns.
+-   **Absorption Doctrine (ABSORB > ADAPT > WRAP):** The module's origin from `casbin-ex` exemplifies a principled approach to leveraging proven external components. It involves *absorbing* the core patterns, *adapting* them to the Prismatic Platform's specific needs, and *wrapping* them within a native, idiomatic Elixir interface, thereby maintaining architectural integrity and control.
 
 ---
 
-## Quick Start
+## 2. Architecture & Design
 
-### Basic Authorization
+`prismatic_auth` acts as a central authorization service, providing a unified enforcement point for all access control decisions across the Prismatic Platform.
+
+### 2.1 System Composition
+
+```mermaid
+graph TD
+    subgraph Client Applications
+        A[Prismatic API] --> B{PrismaticAuth.Enforcer};
+        C[Prismatic Web] --> B;
+        D[Prismatic Agents] --> B;
+    end
+
+    subgraph "Prismatic Auth"
+        B -- Requests Authorization --> E[Policy Decision Point (PDP)];
+        E -- Fetches Policies --> F[Policy Information Point (PIP)];
+        F -- Stores Policies In --> G[Pluggable Storage (ETS/Ecto)];
+        E -- Logs Decision To --> H[Prismatic Audit];
+    end
+
+    style B fill:#fff,stroke:#333,stroke-width:2px
+    style E fill:#fff,stroke:#333,stroke-width:2px
+    style F fill:#fff,stroke:#333,stroke-width:2px
+    style G fill:#fff,stroke:#333,stroke-width:2px
+    style H fill:#fff,stroke:#333,stroke-width:2px
+```elixir
+
+### 2.2 Key Features
+
+-   **PERM Meta-Model** - Policy, Effect, Request, Matcher declarative syntax.
+-   **Multiple Authorization Models** - ACL, RBAC, ABAC, RBAC with domains.
+-   **Pluggable Storage** - ETS (in-memory), Ecto (database), extensible adapters.
+-   **Custom Matcher Functions** - Regex, key matching, IP matching, custom logic.
+-   **Role Grouping** - Transitive role hierarchy with inheritance.
+-   **GenServer-Based Enforcement** - Stateful, fault-tolerant authorization server.
+
+---
+
+## 3. Platform Integration & Usage
+
+`prismatic_auth` is a critical security component that integrates across the entire Prismatic Platform to enforce access control and manage user permissions.
+
+-   **[Prismatic API (`/api`)]**: All API requests handled by `prismatic_api` are subjected to authorization checks by `prismatic_auth` to ensure that only authenticated and authorized users/agents can access resources or perform actions.
+-   **[Prismatic Academy (`/academy`)]**: The Academy provides training on security best practices, authorization models, and how to define and manage policies within the Prismatic Platform using `prismatic_auth`.
+-   **[Prismatic IDE (`/ide`)]**: Developers use the IDE to define and test new authorization policies, implement custom matcher functions, and configure storage adapters for `prismatic_auth`.
+-   **[Prismatic Labs (`/labs`)]**: The Labs environment is utilized to rigorously test the performance and effectiveness of authorization policies under various load conditions and to validate complex ABAC rules.
+-   **[Prismatic Core (`prismatic_core`)]**: `prismatic_auth` leverages core utilities from `prismatic_core` for logging, configuration management, and event emission, ensuring seamless integration with the platform's foundational infrastructure.
+-   **[Prismatic Audit (`prismatic_audit`)]**: All authorization decisions made by `prismatic_auth` are logged and sent to `prismatic_audit`, providing a comprehensive audit trail for compliance and security monitoring.
+-   **[Prismatic Web (`prismatic_web`)]**: The web interface consumes `prismatic_auth` to control UI element visibility (e.g., hiding buttons for unauthorized actions) and to enforce authorization for user actions performed through the GUI.
+
+### 3.1 Quick Start
+
+#### Basic Authorization
 
 ```elixir
 # Check if user can perform action
 PrismaticAuth.can?("alice", :read, "document:123")
 # => true
-```
+```text
 
-### Role-Based Access Control (RBAC)
+#### Role-Based Access Control (RBAC)
 
 ```elixir
 # Add role to user
@@ -75,9 +101,9 @@ PrismaticAuth.has_role?("alice", :admin)
 # Check permission through role
 PrismaticAuth.can?("alice", :delete, "document:456")
 # => true (admin role has delete permission)
-```
+```text
 
-### Policy Management
+#### Policy Management
 
 ```elixir
 # Add policy
@@ -89,9 +115,9 @@ PrismaticAuth.list_policies(:p)
 
 # Remove policy
 PrismaticAuth.remove_policy(:p, ["admin", "data", "read"])
-```
+```text
 
-### Context-Aware Authorization
+#### Context-Aware Authorization
 
 ```elixir
 # Check with additional context
@@ -99,11 +125,11 @@ PrismaticAuth.can?("alice", :read, "doc:456", %{
   ip: "192.168.1.1",
   time: DateTime.utc_now()
 })
-```
+```text
 
 ---
 
-## Authorization Models
+## 4. Authorization Models
 
 | Model | Use Case | Description |
 |-------|----------|-------------|
@@ -114,7 +140,7 @@ PrismaticAuth.can?("alice", :read, "doc:456", %{
 
 ---
 
-## Storage Adapters
+## 5. Storage Adapters
 
 | Adapter | Use Case | Performance |
 |---------|----------|-------------|
@@ -123,16 +149,16 @@ PrismaticAuth.can?("alice", :read, "doc:456", %{
 
 ---
 
-## Testing
+## 6. Testing
 
 ```bash
 cd apps/prismatic_auth
 mix test
-```
+```text
 
 ---
 
-## Configuration
+## 7. Configuration
 
 ```elixir
 config :prismatic_auth,
@@ -145,7 +171,7 @@ config :prismatic_auth,
 
 ---
 
-## Dependencies
+## 8. Dependencies
 
 - `prismatic_core` - Core trait system
 - `jason` - JSON encoding
@@ -153,12 +179,20 @@ config :prismatic_auth,
 
 ---
 
-## Links
+## 9. References
 
-- **[Development Guide](./CLAUDE.md)** - Architecture and development details
-- **[Agent Deployment](./AGENTS.md)** - Agent coordination patterns
-- **[Platform Documentation](../../CLAUDE.md)** - Main platform docs
+-   [Access Control List - Wikipedia](https://en.wikipedia.org/wiki/Access_control_list)
+-   [Role-Based Access Control - Wikipedia](https://en.wikipedia.org/wiki/Role-based_access_control)
+-   [Attribute-Based Access Control - Wikipedia](https://en.wikipedia.org/wiki/Attribute-based_access_control)
+-   [Policy-Based Access Management - NIST](https://csrc.nist.gov/publications/detail/sp/800-162/final)
+-   **[Back to Apps Overview](../README.md)**
 
 ---
+---
+---
+---
 
-**Part of the [Prismatic Platform](../../README.md)** - Enterprise-grade unified intelligence operations platform.
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

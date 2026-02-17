@@ -523,3 +523,10 @@ end
 This flow operates with supreme platform authority for ChatGPT consultation coordination, ensuring
 optimal mycelial integration, distributed coordination, and platform-wide knowledge integration
 excellence.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

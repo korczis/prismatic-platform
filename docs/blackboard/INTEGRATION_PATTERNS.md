@@ -810,3 +810,10 @@ The **Blackboard Integration Patterns** provide:
 **Maintainer**: Web Interface Supreme
 **Version**: 1.0.0
 **License**: Internal Use Only - Prismatic Platform
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

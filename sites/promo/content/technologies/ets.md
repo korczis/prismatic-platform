@@ -224,3 +224,10 @@ ETS was chosen as the platform's primary in-memory store because it is built int
 - [prismatic_api](@/apps/prismatic-api.md) - Endpoint registry cache for O(1) API route resolution
 - [prismatic_agents](@/apps/prismatic-agents.md) - Agent state registry tracking 404+ concurrent agent processes
 - [prismatic_web](@/apps/prismatic-web.md) - Session and rate limiting state for request handling
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

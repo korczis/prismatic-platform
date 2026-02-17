@@ -607,3 +607,10 @@ config :prismatic_ir_pvm,
 - Enterprise production deployment
 
 The platform can now execute complex investigations and data processing workflows at scale with full type safety, comprehensive monitoring, and production-grade reliability! 🚀
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

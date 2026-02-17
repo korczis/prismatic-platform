@@ -423,3 +423,10 @@ For security concerns or to report vulnerabilities:
 - [CSP Guide](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP)
 - [Rate Limiting Best Practices](https://cloud.google.com/architecture/rate-limiting-strategies-techniques)
 - [Phoenix Security Guide](https://hexdocs.pm/phoenix/security.html)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

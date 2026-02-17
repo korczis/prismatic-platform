@@ -486,3 +486,10 @@ Prismatic.Scenarios.export_scenario(scenario_id, :html)
 - [Development Plan](../development-plan.md) - Overall project roadmap
 - [Nabla-Infinity Framework](../nabla-infinity/README.md) - Recursive introspection and consciousness
   emergence detection
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

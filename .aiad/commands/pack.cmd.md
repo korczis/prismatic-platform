@@ -301,3 +301,10 @@ LLM Compatibility
 **Authority**: ARCHER SUPREME - Unified Pack Integration
 **Classification**: UTILITY | ARCHIVE MANAGEMENT | AI INTEGRATION
 **Evolution Status**: v1.0.0 (Mix Task + MCP Integration)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

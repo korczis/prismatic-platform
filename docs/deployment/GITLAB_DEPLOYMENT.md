@@ -605,3 +605,10 @@ Set up alerts for:
 **Maintained by**: Prismatic Platform Team
 **Last Reviewed**: 2025-11-14
 **Status**: Production Ready
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

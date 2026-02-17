@@ -221,3 +221,10 @@ Forms to be documented after inspection.
 4. ⏳ Create property-based tests with StreamData
 5. ⏳ Create integration tests
 6. ⏳ Run test suite and verify coverage
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

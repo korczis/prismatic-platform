@@ -110,3 +110,10 @@ The staging deployment issue is infrastructure-related and does not impact the q
 **Authority**: Senior Engineer with Commit Authority
 **Quality Level**: Production Shipping Quality
 **Next Phase**: Ready for staging validation and production rollout
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

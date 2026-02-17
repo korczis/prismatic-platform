@@ -104,3 +104,10 @@ The circuit breaker parameters (error threshold, cool-down period, test request 
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that fallback mechanisms operate correctly and transparently. No LLM request fails silently due to provider outage when fallback options exist. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that all failover events are logged with complete context (reason for failover, selected fallback, quality assessment of fallback response), enabling post-incident analysis and provider SLA evaluation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

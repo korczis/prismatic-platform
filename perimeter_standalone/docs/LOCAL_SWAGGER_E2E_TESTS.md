@@ -403,3 +403,10 @@ Key validations:
 - [ ] All endpoints return proper HTTP codes per contract
 
 NO fake success responses allowed. Period.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

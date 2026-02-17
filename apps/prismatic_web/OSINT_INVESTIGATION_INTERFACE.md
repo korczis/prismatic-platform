@@ -441,3 +441,10 @@ This comprehensive OSINT investigation interface provides:
 ✅ **Extensible Architecture**: Modular design, clear separation of concerns, easy to enhance
 
 The system is production-ready for Czech OSINT operations with proven patterns from the 32M CZK discovery success.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

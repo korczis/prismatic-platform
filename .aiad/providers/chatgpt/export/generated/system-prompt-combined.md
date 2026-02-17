@@ -613,3 +613,9 @@ Use these to understand what assistance is needed:
 ### 🚀 Strategic Impact
 ```
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

@@ -2407,3 +2407,10 @@ http POST localhost:4000/api/v1/articles \
 ---
 
 **💡 Pro Tip**: Start with simple, consistent patterns and gradually add complexity as needed. Focus on creating APIs that are predictable and self-documenting. Remember that good API design is about creating excellent developer experiences - both for your team and for API consumers.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

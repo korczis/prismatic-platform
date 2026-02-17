@@ -453,3 +453,10 @@ mix test apps/prismatic_web/test/prismatic_web/live/llm/ --failed || exit 1
 **Estimated Test Count**: 300+
 **Coverage Target**: ≥90%
 **Test Execution Time**: < 30s (parallel)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../../docs/ghl/README.md)

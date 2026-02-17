@@ -199,3 +199,10 @@ Each self-heal increases the system’s structural integrity and moves it closer
 | **Výstupy** | Reporty, evidence JSON, telemetry události |
 | **Spouštění** | Ručně (`selfheal now`) nebo automaticky přes CI |
 | **Cíl** | 100 % zdravý systém, nulové odchylky, udržovaná sebe-reflexe |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

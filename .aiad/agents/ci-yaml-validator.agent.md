@@ -270,3 +270,10 @@ fi
 **Created**: 2026-01-21
 **Maintained by**: AIAD Standard v1.0.0
 **Doctrine**: NO MERCY, NO DOUBTS
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

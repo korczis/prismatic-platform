@@ -220,3 +220,10 @@ PubSub.subscribe(Prismatic.PubSub, "golden_path:#{case_id}")
 ---
 
 **This Golden Path represents the minimal viable commercial product that demonstrates the full platform value through a single, complete use case.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

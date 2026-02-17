@@ -413,3 +413,10 @@ curl -u "admin:password" https://sparkline.fly.dev/admin/business-dashboard | gr
 5. **No Custom CSS**: Using only Tailwind utility classes, no custom styles needed.
 
 **END OF REPORT**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

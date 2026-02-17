@@ -50,3 +50,10 @@ mix test
 - Pre-commit hooks block violations
 - CI pipeline fails on any gate failure
 - Zero exceptions policy
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

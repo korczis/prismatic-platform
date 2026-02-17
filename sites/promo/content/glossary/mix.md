@@ -278,3 +278,10 @@ The `mix release` command produces a tarball that can be deployed to any compati
 - [Technologies](@/technologies/_index.md) - Technology stack
 - [Quality Gates](@/glossary/quality-gates.md) - Quality enforcement via custom Mix tasks
 - [Observability](@/glossary/observability.md) - Monitoring infrastructure triggered by Mix tasks
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

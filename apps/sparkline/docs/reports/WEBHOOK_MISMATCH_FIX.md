@@ -94,3 +94,10 @@ The fix will make test SCENARIO A pass:
 - Webhook with new payment_id but matching session_id will find the intent
 - Credits will be applied correctly
 - Recovery mechanism only triggered for genuine mismatches
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -342,3 +342,10 @@ when applicable.]
 - [Cross-Reference Guide](cross-reference-guide.md) - Linking standards
 - [Naming Conventions](naming-conventions.md) - File and directory standards
 - [Glossary](../reference/glossary.md) - Standardized terminology reference
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

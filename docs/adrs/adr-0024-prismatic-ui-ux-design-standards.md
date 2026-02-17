@@ -318,3 +318,10 @@ The implementation of these standards, as demonstrated in the enhanced dashboard
 **Last Updated:** December 19, 2024  
 **Implementation Status:** ✅ Phase 1 Complete  
 **Version:** 1.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

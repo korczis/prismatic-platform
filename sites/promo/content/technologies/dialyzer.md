@@ -216,3 +216,10 @@ Dialyzer occupies a unique position in the static analysis landscape due to its 
 - [prismatic_safety](@/apps/prismatic-safety.md) - Quality Floor Guardian monitors Dialyzer compliance status
 - [prismatic_perimeter](@/apps/prismatic-perimeter.md) - Security-critical code with comprehensive type specifications
 - [prismatic_agents](@/apps/prismatic-agents.md) - Agent interface contracts validated by Dialyzer spec checking
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

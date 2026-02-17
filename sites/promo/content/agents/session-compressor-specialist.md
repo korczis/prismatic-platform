@@ -119,3 +119,10 @@ The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that compression never 
 ## Related Agents
 
 Agents in the **session-context-compression-intelligence** domain work together to manage the complete lifecycle of session knowledge, from creation through compression to archival. The session-compressor-specialist ensures that the growing body of session context remains manageable without sacrificing the institutional knowledge that enables effective cross-session development continuity.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

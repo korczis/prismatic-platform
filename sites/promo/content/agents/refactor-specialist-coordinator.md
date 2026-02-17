@@ -78,3 +78,10 @@ The coordinator maintains a catalog of validated refactoring patterns specific t
 ## Enforcement
 
 Refactoring operations comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: no refactoring is considered complete until quality metrics demonstrably improve and all tests pass with zero warnings. The [NO DOUBTS](@/glossary/no-doubts.md) principle mandates that refactoring decisions are backed by measurable evidence from static analysis and quality metrics. The [Trinity Gate](@/glossary/trinity-gate.md) validates refactoring plans for structural consistency before execution begins, and refactoring outcomes undergo the full quality gate pipeline including Dialyzer, Credo, and compilation verification.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -188,3 +188,10 @@ We will implement a **comprehensive advanced search system** with the following 
 **Date**: 2025-01-10
 **Status**: Proposed
 **Reviewers**: OSINT Team, Architecture Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

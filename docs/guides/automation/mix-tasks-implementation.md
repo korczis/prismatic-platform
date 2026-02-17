@@ -105,3 +105,10 @@ The restructuring only improves organization - no functionality has been lost.
 ---
 
 *Last updated: January 2025 | This redirect will remain in place to ensure smooth transitions for all users.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

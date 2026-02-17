@@ -336,3 +336,10 @@ Tyto kontraindikace a adaptace zdůrazňují potřebu individualizovaného pří
 - **[Rekonsolidace paměti](/glossary/memory-reconsolidation)** - proces, kdy se aktivované vzpomínky stávají dočasně nestabilními a mohou být modifikovány
 - **[Sběr učení](/glossary/sber-uceni)** - proces v Timeline Therapy zaměřený na extrakci pozitivních vhledů a zdrojů z transformovaných zkušeností
 - **[Through-time](/glossary/through-time)** - konfigurace časové linie, kdy člověk vidí celou svou časovou linii před sebou
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

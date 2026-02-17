@@ -68,3 +68,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 
 **Agent Signature**: Intelligence Export Coordinator
 **Prismatic Platform**: Ultimate Intelligence Operations
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

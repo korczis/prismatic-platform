@@ -60,3 +60,10 @@ The reputation intelligence domain encompasses media monitoring, sentiment analy
 ## Enforcement
 
 Reputation assessments comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: no incomplete profiles are published, every risk score includes full provenance, and contradiction preservation ensures that conflicting signals are surfaced transparently. All outputs must pass [Trinity Gate](@/glossary/trinity-gate.md) structural consistency validation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

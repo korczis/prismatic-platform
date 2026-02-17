@@ -213,3 +213,10 @@ SparklineWeb.Api.V1.AnalyzeJwtSyncAsyncEquivalenceTest
 **FILES MODIFIED**: 1 file, 1 line changed  
 **RISK LEVEL**: LOW (minimal change, targeted fix)  
 **STEP 5 STATUS**: Sync tests passing, async tests require additional investigation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

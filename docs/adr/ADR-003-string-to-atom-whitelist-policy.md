@@ -510,3 +510,10 @@ end
 ---
 
 **Authority**: This ADR has security-level authority - all input boundaries MUST validate atoms. Security team review required for any exceptions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

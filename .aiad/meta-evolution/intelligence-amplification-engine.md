@@ -623,3 +623,10 @@ end
 - [3NL Recursive Orchestrator](./3nl-recursive-orchestrator.md)
 - [/mendelize Command](../commands/mendelize.cmd.md)
 - [/mycelialize Command](../commands/mycelialize.cmd.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -346,3 +346,10 @@ HTTP analysis response (EVID-004):
 **EXTERNAL INTEGRATIONS STATUS**: ✅ MINIMAL & COMPLIANT
 **SECURITY POSTURE**: ⚠️ ACCEPTABLE FOR MVP (TLS verification disabled)
 **NEXT STEPS**: Implement TLS verification, add rate limiting, expand monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

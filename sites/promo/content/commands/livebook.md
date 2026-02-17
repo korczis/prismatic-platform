@@ -230,3 +230,10 @@ The server startup time includes BEAM node connection (attached mode) or compila
 - [/fix](@/commands/fix.md) - Bug fix implementation with mandatory [regression tests](@/capabilities/regression-tests.md)
 - [/refactor](@/commands/refactor.md) - Safe refactoring with zero-regression guarantee
 - [/quickstart](@/commands/quickstart.md) - Project quickstart scaffolding and boilerplate generation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

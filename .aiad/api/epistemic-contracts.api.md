@@ -385,3 +385,10 @@ Returns list of known claim types.
 | artifact_hash | pattern | `^[a-f0-9]{64}$` |
 | confidence | min | 0.0 |
 | confidence | max | 1.0 |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

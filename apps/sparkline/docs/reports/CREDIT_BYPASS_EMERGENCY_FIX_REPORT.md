@@ -181,3 +181,10 @@ This was a **CRITICAL SECURITY VULNERABILITY** that allowed unlimited free usage
 The vulnerability existed because the JWT endpoint was created as a convenience wrapper but credit checking was overlooked during implementation. This has now been fully remediated with proper credit gate enforcement matching the regular API endpoints.
 
 **DEPLOYMENT PRIORITY**: IMMEDIATE - This fix must be deployed to production as soon as possible to prevent further exploitation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

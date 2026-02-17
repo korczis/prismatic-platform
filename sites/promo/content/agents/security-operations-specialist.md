@@ -117,3 +117,10 @@ The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that all security event
 ## Related Agents
 
 Agents in the **infrastructure** domain collaborate with the security-operations-specialist to maintain a defensive posture that evolves in response to the changing threat landscape. The agent ensures that the platform's production environment remains secure, monitored, and capable of rapid response to security events at any scale.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

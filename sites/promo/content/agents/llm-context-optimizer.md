@@ -103,3 +103,10 @@ Token pricing differences also influence optimization. For expensive models (Cla
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that context optimization never omits critical constraints (quality standards, security requirements, naming conventions) regardless of token budget pressure. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that the optimizer tracks the relationship between context composition and response quality, providing evidence-based justification for optimization decisions rather than applying heuristics without validation. All optimization decisions pass through the [Trinity Gate](@/glossary/trinity-gate.md) validation framework, and the [NABLA Infinity](@/glossary/nabla-infinity.md) framework ensures that context relevance scoring maintains signal plurality and provenance traceability.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

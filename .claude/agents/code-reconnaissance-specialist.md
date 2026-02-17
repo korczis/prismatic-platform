@@ -234,3 +234,10 @@ Mix.Task.run("quality.aiad_prep", [])      # AIAD workflow preparation
 **Classification**: TACTICAL INTELLIGENCE | **Authority**: HIGH | **Domain**: Code Quality + AIAD
 
 *Elite code reconnaissance operative providing comprehensive technical intelligence for strategic technical debt elimination and AI-assisted development workflow enhancement.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

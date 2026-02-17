@@ -150,3 +150,10 @@ Tento rozsáhlý dokument propojuje komplexní mechanismy mezi **epistemickými 
 
 - **GABA receptory**, jak GABA-A, tak GABA-B, hrají klíčovou roli v **regulaci neuronální aktivity**, což ovlivňuje naše **kognitivní schopnosti** a **emocionální rovnováhu**.
 - **cAMP**, **ATP** a **kortizol** jsou biochemické signály, které propojují metabolismus a stresové reakce s našimi kognitivními a emocionálními stavy, což má vliv na naše **epistemické rámce**.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

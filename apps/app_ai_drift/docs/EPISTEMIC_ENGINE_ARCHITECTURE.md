@@ -870,3 +870,10 @@ end
 **Last Updated**: 2026-02-05
 **Next Review**: Before Phase A implementation
 **Approval**: Pending stakeholder review
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

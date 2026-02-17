@@ -816,3 +816,10 @@ This cookbook provides production-ready queries optimized for:
 - Real-time monitoring with materialized views
 
 Always use `EXPLAIN ANALYZE` to verify query performance and monitor with application metrics.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

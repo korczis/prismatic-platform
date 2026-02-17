@@ -468,3 +468,10 @@ The Prismatic Platform web interface represents a sophisticated, production-read
 
 **Development Readiness:**
 The codebase demonstrates enterprise-level maturity with clear architectural patterns, comprehensive documentation, and established development workflows suitable for team collaboration and long-term maintenance.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

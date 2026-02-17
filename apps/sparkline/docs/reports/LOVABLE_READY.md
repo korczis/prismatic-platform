@@ -276,3 +276,10 @@ Link expires in 1 hour.
 
 *Backend team contact: Check Fly.io deployment logs if needed*
 *Frontend team: Start with LOVABLE_QUICK_START.tsx*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

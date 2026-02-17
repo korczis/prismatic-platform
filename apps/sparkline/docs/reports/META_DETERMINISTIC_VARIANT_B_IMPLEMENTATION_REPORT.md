@@ -153,3 +153,10 @@ This implementation is **PRODUCTION READY**:
 - No breaking changes
 - Clear semantic signal via warnings
 - Contract compliance maintained
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

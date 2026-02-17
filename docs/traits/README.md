@@ -70,3 +70,10 @@ The traits system integrates with the agent architecture to provide consistent p
 ---
 
 *The traits system provides the personality foundation for consistent and adaptive agent behavior across the Prismatic framework.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -309,3 +309,10 @@ end
 - **Critical Fixes Required**: 4
 
 **Verification completed with hard evidence. No assumptions made.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

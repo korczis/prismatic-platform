@@ -186,3 +186,10 @@ The AIAD specification at `.aiad/agents/adr-specialist.agent.md` defines L2 tact
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Cross-agent coordination capabilities
 - [Applications](@/apps/_index.md) -- 90+ umbrella applications governed by architectural decisions
 - [Glossary](@/glossary/_index.md) -- Technical terminology including ADR concepts
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

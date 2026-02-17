@@ -171,3 +171,10 @@ mix deploy staging
 ---
 
 **Implementation Complete** - System is production-ready with ENGINE_1_6 output rewriting capability and P0 error fixes deployed.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

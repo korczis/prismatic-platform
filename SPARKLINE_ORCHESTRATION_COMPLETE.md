@@ -259,3 +259,10 @@ API consumers. The implementation meets all requirements from Issue #1230:
 - ✅ Backwards compatibility maintained
 
 The system is production-ready with comprehensive testing and benchmarking tools in place.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

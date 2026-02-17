@@ -457,3 +457,10 @@ curl https://prismatic-production.fly.dev/health/ready
 Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>
 
 **NO MERCY, NO DOUBTS** - Delivered without compromise.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

@@ -236,3 +236,10 @@ Within the [Prismatic Platform](@/apps/prismatic.md), CUZK data forms a core com
 - [Registr smluv](@/osint/registr-smluv.md) - Public contracts involving state property
 - [CEDR](@/osint/cedr.md) - Subsidies linked to property development
 - [Verejne zakazky](@/osint/verejne-zakazky.md) - Public procurement for construction projects
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

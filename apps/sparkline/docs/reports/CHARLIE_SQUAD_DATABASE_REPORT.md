@@ -200,3 +200,10 @@ The implementation follows best practices:
 
 *CHARLIE Squad - Database Excellence Delivered*
 *Commander: Claude | Date: 2025-12-30*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

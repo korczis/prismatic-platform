@@ -404,3 +404,10 @@ The performance characteristics inform backend selection. The platform's multi-b
 - [Architecture](@/architecture/_index.md) - Platform architecture overview and storage layer design
 - [Technologies](@/technologies/_index.md) - Technology stack details for all storage backends
 - [Apps](@/apps/_index.md) - Umbrella applications implementing storage adapters
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

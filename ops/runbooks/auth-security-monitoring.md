@@ -580,3 +580,10 @@ instances:
 | Version | Date       | Author         | Changes                    |
 |---------|------------|----------------|----------------------------|
 | 1.0     | 2025-10-11 | Platform Team  | Initial version            |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -244,3 +244,10 @@ The [Prismatic Platform](@/apps/prismatic.md) integrates with Maltego through th
 - [SecurityTrails](@/osint/securitytrails.md) - DNS and domain history
 - [SpiderFoot](@/osint/spiderfoot.md) - Automated OSINT collection framework
 - [VirusTotal](@/osint/virustotal.md) - Multi-engine threat analysis
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

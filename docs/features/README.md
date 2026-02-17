@@ -445,3 +445,10 @@ mix features.dependencies FEATURE-0001 --graph
 ---
 
 _This specification establishes a comprehensive implementation management system that bridges the gap between architectural decisions and user value delivery while maintaining Sig's strict evidence-based and quality-focused development principles._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

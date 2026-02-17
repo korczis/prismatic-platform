@@ -251,3 +251,10 @@ The billing API is now ready for both development testing and production use thr
 
 *Executed with precision by ARCHER SUPREME Wave 4 protocols*
 *NO MERCY, NO DOUBTS - Mission accomplished*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

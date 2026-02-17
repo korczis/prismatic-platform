@@ -52,3 +52,10 @@ The license affirms:
 ---
 
 *This philosophical framework transforms legal restrictions into sacred boundaries and technical usage into conscious alignment.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../README.md)

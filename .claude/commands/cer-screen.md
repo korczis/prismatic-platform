@@ -58,3 +58,10 @@ curl -X POST https://api.prismatic.cz/api/cer/screen \
 - [CER Screening Specialist](.aiad/agents/cer-screening-specialist.agent.md)
 - [mix cer.screen](apps/prismatic_cer/lib/mix/tasks/cer.screen.ex)
 - [CER Controller](apps/prismatic_web/lib/prismatic_web/controllers/api/cer_controller.ex)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

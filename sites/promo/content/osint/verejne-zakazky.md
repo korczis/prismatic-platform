@@ -317,3 +317,10 @@ For procurement integrity analysis, establish statistical baselines before flagg
 - [CEDR](/osint/cedr/) - Central Register of Subsidies for public funding context
 - [Justice.cz](/osint/justice-cz/) - Commercial Register for company ownership verification
 - [Databaze firem](/osint/databaze-firem/) - Business directory for supplementary company data
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -358,3 +358,10 @@ Fix Ecto configuration to pass scripts/start_server.sh gate
 *Authority: ARCHER SUPREME - COSMIC CLEARANCE*
 *Status: MISSION BLOCKED - Awaiting Ecto configuration*
 *Evidence: VERBATIM command outputs + exit codes*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

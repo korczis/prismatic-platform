@@ -225,3 +225,10 @@ QDP Impact = (QDP Eliminated / QDP Before) × 100%
 unsafe-map-access-specialist **Quality Gates**: Compilation + Credo + Tests **Automation Level**:
 Hybrid (60% auto, 40% manual guidance) **Estimated Duration**: 1-4 hours depending on violation
 count
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

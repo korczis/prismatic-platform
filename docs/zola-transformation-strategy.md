@@ -538,3 +538,10 @@ The phased implementation approach minimizes risk while delivering incremental v
 ---
 
 *This strategy document serves as the definitive guide for implementing the Zola blog transformation, ensuring successful delivery of enhanced documentation capabilities while preserving existing functionality and user experience.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -209,3 +209,10 @@ If you are evaluating Prismatic as an architect, here are the architectural guar
 - [QEVE Deep Dive](@/about/qeve-deep-dive.md) -- Detailed technical architecture of the verification engine
 - [Platform Architecture](@/architecture/_index.md) -- Full architectural documentation
 - [Glossary: NABLA Infinity](@/glossary/nabla-infinity.md) -- The epistemic framework in detail
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

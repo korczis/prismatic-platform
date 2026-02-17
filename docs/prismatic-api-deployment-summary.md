@@ -226,3 +226,10 @@ The deployed API will automatically discover and expose endpoints from:
 The Prismatic API service is now fully configured and ready for deployment to Fly.io. The auto-introspecting REST gateway will automatically discover all Prismatic modules, generate OpenAPI documentation, and provide a Swagger UI interface - all with zero manual configuration per module.
 
 The deployment process has been automated and documented, ensuring reliable and repeatable deployments to both staging and production environments.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

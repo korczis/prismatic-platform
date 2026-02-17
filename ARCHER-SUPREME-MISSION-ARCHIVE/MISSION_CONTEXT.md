@@ -235,3 +235,10 @@ priority_score = α*coherence_delta + β*(1/recency_s) + γ*impact + δ*urgency 
 
 ---
 *This document serves as the authoritative context for ARCHER-SUPREME mission execution and will be updated throughout the mission lifecycle.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

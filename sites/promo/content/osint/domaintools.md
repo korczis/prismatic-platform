@@ -309,3 +309,10 @@ DomainTools risk scores feed directly into [Prismatic Perimeter](@/apps/prismati
 - [crt.sh](@/osint/crtsh.md) - [Certificate transparency](@/glossary/certificate-transparency.md) for domain discovery
 - [DNSdumpster](@/osint/dnsdumpster.md) - Free DNS reconnaissance complement
 - [FullHunt](@/osint/fullhunt.md) - Attack surface discovery for domain infrastructure
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

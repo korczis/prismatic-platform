@@ -410,3 +410,10 @@ For issues or questions:
 - **Fly.io Dashboard**: https://fly.io/apps/sparkline-staging
 - **GitHub Actions**: Check `.github/workflows/fly-deploy-staging.yml`
 - **Production Docs**: See main deployment documentation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

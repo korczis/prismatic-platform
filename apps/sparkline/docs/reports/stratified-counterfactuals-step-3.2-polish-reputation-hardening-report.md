@@ -589,3 +589,10 @@ The stratified counterfactuals feature has evolved from a functional prototype t
 ---
 
 > **Step 3.2 complete only when Tier 2 is fully actionable, Big Five traits are fully removed (including debug fields), UI ordering is unambiguous, and gate thresholds are semantically clear — all verified on staging with real request_ids and zero regression.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

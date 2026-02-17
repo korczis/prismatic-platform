@@ -242,3 +242,10 @@ The command additionally complies with the NABLA axiom of Signal Plurality by co
 - [/green-beret](@/commands/green-beret.md) - Unconventional intelligence with adaptive investigation techniques
 - [/agents](@/commands/agents.md) - List and manage agent ecosystem with status monitoring
 - [/commit](@/commands/commit.md) - Smart commit with quality gates and conventional format
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

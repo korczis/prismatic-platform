@@ -497,3 +497,10 @@ Recovery
 **Authority**: UNIVERSAL_ENFORCEMENT - **Status**: MANDATORY PRODUCTION DEPLOYMENT -
 **Self-Enforced**: Yes (this command enforces its own compression) - **Cross-Provider**: Yes
 (Claude, Gemini, Zed, Aide, all AIAD providers)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

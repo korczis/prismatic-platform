@@ -266,3 +266,10 @@ TikTok presents several unique challenges that distinguish it from other social 
 ## Authority Level
 
 **L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority over TikTok-specific intelligence collection and analysis operations.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

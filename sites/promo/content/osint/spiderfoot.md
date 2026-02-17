@@ -300,3 +300,10 @@ Within the [Prismatic Platform](@/apps/prismatic.md), SpiderFoot serves as the a
 - [Intelligence X](@/osint/intelx.md) - Dark web and breach intelligence
 - [Have I Been Pwned](@/osint/haveibeenpwned.md) - Breach detection
 - [Hunter.io](@/osint/hunter-io.md) - Email discovery and verification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

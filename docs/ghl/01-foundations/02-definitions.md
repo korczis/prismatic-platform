@@ -165,3 +165,10 @@ Epistemic Drift is not a neutral accident—it is a **semantic breach**. The Sof
 ---
 
 _Part of the General Honest License (GHL) v1.0 authored by Tomas Korcak._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../README.md)

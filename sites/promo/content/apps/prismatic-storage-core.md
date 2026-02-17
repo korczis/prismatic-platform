@@ -237,3 +237,10 @@ Storage Core enforces epistemic provenance at the data layer. Every storage oper
 - [Prismatic Storage](@/apps/prismatic-storage.md) -- Unified storage facade consuming Core contracts
 - [Prismatic](@/apps/prismatic.md) -- Core application consuming storage services through the adapter protocol
 - [Prismatic Testing](@/apps/prismatic-testing.md) -- Contract test infrastructure shared across all adapters
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

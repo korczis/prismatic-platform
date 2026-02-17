@@ -191,3 +191,10 @@ This fix prevents the application from crashing when:
 ## Deployment
 
 No database migrations or configuration changes required. Deploy code changes directly.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

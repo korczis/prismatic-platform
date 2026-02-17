@@ -259,3 +259,10 @@ When quality gates fail:
 ---
 
 **Authority**: This ADR has architectural authority level - all platform code MUST comply. No exceptions without architecture board approval.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

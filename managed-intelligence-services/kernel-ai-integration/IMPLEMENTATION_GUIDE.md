@@ -183,3 +183,10 @@ defmodule PrismaticWeb.KernelAIPlatformLive do
   end
   
   def handle_info({:systems_status_update, systems_status}, socket) do
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

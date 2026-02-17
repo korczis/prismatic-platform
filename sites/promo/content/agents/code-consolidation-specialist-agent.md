@@ -134,3 +134,10 @@ The Detection Layer scans the codebase for duplicated code using AST-level compa
 ## Enforcement
 
 Code consolidation operates under [NO MERCY, NO DOUBTS](@/glossary/no-mercy.md) doctrine with full [Trinity Gate](@/glossary/trinity-gate.md) validation. No consolidation is performed without comprehensive test coverage. No shared library is extracted without verified consumer compatibility. Consolidation refactoring must maintain or improve the platform's quality score. Any consolidation that introduces regressions is immediately reverted. The [NABLA Infinity](@/glossary/nabla-infinity.md) framework requires that clone detection uses multiple comparison algorithms (AST comparison, structural matching, token-level similarity) to identify duplications -- no single algorithm determines consolidation decisions. Every consolidation action carries provenance linking it to the detected clone group, the analysis that determined consolidation viability, and the verification results.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

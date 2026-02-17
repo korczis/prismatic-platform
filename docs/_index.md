@@ -106,3 +106,10 @@ This project is licensed under the [General Honest License v1.0](ghl/) - a compr
 ---
 
 *Prismatic: Building the future of intelligent, ethical AI systems.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

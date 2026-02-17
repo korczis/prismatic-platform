@@ -271,3 +271,10 @@ The Prismatic Platform chose LiveView because it eliminates the operational comp
 - [prismatic_web](@/apps/prismatic-web.md) - All LiveView dashboards and interactive interfaces
 - [prismatic_perimeter](@/apps/prismatic-perimeter.md) - EASM LiveView interfaces for security monitoring
 - [prismatic_agents](@/apps/prismatic-agents.md) - Agent status dashboards with real-time updates
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

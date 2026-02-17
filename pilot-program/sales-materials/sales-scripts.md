@@ -478,3 +478,10 @@ What works best for your budget cycle?"
 ---
 
 This comprehensive sales script library provides responses for virtually every sales situation you'll encounter with the pilot program. Each script should be customized based on the specific prospect and situation, but these provide the foundation for consistent, effective sales conversations.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

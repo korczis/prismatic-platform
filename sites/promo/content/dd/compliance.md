@@ -234,3 +234,10 @@ The Compliance Framework Integration transforms due diligence investigation outp
 - [M&A Due Diligence](@/dd/ma-due-diligence.md)
 - [Compliance Capability](@/capabilities/compliance.md)
 - [Sanctions Screening](@/glossary/sanctions-screening.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

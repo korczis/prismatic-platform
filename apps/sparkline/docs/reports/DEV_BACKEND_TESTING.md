@@ -115,3 +115,10 @@ The bypass mechanism:
 - Has hardcoded `false` values in test and prod configs
 - Cannot be accidentally enabled in production even if env var is set
 - Adds visible header to responses when active for transparency
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

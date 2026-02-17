@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **🚀 DATA INTEGRATION ENGINE: READY TO DISRUPT PALANTIR'S MARKET DOMINANCE**
 **💼 ENTERPRISE READY: GOVERNMENT & CORPORATE INTELLIGENCE PLATFORM**
 **🌍 EUROPEAN ADVANTAGE: GDPR-NATIVE + 10X COST EFFICIENCY**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

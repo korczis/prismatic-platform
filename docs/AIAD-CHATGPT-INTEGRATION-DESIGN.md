@@ -280,3 +280,10 @@ iex> Prismatic.LLM.Client.run(:openai, "gpt-4o", "Hello, world!", [])
 ---
 
 **Next Action**: Begin Phase 1 implementation - Core ChatGPT Provider Module
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -1,7 +1,12 @@
 # Prismatic Tooling
+## Abstract
 
-[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
-[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+[PROMPT: Describe this application.]
+
+
+
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 
 **Unified tooling spine infrastructure for the Prismatic Platform.**
 
@@ -49,7 +54,7 @@ health.mcp_servers_healthy  # Count of healthy servers
 
 # Check active sessions
 health.active_sessions      # Number of active context sessions
-```
+```elixir
 
 ### Binary Verdict for CI/CD
 
@@ -61,7 +66,7 @@ case PrismaticTooling.verdict() do
   :error ->
     IO.puts("❌ Critical issues detected - blocking deployment")
 end
-```
+```elixir
 
 ### Lightweight Status for Monitoring
 
@@ -69,7 +74,7 @@ end
 # Minimal overhead status check for frequent polling
 status = PrismaticTooling.status()
 # Returns: %{platform: :healthy, quality: 95, mcp: :connected, context: :healthy, ...}
-```
+```elixir
 
 ## Subsystem Usage
 
@@ -89,7 +94,7 @@ score = PrismaticTooling.Quality.calculate_score(quality_results)
 
 # Get binary verdict
 verdict = PrismaticTooling.Quality.verdict(quality_results)  # :ok | :error
-```
+```text
 
 **Quality Gates Include**:
 - **Memory Safety**: String.to_atom violations
@@ -118,7 +123,7 @@ verdict = PrismaticTooling.Mcp.verdict()  # :ok | :error
 
 # Get detailed metrics
 {:ok, metrics} = PrismaticTooling.Mcp.metrics()
-```
+```text
 
 **Supported MCP Servers**:
 - **prismatic-mcp**: Internal platform tools
@@ -153,7 +158,7 @@ staleness = PrismaticTooling.Context.check_staleness(context)
 
 # Get context system health
 {:ok, context_health} = PrismaticTooling.Context.health()
-```
+```text
 
 **Context Features**:
 - **Session Validation**: Required fields and data consistency
@@ -200,7 +205,7 @@ defmodule Mix.Tasks.Platform.Health do
     end
   end
 end
-```
+```text
 
 ### CI/CD Pipeline Integration
 
@@ -218,7 +223,7 @@ case PrismaticTooling.verdict() do
     System.halt(1)
 end
 "
-```
+```elixir
 
 ### Monitoring Dashboard Integration
 
@@ -246,7 +251,7 @@ defmodule PrismaticWeb.HealthLive do
     end
   end
 end
-```
+```elixir
 
 ## Error Handling
 
@@ -260,7 +265,7 @@ All functions return structured results:
 # Error cases
 {:error, {:health_check_failed, reason}} = PrismaticTooling.health()
 {:error, :not_found} = PrismaticTooling.Mcp.check_server("unknown")
-```
+```text
 
 ## Development
 
@@ -270,7 +275,19 @@ All functions return structured results:
 - `finch` - HTTP client for external health checks
 - `ecto_sql` - Database interaction patterns
 
-### Testing
+#
+---
+
+## 5. Platform Integration
+
+This application is deeply integrated into the Prismatic Platform ecosystem:
+
+- **[Glossary (docs/PLATFORM_GLOSSARY.md)]**: Technical terminology used in this application is defined in the centralized platform glossary.
+- **[Prismatic Academy (/academy)]**: Interactive learning paths and tutorials for this component are available in the Academy.
+- **[Prismatic Labs (/labs)]**: Experimental configurations and stress-testing scenarios for this application can be launched in the Labs.
+- **[Prismatic IDE (/ide)]**: Open this application's source code in the integrated development environment for live modification.
+
+## Testing
 
 ```bash
 # Run tests
@@ -278,7 +295,7 @@ cd apps/prismatic_tooling && mix test
 
 # Run with coverage
 cd apps/prismatic_tooling && mix test --cover
-```
+```text
 
 ### Quality Gates
 
@@ -292,3 +309,14 @@ mix format --check-formatted
 ## License
 
 Same as parent project.
+
+---
+---
+---
+---
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

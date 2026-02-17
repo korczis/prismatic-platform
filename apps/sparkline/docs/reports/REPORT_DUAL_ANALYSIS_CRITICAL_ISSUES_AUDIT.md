@@ -208,3 +208,10 @@ Expected: "Is This Technology Breakthrough The Future We've Been Waiting For?"
 ---
 
 **Status**: AUDIT COMPLETE - READY FOR TACTICAL FIX IMPLEMENTATION
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

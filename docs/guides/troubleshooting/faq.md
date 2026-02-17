@@ -1032,3 +1032,10 @@ df -h
 **🤝 Contribute**: Found an issue not covered here? Help improve this FAQ by submitting a pull request or opening an issue!
 
 **💡 Pro Tip**: Join the community, ask questions, and share your experiences. The best way to learn is by doing and helping others!
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

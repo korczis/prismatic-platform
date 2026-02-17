@@ -286,3 +286,10 @@ iex> Prismatic.Agents.Societies.DueDiligenceSociety.get_status(investigation_id)
 **Last Updated**: 2025-10-04
 
 **Contributors**: Claude (Anthropic AI Assistant)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -491,3 +491,10 @@ end
 *This FAQ represents our commitment to technical transparency and epistemic honesty. The engine's source code is structured to match these principles - every assumption tracked, every uncertainty propagated, every decision traceable.*
 
 **Questions?** Each API response includes links to trace specific decisions made during analysis.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

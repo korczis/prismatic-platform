@@ -304,3 +304,10 @@ Plug's immutable `%Plug.Conn{}` struct provides stronger guarantees than mutable
 - [prismatic_web](@/apps/prismatic-web.md) - Browser-facing plug pipelines for sessions, CSRF, and authentication
 - [prismatic_api](@/apps/prismatic-api.md) - API plug pipelines for authentication, rate limiting, and OpenAPI validation
 - [prismatic_auth](@/apps/prismatic-auth.md) - Authentication modules consumed by plug middleware
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -160,3 +160,10 @@ The initial HTTP polling phase adds latency to Socket.IO connections that raw We
 
 - [Architecture](@/architecture/_index.md) - Platform real-time communication architecture
 - [Technologies](@/technologies/_index.md) - Full technology stack comparison
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

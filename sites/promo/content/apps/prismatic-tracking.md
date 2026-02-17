@@ -170,3 +170,10 @@ Tracking operations maintain comprehensive provenance through timestamped snapsh
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous entity state monitoring with configurable check intervals
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-source tracking data fusion for comprehensive entity profiles
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Tracking cycle performance metrics emitted through the telemetry pipeline
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

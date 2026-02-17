@@ -283,3 +283,10 @@ The endpoint discovery pipeline runs at application startup and consists of four
 4. **Registry Population** -- Inserts all discovered endpoint descriptors into an ETS table keyed by `{app, action}` tuples. The [Generic Dispatch](@/api/dispatch.md) controller reads from this same table at request time.
 
 The discovery results feed directly into the [Quality DNA](@/glossary/quality-dna.md) assessment, where endpoint coverage metrics contribute to the platform's overall quality score. The [Trinity Gate](@/glossary/trinity-gate.md) verification layer validates that all discovered endpoints have proper type specifications and documentation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

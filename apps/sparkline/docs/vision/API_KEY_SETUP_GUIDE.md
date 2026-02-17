@@ -320,3 +320,10 @@ Monthly:
 ---
 
 **Note**: This guide contains sensitive configuration information. Ensure it's only accessible to authorized personnel.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

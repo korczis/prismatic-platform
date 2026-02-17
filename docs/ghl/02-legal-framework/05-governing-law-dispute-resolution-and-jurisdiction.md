@@ -195,3 +195,10 @@ The Author defines not only the code—but the court. Justice does not flow from
 ---
 
 _Part of the General Honest License (GHL) v1.0 authored by Tomas Korcak._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../README.md)

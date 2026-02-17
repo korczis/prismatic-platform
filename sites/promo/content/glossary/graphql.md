@@ -243,3 +243,10 @@ The Prismatic Platform primarily uses REST via [OpenAPI](@/glossary/openapi.md) 
 - [Architecture](@/architecture/_index.md) - Platform API architecture and data access patterns
 - [Technologies](@/technologies/_index.md) - Technology stack including API layer
 - [Apps](@/apps/_index.md) - Applications exposing GraphQL interfaces
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

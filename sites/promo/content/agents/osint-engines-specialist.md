@@ -172,3 +172,10 @@ The specialist implements adaptive query routing that learns which engines produ
 ## Enforcement
 
 All search operations comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: no search campaign is marked complete without querying all relevant engines, results include mandatory source attribution, and rate limits are strictly respected to maintain long-term access. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that search results carry accuracy indicators and are validated against [NABLA Infinity](@/glossary/nabla-infinity.md) provenance requirements. Deduplication algorithms are tested against known benchmark datasets to verify correctness.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

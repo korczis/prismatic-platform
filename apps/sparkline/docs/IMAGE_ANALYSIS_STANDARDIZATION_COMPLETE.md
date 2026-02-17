@@ -226,3 +226,10 @@ The system is ready for production deployment with confidence in its security, r
 
 Supreme Commander
 Prismatic Platform
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

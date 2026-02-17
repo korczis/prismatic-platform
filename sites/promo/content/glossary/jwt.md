@@ -205,3 +205,10 @@ end
 - [Architecture](@/architecture/_index.md) - Security architecture and token flow
 - [Apps](@/apps/_index.md) - Prismatic API and Web authentication
 - [Technologies](@/technologies/_index.md) - Guardian, JOSE, and cryptographic libraries
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

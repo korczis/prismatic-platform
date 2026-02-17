@@ -903,3 +903,10 @@ Impossible Mission Specialist
 *This mission represents the pinnacle of tactical excellence: transforming an entire agent ecosystem in a single session, delivering production-ready implementations, comprehensive documentation, and measurable improvements exceeding all targets. Textbook ARCHER Supreme performance.*
 
 **OPERATION ARCHER SUPREME - MISSION ACCOMPLISHED** 🏹
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

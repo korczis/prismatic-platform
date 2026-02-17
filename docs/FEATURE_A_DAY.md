@@ -554,3 +554,10 @@ The feature-a-day workflow integrates seamlessly with:
 ---
 
 **Remember**: Feature a day keeps fuck-ups farther away! 🚀
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -218,3 +218,10 @@ multi-frame pops - Stack validation: <50ms post-pop
 ---
 
 *Generated under ARCHER SUPREME authority* *Classification: P0 ABSOLUTE ENFORCEMENT - DESTRUCTIVE* *Authority: COSMIC CLEARANCE - Universal Implementation*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

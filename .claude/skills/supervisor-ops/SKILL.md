@@ -91,3 +91,10 @@ config :prismatic_supervisor, registry_backend: PrismaticSupervisor.Registry.Hor
 - **Config**: `config/config.exs` (ETS), `config/prod.exs` (Horde)
 - **AIAD agent**: `prismatic-supervisor-architect.agent.md`
 - **AIAD command**: `supervisor.cmd.md`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -160,3 +160,10 @@ If all tests pass, you have successfully verified:
 ---
 
 **Need Help?** See `README.md` for detailed documentation or `IMPLEMENTATION_SUMMARY.md` for technical details.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

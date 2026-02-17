@@ -198,3 +198,10 @@ config :prismatic_ma, Prismatic.MA.MarketAnalyst,
 - [AIAD Standard](@/glossary/aiad.md) -- Agent specification framework
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework for market intelligence
 - [Entity Resolution](@/glossary/entity-resolution.md) -- Competitor entity disambiguation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

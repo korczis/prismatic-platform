@@ -2076,3 +2076,10 @@ For additional support and examples, refer to the test suites and examine the so
 **Last Updated**: November 16, 2025
 **Documentation Version**: 1.0.0
 **API Compatibility**: Stable
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

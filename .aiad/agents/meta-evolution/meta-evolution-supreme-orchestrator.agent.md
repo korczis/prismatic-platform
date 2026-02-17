@@ -326,3 +326,10 @@ This agent responds to the `/meta-evolve` command with actions:
 - [3NL Orchestrator](../../meta-evolution/3nl-recursive-orchestrator.md)
 - [Dashboard](../../meta-evolution/dashboard.md)
 - [/meta-evolve Command](../../../.claude/commands/meta-evolve.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

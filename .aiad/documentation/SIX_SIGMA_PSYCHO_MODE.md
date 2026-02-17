@@ -780,3 +780,10 @@ mix aiad.lockdown.release --authority ARCHER_SUPREME --reason \"Demo complete\"
 *\"Quality is not negotiable. Evidence is immutable. Bypass is impossible.\"*
 
 ---
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -552,3 +552,10 @@ end
 **Version**: 1.0.0
 **Author**: Prismatic Platform Team
 **License**: Internal Use
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

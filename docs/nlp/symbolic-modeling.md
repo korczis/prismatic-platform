@@ -267,3 +267,10 @@ Výzkum ukazuje, že Symbolic Modeling může být efektivní v různých kontex
 - **[Teorie kognitivního zatížení](/glossary/cognitive_load_theory)** - teorie zabývající se množstvím mentálního úsilí potřebného ke zpracování informací
 - **[Teorie vtělené kognice](/glossary/embodied_cognition)** - teorie, že kognitivní procesy jsou zásadně založeny na tělesné zkušenosti
 - **[Vtělená kognice](/glossary/embodied_cognition)** - pohled, že mysl je fundamentálně určována fyzickým tělem a jeho interakcí s prostředím
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

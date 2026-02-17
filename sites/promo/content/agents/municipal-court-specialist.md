@@ -170,3 +170,10 @@ The municipal-court-specialist produces structured intelligence products that in
 ## Enforcement
 
 All court intelligence outputs comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: no entity-case linkage is published without verified identification matching, all court findings carry provenance chains to official sources, and intelligence products clearly distinguish between confirmed facts and analytical assessments. The [NO DOUBTS](@/glossary/no-doubts.md) principle mandates that every court record attribution passes entity resolution confidence thresholds before inclusion in risk assessments. [NABLA Infinity](@/glossary/nabla-infinity.md) source independence is enforced by requiring corroboration across multiple court information systems.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

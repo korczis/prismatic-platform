@@ -322,3 +322,10 @@ console.log(liveSocket.getSocket())
 ---
 
 *This comprehensive adapter creation form demonstrates the power of combining Phoenix LiveView with Flowbite UI patterns to create modern, accessible, and user-friendly interfaces for complex configuration tasks.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

@@ -120,3 +120,10 @@ Intelligence products that fail to meet epistemic standards are blocked from pub
 ## Related Agents
 
 The OSINT domain interfaces with virtually every other domain in the Prismatic Platform, providing the foundational intelligence that supports risk assessment, compliance verification, security operations, and strategic decision-making across the entire agent ecosystem.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

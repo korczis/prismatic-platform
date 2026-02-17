@@ -487,3 +487,10 @@ Every issue in this plan:
 ---
 
 *"In MVP delivery, precision is paramount. Every issue is scoped for audit defensibility and customer value."*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

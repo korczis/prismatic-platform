@@ -1505,3 +1505,10 @@ The M46 milestone successfully transformed Prismatic Perimeter from a **0% produ
 **Authority**: Supreme Command Verification
 
 *Built with precision. Ready for the future.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

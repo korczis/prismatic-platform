@@ -638,3 +638,10 @@ config :prismatic_bifurcation, :agent_resources,
 | Previous | Up | Next |
 |----------|-----|------|
 | [CLAUDE.md](./CLAUDE.md) | [Platform AGENTS.md](../../AGENTS.md) | [ALGORITHMS.md](./ALGORITHMS.md) |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

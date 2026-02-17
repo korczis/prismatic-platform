@@ -323,3 +323,10 @@ Prismatic Platform (Umbrella App)
 ---
 
 _Generated: 2025-10-29 | Prismatic Platform v0.1.0 | Node E1: Docs + CI_
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

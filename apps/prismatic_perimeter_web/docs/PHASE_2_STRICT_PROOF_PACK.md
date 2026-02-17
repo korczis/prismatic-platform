@@ -535,3 +535,10 @@ All evidence in this proof pack was gathered using actual commands:
 **Phase 2 STRICT Discovery Implementation: COMPLETE**
 
 *Mission accomplished with complete real implementation and atomic guarantees.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -283,3 +283,10 @@ The platform demonstrates exceptional technical capability, unique competitive a
 **ARCHER Command Center**
 **Strategic Operations Division**
 **Classification**: MISSION ACCOMPLISHED
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

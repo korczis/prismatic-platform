@@ -304,3 +304,10 @@ displayResults(analysis);
 **Ready to go!** 🚀
 
 Pokud máš problémy, dej vědět a pomohu s debuggingem.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

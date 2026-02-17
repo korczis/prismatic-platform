@@ -618,3 +618,10 @@ config :prismatic_storage, :commands,
 ---
 
 **These commands provide comprehensive support for all aspects of Prismatic Storage platform development, from initial setup through production deployment and ongoing maintenance.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

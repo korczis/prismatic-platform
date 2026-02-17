@@ -501,3 +501,10 @@ MIX_ENV=test mix coveralls.html && open cover/excoveralls.html
 **Quick start**: `mix test.llm`
 **Coverage report**: `mix test.llm.cover`
 **Watch mode**: `mix test.llm.watch`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../../docs/ghl/README.md)

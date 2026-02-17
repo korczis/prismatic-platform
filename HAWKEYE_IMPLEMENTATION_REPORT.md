@@ -235,3 +235,10 @@ and people from visitor data, storing everything in the database for analysis.
 
 The system is production-ready and can handle the expected load with proper error handling and
 performance optimizations in place.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

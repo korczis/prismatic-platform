@@ -459,3 +459,10 @@ fetch('https://api.viral.expert/api/v1/history?limit=10', options)
 **Verze API**: 1.0
 **Endpoint**: `GET /api/v1/history`
 **Lovable UI Requirement**: **EXACTLY 10 ITEMS**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

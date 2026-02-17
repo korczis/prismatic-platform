@@ -365,6 +365,30 @@ AI-powered task routing that automatically assembles optimal agent teams and coo
 /gardener [task]         # GARDEN knowledge extraction
 ```
 
+### 💎 Project Synapse: Universal AI Context Bridge
+
+To ensure all AI collaborators (Gemini, Claude, etc.) and internal systems have a consistent, up-to-the-minute understanding of the platform's architecture, we've implemented the **Universal AI Context Bridge**.
+
+This system dynamically generates a "map" of the project, including key documents, agent registries, and architectural entrypoints.
+
+#### **Mechanism**
+- **Context Files**: A `context.json` file is generated for each supported AI in a corresponding directory (e.g., `.gemini/context.json`, `.claude/context.json`).
+- **Generation Script**: The `scripts/ai_context_sync.sh` script is the engine that gathers data and builds the context files.
+- **Task Runner**: The `justfile` provides a simple interface for manual synchronization.
+
+#### **Usage & Automation**
+- **Manual Sync**: You can manually sync the context for any AI at any time.
+  ```bash
+  # Sync context for a specific AI
+  just sync-context gemini
+  just sync-context claude
+
+  # Sync context for all AIs at once
+  just sync-context all
+  ```
+- **Automatic Sync (Git Hook)**: A `post-commit` Git hook is installed that automatically runs `just sync-context all` whenever a relevant file (like `README.md`, an agent definition, or `justfile`) is changed. This ensures the AI context is always fresh after every commit without manual intervention.
+- **MCP Integration**: After a successful sync, a notification is sent to the `prismatic-mcp` server, allowing all internal agents and systems to immediately reload the new context. This creates a fully reactive and interconnected system.
+
 [→ Complete Command Registry](.claude/COMMAND_REGISTRY.md) | [→ AIAD Commands](.aiad/commands/)
 
 ### 🚀 Development Workflows
@@ -719,3 +743,10 @@ _🚀 Prismatic Platform Team | [GitLab Repository](https://gitlab.com/korczis/p
 ---
 
 **⭐ Star this repository if Prismatic Platform helps accelerate your development workflows!**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

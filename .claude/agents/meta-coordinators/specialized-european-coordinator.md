@@ -403,3 +403,10 @@ end
 ---
 
 *Specialized European Meta-Coordinator - Advanced European intelligence command center orchestrating 100 specialized sources for comprehensive cultural, regional, and integration intelligence operations. Part of the European OSINT Supreme Command ecosystem.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

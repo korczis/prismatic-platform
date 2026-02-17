@@ -927,3 +927,10 @@ WHERE allocation.reference_id LIKE 'welcome_bonus_%';
 **Document Version**: 1.0
 **Last Updated**: 2026-01-18
 **Status**: Ready for Implementation ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

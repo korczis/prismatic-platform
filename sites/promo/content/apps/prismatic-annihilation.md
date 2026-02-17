@@ -253,3 +253,10 @@ Planned enhancements include machine learning-based pattern discovery from histo
 - [Quality Gates](@/capabilities/quality-gates.md) -- Enforces zero-warning compilation, Credo compliance, and test coverage requirements that Annihilation maintains
 - [Regression Tests](@/capabilities/regression-tests.md) -- Mandatory regression test protocol ensuring every auto-fix is validated by test verification before commit
 - [Color Teams](@/capabilities/color-teams.md) -- White Team verification validates that automated code transformations maintain system invariants
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

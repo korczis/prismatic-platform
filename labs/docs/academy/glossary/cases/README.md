@@ -40,3 +40,10 @@ Case studies serve multiple purposes:
 - **Training**: Learning materials for new team members
 - **Integration Guides**: Patterns for connecting systems
 - **Test Cases**: Basis for comprehensive testing strategies
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

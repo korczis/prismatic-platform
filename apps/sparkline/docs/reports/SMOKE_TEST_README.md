@@ -246,3 +246,10 @@ For issues or questions:
 
 **Note**: This script is configured for staging environment only (`https://api.viral.expert`).
 Never include passwords or JWT tokens in logs or reports.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

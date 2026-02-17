@@ -261,3 +261,10 @@ API key required for all programmatic access. Enterprise contracts with tiered a
 - [OFAC](@/osint/ofac.md) - US sanctions including cryptocurrency addresses
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Cryptocurrency risk in security ratings
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

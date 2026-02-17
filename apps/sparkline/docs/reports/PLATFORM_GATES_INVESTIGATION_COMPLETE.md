@@ -121,3 +121,10 @@ Successfully:
 - ✅ System now handles both shapes gracefully
 
 The Platform Intelligence Builder can now detect and handle both gate structures, preventing errors while we work on the architectural fix to use REAL gates consistently.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

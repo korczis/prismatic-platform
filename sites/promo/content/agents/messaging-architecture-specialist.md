@@ -194,3 +194,10 @@ The distributed messaging layer also supports topic-based routing that allows me
 ## Enforcement
 
 All messaging infrastructure must comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: no message channel is deployed without dead-letter handling, retry policies with exponential backoff, schema validation, and comprehensive telemetry instrumentation. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that message delivery guarantees are explicitly documented and tested for every channel. Backpressure thresholds are validated through load testing before any pipeline reaches production.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

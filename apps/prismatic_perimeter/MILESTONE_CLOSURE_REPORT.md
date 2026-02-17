@@ -245,3 +245,10 @@ This milestone is hereby closed as **100% COMPLETE** with all deliverables achie
 ---
 
 *End of Milestone Closure Report*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

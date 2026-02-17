@@ -423,3 +423,10 @@ The Command Registry integrates with and is referenced by numerous platform comp
 - **[ETS](@/technologies/ets.md)** -- The in-memory storage backend for runtime command resolution
 - **[Mix](@/technologies/mix.md)** -- The build tool providing mix task command implementations
 - **[Agent Registry](@/registry/agents.md)** -- The companion catalog of agents invoked by commands
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

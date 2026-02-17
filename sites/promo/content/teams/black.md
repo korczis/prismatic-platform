@@ -337,3 +337,10 @@ The Black Team's integration with the broader platform is intentionally minimal,
 - [White Team](@/teams/white.md) — Formal verification of defensive measures against Black models
 - [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) — Platform healing informed by threat awareness
 - [Quality Gates](@/capabilities/quality-gates.md) — Quality enforcement aligned with security posture
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

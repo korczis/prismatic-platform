@@ -11,3 +11,10 @@ To set up your new GitHub repository, follow these steps:
 * In the **Source** dropdown menu, select "GitHub Actions".
 
 After following the steps above, you can remove this section from the README file.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

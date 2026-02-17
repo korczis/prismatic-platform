@@ -79,3 +79,10 @@ find garden -name "*.rs" -path "*/native/*"
 ---
 
 **Fragment ID**: garden-energy-saver **Purpose**: Save time, check garden first
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

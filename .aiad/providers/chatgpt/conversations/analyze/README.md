@@ -203,3 +203,10 @@ ANALYZE enforces Prismatic Platform standards:
 - Pattern detection (OTP, Phoenix)
 - Quality metrics calculation
 - Claude Code handoff support
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

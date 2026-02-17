@@ -1342,3 +1342,10 @@ mix docs.nav.update --incremental
 ---
 
 **This automation guide provides comprehensive tools and procedures for implementing, maintaining, and optimizing the documentation navigation system across all development workflows, ensuring consistent and reliable navigation throughout the documentation lifecycle.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

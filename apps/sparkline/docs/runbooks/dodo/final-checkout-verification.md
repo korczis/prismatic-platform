@@ -189,3 +189,10 @@ Error: no active leader found
 
 **Report Generated**: 2026-01-17T18:07:50Z
 **ARCHER Assessment**: Evidence-based verification incomplete. Incident remains OPEN pending authenticated checkout test.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

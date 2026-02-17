@@ -26,3 +26,10 @@ Each module in this folder should be:
 - Introspectable (via AST or reflection)
 
 See PROMPT.txt for generation instructions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../ghl/README.md)

@@ -151,3 +151,10 @@ across all AI tools and platforms.
 ---
 
 *Generated under ARCHER SUPREME authority* *Classification: P0 ABSOLUTE ENFORCEMENT* *Authority: COSMIC CLEARANCE - Universal Implementation*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -191,3 +191,10 @@ config :prismatic_ai, Prismatic.AI.ChatGPT.Analyzer,
 - [**architecture-review-specialist**](@/agents/architecture-review-specialist.md) -- Architectural analysis consumer and enforcement
 - [**code-review-specialist-agent-v20**](@/agents/code-review-specialist-agent-v20.md) (L3) -- Collaborative code quality assessment
 - [Quality Gates](@/glossary/quality-gates.md) -- Platform quality validation framework
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -171,3 +171,10 @@ Trinity Gate Layer 3 passage requires at least one formal proof for each critica
 - [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Enforces evidence-based verification standards
 - [Trinity Gate](@/capabilities/trinity-gate.md) -- Prismatic Lean serves as the Layer 3 formal necessity provider
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Formal verification of the 7 epistemic axioms
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -111,3 +111,10 @@ mix test test/sparkline_web/plugs/cors_lovable_integration_test.exs
 - Comprehensive test coverage prevents regression
 
 ## Status: READY FOR DEPLOYMENT ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

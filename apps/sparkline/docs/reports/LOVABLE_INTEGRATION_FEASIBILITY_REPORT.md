@@ -623,3 +623,10 @@ Start with the basic authentication and analysis features, then progressively ad
 *Report generated: 2026-01-05*
 *Platform: Sparkline v1.0.0*
 *Integration: Lovable.dev Frontend*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

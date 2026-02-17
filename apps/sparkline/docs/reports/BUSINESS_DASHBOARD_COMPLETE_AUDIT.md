@@ -467,3 +467,10 @@ The current production code contains NO giant decorative SVG elements.
 **Production Version**: 194
 **Deployment**: https://sparkline.fly.dev/admin/business-dashboard
 **Authentication**: admin / ymUxGUnXssmCGEE9mgUb2
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

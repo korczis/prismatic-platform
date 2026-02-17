@@ -71,3 +71,10 @@ blocking CI
 1. Run tests to verify fixes work
 
 This healing plan will be tracked and executed automatically as the system learns to repair itself.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

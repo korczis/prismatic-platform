@@ -298,3 +298,10 @@ Each Mix task module has specific dependencies and integrations:
 ---
 
 *This guide is part of the [Prismatic Automation Documentation](../README.md). For questions or improvements, please refer to the [contribution guidelines](../../../README.md).*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../ghl/README.md)

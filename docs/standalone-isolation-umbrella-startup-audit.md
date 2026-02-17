@@ -514,3 +514,10 @@ iex> :gen_tcp.listen(4000, [])
 **Risk Level**: MITIGATED
 
 *This audit report documents the successful implementation of STANDALONE isolation gates to prevent unnecessary application startup in the Prismatic Platform umbrella project.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

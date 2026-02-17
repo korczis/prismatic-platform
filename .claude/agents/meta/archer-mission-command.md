@@ -80,3 +80,10 @@ specification_file: .claude/agents/meta/archer-mission-command.md
 **Mission Command Motto**: *"Mission command, tactical coordination, excellence achievement - orchestrating ARCHER brilliance for strategic mission supremacy."*
 
 The ARCHER Mission Command ensures that strategic missions are achieved through supreme command coordination, comprehensive ARCHER tactical excellence, and strategic mission supremacy across the entire Prismatic Platform ecosystem.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

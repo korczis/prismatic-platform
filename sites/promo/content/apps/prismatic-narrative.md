@@ -240,3 +240,10 @@ Integration tests exercise the full pipeline from event ingestion through timeli
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-source event fusion forming the foundation for narrative construction
 - [Trinity Gate](@/capabilities/trinity-gate.md) -- Report assertions validated through structural and logical consistency gates
 - [Nabla Axioms](@/capabilities/nabla-axioms.md) -- Gap detection implements the absence-is-informative axiom in practice
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

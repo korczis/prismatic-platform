@@ -239,3 +239,10 @@ The adapter implements connection pooling with a configurable pool size (default
 - [Justice.cz](@/osint/justice-cz.md) - Czech Commercial Register for director verification
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Organizational risk intelligence
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

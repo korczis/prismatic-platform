@@ -40,3 +40,10 @@ config :libcluster,
 - Memory usage tracking
 - Process distribution stats
 - Backend-specific health checks
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

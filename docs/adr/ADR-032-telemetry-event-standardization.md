@@ -706,3 +706,10 @@ mix telemetry.coverage
 | Version | Date       | Author                   | Changes                                  |
 |---------|------------|--------------------------|------------------------------------------|
 | 1.0     | 2025-10-19 | Observability Architect  | Initial decision and standard definition |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

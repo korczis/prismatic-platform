@@ -161,3 +161,10 @@ With Claude API properly configured:
 **Report Generated**: 2026-01-25 10:45:00 UTC
 **Authority**: Alpha Squad Critical Operations
 **Mission Status**: Phase 2 Complete - Root Cause Identified
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

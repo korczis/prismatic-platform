@@ -390,3 +390,10 @@ Each step includes:
 **Next Action**: `/orchestrate rc1-execution` to begin pipeline
 **Estimated Completion**: 2025-11-25 (11 working days from start)
 **Last Updated**: 2025-11-12
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -540,3 +540,10 @@ Date: [___________]
 **Next Review**: March 17, 2025
 
 *This template should be reviewed by legal counsel before execution and customized for specific jurisdictions and requirements.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

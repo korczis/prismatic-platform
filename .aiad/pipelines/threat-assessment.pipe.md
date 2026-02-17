@@ -60,3 +60,10 @@ intelligence reports
 
 - Domain expertise critical for success - Multi-source verification essential - Risk assessment
 mandatory - Professional reporting standards apply - Legal compliance required
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

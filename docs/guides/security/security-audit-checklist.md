@@ -131,3 +131,10 @@ This checklist provides a systematic approach to evaluating the security posture
 **📝 Note**: This is a placeholder guide that will be expanded with detailed audit procedures, security testing methodologies, and compliance verification steps specific to the Prismatic project.
 
 **🔒 Security Notice**: This checklist should be used in conjunction with professional security assessment tools and expert security review.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

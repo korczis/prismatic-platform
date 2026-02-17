@@ -264,3 +264,10 @@ The system tracks detailed telemetry for monitoring:
 3. **Multi-Language**: Extend support for non-English content
 4. **Custom Models**: Fine-tuned models for specific domains
 5. **Metrics Dashboard**: Real-time classification analytics
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

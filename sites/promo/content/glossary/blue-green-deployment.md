@@ -287,3 +287,10 @@ end
 - [Architecture](@/architecture/_index.md) -- Deployment architecture
 - [Technologies](@/technologies/_index.md) -- Fly.io deployment infrastructure
 - [Apps](@/apps/_index.md) -- Applications deployed via blue-green strategy
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

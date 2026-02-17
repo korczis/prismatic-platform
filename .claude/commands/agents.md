@@ -390,3 +390,10 @@ Prismatic.MCP.Claude.Agents.get_stats()
   - AI-powered discovery
   - Comprehensive filtering and search
   - Integration with MCP Agent Discovery API
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

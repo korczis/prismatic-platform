@@ -227,3 +227,10 @@ The Platform Decision Gates feature has been successfully integrated and validat
 ---
 
 *Integration validated by comprehensive testing suite including unit, integration, and end-to-end tests.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

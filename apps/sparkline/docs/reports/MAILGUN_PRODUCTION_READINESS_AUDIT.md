@@ -392,3 +392,10 @@ EMAIL_DRY_RUN=true               # Log but don't send (custom)
 **Classification**: Strategic Operational Audit
 **Next Review**: After Phase 1 deployment
 **Contact**: Platform Engineering Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

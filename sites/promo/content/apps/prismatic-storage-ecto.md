@@ -190,3 +190,10 @@ The Ecto adapter enforces epistemic provenance through PostgreSQL's audit capabi
 - [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) -- PostgreSQL serves as the authoritative store across all platform domains
 - [Quality Gates](@/capabilities/quality-gates.md) -- Contract tests verify adapter protocol compliance and transaction safety
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Query latency and connection pool metrics emitted for performance monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

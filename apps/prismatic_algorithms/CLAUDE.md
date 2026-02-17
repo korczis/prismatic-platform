@@ -557,3 +557,10 @@ PrismaticAlgorithms.some_algorithm(data, opts)
 **Compliance**: [No Mercy No Doubts](../../.aiad/doctrine/no-mercy-no-doubts.doctrine.md)
 **Quality Level**: Production Ready, Zero Shortcuts
 **Philosophy**: Pure Functions, Complete Testing, Mathematical Rigor
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

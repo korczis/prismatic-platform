@@ -375,3 +375,10 @@ review.**
 
 **AIAD Information**: - **Created**: 2026-01-11 - **Standard**: AIAD v1.0.0 - **Category**:
 crisis-detection - **Agent**: structural-analyst
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

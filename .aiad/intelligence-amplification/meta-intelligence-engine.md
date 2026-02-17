@@ -445,3 +445,10 @@ cross_provider_intelligence:
 **Status**: ACTIVE - Intelligence Amplification Enabled
 
 *Revolutionary meta-intelligence amplification engine providing continuous intelligence enhancement through collective intelligence, recursive improvement, cross-domain transfer, and emergent capability cultivation across the entire AIAD ecosystem.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

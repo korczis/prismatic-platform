@@ -507,3 +507,10 @@ end
 **Last Updated**: December 17, 2024
 
 *Failure to implement Priority 1 recommendations will result in NON-COMPLIANCE and potential regulatory action.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

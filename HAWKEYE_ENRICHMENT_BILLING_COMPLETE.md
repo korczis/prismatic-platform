@@ -157,3 +157,10 @@ The enrichment billing integration is fully operational. Every IPInfo API call i
 **Implemented by**: DELTA SQUAD Lead
 **Reviewed by**: ARCHER SUPREME
 **Mission Status**: COMPLETE ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

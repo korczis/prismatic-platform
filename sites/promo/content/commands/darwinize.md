@@ -299,3 +299,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/quality-gates](@/commands/quality-gates.md) - Enforce quality gate checkpoints with zero-warning compilation validation
 - [/cascade](@/commands/cascade.md) - Execute CASCADE pattern fix for systematic anti-pattern removal
 - [/coordinate](@/commands/coordinate.md) - Orchestrate complex multi-agent operations
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

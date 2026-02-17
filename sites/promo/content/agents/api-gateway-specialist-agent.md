@@ -155,3 +155,10 @@ The AIAD specification at `.aiad/agents/api-gateway-specialist-agent.agent.md` d
 - [AIAD Standard](@/capabilities/aiad-standard.md) -- Agent specification standard
 - [Applications](@/apps/_index.md) -- Platform applications with gateway-managed API surfaces
 - [Technologies](@/technologies/_index.md) -- Technology stack including Phoenix and Plug
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

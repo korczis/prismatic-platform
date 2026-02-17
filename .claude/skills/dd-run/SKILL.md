@@ -73,3 +73,10 @@ Manages DD cases, entity analysis, and risk-scored reports via prismatic_dd.
 - **Graph data**: `apps/prismatic_dd/priv/data/graph.json`
 - **Web UI**: `/dd/cases` (LiveView)
 - **Schemas**: `apps/prismatic_dd/lib/prismatic_dd/schemas/`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

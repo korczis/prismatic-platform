@@ -52,3 +52,10 @@ iex> Prismatic.SupremeCommand.status()
 ```
 
 Check the [Architecture](@/architecture.md) section to understand the system topology.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

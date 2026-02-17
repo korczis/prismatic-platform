@@ -281,3 +281,10 @@ To achieve Phase 1 entry, the following conditions must be satisfied:
 *Authority: ARCHER SUPREME - Canonical Phase Analysis*
 *Evidence: Verbatim command outputs from scripts/start_server.sh*
 *Compliance: ABSOLUTE RULES 100% FOLLOWED*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

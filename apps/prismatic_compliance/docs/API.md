@@ -1056,3 +1056,10 @@ events = Telemetry.events()
 | `max` | `%{field: "risk", max: 0.3}` | Maximum value |
 | `contains` | `%{field: "agent", contains: "risk"}` | String contains |
 | `in` | `%{field: "type", in: [:a, :b]}` | Value in list |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

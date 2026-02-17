@@ -141,3 +141,10 @@ execution - Pattern recognition and learning from outcomes
 
 **Created**: 2025-11-13T20:00:00Z **Migration Tool**: Strategic Pipeline Generator (Wave 1) **AIAD
 Version**: 1.0.0 **Efficiency Gain**: 10x
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

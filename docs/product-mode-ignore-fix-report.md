@@ -192,3 +192,10 @@ Product gating must happen at **runtime**, not compile time, because:
 The fix ensures product-gated applications comply with OTP's Application behavior contract by returning valid `{:ok, pid}` tuples instead of `:ignore`. This enables clean product isolation without breaking OTP supervision semantics.
 
 **Status**: ✅ **RESOLVED** - All applications verified, pattern documented, Perimeter product mode working.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

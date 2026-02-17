@@ -238,3 +238,10 @@ Webhook → BillingController.process_dodo_webhook
 ---
 
 **CONCLUSION**: Sparkline has a sophisticated, production-grade financial ledger system with true double-entry bookkeeping, atomic transactions, and comprehensive audit trails. The credit system is NOT just an abstraction - it's a full financial crimes detection-grade billing implementation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

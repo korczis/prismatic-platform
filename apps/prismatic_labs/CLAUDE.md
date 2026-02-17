@@ -752,3 +752,10 @@ Copyright (c) 2024 Prismatic Platform
 
 *ARCHER SUPREME Mission Complete*
 *Version 1.0.0 | 2027-01-27*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

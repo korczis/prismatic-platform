@@ -250,3 +250,10 @@ The LiveView-based compliance dashboard provides real-time visibility into compl
 - Agent operations tracked via [Telemetry Integration](@/capabilities/telemetry-integration.md)
 - Supports [M&A Intelligence](@/capabilities/ma-intelligence.md) with compliance risk domain data
 - Automated through [AIAD Standard](@/capabilities/aiad-standard.md) agent orchestration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

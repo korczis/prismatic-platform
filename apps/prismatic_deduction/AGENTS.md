@@ -94,3 +94,10 @@ Use the Lean4 bridge pattern for generating formal proofs from deduction finding
 ---
 
 *Prismatic Deduction Agent Guide v1.0.0 | Prismatic Platform*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

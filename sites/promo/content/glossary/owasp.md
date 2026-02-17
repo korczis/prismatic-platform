@@ -238,3 +238,10 @@ OWASP is unique in being completely free, community-driven, and focused specific
 
 - [Architecture](@/architecture/_index.md) - Platform security architecture
 - [Technologies](@/technologies/_index.md) - Security tooling and frameworks
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -498,3 +498,10 @@ echo "✅ JWT Golden Contract Verification: PASSED"
 **FORENSIC AUDITOR**: Claude Code
 **CLASSIFICATION**: VERIFICATION PLAN ONLY - NO IMPLEMENTATION PERFORMED
 **AUTHORITY**: JWT-ONLY VERIFICATION PLAN - IMPLEMENTATION REQUIRES APPROVAL
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

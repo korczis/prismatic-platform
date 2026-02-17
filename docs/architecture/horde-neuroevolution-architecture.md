@@ -501,3 +501,10 @@ children = [
 **Status**: Architecture Design Complete
 **Authority**: ARCHER SUPREME Command
 **Implementation**: Ready for Phase 3 - Horde Migration Strategy
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

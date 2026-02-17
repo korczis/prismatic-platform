@@ -158,3 +158,10 @@ You do not offer the Software. You do not relay it. You do not serve it up. You 
 ---
 
 _Part of the General Honest License (GHL) v1.0 authored by Tomas Korcak._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../README.md)

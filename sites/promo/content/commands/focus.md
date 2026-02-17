@@ -224,3 +224,10 @@ Strategic focus is the mechanism by which the NO MERCY doctrine's "Complete exec
 - [/refactor](@/commands/refactor.md) - Safe refactoring with zero-regression guarantee
 - [/estimate](@/commands/estimate.md) - Task estimation with AI-powered complexity analysis
 - [/evolve](@/commands/evolve.md) - Living AIAD ecosystem evolution with 5-phase cycle
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

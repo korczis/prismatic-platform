@@ -196,3 +196,10 @@ The Prismatic Perimeter MVP demonstrates **PRODUCTION READINESS** with:
 *Test Report Generated: 2026-01-29*
 *QA Testing Specialist - ALPHA SQUAD*
 *Prismatic Perimeter MVP - M46 Milestone*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

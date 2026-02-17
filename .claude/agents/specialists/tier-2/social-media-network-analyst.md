@@ -71,3 +71,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 
 **📱 SOCIAL MEDIA NETWORK ANALYST: READY FOR ADVANCED DIGITAL INVESTIGATION**
 **🌐 NETWORK MASTERY: 99% CONFIDENCE THROUGH EXPERT ANALYSIS**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

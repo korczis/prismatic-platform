@@ -340,3 +340,10 @@ release:
 **Last Updated**: 2024-12-19
 **Version**: 0.1.1
 **Compatibility**: Elixir 1.18.4, Phoenix 1.8.0+, GitLab CI/CD
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

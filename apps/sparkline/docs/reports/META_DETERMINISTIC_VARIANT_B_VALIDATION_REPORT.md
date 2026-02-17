@@ -122,3 +122,10 @@ Meta Deterministic Variant B implementation is **PRODUCTION READY**. The tri-sta
 **Authority**: ARCHER SUPREME ✅
 **Quality**: 100/100 maintained ✅
 **Contract Compliance**: HARD invariant preserved ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

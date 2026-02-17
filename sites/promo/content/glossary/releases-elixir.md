@@ -375,3 +375,10 @@ The Prismatic Platform uses Elixir releases as the exclusive production deployme
 - [Architecture](@/architecture/_index.md) - Platform architecture overview
 - [Technologies](@/technologies/_index.md) - Technology stack details
 - [Apps](@/apps/_index.md) - The 90 umbrella applications bundled into a single release
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

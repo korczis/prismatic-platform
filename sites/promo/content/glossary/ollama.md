@@ -192,3 +192,10 @@ The platform's hybrid approach leverages both: Ollama handles routine code gener
 - [Architecture](@/architecture/_index.md) - Platform AI integration architecture
 - [Technologies](@/technologies/_index.md) - Full technology stack including AI components
 - [Agents](@/agents/_index.md) - Agent catalog consuming Ollama inference
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

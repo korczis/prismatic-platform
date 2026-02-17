@@ -421,3 +421,10 @@ cascade_quality_check:
 **Review Cycle**: Monthly/Quarterly/Emergency
 
 *This policy establishes CASCADE Quality Enhancement as the mandatory standard for systematic quality debt elimination, based on proven ARCHER SUPREME success achieving 61% violation reduction with zero-regression guarantee.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

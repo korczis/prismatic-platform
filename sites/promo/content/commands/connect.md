@@ -329,3 +329,10 @@ The command enforces NABLA signal plurality by requiring health confirmation fro
 - [/orchestrate](@/commands/orchestrate.md) - Multi-agent orchestration with 10x efficiency
 - [/fix](@/commands/fix.md) - Bug fix implementation with mandatory [regression tests](@/capabilities/regression-tests.md)
 - [/refactor](@/commands/refactor.md) - Safe refactoring with zero-regression guarantee
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

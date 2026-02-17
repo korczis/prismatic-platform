@@ -250,3 +250,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/nabla-status](@/commands/nabla-status.md) - NABLA Infinity epistemic framework health and status
 - [/white-verify](@/commands/white-verify.md) - White team constructive verification and formal proofs
 - [/quality-gates](@/commands/quality-gates.md) - Enforce quality gate checkpoints with zero-warning compilation validation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

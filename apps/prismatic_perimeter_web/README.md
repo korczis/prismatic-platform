@@ -1,9 +1,14 @@
 # Prismatic Perimeter Web - External Attack Surface Management
+## Abstract
+
+[PROMPT: Describe this application.]
+
+
 
 [![Status](https://img.shields.io/badge/status-MVP-yellow.svg)]()
 [![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)]()
-[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
-[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 
 ## Navigation
 
@@ -36,7 +41,7 @@
 
 ## Architecture
 
-```
+```elixir
 lib/prismatic_perimeter_web/
 ├── application.ex           # OTP Application
 ├── telemetry.ex            # Event emission
@@ -71,7 +76,7 @@ lib/prismatic_perimeter_web/
     ├── aggregator.ex       # Multi-source TI aggregation
     ├── aggregator_behaviour.ex # Behaviour specification
     └── correlation_engine.ex # Threat correlation
-```
+```text
 
 ## Quick Start
 
@@ -83,7 +88,7 @@ lib/prismatic_perimeter_web/
 
 # Deep discovery
 {:ok, surface} = PrismaticPerimeterWeb.discover("example.com", depth: :deep)
-```
+```text
 
 ### Continuous Monitoring
 
@@ -100,7 +105,7 @@ lib/prismatic_perimeter_web/
 
 # Stop monitoring
 :ok = PrismaticPerimeterWeb.stop_monitoring(monitor_id)
-```
+```text
 
 ### Security Rating
 
@@ -108,7 +113,7 @@ lib/prismatic_perimeter_web/
 # Get security rating
 {:ok, rating} = PrismaticPerimeterWeb.security_rating("example.com")
 # => %{grade: :B, score: 780, industry_percentile: 72}
-```
+```text
 
 ### Risk Assessment
 
@@ -116,7 +121,7 @@ lib/prismatic_perimeter_web/
 # Unified risk assessment
 {:ok, risk} = PrismaticPerimeterWeb.assess_risk("example.com")
 # => %{score: 0.35, level: :medium, trend: :improving}
-```
+```text
 
 ### Compliance Assessment
 
@@ -127,7 +132,7 @@ lib/prismatic_perimeter_web/
 # Single framework
 {:ok, nis2} = PrismaticPerimeterWeb.nis2_compliance("example.com")
 {:ok, zkb} = PrismaticPerimeterWeb.zkb_compliance("example.com")
-```
+```text
 
 ## Competitive Positioning
 
@@ -145,6 +150,18 @@ lib/prismatic_perimeter_web/
 | prismatic_osint_core | OSINT data sources |
 | ex_crypto | Cryptographic operations |
 | pdf_generator | PDF report generation |
+
+
+---
+
+## 5. Platform Integration
+
+This application is deeply integrated into the Prismatic Platform ecosystem:
+
+- **[Glossary (docs/PLATFORM_GLOSSARY.md)]**: Technical terminology used in this application is defined in the centralized platform glossary.
+- **[Prismatic Academy (/academy)]**: Interactive learning paths and tutorials for this component are available in the Academy.
+- **[Prismatic Labs (/labs)]**: Experimental configurations and stress-testing scenarios for this application can be launched in the Labs.
+- **[Prismatic IDE (/ide)]**: Open this application's source code in the integrated development environment for live modification.
 
 ## Testing
 
@@ -213,3 +230,14 @@ Copyright (c) 2024 Prismatic Platform
 ---
 
 **Built with Elixir/OTP** | **Powered by Phoenix** | **Designed for Security**
+
+---
+---
+---
+---
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -364,3 +364,10 @@ Mission CHARLIE-DOCKER-FLYIO-001 successfully completed with all deliverables ex
 **Operator**: Claude (AI Assistant)
 **Squad**: CHARLIE (DevOps & Infrastructure)
 **Quality Score**: 100/100
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

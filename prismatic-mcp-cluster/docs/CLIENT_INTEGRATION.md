@@ -1145,3 +1145,10 @@ curl -s -X POST "$ENDPOINT/api/v1/mcp/tools/ping" \
   -H "Content-Type: application/json" \
   -d '{}' | jq '.success'
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

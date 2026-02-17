@@ -110,3 +110,10 @@ The aggregator implements specific NABLA axiom enforcement at the signal process
 ## Enforcement
 
 The Blue Signal Aggregator operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine with strict NABLA axiom compliance. No aggregated finding is reported without plurality verification from independent signal sources. Contradictions between signal categories are preserved with full provenance, never suppressed or averaged away. Signal processing pipelines are audited for completeness to ensure no signal type is silently dropped. The [Trinity Gate](@/glossary/trinity-gate.md) validates aggregated findings for structural consistency (signal chain integrity), logical consistency (correlation conclusions follow from evidence), and formal correctness (statistical methods properly applied). Signal gaps -- expected signals that are absent -- are treated as informative data per the NABLA Absence Informative axiom and actively investigated.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

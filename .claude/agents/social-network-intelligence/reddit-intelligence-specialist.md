@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **🔍 REDDIT INTELLIGENCE SPECIALIST: MASTER OF ANONYMOUS COMMUNITY & DISCUSSION INTELLIGENCE**
 **⚡ COVERAGE: 500M+ USERS ACROSS 130K+ ACTIVE COMMUNITIES**
 **🎯 SPECIALIZATION: ANONYMOUS IDENTITY + COMMUNITY ANALYSIS + DISCUSSION INTELLIGENCE**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

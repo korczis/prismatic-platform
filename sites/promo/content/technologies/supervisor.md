@@ -229,3 +229,10 @@ The platform's PartitionSupervisor usage in high-throughput paths, such as the t
 - All 90 Prismatic Platform applications use Supervisor trees
 - [prismatic_web](@/apps/prismatic-web.md) - Web application supervision with endpoint and PubSub children
 - [prismatic_agents](@/apps/prismatic-agents.md) - DynamicSupervisor-managed agent lifecycle for 404+ agents
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -134,3 +134,10 @@ Phase 3 represents a major milestone in the Prismatic Perimeter MVP development.
 ---
 
 *"Excellence in execution, precision in delivery. Phase 3 complete, advancing to final MVP completion."*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

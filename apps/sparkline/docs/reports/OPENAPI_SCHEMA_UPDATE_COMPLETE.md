@@ -67,3 +67,10 @@ Created test script `test_openapi_schema.exs` that verifies:
 - Nested structures are accessible
 
 The OpenAPI schema now provides accurate documentation for the Sparkline Analyze API and will display correctly in Swagger UI.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

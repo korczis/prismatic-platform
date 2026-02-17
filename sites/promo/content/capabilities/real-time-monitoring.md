@@ -328,3 +328,10 @@ Real-Time Monitoring connects to every major platform subsystem, serving as the 
 | `/monitor quality` | Quality Floor Guardian status | Universal |
 | `/monitor system` | System resource utilization | System |
 | `/monitor perimeter` | EASM security posture | Security |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

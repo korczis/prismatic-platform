@@ -472,3 +472,10 @@ For complete instructions, see [VALIDATION_QUICKSTART.md](./VALIDATION_QUICKSTAR
 **Ready for**: Production Deployment
 **Maintained by**: Prismatic Platform Team
 **Last Updated**: 2025-10-09
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

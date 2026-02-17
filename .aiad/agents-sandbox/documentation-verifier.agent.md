@@ -57,3 +57,10 @@ changing code 5. **No TODOs for Critical Info** - Document properly
 ## Metadata
 
 - **Created**: 2025-11-24 - **Status**: Validation Phase
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

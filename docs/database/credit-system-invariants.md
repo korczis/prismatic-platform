@@ -498,3 +498,10 @@ end
 3. Reconcile if payment succeeded
 4. Refund if payment failed but charged
 5. Update purchase status accordingly
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

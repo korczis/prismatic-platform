@@ -732,3 +732,10 @@ The future of AI development is **living intelligence** that continuously evolve
 **Revolutionary Achievement**: First self-evolving AI development standard with recursive intelligence amplification
 
 *AIAD v2.0.0 - The first standard that can evolve itself through recursive optimization and session learning.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

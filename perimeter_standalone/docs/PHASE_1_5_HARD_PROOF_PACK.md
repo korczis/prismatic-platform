@@ -264,3 +264,10 @@ All gates passed with audit-grade evidence:
 - ✅ GATE 5: Regression tests pass
 
 The domain boundary is properly closed with zero tolerance verification.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

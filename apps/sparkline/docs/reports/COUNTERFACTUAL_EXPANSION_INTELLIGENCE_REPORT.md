@@ -384,3 +384,10 @@ Sparkline has a significant opportunity to **triple its value delivery** by expa
 The technical infrastructure already supports this expansion - it's primarily a matter of removing artificial constraints and enriching the recommendation engine with research-backed optimization strategies.
 
 **Next Step**: Implement Phase 1 (immediate wins) while planning the full expansion roadmap.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

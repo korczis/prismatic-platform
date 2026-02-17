@@ -257,3 +257,10 @@ Property-based tests generate random events to verify that no detection rule pro
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Correlates detection findings across methods into unified threat assessments
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Real-time event ingestion and detection pipeline monitoring
 - [Color Teams](@/capabilities/color-teams.md) -- Red Team patterns feed detection rule development while Blue Team validates coverage
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

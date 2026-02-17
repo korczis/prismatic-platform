@@ -103,3 +103,10 @@ These metrics feed into continuous improvement of the extraction and classificat
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that extracted issues are complete and actionable. Every extracted issue includes a clear description, a classification, a priority assignment, and at minimum one acceptance criterion. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that extraction confidence is explicitly stated -- when the agent is uncertain whether a text segment represents a genuine issue or an informational observation, it flags the ambiguity rather than making an unsupported classification decision.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -351,3 +351,10 @@ grep -A 10 '```agent-spec' .aiad/agents/your-agent.agent.md
 **Ready to build AI-orchestrated workflows!** 🚀
 
 *Last Updated: 2025-11-11*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

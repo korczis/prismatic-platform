@@ -195,3 +195,10 @@ The provenance tracking overhead added approximately 1.2ms per event at p50 and 
 - [OSINT Pipeline](@/lab/osint-pipeline.md) -- Real-world pipeline workloads from intelligence sources
 - [Drift Detection](@/lab/drift-detection.md) -- Detecting pipeline behavior changes over time
 - [Multi-Agent Coordination](@/lab/multi-agent-coordination.md) -- Agent-driven pipeline orchestration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -199,3 +199,10 @@ The systematic testing approach reveals a high-quality codebase with:
 - Scalable navigation structure
 
 **Status:** Ready for production with recommended database fixes applied.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

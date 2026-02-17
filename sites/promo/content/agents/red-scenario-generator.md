@@ -91,3 +91,10 @@ All generated scenarios are constrained to sandbox execution with synthetic data
 ## Enforcement
 
 Scenario design and execution comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: scenarios are designed to genuinely challenge defenses rather than confirm existing capabilities. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires reproducible scenario execution and verifiable outcome measurement. [Trinity Gate](@/glossary/trinity-gate.md) validates scenario findings before they enter the defensive improvement pipeline.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

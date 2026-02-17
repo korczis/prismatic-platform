@@ -449,3 +449,10 @@ content-length: 2789
 
 **AUDIT COMPLETED**: 2026-02-04 12:00 UTC
 **NEXT STEPS**: Fix BUG #1, retest, deploy to staging
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

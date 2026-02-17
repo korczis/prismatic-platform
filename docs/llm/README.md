@@ -317,3 +317,10 @@ end
 ---
 
 *This documentation is automatically updated as the implementation progresses. Last updated: 2025-01-27*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

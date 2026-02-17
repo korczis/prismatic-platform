@@ -611,3 +611,10 @@ unset STRATIFIED_COUNTERFACTUALS
 ---
 
 **IMPLEMENTATION READY**: All analysis complete, exact implementation locations identified, safety measures defined. Ready for developer handoff and coding phase.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

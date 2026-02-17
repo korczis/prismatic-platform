@@ -336,3 +336,10 @@ See complete documentation in:
 **Next Session**: Week 1 implementation (tenant_id migrations + resolution)
 
 🚀 **Multi-Tenancy - Production Ready**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

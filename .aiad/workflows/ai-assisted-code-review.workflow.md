@@ -258,3 +258,10 @@ Phase 4: Test Coverage
 **Classification**: Quality Assurance | **Authority**: QA Specialist | **Time Savings**: 70-80%
 
 *Comprehensive AI-assisted code review workflow achieving 70-80% time savings with systematic coverage of security, performance, correctness, and style.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

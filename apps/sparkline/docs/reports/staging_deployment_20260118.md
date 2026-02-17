@@ -143,3 +143,10 @@ The deployment of Meta Deterministic Variant B to sparkline-staging was successf
 **Deployment Commander Signature**: Claude
 **Authority**: ARCHER SUPREME Deployment Protocol
 **Classification**: Staging Deployment Success
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

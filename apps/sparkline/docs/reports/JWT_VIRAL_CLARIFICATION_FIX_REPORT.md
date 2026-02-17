@@ -163,3 +163,10 @@ After deployment:
 ## Conclusion
 
 Successfully implemented viral detection clarification for JWT endpoints. The fix ensures users understand that virality predictions are probabilistic indicators rather than guaranteed outcomes, improving transparency and setting appropriate expectations.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

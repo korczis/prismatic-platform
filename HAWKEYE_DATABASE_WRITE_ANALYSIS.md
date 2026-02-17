@@ -452,3 +452,10 @@ The HAWKEYE Broadway pipeline implements a sophisticated write strategy that:
 The dual-table structure (sessions + events) provides both aggregated session-level insights and
 granular event-level tracking, enabling comprehensive visitor intelligence analysis for B2B SaaS
 applications.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

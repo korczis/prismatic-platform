@@ -230,3 +230,10 @@ With P0 BLOCKERS eliminated, recommended prioritization for remaining issues:
 *Generated: 2026-01-29*
 *Squad Leader: ARCHER SUPREME*
 *Authority: UNLIMITED TACTICAL*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

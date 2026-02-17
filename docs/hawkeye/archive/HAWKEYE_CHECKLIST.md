@@ -96,3 +96,10 @@ _Add session-specific notes here:_
 **Session Date**: _____________________
 **Developer**: _______________________
 **Focus Area**: ______________________
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

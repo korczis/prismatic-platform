@@ -110,3 +110,10 @@ Summary:
 
 ## Conclusion
 The issue has been successfully resolved. Password reset emails will now contain the correct frontend URL (`https://viral.expert`) in staging, and the fix is ready for production deployment.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -118,3 +118,10 @@ The coordinator tracks comprehensive operational metrics through the platform's 
 ## Enforcement
 
 The investigate-coordinator operates under strict [NO MERCY](@/glossary/no-mercy.md) enforcement. Every investigation must complete all requested phases -- partial investigations are not delivered. Provider failures trigger automatic retries with exponential backoff, and persistent failures result in fallback to alternative providers rather than omission of that intelligence dimension. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that investigation findings are never presented without confidence qualifiers, and that uncertainty is explicitly acknowledged rather than hidden behind false certainty.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

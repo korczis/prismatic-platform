@@ -297,3 +297,10 @@ The revised viral_potential calibration can exist as a decision-grade metric if 
 ---
 
 **The engine remains what it was designed to be: a signal processor, not a content judge.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

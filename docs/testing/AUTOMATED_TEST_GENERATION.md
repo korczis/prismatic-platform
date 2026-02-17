@@ -676,3 +676,10 @@ A: Check `.test_generation_progress`, review failed modules, reduce concurrency
 **Version**: 1.0.0
 **Status**: PRODUCTION READY
 **Next**: Execute M47 Phase 2 - Pilot deployment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

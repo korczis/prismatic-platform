@@ -181,3 +181,10 @@ For questions not addressed here, the platform's CLAUDE.md file (located at the 
 ---
 
 *FAQ content reflects the platform state as of 2026-02-06. Question count and technical details are updated to match the current codebase.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

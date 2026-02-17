@@ -264,3 +264,10 @@ This ensures zero downtime during migration.
 - [ ] A/B testing different price points
 - [ ] Time-based pricing (promotions)
 - [ ] Geographic pricing variations
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

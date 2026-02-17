@@ -330,3 +330,10 @@ end
 - [RFC 9162: Certificate Transparency Version 2.0](https://datatracker.ietf.org/doc/html/rfc9162) -- Updated specification
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
 - [Technologies](@/technologies/_index.md) -- Technology stack details
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

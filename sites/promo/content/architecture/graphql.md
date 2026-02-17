@@ -680,3 +680,10 @@ end
 ## Summary
 
 The GraphQL API serves as the platform's primary programmatic interface for complex data access patterns. By leveraging Absinthe's BEAM-native architecture, the [Prismatic Platform](@/apps/prismatic-api.md) achieves type-safe, self-documenting, real-time capable API access with performance characteristics that would require significantly more infrastructure in other language ecosystems. The DataLoader integration eliminates N+1 queries structurally, the middleware pipeline provides field-level security controls, and the subscription system delivers real-time events to thousands of concurrent clients using the same [PubSub infrastructure](@/architecture/pubsub.md) that powers [LiveView dashboards](@/architecture/phoenix-liveview.md) and [agent coordination](@/apps/prismatic-agents.md). The result is a unified, high-performance API layer that adapts to each client's needs without sacrificing type safety or [observability](@/glossary/observability.md).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

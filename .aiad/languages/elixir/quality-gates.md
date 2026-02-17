@@ -323,3 +323,10 @@ config :quality_gates, :sleep_whitelist, [
 **Enforcement**: MANDATORY
 **Exceptions**: Require approval from 2+ senior engineers
 **Review Cycle**: Quarterly
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

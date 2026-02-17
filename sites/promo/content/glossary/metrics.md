@@ -276,3 +276,10 @@ Effective alerting requires careful threshold selection and multi-signal correla
 - [Architecture](@/architecture/_index.md) - Platform metrics and monitoring architecture
 - [Technologies](@/technologies/_index.md) - Telemetry.Metrics and Prometheus integration
 - [Capabilities](@/capabilities/_index.md) - Quality monitoring and self-healing capabilities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

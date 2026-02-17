@@ -561,3 +561,10 @@ For questions or support, refer to:
 **Last Updated**: 2025-10-25
 **Maintainer**: Prismatic Platform Team
 **Status**: Production-Ready ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -91,3 +91,10 @@
 **Analysis By**: Strategic Command - Parity Validation Unit
 **Method**: Empirical testing with response comparison
 **Result**: ✅ PARITY ACHIEVED
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

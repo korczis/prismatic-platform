@@ -241,3 +241,10 @@ Line 316 comment says "InterpretationLayer returns a map, convert to string for 
 
 ### Functions That Can Be Removed
 After fix, the entire `format_interpretation_string` function (lines 323-331) can be deleted as it's no longer needed.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

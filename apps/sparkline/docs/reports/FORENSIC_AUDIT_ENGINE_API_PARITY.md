@@ -281,3 +281,10 @@ The divergence is **BY DESIGN**. ResponseFormatter intentionally transforms engi
 **VERDICT**: NOT 1:1 - Intentional transformation layer exists
 **FIX REQUIRED**: Yes, if raw engine output needed
 **FIX SURFACE**: Single line change possible (bypass formatter)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

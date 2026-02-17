@@ -512,3 +512,10 @@ The complete OpenAPI 3.0 specification is available at:
 **Built for Czech compliance. Production ready.**
 
 *CER API v2.0.0 - Critical Entity Resilience*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

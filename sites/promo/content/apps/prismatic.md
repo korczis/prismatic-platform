@@ -177,3 +177,10 @@ As the central coordination hub, Prismatic enforces NABLA compliance across all 
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Cross-domain intelligence fusion engine combining network, financial, legal, and social data
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Confidence-scored result aggregation compliant with epistemic axioms
 - [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Autoheal and autoevolve cycles maintaining platform health
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

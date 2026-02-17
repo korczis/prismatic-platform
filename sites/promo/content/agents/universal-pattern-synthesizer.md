@@ -234,3 +234,10 @@ The agent uses O(1) ETS lookups for pattern matching against known patterns, wit
 - [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) -- Quality monitoring system consuming pattern metrics
 - [AIAD Standard](@/glossary/aiad.md) -- Agent specification standard governing synthesizer behavior
 - [Pattern Matching](@/glossary/pattern-matching.md) -- Canonical patterns for platform operations
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

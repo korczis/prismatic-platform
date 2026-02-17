@@ -191,3 +191,10 @@ Performance Impact: +23% improvement
 ---
 
 _This ADR documents the successful implementation of workspace scoping in HAWKEYE, achieving complete data isolation with elegant simplicity._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

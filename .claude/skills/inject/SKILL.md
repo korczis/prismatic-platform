@@ -157,3 +157,10 @@ target-project/
 
 Parse the user's arguments and execute all phases. Report progress at each phase. On completion,
 provide the installation report and next steps.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

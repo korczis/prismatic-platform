@@ -123,3 +123,10 @@ Evaluates options across value frameworks; computes moral gradients and fallout 
 ## 🖥 UI
 
 - Ethics panel; sliders for framework weights; fallout visualizer.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

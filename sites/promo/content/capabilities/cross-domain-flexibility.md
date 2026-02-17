@@ -259,3 +259,10 @@ Cross-Domain Operational Flexibility connects to the broader platform ecosystem.
 - [Color Teams](@/capabilities/color-teams.md) operate across domain boundaries for security assessment
 - [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) cross-domain pattern application for L5 healing
 - [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) provides domain-appropriate analytical methods
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -273,3 +273,10 @@ V2 successfully eliminated format bias and maintained mathematical purity, but a
 **Document Status:** FINAL
 **Review Required By:** Platform Architecture, ML Engineering, Product
 **Implementation Status:** SHADOW MODE ACTIVE
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -232,3 +232,10 @@ The sub-millisecond exact lookup time is achieved through ETS-backed indexing. S
 - [/integrate](@/commands/integrate.md) - Cross-system integration design and implementation
 - [/architect](@/commands/architect.md) - Architecture design and recommendation generation
 - [/scan-mycelium](@/commands/scan-mycelium.md) - Mycelial pattern scanning across documentation and code
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

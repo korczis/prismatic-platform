@@ -204,3 +204,10 @@
 ---
 
 *This bibliography provides comprehensive academic and technical references supporting the theoretical foundations and practical implementation of the Nabla-Infinity framework.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

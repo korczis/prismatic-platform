@@ -279,3 +279,10 @@ Before publishing, ensure:
 ---
 
 *This privacy policy update is subject to legal review and approval before publication.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

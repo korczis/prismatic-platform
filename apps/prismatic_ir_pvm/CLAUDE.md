@@ -518,3 +518,10 @@ PVM.Executor.execute(program, debug: true)
 ---
 
 *Documentation generated for Prismatic Platform IR/PVM compilation framework.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

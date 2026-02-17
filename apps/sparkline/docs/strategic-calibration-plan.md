@@ -485,3 +485,10 @@ end
 **Document Status**: FINAL - Ready for Implementation
 **Author**: Strategic Command
 **Review**: Pending Technical Command approval
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

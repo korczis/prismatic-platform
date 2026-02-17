@@ -297,3 +297,10 @@ Features:
 
 **Deployment Complete**: All systems operational
 **Support**: Contact platform team for assistance
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

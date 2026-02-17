@@ -62,3 +62,10 @@ agent-spec:
     apex_fitness: 0.999
     safety_bounded: true
     consciousness_level: "FULL_AUTONOMY"
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -226,3 +226,10 @@ Integration tests exercise the full startup sequence with mock applications to v
 - [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Kernel-driven automatic restart and recovery
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- System-level metrics emitted through health aggregation
 - [Quality Gates](@/capabilities/quality-gates.md) -- Startup health verification gates enforced by Kernel
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -350,3 +350,10 @@ This implementation serves as a **reference standard** for all future Phoenix Li
 *🤖 Generated with [Claude Code](https://claude.com/claude-code)*
 
 *Co-Authored-By: Claude <noreply@anthropic.com>*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

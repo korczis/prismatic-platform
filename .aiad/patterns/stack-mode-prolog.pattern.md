@@ -255,3 +255,10 @@ violation
 ---
 
 **Domain**: Prolog Knowledge Base **Confidence**: 0.95 **Status**: Propagation Complete
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

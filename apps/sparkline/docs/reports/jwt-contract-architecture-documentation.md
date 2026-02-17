@@ -627,3 +627,10 @@ The architecture is production-proven, scalable to 50,000+ requests per second, 
 *Architectural documentation prepared by CHARLIE Squad*
 *Version 2.0.0 - Post-Repair Architecture*
 *Last Updated: January 19, 2026*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

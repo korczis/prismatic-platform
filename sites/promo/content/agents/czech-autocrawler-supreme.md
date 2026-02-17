@@ -97,3 +97,10 @@ Historical registry knowledge from GARDEN includes documentation of past registr
 ## Enforcement
 
 All crawling operations execute under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No data is ingested without provenance tracking that records the source registry, extraction timestamp, and adapter version used. Data quality checks validate every ingested record against expected schema constraints. Failed crawl operations trigger automatic retry with exponential backoff, and persistent failures are escalated for registry adapter investigation. Freshness guarantees are monitored continuously and violations trigger immediate escalation. Rate limiting compliance is mandatory and cannot be overridden regardless of data freshness urgency.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

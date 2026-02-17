@@ -1064,3 +1064,10 @@ All compliance interpretation outputs MUST include:
 ---
 
 *This specification is canonical. Implementation must match exactly or document deviations.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

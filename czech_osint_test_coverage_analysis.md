@@ -260,3 +260,10 @@ The Czech Legal OSINT system has **complete test coverage** with:
 **Quality Score**: **100/100**
 
 **Recommendation**: System is **ready for production deployment** with confidence in reliability, performance, and maintainability.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

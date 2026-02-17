@@ -467,3 +467,10 @@ Key takeaways:
 - [Building EASM Features](@/academy/easm-development.md) -- build features that the API exposes
 - [Storage Architecture & Adapters](@/academy/storage-patterns.md) -- understand the data layer behind API responses
 - [The AIAD Standard Explained](@/academy/aiad-standard.md) -- how API endpoints map to AIAD commands
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -68,3 +68,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 ---
 
 **The Repository Analysis Expert provides deep insights into the Prismatic ecosystem evolution, enabling informed decisions about current development and future architectural directions.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

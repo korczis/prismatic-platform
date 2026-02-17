@@ -441,3 +441,10 @@ For questions about this extraction, refer to:
 **FINAL STATUS: ✅ EXTRACTION COMPLETE AND VALIDATED**
 
 All canonical guide steps successfully mapped and verified in standalone mode.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

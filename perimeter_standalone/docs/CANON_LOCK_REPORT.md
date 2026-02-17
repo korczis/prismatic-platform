@@ -628,3 +628,10 @@ When ready to canonicalize an endpoint:
 **🤖 Generated with [Claude Code](https://claude.com/claude-code)**
 
 **Co-Authored-By**: Claude <noreply@anthropic.com>
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

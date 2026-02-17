@@ -316,3 +316,10 @@ docker scan image:tag       # Container vulnerability scanning
 ---
 
 **Security is everyone's responsibility. This guide should be regularly updated as threats evolve and new security practices emerge.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

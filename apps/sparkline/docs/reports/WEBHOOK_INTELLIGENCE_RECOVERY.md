@@ -207,3 +207,10 @@ Monitor the following log patterns for operational health:
 - `lib/sparkline/billing/providers/dodo_client.ex` - Dodo API client with recovery
 - `lib/sparkline/billing/payment_intent.ex` - PaymentIntent lookup with logging
 - `lib/sparkline/billing/ledger_integration.ex` - Credit application logic
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

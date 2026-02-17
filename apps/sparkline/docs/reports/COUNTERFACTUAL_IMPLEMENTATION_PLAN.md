@@ -587,3 +587,10 @@ The implementation maintains full backward compatibility:
 4. Deploy to staging for testing
 5. A/B test with subset of users
 6. Full rollout based on metrics
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

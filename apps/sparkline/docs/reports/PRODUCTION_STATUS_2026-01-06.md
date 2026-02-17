@@ -298,3 +298,10 @@ flyctl status -a sparkline
 **Last Verified**: 2026-01-06 20:40 UTC
 **Verified By**: Production testing + manual verification
 **Status**: STABLE ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

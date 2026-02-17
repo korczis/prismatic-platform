@@ -306,3 +306,10 @@ This transfer provides Sig with:
 ---
 
 *This transfer establishes Sig as having enterprise-grade cognitive architecture capabilities with proven fault tolerance, comprehensive documentation, and production-ready quality standards.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

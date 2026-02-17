@@ -1241,3 +1241,10 @@ _Prismatic Monte Carlo: Statistical Foundation for Intelligent Decision-Making_
 
 **Version**: 2.0.0
 **Last Updated**: 2025-12-18
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

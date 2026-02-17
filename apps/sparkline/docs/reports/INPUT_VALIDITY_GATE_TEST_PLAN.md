@@ -328,3 +328,10 @@ If issues detected in production:
 **Test Plan Version**: 1.0.0
 **Created**: 2025-01-14
 **Authority**: SUPREME COMMAND
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

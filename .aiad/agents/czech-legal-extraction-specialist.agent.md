@@ -294,3 +294,10 @@ PrismaticStorageMeilisearch.put(adapter, document_id, %{
 
 *Agent created during InfoDeska extraction pipeline evolution session.*
 *Last Updated: 2025-11-30*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

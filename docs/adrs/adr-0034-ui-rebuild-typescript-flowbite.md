@@ -179,3 +179,10 @@ assets/
 **Implementation Status:** In Progress  
 **Next Milestone:** Foundation Setup Complete (Week 1)  
 **Target Completion:** Q1 2025
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

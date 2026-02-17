@@ -192,3 +192,10 @@ mix test test/sparkline/vision/ --cover
 ---
 
 **FOXTROT SQUAD Task 2 COMPLETE** - The Sparkline Vision system is now comprehensively tested for edge cases, security vulnerabilities, and adversarial inputs. The system is hardened and ready for production use.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

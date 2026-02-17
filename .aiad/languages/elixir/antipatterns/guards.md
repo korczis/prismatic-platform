@@ -218,3 +218,10 @@ def process(_), do: {:error, :invalid_user}
 **Enforcement Level**: COMPILATION ERROR
 **Auto-Fix Available**: No (requires refactoring)
 **Related Checks**: Compiler, `quality.guard_functions`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

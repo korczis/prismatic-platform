@@ -238,3 +238,10 @@ The overhead figures represent the performance impact of the profiling itself on
 - [/quality-enforce](@/commands/quality-enforce.md) - Mandatory progressive [quality debt](@/glossary/quality-debt.md) elimination with AIAD enforcement
 - [/benchmark](@/commands/benchmark.md) - Comprehensive performance benchmarking with P95/P99 analysis
 - [/deploy](@/commands/deploy.md) - Deployment to staging environment via GitLab CI/CD
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

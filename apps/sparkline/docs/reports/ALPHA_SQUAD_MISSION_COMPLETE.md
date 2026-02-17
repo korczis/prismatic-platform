@@ -113,3 +113,10 @@ mix run test_alpha_squad_fix.exs ✅
 **ALPHA SQUAD OUT** 🏔️
 
 *"Minimal intervention. Maximum resilience. Zero crashes."*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

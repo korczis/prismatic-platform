@@ -135,3 +135,10 @@ The Docker Build Specialist operates under [NO MERCY, NO DOUBTS](@/glossary/no-m
 - [**devops-deployment-specialist**](@/agents/devops-deployment-specialist.md) (L2) - Deployment orchestration consuming built container images
 - [**aiad-deployment-engine**](@/agents/aiad-deployment-engine.md) (L4) - Core deployment engine with formal verification
 - [**aiad-verification-engine**](@/agents/aiad-verification-engine.md) (L4) - Build artifact verification and validation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

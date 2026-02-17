@@ -187,3 +187,10 @@ ETS provides lock-free concurrent reads. The blackboard supports dozens of concu
 - [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) -- Enables agents from different domains to contribute partial solutions through the blackboard
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Combines partial knowledge contributions into comprehensive intelligence assessments
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Enforces signal plurality and provenance tracking for all knowledge entries
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

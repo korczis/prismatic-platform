@@ -1057,3 +1057,10 @@ Frame 4: JWT implementation details [CURRENT]
 *Enhanced by ARCHER SUPREME with advanced developer experience capabilities*
 *Doctrine: NO MERCY, NO DOUBTS v2.0.0*
 *Stack Mode: Enhanced DX Edition v2.0.0*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

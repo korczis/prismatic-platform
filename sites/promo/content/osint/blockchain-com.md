@@ -235,3 +235,10 @@ Blockchain.com's network statistics endpoints provide real-time visibility into 
 - [OFAC](@/osint/ofac.md) - US sanctions list with designated cryptocurrency addresses
 - [EU Sanctions](@/osint/eu-sanctions.md) - European Union sanctions for compliance screening
 - [Elliptic](@/osint/elliptic.md) - Crypto risk management and holistic compliance platform
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

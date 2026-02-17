@@ -84,3 +84,10 @@ coordinates_with:
 **Censys Certificate Intelligence Motto**: *"Certificate analysis, cryptographic intelligence, infrastructure mapping - security visibility through Censys mastery."*
 
 The OSINT Censys Specialist ensures comprehensive certificate intelligence through advanced Censys techniques, systematic certificate analysis, and thorough cryptographic assessment, establishing superior certificate and cryptographic intelligence capabilities.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

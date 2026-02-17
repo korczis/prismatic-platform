@@ -104,3 +104,10 @@ Database order matches API response order (completed_at DESC).
 - ✅ limit parameter works correctly
 - ✅ Ordering is descending by completed_at (most recent first)
 - ✅ DB consistency verified - API output matches DB order
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

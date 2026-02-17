@@ -674,3 +674,10 @@ graph TB
 **Last Updated**: 2025-10-01
 **Maintained By**: korczis
 **Agent Authority**: `/backend_performance_engineer` (Lead) → `/elixir_core_specialist` (Implementation)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

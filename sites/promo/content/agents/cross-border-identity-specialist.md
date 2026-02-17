@@ -98,3 +98,10 @@ Cross-border data transfer restrictions are respected when moving personal data 
 ## Enforcement
 
 All cross-border identity operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine and validated through the [Trinity Gate](@/glossary/trinity-gate.md). No identity match is reported without explicit confidence scoring and source provenance. Sanctions screening must complete before any entity profile is released for downstream consumption. Privacy compliance is enforced at the infrastructure level with no override capability. Match confidence thresholds are calibrated against labeled data and must maintain documented accuracy metrics. The [NABLA](@/glossary/nabla-infinity.md) Signal Plurality axiom requires that cross-border identity assertions draw from at least two independent jurisdictional sources before reaching verified status.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -336,3 +336,10 @@ With this patch applied AND the application requirements met, Phase 1 Foundation
 **Authority**: ARCHER SUPREME - COSMIC CLEARANCE
 **Compliance**: 100% CANON Phase 1 alignment
 **Style**: ALPINE (small steps, hard checks, no assumptions)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

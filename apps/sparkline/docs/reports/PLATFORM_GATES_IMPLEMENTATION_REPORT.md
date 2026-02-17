@@ -173,3 +173,10 @@ This completes Issue #1226 and provides Sparkline users with powerful insights i
 ```
 92294f571 - feat(sparkline): Implement Platform Decision Gates for algorithmic threshold modeling - Issue #1226
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

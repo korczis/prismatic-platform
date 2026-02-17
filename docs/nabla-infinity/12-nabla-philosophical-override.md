@@ -123,3 +123,10 @@ Applies existential axioms to override lower drives; restores global coherence.
 ## 🖥 UI
 
 - Axiom set manager; override journal; appeals/justification trail.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

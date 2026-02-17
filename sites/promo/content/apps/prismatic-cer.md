@@ -280,3 +280,10 @@ Planned enhancements include automated evidence collection from CI/CD pipeline a
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Provenance mandatory axiom ensures all evidence is traceable to source
 - [Trinity Gate](@/capabilities/trinity-gate.md) -- Formal verification of compliance claim consistency
 - [AIAD Compliance](@/capabilities/aiad-compliance.md) -- Platform-wide compliance standard enforcement across all modules
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

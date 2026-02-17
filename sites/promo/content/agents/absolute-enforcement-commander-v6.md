@@ -196,3 +196,10 @@ The gate execution time target of under 120 seconds is critical for developer ex
 - [NO MERCY](@/capabilities/no-mercy.md) -- Quality enforcement doctrine governing all platform operations
 - [Quality DNA](@/glossary/quality-dna.md) -- Cross-session quality state persistence
 - [Applications](@/apps/_index.md) -- 90+ umbrella applications under enforcement
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

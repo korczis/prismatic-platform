@@ -542,3 +542,10 @@ end
 - [Population Dynamics](./population-dynamics.md)
 - [/mendelize Command](../commands/mendelize.cmd.md)
 - [Emergence Detector Agent](../agents/emergence-detector-specialist.agent.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

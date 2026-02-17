@@ -139,3 +139,10 @@ Employee screening operates under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-d
 - [**cer-compliance-commander**](@/agents/cer-compliance-commander.md) (L3) - CER compliance assessment and directive coordination
 - [**supplier-vetting-specialist**](@/agents/supplier-vetting-specialist.md) (L3) - Supply chain partner verification using shared screening methodology
 - [**czech-registry-person-investigator**](@/agents/czech-registry-person-investigator.md) (L3) - Czech registry person-level investigation capabilities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

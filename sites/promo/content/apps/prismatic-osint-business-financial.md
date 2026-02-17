@@ -236,3 +236,10 @@ Integration tests exercise the full pipeline from multi-registry query through e
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-source business evidence fusion for entity profiling
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Contradiction preservation and confidence scoring for business data
 - [Quality Gates](@/capabilities/quality-gates.md) -- Data quality validation enforcement on business intelligence
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -185,3 +185,10 @@ enforcement:
 ---
 
 *Red Team Scenario Taxonomy v1.0.0 | 329 entries | Simulation Only | 2026-01-31*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

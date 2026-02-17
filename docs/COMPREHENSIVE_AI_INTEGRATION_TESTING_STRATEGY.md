@@ -319,3 +319,10 @@ This comprehensive integration testing strategy provides:
 
 The implementation provides confidence in system reliability and readiness for production deployment
 while identifying critical integration issues that require immediate attention.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

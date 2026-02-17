@@ -133,3 +133,10 @@ Quick Commands:
 
 **Status**: Production Ready **Agent**: shell-setup-specialist.v1 **Created**: 2025-12-02 (Session
 Evolution)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

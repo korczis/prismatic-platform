@@ -1757,3 +1757,10 @@ self_evolution_manifest:
 ---
 
 *Revolutionary autonomous evolution command providing fully automated AIAD ecosystem enhancement with intelligent decision-making, self-meta-evolution capability, CASCADE methodology, formal verification, GARDEN knowledge extraction, and human oversight integration for continuous beneficial evolution toward superintelligence.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

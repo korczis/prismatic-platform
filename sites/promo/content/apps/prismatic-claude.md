@@ -203,3 +203,10 @@ Telemetry events: `[:prismatic_claude, :stack_conversation, :frame_created]`, `[
 - [AIAD Standard](@/capabilities/aiad-standard.md) -- Interface between Claude AI sessions and the agent ecosystem
 - [Session Discipline](@/capabilities/session-discipline.md) -- Mandatory session lifecycle requirements enforcement
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Epistemic framework for AI-generated claims
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

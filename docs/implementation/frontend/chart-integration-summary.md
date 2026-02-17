@@ -216,3 +216,10 @@ window.ChartIntegration.startRealTimeUpdates();
 This comprehensive integration transforms the Prismatic Storage web interface from showing simulated
 data to displaying real, actionable operational metrics that provide genuine insights into system
 performance and health.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

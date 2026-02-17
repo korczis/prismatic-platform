@@ -697,3 +697,10 @@ This hardening strategy transforms Sparkline from a functional backend to a prod
 *Document Version: 1.0.0*
 *Last Updated: January 2025*
 *Status: READY FOR IMPLEMENTATION*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

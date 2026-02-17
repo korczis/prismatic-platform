@@ -289,3 +289,10 @@ cd sites/promo && npx tailwindcss -i static/css/tailwind-input.css -o static/css
 **Version**: 1.0.0
 **Last Updated**: 2026-02-17
 **Integration**: Zola Static Site Generator, TailwindCSS, GitHub Pages, Quality DNA
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

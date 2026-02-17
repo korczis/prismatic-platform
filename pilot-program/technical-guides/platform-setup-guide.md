@@ -558,3 +558,10 @@ This comprehensive setup guide ensures consistent, reliable, and rapid deploymen
 **Last Updated:** October 6, 2025  
 **Classification:** Technical - Internal Use  
 **Approval Required:** Technical Lead and Pilot Program Director
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

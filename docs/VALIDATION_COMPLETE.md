@@ -408,3 +408,10 @@ Week 4 Target (Optimized):
 5. **Report Template:** `/tmp/reports/REDACTED-ma-quick-scan-2025-10-04.md` (quality standard)
 
 **Good luck. You've got this! 🎯**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -407,3 +407,10 @@ error_scenarios:
 **Status**: Production Ready
 
 *Specialized agent providing intelligent ecosystem analysis with comprehensive health scoring, actionable recommendations, and seamless integration with the Evolution Engine.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

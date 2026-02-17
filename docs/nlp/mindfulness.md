@@ -383,3 +383,10 @@ Tyto adaptace zdůrazňují, že mindfulness není univerzální technika, kter�
 - **[Psychologická flexibilita](/glossary/psychological-flexibility)** - schopnost zůstat v kontaktu s přítomným okamžikem a měnit chování v souladu s hodnotami
 - **[Self-compassion](/glossary/self-compassion)** - laskavý, přijímající postoj k sobě samému v časech obtíží nebo selhání
 - **[Spirituální bypassing](/glossary/spiritual-bypassing)** - používání spirituálních praktik k vyhýbání se řešení psychologických problémů
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

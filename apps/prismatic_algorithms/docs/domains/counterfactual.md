@@ -568,3 +568,10 @@ end
 2. Mothilal, R.K. et al. (2020). "Explaining Machine Learning Classifiers through Diverse Counterfactual Explanations"
 3. Karimi, A.H. et al. (2020). "A Survey of Algorithmic Recourse: Definitions, Formulations, Solutions, and Prospects"
 4. Ustun, B. et al. (2019). "Actionable Recourse in Linear Classification"
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

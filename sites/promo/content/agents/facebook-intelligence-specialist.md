@@ -124,3 +124,10 @@ The Facebook Intelligence Specialist operates under [NO MERCY, NO DOUBTS](@/glos
 - [**discord-intelligence-specialist**](@/agents/discord-intelligence-specialist.md) (L3) - Discord platform intelligence and cross-platform correlation
 - [**email-intelligence-specialist**](@/agents/email-intelligence-specialist.md) (L3) - Email-based digital profile construction
 - [**ghost-recon-specialist**](@/agents/ghost-recon-specialist.md) (L3) - Stealth intelligence collection with maximum operational security
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

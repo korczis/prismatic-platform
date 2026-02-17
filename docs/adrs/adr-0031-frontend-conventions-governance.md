@@ -136,3 +136,10 @@ assets/js/
 
 **Decision Date**: 2024-12-19  
 **Review Date**: 2025-03-19 (3 months)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -234,3 +234,10 @@ The command also respects the **[NABLA Infinity](@/glossary/nabla-infinity.md)**
 - [/stack](@/commands/stack.md) - Display complete conversation stack with all frames
 - [/checkpoint](@/commands/checkpoint.md) - Mark current conversation frame with a named checkpoint
 - [/agents](@/commands/agents.md) - List and manage agent ecosystem with status monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

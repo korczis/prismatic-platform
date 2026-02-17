@@ -132,3 +132,10 @@ The controller now properly uses the canonical decision mapping from the Decisio
 - `decision_label`: The human-readable label for UI display
 
 This ensures consistency across the platform while maintaining backward compatibility.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

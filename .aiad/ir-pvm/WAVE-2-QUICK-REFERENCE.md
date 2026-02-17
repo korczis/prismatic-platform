@@ -341,3 +341,10 @@ mix phx.server
 **Status**: READY FOR EXECUTION
 **Next**: Deploy BRAVO and CHARLIE squads in parallel
 **Report**: `.claude/session-context/2025-11-14-wave2-execution-session.md`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

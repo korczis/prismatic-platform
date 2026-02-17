@@ -311,3 +311,10 @@ The platform ingests daily CNB exchange rates for use across all modules requiri
 - [Justice.cz](@/osint/justice-cz.md) - Commercial Register with company details and beneficial ownership
 - [Hlidac statu](@/osint/hlidac-statu.md) - Government watchdog with company risk analytics
 - [Crunchbase](@/osint/crunchbase.md) - Business intelligence for fintech and financial company profiling
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

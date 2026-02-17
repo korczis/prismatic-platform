@@ -34,3 +34,10 @@
 
 ## Context Preservation
 This report establishes systematic progress tracking as mandated for project continuity and semantic change management.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

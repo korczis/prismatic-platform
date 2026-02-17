@@ -116,3 +116,10 @@ The [NO MERCY](@/glossary/no-mercy.md) doctrine and the Mandatory Session Discip
 ## Related Agents
 
 Agents in the **session-intelligence** domain collaborate with the session-context-coordinator to maintain the knowledge infrastructure that enables effective cross-session development. The coordinator ensures that the platform's institutional memory is consistently available, correctly scoped, and reliably maintained across the ongoing stream of development sessions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

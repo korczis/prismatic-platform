@@ -157,3 +157,10 @@ Logger.info("🔍 Looking up product mapping",
    - [ ] Add webhook retry mechanism for transient failures
    - [ ] Implement webhook event deduplication
    - [ ] Add comprehensive webhook event logging table
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

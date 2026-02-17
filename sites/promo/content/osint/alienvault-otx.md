@@ -312,3 +312,10 @@ The platform maintains persistent OTX pulse subscriptions, synchronizing new and
 - [ThreatFox](@/osint/threatfox.md) - IOC sharing by abuse.ch with malware family focus
 - [MITRE ATT&CK](@/osint/mitre-attack.md) - TTP framework referenced in OTX pulse attack patterns
 - [CIRCL](@/osint/circl-lu.md) - Luxembourg CERT with MISP integration for structured sharing
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

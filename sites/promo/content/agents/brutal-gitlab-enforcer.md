@@ -117,3 +117,10 @@ The enforcer validates that tracked operations produce a complete audit trail li
 ## Enforcement
 
 The Brutal GitLab Enforcer IS the enforcement. [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine in its purest form. Untracked work is rejected. Bypassed hooks are treated as L4 violations requiring supreme review. Sessions without GitLab tickets are blocked from producing any output. The use of `--no-verify` is absolutely forbidden. There are no exceptions, no grace periods, no exemptions. The [Trinity Gate](@/glossary/trinity-gate.md) validates that tracking enforcement maintains structural consistency (all enforcement points active), logical consistency (violation classification follows defined rules), and formal correctness (audit trail completeness can be mechanically verified). The NABLA [Provenance Mandatory](@/glossary/provenance-mandatory.md) axiom is the philosophical foundation: every platform change must be traceable to its origin, rationale, and authorization.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

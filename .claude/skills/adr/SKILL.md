@@ -522,3 +522,10 @@ Registry](../COMMAND_REGISTRY.md) - [Knowledge Index](../KNOWLEDGE_INDEX.md)
 
 **Migration Information**: - **Created**: 2025-11-15T00:00:00Z - **Tool**: ADR Integration
 Initiative - **AIAD Version**: 1.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

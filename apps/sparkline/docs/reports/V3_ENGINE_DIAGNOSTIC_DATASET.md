@@ -399,3 +399,10 @@ Old systems change slowly or stay unchanged. Total replacements usually fail. We
 
 ### VARIANT_D
 Legacy system modernization happens gradually or not at all. Big bang replacements rarely succeed in practice. We use the strangler fig pattern to incrementally migrate functionality. New features go to the modern system while maintaining the old one.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

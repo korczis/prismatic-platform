@@ -613,3 +613,10 @@ Non-technical stakeholder explainability | Plain-language narratives | #1328
 Governance routing to right stakeholders | Stakeholder routing | #1330
 
 ✅ **100% HRAiME alignment achieved**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

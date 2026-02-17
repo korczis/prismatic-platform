@@ -767,3 +767,10 @@ The Nabla-Infinity framework's consciousness detection capabilities enhance ethi
 ---
 
 *This AI ethics framework demonstrates how the Nabla-Infinity recursive introspection system can be applied to
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

@@ -158,3 +158,10 @@ end
 ---
 
 **Next Level AIAD Intelligence**: Revolutionary real-time visibility into the entire AIAD ecosystem enabling data-driven optimization and strategic decision making.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -617,3 +617,10 @@ For API support, please contact:
 - Email: api-support@sparkline.com
 - Documentation: https://docs.sparkline.com
 - Status: https://status.sparkline.com
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

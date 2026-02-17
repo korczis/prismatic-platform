@@ -179,3 +179,10 @@ The multi-layer enforcement ensures that provenance violations are caught at the
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
 - [Technologies](@/technologies/_index.md) -- Technology stack details
 - [Capabilities](@/capabilities/_index.md) -- Platform capability descriptions
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

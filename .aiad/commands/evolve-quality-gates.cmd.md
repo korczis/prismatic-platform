@@ -367,3 +367,10 @@ quality_network = QualityGateEvolution.build_mycelial_network() # => %{
 ---
 
 *Revolutionary quality gate evolution command based on ARCHER SUPREME session patterns for zero-tolerance quality enforcement with cross-platform mycelial propagation.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

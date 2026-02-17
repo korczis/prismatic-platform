@@ -275,3 +275,10 @@ The Prismatic Platform's Czech registry integration represents the deepest and m
 - [OSINT Integration Framework](@/dd/osint-integration.md)
 - [Entity Management System](@/dd/entity-management.md)
 - [Triple-Check Methodology](@/dd/methodology.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

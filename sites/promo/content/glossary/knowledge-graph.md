@@ -234,3 +234,10 @@ Every node and edge in the knowledge graph carries [provenance](@/glossary/prove
 
 - [Architecture](@/architecture/_index.md) -- Graph intelligence architecture and knowledge representation
 - [Technologies](@/technologies/_index.md) -- Graph database technology stack (KuzuDB)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

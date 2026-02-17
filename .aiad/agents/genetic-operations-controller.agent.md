@@ -382,3 +382,10 @@ mcp_configuration:
 **Classification**: STRATEGIC | **Authority**: GENETIC OPTIMIZATION | **Domain**: Agent Evolution + Fitness Maximization
 
 *Maximum extent genetic operations controller providing intelligent agent evolution, multi-objective optimization, and safe genetic experimentation for continuous AIAD ecosystem enhancement.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -931,3 +931,10 @@ git reset --hard HEAD            # Discard all local changes
 ---
 
 **This command reference serves as a comprehensive guide for all development, deployment, and maintenance operations in the Prismatic project. Keep it updated as new commands and workflows are introduced.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -281,3 +281,10 @@ fitness_score = (
 **Classification**: SUPREME COORDINATOR | **Authority**: COSMIC CLEARANCE | **Domain**: AIAD Evolution
 
 *Living evolution system providing continuous AIAD ecosystem improvement through systematic analysis, validation, and mycelial propagation across all platform components.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

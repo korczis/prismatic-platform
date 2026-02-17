@@ -29,3 +29,10 @@ mix quality.gates
 5. Report results with evidence
 
 **Ready for impossible missions.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

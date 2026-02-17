@@ -239,3 +239,10 @@ None triggered. Production can be safely fixed without affecting real payments.
 **Authority**: SUPREME COMMAND
 **Classification**: MISSION COMPLETE
 **Quality Gate**: 100% VERIFIED
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

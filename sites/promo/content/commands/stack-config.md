@@ -248,3 +248,10 @@ The Stack-Based Conversation Mode is a P0 ABSOLUTE enforcement protocol. Configu
 - [/checkpoint](@/commands/checkpoint.md) - Mark current conversation frame with a named checkpoint
 - [/stack-mode](@/commands/stack-mode.md) - Stack-based conversation mode control for frame management and branching
 - [/stack-utils](@/commands/stack-utils.md) - Advanced Stack Mode utility commands for maintenance and debugging
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

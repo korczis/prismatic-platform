@@ -109,3 +109,10 @@ When an application returns `:ignore` from `start/2`, the BEAM runtime:
 
 - [Perimeter Server Mix Task](../lib/mix/tasks/perimeter.server.ex)
 - [Technical Audit Report](./standalone-isolation-umbrella-startup-audit.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

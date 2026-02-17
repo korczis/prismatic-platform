@@ -287,3 +287,10 @@ Layer 1: UnifiedOrchestrator + AgentBridge - Agent discovery + routing
 **Compiled by**: ARCHER SUPREME Parallel Squads (ALPHA, BRAVO, CHARLIE, DELTA)
 **Date**: 2025-12-15
 **Classification**: COSMIC CLEARANCE
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

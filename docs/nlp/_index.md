@@ -45,3 +45,10 @@ Each pattern is explored **theoretically and practically**, with **real-world ap
 ---
 
 _This section is continuously evolving with new insights and refinements. Stay tuned for updates._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

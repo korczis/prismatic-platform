@@ -260,3 +260,10 @@ session management protocols - **Quality Gates**: Integration with existing qual
 **Authority**: COSMIC CLEARANCE - Mandatory Session Tracking **Classification**: CRITICAL
 INFRASTRUCTURE - Cannot Be Disabled **Classification**: Decomposer **Doctrine**: Prismatic
 Neuroevolution **Status**: Production Ready - Zero Optional Flags
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

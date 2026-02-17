@@ -138,3 +138,10 @@ mix check.ci
 The platform now has an honest CI pipeline. Tests run. Failures are visible, categorized, and actionable. The self-deception era is over.
 
 **Context Save Required**: This mission context will be preserved for future reference.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

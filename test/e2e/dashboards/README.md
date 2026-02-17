@@ -488,3 +488,10 @@ When adding new dashboard tests:
 **Quality Score**: 100/100
 
 **Ready for CI/CD integration and production deployment** 🚀
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

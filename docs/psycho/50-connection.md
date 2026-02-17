@@ -277,3 +277,10 @@ Neurotransmitery -->|způsobují| Změny_vědomí
 Rozvinutí části o **GABA receptorech** poskytuje hlubší vhled do toho, jak tyto receptory regulují **neurobiologickou aktivitu** a mají přímý vliv na **vědomí** a **epistemické procesy**. **Inhibice neuronů** pomocí GABA-A receptorů má klíčový vliv na **kognitivní schopnosti**, zatímco **modulace neurotransmiterů** přes GABA-B receptory ovlivňuje vyvážení excitace a inhibice v mozku, což má přímý dopad na naše **rozhodování** a **vnímání reality**.
 
 Pokud máš jakékoliv další dotazy nebo bys chtěl nějaké části ještě více rozvinout, dej mi vědět!
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

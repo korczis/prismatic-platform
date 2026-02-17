@@ -311,3 +311,10 @@ This implementation provides a **production-ready, comprehensive E2E test suite*
 The test suite is ready to be executed immediately and provides high confidence in the Dashboard's functionality through real browser automation testing.
 
 **Status: MISSION ACCOMPLISHED** ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

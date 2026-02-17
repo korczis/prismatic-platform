@@ -227,3 +227,10 @@ Contradiction Preservation is maintained when sentiment analysis shows mixed sig
 - [NewsAPI](@/osint/newsapi.md) - News article aggregation and search
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Social media reputation in [security rating](@/glossary/security-rating.md)s
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

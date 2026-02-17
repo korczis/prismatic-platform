@@ -102,3 +102,10 @@ Regression detection compares current performance metrics against baselines usin
 ## Enforcement
 
 The Database Performance Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No query optimization is claimed without EXPLAIN ANALYZE evidence. No index is added without measured query improvement. Performance regressions detected in CI are blocking -- the responsible changes must be fixed before merge. Database operations exceeding SLA thresholds trigger immediate investigation with zero tolerance for unaddressed slow queries. N+1 query patterns detected in new code are blocking violations that must be resolved before the code is approved for merge.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

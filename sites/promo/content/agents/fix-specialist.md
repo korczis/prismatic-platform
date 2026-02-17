@@ -99,3 +99,10 @@ The agent maintains a rollback capability at every phase, enabling instant rever
 - [**code-specialist**](@/agents/code-specialist.md) (L3) - Intelligent code generation with multi-phase requirement refinement providing implementation patterns for complex fixes
 - [**database-specialist**](@/agents/database-specialist.md) (L3) - [PostgreSQL](@/glossary/postgresql.md) expertise for data layer defect diagnosis and resolution
 - [**doc-specialist**](@/agents/doc-specialist.md) (L3) - Documentation updates coordinated with fix implementations to keep documentation accurate
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

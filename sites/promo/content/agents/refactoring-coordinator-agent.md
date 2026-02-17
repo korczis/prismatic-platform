@@ -101,3 +101,10 @@ end
 ## Enforcement
 
 Formal verification is held to the [NO MERCY](@/glossary/no-mercy.md) doctrine: proof obligations are not relaxed, verification shortcuts are not permitted, and partially verified transformations are flagged with explicit limitation disclosures. The [NO DOUBTS](@/glossary/no-doubts.md) principle mandates that all verification claims carry mathematical proof, not merely empirical confidence. The [Trinity Gate](@/glossary/trinity-gate.md) treats formal verification as the highest-assurance input to its formal necessity gate, and the [NABLA Infinity](@/glossary/nabla-infinity.md) framework ensures that verification results satisfy provenance mandatory requirements with complete traceability from claim to proof artifact.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

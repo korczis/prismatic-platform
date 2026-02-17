@@ -473,3 +473,10 @@ Response: [Copy the full response]
 ---
 
 *This guide was created to make API testing accessible to everyone, regardless of technical background. If you can copy and paste, you can test this API!*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

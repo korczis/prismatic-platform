@@ -127,3 +127,10 @@ For optimizations:
 5. **Verify** correctness preserved
 
 **Performance optimization ready. What needs to be faster?**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

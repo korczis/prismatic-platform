@@ -359,3 +359,10 @@ Dark Ops directly implements the NABLA axiom of **Contradiction Preservation** -
 - [/analyze](@/commands/analyze.md) - System architecture analysis with dependency mapping
 - [/investigate](@/commands/investigate.md) - Launch comprehensive [OSINT](@/glossary/osint.md) investigation across 121+ sources
 - [/agents](@/commands/agents.md) - List and manage agent ecosystem with status monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

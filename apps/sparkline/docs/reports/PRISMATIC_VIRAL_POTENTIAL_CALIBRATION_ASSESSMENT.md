@@ -202,3 +202,10 @@ Monte Carlo could determine **natural variance boundaries** by:
 **FALLBACK POSITION**: If power law fails, implement percentile normalization. If both fail, maintain viral_potential as advisory-only metric.
 
 **ABORT CONDITION**: If kill switch criteria triggered, remove viral_potential from decision pipeline and rely on platform gates + trait analysis for content assessment.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

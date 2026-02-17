@@ -405,3 +405,10 @@ end
 ---
 
 *Search Intelligence Platform Coordinator - Specialized coordinator providing comprehensive search and discovery capabilities across 50+ search engines and intelligence platforms for systematic information discovery and verification.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

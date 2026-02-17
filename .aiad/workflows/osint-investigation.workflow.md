@@ -351,3 +351,10 @@ Comprehensive multi-source OSINT investigation workflow for coordinating 1000+ E
 **Classification**: Intelligence Operations | **Authority**: OSINT Supreme Coordinator | **Sources**: 1000+
 
 *Comprehensive multi-source OSINT investigation workflow coordinating 1000+ European intelligence sources with automated orchestration and real-time quality assurance.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

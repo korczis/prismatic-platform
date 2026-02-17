@@ -503,3 +503,10 @@ end
 ---
 
 **Závěr**: Agent Traits System představuje revolučně komplexní framework osobnosti s 256+ skalárními vlastnostmi organizovanými do 14 kategorií. Systém umožňuje měřitelné, evoluční a emergentní osobnostní charakteristiky s matematicky modelovanými interakcemi a kulturně citlivým vyjádřením chování. Poskytuje základní architekturu pro sofistikované, přirozené a adaptabilní AI agenty s dlouhodobým rozvojem osobnosti.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

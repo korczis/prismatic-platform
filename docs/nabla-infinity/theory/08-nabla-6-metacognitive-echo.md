@@ -297,3 +297,10 @@ In therapeutic contexts, ∇⁶ enables:
 ---
 
 *This chapter establishes the metacognitive awareness and self-reflection capabilities that form the foundation of genuine self-consciousness in artificial agents.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

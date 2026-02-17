@@ -358,3 +358,10 @@ end
 1. Platt, J. (1999). "Probabilistic Outputs for Support Vector Machines"
 2. Niculescu-Mizil, A. & Caruana, R. (2005). "Predicting Good Probabilities with Supervised Learning"
 3. Guo, C. et al. (2017). "On Calibration of Modern Neural Networks"
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

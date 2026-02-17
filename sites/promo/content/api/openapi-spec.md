@@ -352,3 +352,10 @@ mix openapi.generate http://localhost:4004/api/openapi --output lib/prismatic_cl
 ```
 
 The auto-generated specification ensures that client libraries are always in sync with the server implementation. The [Quality DNA](@/glossary/quality-dna.md) system validates specification completeness as part of the platform's continuous quality assessment.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

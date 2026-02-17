@@ -487,3 +487,10 @@ mix consolidation.validate --phase <1|2>
 - **DevOps Support**: [DevOps Contact]
 - **Security Review**: [Security Contact]
 - **Emergency Escalation**: [Emergency Contact]
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

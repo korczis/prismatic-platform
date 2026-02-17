@@ -51,3 +51,10 @@ Agent deployment patterns for **prismatic_tooling**, mix tasks and CLI tools.
 
 **Authority**: Platform Architect
 **Template Version**: 2.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

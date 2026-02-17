@@ -902,3 +902,10 @@ intelligence, offering insights into the fundamental nature of consciousness its
 - **Ethics:** [Ethical Framework](../reference/appendix.md#ethical-considerations)
 - **Funding:** [Research Grants and Partnerships](../reference/appendix.md#funding-opportunities)
 - **Collaboration:** [Research Network](../reference/tools-libraries.md#research-collaboration-tools)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

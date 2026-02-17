@@ -240,3 +240,10 @@ Meilisearch's memory overhead (768 bytes per record vs ETS's 312 bytes) is the c
 - [OSINT Pipeline](@/lab/osint-pipeline.md) -- OSINT data stored across multiple backends
 - [Session Lifecycle](@/lab/session-lifecycle.md) -- Session state persistence benchmarks
 - [EASM Discovery](@/lab/easm-discovery.md) -- Attack surface data storage requirements
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

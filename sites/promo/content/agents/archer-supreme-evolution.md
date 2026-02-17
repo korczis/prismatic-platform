@@ -156,3 +156,10 @@ The integration follows a strict sequence: SEADF proposes evolution candidates, 
 ## Enforcement
 
 All evolution verification operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No evolution operation bypasses formal verification regardless of urgency. Failed proofs result in immediate evolution rejection with no manual override capability at the L3 level. Evolution operations that cannot be expressed as verifiable theorems are rejected as insufficiently specified. Every verification result is recorded with full [audit trail](@/glossary/audit-trail.md) including the Lean4 proof certificates, [telemetry](@/glossary/telemetry.md) measurements, and Trinity Gate passage evidence.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

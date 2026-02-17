@@ -97,3 +97,10 @@ professional intelligence reporting
 structure (Municipal + City courts) - Constitutional Court is separate hierarchy - Registry
 cross-referencing is critical - Legal compliance assessment is mandatory - Professional reporting
 standards apply
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

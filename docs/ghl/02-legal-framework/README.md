@@ -47,3 +47,10 @@ Compliance requirements for international software distribution and usage.
 ---
 
 *These legal provisions form the enforceable backbone of the license framework.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../README.md)

@@ -224,3 +224,10 @@ After basic email works:
 
 **Time to Resolution**: 5 minutes with sandbox domain
 **Production Ready**: 20 minutes with custom domain
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

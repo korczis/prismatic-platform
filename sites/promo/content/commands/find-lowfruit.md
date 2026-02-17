@@ -217,3 +217,10 @@ The command also enforces [NABLA](@/glossary/nabla-infinity.md) axiom compliance
 - [/propagate-pattern](@/commands/propagate-pattern.md) - Propagate successful patterns across the ecosystem
 - [/quality-gates](@/commands/quality-gates.md) - Enforce quality gate checkpoints with zero-warning compilation validation
 - [/genetic-evolve](@/commands/genetic-evolve.md) - Genetic evolution targeting spec-coverage, test-coverage and documentation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

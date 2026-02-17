@@ -281,3 +281,10 @@ The M&A due diligence workflow demonstrates the Prismatic Platform's ability to 
 - [Czech Registry Integration](@/dd/czech-registries.md)
 - [M&A Intelligence Capability](@/capabilities/ma-intelligence.md)
 - [Platform Architecture](@/dd/platform-architecture.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -239,3 +239,10 @@ Only these scenarios require immediate attention:
 *Last Updated: January 2025*
 *Version: 1.0.0*
 *Status: READY FOR VALIDATION*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

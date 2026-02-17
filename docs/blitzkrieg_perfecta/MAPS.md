@@ -407,3 +407,10 @@ Prismatic.Blitzkrieg.replay(run_id, from_step: 2)
 
 **Authority**: ARCHER SUPREME
 **Classification**: COSMIC CLEARANCE
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -228,3 +228,10 @@ Chart.js was chosen over more complex charting libraries for its simplicity, dar
 - [prismatic_web](@/apps/prismatic-web.md) - Dashboard chart rendering across all platform modules and views
 - [prismatic_perimeter](@/apps/prismatic-perimeter.md) - Security analytics radar and distribution charts for EASM monitoring
 - [prismatic_agents](@/apps/prismatic-agents.md) - Agent activity and performance visualization dashboards
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

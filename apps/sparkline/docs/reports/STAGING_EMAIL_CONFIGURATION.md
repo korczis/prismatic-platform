@@ -320,3 +320,10 @@ For issues or questions:
 2. Verify Mailgun dashboard: https://app.mailgun.com/app/sending/domains/viral.expert
 3. Review this documentation
 4. Contact platform team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -366,3 +366,10 @@ mix xref graph --format=cycles
 - [Technologies](@/technologies/_index.md) -- Technology stack details
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
 - [Apps](@/apps/_index.md) -- Complete directory of all 90 umbrella applications
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

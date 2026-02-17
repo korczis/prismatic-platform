@@ -103,3 +103,10 @@ This guide establishes a comprehensive toolkit and automation strategy to enhanc
 **📝 Note**: This is a placeholder guide that will be expanded with detailed tool recommendations, configuration examples, and automation scripts specific to Elixir/Phoenix development workflows.
 
 **🔧 Tool Selection**: Tool recommendations will be based on team preferences, project requirements, and industry best practices for Elixir development.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

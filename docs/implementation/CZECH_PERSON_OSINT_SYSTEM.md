@@ -1462,3 +1462,10 @@ Report saved to: tomio_okamura_report.json
 This system provides everything needed for comprehensive person investigations in Czech Republic,
 with "Tomio Okamura - SPD" as a perfect test case demonstrating political, business, and media
 intelligence capabilities.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -109,3 +109,10 @@ The [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine applies to 
 - [**garden-tier2-platform**](@/agents/garden-tier2-platform.md) (L3) - Manages higher-priority platform core repositories with daily synchronization
 - [**garden-tier1-production**](@/agents/garden-tier1-production.md) (L3) - Manages highest-priority production repositories with continuous monitoring
 - [**gardener-supreme**](@/agents/gardener-supreme.md) (L3) - Strategic oversight coordinating priorities and resource allocation across all tiers
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

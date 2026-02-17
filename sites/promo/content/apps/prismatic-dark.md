@@ -283,3 +283,10 @@ Planned enhancements include automated Red-Blue exercise scheduling, historical 
 - [Color Teams](@/capabilities/color-teams.md) -- The six-team adversarial-defensive framework that Prismatic Dark implements with 20 specialized agents
 - [Quality Gates](@/capabilities/quality-gates.md) -- Enforces sandbox isolation verification, ethics check compliance, and audit logging completeness for all operations
 - [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Enables automatic recovery from sandbox failures and ethics check violations through circuit breaker patterns
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

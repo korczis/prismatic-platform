@@ -125,3 +125,10 @@ GitHub Actions is **secondary** to GitLab CI:
 - **Command**: `/guardrails` - Enforcement command
 - **Command**: `/cicd-unified` - Workflow management
 - **Pattern**: `gitlab-ci-validation.md` - CI validation checklist
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -232,3 +232,10 @@ Request --> Prompt Template --> Model Selector --> Ollama API --> Response Parse
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- AI outputs treated as signals with provenance tracking and confidence scoring
 - [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Multiple model capabilities (code, analysis, extraction) unified in single pipeline
 - [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Automatic cloud fallback when local models are unavailable or fail quality gates
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -151,3 +151,10 @@ The dark sidebar layout is now ready for:
 ## Access
 
 Test the new layout at: http://localhost:4002/app (after authentication)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

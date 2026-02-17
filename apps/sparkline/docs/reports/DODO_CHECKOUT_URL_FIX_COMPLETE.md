@@ -103,3 +103,10 @@ DodoSDK.create_checkout_session(%{
 ## Mission Status: COMPLETE ✅
 
 The system now correctly returns the exact `checkout_url` from Dodo's API response (simulated until SDK is available), with comprehensive test coverage to prevent regression to manual URL construction.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

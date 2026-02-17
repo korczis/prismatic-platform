@@ -554,3 +554,10 @@ assert measurements.violations_count >= 0
 ---
 
 **Built with precision. Designed for RC1 Siege Phase 2.** 🎯
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

@@ -140,3 +140,10 @@ end
 ## Enforcement
 
 Quality intelligence operates under the [NO MERCY](@/glossary/no-mercy.md) doctrine's analytical dimension: no quality risk is ignored, no negative trend is dismissed, and no intelligence gap is accepted. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that all intelligence claims are backed by data with explicit confidence levels. The [Trinity Gate](@/glossary/trinity-gate.md) validates intelligence products through structural consistency (data sources correctly integrated), logical consistency (conclusions follow from evidence), and formal verification (Lean4 theorems maintain proof status).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

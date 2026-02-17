@@ -253,3 +253,10 @@ boundary_violations:
 **Document Version**: 1.0.0
 **Effective Date**: 2026-01-24
 **Review Schedule**: Monthly
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

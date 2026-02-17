@@ -255,3 +255,10 @@ Otevřete v prohlížeči a zkontrolujte:
 **Vytvořeno:** 2025-12-09
 **Pro:** Manuální testování CER upload systému
 **Autor:** ARCHER SUPREME
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

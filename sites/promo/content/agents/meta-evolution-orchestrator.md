@@ -199,3 +199,10 @@ The orchestrator maintains a complete history of evolutionary parameters, fitnes
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine applies to meta-evolutionary outcomes: parameter changes that reduce platform fitness below established baselines are immediately reverted. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that all evolutionary strategy modifications are backed by statistical evidence from controlled generation experiments. No meta-evolutionary change reaches the production evolution pipeline without passing comprehensive regression tests.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -56,3 +56,10 @@ description: Ultimate authority agent for impossible missions requiring maximum 
 ## Invocation
 
 Only invoke for truly complex challenges. For routine tasks, use `/orchestrate`.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

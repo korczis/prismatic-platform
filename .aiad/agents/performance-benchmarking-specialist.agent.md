@@ -344,3 +344,10 @@ degradation detection - **Ongoing Monitoring**: Continuous performance tracking
 CERTIFICATION (Production deployment authority) **Validation**: 100% budget compliance on 11
 operations, exceeding claims by 2-3x **Innovation**: CLI tools + statistical rigor + budget
 compliance + evidence-based certification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

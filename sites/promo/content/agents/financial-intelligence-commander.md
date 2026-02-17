@@ -107,3 +107,10 @@ The Contradiction Preservation axiom is particularly important in financial inte
 
 - [**financial-crimes-detection-commander**](@/agents/financial-crimes-detection-commander.md) (L3) - Criminal activity detection providing referrals for entities requiring enhanced financial intelligence assessment
 - [**financial-forensics-specialist**](@/agents/financial-forensics-specialist.md) (L3) - Transaction-level forensic analysis providing detailed evidence for specific investigative threads
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

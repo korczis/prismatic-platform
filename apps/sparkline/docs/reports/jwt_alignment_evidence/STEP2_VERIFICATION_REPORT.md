@@ -107,3 +107,10 @@ grep -n "input_type_to_enum" lib/sparkline_web/controllers/api/v1/analysis_json.
 
 *Report Generated: 2026-01-16*
 *Step 2 of JWT Contract Alignment Process*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

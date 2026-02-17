@@ -327,3 +327,10 @@ Key achievements:
 - ✅ Enhanced monitoring and observability
 
 The pipeline is now production-ready and follows industry best practices for modern CI/CD implementations.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

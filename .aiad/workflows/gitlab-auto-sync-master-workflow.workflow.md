@@ -410,3 +410,10 @@ rollback-system:
 ---
 
 *Master workflow enabling comprehensive GitLab automation across all AIAD operations, ensuring zero manual overhead while maintaining complete development transparency and traceability.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

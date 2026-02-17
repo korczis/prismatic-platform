@@ -335,3 +335,10 @@ This integration turns MCP + Tidewave into the spine of Prismatic orchestration:
 	•	hard enforcement across all subsystems.
 
 The result is a system that can plan, act, verify, explain, and remember — coherently.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

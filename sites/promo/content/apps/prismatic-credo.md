@@ -196,3 +196,10 @@ Telemetry events: `[:prismatic, :credo, :check_run]`, `[:prismatic, :credo, :vio
 - [Quality Gates](@/capabilities/quality-gates.md) -- Credo as a mandatory quality gate in the pre-commit pipeline
 - [AIAD Compliance](@/capabilities/aiad-compliance.md) -- Custom checks verify AIAD agent specification compliance
 - [Regression Tests](@/capabilities/regression-tests.md) -- Every new Credo check includes regression test coverage
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

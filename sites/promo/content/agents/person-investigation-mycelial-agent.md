@@ -110,3 +110,10 @@ All investigation outputs comply with the [NO MERCY](@/glossary/no-mercy.md) doc
 ## Related Agents
 
 Agents in the **osint/czech** domain collaborate to provide comprehensive Czech intelligence coverage, with the Person Investigation Mycelial Agent serving as the primary entry point for person-focused investigations that leverage the full depth of Czech public registry data.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -96,3 +96,10 @@ graph TD
 4. Log results using `TraceMonitor` into `ReplayTimelineLive`.
 
 **Result**: The agent deduces the intention was not malicious.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

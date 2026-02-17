@@ -61,3 +61,10 @@ The risk domain encompasses financial risk, operational risk, compliance risk, r
 ## Enforcement
 
 Risk assessments must pass [Trinity Gate](@/glossary/trinity-gate.md) validation before publication. The [NO MERCY](@/glossary/no-mercy.md) doctrine prohibits delivery of risk assessments that lack complete factor attribution or that suppress contradictory signals. All risk scores carry mandatory provenance chains and validity windows.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

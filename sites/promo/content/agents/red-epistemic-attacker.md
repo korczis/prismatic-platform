@@ -91,3 +91,10 @@ All attack simulations execute within `PrismaticDark.Sandbox` with complete netw
 ## Enforcement
 
 Attack findings comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: defensive weaknesses are reported comprehensively regardless of their implications. The [NO DOUBTS](@/glossary/no-doubts.md) principle mandates that all findings are reproducible within the simulation environment. [Trinity Gate](@/glossary/trinity-gate.md) validates findings before they enter the defensive improvement pipeline.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

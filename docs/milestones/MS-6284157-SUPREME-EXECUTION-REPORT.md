@@ -210,3 +210,10 @@ curl --request PUT \
 ---
 
 **Next Command**: Deploy production monitoring and prepare for Week 2 acceleration phase.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

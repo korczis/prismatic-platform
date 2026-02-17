@@ -109,3 +109,10 @@ Performance monitoring enforcement follows the [NO MERCY](@/glossary/no-mercy.md
 ## Related Agents
 
 Agents in the **infrastructure** domain collaborate to maintain platform health and availability, with the Performance Monitoring Specialist providing the continuous observability foundation that other infrastructure agents depend on for informed operational decisions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -236,3 +236,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/intel-export](@/commands/intel-export.md) - Generate comprehensive intelligence packages for external LLM analysis
 - [/osint-engines](@/commands/osint-engines.md) - Multi-engine OSINT source coordination and parallel querying
 - [/ma-analyze](@/commands/ma-analyze.md) - Comprehensive M&A analysis including financial, legal and operational review
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

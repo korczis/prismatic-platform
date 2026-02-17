@@ -414,3 +414,10 @@ The Elixir/OTP architecture provides the ideal foundation for a due diligence pl
 - [Broadway Pipeline](@/glossary/broadway.md)
 - [Platform Architecture](@/architecture/_index.md)
 - [Umbrella Applications](@/glossary/umbrella.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

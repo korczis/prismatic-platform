@@ -107,3 +107,10 @@ The NABLA Infinity provenance mandatory axiom ensures that every intelligence as
 ## Related Agents
 
 The Telegram Intelligence Specialist operates alongside other social media intelligence agents including the [twitter-x-intelligence-specialist](@/agents/twitter-x-intelligence-specialist.md) and [tiktok-intelligence-specialist](@/agents/tiktok-intelligence-specialist.md). Cross-platform intelligence fusion enables detection of coordinated activities that span multiple social media platforms. The [supplier-risk-specialist](@/agents/supplier-risk-specialist.md) and [supplier-vetting-specialist](@/agents/supplier-vetting-specialist.md) consume social media intelligence as inputs to their due diligence assessments.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

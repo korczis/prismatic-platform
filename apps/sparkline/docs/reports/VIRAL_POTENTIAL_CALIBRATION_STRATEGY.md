@@ -443,3 +443,10 @@ config :sparkline, :viral_calibration,
 **Next Steps**: Implement Phase 1 (Data Collection)
 **Owner**: Sparkline Engine Team
 **Review Cycle**: Quarterly
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -167,3 +167,10 @@ The platform is now secure and ready for production deployment.
 **Time to Implementation**: < 1 hour
 **Security Posture**: Significantly Enhanced
 **Production Ready**: YES
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

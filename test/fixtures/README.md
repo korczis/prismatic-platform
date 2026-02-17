@@ -427,3 +427,10 @@ similar_investigation = build(:investigation_case,
 **Maintained by**: ALPHA SQUAD (E2E Testing Infrastructure)
 **Last Updated**: 2025-11-27
 **Status**: Production Ready
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

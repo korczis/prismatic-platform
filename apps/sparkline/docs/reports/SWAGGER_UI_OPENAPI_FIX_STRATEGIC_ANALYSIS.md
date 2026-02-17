@@ -234,3 +234,10 @@ grep -r "responses: \[" lib/sparkline_web/controllers/ | wc -l
 The root cause is definitively the use of keyword list format for OpenApiSpex response definitions instead of the required map format with integer status codes. This causes OpenApiSpex to improperly serialize the response specifications, leading to Elixir struct metadata contaminating the JSON output, which Swagger UI's JavaScript cannot parse.
 
 The fix is straightforward but requires updating all affected controllers to use the correct response format.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

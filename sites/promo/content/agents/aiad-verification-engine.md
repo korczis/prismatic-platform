@@ -187,3 +187,10 @@ The AIAD specification at `.aiad/agents/aiad-verification-engine.agent.md` defin
 - [Trinity Gate](@/glossary/trinity-gate.md) -- Multi-layer validation system complementing specification verification
 - [Applications](@/apps/_index.md) -- Platform applications with agent specifications under verification
 - [Glossary](@/glossary/_index.md) -- Technical terminology and concepts
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

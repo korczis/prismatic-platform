@@ -302,3 +302,10 @@ GitLab CI/CD was chosen for the Prismatic Platform because it provides a unified
 - [prismatic_safety](@/apps/prismatic-safety.md) - Quality gates enforced by pipeline stages
 - [prismatic_web](@/apps/prismatic-web.md) - Primary deployment target
 - [prismatic_api](@/apps/prismatic-api.md) - API gateway deployment target
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

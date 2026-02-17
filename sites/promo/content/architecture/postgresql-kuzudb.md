@@ -542,3 +542,10 @@ The [ETS adapter](@/apps/prismatic-storage-ets.md) provides an additional in-mem
 ## Future Directions
 
 Current development focuses on three areas: real-time graph change streaming (using PostgreSQL logical replication to feed KuzuDB updates without application-layer synchronization), graph-powered [LiveView](@/architecture/phoenix-liveview.md) dashboards for interactive ownership chain visualization, and integration with the [NABLA framework](@/architecture/nabla-framework.md) for graph-based belief provenance tracking. The long-term vision is a unified query interface where the application expresses intent and the platform automatically selects the optimal execution strategy across both databases.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

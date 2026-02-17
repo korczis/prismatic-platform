@@ -515,3 +515,10 @@ apps/prismatic_cer/lib/prismatic_cer/products/osint_dossier/
 ---
 
 **ARCHER SUPREME TACTICAL ASSESSMENT**: This pipeline leverages 80%+ of existing Prismatic infrastructure. Primary new development is the fusion engine and PDF template design. Estimated implementation: 2-3 weeks.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -757,3 +757,10 @@ society simulation:
 1. **Wisdomic Coordination** - Aligning actions across domains toward life-enhancing outcomes
 1. **Transcontextual Understanding** - Seeing patterns that cross traditional domain boundaries
 1. **Antifragile Adaptation** - Developing systems that strengthen through disruption
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

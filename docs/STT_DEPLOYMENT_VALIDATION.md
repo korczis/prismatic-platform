@@ -311,3 +311,10 @@ The real-time STT system foundation is **successfully deployed** with 3 atomic c
 **Generated:** 2025-10-12T19:35:25Z  
 **Commit Range:** 0c7ebb119..443b3c4f3  
 **Branches:** main → origin/main ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

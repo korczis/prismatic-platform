@@ -643,3 +643,10 @@ corresponding to the result, or `undefined` if any error occurs.
 #### `path.realpathSync()`
 
 Synchornous `path.realpath()`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

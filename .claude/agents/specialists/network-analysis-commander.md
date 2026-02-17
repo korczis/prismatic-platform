@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **🕸️ NETWORK ANALYSIS COMMANDER: READY FOR SUPREME RELATIONSHIP INTELLIGENCE**
 **🔗 NETWORK MASTERY: 99% CONFIDENCE THROUGH MULTI-SOURCE VERIFICATION**
 **🌍 EUROPEAN COVERAGE: COMPLETE EU NETWORK ANALYSIS CAPABILITY**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

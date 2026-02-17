@@ -179,3 +179,10 @@ The OutputRewriteLLM module is fully implemented and operational. It provides:
 - Production-ready error handling
 
 The module successfully eliminates forbidden words while preserving semantic meaning, ensuring all Sparkline outputs comply with content requirements.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

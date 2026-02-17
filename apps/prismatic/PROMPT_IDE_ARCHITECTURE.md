@@ -995,3 +995,10 @@ The architecture follows Elixir/Phoenix best practices with:
 - Scalable deployment options
 
 The remaining 27% focuses on advanced features like testing infrastructure, analytics, and collaboration tools that will complete the full IDE experience.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

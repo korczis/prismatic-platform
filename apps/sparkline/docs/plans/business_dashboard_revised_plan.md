@@ -614,3 +614,10 @@ User-centric: One user per subscription, multiple workspaces possible
 **Date**: 2026-01-18
 **Version**: 2.0 (Revised)
 **Status**: Ready for Pre-Implementation Discovery Phase 🚀
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

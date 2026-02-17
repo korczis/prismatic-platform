@@ -212,3 +212,9 @@ SUMMARY
 The Self-Observation Daemon turns Prismatic from a deterministic machine into a living, sensing organism.
 It watches every twitch, every breath, and every cycle — then teaches the rest of the system what it means.
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -283,3 +283,10 @@ mix phx.server  # Test all routes accessible
 **Agent**: Phoenix LiveView Specialist
 **Status**: READY FOR EXECUTION
 **Estimated Completion**: 50 minutes
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

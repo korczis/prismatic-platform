@@ -124,3 +124,10 @@ Beyond immediate healing, the commander operates a parallel root cause analysis 
 ## Enforcement
 
 The Autonomous Healing Commander operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine with enhanced urgency for health-critical operations. Platform health degradation is never acceptable, never deferred, and never ignored. Every healing intervention must produce verifiable health improvement. The [Trinity Gate](@/glossary/trinity-gate.md) validates healing procedures before execution to ensure they will not introduce additional instability. Root cause analysis is mandatory for all interventions above Level 1, and preventive actions are tracked to completion. [NABLA Infinity](@/glossary/nabla-infinity.md) [Signal Plurality](@/glossary/signal-plurality.md) requires that health assessments are based on multiple independent telemetry sources, preventing false positive healing interventions that waste resources and risk introducing instability.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

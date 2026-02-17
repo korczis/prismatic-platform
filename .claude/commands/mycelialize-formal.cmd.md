@@ -383,3 +383,10 @@ end
 **Status**: REVOLUTIONARY - MATHEMATICALLY PROVEN MYCELIAL INTELLIGENCE
 **Authority**: Mycelial Network Coordinator + Formal Methods Integration
 **Next Evolution**: Homotopy Type Theory integration for higher-dimensional pattern reasoning
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

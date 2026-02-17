@@ -440,3 +440,10 @@ Press **Ctrl+C** in terminal running the script.
 
 **MISSION COMPLETE** | **Authority**: ARCHER SUPREME + Strategic Command
 **Status**: ✅ DELIVERED | **Quality**: 100/100
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

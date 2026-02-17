@@ -132,3 +132,10 @@ The platform has achieved complete QDP elimination through 18 generations of sys
 ## Enforcement
 
 The Cascade Quality Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. CASCADE patterns are not tolerated. New instances of eliminated patterns are blocked at the pre-commit hook with zero exceptions. Pattern elimination is verified through regression tests that prove the pattern cannot recur in the fixed location. Quality debt (QDP) must remain at zero -- any QDP increase triggers immediate remediation. The [Trinity Gate](@/glossary/trinity-gate.md) validates that pattern eliminations maintain structural consistency (removed code does not break dependencies), logical consistency (replacement code preserves original semantics), and formal correctness (type specifications and contracts remain valid after remediation). The platform's 100/100 quality score is treated as a floor, not a ceiling.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

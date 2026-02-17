@@ -484,3 +484,10 @@ TrapHealthReport {
 
 *Purple Regression Guard v2.0.0 - Prismatic Platform*
 *The ground you hold is only held if you are watching it. Every closure earns a trap.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

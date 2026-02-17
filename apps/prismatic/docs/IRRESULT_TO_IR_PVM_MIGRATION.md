@@ -791,3 +791,10 @@ The migration preserves all current functionality while providing a path to futu
 **Timeline**: Q1 2026 - Q4 2026
 **Backward Compatibility**: 100% maintained
 **Legacy Support**: 12 months post-migration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

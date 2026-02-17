@@ -207,3 +207,10 @@ mix tasks.schedule automated_gap_analysis --interval weekly
 **Pipeline Authority**: ARCHER SUPREME - Automated Gap Analysis
 **Integration Status**: Production Ready - Full GitLab Integration
 **Execution Mode**: Autonomous with Manual Override Capability
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -30,3 +30,10 @@ The [due diligence](@/glossary/due-diligence.md) case management system provides
 - [Beneficial Ownership](@/glossary/beneficial-ownership.md) - UBO identification to detect layered structures
 - [Entity Resolution](@/glossary/entity-resolution.md) - Cross-source identity consolidation
 - [Risk Score](@/glossary/risk-score.md) - Quantified risk assessment for AML evaluation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

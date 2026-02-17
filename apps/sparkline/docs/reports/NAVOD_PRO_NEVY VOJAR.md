@@ -275,3 +275,10 @@ Pokud vám to opravdu nefunguje, pošlete týmu:
 **Vytvořeno:** 2026-01-16
 **Verze:** 1.0
 **Pro:** Nevývojáře a netechnické uživatele
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

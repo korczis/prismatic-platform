@@ -1182,3 +1182,10 @@ apps/prismatic/HygieneBaseline.json               # Baseline report (generated)
 **Document Version**: 1.0
 **Last Updated**: 2025-10-19
 **Next Review**: 2025-11-19
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -1478,3 +1478,10 @@ The automated fix workflow represents a breakthrough in deployment intelligence 
 7. Automatically merges successful fixes to main branch
 
 This creates a fully autonomous deployment pipeline capable of self-healing and continuous improvement.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

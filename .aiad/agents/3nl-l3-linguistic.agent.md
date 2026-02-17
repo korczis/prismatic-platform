@@ -12,3 +12,10 @@ classification - **Response Generation**: Template and LLM-based generation
 
 ### Multi-Language Support Full NLP pipeline for English, Czech, German, and French with
 language-aware tokenization and stop word filtering.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

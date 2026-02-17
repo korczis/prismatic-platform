@@ -96,3 +96,10 @@ end
 ---
 
 *This ADR will be implemented immediately, not scheduled for "later".*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

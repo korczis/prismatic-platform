@@ -100,3 +100,10 @@ The agent applies temporal decay to financial metrics, recognizing that the rele
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that every investment analysis is complete and actionable. Partial assessments missing critical dimensions are not delivered -- the agent either completes the full analysis or explicitly documents which dimensions could not be assessed and why. The [NO DOUBTS](@/glossary/no-doubts.md) principle prohibits false certainty in financial projections: all forward-looking assessments include scenario analysis with probability-weighted outcomes rather than single-point estimates.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

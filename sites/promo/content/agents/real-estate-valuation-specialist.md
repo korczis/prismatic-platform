@@ -148,3 +148,10 @@ end
 ## Enforcement
 
 All valuations must pass [Trinity Gate](@/glossary/trinity-gate.md) validation before publication. The [NO MERCY](@/glossary/no-mercy.md) doctrine prohibits delivery of incomplete valuations -- every property assessment must include confidence intervals, data source citations, and explicit disclosure of any information gaps or assumptions. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that valuation claims are traceable to specific data sources with quantified confidence. Valuations based on stale data (comparables older than 180 days without market adjustment) are flagged with explicit freshness warnings.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

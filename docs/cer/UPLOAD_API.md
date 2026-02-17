@@ -335,3 +335,10 @@ This endpoint is NOT rate-limited, as uploads are infrequent and come from trust
 **Last Updated**: 2025-12-08
 **Version**: 1.0.0
 **Author**: ARCHER SUPREME CER Phase 2 Implementation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

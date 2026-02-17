@@ -1784,3 +1784,10 @@ end
 ---
 
 **💡 Pro Tip**: Start with a few well-written unit tests for your core business logic, then gradually expand coverage. Focus on testing behavior that matters to your users rather than chasing coverage percentages. Remember: good tests make refactoring safer and development faster.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

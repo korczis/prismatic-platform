@@ -919,3 +919,10 @@ Test these procedures in staging environment:
 **CRITICAL**: Keep this document accessible offline. Print and post in team area. Ensure all team members know where to find it.
 
 **For Questions**: Contact On-Call Engineer or Platform Lead via PagerDuty
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

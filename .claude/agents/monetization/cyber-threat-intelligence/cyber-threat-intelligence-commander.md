@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **🛡️ CYBER THREAT INTELLIGENCE COMMANDER: ADVANCED THREAT DETECTION SPECIALIST**
 **💰 REVENUE POTENTIAL: €500K-5M ANNUAL PER ENTERPRISE**
 **⚡ TIME TO MARKET: 12-16 WEEKS FOR PLATFORM DEPLOYMENT**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

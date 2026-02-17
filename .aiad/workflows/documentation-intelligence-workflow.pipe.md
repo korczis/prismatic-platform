@@ -286,3 +286,10 @@ session-context-coordinator analyze-and-integrate "$SESSION_FILES" --auto-update
 
 **Authority**: Strategic Command | **Domain**: Documentation Intelligence
 **Created**: 2025-12-03 (ARCHER SUPREME Evolution Cycle)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -108,3 +108,10 @@ fly certs create api.prismatic-reality.com --app prismatic-api
 ---
 
 **Generated**: 2026-02-02 | **By**: ARCHER SUPREME DNS Setup
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

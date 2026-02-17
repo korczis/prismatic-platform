@@ -496,3 +496,10 @@ curl -X POST https://api.viral.expert/api/v1/analyze_jwt \
 ---
 
 **Step 1 complete when extension skeleton is present, feature-flagged, and JSON integrity is proven unchanged.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

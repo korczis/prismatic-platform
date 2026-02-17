@@ -280,3 +280,10 @@ curl POST /api/sparkline/v1/analyze → "do_not_post" + NO nonsense warnings ✅
 ## Mission Status: PARTIAL SUCCESS
 - ✅ **TASK B Complete**: Nonsense detection deployed and working perfectly
 - ⚠️ **TASK A Requires Action**: User must replace API key to resolve 401
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

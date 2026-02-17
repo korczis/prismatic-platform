@@ -233,3 +233,10 @@ Integration tests exercise the full pipeline from source portal through extracti
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Cross-source legal intelligence fusion
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous insolvency register monitoring
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Provenance mandatory enforcement on court records
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -200,3 +200,10 @@ For issues with UWDS handoff:
 1. Check `.aiad/sync/current-session.yaml` is valid YAML
 2. Verify knowledge chunks exist in `.aiad/knowledge-chunks/`
 3. Review adapter configuration in `.aiad/providers/gemini/adapter.yaml`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

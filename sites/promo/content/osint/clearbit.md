@@ -260,3 +260,10 @@ Synchronous enrichment endpoints (person-stream, company-stream) return results 
 - [FullContact](@/osint/fullcontact.md) - Person identity resolution and social enrichment
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Entity enrichment for security ratings
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

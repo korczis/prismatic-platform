@@ -222,3 +222,10 @@ All five squads have successfully completed their missions, delivering a platfor
 **Total Deliverables**: 50+ files created/modified
 **Quality Score**: 100%
 **Squad Performance**: Exceptional
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

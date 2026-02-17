@@ -608,3 +608,10 @@ Phoenix.PubSub.broadcast(Prismatic.PubSub, "llm", message)
 - [Phoenix.PubSub Docs](https://hexdocs.pm/phoenix_pubsub/)
 - [Streaming Collections Guide](https://hexdocs.pm/phoenix_live_view/Phoenix.LiveView.html#stream/4)
 - [Behaviours in Elixir](https://elixir-lang.org/getting-started/typespecs-and-behaviours.html)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../../docs/ghl/README.md)

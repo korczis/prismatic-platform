@@ -1109,3 +1109,10 @@ This design provides a **robust, performant, and user-friendly** watch mode for 
 **Document Version**: 1.0.0
 **Last Updated**: 2025-11-13
 **Next Review**: After Phase 1 implementation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

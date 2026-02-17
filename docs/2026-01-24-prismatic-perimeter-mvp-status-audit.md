@@ -207,3 +207,10 @@ Current State (vs. claimed 100/100):
 
 **Assessment Confidence**: HIGH (based on direct codebase analysis and test execution)
 **Next Review Trigger**: Compilation errors resolved and >50% test coverage achieved
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

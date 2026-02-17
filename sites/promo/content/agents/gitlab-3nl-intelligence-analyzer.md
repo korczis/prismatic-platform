@@ -114,3 +114,10 @@ The L1 Logic Layer applies rule-based reasoning to identify patterns and derive 
 ## Enforcement
 
 The GitLab 3NL Intelligence Analyzer operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine with strict epistemic rigor. The [NABLA Infinity](@/glossary/nabla-infinity.md) framework governs all assessments: the Signal Plurality axiom requires that strategic assessments draw on multiple data dimensions rather than relying on any single indicator. The Contradiction Preservation axiom maintains competing interpretations when GitLab data is ambiguous -- a declining issue completion rate might indicate reduced velocity or might indicate that remaining issues are more complex. Assessments are evidence-based, complete, and uncompromising. If data indicates a milestone is at risk, the assessment states this clearly. All intelligence products pass [Trinity Gate](@/glossary/trinity-gate.md) validation for structural, logical, and formal consistency before publication.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

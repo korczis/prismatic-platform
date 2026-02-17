@@ -126,3 +126,10 @@ For issues or questions:
 - Check logs: `fly logs --app sparkline-staging | grep "[Email]"`
 - Verify secrets: `fly secrets list --app sparkline-staging`
 - Test with curl or application signup flow
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

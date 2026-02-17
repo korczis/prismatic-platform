@@ -54,3 +54,10 @@ live "/ir-pvm/graph/:id", IrPvmLive, :graph
 cd apps/prismatic_ir_pvm_web
 mix test
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

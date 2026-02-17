@@ -1336,3 +1336,10 @@ end
 ---
 
 **Consistent style and coding standards improve code maintainability, team productivity, and reduce bugs. Regular review and updates ensure these standards evolve with the project.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

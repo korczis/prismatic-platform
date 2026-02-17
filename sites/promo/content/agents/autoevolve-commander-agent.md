@@ -111,3 +111,10 @@ These commands integrate with the Mandatory Session Discipline Protocol. `mix au
 ## Enforcement
 
 The Autoevolve Commander operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Every evolution cycle must produce measurable results -- cycles that cannot demonstrate fitness improvement are logged as failures requiring investigation. No improvement is deployed without pre/post verification. Evolution scheduling is mandatory, not optional: the platform must continuously improve, and stagnation is treated as a defect. The [Trinity Gate](@/glossary/trinity-gate.md) validates all proposed improvements for structural consistency, logical coherence, and formal correctness before deployment. [NABLA Infinity](@/glossary/nabla-infinity.md) [Signal Plurality](@/glossary/signal-plurality.md) requires that fitness measurements come from multiple independent sources before a cycle is declared successful.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -1,451 +1,176 @@
-# Prismatic Self-Healing Kernel
+# Prismatic Kernel (`prismatic_kernel`) - Autonomous Self-Healing & System Health Management
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+[![Status](https://img.shields.io/badge/Status-production-green.svg)]()
+[![Domain](https://img.shields.io/badge/Domain-autonomic%20computing-blue.svg)]()
 
-The Prismatic Self-Healing Kernel is an autonomous system health monitoring and maintenance component for the Prismatic Platform. It continuously monitors system health, detects issues, and can automatically apply fixes based on configured operational modes.
+## Abstract
 
-## 📑 Navigation
-
-- **[← Apps Overview](../README.md)** - All applications
-- **[← Platform Root](../../README.md)** - Main documentation
-- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
-- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+`prismatic_kernel` serves as the autonomous, self-healing core component of the Prismatic Platform, embodying principles of autonomic computing for robust system health management. It continuously monitors diverse aspects of system health (build, test, dependency, performance, code quality, security) through a comprehensive diagnostic suite. Leveraging an intelligent decision-making engine, it detects issues and can automatically generate, apply, and verify fixes (including safe code modifications) based on configurable operational modes (AUTO, ASSIST, DRIVE). This module is crucial for maintaining the resilience, reliability, and continuous evolution of complex, mission-critical AI systems through proactive, adaptive, and auditable system management.
 
 ---
 
-## Overview
+## 1. Theoretical Foundation
 
-The kernel provides comprehensive diagnostic capabilities across all aspects of the Prismatic platform:
+### 1.1 Problem Statement
 
-- **Build Health**: Compilation status and build system integrity
-- **Test Health**: Test suite execution and coverage analysis
-- **Dependency Health**: Package security and update status
-- **Performance Health**: System resource utilization and performance metrics
-- **Code Quality**: Static analysis and code quality metrics
-- **Security Health**: Security vulnerability scanning and compliance
+Managing the complexity and ensuring the continuous reliability of large-scale, distributed AI systems is a formidable challenge. Manual monitoring and intervention are often reactive, slow, and prone to human error. `prismatic_kernel` addresses these by integrating advanced theories from autonomic computing, control theory, and automated software engineering:
 
-## Architecture
+-   **Self-Healing Systems & Autonomic Computing:** At its philosophical core, `prismatic_kernel` embodies the "self-healing" characteristic of autonomic computing, alongside self-configuration, self-optimization, and self-protection. Autonomic systems are designed to manage themselves dynamically in accordance with high-level objectives, significantly reducing human intervention and improving resilience against failures.
+-   **Control Theory & Feedback Loops:** The module operates based on fundamental principles of control theory. It establishes continuous feedback loops, where system diagnostics serve as sensor inputs, the Decision Engine acts as a controller, and automated fixes are the actuators. This dynamic system continuously monitors actual health against desired health parameters, applying corrective actions to maintain optimal operational states.
+-   **Automated Software Engineering & Program Repair:** The "FixGenerator" and "CodeModifier" components integrate with advanced concepts from automated software engineering, particularly in the domain of automated program repair. This involves techniques for generating plausible patches, applying them safely, and verifying their correctness without human intervention, representing a significant step towards self-adaptive systems.
+-   **Architecture Decision Records (ADR) & Architectural Governance:** The system incorporates the theoretical importance of Architecture Decision Records (ADR) for documenting key architectural choices, their rationale, and consequences. By automating ADR generation for self-modifying operations, the kernel ensures that system evolution is transparent, auditable, and aligned with architectural governance, preventing unintended architectural drift.
+-   **Operational Modes (AUTO, ASSIST, DRIVE):** The configurable operational modes (AUTO, ASSIST, DRIVE) reflect different levels of human-in-the-loop control in AI systems. This balances the efficiency of full automation with the need for human oversight and strategic decision-making in highly critical or uncertain scenarios, aligning with principles of safe AI deployment.
+-   **AI for System Management:** `prismatic_kernel` is a prime example of AI-driven system management, where AI capabilities are leveraged not just for application logic but for managing the very infrastructure and code it runs on. This extends AI's role to diagnostics, intelligent decision-making about system health, and even autonomous self-modification.
 
+---
+
+## 2. Architecture & Design
+
+`prismatic_kernel` operates as an autonomous, self-healing orchestrator, continuously ensuring the health and resilience of the entire Prismatic Platform through intelligent diagnostics and adaptive remediation.
+
+### 2.1 System Composition
+
+```mermaid
+graph TD
+    subgraph Prismatic Platform Ecosystem
+        A[All Umbrella Apps (Codebase)] --> B{Health Monitoring};
+        C[CI/CD Pipelines] --> B;
+        D[Platform Services (e.g., Storage, API)] --> B;
+    end
+
+    subgraph "Prismatic Kernel (prismatic_kernel)"
+        B -- Collects Data From --> E[Diagnostic Checks (Build, Test, Dependency, Performance, Quality, Security)];
+        E -- Feeds Into --> F[Decision Engine];
+        F -- Configured By --> G[Operational Modes (AUTO, ASSIST, DRIVE)];
+        F -- Triggers --> H[Fix Generator];
+        H -- Applies Via --> I[Code Modifier];
+        I -- Verifies Via --> J[Verification Pipeline (Test, Build Validator)];
+        J -- Audits To --> K[ADR Manager];
+        K -- Logs To --> L[Prismatic Audit];
+        K -- Notifies --> M[Prismatic API (/api)];
+        G -- Relies On --> N[Prismatic Core (Utilities)];
+    end
+
+    subgraph Prismatic Platform Services
+        L -- Stores Audit Trails In --> O[Prismatic Storage];
+        M -- Reports To --> P[Prismatic Web (Dashboard)];
+        F -- Guided By --> Q[Prismatic AI Alignment Core];
+        F -- Monitored By --> R[App AI Safety];
+        F -- Traced By --> S[App AI Transparency];
+        E -- Uses --> T[Prismatic Credo (Code Quality)];
+        E -- Uses --> U[Prismatic Algorithms (Analytics)];
+        I -- Modifies --> A;
+    end
+
+    style B fill:#fff,stroke:#333,stroke-width:2px
+    style E fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style F fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style G fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style H fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style I fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style J fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style K fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style L fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style M fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style N fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style O fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style P fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style Q fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style R fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style S fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style T fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style U fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
 ```
-PrismaticKernel/
-├── Core/                    # NEW: Core kernel components
-│   ├── Kernel              # Main orchestration GenServer
-│   ├── DecisionEngine      # Analyzes diagnostics and makes fix decisions
-│   ├── ModeManager         # Manages operational modes (AUTO, ASSIST, DRIVE)
-│   └── SafetyController    # Validates operations and handles rollbacks
-├── Health/
-│   ├── Monitor             # Core health monitoring GenServer
-│   └── Diagnostics         # Individual diagnostic check implementations
-├── Implementation/          # NEW: Fix implementation layer
-│   ├── FixGenerator        # Generates automated fixes
-│   └── CodeModifier        # Applies code changes safely
-├── Verification/            # NEW: Verification pipeline
-│   ├── ChangeValidator     # Validates proposed changes
-│   ├── TestValidator       # Runs tests to verify fixes
-│   └── BuildValidator      # Ensures builds still work
-├── ADR/                     # NEW: Architecture Decision Records
-│   └── Manager             # Manages ADR creation and tracking
-├── Operations/
-│   └── Manager             # Kernel operation orchestration and state management
-├── Schemas/
-│   ├── KernelOperation     # Database schema for operations
-│   ├── DiagnosticResult    # Database schema for diagnostic results
-│   └── RollbackPoint       # Database schema for rollback points
-└── Mix.Tasks/               # Enhanced Mix tasks
-    ├── Kernel.Diagnose     # CLI diagnostic runner
-    ├── Kernel.Status       # System status reporter
-    ├── Kernel.Heal         # NEW: Run automated healing
-    ├── Kernel.Mode         # NEW: Manage operational modes
-    ├── Kernel.Rollback     # NEW: Rollback operations
-    └── Kernel.Adr          # NEW: Manage ADRs
-```
 
-## Operational Modes
+### 2.2 Key Features
 
-The kernel supports three operational modes:
+-   **Comprehensive Health Monitoring**: Continuously monitors 6 critical aspects of system health: Build, Test, Dependency, Performance, Code Quality, and Security.
+-   **Intelligent Decision Engine**: Analyzes diagnostic results and applies a configurable decision matrix to determine optimal remediation strategies based on identified issues and operational mode.
+-   **Configurable Operational Modes**: Supports three modes:
+    -   **AUTO**: Autonomous detection and application of fixes without human intervention.
+    -   **ASSIST (Default)**: Detects issues, generates fix proposals, and requires human approval for application.
+    -   **DRIVE**: User-guided operation with multiple fix options, offering maximum control and transparency.
+-   **Automated Program Repair**: Includes a "FixGenerator" for plausible fix generation and a "CodeModifier" for safely applying code changes, leveraging automated software engineering principles.
+-   **Verification Pipeline**: Ensures the correctness and safety of applied fixes through automated tests, build validations, and pre-application checks.
+-   **Rollback Functionality**: Maintains comprehensive rollback points for all operations, enabling safe reversion of changes if unintended consequences occur.
+-   **Architecture Decision Record (ADR) Manager**: Automatically generates and tracks ADRs for significant automated changes, maintaining a transparent record of architectural evolution.
+-   **Real-time Telemetry & Updates**: Emits comprehensive telemetry events and broadcasts health status updates via Phoenix PubSub for real-time observability.
 
-### AUTO Mode
-- Automatically detects and fixes issues without human intervention
-- Suitable for well-tested environments with high confidence in automated fixes
-- All operations are logged and can be rolled back if needed
+---
 
-### ASSIST Mode (Default)
-- Detects issues and generates fix proposals
-- Requires human approval before applying changes
-- Provides detailed analysis and recommendations
-- Ideal for production environments requiring oversight
+## 3. Platform Integration & Usage
 
-### DRIVE Mode
-- User-guided operation with multiple fix options
-- Presents analysis and lets users choose from available solutions
-- Maximum control and transparency
-- Best for development and debugging scenarios
+`prismatic_kernel` is the autonomous health management core for the Prismatic Platform, providing self-healing capabilities across the entire AIAD ecosystem.
 
-## Configuration
+-   **[Prismatic API (`/api`)]**: Kernel status, health reports, diagnostic findings, and operational commands (e.g., to change mode, initiate healing) are exposed via the `prismatic_api`, enabling programmatic control and integration with external monitoring systems.
+-   **[Prismatic Academy (`/academy`)]**: The Academy offers advanced modules on autonomic computing, self-healing systems, automated software engineering, and AI for operations, using `prismatic_kernel` for practical demonstrations and case studies.
+-   **[Prismatic IDE (`/ide`)]**: Provides tools for developers to interact with the kernel in DRIVE mode, enabling the development of new diagnostics, fix strategies, and integration with automated program repair.
+-   **[Prismatic Labs (`/labs`)]**: The Labs environment is crucial for simulating system failures, stress-testing self-healing mechanisms, and benchmarking recovery times under various fault injection scenarios.
+-   **[Prismatic Core (`prismatic_core`)]**: `prismatic_kernel` relies on `prismatic_core` for foundational utilities, ensuring consistent logging, telemetry integration, and adherence to platform-wide standards.
+-   **[Prismatic Audit (`prismatic_audit`)]**: All kernel operations, diagnostic results, applied fixes, and rollbacks are meticulously logged by `prismatic_audit`, providing a comprehensive and immutable audit trail for forensic analysis and compliance.
+-   **[Prismatic Credo (`prismatic_credo`)]**: Directly integrated for code quality health checks, providing essential static analysis results that inform the kernel's Decision Engine and Fix Generator.
+-   **[Prismatic Algorithms (`prismatic_algorithms`)]**: Utilizes a range of analytical algorithms from `prismatic_algorithms` for data analysis in diagnostics, pattern detection in performance monitoring, and decision-making logic.
+-   **[Prismatic AI Alignment Core (`prismatic_ai_alignment_core`)]**: Ensures that autonomous operations of the kernel adhere to ethical and safety guidelines, monitoring its decisions and changes to prevent unintended consequences or misaligned system modifications.
+-   **[App AI Safety (`app_ai_safety`)]**: Monitors kernel actions for safety-critical impacts, especially concerning automated code changes or system reconfigurations, ensuring that self-healing does not introduce new vulnerabilities.
+-   **[App AI Transparency (`app_ai_transparency`)]**: Provides comprehensive audit trails for all kernel decisions and automated changes, ensuring accountability and traceability in self-managing AI systems.
 
-Configure the kernel in your application config:
+### 3.1 Quick Start
 
+#### Run a Comprehensive Health Check
 ```elixir
-config :prismatic_kernel,
-  # Operational mode: :auto, :assist, or :drive
-  mode: :assist,
-  
-  # Health check interval in milliseconds
-  health_check_interval: 60_000,
-  
-  # Enable automatic operation triggering
-  auto_trigger_operations: false,
-  
-  # Enable rollback functionality
-  rollback_enabled: true
-
-# Configure the Health Monitor
-config :prismatic_kernel, PrismaticKernel.Health.Monitor,
-  # Enabled diagnostic checks
-  enabled_checks: [:build, :test, :dependencies, :performance, :quality],
-  
-  # Auto-trigger operations on critical issues
-  auto_trigger_operations: false
-```
-
-## Usage
-
-### Programmatic API
-
-```elixir
-# Run a comprehensive health check
+# Programmatic API
 {:ok, result} = PrismaticKernel.Health.Monitor.run_health_check()
+IO.inspect(result, label: "System Health Check Result")
 
-# Get current system status
-{:ok, status} = PrismaticKernel.Health.Monitor.get_status()
-
-# Start healing operation
-{:ok, operation_id} = PrismaticKernel.Core.Kernel.heal()
-
-# Get kernel state
-{state, context} = PrismaticKernel.Core.Kernel.get_state()
-
-# Manage operational modes
-current_mode = PrismaticKernel.Core.ModeManager.get_current_mode()
-:ok = PrismaticKernel.Core.ModeManager.set_mode(:auto, reason: "maintenance")
-
-# Safety operations
-{:ok, rollback_id} = PrismaticKernel.Core.SafetyController.create_rollback_point(pid, operation_id)
-:ok = PrismaticKernel.Core.SafetyController.initiate_rollback(pid, operation_id, rollback_id)
-
-# ADR management
-:ok = PrismaticKernel.ADR.Manager.create_adr(operation_id, context, result)
-{:ok, adr} = PrismaticKernel.ADR.Manager.get_adr("ADR-0001")
+# Mix Task (CLI)
+mix kernel.diagnose --save # Run all diagnostics and save results to DB
 ```
 
-### Mix Tasks
-
-#### Healing Operations
-
+#### Autonomous Healing
 ```bash
-# Run automated healing
-mix kernel.heal
-
-# Run in specific mode
-mix kernel.heal --mode auto
-
-# Simulate healing (dry run)
-mix kernel.heal --dry-run
-
-# Force healing even if system is healthy
-mix kernel.heal --force
-```
-
-#### Mode Management
-
-```bash
-# Show current mode
-mix kernel.mode
-
-# Change to AUTO mode
+# Set kernel to AUTO mode (autonomous detection and fixing)
 mix kernel.mode auto
 
-# List all available modes
-mix kernel.mode --list
-
-# Show mode change history
-mix kernel.mode --history
+# Trigger a healing operation (will run in AUTO mode if configured)
+mix kernel.heal # The kernel will attempt to fix detected issues autonomously
 ```
 
-#### Rollback Operations
-
+#### Rollback an Operation
 ```bash
-# Rollback last operation
-mix kernel.rollback
-
-# Rollback specific operation
-mix kernel.rollback heal_1696550400000_a1b2c3d4
-
 # List available rollback points
 mix kernel.rollback --list
 
-# Simulate rollback
-mix kernel.rollback --dry-run OPERATION_ID
+# Rollback a specific operation using its ID
+mix kernel.rollback OPERATION_ID
 ```
-
-#### ADR Management
-
-```bash
-# List all ADRs
-mix kernel.adr
-
-# Show specific ADR
-mix kernel.adr show ADR-0001
-
-# Show recent ADRs
-mix kernel.adr --recent
-
-# Filter by status
-mix kernel.adr --status accepted
-```
-
-#### Diagnostic Runner
-
-```bash
-# Run all diagnostic checks
-mix kernel.diagnose
-
-# Run specific checks
-mix kernel.diagnose --checks build,test,dependencies
-
-# Output results as JSON
-mix kernel.diagnose --format json
-
-# Save results to database
-mix kernel.diagnose --save
-```
-
-#### System Status
-
-```bash
-# Show current kernel status
-mix kernel.status
-
-# Show status as JSON
-mix kernel.status --format json
-
-# Show recent operation history
-mix kernel.status --history 20
-```
-
-## Health Checks
-
-### Build Health
-- Compiles all umbrella apps
-- Checks for compilation errors and warnings
-- Validates build system configuration
-- **Score**: 100% if clean build, 0% if compilation fails
-
-### Test Health
-- Runs the complete test suite
-- Analyzes test coverage and failure rates
-- Identifies flaky or consistently failing tests
-- **Score**: Based on pass rate and coverage metrics
-
-### Dependency Health
-- Scans for outdated packages
-- Checks for known security vulnerabilities
-- Validates dependency compatibility
-- **Score**: Decreases with outdated packages and vulnerabilities
-
-### Performance Health
-- Monitors memory usage and process counts
-- Tracks system resource utilization
-- Identifies performance bottlenecks
-- **Score**: Based on resource usage thresholds
-
-### Code Quality Health
-- Runs Credo for code quality analysis
-- Checks for code smells and anti-patterns
-- Validates coding standards compliance
-- **Score**: Based on Credo analysis results
-
-### Security Health
-- Runs Sobelow security analysis
-- Scans for common security vulnerabilities
-- Validates security best practices
-- **Score**: Decreases with security findings
-
-## Real-time Updates
-
-The kernel broadcasts health status updates via Phoenix PubSub:
-
-```elixir
-# Subscribe to health updates
-Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "kernel:health")
-
-# Subscribe to operation updates
-Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "kernel:operations")
-
-# Handle updates in your LiveView or GenServer
-def handle_info({:health_update, result}, socket) do
-  # Update UI with new health status
-  {:noreply, assign(socket, health_status: result)}
-end
-```
-
-## Telemetry Events
-
-The kernel emits comprehensive telemetry events:
-
-```elixir
-# Health check events
-[:prismatic_kernel, :health_check, :start]
-[:prismatic_kernel, :health_check, :stop]
-[:prismatic_kernel, :health_check, :exception]
-
-# Operation events
-[:prismatic_kernel, :operation, :start]
-[:prismatic_kernel, :operation, :stop]
-[:prismatic_kernel, :operation, :exception]
-
-# Diagnostic events
-[:prismatic_kernel, :diagnostic, :completed]
-[:prismatic_kernel, :fix, :applied]
-[:prismatic_kernel, :rollback, :executed]
-```
-
-## Database Schema
-
-The kernel uses three main database tables:
-
-### kernel_operations
-Tracks all kernel operations including diagnostics, fixes, and rollbacks.
-
-### diagnostic_results
-Stores detailed results from individual diagnostic checks.
-
-### rollback_points
-Maintains system snapshots for safe rollback functionality.
-
-## Integration with Prismatic Platform
-
-The kernel integrates seamlessly with existing Prismatic components:
-
-- **Agent System**: Leverages specialized agents for complex diagnostics
-- **Storage Adapters**: Uses existing storage infrastructure for persistence
-- **Telemetry System**: Integrates with platform-wide monitoring
-- **PubSub**: Provides real-time updates to web interface
-- **Mix Tasks**: Extends existing task ecosystem
-
-## Development
-
-### Running Tests
-
-```bash
-# Run kernel-specific tests
-cd apps/prismatic_kernel
-mix test
-
-# Run with coverage
-mix test --cover
-```
-
-### Adding New Diagnostics
-
-1. Add the diagnostic function to `PrismaticKernel.Health.Diagnostics`
-2. Update the `run_single_diagnostic/1` function in the Monitor
-3. Add the new check type to the default enabled checks
-4. Write comprehensive tests for the new diagnostic
-
-### Extending Operations
-
-1. Create new operation modules in `PrismaticKernel.Operations`
-2. Update the Operations Manager to handle new operation types
-3. Add appropriate database schema changes if needed
-4. Implement telemetry events for monitoring
-
-## Security Considerations
-
-- All operations are logged with full audit trails
-- Rollback points are created before any destructive changes
-- Authentication and authorization integrate with existing RBAC system
-- Sensitive data is encrypted in database storage
-- All external commands are executed with restricted permissions
-
-## Performance
-
-- Health checks run asynchronously to avoid blocking
-- Diagnostic results are cached to reduce system load
-- Database queries are optimized with appropriate indexes
-- Telemetry events are lightweight and non-blocking
-- Resource usage is monitored and bounded
-
-## Troubleshooting
-
-### Common Issues
-
-**Health Monitor not starting**
-- Check that all dependencies are available
-- Verify database connectivity
-- Ensure PubSub is properly configured
-
-**Diagnostic checks failing**
-- Verify Mix tasks are available (`mix compile`, `mix test`, etc.)
-- Check file system permissions
-- Ensure all required tools are installed (Credo, Sobelow, etc.)
-
-**Operations not triggering**
-- Check operational mode configuration
-- Verify auto-trigger settings
-- Review health check thresholds
-
-### Debug Mode
-
-Enable debug logging for detailed troubleshooting:
-
-```elixir
-config :logger, level: :debug
-
-# Or set environment variable
-export LOG_LEVEL=debug
-```
-
-## Contributing
-
-1. Follow existing code patterns and conventions
-2. Add comprehensive tests for new functionality
-3. Update documentation for any API changes
-4. Ensure all diagnostics have proper error handling
-5. Add telemetry events for monitoring new features
-
-## AIAD Integration
-
-This application is the **autonomous health management core** for the AIAD ecosystem, providing self-healing capabilities across the entire platform.
-
-### Related Agents
-
-| Agent | Purpose | Authority |
-|-------|---------|-----------|
-| **autoheal-coordinator** | Autonomous healing orchestration | Strategic |
-| **quality-floor-guardian** | Quality score protection | Domain Expertise |
-| **diagnostic-specialist** | Health diagnostics | Tactical |
-
-### Related Commands
-
-| Command | Purpose |
-|---------|---------|
-| `/autoheal` | Autonomous platform healing |
-| `/autoevolve` | Genetic algorithm evolution |
-| `/mega-evolve` | Combined heal + evolve cycle |
-| `/health` | System health monitoring |
-
-### Doctrine Compliance
-
-This application enforces **NO MERCY, NO DOUBTS** doctrine:
-- Autonomous healing operates without human intervention when configured
-- All fixes are validated before application
-- Rollback points created for every operation
-- Zero tolerance for unverified changes
 
 ---
 
-## License
+## 4. Key Modules
 
-This component is part of the Prismatic Platform and follows the same licensing terms.
+-   `PrismaticKernel.Core.Kernel`: Main orchestration GenServer, managing the overall self-healing lifecycle.
+-   `PrismaticKernel.Health.Monitor`: Core health monitoring GenServer, continuously running diagnostic checks.
+-   `PrismaticKernel.Health.Diagnostics`: Implementations of individual diagnostic checks (Build, Test, Dependency, Performance, Code Quality, Security).
+-   `PrismaticKernel.Core.DecisionEngine`: Analyzes diagnostic results and makes intelligent decisions on appropriate fix actions based on configured operational modes.
+-   `PrismaticKernel.Implementation.FixGenerator`: Generates plausible automated fixes for detected issues.
+-   `PrismaticKernel.Implementation.CodeModifier`: Safely applies code changes and system configurations, with pre-checks and post-verification.
+-   `PrismaticKernel.Verification.Pipeline`: Orchestrates post-fix verification (running tests, re-building) to confirm successful remediation.
+-   `PrismaticKernel.Core.SafetyController`: Manages rollback points and ensures safe, auditable execution of operations.
+-   `PrismaticKernel.ADR.Manager`: Manages the creation and tracking of Architecture Decision Records for automated changes.
+
+---
+
+## 5. References
+
+-   [Autonomic Computing - IBM](https://www.ibm.com/ibm/autonomic/overview.html)
+-   [Self-Healing Systems - IEEE Xplore](https://ieeexplore.ieee.org/document/1393649) (conceptual link)
+-   [Automated Program Repair - Wikipedia](https://en.wikipedia.org/wiki/Automated_program_repair)
+-   [Architecture Decision Records (ADR) - ThoughtWorks](https://www.infoq.com/articles/architecture-decision-records/)
+-   **[Back to Apps Overview](../README.md)**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*

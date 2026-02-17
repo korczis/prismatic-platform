@@ -229,3 +229,10 @@ config :prismatic_agents, PrismaticAgents.DocumentationValidation.Commander,
 - [**aiad-verification-engine**](@/agents/aiad-verification-engine.md) - Validates AIAD agent specification documentation compliance
 - [**document-authentication-specialist**](@/agents/document-authentication-specialist.md) (L3) - Verifies document provenance and integrity, complementing content validation with authenticity assurance
 - [Lean4 Formal Verification](@/glossary/lean4.md) - Theorem proving framework used for documentation safety invariant proofs
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -302,3 +302,10 @@ This page documents rate limits for all endpoints. Each endpoint's individual do
 The rate limiter is implemented as an ETS-backed GenServer that maintains per-key token buckets. The design prioritizes low latency (sub-microsecond bucket lookups) and correctness under concurrent access. The ETS table uses `:public` access with `:write_concurrency` enabled, allowing parallel rate limit checks without GenServer bottlenecks.
 
 Rate limit configuration is loaded from the [Endpoint Discovery](@/api/endpoints.md) registry, ensuring that limits stay synchronized with endpoint definitions. The [Quality DNA](@/glossary/quality-dna.md) system monitors rate limit hit rates to identify clients that consistently exceed limits, which may indicate misconfiguration or abuse.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

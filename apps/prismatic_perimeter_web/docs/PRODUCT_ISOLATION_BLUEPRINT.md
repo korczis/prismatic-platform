@@ -712,3 +712,10 @@ test_product_isolation:
 *Evidence Base: Alpine Mode Iterations 6-7 Successful Isolation*
 *Status: Production Validated*
 *Generated: 2026-02-01*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

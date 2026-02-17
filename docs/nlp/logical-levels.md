@@ -315,3 +315,10 @@ S rozvojem poznatků o neuroplasticitě a epigenetice se otevírají nové možn
 - **Systémová teorie** - přístup zkoumající dynamické interakce mezi částmi systému - [Odkaz do glosáře](/glossary/systems_theory.md)
 - **Temporoparietální spojení (TPJ)** - oblast mozku zapojená do theory of mind a empatie - [Odkaz do glosáře](/glossary/tpj.md)
 - **Ventromediální prefrontální kortex (vmPFC)** - oblast mozku zapojená do zpracování emocí a rozhodování - [Odkaz do glosáře](/glossary/vmpfc.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

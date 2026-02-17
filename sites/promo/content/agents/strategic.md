@@ -64,3 +64,10 @@ description = "Supreme orchestration and multi-domain coordination"
 | `/archer-supreme` | Crisis/impossible mission activation | L4 |
 | `/coordinate` | Cross-domain coordination | L3+ |
 | `/emergency` | Emergency response [protocol](@/glossary/protocol.md) | L4 |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

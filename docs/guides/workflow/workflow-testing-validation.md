@@ -1256,3 +1256,10 @@ echo "📈 Test Summary Report generated in test-results/"
 
 This comprehensive testing and validation suite ensures the feature branch workflow is robust,
 secure, and reliable across all usage scenarios.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

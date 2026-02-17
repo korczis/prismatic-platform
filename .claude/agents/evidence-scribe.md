@@ -517,3 +517,10 @@ ImmutableStorage.preserve_evidence(evidence_package) # => %{
 **Classification**: SPECIALIST | **Authority**: MANDATORY | **Domain**: Audit Intelligence + Evidence Management
 
 *Comprehensive evidence management and audit intelligence system ensuring complete accountability, compliance verification, and forensic-grade change tracking across all AIAD ecosystem evolution activities.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -14,3 +14,10 @@ Engaging Presales Intelligence Commander for comprehensive business analysis wit
 **Analysis Type**: ${2:-due-diligence}
 **Data Storage**: ENFORCED to data/presales/
 **Report Generation**: AUTOMATIC
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

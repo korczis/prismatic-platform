@@ -492,3 +492,10 @@ The Product Isolation Framework is **100% operational and ready for use**.
 **Report Generated**: 2026-01-31
 **Framework Version**: 1.1.0
 **Status**: ✅ COMPLETE AND VERIFIED
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

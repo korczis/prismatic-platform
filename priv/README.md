@@ -166,3 +166,10 @@ apps/
 ---
 
 *Private resources are the backbone of runtime operations.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

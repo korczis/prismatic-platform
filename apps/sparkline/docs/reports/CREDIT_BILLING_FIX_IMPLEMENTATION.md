@@ -190,3 +190,10 @@ git commit -m "docs: Document credit billing fix implementation"
 - [x] Idempotency preserved (duplicate request_id doesn't double-charge)
 - [x] All existing tests still pass
 - [x] New tests cover all scenarios
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

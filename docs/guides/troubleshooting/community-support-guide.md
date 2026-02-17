@@ -755,3 +755,10 @@ Welcome to the Prismatic community! We're excited to see what you'll build with 
 **Next Review**: March 2025
 
 For documentation updates or suggestions, please [create an issue](https://github.com/prismatic/prismatic/issues/new?template=documentation.md) or submit a pull request.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

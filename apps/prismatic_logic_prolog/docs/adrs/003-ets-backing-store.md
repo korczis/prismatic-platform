@@ -313,3 +313,10 @@ ETS has proven to be the perfect fit for this use case. Performance is excellent
 ---
 
 **Last Updated**: 2025-11-17
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

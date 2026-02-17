@@ -172,3 +172,10 @@ The Algorithmic Trading system provides:
 ---
 
 *The Algorithmic Trading Application showcases the power of multi-agent AI systems in financial markets, combining sophisticated analysis, execution, and risk management for institutional-grade trading performance.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

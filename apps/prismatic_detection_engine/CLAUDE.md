@@ -698,3 +698,10 @@ config :prismatic_detection_engine,
 **ARCHER SUPREME Authority**: Cosmic Clearance - Unlimited Enhancement Authority
 
 *Built for White Hat Operations - Designed for Excellence - Ready for Mission Critical Deployment* 🚀
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

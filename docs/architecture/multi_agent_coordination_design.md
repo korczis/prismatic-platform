@@ -1653,3 +1653,10 @@ The system is designed for intelligence over automation, leveraging the strength
 - [Consensus Builder Implementation](/Users/korczis/dev/prismatic-platform/apps/prismatic_agents/lib/prismatic_agents/coordination/consensus_builder.ex)
 - [Agent Registry](../../.claude/AGENT_REGISTRY.md)
 - [Prismatic Agents CLAUDE.md](../../apps/prismatic_agents/CLAUDE.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -571,3 +571,10 @@ end
 1. Jiang, H. et al. (2018). "To Trust Or Not To Trust A Classifier"
 2. Liang, S. et al. (2018). "Enhancing The Reliability of Out-of-distribution Image Detection"
 3. Hendrycks, D. & Gimpel, K. (2017). "A Baseline for Detecting Misclassified and Out-of-Distribution Examples"
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

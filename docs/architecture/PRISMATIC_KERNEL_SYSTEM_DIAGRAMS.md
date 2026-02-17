@@ -634,3 +634,10 @@ graph TB
 These diagrams provide a comprehensive visual representation of the Prismatic Self-Healing Kernel
 architecture, showing how all components interact and integrate with the existing Prismatic platform
 infrastructure.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

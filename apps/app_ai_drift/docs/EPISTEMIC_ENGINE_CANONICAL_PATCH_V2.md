@@ -602,3 +602,10 @@ This CANONICAL patch v2 eliminates ALL determinism violations identified in the 
 **Generated**: 2026-02-05
 **Authority**: ARCHER SUPREME / COSMIC CLEARANCE
 **Next Step**: Submit to final validation gate
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

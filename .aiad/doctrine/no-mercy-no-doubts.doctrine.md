@@ -511,3 +511,10 @@ The NM/ND doctrine is not theoretical - it is **proven by results**:
 *Enforcement: ABSOLUTE*
 *Authority: SUPREME COMMAND*
 *Architectural Integration: NABLA/PRISMATIC VERIFIED*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

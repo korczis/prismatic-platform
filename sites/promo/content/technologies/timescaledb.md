@@ -249,3 +249,10 @@ TimescaleDB was chosen because it runs as a PostgreSQL extension within the exis
 - [prismatic_storage_ecto](@/apps/prismatic-storage-ecto.md) - TimescaleDB queries via Ecto repository
 - [prismatic_telemetry](@/apps/prismatic-telemetry.md) - System telemetry data stored in TimescaleDB hypertables
 - [prismatic_perimeter](@/apps/prismatic-perimeter.md) - Security rating history stored as time-series data
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

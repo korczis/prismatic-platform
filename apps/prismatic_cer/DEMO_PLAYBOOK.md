@@ -427,3 +427,10 @@ Based on CER commercialization strategy:
 *Built for Czech compliance. Ready for sales. Revenue generating.*
 
 **ARCHER SUPREME Revenue Generation Initiative**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

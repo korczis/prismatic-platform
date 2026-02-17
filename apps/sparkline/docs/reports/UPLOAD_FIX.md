@@ -81,3 +81,10 @@ def handle_event("set_image_url", _, socket), do: {:noreply, socket}
 ## Why This Works
 
 The `hidden` class sets `display: none` which can prevent events from firing properly. Using `sr-only` instead keeps the element in the DOM flow but visually hidden, allowing proper event handling while maintaining the visual design.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -332,3 +332,10 @@ Agents can use Meilisearch for code search:
 
 **Maintained by**: Garden Meta-Orchestrator + Claude Opus 4.5
 **Classification**: AIAD Infrastructure Documentation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

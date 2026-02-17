@@ -154,3 +154,10 @@ Expected validations:
 - ✅ **Production Ready**: Clean compilation, no warnings, v1.3 deployed
 
 The Stratified Counterfactuals extension is now production-grade, reputation-safe, and ready for public deployment. All psychological language has been eliminated in favor of concrete content optimization guidance that users can immediately act upon.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

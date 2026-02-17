@@ -7,3 +7,10 @@ General Honest License (GHL)." template = "ghl.html" draft = false +++
 
 - [{{ page.title }}]({{ page.permalink }}) {% if page.extra.preview_image %} ![Preview]({{
   page.extra.preview_image }}) {% endif %} {% endfor %}
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../README.md)

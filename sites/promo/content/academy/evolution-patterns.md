@@ -395,3 +395,10 @@ The Prismatic Platform evolves through Darwinian principles applied to software 
 - [Formal Verification with Lean4](@/academy/formal-verification-guide.md) -- verify that fitness functions are correct
 - [The AIAD Standard Explained](@/academy/aiad-standard.md) -- how evolution requirements are encoded in agent specs
 - [Understanding NO MERCY, NO DOUBTS](@/academy/quality-standards.md) -- the quality framework that evolution optimizes for
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

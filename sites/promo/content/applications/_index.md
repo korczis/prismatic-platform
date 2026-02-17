@@ -168,3 +168,10 @@ The applications are designed to be composed and extended. A crisis intervention
 ---
 
 *The Prismatic Applications Catalogue: 625 blueprints transforming AI capability into real-world impact across 25 industry domains.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -191,3 +191,10 @@ docs/guides/
 ---
 
 **📚 Documentation Philosophy**: Great documentation is the foundation of great software. These guides are designed to be comprehensive yet practical, providing both deep understanding and actionable guidance for building secure, high-performance applications with LLM capabilities.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

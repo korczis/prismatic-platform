@@ -443,3 +443,10 @@ snapshot: ["hawkeye.snapshot"],
 **Autor**: AIAD Snapshot System (Mix Task)
 **Klasifikace**: Development Tooling
 **Účel**: AI-readable snapshot generation pro external analysis
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

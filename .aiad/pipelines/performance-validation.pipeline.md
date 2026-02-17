@@ -676,3 +676,10 @@ failure_actions:
 **[NO MERCY | NO DOUBTS] PERFORMANCE PIPELINE CERTIFIED**
 *Version 1.0.0*
 *Execute fast. Measure precisely. Deliver with confidence.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

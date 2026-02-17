@@ -743,3 +743,10 @@ The Prismatic/Sparkline viral potential engine correctly:
 **Analysis Date**: 2026-01-18
 **Engine Analyst**: Systems Engineering
 **Epistemic Status**: HIGH CONFIDENCE (Evidence-Based)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

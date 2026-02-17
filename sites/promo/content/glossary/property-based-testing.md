@@ -289,3 +289,10 @@ Property-based tests are a core component of the platform's NO MERCY quality enf
 
 - [Architecture](@/architecture/_index.md) -- Platform testing architecture and verification pyramid
 - [Technologies](@/technologies/_index.md) -- Testing technology stack (StreamData, ExUnit, Lean4)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

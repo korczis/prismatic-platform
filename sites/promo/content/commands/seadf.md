@@ -244,3 +244,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/pack-sources](@/commands/pack-sources.md) - Create optimized source archives for AI/LLM analysis
 - [/rc1-orchestrate](@/commands/rc1-orchestrate.md) - Complete RC1 delivery pipeline execution with ROC optimization
 - [/ecosystem](@/commands/ecosystem.md) - Platform ecosystem overview and status monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

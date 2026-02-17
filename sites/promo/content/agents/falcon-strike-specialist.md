@@ -104,3 +104,10 @@ The Falcon Strike Specialist coordinates with other intelligence domain agents t
 - [**delta-force-specialist**](@/agents/delta-force-specialist.md) (L3) - Precision intelligence operations targeting specific high-value objectives with sustained deep-cover collection
 - [**email-intelligence-specialist**](@/agents/email-intelligence-specialist.md) (L3) - Builds complete digital profiles from email addresses through multi-source correlation and social graph analysis
 - [**ghost-recon-specialist**](@/agents/ghost-recon-specialist.md) (L3) - Stealth intelligence collection with maximum operational security and attribution obfuscation for sensitive targets
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

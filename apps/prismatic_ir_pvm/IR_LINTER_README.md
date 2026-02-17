@@ -616,3 +616,10 @@ For issues or questions:
 **Built with precision. Designed for excellence. Ready for production.** 🚀
 
 *IR Linter - DELTA Squad - Production-Ready (2025-11-18)*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

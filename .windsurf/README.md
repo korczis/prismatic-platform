@@ -72,3 +72,10 @@ This configuration is derived from:
 - [Windsurf Rules Directory](https://windsurf.com/editor/directory)
 - [AIAD Standard](.aiad/README.md)
 - [Platform Docs](CLAUDE.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

@@ -109,3 +109,10 @@ The Auto Evolution Engine implements multiple safety mechanisms that prevent aut
 ## Enforcement
 
 All autonomous evolution operates under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No improvement is deployed without verified fitness improvement through before/after measurement. Every evolutionary change must pass all quality gates, including zero-warning compilation and full test suite execution. The NABLA [Trinity Gate](@/glossary/trinity-gate.md) validates that proposed improvements maintain structural consistency, logical consistency, and formal correctness before application. Improvements that cannot demonstrate measurable fitness gain are rejected regardless of their theoretical merit.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

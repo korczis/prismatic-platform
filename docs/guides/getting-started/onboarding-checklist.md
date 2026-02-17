@@ -118,3 +118,10 @@ This comprehensive checklist ensures new team members have all the knowledge, to
 **📝 Note**: This is a placeholder guide that will be expanded with detailed checklists, specific procedures, and comprehensive onboarding materials for the Prismatic project.
 
 **🤝 Contributing**: Help us improve this onboarding process by sharing feedback and suggestions based on your experience.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

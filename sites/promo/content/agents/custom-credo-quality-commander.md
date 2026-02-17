@@ -100,3 +100,10 @@ Pre-commit hook integration runs the most critical custom checks during local de
 ## Enforcement
 
 All custom Credo quality operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No custom check is deployed without formal specification, comprehensive testing, and graduated rollout. Lean4 theorems must be maintained as the check library evolves -- any change that would invalidate a theorem is rejected. Check bypass mechanisms are forbidden. False positive reports are investigated within 24 hours and resolved through check refinement or documented exception. The quality rule set is treated as safety-critical infrastructure and receives the same change management rigor as production code.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

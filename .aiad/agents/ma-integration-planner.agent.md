@@ -694,3 +694,10 @@ end
 **Production Status**: Ready for deployment in M&A due diligence platform **Integration**: Complete
 with PrismaticPresales.MA.IntegrationPlanner, project management tools, and MCP coordination **AIAD
 Compliance**: Full AIAD 1.0.0 specification compliance
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

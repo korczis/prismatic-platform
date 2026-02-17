@@ -501,3 +501,10 @@ config :logger, level: :debug
 ---
 
 _This documentation covers the web interface component of Prismatic Storage, providing monitoring, management, and administrative capabilities through a modern Phoenix LiveView application._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

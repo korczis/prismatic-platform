@@ -323,3 +323,10 @@ The JWT endpoint contract inconsistencies have been identified and resolved thro
 **Test Coverage**: ✅ COMPREHENSIVE
 **Backward Compatibility**: ✅ MAINTAINED
 **Production Readiness**: ✅ VERIFIED
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

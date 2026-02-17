@@ -617,3 +617,10 @@ See individual module documentation:
 **Document Status**: LOCKED DOWN - Production Ready
 **Last Updated**: 2025-11-17
 **Maintained By**: ALPHA Squad (database-core-specialist)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

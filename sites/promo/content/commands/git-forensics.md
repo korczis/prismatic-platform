@@ -230,3 +230,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/email-osint](@/commands/email-osint.md) - Email-based OSINT gathering with breach correlation and social profiling
 - [/ma-analyze](@/commands/ma-analyze.md) - Comprehensive M&A analysis including financial, legal and operational review
 - [/google-hacking](@/commands/google-hacking.md) - Google dorking and advanced search intelligence extraction
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -257,3 +257,10 @@ This provides a complete, accurate, and auditable view of workspace billing and 
 **Intelligence Classification**: CONFIRMED OPERATIONAL
 **Confidence Level**: 100%
 **Evidence Quality**: DIRECT SOURCE CODE VERIFICATION
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

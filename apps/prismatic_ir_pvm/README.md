@@ -1,125 +1,131 @@
-# Prismatic IR/PVM
+# Prismatic IR/PVM (`prismatic_ir_pvm`) - Intermediate Representation & Process Virtual Machine
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+[![Status](https://img.shields.io/badge/Status-production-green.svg)]()
+[![Domain](https://img.shields.io/badge/Domain-workflow%20automation-blue.svg)]()
 
-**Intermediate Representation & Process Virtual Machine** - A revolutionary workflow engine that converts natural language into executable bytecode.
+## Abstract
 
-## Navigation
-
-- **[Apps Overview](../README.md)** - All applications
-- **[Platform Root](../../README.md)** - Main documentation
-- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
-- **[Logic Prolog](../prismatic_logic_prolog/README.md)** - Prolog inference engine
-- **[Lean4](../prismatic_lean4/README.md)** - Formal verification
+`prismatic_ir_pvm` is a revolutionary workflow engine within the Prismatic Platform, designed to bridge the gap between human intent and machine execution for complex, dynamic processes. It features an advanced architecture capable of converting natural language descriptions into structured Intermediate Representation (IR), compiling this IR into optimized bytecode for a custom Process Virtual Machine (PVM), and executing these workflows with robust state management and LLM integration. Positioned at the forefront of AI-driven automation, `prismatic_ir_pvm` enables the platform to autonomously generate, verify, and execute multi-step tasks, critical for dynamic intelligence operations, agent orchestration, and ensuring computational semantics reflect original human intent.
 
 ---
 
-## Overview
+## 1. Theoretical Foundation
 
-Prismatic IR/PVM is a backend service that provides:
+### 1.1 Problem Statement
 
-- **IR Generation**: Convert natural language descriptions into structured Intermediate Representation
-- **PVM Compilation**: Transform IR into optimized bytecode for the Process Virtual Machine
-- **Workflow Execution**: Execute compiled workflows with state management and error handling
-- **LLM Integration**: Support for multiple LLM providers (Anthropic Claude, OpenAI, local models)
-- **MCP Support**: Model Context Protocol integration for advanced context management
+Automating complex, multi-step workflows in dynamic environments—especially those involving human-AI collaboration—presents significant challenges. Traditional scripting often lacks flexibility and robustness, while direct AI control can be opaque and hard to verify. `prismatic_ir_pvm` addresses these by integrating principles from compiler theory, virtual machine design, and natural language processing:
 
-## Architecture
+-   **Intermediate Representation (IR) in Compilers & Workflows:** At its core, `prismatic_ir_pvm` leverages the concept of an Intermediate Representation (IR) – an abstract, structured representation of a program or workflow that sits between the source (natural language) and the target (PVM bytecode). IRs are crucial for optimization, portability, and analysis, allowing complex workflows to be formally defined, validated, and transformed before execution.
+-   **Process Virtual Machines (PVMs) & Runtime Environments:** The Process Virtual Machine (PVM) is a custom, stack-based virtual machine specifically designed for executing workflow bytecode. This specialized VM provides a secure, isolated, and deterministic runtime environment for workflows, abstracting away underlying system complexities. Its design enables robust state management, checkpointing, and error recovery, essential for long-running, mission-critical operations.
+-   **Natural Language to Code/Workflow Generation:** Addresses the profound challenge of translating high-level, often ambiguous, natural language descriptions of tasks into precise, executable code or structured workflows. It employs sophisticated [Large Language Models (LLMs)](#llm-large-language-model) and [Natural Language Processing (NLP)](#natural-language-processing-nlp) techniques (from [prismatic_3nl](#prismatic_3nl)) for semantic parsing and IR generation, effectively bridging the human-machine communication divide.
+-   **Computational Semantics & Workflow Verification:** Ensures that the executed workflow accurately and reliably reflects the original natural language intent. This involves applying principles of computational semantics to the IR and PVM bytecode, enabling potential formal verification of workflow correctness and adherence to safety or alignment protocols.
+-   **Model-Context Protocol (MCP) & Context Management:** Deep integration with the [Model-Context Protocol (MCP)](#mcp-model-context-protocol) facilitates advanced context management for LLM-driven IR generation. This allows the system to maintain coherence and state across iterative refinement cycles of workflow definition and execution, crucial for complex, interactive automation.
+-   **AI-Driven Automation & Human-in-the-Loop:** `prismatic_ir_pvm` enables highly autonomous, AI-driven automation while providing clear interfaces for human oversight and intervention. This hybrid approach allows AI to rapidly generate and execute workflows, with human intelligence providing validation and strategic guidance where necessary.
 
-```
-┌─────────────────┐      ┌──────────────┐      ┌─────────────┐
-│  Natural Lang   │─────▶│  IR Generator │─────▶│   IR Case   │
-│  Description    │      │  (LLM-based)  │      │  (Nodes +   │
-└─────────────────┘      └──────────────┘      │   Edges)    │
-                                                └──────┬──────┘
-                                                       │
-                                                       ▼
-                         ┌──────────────┐      ┌─────────────┐
-                         │ PVM Executor │◀─────│ PVM Compiler│
-                         │  (Runtime)   │      │  (Bytecode) │
-                         └──────────────┘      └─────────────┘
-```
+---
 
-## Features
+## 2. Architecture & Design
 
-### IR (Intermediate Representation)
-- Graph-based workflow representation
-- Node types: Start, Action, Decision, Loop, End
-- Edge types: Sequential, Conditional, Parallel
-- Validation and optimization
-- Serialization (JSON/YAML)
+`prismatic_ir_pvm` provides a complete end-to-end solution for AI-driven workflow automation, from natural language intent to secure, verifiable execution.
 
-### PVM (Process Virtual Machine)
-- Stack-based bytecode execution
-- Instructions: Push, Pop, Call, Branch, Loop, Store, Load
-- State management and checkpointing
-- Error handling and recovery
-- Execution history and audit trails
+### 2.1 System Composition
 
-### LLM Integration
-- **Anthropic Claude**: Primary provider (Claude 3.5 Sonnet)
-- **OpenAI GPT-4**: Alternative provider
-- **Local Models**: Ollama, LM Studio support
-- Rate limiting and retry logic
-- Streaming support
+```mermaid
+graph TD
+    subgraph Human/AI Intent
+        A[Natural Language Description (Human/LLM)] --> B{LLM-based IR Generator};
+        C[Structured Workflow Definition (e.g., JSON)] --> D[IR Parser/Validator];
+    end
 
-### MCP (Model Context Protocol)
-- Tool registry and management
-- Context sharing across LLM calls
-- Integration with external tools
-- Persistent context storage
+    subgraph "Prismatic IR/PVM (prismatic_ir_pvm)"
+        B -- Produces --> E[Intermediate Representation (IR)];
+        D -- Produces --> E;
+        E -- Submitted To --> F[PVM Compiler];
+        F -- Generates --> G[PVM Bytecode];
+        G -- Executed By --> H[PVM Executor (Runtime)];
+        H -- Interacts With --> I[External Services/APIs];
+        H -- Manages --> J[Workflow State & Checkpointing];
+        H -- Records --> K[Execution History & Audit Trails];
+    end
 
-## Quick Start
+    subgraph Prismatic Platform Services
+        B -- Leverages --> L[LLM Providers (prismatic_claude)];
+        L -- Uses --> M[MCP (Model Context Protocol)];
+        B -- Uses --> N[Prismatic 3NL (NLP)];
+        K -- Stores In --> O[Prismatic Storage];
+        K -- Audited By --> P[Prismatic Audit];
+        E -- Verified By --> Q[Prismatic Lean4];
+        H -- Reasoning By --> R[Prismatic Logic Prolog];
+        H -- Context From --> S[Prismatic Blackboard];
+        H -- Guided By --> T[Prismatic AI Alignment Core];
+        H -- Monitored By --> U[App AI Safety];
+        H -- Traced By --> V[App AI Transparency];
+        H -- Exposes Status Via --> W[Prismatic API (/api)];
+        H -- Utilizes --> X[Prismatic Core (Utilities)];
+    end
 
-### Local Development
-
-```bash
-# Clone and setup
-git clone <repo-url>
-cd apps/prismatic_ir_pvm
-
-# Copy environment template
-cp .env.example .env
-
-# Edit .env and add your API keys
-# Required: ANTHROPIC_API_KEY or OPENAI_API_KEY
-
-# Start development environment
-./scripts/dev/docker-up.sh
-
-# Run tests
-mix test
-
-# Start interactive shell
-iex -S mix
-```
-
-### Docker Development
-
-```bash
-# Start all services
-docker-compose up
-
-# View logs
-docker-compose logs -f ir_pvm
-
-# Run tests in container
-docker-compose exec ir_pvm mix test
-
-# Stop services
-docker-compose down
+    style B fill:#fff,stroke:#333,stroke-width:2px
+    style D fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style E fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style F fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style G fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style H fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style I fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style J fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style K fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style L fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style M fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style N fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style O fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style P fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style Q fill:#fff,stroke:#333,stroke:#333,stroke:#333,stroke-width:2px
+    style R fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style S fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style T fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style U fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style V fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style W fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style X fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
 ```
 
-## Usage Examples
+### 2.2 Key Features
 
-### Generate IR from Natural Language
+-   **IR (Intermediate Representation) Generation**: Converts natural language descriptions of workflows into a graph-based, structured IR (nodes, edges) suitable for formal analysis and optimization.
+-   **PVM (Process Virtual Machine) Compilation**: Transforms the IR into optimized, stack-based bytecode designed for efficient and deterministic execution on the custom Process Virtual Machine.
+-   **Workflow Execution Engine**: Executes compiled PVM programs with robust state management, checkpointing, error handling, and recovery mechanisms for long-running workflows.
+-   **LLM Integration**: Seamlessly integrates with multiple [Large Language Models (LLMs)](#llm-large-language-model) (Anthropic Claude, OpenAI, local models) for advanced natural language understanding and IR generation from human intent.
+-   **MCP (Model-Context Protocol) Support**: Leverages [MCP (Model-Context Protocol)](#mcp-model-context-protocol) for sophisticated context management during LLM interactions, ensuring coherence and state preservation in iterative workflow definition.
+-   **Workflow Verification**: Supports validation of IR structure and PVM bytecode, with hooks for formal verification using [Lean4](#lean4) ([prismatic_lean4](#prismatic_lean4)) to ensure correctness and safety properties.
+-   **Execution History & Audit Trails**: Maintains detailed, auditable records of all workflow executions, including state transitions, decisions made, and LLM interactions, for transparency and debugging.
 
+---
+
+## 3. Platform Integration & Usage
+
+`prismatic_ir_pvm` is a core enabler for the Prismatic Platform's AI-driven automation capabilities, transforming natural language intent into verifiable, executable workflows.
+
+-   **[Prismatic API (`/api`)]**: Workflow generation, compilation, and execution services are exposed via the `prismatic_api`, enabling programmatic access for various platform components and external automation tools.
+-   **[Prismatic Academy (`/academy`)]**: The Academy offers specialized modules on compiler design, virtual machines, natural language to code generation, and AI workflow automation, utilizing `prismatic_ir_pvm` for practical demonstrations.
+-   **[Prismatic IDE (`/ide`)]**: Developers use the IDE to define and visualize IR, debug PVM bytecode, create custom workflow logic, and interactively generate executable processes from natural language descriptions.
+-   **[Prismatic Labs (`/labs`)]**: The Labs environment is crucial for simulating complex workflow execution scenarios, stress-testing the PVM runtime under various conditions, and benchmarking the efficiency and reliability of LLM-based IR generation.
+-   **[Prismatic Core (`prismatic_core`)]**: `prismatic_ir_pvm` relies on `prismatic_core` for foundational utilities, ensuring consistent logging, telemetry integration, and adherence to platform-wide standards.
+-   **[Prismatic Agents (`prismatic_agents`)]**: AI agents utilize `prismatic_ir_pvm` to execute complex, multi-step tasks derived from natural language intent, allowing them to perform sophisticated operations in a verifiable and structured manner.
+-   **[Prismatic 3NL (`prismatic_3nl`)]**: Serves as the advanced natural language processing (NLP) and natural language understanding (NLU) layer, converting human language descriptions into structured inputs suitable for `prismatic_ir_pvm`'s IR generation.
+-   **[Prismatic Logic Prolog (`prismatic_logic_prolog`)]**: Integrated for formal logic and reasoning components within the IR/PVM, particularly for evaluating decision nodes and ensuring logical consistency of workflows.
+-   **[Prismatic Lean4 (`prismatic_lean4`)]**: Provides the theorem proving capabilities for formal verification of IR properties and PVM bytecode, ensuring mathematical correctness and safety of workflows.
+-   **[Prismatic Blackboard (`prismatic_blackboard`)]**: Used for robust state management and contextual information during workflow execution, enabling complex, long-running processes to maintain coherence.
+-   **[Prismatic Claude (`prismatic_claude`)]**: Integrated as a primary LLM provider for `prismatic_ir_pvm`'s IR generation, leveraging its advanced language understanding and generation capabilities.
+-   **[Prismatic AI Alignment Core (`prismatic_ai_alignment_core`)]**: Ensures that the generated workflows align with human intent and ethical guidelines, providing mechanisms for monitoring workflow execution for potential misalignments.
+-   **[App AI Safety (`app_ai_safety`)]**: Monitors workflow execution for safety-critical operations, detecting and mitigating risks related to unintended actions or violations of safety constraints.
+-   **[App AI Transparency (`app_ai_transparency`)]**: Provides comprehensive audit trails for all workflow generation and execution activities, ensuring accountability and traceability in AI-driven automation.
+
+### 3.1 Quick Start
+
+#### Generate IR from Natural Language
 ```elixir
-# Start an interactive shell
-iex -S mix
-
-# Generate IR from description
+# Generate Intermediate Representation (IR) from a natural language description
 {:ok, ir_case} = PrismaticIrPvm.Workflows.generate_ir_from_description("""
 Create a workflow that:
 1. Fetches user data from API
@@ -133,34 +139,31 @@ Create a workflow that:
 IO.inspect(ir_case)
 ```
 
-### Compile IR to PVM Bytecode
-
+#### Compile IR to PVM Bytecode
 ```elixir
-# Compile IR to bytecode
+# Compile the generated IR into optimized bytecode for the Process Virtual Machine
 {:ok, program} = PrismaticIrPvm.Workflows.compile_ir_to_pvm(ir_case)
 
-# View compiled bytecode
+# View compiled bytecode instructions
 IO.inspect(program.instructions)
 ```
 
-### Execute PVM Program
-
+#### Execute PVM Program
 ```elixir
-# Execute with initial state
+# Execute the compiled PVM program with an initial state
 {:ok, execution} = PrismaticIrPvm.Workflows.execute_program(
   program,
   %{user_id: 123, api_url: "https://api.example.com"}
 )
 
-# Check execution status
-IO.inspect(execution.status)  # :completed, :running, :failed
+# Check execution status and retrieve results
+IO.inspect(execution.status)  # E.g., :completed, :running, :failed
 IO.inspect(execution.result)
 ```
 
-### Complete End-to-End Workflow
-
+#### Complete End-to-End Workflow (Generate, Compile, Execute)
 ```elixir
-# Generate, compile, and execute in one step
+# Automatically generate, compile, and execute a workflow from natural language in one step
 {:ok, result} = PrismaticIrPvm.Workflows.create_and_execute("""
 Process customer order:
 1. Validate order data
@@ -173,295 +176,30 @@ Process customer order:
 IO.inspect(result)
 ```
 
-## Configuration
-
-### Environment Variables
-
-```bash
-# Database
-DATABASE_URL=postgresql://user:pass@host/db
-POOL_SIZE=10
-
-# LLM Provider
-LLM_PROVIDER=anthropic  # Options: anthropic, openai, local, ollama
-ANTHROPIC_API_KEY=sk-ant-your-key
-OPENAI_API_KEY=sk-your-key
-
-# LLM Configuration
-LLM_MAX_RETRIES=3
-LLM_TIMEOUT_MS=30000
-LLM_RATE_LIMIT_PER_MINUTE=50
-
-# MCP
-MCP_ENABLED=true
-MCP_REGISTRY_PATH=priv/mcp_registry
-
-# Monitoring
-TELEMETRY_ENABLED=true
-LOG_LEVEL=debug
-```
-
-### Runtime Configuration
-
-```elixir
-# config/runtime.exs
-config :prismatic_ir_pvm,
-  llm_provider: System.get_env("LLM_PROVIDER", "anthropic"),
-  llm_max_retries: String.to_integer(System.get_env("LLM_MAX_RETRIES", "3")),
-  mcp_enabled: System.get_env("MCP_ENABLED", "true") == "true"
-```
-
-## Deployment
-
-### Fly.io Staging
-
-```bash
-# First time setup
-flyctl auth login
-flyctl apps create prismatic-ir-pvm-staging
-flyctl postgres create --name prismatic-ir-pvm-staging-db
-flyctl postgres attach prismatic-ir-pvm-staging-db
-flyctl secrets set ANTHROPIC_API_KEY="your-key"
-
-# Deploy
-flyctl deploy --config fly.staging.toml
-
-# Check status
-flyctl status --config fly.staging.toml
-
-# View logs
-flyctl logs --config fly.staging.toml
-```
-
-### Fly.io Production
-
-```bash
-# First time setup
-flyctl apps create prismatic-ir-pvm-production
-flyctl postgres create --name prismatic-ir-pvm-production-db --initial-cluster-size 2
-flyctl postgres attach prismatic-ir-pvm-production-db
-flyctl secrets set ANTHROPIC_API_KEY="***REMOVED***"
-
-# Deploy with zero downtime
-flyctl deploy --config fly.production.toml
-
-# Scale horizontally
-flyctl scale count 2 --config fly.production.toml
-```
-
-See [DEPLOYMENT.md](docs/DEPLOYMENT.md) for complete deployment guide.
-
-## Testing
-
-### Run Tests
-
-```bash
-# All tests
-mix test
-
-# Specific test file
-mix test test/ir/validator_test.exs
-
-# With coverage
-mix test --cover
-
-# Watch mode
-mix test.watch
-```
-
-### Test Coverage
-
-```bash
-# Generate coverage report
-mix coveralls
-
-# HTML report
-mix coveralls.html
-open cover/excoveralls.html
-```
-
-## API Documentation
-
-### IR API
-
-```elixir
-# Create IR case
-{:ok, ir_case} = IR.Case.new("workflow-1", "Process order")
-
-# Add node
-{:ok, ir_case} = IR.Case.add_node(ir_case, %IR.Node{
-  id: "node-1",
-  type: :action,
-  action: :validate_order
-})
-
-# Add edge
-{:ok, ir_case} = IR.Case.add_edge(ir_case, %IR.Edge{
-  from: "start",
-  to: "node-1",
-  type: :sequential
-})
-
-# Validate
-{:ok, _} = IR.Validator.validate(ir_case)
-```
-
-### PVM API
-
-```elixir
-# Create program
-program = PVM.Program.new()
-
-# Add instructions
-program = PVM.Program.add_instruction(program, {:push, 42})
-program = PVM.Program.add_instruction(program, {:store, :result})
-
-# Execute
-{:ok, runtime} = PVM.Runtime.execute(program, %{})
-
-# Get result
-result = PVM.Runtime.get_var(runtime, :result)
-```
-
-### LLM API
-
-```elixir
-# Generate IR using LLM
-{:ok, ir_json} = LLM.IRGenerator.generate("""
-Create a workflow that processes customer feedback
-""")
-
-# Parse IR
-{:ok, ir_case} = Jason.decode(ir_json)
-```
-
-## Performance
-
-### Benchmarks
-
-| Operation | Time (avg) | Throughput |
-|-----------|------------|------------|
-| IR Generation | 2-5s | 12-20/min |
-| PVM Compilation | 10-50ms | 1000+/sec |
-| PVM Execution | 1-100ms | 500-10000/sec |
-
-### Optimization Tips
-
-1. **Caching**: Cache compiled PVM programs
-2. **Batching**: Batch multiple IR generations
-3. **Pooling**: Use database connection pooling
-4. **Streaming**: Use streaming for large workflows
-5. **Parallelization**: Execute independent nodes in parallel
-
-## Monitoring
-
-### Health Checks
-
-```bash
-# Docker
-docker exec ir-pvm /usr/local/bin/healthcheck
-
-# Fly.io
-flyctl ssh console --config fly.staging.toml -C "/usr/local/bin/healthcheck"
-```
-
-### Metrics
-
-```elixir
-# From IEx console
-:observer.start()
-
-# Check telemetry events
-:telemetry.list_handlers([:prismatic_ir_pvm])
-
-# Database stats
-PrismaticIrPvm.Repo.query("SELECT * FROM pg_stat_activity")
-```
-
-## Troubleshooting
-
-### Common Issues
-
-**LLM API Errors**
-```bash
-# Check API key
-echo $ANTHROPIC_API_KEY
-
-# Test connection
-curl https://api.anthropic.com/v1/messages \
-  -H "x-api-key: $ANTHROPIC_API_KEY" \
-  -H "Content-Type: application/json"
-```
-
-**Database Connection**
-```bash
-# Check connection
-mix run -e "PrismaticIrPvm.Repo.query!(\"SELECT 1\")"
-
-# Reset database
-mix ecto.drop && mix ecto.create && mix ecto.migrate
-```
-
-**Memory Issues**
-```bash
-# Increase VM memory
-export ERL_AFLAGS="+hms 32M"
-
-# Monitor memory
-:observer.start()
-```
-
-## Contributing
-
-See [CONTRIBUTING.md](../../CONTRIBUTING.md) for contribution guidelines.
-
-## License
-
-See [LICENSE](../../LICENSE) for details.
-
-## Resources
-
-- [Deployment Guide](docs/DEPLOYMENT.md)
-- [Architecture Documentation](docs/ARCHITECTURE.md)
-- [API Reference](https://hexdocs.pm/prismatic_ir_pvm)
-- [Elixir Guides](https://elixir-lang.org/getting-started/introduction.html)
-- [Phoenix Framework](https://www.phoenixframework.org/)
-
-## Support
-
-- GitHub Issues: [Issues](https://github.com/your-org/prismatic-platform/issues)
-- Email: support@prismatic-platform.com
-- Docs: [Documentation](https://docs.prismatic-platform.com)
-
-## AIAD Integration
-
-### Related Agents
-- **[ir-compiler-specialist](.aiad/agents/)** - IR compilation expertise
-- **[pvm-executor-agent](.aiad/agents/)** - PVM execution coordination
-- **[workflow-orchestrator](.aiad/agents/)** - Workflow management
-
-### Related Commands
-- **/ir-generate** - Generate IR from natural language
-- **/ir-validate** - Validate IR programs
-- **/pvm-compile** - Compile IR to PVM bytecode
-- **/pvm-execute** - Execute PVM programs
-
-### Doctrine Compliance
-- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
-- **NABLA Integration** - Epistemic uncertainty handling
-- **Darwinization** - Evolutionary workflow optimization
-
-## Links
-
-- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture
-- **[Logic Prolog](../prismatic_logic_prolog/README.md)** - Inference engine
-- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
-- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
+---
+
+## 4. Key Modules
+
+-   `PrismaticIrPvm.IR.Generator`: The LLM-based engine for converting natural language into structured Intermediate Representation.
+-   `PrismaticIrPvm.IR.Validator`: Ensures the logical consistency and structural integrity of generated IR.
+-   `PrismaticIrPvm.PVM.Compiler`: Transforms validated IR into optimized, stack-based PVM bytecode.
+-   `PrismaticIrPvm.PVM.Executor`: The core runtime engine for executing PVM bytecode with robust state management.
+-   `PrismaticIrPvm.LLM.Client`: Manages integration with various Large Language Model providers (Anthropic Claude, OpenAI, local models).
+-   `PrismaticIrPvm.MCP.Adapter`: Facilitates advanced context management using the Model-Context Protocol during LLM interactions.
+-   `PrismaticIrPvm.Workflows`: Provides high-level APIs for end-to-end workflow creation, compilation, and execution.
+-   `PrismaticIrPvm.Telemetry`: Integrates with the platform's telemetry system for monitoring workflow execution and performance.
 
 ---
 
-*Part of [Prismatic Platform](../../README.md) - Enterprise-grade AI Infrastructure*
+## 5. References
 
-**Version**: 0.1.0
-**Last Updated**: 2024-11-14
-**Maintainer**: Prismatic Platform Team
+-   [Intermediate Representation (IR) - Wikipedia](https://en.wikipedia.org/wiki/Intermediate_representation)
+-   [Virtual Machine - Wikipedia](https://en.wikipedia.org/wiki/Virtual_machine)
+-   [Natural Language to Code Generation - IEEE Xplore](https://ieeexplore.ieee.org/document/9253724) (conceptual link)
+-   [Computational Semantics - Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/semantics-computational/)
+-   **[Back to Apps Overview](../README.md)**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*

@@ -30,3 +30,10 @@ The [Labs](/labs) page and the DD investigation dashboard display triple-check s
 - [Signal Plurality](@/glossary/signal-plurality.md) - Minimum evidence requirement for beliefs
 - [Provenance Mandatory](@/glossary/provenance-mandatory.md) - Traceability requirement for all evidence
 - [Entity Resolution](@/glossary/entity-resolution.md) - Cross-source identity resolution leveraging triple-check
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

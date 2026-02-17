@@ -140,3 +140,10 @@ The JWT contract consistency test suite provides comprehensive coverage of all i
 5. ✅ Viral thresholds and scoring are transparent to users
 
 The test suite serves as both regression prevention and contract documentation, ensuring the JWT endpoint maintains consistency for all API consumers.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

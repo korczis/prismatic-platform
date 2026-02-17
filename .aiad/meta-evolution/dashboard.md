@@ -823,3 +823,10 @@ SAFETY-FIRST:   "Human oversight preserved. Reversibility maintained. Values ali
 **Data Retention**: 180 days (quantum persistence)
 **Export**: `/meta-evolve status --export json --quantum`
 **Singularity Monitor**: `/meta-evolve singularity --monitor --continuous`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

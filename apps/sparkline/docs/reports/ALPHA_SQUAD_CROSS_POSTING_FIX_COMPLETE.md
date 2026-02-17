@@ -52,3 +52,10 @@ While this fix prevents duplicates at the Builder level, consider also fixing at
 
 ## Mission Complete
 The cross-posting strategy will no longer produce duplicate platform recommendations. The fix is backward-compatible and thoroughly tested.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

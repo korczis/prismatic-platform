@@ -244,3 +244,10 @@ The platform also benefits from Meilisearch's multi-search capability, which all
 - [prismatic_storage_meilisearch](@/apps/prismatic-storage-meilisearch.md) - Meilisearch storage adapter implementing the search behaviour
 - [prismatic_web](@/apps/prismatic-web.md) - Search UI components and [Phoenix LiveView](@/technologies/phoenix-liveview.md) search integration
 - [prismatic_meilisearch](@/apps/prismatic-meilisearch.md) - Meilisearch client and index management
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

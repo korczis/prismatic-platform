@@ -185,3 +185,10 @@ The manipulation detection system integrates with:
 ---
 
 **NO MERCY, NO DOUBTS** - Detect and defend. Never create or deploy.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

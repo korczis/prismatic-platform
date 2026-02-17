@@ -128,3 +128,10 @@ This implementation ensures that when `VISION_NO_MOCK=1` is set:
 - ✅ Comprehensive logging for debugging
 
 **Status: PRODUCTION READY** 🚀
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

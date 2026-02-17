@@ -208,3 +208,10 @@ Each component runs as an independent OTP process with supervision, ensuring tha
 - Agent operations tracked via [Telemetry Integration](@/capabilities/telemetry-integration.md)
 - Supports [Color Teams](@/capabilities/color-teams.md) with external threat surface data
 - Automated through [AIAD Standard](@/capabilities/aiad-standard.md) agent orchestration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

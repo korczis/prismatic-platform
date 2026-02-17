@@ -281,3 +281,10 @@ The Society Coordinator evaluates each society against standardized performance 
 ## Authority Level
 
 **L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority to create, modify, and dissolve epistemic societies and manage their collective intelligence protocols.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

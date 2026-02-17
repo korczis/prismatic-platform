@@ -336,3 +336,10 @@ The implementation exceeds all requirements with textbook tactical excellence, d
 **Test Framework**: ExUnit + Wallaby + StreamData
 **Coverage Tool**: ExCoveralls
 **Date Completed**: 2024-12-17
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

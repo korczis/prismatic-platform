@@ -488,3 +488,10 @@ config :prismatic_tracking, privacy: [
 **Classification**: Strategic Intelligence Platform Enhancement
 
 *Built with precision. Designed for privacy. Ready for intelligence operations.* 🎯
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

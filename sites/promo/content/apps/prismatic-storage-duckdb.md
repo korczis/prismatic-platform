@@ -156,3 +156,10 @@ DuckDB operations carry full provenance metadata through telemetry events. Query
 - [Prismatic Storage ETS](@/apps/prismatic-storage-ets.md) -- In-memory adapter for hot path data
 - [Prismatic Storage Ecto](@/apps/prismatic-storage-ecto.md) -- PostgreSQL adapter for transactional workloads
 - [Prismatic Storage](@/apps/prismatic-storage.md) -- Unified storage coordination layer
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

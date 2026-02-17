@@ -199,3 +199,10 @@ This is ready for deployment to staging:
 - Workspace validation mirrors `create_jwt` exactly for consistency
 - Auto-provisioning prevents 409 errors when API keys don't exist
 - Response format is identical to API key endpoint for easy migration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

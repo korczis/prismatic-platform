@@ -309,3 +309,10 @@ Based on `--level`:
 - `.aiad/meta-evolution/bidirectional-feedback-network.md`
 - `.aiad/meta-evolution/mycelial-mendel-fusion.md`
 - `.aiad/meta-evolution/agent-genealogy.md`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

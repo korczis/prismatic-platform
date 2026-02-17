@@ -404,3 +404,10 @@ It exists as the **single source of truth** for Epistemic Engine behavior. Any d
 **Generated**: 2026-02-05 13:01 UTC
 **Document**: `EPISTEMIC_ENGINE_IMPLEMENTATION_REPORT_2026-02-05.md`
 **Location**: `/apps/ai_drift/docs/`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

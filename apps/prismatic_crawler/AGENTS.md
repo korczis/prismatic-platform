@@ -1474,3 +1474,10 @@ For more information:
 - **[CLAUDE.md](./CLAUDE.md)** - Comprehensive API reference
 - **[Agent Registry](../../../.claude/AGENT_REGISTRY.md)** - Complete agent catalog
 - **[Root CLAUDE.md](../../CLAUDE.md)** - Platform-wide agent policy
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

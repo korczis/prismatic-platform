@@ -144,3 +144,10 @@ end
 ## Enforcement
 
 The coordinator enforces compliance with the [NO MERCY](@/glossary/no-mercy.md) doctrine across all mycelial subsystems: no subsystem is permitted to leave degraded conditions unaddressed, no optimization is accepted without measurable improvement evidence, and no coordination conflict is resolved by compromise that degrades either subsystem's effectiveness. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that all coordination decisions are traceable to specific network state observations and strategic objective evaluations. The [Trinity Gate](@/glossary/trinity-gate.md) validates coordination plans for structural, logical, and formal consistency before execution. The [NABLA Infinity](@/glossary/nabla-infinity.md) framework ensures that contradictory subsystem signals are preserved and analyzed rather than averaged, maintaining epistemic integrity in coordination decisions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

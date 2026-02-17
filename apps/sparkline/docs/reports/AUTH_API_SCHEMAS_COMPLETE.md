@@ -103,3 +103,10 @@ mix openapi.spec.json
 **Mission Status**: ✅ COMPLETE
 **Quality**: Production-ready with full test coverage
 **Next Steps**: Controller integration for automatic API documentation generation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

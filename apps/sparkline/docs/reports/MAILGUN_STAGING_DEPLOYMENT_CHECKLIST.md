@@ -200,3 +200,10 @@ For issues or questions:
 **Implementation Status**: READY FOR DEPLOYMENT ✅
 **Risk Level**: LOW (staging only, production unaffected)
 **Rollback Time**: < 1 minute (disable via environment variable)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

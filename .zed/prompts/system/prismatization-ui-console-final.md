@@ -183,3 +183,9 @@ NOTES
 	•	Tahle konzole musí být první místo, kam se dívá Guardian i Enforcer.
 	•	Každá akce v UI musí generovat důkaz. Bez toho je to jen hezký dashboard, což fakt nechceme.
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

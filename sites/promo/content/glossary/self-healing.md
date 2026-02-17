@@ -172,3 +172,10 @@ Autoevolve is the platform's immune memory -- where autoheal fights the current 
 - [Architecture](@/architecture/_index.md) -- Platform resilience architecture
 - [Technologies](@/technologies/_index.md) -- BEAM VM and OTP self-healing capabilities
 - [Capabilities](@/capabilities/_index.md) -- Platform autonomous operation capabilities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

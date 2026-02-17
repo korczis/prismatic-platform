@@ -205,3 +205,10 @@ The cost reduction from Strategy A to Strategy D is 74.5% ($0.47 to $0.12), exce
 - [EASM Discovery](@/lab/easm-discovery.md) -- External attack surface mapping using OSINT providers
 - [Storage Benchmarks](@/lab/storage-benchmarks.md) -- Where OSINT results are stored and queried
 - [Drift Detection](@/lab/drift-detection.md) -- Detecting OSINT provider quality degradation over time
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

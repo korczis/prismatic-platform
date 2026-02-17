@@ -113,3 +113,10 @@ LLM_FALLBACK_PROVIDERS="lm_studio,openai,anthropic"
 **Policy Status**: ✅ **ACTIVE**
 **Next Review**: 2025-12-11
 **Authority**: ARCHER SUPREME Local LLM Integration Mission
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

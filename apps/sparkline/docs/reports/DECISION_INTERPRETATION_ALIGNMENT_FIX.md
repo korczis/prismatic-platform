@@ -117,3 +117,10 @@ All tests passing (3 tests, 0 failures).
 ## Mission Complete
 
 The decision/interpretation alignment issue has been successfully resolved. The template-based interpretation now correctly reflects the analysis decision with appropriate issue descriptions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

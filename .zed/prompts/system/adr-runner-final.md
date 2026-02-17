@@ -194,3 +194,10 @@ observed through UI, and remembered forever.
 | **Napojení** | Auto-Prismatizer, Self-Healing Kernel, MCP/Tidewave orchestrátor |
 | **Výstupy** | Artefakty běhu, reporty, evidence v Blackboardu, UI logy |
 | **Cíl** | Každé ADR má spustitelnou pipeline s verifikací a telemetrií |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -612,3 +612,10 @@ apps/prismatic/
 ---
 
 **This architecture enables the Prismatic Platform to handle ANY intelligence use case through configuration, not code changes.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

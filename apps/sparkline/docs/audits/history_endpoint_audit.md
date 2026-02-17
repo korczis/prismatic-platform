@@ -343,3 +343,10 @@ All commands executed successfully with outputs documented inline above.
 ## Conclusion
 
 The history endpoint is vulnerable to 500 errors when `current_workspace_id` is nil, which can occur when JWT authentication succeeds but workspace loading fails. This is a known issue pattern that was fixed in other controllers (commit 845133617) but not yet applied to the history controller. The fix is straightforward: add nil checking before using workspace_id, following the same pattern used in the recent JWT fixes.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

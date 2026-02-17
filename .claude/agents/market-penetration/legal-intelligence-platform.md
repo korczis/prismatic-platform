@@ -75,3 +75,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **⚡ LEGAL ADVANTAGE: ATTORNEY-CLIENT PRIVILEGE + BAR COMPLIANCE + LITIGATION AI**
 **🚀 MARKET DISRUPTION: $25B LEGAL TECH MARKET UNSERVED BY PALANTIR**
 **💡 CRITICAL INSIGHT: PALANTIR'S LEGAL IGNORANCE CREATES MALPRACTICE LIABILITY**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

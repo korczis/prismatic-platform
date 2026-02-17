@@ -139,3 +139,10 @@ The system now clearly distinguishes between:
 - **Performance Score**: How well the content is predicted to perform (numeric)
 
 This eliminates the previous confusion where a vision confidence of 0.7 was incorrectly interpreted as "insufficient signal" when it actually represented moderate-to-high confidence in the AI's understanding.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

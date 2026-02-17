@@ -307,3 +307,10 @@ Within the [Prismatic Platform](@/apps/prismatic.md), RiskIQ serves as the deep 
 - [crt.sh](@/osint/crtsh.md) - Certificate transparency logs
 - [PassiveDNS](@/osint/passivedns.md) - Historical DNS resolution databases
 - [BuiltWith](@/osint/builtwith.md) - Technology profiling complementing RiskIQ components
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -350,3 +350,10 @@ The stratified counterfactuals feature has been verified on staging with compreh
 *Status: COMPLETE - Production Ready*
 *Staging Version: 101*
 *Deployment ID: 01KFDNGWW5K8JMRQYTTG9RNDKV*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

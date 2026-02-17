@@ -377,3 +377,10 @@ Provided comprehensive roadmap with:
 **Engineer**: Claude (Performance Engineering Specialist)
 **Task Duration**: 3 hours (analysis, refactoring, comprehensive documentation)
 **Remaining Effort**: 6-10 hours (with provided patterns and templates)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

@@ -174,3 +174,10 @@ During POC execution, the coordinator publishes weekly progress reports that doc
 ## Enforcement
 
 All presales activities comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: case studies include only verified outcomes with measurable metrics, demonstration environments maintain production-quality code standards, and POC results are transparently reported without selective presentation. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that all capability claims in presales materials are verifiable against the actual platform, with [NABLA Infinity](@/glossary/nabla-infinity.md) provenance chains linking stated capabilities to implemented features.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

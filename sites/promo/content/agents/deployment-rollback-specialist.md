@@ -98,3 +98,10 @@ Drill findings remediation addresses issues discovered during drills before they
 ## Enforcement
 
 The Deployment Rollback Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Every deployment must have a tested rollback plan before it is approved for production. Rollback procedures that have not been validated in staging are rejected. Post-rollback validation must confirm full system health before the rollback is considered complete. No deployment is considered safe unless it is fully reversible. Rollback drills are mandatory and cannot be skipped or deferred. Drill findings must be remediated within the defined timeline before the next production deployment.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

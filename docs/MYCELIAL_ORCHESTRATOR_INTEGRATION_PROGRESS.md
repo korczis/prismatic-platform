@@ -394,3 +394,10 @@ mix run verify_request_orchestrator_integration.exs
 **Last Updated**: 2025-10-31
 **Next Update**: After each orchestrator integration
 **Maintainer**: Mycelial Integration Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

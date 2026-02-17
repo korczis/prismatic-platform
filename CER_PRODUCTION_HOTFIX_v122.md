@@ -86,3 +86,10 @@ The vetting button should now be fully functional:
 
 *Emergency response executed by ARCHER SUPREME / Supreme Command*
 *Zero downtime achieved through Fly.io hot deployment*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

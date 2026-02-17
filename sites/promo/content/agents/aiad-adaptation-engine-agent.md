@@ -173,3 +173,10 @@ The substitution rule library is maintained as a separate configuration module w
 - [Technologies](@/technologies/_index.md) -- Platform technology stack including supported target languages
 - [Commands](@/commands/_index.md) -- Commands including the `/inject` knowledge transfer command
 - [Applications](@/apps/_index.md) -- Platform applications providing source components for adaptation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

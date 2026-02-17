@@ -424,3 +424,10 @@ All gates (G1-G7) are **GO** for execution. No critical blockers identified. Pla
 **Recommendation**: **EXECUTE WITH SUPREME EXCELLENCE** 🏹
 
 **End of Report**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

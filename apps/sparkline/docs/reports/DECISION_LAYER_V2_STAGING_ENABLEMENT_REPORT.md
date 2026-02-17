@@ -267,3 +267,10 @@ DECISION_LAYER_V2=1
 **The implementation is production-ready pending resolution of the Fly.io deployment infrastructure issue.** Once the volume attachment issue is resolved, Decision Layer V2 will provide valuable LLM-free interpretation capabilities to enhance the analysis endpoint while maintaining complete backward compatibility.
 
 **Recommendation**: Resolve deployment infrastructure issue and proceed with staged rollout verification.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

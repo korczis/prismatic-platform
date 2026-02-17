@@ -68,3 +68,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 ---
 
 **📢 REPUTATION RISK SPECIALIST: READY FOR ADVANCED REPUTATION ANALYSIS**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

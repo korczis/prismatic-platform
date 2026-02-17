@@ -372,3 +372,10 @@ The system is ready for immediate use and can scale to support thousands of agen
 **Date**: 2025-10-01
 **Database Specialist**: Claude (Sonnet 4.5)
 **Project**: Prismatic Platform Agent System
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -473,3 +473,10 @@ Generated prismatic_perimeter_web app
 
 *Report vygenerován: 2026-02-03*
 *Status: PHASE 3 AUTHORIZED ✅ | PHASE 4 UNAUTHORIZED ⚠️*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

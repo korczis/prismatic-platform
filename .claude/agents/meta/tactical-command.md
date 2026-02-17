@@ -83,3 +83,9 @@ This agent implements DELTA Squad strategic intelligence methodologies from Wave
 
 ---
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

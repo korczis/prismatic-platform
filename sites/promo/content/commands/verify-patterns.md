@@ -253,3 +253,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/scan-mycelium](@/commands/scan-mycelium.md) - Mycelial pattern scanning across documentation and code
 - [/tech-debt](@/commands/tech-debt.md) - Technical debt analysis and elimination planning
 - [/code](@/commands/code.md) - Core coding implementation and feature development
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

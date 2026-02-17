@@ -94,3 +94,10 @@ The agent's API integration layer is covered by comprehensive contract tests tha
 ## Enforcement
 
 The GitLab API Specialist Agent operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. All API integrations must include proper error handling, retry logic, and telemetry instrumentation. No raw API calls without the adapter pattern. Webhook signatures must be cryptographically verified before processing. API tokens are rotated on schedule with zero tolerance for expired credentials in production. Rate limit violations trigger immediate request throttling without exception. Every API interaction must be traceable through audit logs with full provenance from requesting agent through API call to response processing.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

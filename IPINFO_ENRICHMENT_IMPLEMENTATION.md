@@ -244,3 +244,10 @@ Based on implementation:
 The IPInfo enrichment provider has been successfully implemented with all required features. The
 system is production-ready and can enrich visitor IP addresses with geolocation and organization
 data, persisting results for future use.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

@@ -451,3 +451,10 @@ end
 This command operates with supreme strategic authority for ChatGPT workflow orchestration, ensuring
 optimal coordination of complex consultation workflows with mycelial integration excellence and
 platform-wide knowledge advancement.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

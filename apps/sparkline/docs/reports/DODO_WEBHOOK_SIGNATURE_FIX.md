@@ -93,3 +93,10 @@ The signature verification follows Dodo's official specification:
 - DODO_WEBHOOK_SECRET remains the same
 - Backward compatible with any existing integrations
 - Ready for production deployment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

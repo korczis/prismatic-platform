@@ -341,3 +341,10 @@ knowledge_artifacts:
 **Agent Authority**: Domain Expertise - OSINT Performance Specialist **Deployment Status**:
 Production Ready **Last Updated**: 2025-12-28 **Evolution**: 3NL Refined Methodology v1.0
 **Coverage**: 120 adapters × 7 suites = 840 benchmarks (ENFORCED)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

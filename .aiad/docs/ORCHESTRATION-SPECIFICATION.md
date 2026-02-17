@@ -886,3 +886,10 @@ return compileMissionReport(results);
 ---
 
 **This specification enables reproducible multi-agent orchestration achieving revolutionary results demonstrated in the OSINT/IR/PVM session (8,876+ LOC, 10-100× performance improvements).**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

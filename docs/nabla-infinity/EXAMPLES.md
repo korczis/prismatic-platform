@@ -694,3 +694,10 @@ console.log("Aggregated Confidence:", aggregated.aggregated_confidence);
 ## 9. Complete Investigation Workflow
 
 End-to-end workflow showing all Nabla capabilities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

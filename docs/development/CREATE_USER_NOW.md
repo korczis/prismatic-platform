@@ -43,3 +43,10 @@ Check that:
 ---
 
 **That's it! You're done. 🎉**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

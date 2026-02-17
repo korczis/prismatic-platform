@@ -65,3 +65,10 @@ View at: http://localhost:4000/api/swaggerui
 1. `/sparkline/lib/sparkline_web/api_spec.ex` - Updated tags and added filtering
 2. `/sparkline/lib/sparkline_web/controllers/api/v1/billing_controller.ex` - Updated operation tags
 3. `/sparkline/lib/sparkline_web/controllers/api/v1/analysis_controller.ex` - Updated operation tags
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

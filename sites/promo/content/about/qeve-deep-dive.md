@@ -345,3 +345,10 @@ QEVE does not replace human judgment. It makes human judgment **verifiable**. Th
 - [Glossary: Trinity Gate](@/glossary/trinity-gate.md) -- The three-layer verification gate
 - [Glossary: NABLA Infinity](@/glossary/nabla-infinity.md) -- The 7 epistemic axioms
 - [Glossary: Lean4](@/glossary/lean4.md) -- The theorem prover behind formal proofs
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

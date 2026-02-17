@@ -373,3 +373,10 @@ lib/common.sh (ROOT)
 ---
 
 *Mycelial Network Pattern v1.0.0 - Prismatic Platform*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

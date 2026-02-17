@@ -219,3 +219,10 @@ The platform's compliance-aware design ensures that DD reports satisfy the requi
 - [Glossary: Sanctions Screening](@/glossary/sanctions-screening.md) -- Regulatory list checking
 - [Lab: OSINT Pipeline](@/lab/osint-pipeline.md) -- OSINT pipeline experimentation
 - [Building EASM Features](@/academy/easm-development.md) -- Related security assessment development
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -172,3 +172,10 @@ Suppression decisions are fully auditable, with every suppressed finding logged 
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous signal-to-noise ratio monitoring across all detection modules
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Cross-source alert correlation for intelligent deduplication
 - [Quality Gates](@/capabilities/quality-gates.md) -- Validates suppression rules do not inadvertently mask genuine threats
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -116,3 +116,10 @@ This agent integrates with the following platform components:
 ## Enforcement
 
 All crawler development operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No crawler is deployed without ethical compliance verification. Rate limiting is mandatory and cannot be disabled. Robots.txt compliance is enforced at the infrastructure level with no override capability. Every crawler must include comprehensive error handling and monitoring integration. Crawlers that fail extraction validation at rates above configurable thresholds are automatically suspended for investigation. Production crawler deployment requires passing the full quality gate suite including extraction accuracy tests, performance benchmarks, and ethical compliance verification.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

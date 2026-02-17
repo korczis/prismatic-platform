@@ -720,3 +720,10 @@ include:
 
 *AIAD Quality Gates - Operational Documentation v1.0.0*
 *Mycelial Quality Organism - Phase 5 Integration*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

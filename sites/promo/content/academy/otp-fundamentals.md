@@ -391,3 +391,10 @@ Key takeaways:
 - [Building Your First Autonomous Agent](@/academy/first-agent.md) -- apply OTP patterns to build a real agent
 - [Multi-Agent Orchestration Patterns](@/academy/agent-orchestration.md) -- coordinate multiple OTP processes
 - [Storage Architecture & Adapters](@/academy/storage-patterns.md) -- OTP patterns in storage implementations
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -291,3 +291,10 @@ Decision Layer V2 can proceed to production deployment when business requirement
 **Verification Commander**: Strategic Command + Multi-Squad Tactical Teams
 **Authority**: ORCHESRATE Unified Command
 **Quality Assurance**: ✅ COMPLETE
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

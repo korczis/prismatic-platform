@@ -195,3 +195,10 @@ GenServer is the default choice for any stateful process in the Prismatic Platfo
 - [prismatic_agents](@/apps/prismatic-agents.md) - Agent coordination and registry GenServers
 - [prismatic_safety](@/apps/prismatic-safety.md) - Quality Floor Guardian GenServer
 - All 90 Prismatic Platform applications use GenServer extensively as the primary stateful process abstraction
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

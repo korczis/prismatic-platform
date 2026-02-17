@@ -82,3 +82,10 @@ All observations flow through the [NABLA Infinity](@/glossary/nabla-infinity.md)
 ## Enforcement
 
 Emergence classifications are validated through the [NO MERCY](@/glossary/no-mercy.md) doctrine: no emergence event is dismissed without documented investigation, no classification is issued without statistical evidence exceeding configured significance thresholds, and pathological emergence triggers mandatory response protocols regardless of operational convenience. The [Trinity Gate](@/glossary/trinity-gate.md) validates that emergence response recommendations maintain structural consistency with existing platform coordination patterns, logical consistency with the agent authority hierarchy, and formal consistency with safety invariants.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

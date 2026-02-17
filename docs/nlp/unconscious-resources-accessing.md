@@ -341,3 +341,10 @@ Tyto adaptace zdůrazňují flexibilní povahu URA jako přístupu, který můž
 - **[Transderivativní vyhledávání](/glossary/transderivational-search)** - nevědomý proces hledání významu a relevantních zkušeností v paměti
 - **[Transmarginální inhibice](/glossary/transmarginal-inhibition)** - stav, kdy intenzivní stimulace překročí kapacitu systému a vede k jiné úrovni fungování
 - **[Vertikální integrace](/glossary/vertical-integration)** - propojení vývojově starších a novějších struktur mozku a jejich funkcí
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

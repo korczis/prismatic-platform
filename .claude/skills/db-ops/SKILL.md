@@ -87,3 +87,10 @@ mix ecto.load                       # Load schema
 - **Migrations**: `apps/*/priv/repo/migrations/`
 - **Seeds**: `apps/*/priv/repo/seeds.exs`
 - **Repos**: Search for `use Ecto.Repo` in source
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

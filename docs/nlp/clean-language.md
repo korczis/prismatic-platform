@@ -245,3 +245,10 @@ Výzkumy ukazují, že Clean Language může být účinný v různých kontexte
 - **Teorie kognitivního zatížení** - teorie zabývající se množstvím mentálního úsilí potřebného ke zpracování informací - [Odkaz do glosáře](/glossary/cognitive_load_theory.md)
 - **Teorie vtělené kognice** - teorie, že kognitivní procesy jsou zásadně založeny na tělesné zkušenosti - [Odkaz do glosáře](/glossary/embodied_cognition.md)
 - **Vtělená kognice** - pohled, že mysl je fundamentálně určována fyzickým tělem a jeho interakcí s prostředím - [Odkaz do glosáře](/glossary/embodied_cognition.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

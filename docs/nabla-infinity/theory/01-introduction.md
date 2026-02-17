@@ -74,3 +74,10 @@ The document culminates in a study of ∇∞ — the point of recursive converge
 ---
 
 *This chapter introduces the theoretical foundations of the Nabla-Infinity framework for recursive introspection in artificial agents.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

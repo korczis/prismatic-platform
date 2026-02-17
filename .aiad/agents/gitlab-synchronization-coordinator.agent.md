@@ -160,3 +160,10 @@ Transform GitLab from a passive issue tracker into an active knowledge integrati
 **Agent Status**: Production Ready
 **Deployment Authority**: ARCHER SUPREME
 **Integration Level**: Platform-Wide
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

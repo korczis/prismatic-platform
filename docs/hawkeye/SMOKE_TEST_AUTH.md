@@ -121,3 +121,10 @@ Consider adding:
 - [ ] Token-based authentication testing
 - [ ] Session persistence testing
 - [ ] Rate limiting validation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

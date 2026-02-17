@@ -189,3 +189,10 @@ config :prismatic_security, Prismatic.Security.ManipulationDetector,
 - [AIAD Standard](@/glossary/aiad.md) -- Agent specification framework
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework for detection rigor
 - [Trinity Gate](@/glossary/trinity-gate.md) -- Three-layer validation for detection conclusions
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

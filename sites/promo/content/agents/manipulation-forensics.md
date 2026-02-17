@@ -197,3 +197,10 @@ config :prismatic_security, Prismatic.Security.ManipulationForensics,
 - [Color Teams](@/glossary/color-teams.md) -- Security operations architecture
 - [AIAD Standard](@/glossary/aiad.md) -- Agent specification framework
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework for evidence-based investigation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

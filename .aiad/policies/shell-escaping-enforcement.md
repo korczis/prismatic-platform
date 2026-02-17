@@ -166,3 +166,10 @@ shell-escaping-check:
 ---
 
 *This policy is enforced by AIAD quality gates and pre-commit hooks.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

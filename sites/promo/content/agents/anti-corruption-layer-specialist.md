@@ -174,3 +174,10 @@ The AIAD specification at `.aiad/agents/anti-corruption-layer-specialist.agent.m
 - [Technologies](@/technologies/_index.md) -- Technology stack including external integration targets
 - [Applications](@/apps/_index.md) -- Platform applications with external system integrations
 - [Glossary](@/glossary/_index.md) -- Technical terminology and concepts
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

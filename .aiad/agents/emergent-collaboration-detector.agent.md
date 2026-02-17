@@ -557,3 +557,10 @@ cultivation_integration:
 **Domain**: Emergent Intelligence | **Intelligence**: Collective Amplification
 
 *Strategic emergent collaboration detector providing comprehensive detection, analysis, and cultivation of spontaneous collaboration patterns for unprecedented collective intelligence emergence and swarm coordination effectiveness.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

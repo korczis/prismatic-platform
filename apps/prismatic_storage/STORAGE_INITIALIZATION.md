@@ -315,3 +315,10 @@ Potential improvements to the fallback system:
 3. **Automatic Recovery Testing** - Periodically test recovery of failed services
 4. **Fallback Performance Metrics** - Track performance impact of fallback adapters
 5. **Custom Fallback Routes** - Allow application-specific fallback configuration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

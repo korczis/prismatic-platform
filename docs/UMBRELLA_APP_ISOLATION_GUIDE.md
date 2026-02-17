@@ -1165,3 +1165,10 @@ end
 **Based on**: Perimeter Implementation (2026-01-30)
 
 *Built with precision. Ready for production.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

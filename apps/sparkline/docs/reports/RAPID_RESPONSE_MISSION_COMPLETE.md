@@ -176,3 +176,10 @@ Platform limits are now:
 The platform will never again produce contradictory platform limit verdicts. Every platform query returns exactly ONE consistent truth.
 
 **DEPLOY WITH CONFIDENCE** 🚀
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

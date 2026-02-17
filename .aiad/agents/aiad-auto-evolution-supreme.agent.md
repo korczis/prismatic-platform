@@ -469,3 +469,10 @@ end
 **Revolutionary AIAD Intelligence**: Autonomous ecosystem evolution with AI-powered optimization, genetic configuration improvement, and zero-regression safety guarantees.
 
 **Deployment Impact**: Continuous 5-10% performance improvements with complete automation and safety assurance.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

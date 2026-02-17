@@ -266,3 +266,10 @@ ARCHER SUPREME protocol represents the pinnacle of impossible mission coordinati
 **Mission Archive**: `.claude/session-context/` (464 successful missions documented)
 **Authority Documentation**: `.claude/protocols/ARCHER-SUPREME-AUTHORITY.md`
 **Next Evolution**: Predictive mission planning with ML integration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

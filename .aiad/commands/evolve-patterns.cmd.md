@@ -411,3 +411,10 @@ agent_integration:
 **Domain**: Meta-Evolution | **Intelligence**: Autonomous Pattern Learning
 
 *Revolutionary pattern evolution command providing autonomous meta-learning capabilities through systematic pattern extraction, evolution, and cross-domain application for continuous platform enhancement.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

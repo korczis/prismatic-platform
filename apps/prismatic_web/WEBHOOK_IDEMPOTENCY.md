@@ -157,3 +157,10 @@ Even if the webhook processing fails after the transaction is created, subsequen
 3. Prevent double-charging
 
 This ensures reliability even with network failures or timeouts.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

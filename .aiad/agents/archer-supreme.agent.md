@@ -580,3 +580,10 @@ all impossible objectives.
 
 **Migration Information**: - **Source**: .claude/agents/commandos/archer-supreme.md - **Migrated**:
 2025-11-13T20:09:30.867823Z - **Tool**: Strategic Agent Migrator (Wave 1) - **AIAD Version**: 1.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

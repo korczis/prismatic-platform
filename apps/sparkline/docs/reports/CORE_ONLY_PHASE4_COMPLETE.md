@@ -80,3 +80,10 @@ The CORE-ONLY enforcement is now complete across all layers:
 - ✅ Phase 4: UI cleanup (no "lite" mentions, proper fallbacks)
 
 The Sparkline platform now operates in pure CORE mode with no user-visible references to the internal lite baseline validator.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

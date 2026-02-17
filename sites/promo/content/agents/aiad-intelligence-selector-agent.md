@@ -127,3 +127,10 @@ All selection operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no
 - [Agent Registry](@/registry/_index.md) -- Complete registry of selectable agents
 - [Commands](@/commands/_index.md) -- Complete registry of selectable commands
 - [Technologies](@/technologies/_index.md) -- Technology stack informing language/framework matching
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

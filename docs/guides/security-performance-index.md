@@ -219,3 +219,10 @@
 ---
 
 **📚 Documentation Tip**: This index serves as your central navigation hub for all security and performance documentation. Bookmark this page and use the quick start paths to efficiently navigate the comprehensive documentation based on your role and immediate needs.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -373,3 +373,10 @@ blackboard.get("mycelium_health")
 ---
 
 **MYCELIAL COORDINATION NOTE**: This command provides biological-inspired pattern propagation enabling emergent intelligence behaviors across the Prismatic ecosystem. Through chemical signaling, growth adaptation, and cross-domain coordination, the mycelial network achieves collective intelligence that transcends individual agent capabilities.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -99,3 +99,10 @@ The genetic algorithm engine maintains a population of quality practice configur
 ## Enforcement
 
 The HBFS Quality Evolution agent operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Quality evolution proposals must be backed by measurable evidence of improvement. Standard elevation requires demonstrated benefit over current standards. Automated fixes must pass full quality gate validation before proposal. Quality regression from any evolution change triggers immediate rollback. The [Trinity Gate](@/glossary/trinity-gate.md) framework validates that quality evolution decisions pass structural, logical, and formal consistency checks, ensuring that quality improvements do not introduce unintended side effects.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

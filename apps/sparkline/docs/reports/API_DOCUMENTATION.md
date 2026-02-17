@@ -321,3 +321,10 @@ Platform Adapters:
 ## Contact
 
 For API access or questions, please contact the SPARKLINE team.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

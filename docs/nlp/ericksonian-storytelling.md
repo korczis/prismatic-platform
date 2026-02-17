@@ -381,3 +381,10 @@ Tyto adaptace zdůrazňují, že navzdory své univerzálnosti jako komunikačn�
 - **[Vágní jazyk](/glossary/artfully-vague-language)** - záměrně nespecifický jazyk, který umožňuje příjemci doplnit vlastní významy
 - **[Vložené příkazy](/glossary/embedded-commands)** - direktivní fráze zaintegrované do širšího, nedirektivního kontextu pro nepřímý vliv
 - **[Zrcadlové neurony](/glossary/mirror-neurons)** - nervové buňky, které se aktivují jak při pozorování akce, tak při jejím provádění, důležité pro empatii a učení
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

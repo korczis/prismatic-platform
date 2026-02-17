@@ -519,3 +519,10 @@ git push origin main  # Triggers full 3NL pipeline + auto-deploy
 *Documentation maintained by: ARCHER SUPREME*
 *Last Updated: 2025-12-21*
 *Version: 1.0.0*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

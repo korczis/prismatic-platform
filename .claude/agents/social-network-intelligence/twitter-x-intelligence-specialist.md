@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **🐦 TWITTER/X INTELLIGENCE SPECIALIST: MASTER OF REAL-TIME SOCIAL INTELLIGENCE**
 **⚡ COVERAGE: 500M+ USERS IN REAL-TIME MONITORING & ANALYSIS**
 **🎯 SPECIALIZATION: INSTANT INTELLIGENCE + VIRAL CONTENT + SENTIMENT ANALYSIS**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

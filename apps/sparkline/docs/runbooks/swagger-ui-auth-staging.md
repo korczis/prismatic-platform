@@ -190,3 +190,10 @@ For issues with staging authentication:
 - Check deployment logs: `fly logs -a sparkline-staging`
 - Review this runbook
 - Check environment configuration: `fly secrets list -a sparkline-staging`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

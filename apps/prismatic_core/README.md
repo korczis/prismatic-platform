@@ -1,156 +1,123 @@
-# Prismatic Core
+# Prismatic Core (`prismatic_core`)
 
 > Foundational shared library providing common functionality, schemas, behaviors, and utilities used across all Prismatic applications.
 
-[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
-[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
-[![Status](https://img.shields.io/badge/Status-production-green.svg)]()
-[![Domain](https://img.shields.io/badge/Domain-infrastructure-blue.svg)]()
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
+[![Status](https://img.shields.io/badge/Status-production-green.svg)](https://github.com/korczis/prismatic-platform)
+[![Domain](https://img.shields.io/badge/Domain-infrastructure-blue.svg)](https://github.com/korczis/prismatic-platform)
+
+## Abstract
+
+`prismatic_core` is the foundational library for the entire Prismatic Platform, establishing a single source of truth for shared abstractions, data structures, and operational semantics. It provides a set of common schemas, polymorphic behaviours, and core utilities that enforce consistency and enable interoperability between all other platform components. By defining the platform's essential "language," it underpins the system's architectural integrity and developer ergonomics.
 
 ---
 
-## Navigation
+## 1. Theoretical Foundation
 
-| Level | Document | Description |
-|-------|----------|-------------|
-| **Platform** | [CLAUDE.md](../../CLAUDE.md) | Complete platform documentation |
-| **Repository** | [README.md](../../README.md) | Development setup and quick start |
-| **Agents** | [AGENTS.md](../../AGENTS.md) | Platform agent ecosystem |
+### 1.1 Problem Space
 
-### App Documentation
+In any large-scale, distributed system, consistency is paramount. Without a shared foundation, individual components can diverge, leading to integration challenges, code duplication, and architectural brittleness. `prismatic_core` addresses this by applying several fundamental computer science and software engineering principles:
 
-| Document | Purpose |
-|----------|---------|
-| [README.md](./README.md) | User-facing overview (this file) |
-| [CLAUDE.md](./CLAUDE.md) | Development and architecture guide |
-| [AGENTS.md](./AGENTS.md) | Agent deployment patterns |
+- **Design by Contract:** The `behaviours` defined in Core act as contracts for implementing services (e.g., storage, agent logic). Any module that adopts a Core behaviour guarantees it will adhere to a specific, well-defined interface, ensuring predictable interactions.
+- **Polymorphism:** By defining contracts and using dependency injection, the platform can interact with a `Storage` behaviour without needing to know if the underlying implementation is PostgreSQL, ETS, or a graph database. This allows for extensibility and simplifies the logic in higher-level applications.
+- **Computational Statistics**: The integrated Monte Carlo engine provides a robust foundation for probabilistic modeling and risk analysis, enabling other platform components to move beyond purely deterministic logic and reason about uncertainty.
 
 ---
 
-## Overview
+## 2. Architecture & Design
 
-`prismatic_core` serves as the single source of truth for shared abstractions and ensures consistency throughout the Prismatic Platform. It provides:
+### 2.1 System Composition
 
-- **Shared Schemas** - Common data structures for LLM, Storage, and Agent domains
-- **Unified Behaviors** - Consistent interfaces for Storage, LLM, and Agent implementations
-- **Core Utilities** - UUID generation, logging, configuration, and telemetry helpers
-- **Type Definitions** - Comprehensive type system for platform-wide consistency
-- **Test Infrastructure** - Shared test patterns and helpers
-- **Monte Carlo Engine** - Probabilistic simulations and risk analysis
+`prismatic_core` is a library, not an application. It has no runtime processes of its own. Instead, it is a compile-time dependency for virtually every other application on the platform, injecting a common set of functionalities and definitions.
+
+```mermaid
+graph TD
+    subgraph Other Apps
+        A[prismatic_api] --> C;
+        B[prismatic_storage_ecto] --> C;
+        D[prismatic_agents] --> C;
+        E[...] --> C;
+    end
+
+    subgraph "prismatic_core"
+        C{Behaviours, Schemas, Utils};
+    end
+
+    style C fill:#fff,stroke:#333,stroke-width:2px
+```elixir
+
+### 2.2 Key Components
+
+#### Schemas (`PrismaticCore.Schema`)
+
+A set of Ecto schemas and embedded schemas that define the canonical data structures for the platform's key domains.
+
+- `PrismaticCore.Schema.LLM.Agent`: LLM agent configurations
+- `PrismaticCore.Schema.Storage.Adapter`: Storage adapter configurations
+- `PrismaticCore.Schema.Agent.Registry`: Agent registration
+
+#### Behaviours (`PrismaticCore.Behaviour`)
+
+A collection of Elixir `@behaviour` definitions that establish the contracts for essential platform services.
+
+```elixir
+# Storage behavior contract
+@callback get(adapter :: pid, key :: String.t) :: {:ok, any} | {:error, :not_found}
+@behaviour PrismaticCore.Behaviour.Storage
+
+# LLM behavior contract
+@callback completion(agent :: pid, prompt :: String.t) :: {:ok, String.t} | {:error, :rate_limit}
+@behaviour PrismaticCore.Behaviour.LLM
+```text
 
 ---
 
-## Quick Start
+## 3. Platform Integration
 
-### UUID Generation
+This application is deeply integrated into the Prismatic Platform ecosystem:
+
+- **[Glossary (docs/PLATFORM_GLOSSARY.md)]**: Technical terminology used in this application is defined in the centralized platform glossary.
+- **[Prismatic Academy (/academy)]**: Interactive learning paths and tutorials for this component are available in the Academy.
+- **[Prismatic Labs (/labs)]**: Experimental configurations and stress-testing scenarios for this application can be launched in the Labs.
+- **[Prismatic IDE (/ide)]**: Open this application's source code in the integrated development environment for live modification.
+
+---
+
+## 4. Implementation & Usage
+
+### 4.1 UUID Generation
 
 ```elixir
 # Deterministic UUIDs
 uuid = PrismaticCore.Utils.UUID.from_string("identifier")
 osint_uuid = PrismaticCore.Utils.UUID.from_osint_path("data/sources/ares.md")
-agent_uuid = PrismaticCore.Utils.UUID.from_agent("coordinator", "osint")
-```
+```text
 
-### Structured Logging
+### 4.2 Structured Logging
 
 ```elixir
 # Context-aware logging
 PrismaticCore.Utils.Logging.info("Operation completed", %{
   operation: "data_migration",
-  duration_ms: 1250,
-  records_processed: 1000
+  duration_ms: 1250
 })
+```text
 
-# Performance measurement
-{result, duration} = PrismaticCore.Utils.Logging.measure(fn ->
-  expensive_operation()
-end, operation: "data_processing")
-```
-
-### Configuration Management
-
-```elixir
-# Environment-specific configuration
-config = PrismaticCore.Utils.Config.get(:my_app, :database, %{
-  pool_size: 10,
-  timeout: 5000
-})
-```
-
-### Telemetry Integration
+### 4.3 Telemetry Integration
 
 ```elixir
 # Event emission
 PrismaticCore.Utils.Telemetry.emit(
-  [:prismatic, :core, :operation, :complete],
-  %{duration: 1250, records: 100},
-  %{operation_type: "migration", success: true}
+  [:prismatic, :core, :operation],
+  %{duration: 1250},
+  %{operation_type: "migration"}
 )
-
-# Performance spans
-{result, measurements} = PrismaticCore.Utils.Telemetry.span(
-  [:prismatic, :storage, :query],
-  %{adapter: "ets", query_type: "batch"},
-  fn -> perform_query() end
-)
-```
+```text
 
 ---
 
-## Key Components
-
-### Schemas (`PrismaticCore.Schema`)
-
-**LLM Domain:**
-- `PrismaticCore.Schema.LLM.Agent` - LLM agent configurations
-- `PrismaticCore.Schema.LLM.Memory` - Memory management
-- `PrismaticCore.Schema.LLM.Prompt` - Prompt templates
-
-**Storage Domain:**
-- `PrismaticCore.Schema.Storage.Adapter` - Storage adapter configurations
-
-**Agent Domain:**
-- `PrismaticCore.Schema.Agent.Registry` - Agent registration
-- `PrismaticCore.Schema.Agent.Execution` - Task execution tracking
-
-### Behaviors (`PrismaticCore.Behaviour`)
-
-```elixir
-# Storage behavior
-@behaviour PrismaticCore.Behaviour.Storage
-
-# LLM behavior
-@behaviour PrismaticCore.Behaviour.LLM
-
-# Agent behavior
-@behaviour PrismaticCore.Behaviour.Agent
-```
-
-### Monte Carlo Engine
-
-```elixir
-alias PrismaticCore.MonteCarlo
-
-# Sampling from distributions
-MonteCarlo.sample(:normal, mean: 100, std: 15)
-MonteCarlo.sample(:beta, alpha: 2, beta: 5)
-
-# Run simulation
-{:ok, result} = MonteCarlo.simulate(
-  simulation_fn,
-  %{initial: 1_000_000, return: 0.08, vol: 0.20},
-  iterations: 10_000,
-  parallel: true
-)
-
-# Risk metrics
-var_95 = MonteCarlo.value_at_risk(samples, 0.95)
-cvar_95 = MonteCarlo.expected_shortfall(samples, 0.95)
-```
-
----
-
-## Testing
+## 5. Testing
 
 ```bash
 cd apps/prismatic_core
@@ -160,32 +127,14 @@ mix test --cover
 
 ---
 
-## Configuration
+## 6. References
 
-```elixir
-config :prismatic_core,
-  environment: Mix.env(),
-  telemetry: [enabled: true, detailed: false],
-  logging: [level: :info, structured: true]
-```
+- [Design by Contract - Wikipedia](https://en.wikipedia.org/wiki/Design_by_contract)
+- **[Back to Apps Overview](../README.md)**
 
 ---
 
-## Dependencies
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
 
-- `ecto_sql` - Database schemas
-- `jason` - JSON encoding
-- `phoenix_pubsub` - Event broadcasting
-- `flow` / `gen_stage` - Streaming
-
----
-
-## Links
-
-- **[Development Guide](./CLAUDE.md)** - Architecture and development details
-- **[Agent Deployment](./AGENTS.md)** - Agent coordination patterns
-- **[Platform Documentation](../../CLAUDE.md)** - Main platform docs
-
----
-
-**Part of the [Prismatic Platform](../../README.md)** - Enterprise-grade unified intelligence operations platform.
+[GHL License](../../docs/ghl/README.md)

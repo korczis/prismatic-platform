@@ -100,3 +100,10 @@ Documentation generation integrated with:
 - **ADR-0020**: ExDocs Integration and Documentation Browser
 - **ADR-0016**: Prismatic UI Architecture
 - **ADR-0006**: Documentation Synchronization
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

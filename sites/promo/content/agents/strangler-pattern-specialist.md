@@ -273,3 +273,10 @@ Before any migration component can be declared "eliminated" (fully migrated), it
 ## Authority Level
 
 **L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority to manage legacy system replacement across the platform's umbrella applications.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

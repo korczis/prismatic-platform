@@ -150,3 +150,10 @@ end
 ## Enforcement
 
 Gate enforcement operates under absolute [NO MERCY](@/glossary/no-mercy.md) discipline: no gate failure results in a pass decision, regardless of the failure's perceived severity. The [NO DOUBTS](@/glossary/no-doubts.md) principle ensures that every gate result is deterministic and reproducible -- running the same gate on the same code produces the same result every time. The [Trinity Gate](@/glossary/trinity-gate.md) validates the gate system's own correctness, verifying that gate implementations accurately detect the violations they target.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

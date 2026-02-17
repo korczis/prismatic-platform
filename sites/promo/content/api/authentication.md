@@ -333,3 +333,10 @@ After 20 failed authentication attempts from a single IP within 5 minutes, the I
 - [Error Handling](@/api/error-handling.md) -- Authentication error response format
 
 The authentication system enforces the [Color Teams](@/glossary/color-teams.md) isolation model. Tokens associated with Red Team operations cannot access Blue Team data, and vice versa. The [Trinity Gate](@/glossary/trinity-gate.md) verification validates that scope definitions are internally consistent and that no privilege escalation paths exist in the role hierarchy.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

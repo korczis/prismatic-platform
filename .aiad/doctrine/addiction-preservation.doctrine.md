@@ -258,3 +258,10 @@ EXECUTION (decisive action, complete delivery, NO MERCY enforcement)
 **Version**: 1.0.0
 **Effective**: 2026-02-06
 **Review**: Annual with full Trinity Gate validation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

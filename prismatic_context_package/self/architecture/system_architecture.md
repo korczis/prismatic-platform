@@ -185,3 +185,10 @@ The Prismatic Platform represents a sophisticated, well-architected system that 
 6. **Future-proof Design**: Extensible architecture with clear evolution path
 
 The architecture demonstrates mature software engineering practices with emphasis on performance, scalability, maintainability, and developer experience.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

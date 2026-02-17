@@ -555,3 +555,10 @@ mix test apps/prismatic_ir_pvm/test/ir_pipeline_test.exs
 *Implementation Date: 2025-11-17*
 *Version: 1.0.0*
 *Maintained by Claude (Anthropic's AI) - IR/PVM Foundation for Prismatic Platform*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

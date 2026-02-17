@@ -73,3 +73,10 @@ External Attack Surface Management - security ratings, asset discovery, and comp
 - `/perimeter/assets` - Asset inventory with filtering
 - `/perimeter/compliance` - Detailed compliance assessment
 - `/perimeter/easm` - Advanced EASM dashboard
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

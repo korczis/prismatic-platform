@@ -774,3 +774,10 @@ The planner uses advanced algorithms with AIAD integration:
 **Status**: Production Ready (FULL AIAD INTEGRATION)
 **Agent**: planner.v2
 **Revolutionary**: First planning agent with complete ecosystem integration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -217,3 +217,10 @@ PrismaticOsintCore.Tools.Resolver.resolve("missing_tool")
 - [Hypothesis MVP Documentation](osint_hypothesis_mvp.md)
 - [Trinity Gate Architecture](architecture/trinity_gate.md)
 - [OSINT Core Module](../apps/prismatic_osint_core/README.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

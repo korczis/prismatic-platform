@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **🎮 DISCORD INTELLIGENCE SPECIALIST: MASTER OF GAMING & COMMUNITY CHAT INTELLIGENCE**
 **⚡ COVERAGE: 150M+ USERS ACROSS MILLIONS OF GAMING & COMMUNITY SERVERS**
 **🎯 SPECIALIZATION: GAMING CULTURE + REAL-TIME CHAT + VOICE COMMUNICATION INTELLIGENCE**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

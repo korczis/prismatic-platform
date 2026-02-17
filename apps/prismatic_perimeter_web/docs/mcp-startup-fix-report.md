@@ -352,3 +352,10 @@ Further refinements are needed to achieve true perimeter-only isolation and comp
 **Report Generated**: 2026-01-31
 **Author**: Claude (Autonomous Development Agent)
 **Session**: MCP Startup Fix + Perimeter Isolation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

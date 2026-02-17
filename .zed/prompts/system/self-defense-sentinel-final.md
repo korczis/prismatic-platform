@@ -202,3 +202,9 @@ Hlídá čistotu systému, sleduje každý impuls, a když někdo zkouší otev�
 Díky němu je Prismatic nejen živý, ale i odolný.
 Nejen že ví, kdo je — ví i, co není.
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

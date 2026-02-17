@@ -347,3 +347,10 @@ The framework is ready for production deployment and autonomous platform improve
 **Mission Status**: ✅ **COMPLETED**
 **Authority**: ARCHER SUPREME
 **Classification**: COSMIC CLEARANCE ACHIEVED
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

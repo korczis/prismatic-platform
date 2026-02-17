@@ -132,3 +132,10 @@ input_type: input_type_to_enum(meta["input_type"]),
 **Generated**: 2026-01-16T13:25:00Z
 **Authority**: Supreme Command - Controlled Contract Alignment Mode
 **Evidence Location**: `docs/reports/jwt_alignment_evidence/`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

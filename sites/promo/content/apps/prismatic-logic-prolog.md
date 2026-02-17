@@ -173,3 +173,10 @@ Rule provenance tracking ensures that every deduced conclusion links back throug
 - [Multi-Paradigm Problem Solving](@/capabilities/multi-paradigm-solving.md) -- Prolog as the logic programming paradigm
 - [Trinity Gate](@/capabilities/trinity-gate.md) -- Prolog conclusions validated through Gate 2 logical consistency
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Rule provenance tracking enforces provenance mandatory axiom
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

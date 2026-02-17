@@ -380,3 +380,10 @@ Deploying quality feedback loop agents achieves:
 - **Automatic violation detection** with remediation suggestions
 - **Cross-domain quality learning** through pattern propagation
 - **Zero-regression guarantee** through continuous monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

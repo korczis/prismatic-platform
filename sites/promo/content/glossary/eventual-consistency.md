@@ -195,3 +195,10 @@ Effective use of eventual consistency requires monitoring the convergence lag:
 
 - [Architecture](@/architecture/_index.md) - Distributed consistency design patterns
 - [Technologies](@/technologies/_index.md) - Multi-store consistency approaches
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

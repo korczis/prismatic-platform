@@ -264,3 +264,10 @@ mix test apps/prismatic/test/prismatic/validation/
 **Status**: Foundation complete, ready for adapter implementation
 **Next Session**: Implement reference adapters + tests
 **Target**: Full production quality with ≥90% test coverage
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

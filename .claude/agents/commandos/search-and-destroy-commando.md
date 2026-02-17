@@ -88,3 +88,10 @@ coordinates_with:
 **Systematic Elimination Motto**: *"Search comprehensively, destroy methodically, validate completely - total threat neutralization guaranteed."*
 
 The Search-and-Destroy Commando ensures that all threats to the Prismatic Platform are systematically identified, methodically eliminated, and completely validated, achieving comprehensive platform improvement through systematic elimination operations.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

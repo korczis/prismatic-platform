@@ -658,3 +658,10 @@ curl http://localhost:11434/api/tags
 
 **Last Updated:** 2025-10-28
 **Maintained By:** Prismatic Platform Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

@@ -133,3 +133,10 @@ All ecosystem improvement operations are governed by the [NO MERCY, NO DOUBTS](@
 - [Trinity Gate](@/glossary/trinity-gate.md) -- Validation system for improvement candidates
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework governing fitness evaluation
 - [Architecture Overview](@/architecture/_index.md) -- Platform architecture and evolution patterns
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

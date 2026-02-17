@@ -332,3 +332,10 @@ improvements) - **Dotfile Templates**: Pre-built configurations for common use c
 
 **Status**: Production Ready (Phase 2 - Dotfile Support) **Agent**: aiad-injection-coordinator.v1
 **Last Updated**: 2025-12-02
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

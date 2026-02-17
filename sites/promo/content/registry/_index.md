@@ -409,3 +409,10 @@ The same process applies for commands, substituting `.aiad/commands/` and `comma
 The Prismatic Platform Registry transforms a large population of autonomous agents and commands from an opaque collection into a structured, searchable, quality-enforced catalog. By grounding every component in the AIAD standard's machine-readable specifications, the registry enables automated discovery, runtime skill selection, and continuous quality enforcement. The auto-indexing pipeline keeps the registry synchronized with the filesystem, the quality gate integration prevents invalid components from entering the catalog, and the query interfaces make the full breadth of platform capabilities accessible to both human operators and orchestration systems.
 
 As the platform continues to evolve -- with new agents added through genetic evolution, mycelial propagation, and manual development -- the registry scales with it. Every new component that meets the AIAD specification and passes the quality gates automatically becomes discoverable, deployable, and maintainable through the same unified infrastructure.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

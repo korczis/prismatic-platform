@@ -222,3 +222,10 @@ For deployment issues, check:
 2. Health endpoints: `curl https://sparkline.fly.dev/health`
 3. Database connectivity: `flyctl postgres connect`
 4. Environment variables: `flyctl secrets list`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -307,3 +307,10 @@ Within the Prismatic Platform, Elliptic provides independent cryptocurrency risk
 - [Etherscan](@/osint/etherscan.md) - Ethereum blockchain explorer and analytics
 - [OFAC](@/osint/ofac.md) - US sanctions including cryptocurrency addresses
 - [EU Sanctions](@/osint/eu-sanctions.md) - European sanctions compliance
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

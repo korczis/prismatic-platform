@@ -256,3 +256,10 @@ Incremental OSINT provider migration:
 **Authority**: Tactical Specialist
 **Domain**: Tier 1 Production
 **Status**: Active
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

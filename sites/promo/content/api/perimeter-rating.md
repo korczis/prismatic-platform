@@ -309,3 +309,10 @@ The rating algorithm is transparent and reproducible. The overall score is a wei
 6. **Vulnerability Exposure** (10%) -- Known CVEs on exposed services, patch currency, end-of-life software
 
 Every finding includes a severity classification (critical, high, medium, low, informational) and specific remediation guidance. The [Quality DNA](@/glossary/quality-dna.md) system tracks rating methodology changes across platform versions to ensure scoring consistency.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

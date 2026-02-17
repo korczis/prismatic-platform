@@ -162,3 +162,10 @@ IRGenerator.execute_command(%{
 **Performance**: 🚀 **STEROIDS ENABLED**
 
 *Generate high-quality IR workflows from natural language with LLM providers and aggressive optimization.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

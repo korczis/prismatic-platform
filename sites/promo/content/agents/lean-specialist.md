@@ -98,3 +98,10 @@ The lean-specialist tracks verification coverage across the platform, measuring 
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that formal proofs are complete and machine-verified. No theorem is reported as proven without successful Lean 4 type checking. No proof is accepted with admitted axioms (sorry/admit tactics) in production verification. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that the practical significance of each proven theorem is documented, connecting abstract mathematical properties to concrete system behaviors that users and developers can understand.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

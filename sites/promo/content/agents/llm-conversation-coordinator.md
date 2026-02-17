@@ -108,3 +108,10 @@ The coordinator tracks several conversation quality metrics. Context utilization
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that conversation state is reliably persisted and recoverable. No conversation data is lost due to process crashes, session termination, or system restarts. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that context trimming decisions (when conversation history exceeds the context window) are explicit and documented, with trimmed content accessible through the session context archive rather than permanently discarded.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

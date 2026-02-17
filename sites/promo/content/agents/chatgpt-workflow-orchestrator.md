@@ -198,3 +198,10 @@ Workflow orchestration operates under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-
 - [chatgpt-context-manager](@/agents/chatgpt-context-manager.md) -- Context window management
 - [SEADF](@/glossary/seadf.md) -- Ecosystem evolution framework
 - [AIAD Standard](@/glossary/aiad.md) -- Agent design specification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

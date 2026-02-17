@@ -178,3 +178,10 @@ The agent enforces coverage requirements at multiple levels with escalating seve
 ## Enforcement
 
 All coverage enforcement operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Coverage regressions are blocked without exception. There is no manual override for coverage gate failures. Applications that fall below the 80% threshold are flagged for immediate remediation. The Coverage Enforcement Supreme Agent maintains an immutable audit trail of all coverage measurements, baseline updates, and enforcement decisions for full traceability and accountability.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

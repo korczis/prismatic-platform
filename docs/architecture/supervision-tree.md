@@ -332,3 +332,10 @@ mix test apps/prismatic/test/prismatic/application_test.exs
 - [Elixir Supervisor Docs](https://hexdocs.pm/elixir/Supervisor.html)
 - [OTP Supervision Design Principles](https://www.erlang.org/doc/design_principles/sup_princ.html)
 - [Fault Tolerant Elixir](https://learnyousomeerlang.com/supervisors)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

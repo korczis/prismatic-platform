@@ -1,46 +1,95 @@
-# Prismatic Web - Management & Monitoring Interface
+# Prismatic Web - Management & Monitoring Interface (`prismatic_web`)
 
-[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
-[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 [![Phoenix Version](https://img.shields.io/badge/phoenix-1.7+-blue.svg)](https://phoenixframework.org/)
 [![LiveView](https://img.shields.io/badge/liveview-enabled-green.svg)](https://hexdocs.pm/phoenix_live_view/)
 
-A Phoenix LiveView-based web interface for monitoring, managing, and interacting with the Prismatic Storage system. Provides real-time dashboards, administrative tools, and interactive data exploration capabilities.
+## Abstract
 
-## 📑 Navigation
-
-- **[← Apps Overview](../README.md)** - All applications
-- **[← Platform Root](../../README.md)** - Main documentation
-- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
-- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+`prismatic_web` serves as the consolidated, interactive management and monitoring interface for the entire Prismatic Platform. Built on Phoenix LiveView, it provides real-time dashboards, administrative controls, and interactive data exploration capabilities, acting as the primary human-computer interface. This application facilitates direct interaction with autonomous agents, data stores, and analytical tools, embodying principles of responsive Human-Computer Interaction (HCI) and robust real-time information visualization to provide comprehensive operational oversight.
 
 ---
 
-## Overview
+## 1. Theoretical Foundation
 
-Prismatic Web provides a comprehensive web-based management interface for the Prismatic Storage ecosystem, featuring real-time monitoring, administrative controls, and interactive data exploration tools.
+### 1.1 Problem Space
 
-## Key Features
+Managing a complex, distributed platform with autonomous agents and diverse data stores demands an interface that is not only intuitive but also reactive and resilient. Traditional request-response web applications often fall short in providing the real-time insights and interactive experience necessary for effective operational control. `prismatic_web` addresses these challenges by integrating advanced web technologies and HCI principles:
 
-- **📈 Real-time Dashboards** - Live system health and performance monitoring
-- **⚙️ Adapter Management** - Configure and monitor storage adapters
-- **🚀 Migration Console** - Web-based data migration management
-- **🔍 Data Explorer** - Interactive data browsing and querying
-- **🔔 Alert System** - Real-time notifications and health alerts
-- **📉 Performance Analytics** - Detailed metrics and trend analysis
-- **🔒 Access Control** - Role-based authentication and authorization
-- **📊 API Interface** - RESTful API for programmatic access
+-   **Human-Computer Interaction (HCI):** The design prioritizes user cognitive load, task efficiency, and error prevention. Dashboards are crafted for rapid information assimilation, and administrative tools provide clear feedback loops.
+-   **Reactive Programming & Real-time Systems:** Leveraging Phoenix LiveView, `prismatic_web` maintains a persistent, stateful connection between the server and the client, enabling instantaneous UI updates in response to backend events. This minimizes perceived latency and enhances the user's sense of control over a dynamic system.
+-   **Information Visualization:** Dashboards and data exploration tools apply principles of effective data visualization to transform complex operational metrics and data sets into actionable insights. This includes dynamic charting, hierarchical navigation, and contextual drill-downs.
 
-## Quick Start
+### 1.2 Algorithmic Approach
 
-### Prerequisites
+-   **Server-Side Rendering (SSR) with Client-Side Reactivity:** Phoenix LiveView renders HTML on the server and efficiently diffs changes, sending only minimal updates over WebSockets. This optimizes initial page load and provides a rich, app-like experience without complex client-side frameworks.
+-   **PubSub Event Processing:** `prismatic_web` subscribes to system-wide events via Phoenix PubSub, allowing its LiveViews to react instantaneously to changes in agent status, data migrations, or performance alerts.
 
-- Elixir 1.15+
-- Phoenix 1.7+
-- Node.js 18+ (for asset compilation)
-- PostgreSQL (for session storage)
+---
 
-### Development Setup
+## 2. Architecture & Design
+
+### 2.1 System Composition
+
+`prismatic_web` acts as the primary user interface and gateway to the entire Prismatic Platform. It consumes data and exposes functionality from other core applications.
+
+```mermaid
+graph TD
+    subgraph Browser
+        A[User Interface] -- HTTP/WebSocket --> B[Phoenix LiveView Client];
+    end
+    subgraph "Prismatic Web"
+        B -- Renders & Interacts --> C{Web Components};
+        C -- Data Fetching --> D[Prismatic API (/api)];
+        C -- Hosts --> E[Prismatic IDE (/ide)];
+        C -- Hosts --> F[Prismatic Academy (/academy)];
+        C -- Hosts --> G[Prismatic Labs (/labs)];
+    end
+    subgraph "Prismatic Platform Backend"
+        D -- GraphQL/REST --> H[prismatic_api];
+        E -- Uses --> I[app_ide];
+        F -- Uses --> J[prismatic_academy];
+        G -- Uses --> K[prismatic_labs];
+    end
+    H -- Provides Data From --> L[prismatic_core];
+    H -- Provides Data From --> M[prismatic_storage_*];
+    H -- Provides Data From --> N[prismatic_agents];
+```elixir
+
+### 2.2 Key Features
+
+-   **📈 Real-time Dashboards**: Live system health and performance monitoring.
+-   **⚙️ Adapter Management**: Configure and monitor storage adapters.
+-   **🚀 Migration Console**: Web-based data migration management.
+-   **🔍 Data Explorer**: Interactive data browsing and querying.
+-   **🔔 Alert System**: Real-time notifications and health alerts.
+-   **📉 Performance Analytics**: Detailed metrics and trend analysis.
+-   **🔒 Access Control**: Role-based authentication and authorization.
+-   **📊 API Interface**: RESTful API for programmatic access to `prismatic_web`'s specific features (e.g., UI preferences).
+
+---
+
+## 3. Platform Integration & Usage
+
+`prismatic_web` is the central operational console for the Prismatic Platform, providing a unified access point for all developer and administrative activities.
+
+-   **[Prismatic API (`/api`)]**: `prismatic_web` is a primary consumer of the `prismatic_api`. All dynamic data displayed in dashboards, administrative interfaces, and data explorers is fetched via GraphQL queries and mutations to the `/api`.
+-   **[Prismatic IDE (`/ide`)]**: The interactive development environment is seamlessly integrated as a route within `prismatic_web`, accessible at `/ide`.
+-   **[Prismatic Academy (`/academy`)]**: Educational content, tutorials, and interactive coding katas provided by `prismatic_academy` are hosted as routes within `prismatic_web`, accessible at `/academy`.
+-   **[Prismatic Labs (`/labs`)]**: The sandboxed experimentation environment is exposed as a route within `prismatic_web`, accessible at `/labs`, allowing users to manage and monitor their experiments visually.
+-   **[Prismatic Core (`prismatic_core`)]**: Through its consumption of `prismatic_api` and its direct integration with other platform applications, `prismatic_web` indirectly presents the functionalities and data models defined by `prismatic_core`.
+
+### 3.1 Quick Start
+
+#### Prerequisites
+
+-   Elixir 1.15+
+-   Phoenix 1.7+
+-   Node.js 18+ (for asset compilation)
+-   PostgreSQL (for session storage and internal state)
+
+#### Development Setup
 
 ```bash
 # Install dependencies
@@ -58,38 +107,25 @@ mix assets.build
 
 # Start Phoenix server
 mix phx.server
-```
+```elixir
 
 Now you can visit [`localhost:4000`](http://localhost:4000) from your browser.
 
 #### Live Routes (✅ Implemented)
-- `/` - Modern landing page with feature overview and navigation
-- `/dashboard` - Real-time BI dashboard with Chart.js integration
-- `/system/cpu` - CPU usage, load average, temperature monitoring
-- `/system/memory` - Memory usage, allocation, garbage collection metrics
-- `/system/storage` - Disk usage, I/O performance, capacity planning
-- `/analytics/operations` - Operations per second analysis with adapter breakdown
-- `/analytics/latency` - Response time distribution and performance trends
+-   `/` - Modern landing page with feature overview and navigation
+-   `/dashboard` - Real-time BI dashboard with Chart.js integration
+-   `/system/cpu` - CPU usage, load average, temperature monitoring
+-   `/system/memory` - Memory usage, allocation, garbage collection metrics
+-   `/system/storage` - Disk usage, I/O performance, capacity planning
+-   `/analytics/operations` - Operations per second analysis with adapter breakdown
+-   `/analytics/latency` - Response time distribution and performance trends
+-   `/ide` - Prismatic IDE
+-   `/academy` - Prismatic Academy
+-   `/labs` - Prismatic Labs
 
-#### Planned Routes (🚧 In Development)
-- `/adapters` - Adapter management interface
-- `/migrations` - Data migration console
-- `/flowbite-ai` - AI assistant integration
+---
 
-### Production Setup
-
-```bash
-# Build production assets
-mix assets.deploy
-
-# Create production release
-MIX_ENV=prod mix release
-
-# Run the release
-_build/prod/rel/prismatic_web/bin/prismatic_web start
-```
-
-## Configuration
+## 4. Configuration
 
 ### Basic Configuration
 
@@ -118,7 +154,7 @@ config :prismatic_web, :storage,
     cache: {PrismaticStorageEts, []},
     database: {PrismaticStorageEcto, [repo: MyApp.Repo]}
   ]
-```
+```text
 
 ### Production Configuration
 
@@ -139,75 +175,79 @@ config :prismatic_web, PrismaticWeb.Repo,
 config :prismatic_web, PrismaticWebWeb.Endpoint,
   force_ssl: [rewrite_on: [:x_forwarded_proto]],
   secure_cookies: true
-```
+```elixir
 
-## Features
+---
+
+## 5. Features
 
 ### Dashboard Overview
 
 #### System Health Monitor
-- Real-time adapter health status
-- Performance metrics and trends
-- Error rates and alerts
-- Capacity utilization tracking
-- Network and connection status
+-   Real-time adapter health status
+-   Performance metrics and trends
+-   Error rates and alerts
+-   Capacity utilization tracking
+-   Network and connection status
 
 #### Performance Analytics
-- Operations per second charts
-- Latency distribution graphs
-- Error rate trending
-- Historical performance data
-- Custom metric dashboards
+-   Operations per second charts
+-   Latency distribution graphs
+-   Error rate trending
+-   Historical performance data
+-   Custom metric dashboards
 
 ### Adapter Management
 
 #### Configuration Interface
-- Visual adapter configuration editor
-- Real-time configuration validation
-- Connection testing tools
-- Performance tuning recommendations
-- Configuration backup and restore
+-   Visual adapter configuration editor
+-   Real-time configuration validation
+-   Connection testing tools
+-   Performance tuning recommendations
+-   Configuration backup and restore
 
 #### Monitoring Tools
-- Live adapter health checks
-- Connection pool monitoring
-- Query performance analysis
-- Resource utilization tracking
-- Custom alert configuration
+-   Live adapter health checks
+-   Connection pool monitoring
+-   Query performance analysis
+-   Resource utilization tracking
+-   Custom alert configuration
 
 ### Data Migration Console
 
 #### Migration Planning
-- Visual migration workflow designer
-- Data mapping and transformation tools
-- Migration impact analysis
-- Resource requirement estimation
-- Risk assessment and recommendations
+-   Visual migration workflow designer
+-   Data mapping and transformation tools
+-   Migration impact analysis
+-   Resource requirement estimation
+-   Risk assessment and recommendations
 
 #### Execution Monitoring
-- Real-time migration progress
-- Data integrity verification
-- Performance monitoring
-- Error handling and recovery
-- Rollback capabilities
+-   Real-time migration progress
+-   Data integrity verification
+-   Performance monitoring
+-   Error handling and recovery
+-   Rollback capabilities
 
 ### Data Explorer
 
 #### Interactive Querying
-- Visual query builder interface
-- Real-time query execution
-- Result visualization and export
-- Query performance analysis
-- Saved query management
+-   Visual query builder interface
+-   Real-time query execution
+-   Result visualization and export
+-   Query performance analysis
+-   Saved query management
 
 #### Data Visualization
-- Interactive charts and graphs
-- Data relationship mapping
-- Custom dashboard creation
-- Export to various formats
-- Collaborative data exploration
+-   Interactive charts and graphs
+-   Data relationship mapping
+-   Custom dashboard creation
+-   Export to various formats
+-   Collaborative data exploration
 
-## API Reference
+---
+
+## 6. API Reference
 
 ### Health Endpoints
 
@@ -227,7 +267,7 @@ Content-Type: application/json
     "cpu_usage": 0.25
   }
 }
-```
+```text
 
 ### Adapter Management
 
@@ -252,7 +292,7 @@ Content-Type: application/json
 
 # Test adapter connectivity
 POST /api/adapters/:adapter_name/test
-```
+```text
 
 ### Metrics and Analytics
 
@@ -265,7 +305,7 @@ GET /api/adapters/:adapter_name/metrics
 
 # Get custom metrics
 GET /api/metrics/custom/:metric_name
-```
+```text
 
 ### Data Operations
 
@@ -292,9 +332,8 @@ Content-Type: application/json
 
 {
   "value": {"name": "John", "age": 30},
-  "ttl": 3600
-}
-```
+  "ttl": 3600}
+```text
 
 ### Migration Management
 
@@ -321,13 +360,15 @@ DELETE /api/migrations/:migration_id
 
 # Rollback migration
 POST /api/migrations/:migration_id/rollback
-```
+```text
 
-## User Interface
+---
+
+## 7. User Interface
 
 ### Navigation Structure
 
-```
+```elixir
 Dashboard
 ├── Overview                    # System health and key metrics
 ├── Adapters                   # Adapter management
@@ -354,7 +395,7 @@ Dashboard
     ├── Security              # Authentication settings
     ├── Monitoring            # Alert configuration
     └── System                # System-wide settings
-```
+```text
 
 ### Key Components
 
@@ -407,7 +448,7 @@ defmodule PrismaticWebWeb.MetricsLive do
     """
   end
 end
-```
+```text
 
 #### Migration Progress Component
 
@@ -453,33 +494,37 @@ defmodule PrismaticWebWeb.MigrationProgressLive do
     """
   end
 end
-```
+```elixir
 
-## Security
+---
+
+## 8. Security
 
 ### Authentication
 
-- **Session-based authentication** - Secure session management
-- **Password hashing** - Bcrypt password protection
-- **CSRF protection** - Cross-site request forgery prevention
-- **Rate limiting** - Brute force protection
-- **Session timeout** - Automatic session expiration
+-   **Session-based authentication** - Secure session management
+-   **Password hashing** - Bcrypt password protection
+-   **CSRF protection** - Cross-site request forgery prevention
+-   **Rate limiting** - Brute force protection
+-   **Session timeout** - Automatic session expiration
 
 ### Authorization
 
-- **Role-based access control** - Admin, operator, and viewer roles
-- **Resource-level permissions** - Granular access to adapters and operations
-- **API key management** - Secure programmatic access
-- **Audit logging** - Complete action audit trail
+-   **Role-based access control** - Admin, operator, and viewer roles
+-   **Resource-level permissions** - Granular access to adapters and operations
+-   **API key management** - Secure programmatic access
+-   **Audit logging** - Complete action audit trail
 
 ### Data Protection
 
-- **Input validation** - Comprehensive request validation
-- **Output encoding** - XSS prevention
-- **Secure headers** - Security-focused HTTP headers
-- **Content Security Policy** - Additional XSS protection
+-   **Input validation** - Comprehensive request validation
+-   **Output encoding** - XSS prevention
+-   **Secure headers** - Security-focused HTTP headers
+-   **Content Security Policy** - Additional XSS protection
 
-## Development
+---
+
+## 9. Development
 
 ### Asset Development
 
@@ -492,7 +537,7 @@ mix assets.deploy
 
 # Run CSS/JS linting
 cd assets && npm run lint
-```
+```text
 
 ### Testing
 
@@ -508,7 +553,7 @@ mix test test/prismatic_web_web/live/dashboard_live_test.exs
 
 # Run integration tests
 mix test --include integration
-```
+```elixir
 
 ### Code Quality
 
@@ -524,9 +569,11 @@ mix dialyzer
 
 # All quality checks
 mix quality
-```
+```text
 
-## Deployment
+---
+
+## 10. Deployment
 
 ### Docker Deployment
 
@@ -555,7 +602,7 @@ WORKDIR /app
 COPY --from=builder /app/_build/prod/rel/prismatic_web ./
 
 CMD ["bin/prismatic_web", "start"]
-```
+```elixir
 
 ### Environment Variables
 
@@ -571,7 +618,7 @@ POOL_SIZE=10
 REDIS_URL=redis://localhost:6379
 ADMIN_EMAIL=admin@example.com
 ADMIN_PASSWORD=secure-password
-```
+```text
 
 ### Health Checks
 
@@ -581,9 +628,11 @@ curl http://localhost:4000/health
 
 # Detailed health check
 curl http://localhost:4000/api/health
-```
+```text
 
-## Monitoring and Observability
+---
+
+## 11. Monitoring and Observability
 
 ### Telemetry Integration
 
@@ -601,7 +650,7 @@ config :prismatic_web, :live_dashboard,
   additional_pages: [
     storage_overview: PrismaticWebWeb.StorageDashboard
   ]
-```
+```text
 
 ### Error Reporting
 
@@ -610,32 +659,36 @@ config :prismatic_web, :live_dashboard,
 config :prismatic_web, :error_reporting,
   service: :sentry,  # or :rollbar, :bugsnag
   dsn: System.get_env("SENTRY_DSN")
-```
+```elixir
 
-## Performance Optimization
+---
+
+## 12. Performance Optimization
 
 ### Frontend Optimization
 
-- **Asset optimization** - Minified and compressed assets
-- **Code splitting** - Lazy-loaded JavaScript modules
-- **Image optimization** - WebP format with fallbacks
-- **CDN integration** - Static asset delivery optimization
+-   **Asset optimization** - Minified and compressed assets
+-   **Code splitting** - Lazy-loaded JavaScript modules
+-   **Image optimization** - WebP format with fallbacks
+-   **CDN integration** - Static asset delivery optimization
 
 ### Backend Optimization
 
-- **Connection pooling** - Efficient database connections
-- **Query optimization** - Optimized database queries
-- **Caching layers** - Multi-level caching strategy
-- **Background processing** - Non-blocking operations
+-   **Connection pooling** - Efficient database connections
+-   **Query optimization** - Optimized database queries
+-   **Caching layers** - Multi-level caching strategy
+-   **Background processing** - Non-blocking operations
 
 ### Real-time Features
 
-- **WebSocket optimization** - Efficient LiveView updates
-- **Message batching** - Reduced network overhead
-- **Client-side caching** - Reduced server requests
-- **Delta updates** - Only send changed data
+-   **WebSocket optimization** - Efficient LiveView updates
+-   **Message batching** - Reduced network overhead
+-   **Client-side caching** - Reduced server requests
+-   **Delta updates** - Only send changed data
 
-## Troubleshooting
+---
+
+## 13. Troubleshooting
 
 ### Common Issues
 
@@ -645,7 +698,7 @@ config :prismatic_web, :error_reporting,
 # Check WebSocket connectivity
 # In browser developer tools, look for WebSocket connections
 # Verify signing salt configuration
-```
+```text
 
 #### Asset Build Failures
 
@@ -659,7 +712,7 @@ node --version  # Should be 18+
 
 # Reinstall Node dependencies
 cd assets && rm -rf node_modules && npm install
-```
+```text
 
 #### Database Connection Issues
 
@@ -669,7 +722,7 @@ mix ecto.setup
 
 # Check database configuration
 cat config/dev.exs | grep -A 10 "Repo"
-```
+```elixir
 
 #### Performance Issues
 
@@ -684,69 +737,19 @@ config :prismatic_web, PrismaticWeb.Repo, log: :debug
 :observer.start()
 ```
 
-## Dependencies
-
-### Core Dependencies
-
-- `phoenix` - Web framework
-- `phoenix_live_view` - Real-time interactive UI
-- `ecto_sql` - Database wrapper and query generator
-- `postgrex` - PostgreSQL adapter
-- `jason` - JSON library
-
-### UI Dependencies
-
-- `phoenix_html` - HTML helpers
-- `tailwind` - CSS framework
-- `heroicons` - Icon library
-- `phoenix_live_dashboard` - System monitoring
-
-### Storage Integration
-
-- `prismatic_storage` - Main storage API (in umbrella)
-- `prismatic_storage_core` - Core trait system (in umbrella)
-
-## Links
-
-- **[Main Documentation](../../CLAUDE.md)** - Overall project architecture
-- **[Storage API Documentation](../prismatic_storage/CLAUDE.md)** - Backend storage API
-- **[Core Foundation Documentation](../prismatic_storage_core/CLAUDE.md)** - Trait system
-- **[Phoenix Documentation](https://hexdocs.pm/phoenix/)** - Phoenix framework docs
-- **[LiveView Documentation](https://hexdocs.pm/phoenix_live_view/)** - Phoenix LiveView docs
-
-## AIAD Integration
-
-This application provides the **web interface layer** for the AIAD (AI-Assisted Development) ecosystem, enabling visual monitoring and management of platform operations.
-
-### Related Agents
-
-| Agent | Purpose | Authority |
-|-------|---------|-----------|
-| **ui-enhance-specialist** | UX improvement with Flowbite design | Tactical |
-| **dashboard-architect** | Dashboard design and implementation | Specialized |
-| **analytics-visualizer** | Chart.js and data visualization | Specialized |
-
-### Related Commands
-
-| Command | Purpose |
-|---------|---------|
-| `/ui-enhance` | UX improvement with Flowbite compliance |
-| `/svihadlo` | Rapid UI feature implementation |
-| `/dashboard` | Dashboard management operations |
-
-### Doctrine Compliance
-
-This application enforces **NO MERCY, NO DOUBTS** doctrine:
-- All UI components must follow Flowbite design system
-- Real-time updates must be accurate and performant
-- Zero tolerance for broken navigation or user experience issues
-
 ---
 
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](../../LICENSE) file for details.
+## 14. References
+-   [Human-Computer Interaction - Wikipedia](https://en.wikipedia.org/wiki/Human%E2%80%93computer_interaction)
+-   [Phoenix LiveView Documentation](https://hexdocs.pm/phoenix_live_view/)
+- **[Back to Apps Overview](../README.md)**
 
 ---
+---
+---
+---
 
-_Prismatic Web provides a comprehensive web interface for managing and monitoring your Prismatic Storage infrastructure with real-time insights and powerful administrative tools._
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

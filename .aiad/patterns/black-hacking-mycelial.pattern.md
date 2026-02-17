@@ -248,3 +248,10 @@ enforcement:
 ---
 
 Black Hacking Mycelial Pattern v1.0.0 -- Listener role with FILTERED_ONLY propagation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

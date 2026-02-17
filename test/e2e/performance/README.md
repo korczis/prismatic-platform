@@ -212,3 +212,10 @@ When adding new performance tests:
 4. Add IO.puts for metrics logging
 5. Use appropriate tags (`:performance`, `:load`, `:stress`)
 6. Consider CI environment differences
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -437,3 +437,10 @@ Complete API documentation available in module documentation:
 **Documentation**: Complete
 **Safety Validation**: Comprehensive fallback mechanisms
 **Performance**: Optimized for production workloads
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

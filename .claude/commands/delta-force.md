@@ -125,3 +125,10 @@ The `/investigate` command automatically applies precision protocols when surgic
 ---
 
 Engaging Intel OSINT Specialist with Elixir Core Specialist for maximum precision effectiveness...
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -130,3 +130,10 @@ The Crisis Intervention system provides:
 ---
 
 *The Crisis Intervention Application demonstrates the life-saving potential of AI-powered emergency response systems, combining advanced technology with human compassion and expertise.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

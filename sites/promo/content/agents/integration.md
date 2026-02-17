@@ -157,3 +157,10 @@ All integration points are continuously monitored with automatic degradation det
 ## Enforcement
 
 All integration operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Integration contracts are defined before implementation begins. All external communication uses circuit breakers with defined fallback behavior. MCP server failures are handled gracefully with automatic retry and fallback routing. No integration is deployed without comprehensive contract tests that verify both success and failure paths.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

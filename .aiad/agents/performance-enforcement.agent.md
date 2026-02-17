@@ -191,3 +191,10 @@ mix benchmark.startup --quick --check-regression 2>/dev/null
 
 **NO MERCY on performance regressions.**
 **NO DOUBTS in measurement accuracy.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

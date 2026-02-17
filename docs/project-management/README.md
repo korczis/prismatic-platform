@@ -242,3 +242,10 @@ Status reports should contain:
 **Version**: 1.0.0
 
 For questions about project management processes, please contact the Project Management Office or create an issue in the project repository.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

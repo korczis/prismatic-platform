@@ -138,3 +138,10 @@ The system is designed for easy extension with new data sources:
 - [ARES Registry API Documentation](https://wwwinfo.mfcr.cz/ares/ares_xml.html.cz)
 - [Justice.cz Data Access](https://justice.cz/)
 - Phoenix LiveView Documentation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

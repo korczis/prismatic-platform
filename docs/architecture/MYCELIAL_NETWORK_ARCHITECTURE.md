@@ -649,3 +649,10 @@ This implementation demonstrates that **nature-inspired computing** can solve co
 **Documentation**: **2,156 lines of comprehensive guides**
 **Test Coverage**: **100% of core functionality**
 **Status**: ✅ **MISSION LEGENDARY COMPLETE**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

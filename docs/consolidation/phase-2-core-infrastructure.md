@@ -614,3 +614,10 @@ end
 - [Phase 1 Implementation Guide](phase-1-foundation-analysis.md)
 - [Phase 3 Implementation Guide](phase-3-api-testing.md)
 - [Enterprise Consolidation Strategy](../../ENTERPRISE_CONSOLIDATION_STRATEGY.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

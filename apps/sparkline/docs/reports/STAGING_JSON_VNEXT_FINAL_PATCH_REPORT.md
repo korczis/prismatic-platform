@@ -233,3 +233,10 @@ $ echo "$RESPONSE" | jq '.meta.processing_time_ms'
 **Mission Status**: COMPLETE
 **Deployment**: SUCCESSFUL
 **Contract Fixes**: IMPLEMENTED
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

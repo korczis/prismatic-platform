@@ -246,3 +246,10 @@ The CORE engine test suite provides comprehensive validation of all functionalit
 ---
 *Delivered for Issue #1231 - Integration & Regression Test Suite (CORE)*
 *All 8 foundation issues (#1224-#1230) validated and integrated*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

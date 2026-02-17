@@ -384,3 +384,10 @@ end
 - [Technologies](@/technologies/_index.md) - Technology stack details
 - [Apps](@/apps/_index.md) - Application ecosystem implementing Zero Trust
 - [Agents](@/agents/_index.md) - Security agents enforcing Zero Trust policies
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

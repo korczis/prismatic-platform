@@ -157,3 +157,10 @@ ANTHROPIC_API_KEY=sk-ant-api03-xxxxx
 **Authority**: Supreme
 **Execution**: Military Precision
 **Result**: OpenAI successfully replaced with Anthropic as default vision provider
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

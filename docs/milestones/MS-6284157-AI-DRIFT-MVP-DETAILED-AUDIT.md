@@ -1064,3 +1064,10 @@ AIDrift.Application
 **Datum**: 2026-01-29
 **Verze dokumentu**: 1.0.0
 **Confidentiality**: Internal Use Only
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

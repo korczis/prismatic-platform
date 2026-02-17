@@ -267,3 +267,10 @@ When a bypass attempt is detected or an integration point becomes unavailable, t
 ## Authority Level
 
 **L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority to enforce Trinity verification integration across all platform workflows and processes.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

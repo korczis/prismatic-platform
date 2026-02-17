@@ -249,3 +249,10 @@ Successfully increased test coverage for the four target modules from an average
 - Statistics and audit trails
 
 The test suite is now robust, deterministic, and provides high confidence in the correctness of these critical modules.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -217,3 +217,10 @@ The implementation maintains production quality standards with clean compilation
 *Implementation Authority: Supreme Commander*
 *Quality Standard: Production Ready*
 *Rollback Status: Fully Prepared*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

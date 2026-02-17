@@ -156,3 +156,10 @@ This provides backward compatibility while supporting simpler payloads.
 - Uses existing permission system (api_keys.manage)
 - Integrates with existing workspace membership system
 - Follows existing API patterns and error handling
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

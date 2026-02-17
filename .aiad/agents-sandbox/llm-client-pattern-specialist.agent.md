@@ -109,3 +109,10 @@ end
 
 - **Created**: 2025-11-24 - **Source**: LLM Client pattern matching bugs - **Status**: Validation
 Phase
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

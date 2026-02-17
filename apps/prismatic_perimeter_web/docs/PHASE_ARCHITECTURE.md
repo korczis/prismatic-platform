@@ -143,3 +143,10 @@ end
 3. **Testability** - Each phase can be tested in isolation
 4. **Deployment flexibility** - Deploy with minimal features first
 5. **Risk mitigation** - Database issues don't affect core functionality
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

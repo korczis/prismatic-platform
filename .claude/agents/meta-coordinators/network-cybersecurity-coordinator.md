@@ -378,3 +378,10 @@ end
 ---
 
 *Network Cybersecurity Meta-Coordinator - Advanced cyber threat intelligence command center orchestrating 75 specialized sources for comprehensive network security and cyber threat analysis. Part of the European OSINT Supreme Command ecosystem.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

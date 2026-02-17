@@ -116,3 +116,10 @@ The PlatformGates module is now fully integrated into the CoreEngine analysis pi
 - ✅ Error handling in place
 - ✅ AlgorithmicLens integration working
 - ✅ Test verification passing
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

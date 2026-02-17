@@ -306,3 +306,10 @@ This policy defines validation requirements, quality gates, and acceptance crite
 **Compliance**: Mandatory for all RC1 components
 
 *"Mathematics is the language of precision, logic is the foundation of reasoning, and validation is the bridge to trust."*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -73,3 +73,10 @@ beam.smp 34157 linhnguyen   93u  IPv4 0xd29fa8bc46901e5c      0t0  TCP 127.0.0.1
 ✅ **PASSED** — endpoint starts once, stable, swagger/openapi OK
 
 STOPPED — WAITING FOR HUMAN REVIEW
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

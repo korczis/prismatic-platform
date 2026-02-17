@@ -204,3 +204,10 @@ config :prismatic_agents, PrismaticAgents.EcosystemBiologist.Coordinator,
 - [**GARDENER SUPREME**](@/agents/gardener-supreme.md) (L3) - Legacy knowledge garden providing ecological reference patterns from 22 repositories
 - [**evolution-orchestrator-supreme**](@/agents/evolution-orchestrator-supreme.md) (L3) - Supreme evolutionary orchestration consuming ecosystem health signals
 - [SEADF](@/glossary/seadf.md) - Self-evolving autonomous development framework coordinated by the biologist
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

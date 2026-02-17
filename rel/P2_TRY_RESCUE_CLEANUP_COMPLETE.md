@@ -490,3 +490,10 @@ P2 Priority implementation successfully removed all try/rescue fallback blocks f
 **Related Reports**:
 - P1: [Investigation Context & Pagination](./P1_INVESTIGATION_PAGINATION_COMPLETE.md)
 - P0: [Balík Skeleton Contracts](./P0_BALIK_COMPLETION_REPORT.md) (if exists)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

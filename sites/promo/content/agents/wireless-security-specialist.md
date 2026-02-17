@@ -277,3 +277,10 @@ The agent parallelizes assessment across security domains and caches environment
 - [Circuit Breaker](@/glossary/circuit-breaker.md) -- Resilience pattern for scanner failure isolation
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework governing security claims
 - [AIAD Standard](@/glossary/aiad.md) -- Agent specification standard
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

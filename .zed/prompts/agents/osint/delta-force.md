@@ -98,3 +98,10 @@ Deploy DELTA FORCE when:
 - Minimal footprint preferred
 
 **Precision targeting ready. What is the specific objective?**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

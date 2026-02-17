@@ -315,3 +315,10 @@ Example:
 **Quality Score**: 100/100
 
 All TODO format violations have been successfully eliminated! 🎉
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -539,3 +539,10 @@ spec.lean_code         # => "..."
 **Classification**: DOMAIN_EXPERTISE | **Authority**: L3 | **Domain**: Formal Verification
 
 *Lean4 formal verification specialist for NABLA Reasoning System - delivering machine-checked proofs for absolute certainty.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

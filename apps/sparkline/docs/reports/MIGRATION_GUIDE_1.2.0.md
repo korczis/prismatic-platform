@@ -355,3 +355,10 @@ If you need to rollback (unlikely since it's backward compatible):
 - **January 9, 2026**: Documentation and SDKs updated
 - **February 1, 2026**: Recommended migration completion
 - **No deprecation**: v1.1.0 behavior continues indefinitely
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

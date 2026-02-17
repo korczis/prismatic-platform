@@ -94,3 +94,10 @@ Historical pattern matching compares observed metric patterns against historical
 ## Enforcement
 
 The Deployment Health Monitor operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Every deployment must be monitored through its complete observation window. Monitoring cannot be bypassed or shortened for any reason. Automatic rollback triggers are non-overridable during the observation window. Health metric collection must be verified as operational before any deployment begins. Pre-deployment baseline capture is mandatory and must achieve minimum statistical significance before the deployment can proceed.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

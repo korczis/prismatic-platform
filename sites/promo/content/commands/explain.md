@@ -201,3 +201,10 @@ The `/explain` command embodies the NO DOUBTS principle by ensuring that develop
 - [/refactor](@/commands/refactor.md) - Safe refactoring with zero-regression guarantee
 - [/quality-gates](@/commands/quality-gates.md) - Enforce quality gate checkpoints with zero-warning compilation validation
 - [/estimate](@/commands/estimate.md) - Task estimation with AI-powered complexity analysis
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -86,3 +86,10 @@ The coordinator manages resource allocation to prevent local models from impacti
 ## Enforcement
 
 Model management follows the [NO MERCY](@/glossary/no-mercy.md) doctrine: no model output is delivered without quality validation, no degraded model remains in the routing pool without remediation, and quality metrics are enforced without exception. The [NO DOUBTS](@/glossary/no-doubts.md) principle ensures that routing decisions are grounded in measured quality data, and the [Trinity Gate](@/glossary/trinity-gate.md) validates that model outputs maintain structural, logical, and formal consistency with platform requirements.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

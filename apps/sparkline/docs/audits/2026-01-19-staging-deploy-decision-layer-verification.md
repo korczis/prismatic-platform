@@ -170,3 +170,10 @@ Expected log entries:
 ## Conclusion
 
 The decision_layer injection has been successfully implemented and deployed to staging. The core functionality is in place and will inject the decision_layer into all responses when running on sparkline-staging. Authentication setup remains to be completed for full end-to-end testing.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

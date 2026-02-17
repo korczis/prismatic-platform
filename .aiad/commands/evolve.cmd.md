@@ -873,3 +873,10 @@ recursive_optimize_based_on_learning --depth 3 --intelligence-amplification
 **Revolutionary Achievement**: First self-evolving command with recursive intelligence amplification
 
 *The /evolve command can now evolve itself, learn from experience, and recursively improve its own optimization processes while modernizing the entire AIAD ecosystem.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

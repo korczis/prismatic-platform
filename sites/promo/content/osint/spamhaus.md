@@ -195,3 +195,10 @@ Spamhaus integration satisfies NABLA requirements through its evidence-based lis
 - [ThreatFox](@/osint/threatfox.md) - Malware IOC sharing platform
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - IP/domain reputation in security ratings
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

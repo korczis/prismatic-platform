@@ -411,3 +411,10 @@ This certification is distributed to:
 *This certification is issued in accordance with Sparkline API compliance standards and JWT Golden Contract specification v1.0*
 
 *Document Classification: INTERNAL - COMPLIANCE REQUIRED*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

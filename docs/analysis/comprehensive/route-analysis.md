@@ -286,3 +286,10 @@ graph TD
 
 This analysis provides a clear roadmap to achieve demo readiness with focus on real-time performance
 metrics and core platform capabilities.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

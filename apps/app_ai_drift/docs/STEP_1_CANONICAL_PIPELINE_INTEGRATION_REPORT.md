@@ -512,3 +512,10 @@ The Epistemic Engine is now deterministically invoked as part of the AI Drift ru
 **Success Rate**: 100%
 
 🏹 **TARGET ACQUIRED. MISSION SUCCESS.** 🎯
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

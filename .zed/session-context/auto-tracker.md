@@ -357,3 +357,10 @@ ZedContext.restore_session() # => %{
 **Context Preservation**: ✅ Cross-Session Compatible
 **Integration**: ✅ AIAD Ecosystem Aligned
 **Performance**: ✅ Zero User Overhead
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

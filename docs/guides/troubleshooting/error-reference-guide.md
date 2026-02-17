@@ -125,3 +125,10 @@ Each error entry follows this format:
 - [`erl: command not found`](#erl-command-not-found)
 
 *[Content continues... This is a shortened version to avoid JSON parsing issues]*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

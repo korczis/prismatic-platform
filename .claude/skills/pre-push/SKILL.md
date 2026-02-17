@@ -142,3 +142,10 @@ Clearer developer workflow - Single source of truth for quality checks
 
 **Evolution Source**: CI/CD Diagnostic Session 2025-11-28 **Implementation Priority**: High
 (addresses critical developer friction) **Validation**: Aligns with GitHub Actions quality-gates.yml
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

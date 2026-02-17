@@ -598,3 +598,10 @@ This architecture positions the AI Drift platform as the most sophisticated drif
 *Strategic Command Authorization: APPROVED*
 *Implementation Priority: HIGH*
 *Classification: STRATEGIC ARCHITECTURE*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -114,3 +114,10 @@ Deploy the Gemini Polyglot Specialist for:
 3.  **Execution**: Execute the task using Gemini-native tools and APIs.
 4.  **Integration**: Ensure the results are compatible with the Prismatic Platform and other agents.
 5.  **Report**: Provide a summary of the task execution and results.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

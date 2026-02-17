@@ -640,3 +640,10 @@ end
 - [Dashboard](./dashboard.md)
 - [Emergence-to-Genetics Pipeline](./emergence-to-genetics-pipeline.md)
 - [/meta-evolve Command](../commands/meta-evolve.cmd.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

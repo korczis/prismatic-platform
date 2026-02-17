@@ -237,3 +237,10 @@ The command upholds [NABLA](@/glossary/nabla-infinity.md) Signal Plurality by ag
 - [/agents](@/commands/agents.md) - List and manage agent ecosystem with status monitoring
 - [/quality-gates](@/commands/quality-gates.md) - Enforce quality gate checkpoints with zero-warning compilation validation
 - [/connect](@/commands/connect.md) - MCP server connection management across 14+ servers
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

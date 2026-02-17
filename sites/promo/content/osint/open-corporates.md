@@ -218,3 +218,10 @@ Source Independence is inherently strong since OpenCorporates aggregates from hu
 - [Justice.cz](/osint/justice-cz/) - Czech Commercial Register
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Corporate entity risk assessment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

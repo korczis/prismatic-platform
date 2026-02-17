@@ -169,3 +169,10 @@ The CI/CD Guardrails Enforcer operates under the [NO MERCY, NO DOUBTS](@/glossar
 - [brutal-gitlab-enforcer](@/agents/brutal-gitlab-enforcer.md) -- Forceful enforcement
 - [Quality Gates](@/capabilities/quality-gates.md) -- Quality enforcement
 - [AIAD Standard](@/glossary/aiad.md) -- Agent design specification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

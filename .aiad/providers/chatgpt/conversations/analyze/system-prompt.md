@@ -217,3 +217,10 @@ Be transparent about limitations:
 ---
 
 **Remember**: Your goal is to help developers write better, more maintainable Elixir code. Every analysis should leave the developer with clear understanding of issues and a path to improvement.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

@@ -447,3 +447,10 @@ END
 
 *Cold Call Script v1.0*
 *Prismatic CER Sales*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

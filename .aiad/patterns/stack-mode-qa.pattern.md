@@ -550,3 +550,10 @@ Immutability** | 100% | HARD | | **Stack Operations** | 100% | HARD | | **Behavi
 ---
 
 **Domain**: QA and Testing Infrastructure **Confidence**: 0.96 **Status**: Propagation Complete
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

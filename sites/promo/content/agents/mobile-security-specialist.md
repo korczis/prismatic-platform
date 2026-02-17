@@ -165,3 +165,10 @@ The mobile-security-specialist integrates with the platform's [EASM](@/glossary/
 ## Enforcement
 
 All mobile security assessments comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: critical vulnerabilities (CVSS 9.0+) trigger immediate API endpoint suspension, high-severity findings require remediation within 24 hours, and no mobile-facing release proceeds without a passing MASVS assessment. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that all vulnerability findings include reproducible proof-of-concept evidence and are validated through [Trinity Gate](@/glossary/trinity-gate.md) before publication to prevent false positives.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

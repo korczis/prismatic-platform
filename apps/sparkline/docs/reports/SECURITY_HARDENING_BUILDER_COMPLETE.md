@@ -106,3 +106,10 @@ Negligible - String operations are comparable in performance to atom operations 
 ---
 
 **Mission Accomplished**: PlatformIntelligenceBuilder is now secure against atom exhaustion attacks while maintaining full backward compatibility and adding explicit availability tracking.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

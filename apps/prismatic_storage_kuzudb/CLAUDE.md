@@ -352,3 +352,10 @@ The kuzu_nif driver provides:
 ## License
 
 Same as Prismatic Platform
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -187,3 +187,10 @@ decision confidence | >90% |
 ---
 
 **Production Status**: Ready **AIAD Compliance**: Full 1.0.0 specification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

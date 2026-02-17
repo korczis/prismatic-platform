@@ -210,3 +210,10 @@ just models-deploy <target> <env>      # Deploy model to environment
 **Decision Makers**: Tomas Korcak
 **Consulted**: N/A
 **Informed**: Development team, LLM agents
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

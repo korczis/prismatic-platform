@@ -293,3 +293,10 @@ employees = [
 **Classification**: DOMAIN EXPERTISE
 **Domain**: Compliance / HR Security
 **Regulatory Basis**: Law 266/2025 Sb. §17
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

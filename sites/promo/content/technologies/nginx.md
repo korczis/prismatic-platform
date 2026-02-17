@@ -276,3 +276,10 @@ Nginx was chosen for its combination of proven reliability, minimal resource usa
 - Infrastructure layer serving all Prismatic Platform web applications
 - [prismatic_web](@/apps/prismatic-web.md) - Primary upstream application receiving proxied requests
 - [prismatic_api](@/apps/prismatic-api.md) - API gateway upstream with rate limiting and caching
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

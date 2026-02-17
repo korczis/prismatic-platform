@@ -34,3 +34,10 @@ Comprehensive terminology and concept definitions for the Prismatic Platform eco
 ## Integration Framework
 
 The glossary bridges business terminology with technical implementation, ensuring consistent understanding across all platform components.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

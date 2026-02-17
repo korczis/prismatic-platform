@@ -383,3 +383,10 @@ curl -X POST "https://sparkline-staging.fly.dev/api/v1/analyze" \
 - Complete verification evidence documented
 
 The fix transforms the stratified counterfactuals from a broken prototype into a production-ready feature that provides comprehensive, actionable content recommendations across three strategic tiers.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

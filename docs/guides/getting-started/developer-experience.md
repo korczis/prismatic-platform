@@ -269,3 +269,10 @@ PHX_HOST=localhost
 - [Architecture Overview](../../core/architecture-overview.md) - System design principles
 - [Deployment Procedures](../../operations/deployment-procedures.md) - Production deployment
 - [Troubleshooting](../../operations/troubleshooting.md) - Problem diagnosis and solutions
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

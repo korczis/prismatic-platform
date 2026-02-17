@@ -241,3 +241,10 @@ The Prismatic Platform implements [rate limiting](@/glossary/rate-limiting.md) f
 - [Architecture](@/architecture/_index.md) - EASM data source architecture
 - [Apps](@/apps/_index.md) - Prismatic Perimeter application
 - [OSINT](@/osint/_index.md) - Open-source intelligence collection methodology
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

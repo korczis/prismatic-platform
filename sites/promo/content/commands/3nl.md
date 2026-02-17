@@ -237,3 +237,10 @@ Performance scales with depth parameter. Depths 1-5 complete in under 3 seconds 
 - [/integrate](@/commands/integrate.md) - Cross-system integration design and implementation
 - [/aiad-auto-evolution](@/commands/aiad-auto-evolution.md) - Self-evolving command specification with meta-evolution capabilities
 - [/archer-supreme](@/commands/archer-supreme.md) - Supreme strategic coordination with multi-domain analysis
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

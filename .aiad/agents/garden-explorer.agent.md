@@ -211,3 +211,10 @@ ideas
 **Classification**: Specialist Explorer **Doctrine**: Prismatic Neuroevolution **Status**:
 Production Ready **Last Updated**: 2025-12-15 **Authority Level**: Specialist **Agent**:
 garden-explorer.v1
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

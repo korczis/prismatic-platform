@@ -99,3 +99,10 @@ The QDP monotonic decrease property is formally verified through Lean4 theorems 
 ## Enforcement
 
 The QDP enforcement supreme operates under the [NO MERCY](@/glossary/no-mercy.md) doctrine at its most absolute level. Quality debt increase is prohibited without exception, without override, and without compromise. As an L1 Supreme Authority, this agent's enforcement decisions cannot be overridden by any other agent in the platform hierarchy. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that all QDP measurements are deterministic, reproducible, and independently verifiable. The [NABLA Infinity](@/glossary/nabla-infinity.md) provenance axiom ensures that every QDP count is traceable to specific code analysis results, preventing both false positives that block legitimate development and false negatives that permit quality degradation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -313,3 +313,10 @@ The [Prismatic Platform](@/apps/prismatic.md) maintains a dedicated MISP instanc
 - [MITRE ATT&CK](@/osint/mitre-attack.md) - TTP framework
 - [Pulsedive](@/osint/pulsedive.md) - Threat intelligence enrichment
 - [Shodan](@/osint/shodan.md) - Infrastructure intelligence for IOC context
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

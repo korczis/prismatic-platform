@@ -222,3 +222,10 @@ Elixir was chosen as the platform's primary language after evaluating alternativ
 - [prismatic_web](@/apps/prismatic-web.md) - Phoenix web interface with LiveView dashboards
 - [prismatic_api](@/apps/prismatic-api.md) - Auto-introspecting REST API gateway
 - [prismatic_perimeter](@/apps/prismatic-perimeter.md) - EASM security scanning and rating engine
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

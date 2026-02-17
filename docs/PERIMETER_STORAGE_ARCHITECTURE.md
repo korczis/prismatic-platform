@@ -1440,3 +1440,10 @@ This storage architecture provides a robust, scalable foundation for the Perimet
 The multi-backend approach ensures optimal performance for different data access patterns while
 maintaining consistency and reliability. The architecture is designed to scale from small
 deployments to enterprise-scale monitoring of thousands of assets.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -52,3 +52,10 @@ This section documents all **Algorithmic Trading & Finance** applications in the
 ---
 
 *This section is part of the Prismatic Applications catalogue.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

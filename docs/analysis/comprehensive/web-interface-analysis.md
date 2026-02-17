@@ -557,3 +557,10 @@ enterprise production environments.
 
 This web interface serves as an exemplary reference implementation for modern Phoenix LiveView
 applications with real-time analytics, professional UI design, and enterprise-grade functionality.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

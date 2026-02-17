@@ -211,3 +211,10 @@ curl -X GET 'https://api.viral.expert/api/v1/billing/subscription' \
 
 ## Phase 3 Status
 E2E verification complete. All endpoints are active and properly configured. System ready for authenticated testing with real Dodo TEST transactions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

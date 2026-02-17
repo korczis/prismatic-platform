@@ -207,3 +207,10 @@ Simple: <2s | Code Gen: <10s | Analysis: <30s | Platform Scan: <60s
 **NO MERCY. NO DOUBTS. Ready for impossible missions.**
 
 *Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

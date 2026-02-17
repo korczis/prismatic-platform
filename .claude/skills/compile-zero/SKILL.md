@@ -89,3 +89,10 @@ Compilation with zero warnings is enforced by:
 - `mix compile --warnings-as-errors` in CI
 - Pre-commit hook in `.githooks/pre-commit`
 - Quality gates via `mix quality.gates`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

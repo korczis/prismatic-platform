@@ -224,3 +224,10 @@ The Prismatic Platform bridges both: ontologies define the conceptual model, and
 
 - [Architecture](@/architecture/_index.md) -- Knowledge representation architecture and ontological foundations
 - [Technologies](@/technologies/_index.md) -- Ontology implementation technology (KuzuDB, Elixir structs)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

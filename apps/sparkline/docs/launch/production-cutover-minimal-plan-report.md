@@ -253,3 +253,10 @@ All commands executed with real outputs. Secrets redacted as [REDACTED]. Full ex
 ---
 
 **Report Generated**: 2026-01-21T13:30:00Z
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

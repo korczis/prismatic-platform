@@ -590,3 +590,10 @@ channel.on("role_inferred", (payload) => {
 **Závěr**: HAWKEYE Epistemic Engine je production-ready systém, který využívá **15+ OSINT zdrojů** pro identifikaci návštěvníků s **epistemickou poctivostí** a **GDPR compliance**. Systém ví, kdy má dostatečnou jistotu a kdy má raději přiznat nejistotu (abstention).
 
 🎯 **Next Steps**: Integrace s Prismatic Investigation Engine pro deeper background checks na high-value leads.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

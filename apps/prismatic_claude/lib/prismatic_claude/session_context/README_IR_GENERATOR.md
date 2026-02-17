@@ -585,3 +585,10 @@ Part of Prismatic Platform. See main project LICENSE.
 **Last Updated**: 2025-11-17
 **Version**: 1.0.0 (Phase 1)
 **Status**: Production Ready
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

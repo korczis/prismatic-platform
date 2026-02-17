@@ -400,3 +400,10 @@ The engine now serves creators of all content types - from viral optimizers to t
 **Contract Version**: 1.0.0 (unchanged)
 **Quality Level**: Production Shipping Quality
 **Next Phase**: Staging validation and production rollout
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

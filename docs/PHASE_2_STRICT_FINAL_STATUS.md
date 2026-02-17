@@ -243,3 +243,10 @@ The Prismatic Platform Phase 2 STRICT Discovery is now in full compliance with a
 **Risk Level**: SIGNIFICANTLY REDUCED (database-enforced constraints)
 
 Mission Status: ✅ **EMERGENCY REPAIR COMPLETE**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

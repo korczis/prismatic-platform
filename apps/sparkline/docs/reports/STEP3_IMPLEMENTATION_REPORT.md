@@ -194,3 +194,10 @@ mix test test/sparkline_web/live/app/home_live_simple_test.exs
 ---
 
 **Status**: ✅ COMPLETE - Step 3 successfully implemented per requirements
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

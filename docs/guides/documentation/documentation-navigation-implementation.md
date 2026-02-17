@@ -271,3 +271,10 @@ end
 This standardized approach ensures that developers can navigate seamlessly between code and
 documentation, understand architectural decisions, and maintain consistency across the entire
 ecosystem.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

@@ -1275,3 +1275,9 @@ PVM.Runtime.stats(runtime)
 *Completion Time*: ~2 hours
 *Total Test Suite*: 77 tests passing, 5 integration tests (skippable)
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

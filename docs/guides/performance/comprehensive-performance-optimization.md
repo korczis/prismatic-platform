@@ -680,3 +680,10 @@ export default function() {
 ---
 
 **⚡ Performance Tip**: Great performance is achieved through consistent attention to performance considerations throughout the development lifecycle, not just during optimization phases. Measure first, optimize based on data, and monitor continuously.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

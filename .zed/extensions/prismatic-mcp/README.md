@@ -422,3 +422,10 @@ This extension is part of the Prismatic Platform project and follows the same li
 **Extension Version**: 1.0.0  
 **Minimum Zed**: 0.157.0  
 **Prismatic Platform**: Compatible with all versions
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

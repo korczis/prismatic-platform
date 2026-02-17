@@ -883,3 +883,10 @@ All critical fixes from the canonical specification (P0.1-P0.4) are correctly im
 *Lines Analyzed: 883*
 *Findings: 6 P0/P1 items - ALL IMPLEMENTED*
 *Blocking Issues: ZERO*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

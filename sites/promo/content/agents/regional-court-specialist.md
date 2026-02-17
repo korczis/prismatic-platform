@@ -78,3 +78,10 @@ Czech court data carries specific relevance for [NIS2](@/glossary/nis2.md) and [
 ## Enforcement
 
 All court-derived intelligence complies with the [NO MERCY](@/glossary/no-mercy.md) doctrine: case data is reported completely with full source attribution to specific courts, case numbers, and decision dates. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that judicial interpretations carry explicit confidence qualifications. The [NABLA Infinity](@/glossary/nabla-infinity.md) [provenance mandatory](@/glossary/provenance-mandatory.md) axiom ensures that every court data point traces to its specific registry source. Intelligence products pass [Trinity Gate](@/glossary/trinity-gate.md) validation before distribution.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

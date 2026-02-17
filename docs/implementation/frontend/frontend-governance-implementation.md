@@ -108,3 +108,10 @@ git ls-files | head -10 | xargs -I {} echo "Testing {}" | \
 ---
 
 **🎉 Ready to deploy.** The governance system is complete and enforcement-ready. Next step: execute the migration plan in ADR-0031 Phase 1.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

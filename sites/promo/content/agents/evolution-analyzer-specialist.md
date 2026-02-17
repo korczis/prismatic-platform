@@ -104,3 +104,10 @@ Ecosystem analysis operates under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-d
 - [**evolution-orchestrator-supreme**](@/agents/evolution-orchestrator-supreme.md) (L3) - Evolutionary orchestration consuming analyzer outputs
 - [**darwinian-evolution-coordinator**](@/agents/darwinian-evolution-coordinator.md) (L3) - Fitness-based evolutionary selection
 - [**ecosystem-biologist-coordinator**](@/agents/ecosystem-biologist-coordinator.md) (L3) - Biological modeling for ecosystem assessment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

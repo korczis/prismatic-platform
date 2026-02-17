@@ -525,3 +525,10 @@ seo_score = 75                         # SEO optimization score
 ---
 
 *This comprehensive taxonomy and metadata structure provides the foundation for rich content organization, discovery, and management while maintaining compatibility with both Zola and GitHub platforms.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -118,3 +118,10 @@ After removing the whitelist, monitor:
 ## Conclusion
 
 The current configuration restricts email delivery to only `futuretics.com` domain. To enable full production email delivery, remove the `STAGING_EMAIL_ALLOWLIST_DOMAINS` environment variable. This will allow all legitimate users to receive transactional emails from the Viral Expert platform.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

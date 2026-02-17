@@ -544,3 +544,10 @@ The prismatic-platform's PubSub architecture represents a sophisticated, multi-l
 - **Performance Monitoring**: Comprehensive telemetry and analytics
 
 This architecture provides a solid foundation for the platform's continued growth and evolution toward advanced AI-driven intelligence operations.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

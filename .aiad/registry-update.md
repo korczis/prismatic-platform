@@ -169,3 +169,10 @@ index_quality:
 **Evolution Status**: ACTIVE ✅
 
 *Historic achievement: Complete AIAD v2.0.0 Living Intelligence implementation with registry synchronization and autonomous evolution capability.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

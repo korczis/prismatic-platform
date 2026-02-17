@@ -238,3 +238,10 @@ Created comprehensive TLS validation tests:
 ---
 
 **Supreme Command Certification**: Mission accomplished with strategic precision and tactical excellence. TLS certificate validation restored while maintaining production-grade security standards.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

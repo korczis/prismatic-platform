@@ -189,3 +189,10 @@ In the Prismatic Platform context, sanctions screening enriches EASM security ra
 
 - [Architecture](@/architecture/_index.md) - Platform architecture overview
 - [Technologies](@/technologies/_index.md) - Technology stack details
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

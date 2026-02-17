@@ -112,3 +112,10 @@ The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that synthesis operatio
 ## Related Agents
 
 Agents in the **AIAD-enhanced** domain collaborate with the session-context-synthesizer to maintain the platform's epistemic infrastructure. The synthesizer transforms individual session knowledge into strategic intelligence that guides platform evolution, ensuring that the accumulated wisdom of hundreds of development sessions is accessible and actionable rather than buried in an ever-growing archive of individual records.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

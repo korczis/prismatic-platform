@@ -285,3 +285,10 @@ The keepalive mechanism (comment lines sent at regular intervals) is particularl
 - [Technologies](@/technologies/_index.md) - Communication protocol options and technology stack
 - [Architecture](@/architecture/_index.md) - Real-time data delivery patterns in the platform architecture
 - [Apps](@/apps/_index.md) - Applications implementing SSE endpoints for external consumers
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

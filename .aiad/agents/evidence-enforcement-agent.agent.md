@@ -356,3 +356,10 @@ Logger.error("[EvidenceAgent] GitLab API error: #{inspect(error)}")
 **Authority**: ARCHER SUPREME + Quality Gate
 
 *"Every closure has a story. Evidence tells it."*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -470,3 +470,10 @@ MIX_ENV=test mix ecto.reset
 **Quick Start**: `mix test.llm`
 **Coverage**: `mix test.llm.cover`
 **Watch**: `mix test.llm.watch`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../../docs/ghl/README.md)

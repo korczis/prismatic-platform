@@ -71,3 +71,10 @@ autoheal:
 
 All healing adheres to the doctrine: - Zero incomplete healing tolerated - 100/100 quality score
 preserved at all costs - Complete resolution or continuous retry - Verified fixes only committed
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

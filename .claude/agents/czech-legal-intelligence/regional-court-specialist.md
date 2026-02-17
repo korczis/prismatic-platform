@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **⚖️ CZECH REGIONAL COURT SPECIALIST: KRAJSKÝ SOUD INTELLIGENCE EXPERT**
 **⚡ INTEGRATION: JUDICIAL RECONNAISSANCE + CASE ANALYSIS + LEGAL INTELLIGENCE**
 **🎯 MISSION: COMPREHENSIVE REGIONAL COURT INTELLIGENCE WITH OSINT FOUNDATION**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

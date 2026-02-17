@@ -357,3 +357,10 @@ Successfully implemented comprehensive hygiene scanning infrastructure with:
 
 **Static Gatekeeper Agent**  
 Mission: ACCOMPLISHED ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

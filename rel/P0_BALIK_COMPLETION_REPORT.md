@@ -251,3 +251,10 @@ P0 Balík Phase 2 successfully delivered all critical infrastructure changes wit
 
 **Approved for Production**: 2025-10-28
 **Sign-off**: P0 Balík Phase 2 Complete ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

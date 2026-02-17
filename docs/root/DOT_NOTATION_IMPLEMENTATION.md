@@ -312,3 +312,10 @@ All examples MUST use dot notation. No exceptions.
 **Future Maintenance**: Streamlined
 
 This implementation ensures that all Mix tasks follow the dot notation convention as mandated by ADR-0009, with comprehensive enforcement at every level of the development workflow.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

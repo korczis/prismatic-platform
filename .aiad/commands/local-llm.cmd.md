@@ -164,3 +164,10 @@ ollama pull llama3.2
 # Pull specific model (Ollama)
 ollama pull llama3.1:70b
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

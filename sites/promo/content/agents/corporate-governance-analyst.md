@@ -161,3 +161,10 @@ end
 ## Enforcement
 
 The Corporate Governance Analyst operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. All governance claims must be supported by evidence from at least two independent sources (NABLA Signal Plurality). Ownership chains that cannot be fully resolved are reported with explicit uncertainty markers rather than assumed structures. Governance risk scores include confidence intervals derived from source quality and coverage completeness. No governance assessment is finalized without [Trinity Gate](@/glossary/trinity-gate.md) passage verifying structural, logical, and formal consistency of the analysis.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

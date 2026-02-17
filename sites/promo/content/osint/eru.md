@@ -285,3 +285,10 @@ ERU provides the energy sector intelligence layer within the Prismatic Platform,
 - [Hlidac statu](@/osint/hlidac-statu.md) - Public contract analysis for energy sector procurement
 - [UOHS](@/osint/uohs.md) - Competition authority cases in energy markets
 - [EU Sanctions](@/osint/eu-sanctions.md) - Sanctions screening for energy sector entities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

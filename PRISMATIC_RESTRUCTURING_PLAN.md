@@ -483,3 +483,10 @@ apps/
 *Built with precision. Ready for the future.*
 *Prismatic Platform Architecture Team*
 *2026-02-01*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

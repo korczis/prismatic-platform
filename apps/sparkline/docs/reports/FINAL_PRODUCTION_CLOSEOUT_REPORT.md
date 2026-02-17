@@ -112,3 +112,10 @@ This close-out audit confirms that the Sparkline Stratified Counterfactuals impl
 **Close-Out Auditor**: QA Review Specialist
 **Audit Classification**: FINAL VERIFICATION COMPLETE
 **Production Readiness**: CONFIRMED ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

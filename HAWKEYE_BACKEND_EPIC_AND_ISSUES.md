@@ -782,3 +782,10 @@ Any attempt to add UI work to this epic should be:
 ---
 
 *Strategic Command Mission Complete - Backend Truth Achieved*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

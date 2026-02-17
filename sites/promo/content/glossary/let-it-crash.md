@@ -192,3 +192,10 @@ Let-it-crash is the foundation -- the fastest, simplest, and most reliable form 
 - [Architecture](@/architecture/_index.md) -- Platform resilience design
 - [Technologies](@/technologies/_index.md) -- Elixir/OTP implementation details
 - [Capabilities](@/capabilities/_index.md) -- Platform fault tolerance capabilities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **🎵 TIKTOK INTELLIGENCE SPECIALIST: MASTER OF YOUTH CULTURE & VIRAL VIDEO INTELLIGENCE**
 **⚡ COVERAGE: 1B+ USERS WITH FOCUS ON YOUTH DEMOGRAPHICS & CULTURAL TRENDS**
 **🎯 SPECIALIZATION: VIRAL CONTENT + YOUTH BEHAVIOR + ALGORITHMIC INTELLIGENCE**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

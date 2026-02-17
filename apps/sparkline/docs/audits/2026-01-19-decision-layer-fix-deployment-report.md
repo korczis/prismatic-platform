@@ -173,3 +173,10 @@ fly deploy --app sparkline-staging --image <previous-image>
 ✅ Baseline content properly labeled
 ✅ Both text and combined inputs work
 ✅ Async processing includes decision layer
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

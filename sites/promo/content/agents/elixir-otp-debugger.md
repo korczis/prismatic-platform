@@ -124,3 +124,10 @@ end
 ## Enforcement
 
 The Elixir OTP Debugger operates under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Every diagnosis must be confirmed through evidence from multiple diagnostic sources -- no speculative fixes are permitted. Every fix must include a regression test that reproduces the original failure mode. Debugging artifacts (trace configurations, diagnostic processes, temporary instrumentation) must be completely removed after diagnosis is complete. The [Trinity Gate](@/glossary/trinity-gate.md) validation ensures structural consistency of diagnostic conclusions, and the [NABLA Infinity](@/glossary/nabla-infinity.md) Signal Plurality axiom requires multiple evidence sources before confirming any root cause. No debugging code reaches production through accidental commit.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

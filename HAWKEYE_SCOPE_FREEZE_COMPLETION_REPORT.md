@@ -152,3 +152,10 @@ Hawkeye scope is now frozen with clear boundaries, enforceable processes, and au
 **Enforcement**: ACTIVE AND MONITORED
 
 *"Sometimes the best feature is the one you don't build."*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

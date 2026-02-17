@@ -121,3 +121,10 @@ git diff lib/sparkline_web/controllers/api/v1/auth_html/
 4. Verify icon appears at normal size (48px diameter circle)
 5. Test on mobile devices to ensure responsive layout
 6. Verify JSON responses still work for API clients (Accept: application/json)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

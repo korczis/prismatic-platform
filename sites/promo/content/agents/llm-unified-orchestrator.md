@@ -166,3 +166,10 @@ Every LLM response undergoes quality validation before being accepted.
 ## Enforcement
 
 The LLM Unified Orchestrator operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. All LLM responses must meet quality thresholds before acceptance. Responses that fail quality validation are retried up to the configured maximum with progressive prompt refinement. Token consumption is tracked and reported for every request. No LLM response influences platform decisions without passing 3NL validation. All request-response pairs are logged with full provenance for quality analysis and prompt optimization.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -119,3 +119,10 @@ tactical-command (execution precision)
 
 **Created**: 2025-11-13T20:00:00Z **Migration Tool**: Strategic Pipeline Generator (Wave 1) **AIAD
 Version**: 1.0.0 **Authority Level**: COSMIC CLEARANCE
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

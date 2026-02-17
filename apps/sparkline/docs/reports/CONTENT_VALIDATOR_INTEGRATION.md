@@ -267,3 +267,10 @@ For issues or questions about the ContentValidator:
 1. Check the test suite for examples
 2. Review the module documentation
 3. Check validation_details in the response for debugging
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

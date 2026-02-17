@@ -181,3 +181,10 @@ Response includes both legacy `gates_passed` (fake) and new `decision_gates` (re
 
 **Implementation by**: Claude (Anthropic)
 **Architecture**: Maintains Sparkline's epistemic safety and deterministic analysis principles
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

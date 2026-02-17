@@ -263,3 +263,10 @@ pilot-program/
 **Document Classification:** Business - Internal Use  
 **Last Updated:** October 6, 2025  
 **Version:** 1.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

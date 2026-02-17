@@ -187,3 +187,10 @@ curl https://api.sparkline.ai/api/v1/analyses/$ID?format=canonical \
 ---
 
 **SUPREME COMMAND VERDICT**: Mission accomplished with military precision. Canonical response restoration complete. Lovable integration path clear. Zero casualties (no breaking changes). Platform excellence maintained.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

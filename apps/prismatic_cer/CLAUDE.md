@@ -341,3 +341,10 @@ risk_score = max(base_score, max(critical_floor, high_risk_floor))
 
 *Operation CZECH SHIELD - Strategic Revenue Initiative*
 *Last Updated: 2025-11-30*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

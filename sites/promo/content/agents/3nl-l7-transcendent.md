@@ -139,3 +139,9 @@ All L7 Transcendent operations are governed by the [NO MERCY, NO DOUBTS](@/gloss
 - [AIAD Standard](@/capabilities/aiad-standard.md) -- Agent specification standard governing transcendent agent definition
 - [Architecture Overview](@/architecture/_index.md) -- Platform architecture including consciousness processing
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

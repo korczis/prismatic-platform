@@ -573,3 +573,10 @@ ls /tmp/q-*.json | xargs -I{} jq '.quality_score' {}
 *Maintained by Claude (Anthropic's AI) - GitLab CI/CD for Prismatic Platform*
 *Last Updated: 2025-11-17*
 *Version: 2.0*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

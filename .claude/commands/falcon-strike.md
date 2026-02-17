@@ -54,3 +54,10 @@ Deploying multi-agent coordination for simultaneous assault:
 5. **Consolidated Intelligence Package**
 
 Engaging Intel OSINT Specialist with AI Coordination Expert for maximum assault effectiveness...
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

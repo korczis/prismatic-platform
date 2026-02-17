@@ -329,3 +329,10 @@ end
 **Report Generated**: 2025-10-12 18:00 UTC
 **Next Update**: After Meilisearch adapter implementation
 **Status**: ⚠️ **BLOCKED - AWAITING ADAPTER**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

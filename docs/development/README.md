@@ -69,3 +69,10 @@ This analysis framework integrates with:
 - Development workflows
 - Agent prompts and fragments
 - Progress tracking systems
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

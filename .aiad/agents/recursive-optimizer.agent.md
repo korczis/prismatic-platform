@@ -356,3 +356,10 @@ protocol:
 **Domain**: Meta-Evolution | **Intelligence**: Recursive Amplification
 
 *Revolutionary recursive optimization agent providing continuous, intelligent self-improvement of the entire AIAD ecosystem through meta-learning and performance amplification.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

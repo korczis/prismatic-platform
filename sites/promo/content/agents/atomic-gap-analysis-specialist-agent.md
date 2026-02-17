@@ -108,3 +108,10 @@ Gap analysis effectiveness is measured through quantitative coverage indicators.
 ## Enforcement
 
 All gap analysis operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Identified gaps are not suggestions -- they are mandatory remediation targets with assigned priority and deadline. Critical gaps (security exposure, compliance risk) block deployment until resolved. The NABLA Absence Informative axiom is the foundational principle: what is missing matters as much as what is present, and missing coverage is treated as actionable intelligence rather than background noise. Every gap finding must include verifiable evidence, impact assessment, and remediation path before being published.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

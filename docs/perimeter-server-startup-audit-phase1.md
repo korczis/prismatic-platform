@@ -215,3 +215,10 @@ Based on evidence, Phase 2 should focus on:
 
 **End of Phase 1 Audit**
 **Next**: Fix compilation to enable Phase 2 runtime audit
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

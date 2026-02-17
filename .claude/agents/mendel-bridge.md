@@ -457,3 +457,10 @@ EthicalFramework.evaluate_genetic_operations() # => %{
 **Classification**: SPECIALIST | **Authority**: HIGH (QUARANTINED) | **Domain**: Genetic Evolution + Safety
 
 *Experimental genetic evolution system providing controlled optimization of agent configurations, prompts, and workflows through quarantined genetic operations with comprehensive safety enforcement.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

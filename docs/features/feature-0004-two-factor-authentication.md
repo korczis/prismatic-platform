@@ -76,3 +76,10 @@ a second piece of information beyond their password when logging in.
 - **Compatibility**: Hybrid (supports both human users and automated agent interactions).
 - **Complexity**: High.
 - **Automation Potential**: Partial (some processes like verification code delivery can be automated).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

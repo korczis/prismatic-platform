@@ -79,3 +79,10 @@ The UI is built with Phoenix LiveView for real-time interactivity, providing sea
 ---
 
 *The UI system provides intuitive web-based access to all Prismatic framework capabilities with real-time updates and responsive design.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -289,3 +289,10 @@ Typical query response times range from 200ms for individual host lookups to 2-5
 - [Spyse](/osint/spyse/) - Internet assets search engine
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - EASM and security ratings
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

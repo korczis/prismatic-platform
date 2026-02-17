@@ -110,3 +110,10 @@ Quality analysis enforcement follows the [NO MERCY](@/glossary/no-mercy.md) doct
 ## Related Agents
 
 Agents in the **quality-analysis** domain collaborate with pattern management agents and domain-specific quality agents to maintain the platform's comprehensive quality assurance infrastructure, ensuring that the self-evolving pattern ecosystem maintains consistently high quality standards.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

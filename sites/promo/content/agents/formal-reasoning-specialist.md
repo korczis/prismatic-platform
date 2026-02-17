@@ -95,3 +95,10 @@ The agent maintains clear documentation of what formal verification covers and w
 - [**3nl-coordinator**](@/agents/3nl-coordinator.md) (L3) - Strategic hub coordinating the three reasoning layers, consuming formal reasoning outputs for integrated decision-making
 - [**3nl-l1-logic**](@/agents/3nl-l1-logic.md) (L3) - L1 Logic Layer providing symbolic reasoning capabilities complementary to formal proof generation
 - [**3nl-l3-linguistic**](@/agents/3nl-l3-linguistic.md) (L3) - L3 Linguistic Layer translating between formal logical expressions and natural language representations
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -133,3 +133,10 @@ All billing operations are properly documented with:
 The billing controller OpenAPI specifications are now 100% complete and operational. The Swagger UI integration is fully functional with comprehensive documentation for all billing operations.
 
 **No further action required** - the system is ready for production use.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -82,3 +82,10 @@ The **verification phase** confirms that the repair achieved its objective by re
 ## Enforcement
 
 Repair operations comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: system degradation is addressed immediately and completely, not deferred or partially mitigated. The [NO DOUBTS](@/glossary/no-doubts.md) principle mandates that repair actions are validated through formal safety verification before execution, and repair outcomes are verified through measurement rather than assumption. The [SEADF](@/glossary/seadf.md) framework ensures that repair operations contribute to the platform's evolutionary fitness rather than merely restoring previous state.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

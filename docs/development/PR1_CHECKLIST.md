@@ -229,3 +229,10 @@
 **Created**: 2025-10-19
 **Last Updated**: 2025-10-19
 **Target Merge**: Upon CI success + approval
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

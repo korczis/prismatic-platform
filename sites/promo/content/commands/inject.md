@@ -221,3 +221,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/analyze](@/commands/analyze.md) - System architecture analysis with dependency mapping
 - [/integrate](@/commands/integrate.md) - Cross-system integration design and implementation
 - [/migrate](@/commands/migrate.md) - Safe migration planning with rollback strategies
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

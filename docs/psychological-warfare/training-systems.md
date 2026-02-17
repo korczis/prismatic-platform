@@ -212,3 +212,10 @@ The training systems provide:
 ---
 
 *The Psychological Warfare Training Systems provide comprehensive education and skill development to build individual and organizational resilience against psychological manipulation and influence operations.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

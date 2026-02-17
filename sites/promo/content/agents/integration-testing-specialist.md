@@ -165,3 +165,10 @@ end
 ## Enforcement
 
 All integration testing operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No application boundary may exist without corresponding integration tests. Failed integration tests block merge requests without exception. Integration test suites must achieve deterministic results -- flaky tests are treated as bugs requiring immediate investigation. The [Trinity Gate](@/glossary/trinity-gate.md) validation requires that integration test coverage claims are verified through actual test execution evidence, not estimated from code analysis.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

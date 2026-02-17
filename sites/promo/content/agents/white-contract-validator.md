@@ -269,3 +269,10 @@ The agent parallelizes verification across contract categories and uses incremen
 - [Lean4](@/glossary/lean4.md) -- Formal theorem prover for mathematical certainty
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework governing verification claims
 - [Color Teams](@/glossary/color-teams.md) -- Security operations team architecture
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

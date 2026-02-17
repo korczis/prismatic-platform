@@ -94,3 +94,10 @@ The prolog-reasoning-agent serves multiple application domains within the Prisma
 ## Enforcement
 
 Rule evaluation and knowledge base management operate under the [NO MERCY](@/glossary/no-mercy.md) doctrine. Queries that produce unsound results (due to corrupted knowledge bases or engine errors) are rejected. Knowledge base modifications that violate integrity constraints are blocked. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that all reasoning results include their derivation traces, enabling external verification. Critical reasoning outputs (access control decisions, compliance assessments) pass through the [Trinity Gate](@/glossary/trinity-gate.md) for multi-layer validation before operational application.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

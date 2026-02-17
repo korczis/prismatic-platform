@@ -430,3 +430,10 @@ All three product pipeline definitions delivered with:
 *Document prepared by ARCHER SUPREME - Elite Tactical Commander*
 *Mission: Product Pipeline Definitions (Day 3)*
 *Status: COMPLETE*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -195,3 +195,10 @@ rm apps/prismatic/lib/prismatic/prompt_ide.ex
 ---
 
 **Next Action**: Delete `prompt_ide.ex` and enhance existing `prompts.ex` with unified functionality.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

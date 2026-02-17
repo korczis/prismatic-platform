@@ -327,3 +327,10 @@ hbfs-quality:
 **HBFS PHILOSOPHY**: Quality is not a destination but a continuous journey. Every commit should be HARDER on violations, BETTER than before, FASTER in validation, and STRONGER in compliance. The mycelial network propagates these patterns across the entire codebase, ensuring consistent quality evolution.
 
 **MYCELIAL INTEGRATION**: HBFS patterns propagate through the `/mycelialize` command, enabling cross-domain quality enforcement and emergent quality behaviors across the platform.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

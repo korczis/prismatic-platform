@@ -75,3 +75,10 @@ end
 - **ADR-0001**: Core system instructions followed
 - **ADR-0002**: Alpine workflow maintained
 - **ADR-0016**: UI architecture extended appropriately
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

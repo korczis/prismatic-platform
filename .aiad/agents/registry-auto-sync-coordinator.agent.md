@@ -143,3 +143,10 @@ audit trail for all changes - Rollback capability within 60 seconds - Zero data 
 # View sync history
 /registry-sync --history
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

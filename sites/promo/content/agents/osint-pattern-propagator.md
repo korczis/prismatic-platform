@@ -175,3 +175,10 @@ Cross-domain transfer is one of the highest-value activities the propagator perf
 ## Enforcement
 
 All pattern propagation complies with the [NO MERCY](@/glossary/no-mercy.md) doctrine: no pattern enters the library without statistical validation across multiple operations, underperforming patterns are automatically deprecated, and propagation targets are verified for compatibility before distribution. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that pattern effectiveness claims are backed by measured success rates with confidence intervals. [Trinity Gate](@/glossary/trinity-gate.md) validates pattern consistency before ecosystem-wide propagation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -87,3 +87,10 @@ All drift simulations execute within `PrismaticDark.Sandbox` with synthetic data
 ## Enforcement
 
 Drift simulation findings comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: detection gaps are reported completely and accurately regardless of their implications for current defensive posture. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that all drift findings are reproducible within the simulation environment. Findings must pass [Trinity Gate](@/glossary/trinity-gate.md) validation before entering the defensive improvement pipeline, ensuring that remediation efforts target genuine detection gaps rather than simulation artifacts.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

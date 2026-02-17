@@ -495,3 +495,10 @@ mix darwinize speciate --niche-count 4 --dry-run
 **Integration**: Evolution Framework | **Status**: Production Ready
 
 *Nature-inspired natural selection command enabling environmental-driven evolution, niche specialization, adaptive radiation, and speciation dynamics for ecosystem optimization.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

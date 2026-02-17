@@ -524,3 +524,10 @@ For questions or issues with E2E testing:
 ---
 
 **Built for reliability. Designed for maintainability. Ready for production.** 🚀
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -262,3 +262,10 @@ Planned enhancements include NIF-based implementations for performance-critical 
 - [Quality Gates](@/capabilities/quality-gates.md) -- Validates algorithm correctness through property-based testing and deterministic benchmark verification
 - [Trinity Gate](@/capabilities/trinity-gate.md) -- Formal verification of algorithm invariants ensuring scores remain within defined ranges and computations are consistent
 - [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Combines graph theory, Bayesian statistics, and scoring engines into a unified computational foundation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

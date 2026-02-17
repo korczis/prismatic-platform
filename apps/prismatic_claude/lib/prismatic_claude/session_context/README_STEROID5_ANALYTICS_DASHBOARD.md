@@ -991,3 +991,10 @@ This implementation represents a **REVOLUTIONARY** analytics and intelligence sy
 _Implementation by Claude (Anthropic) under ARCHER SUPREME authority_
 _Prismatic Platform - Building the Future of ML-Powered Analytics_
 _November 17, 2025_
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

@@ -457,3 +457,10 @@ If failure criteria are met, this ADR should be marked as "Failed" and a new ADR
 ---
 
 **This template ensures consistent, comprehensive documentation of architectural decisions across the Prismatic project.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -89,3 +89,10 @@ The five Lean4 theorems provide mathematical guarantees for scheduling correctne
 ## Enforcement
 
 Scheduling decisions are governed by the [NO MERCY](@/glossary/no-mercy.md) doctrine -- resource overcommitment, deadline violations for critical-path operations, and scheduling decisions that violate formal safety theorems are rejected. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that all scheduling decisions are based on measured resource availability and task requirements, not on assumptions about system capacity. The [Trinity Gate](@/glossary/trinity-gate.md) validates scheduling configuration changes through structural consistency (scheduling graph is valid), logical consistency (priority ordering is maintained), and formal necessity (Lean4 safety theorem satisfaction is preserved).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

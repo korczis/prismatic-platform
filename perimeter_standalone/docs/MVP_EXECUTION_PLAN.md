@@ -268,3 +268,10 @@ Before declaring MVP complete:
 *"Three days to glory. Excellence is not negotiable. MVP delivery is assured."*
 
 *OPERATION PERIMETER SHIELD - COMMENCE*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

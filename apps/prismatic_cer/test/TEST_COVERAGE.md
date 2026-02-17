@@ -448,3 +448,10 @@ This comprehensive test suite ensures the CER API is:
 - **Production-ready** - Real integration verified
 
 Total test count: **250+ tests** across all categories, providing complete coverage of the CER compliance platform.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

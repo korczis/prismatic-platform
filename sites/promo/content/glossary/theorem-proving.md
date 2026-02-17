@@ -201,3 +201,10 @@ Deploying theorem proving in a production platform introduces engineering challe
 - [Architecture](@/architecture/_index.md) - Verification architecture and Trinity Gate integration
 - [Technologies](@/technologies/_index.md) - Proof assistant tooling and formal methods stack
 - [Agents](@/agents/_index.md) - White Team invariant-prover agent specification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

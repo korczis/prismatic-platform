@@ -102,3 +102,10 @@ Proof regression detection monitors for proofs that previously succeeded but now
 - [**formal-reasoning-specialist**](@/agents/formal-reasoning-specialist.md) (L3) - Broader formal reasoning integration including Prolog and exploratory proof strategies
 - [**aiad-hot-reload-coordinator**](@/agents/aiad-hot-reload-coordinator.md) (L3) - Hot reload coordination consuming formal compatibility proofs for safe upgrades
 - [**cer-screening-specialist**](@/agents/cer-screening-specialist.md) (L3) - Critical infrastructure compliance verification benefiting from formal property proofs
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

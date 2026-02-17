@@ -600,3 +600,10 @@ The Ideas System drives strategic innovation through:
 **Last Updated**: 2024-12-19  
 **Schema Version**: 1.0.0  
 **ADR Reference**: [ADR-0011](../adrs/adr-0011-ideas-system-architecture.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

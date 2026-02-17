@@ -406,3 +406,10 @@ If you need any clarification or run into issues:
 ---
 
 **Takže to je jasné?** Používej `/api/sparkline/v1/analyze` s JSON, upload obrazky do Cloudinary první, a my ti vrátíme pěkný JSON který můžeš zobrazit v UI. No víc auth, no víc multipart/form-data confusion! 🚀
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

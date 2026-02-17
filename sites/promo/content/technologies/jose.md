@@ -299,3 +299,10 @@ The platform also leverages JOSE's JWE (JSON Web Encryption) capabilities for en
 - [prismatic_web](@/apps/prismatic-web.md) - Browser session tokens and LiveView authentication
 - [prismatic_api](@/apps/prismatic-api.md) - API authentication tokens for the REST gateway
 - [prismatic_auth](@/apps/prismatic-auth.md) - Core authentication module managing token lifecycle
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

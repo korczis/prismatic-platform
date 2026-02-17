@@ -814,3 +814,10 @@ async def enrich_sources_batch(source_list, batch_size=10):
 **Classification**: Comprehensive Intelligence Framework - Prompt Engineering
 **Maintenance**: Continuous prompt optimization based on quality outcomes
 **Owner**: OSINT Intelligence Operative
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

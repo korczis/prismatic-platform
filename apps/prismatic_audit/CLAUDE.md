@@ -79,3 +79,10 @@ mix test
 config :prismatic_audit,
   repo: Prismatic.Repo
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

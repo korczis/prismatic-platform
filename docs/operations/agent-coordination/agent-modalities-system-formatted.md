@@ -266,3 +266,10 @@
 ---
 
 **Závěr**: Agent Modalities System představuje sofistikovaný operační jazyk pro human-AI interakci s 800+ modalitami organizovanými do hierarchických struktur. Systém kombinuje teoretické základy z kognitivní lingvistiky, systémové teorie, terapeutických přístupů a filozofie s praktickou aplikovatelností v real-world scenářích. Jeho emergentní vlastnosti jako rekurzivní aplikovatelnost, kompoziční flexibilita a adaptivní škálování umožňují dynamické, context-sensitive operace přizpůsobené specifickým potřebám uživatelů a situací.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

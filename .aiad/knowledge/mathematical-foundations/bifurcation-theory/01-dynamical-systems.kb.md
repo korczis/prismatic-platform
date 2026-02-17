@@ -318,3 +318,10 @@ Understanding dynamical systems is prerequisite for bifurcation analysis:
 ---
 
 **Tags**: `dynamical-systems`, `differential-equations`, `phase-space`, `stability`, `bifurcation-foundation`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

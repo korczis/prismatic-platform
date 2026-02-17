@@ -1489,3 +1489,10 @@ If you use Prismatic in academic research, please cite:
 ---
 
 *End of White Paper*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

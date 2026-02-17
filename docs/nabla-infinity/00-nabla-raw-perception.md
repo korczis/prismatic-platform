@@ -129,3 +129,10 @@ Foundation layer that captures pre-semantic sensory input (audio, visual, haptic
 
 - Real-time strip charts per modality.
 - Raw vs. filtered toggles; pause & replay cursors.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -297,3 +297,10 @@ The infinite loop between "exactly 3" and "minimum 3" constraints has been **per
 - Engine produces natural count, formatting ensures contract compliance
 
 **SUPREME COMMAND CONFIRMS**: Mission accomplished. The contract is now unified and enforced consistently across all components.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

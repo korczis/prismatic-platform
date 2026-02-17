@@ -346,3 +346,9 @@ The Commercial Register adapter is **architecturally sound** but **operationally
 **Date**: December 3, 2025
 **Duration**: Real test execution ~2 minutes (full app startup included)
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

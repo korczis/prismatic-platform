@@ -182,3 +182,10 @@
 ./apps/prismatic_claude/deps/credo/lib/credo/check.ex:539:    # TODO: list all tags
 ./apps/prismatic_claude/deps/credo/lib/credo/check/consistency/exception_names/collector.ex:49:    # TODO: how is this `case` necessary
 ./apps/prismatic_claude/deps/credo/lib/credo/check/consistency/space_around_operators.ex:97:  # TODO: Consider moving these checks inside the Collector.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

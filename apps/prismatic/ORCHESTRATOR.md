@@ -1013,3 +1013,10 @@ curl http://localhost:4000/api/health/orchestrator
 **Maintained by**: Prismatic Platform Team
 **Last Updated**: 2025-11-26
 **Status**: Production Ready ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

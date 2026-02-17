@@ -90,3 +90,10 @@ For multi-objective optimization, the agent computes Pareto-optimal solution set
 ## Enforcement
 
 All constraint solutions are validated under the [NO MERCY](@/glossary/no-mercy.md) doctrine -- incomplete solutions and constraint violations are rejected without exception. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that every solution includes a proof of feasibility: the complete constraint evaluation trace demonstrating that each constraint is satisfied by the proposed assignment. Solutions produced for critical platform operations (agent scheduling, deployment configuration) pass through the [Trinity Gate](@/glossary/trinity-gate.md) for formal verification before operational application.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

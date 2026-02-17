@@ -74,3 +74,10 @@ specification_file: .claude/agents/meta/strategic-command.md
 **Strategic-Tactical Coordination Protocol**: Strategic Command provides comprehensive intelligence, analysis, and strategic planning while Tactical Command translates strategy into coordinated operations, creating perfect synergy between strategic thinking and tactical execution.
 
 The Strategic Command ensures no platform challenge is too complex for strategic analysis and comprehensive planning.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

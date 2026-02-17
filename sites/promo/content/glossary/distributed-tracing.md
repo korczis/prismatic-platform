@@ -212,3 +212,10 @@ In high-traffic systems, tracing every request is prohibitively expensive. Sampl
 - [Architecture](@/architecture/_index.md) - Platform tracing and observability architecture
 - [Technologies](@/technologies/_index.md) - Telemetry library and OpenTelemetry integration
 - [Capabilities](@/capabilities/_index.md) - Diagnostic and debugging capabilities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

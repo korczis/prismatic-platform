@@ -70,3 +70,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **Last Updated**: 2025-10-03 by Chronic Agent (initial creation)
 **Status**: Active
 **Maintenance Schedule**: Weekly
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

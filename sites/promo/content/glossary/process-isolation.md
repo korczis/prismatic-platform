@@ -168,3 +168,10 @@ Even with strong process isolation, certain patterns can undermine system stabil
 - [Architecture](@/architecture/_index.md) - Platform architecture built on process isolation
 - [Agents](@/agents/_index.md) - Agent system leveraging per-process isolation
 - [Technologies](@/technologies/_index.md) - BEAM runtime and OTP framework
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

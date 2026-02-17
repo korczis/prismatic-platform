@@ -748,3 +748,10 @@ Gray Team seeding proved essential. Cycles without Gray input (3 control cycles)
 - [Agent Prototyping](@/lab/agent-prototyping.md) -- How Color Team agents are prototyped and tested
 - [Multi-Agent Coordination](@/lab/multi-agent-coordination.md) -- Coordination patterns applicable to inter-team communication
 - [EASM Discovery](@/lab/easm-discovery.md) -- External attack surface mapping that feeds Gray Team boundary exploration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

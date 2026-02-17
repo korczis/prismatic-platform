@@ -288,3 +288,10 @@ cat .claude/session-context/rc1-execution-*.md
 
 **Philosophy**: *"Postupuj jako chirurg, ne jako hacker"*
 **Guidance**: *"Nech systém dýchat, ale drž mu tep"*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

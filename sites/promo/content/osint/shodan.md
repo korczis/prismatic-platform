@@ -349,3 +349,10 @@ Within the [Prismatic Platform](@/apps/prismatic.md), Shodan serves as the prima
 - [Netlas](@/osint/netlas.md) - Internet intelligence with response-level search
 - [SecurityTrails](@/osint/securitytrails.md) - DNS intelligence to feed IP discovery
 - [Nuclei](@/osint/nuclei.md) - Template-based vulnerability validation for Shodan findings
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

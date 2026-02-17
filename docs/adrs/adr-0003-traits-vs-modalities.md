@@ -348,3 +348,10 @@ This comprehensive architecture enables Prismatic to achieve **unprecedented age
 - **Validation Reports**: Comprehensive testing results and metrics
 
 ---
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

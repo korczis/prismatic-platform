@@ -1034,3 +1034,10 @@ curl -X POST "https://api.viral.expert/api/v1/analyze_jwt" \
 **Mission Authority**: /orchestrate Strategic + Tactical Unified Command
 **Quality Assurance**: ✅ RUNTIME-PROVEN with HTTP 200 evidence
 **Business Impact**: ✅ SWAGGER UI + LOVABLE READY
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

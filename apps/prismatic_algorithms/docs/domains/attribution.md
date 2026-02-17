@@ -664,3 +664,10 @@ end
 3. Ribeiro, M.T. et al. (2016). "Why Should I Trust You?: Explaining the Predictions of Any Classifier" (LIME)
 4. Shapley, L.S. (1953). "A Value for n-Person Games"
 5. Breiman, L. (2001). "Random Forests" (Permutation Importance)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -362,3 +362,10 @@ Planned enhancements include Meilisearch integration for full-text entity search
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Combines multi-source entity analysis from OSINT agents into comprehensive due diligence investigation profiles
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Enforces signal plurality and contradiction preservation for investigation findings across multiple intelligence sources
 - [Trinity Gate](@/capabilities/trinity-gate.md) -- Verifies structural and logical consistency of relationship graphs and entity attribution claims in investigations
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

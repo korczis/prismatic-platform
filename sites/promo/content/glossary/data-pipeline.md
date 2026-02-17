@@ -322,3 +322,10 @@ However, the pipe operator's functional composition philosophy directly influenc
 - [Architecture](@/architecture/_index.md) - Pipeline architecture patterns and DAG orchestration
 - [Technologies](@/technologies/_index.md) - Pipeline implementation technologies and library ecosystem
 - [Apps](@/apps/_index.md) - Prismatic applications implementing data pipelines
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

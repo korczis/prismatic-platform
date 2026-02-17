@@ -118,3 +118,10 @@ The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that sequential pipelin
 ## Related Agents
 
 Agents in the **general** domain collaborate with the Sequential Coordinator Agent to manage ordered workflows that span multiple platform domains. The agent ensures that complex multi-phase operations execute reliably, maintaining correctness guarantees even in the presence of transient failures and partial system degradation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

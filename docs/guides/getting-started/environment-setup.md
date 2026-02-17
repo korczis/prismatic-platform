@@ -85,3 +85,10 @@ This guide provides detailed instructions for configuring your local development
 ---
 
 **📝 Note**: This is a placeholder guide that will be expanded with detailed setup instructions, configuration files, and troubleshooting information specific to the Prismatic project.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

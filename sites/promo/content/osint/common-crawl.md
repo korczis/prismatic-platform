@@ -268,3 +268,10 @@ The Prismatic adapter implements result caching with 7-day TTL for subdomain enu
 - [PassiveTotal](@/osint/passivetotal.md) - Passive DNS intelligence
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Passive domain intelligence in attack surface mapping
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

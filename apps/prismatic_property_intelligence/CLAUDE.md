@@ -68,3 +68,10 @@ config :prismatic_property_intelligence,
 cd apps/prismatic_property_intelligence
 mix test
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

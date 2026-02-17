@@ -2716,3 +2716,10 @@ This architecture document provides the complete blueprint for implementing `pri
 3. **Flow/Broadway pluggability**: Protocols and behaviours for seamless integration
 4. **Metaprogramming**: Macros for component generation (defstage, defcacheable, deftestable)
 5. **Complete documentation**: @moduledoc, @doc, @spec for all public APIs
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

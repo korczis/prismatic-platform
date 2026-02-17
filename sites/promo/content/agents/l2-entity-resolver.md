@@ -94,3 +94,10 @@ Entity resolution decisions are governed by the [NABLA Infinity](@/glossary/nabl
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine prohibits incomplete entity resolution. Every entity record processed by the resolver receives a resolution decision (match, non-match, or uncertain) with an explicit confidence score. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that uncertain cases are explicitly flagged for human review rather than resolved through arbitrary threshold application. Entity merge decisions above 0.95 confidence proceed automatically; decisions between 0.70 and 0.95 are flagged as probable matches requiring confirmation; decisions below 0.70 are recorded as non-matches unless contradicted by subsequent evidence.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

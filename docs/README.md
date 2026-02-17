@@ -588,3 +588,10 @@ Run `mix docs.validate` or trigger a documentation health check after making cha
 ---
 
 **Last Updated:** 2025-01-XX | **Version:** 1.0.0 | **Evidence Audit:** ✅ Complete
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -279,3 +279,10 @@ The coordinator actively prohibits use of misleading metrics:
 
 *Purple Team Coordinator v1.0.0 - Prismatic Platform*
 *The system is honest only when Purple says it is.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

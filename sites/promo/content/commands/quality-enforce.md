@@ -267,3 +267,10 @@ The command enforces [NABLA](@/glossary/nabla-infinity.md) axioms through its mu
 - [/regression-check](@/commands/regression-check.md) - Execute 25 custom [Credo](@/glossary/credo.md) regression checks preventing 700+ violations
 - [/benchmark](@/commands/benchmark.md) - Comprehensive performance benchmarking with P95/P99 analysis
 - [/fix](@/commands/fix.md) - Bug fix implementation with mandatory [regression tests](@/capabilities/regression-tests.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -222,3 +222,10 @@ These events integrate with the platform's [observability](@/glossary/observabil
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
 - [Technologies](@/technologies/_index.md) -- Technology stack details
 - [Capabilities](@/capabilities/_index.md) -- Platform self-healing capabilities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

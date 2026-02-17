@@ -134,3 +134,10 @@ hwdoctor       # Full diagnostic report with logs
 - ✅ Verified log files are created correctly
 - ✅ Confirmed output stays under 30 lines
 - ✅ Validated error handling paths
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

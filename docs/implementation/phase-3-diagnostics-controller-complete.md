@@ -405,3 +405,10 @@ Phase 3 successfully extracted the Diagnostics Controller from the monolithic MC
 _Report Generated: 2025-10-24_
 _Refactoring Strategy: Strangler Fig Pattern_
 _Quality Target: Zero warnings, 100% backward compatibility_
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

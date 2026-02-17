@@ -780,3 +780,10 @@ curl https://prismatic.fly.dev/health/deep
 **Last Updated**: 2025-12-28
 **Next Review**: Weekly during incidents, monthly during stable operation
 **Authority**: Platform Operations Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

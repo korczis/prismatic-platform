@@ -478,3 +478,10 @@ PrismaticWeb.Metrics.Collector.get_all_metrics()
 
 This troubleshooting guide should help resolve most common observability system issues quickly and
 effectively.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

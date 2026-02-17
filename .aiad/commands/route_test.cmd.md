@@ -332,3 +332,10 @@ Blackboard.coordinate(%{
 **Created**: 2025-11-27 | **Mycelial Distribution**: APPROVED | **Production Ready**: TRUE
 
 *Revolutionary command providing comprehensive route testing through Playwright automation with Phoenix LiveView integration, multi-user authentication, and production-grade quality assurance.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

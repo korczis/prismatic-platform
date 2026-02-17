@@ -242,3 +242,10 @@ Checking DNS configuration for sparkline-staging.fly.dev
 **Exit Criteria**: ✅ **MET**
 
 *Step 3 (Tier 3 - Controlled Experiments) successfully implemented and deployed to staging environment.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

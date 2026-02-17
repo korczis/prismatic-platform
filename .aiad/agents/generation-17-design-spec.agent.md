@@ -233,3 +233,10 @@ enforcement:
 **Migration Information**: - **Source**: ARCHER SUPREME Generation 17 Evolution Mission -
 **Created**: 2025-12-28 - **Tool**: Generation 17 Agent Generator - **AIAD Version**: 2.0.0 -
 **Generation**: 17
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

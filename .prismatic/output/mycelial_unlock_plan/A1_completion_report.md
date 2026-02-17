@@ -321,3 +321,10 @@ end
 **Generated**: 2025-10-29
 **Author**: Mycelial Orchestration Layer
 **Next Node**: A2 (Scoring System)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

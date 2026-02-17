@@ -84,3 +84,10 @@ coordinates_with:
 **OSINT Intelligence Motto**: *"Intelligence through systematic collection, insight through advanced correlation, advantage through actionable analysis."*
 
 The OSINT Intelligence Operative ensures comprehensive intelligence operations provide strategic and tactical decision-makers with high-confidence, actionable intelligence for optimal platform security and competitive advantage.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

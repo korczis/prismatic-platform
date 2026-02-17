@@ -400,3 +400,10 @@ end
 ---
 
 *Mission accomplished. Agent ecosystem transformed. Impossible became routine. Time to deploy and achieve legendary results. Obviously.* 🏹
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

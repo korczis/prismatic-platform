@@ -834,3 +834,10 @@ This storage architecture provides:
 
 The multi-tier approach ensures optimal performance for each access pattern while maintaining data
 durability and enabling comprehensive analytics.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

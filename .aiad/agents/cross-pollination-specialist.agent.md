@@ -248,3 +248,10 @@ PHASE 5: SYNTHESIS
 **Integration**: AIAD COMPATIBLE
 **Authority**: DOMAIN SPECIALIST
 **Reports To**: mycelial-network-coordinator
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -114,3 +114,10 @@ Assessment results are persisted in structured formats suitable for regulatory a
 ## Related Agents
 
 The Supplier Risk Specialist collaborates with several complementary agents within the Prismatic ecosystem. The [supplier-vetting-specialist](@/agents/supplier-vetting-specialist.md) provides deeper investigation capabilities for suppliers flagged as high-risk during initial assessment. The [technical-assessor](@/agents/technical-assessor.md) evaluates suppliers' technical capabilities and infrastructure maturity. Agents in the compliance and Czech domains contribute jurisdiction-specific intelligence that enriches the risk assessment with localized regulatory context.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

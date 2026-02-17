@@ -126,3 +126,10 @@ The DevOps Deployment Specialist operates under strict NO MERCY enforcement. Dep
 - [**docker-build-specialist**](@/agents/docker-build-specialist.md) (L3) - Container image optimization and multi-stage build expertise
 - [**aiad-deployment-engine**](@/agents/aiad-deployment-engine.md) (L4) - Core deployment engine with formal verification
 - [**infrastructure-specialist**](@/agents/archer-supreme.md) (L3) - Infrastructure provisioning and capacity planning
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

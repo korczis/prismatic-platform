@@ -361,3 +361,10 @@ Generation 6 (2025-12) - Autonomous Learning + Meta-Cognitive Awareness
 **Doctrine**: NO MERCY, NO DOUBTS
 
 *"Evolution is not optional. It is mandatory. Generation 6 represents the next step in agent capability - autonomous learning, meta-cognitive awareness, and emergent behavior cultivation."*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -101,3 +101,10 @@ Health baselines are established from the pre-deployment steady state and update
 ## Enforcement
 
 All deployment operations are governed by the [NO MERCY](@/glossary/no-mercy.md) doctrine with zero tolerance for incomplete or unverified deployments. Every release must satisfy all five Lean4 safety theorems, pass the complete quality gate battery, and demonstrate acceptable health metrics during canary observation before receiving authorization for full rollout. The [Trinity Gate](@/glossary/trinity-gate.md) validates deployment safety claims through structural consistency (deployment graph validity), logical consistency (theorem satisfaction), and formal necessity (Lean4 proof verification). Rollback capability is verified before every forward deployment -- no deployment proceeds without a proven path to safe reversal.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

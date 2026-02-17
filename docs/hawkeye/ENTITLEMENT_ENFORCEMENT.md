@@ -398,3 +398,10 @@ For questions or issues with entitlement enforcement:
 **Last Updated**: December 28, 2025
 **Version**: 1.0.0
 **Status**: Production Ready
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

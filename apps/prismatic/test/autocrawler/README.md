@@ -310,3 +310,10 @@ For the validation suite to pass, ALL of the following must be achieved:
 **Mission**: Complete ML-powered AutoCrawler system
 **Status**: Step 11/11 - Validation Suite Complete
 **Quality**: Production-ready with comprehensive testing**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

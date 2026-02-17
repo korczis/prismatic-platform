@@ -368,3 +368,10 @@ collective_intelligence_metrics:
 **Status**: ACTIVE - Revolutionary Universal Collaboration Intelligence Enabled
 
 *Revolutionary universal collaboration intelligence dashboard providing transcendent coordination, collective intelligence amplification, and universal synergy cultivation for unprecedented collaborative transcendence achievement.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -616,3 +616,10 @@ The architecture is solid, secure, and follows best practices. Once Mailgun cred
 **Generated**: 2026-01-05
 **Platform**: Sparkline Production (Fly.io)
 **Status**: Ready for Implementation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

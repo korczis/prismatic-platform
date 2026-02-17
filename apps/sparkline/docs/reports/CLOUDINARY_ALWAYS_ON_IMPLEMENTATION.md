@@ -153,3 +153,10 @@ The "Always Cloudinary" core module refactor is complete with:
 - ✅ Proper error codes (503, 502, 400)
 - ✅ Full test coverage
 - ✅ Zero compilation warnings
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -153,3 +153,10 @@ mix cer.audit ico=00014915 output="./cer_reports" && ./bin/upload_reports
 
 **Vytvořeno**: 2025-12-10
 **Účel**: Zjednodušit nahrávání CER reportů na produkci bez nutnosti schvalovat bash příkazy
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -236,3 +236,10 @@ The Unknown Valid axiom is particularly relevant for identity resolution, where 
 - [ZoomInfo](@/osint/zoominfo.md) - B2B contact and organizational data
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Person identity enrichment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

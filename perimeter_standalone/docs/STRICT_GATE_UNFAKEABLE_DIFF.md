@@ -119,3 +119,10 @@ The "strict gate + zero warnings" state exists and is REAL. This verification co
 2. The strict warning gate is implemented and functional
 3. All previously reported fixes from parent directory are present and effective
 4. No new code changes were needed - verification only
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

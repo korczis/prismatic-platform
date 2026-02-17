@@ -844,3 +844,10 @@ Add to `.github/workflows/consolidation.yml`:
 
 This tooling framework provides the foundation for automated, reliable migration of legacy
 applications into the new umbrella structure while maintaining data integrity and functionality.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

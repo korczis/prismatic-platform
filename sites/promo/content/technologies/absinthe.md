@@ -239,3 +239,10 @@ The platform also exposes a REST API through the auto-introspecting [Prismatic A
 - [prismatic_perimeter](@/apps/prismatic-perimeter.md) - Security and EASM data exposed through GraphQL queries and real-time subscriptions
 - [prismatic_agents](@/apps/prismatic-agents.md) - Agent status and control operations available through GraphQL mutations
 - [prismatic_storage_ecto](@/apps/prismatic-storage-ecto.md) - Ecto adapter that Dataloader uses for batched database access
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

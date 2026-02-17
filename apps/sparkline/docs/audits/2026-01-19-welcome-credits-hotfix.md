@@ -46,3 +46,10 @@ mix run scripts/test_welcome_credits_fix.exs
 ```
 
 All tests passing ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

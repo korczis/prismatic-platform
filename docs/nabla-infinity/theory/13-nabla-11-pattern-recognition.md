@@ -383,3 +383,10 @@ In personal growth contexts, ∇¹¹ enables:
 ---
 
 *This chapter establishes the pattern recognition and meta-pattern analysis capabilities that enable agents to understand deep structural regularities in cognitive, behavioral, and existential phenomena.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

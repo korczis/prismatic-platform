@@ -341,3 +341,10 @@ end
 - [Architecture](@/architecture/_index.md) -- Intelligence architecture
 - [Technologies](@/technologies/_index.md) -- Intelligence processing stack
 - [Agents](@/agents/_index.md) -- AIAD agents involved in CTI processing
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

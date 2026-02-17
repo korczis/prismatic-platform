@@ -225,3 +225,10 @@ The implementation is complete and ready for production use. Consider:
 ---
 
 **Status**: ✅ COMPLETE - All TODOs eliminated, full implementation delivered
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

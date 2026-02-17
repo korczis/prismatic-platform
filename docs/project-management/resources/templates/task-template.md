@@ -176,3 +176,10 @@
 3. Set status to "Completed"
 4. Add final progress update with completion summary
 5. Update related planning documents if needed
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../ghl/README.md)

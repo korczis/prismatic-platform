@@ -903,3 +903,9 @@ CatchLive ↔ RateLimiter (security)
 - 180+ specialized AI agents for various domains
 - Comprehensive test suites across multiple apps
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

@@ -316,3 +316,10 @@ Integration guide has important setup steps
 **Migration Information**: - **Source**: .claude/commands/quickstart.md - **Migrated**:
 2025-11-13T20:33:09.348624Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
 1.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

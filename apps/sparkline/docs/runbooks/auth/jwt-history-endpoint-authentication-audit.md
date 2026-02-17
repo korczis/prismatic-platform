@@ -366,3 +366,10 @@ The "unauthorized" error is misleading. The actual issue confirmed by production
 **PRODUCTION EVIDENCE**: `request_id=GIvOLxAkFJ9gfj4AAAkB` shows "Authentication failed" warning with 401 response in 543µs - confirming workspace context issue, not JWT token problem.
 
 **Solution**: Ensure the user has at least one workspace, or use the X-Workspace-ID header to explicitly specify which workspace to use for the request.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

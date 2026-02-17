@@ -97,3 +97,10 @@ Review turnaround time (time from reviewer assignment to first review comment), 
 ## Enforcement
 
 The GitLab Merge Request Specialist Agent operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No merge request bypasses quality gates. Approval requirements are enforced at the system level with no manual override capability. Self-approval is prohibited. Code changes pushed after approval invalidate existing approvals. Review SLAs are actively monitored and enforced through escalation. Every merge decision is recorded with full provenance including gate results, reviewer feedback, and approval chain for audit compliance.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

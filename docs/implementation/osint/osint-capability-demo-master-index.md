@@ -378,3 +378,10 @@ This demonstration represents **the most comprehensive open-source intelligence 
 ---
 
 **Ready for discussion when you are.** 📞
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

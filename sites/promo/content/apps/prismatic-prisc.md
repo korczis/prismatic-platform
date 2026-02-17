@@ -244,3 +244,10 @@ Testing covers Guardian Council quorum logic with various vote combinations, Eth
 - [Quality Gates](@/capabilities/quality-gates.md) -- Decision quality enforcement checkpoints
 - [AIAD Standard](@/capabilities/aiad-standard.md) -- Agent governance compliance with AIAD protocols
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Governance event observability and monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

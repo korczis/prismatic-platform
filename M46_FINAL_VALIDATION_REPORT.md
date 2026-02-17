@@ -214,3 +214,10 @@ The M46 milestone objectives have been achieved:
 ---
 
 *"NO MERCY, NO DOUBTS - M46 COMPLETE"*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

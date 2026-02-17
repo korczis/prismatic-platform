@@ -100,3 +100,10 @@ For test creation, I will:
 - Note coverage improvements
 
 **Test expertise ready. What needs testing?**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

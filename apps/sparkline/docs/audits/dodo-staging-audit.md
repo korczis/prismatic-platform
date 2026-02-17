@@ -401,3 +401,10 @@ These issues combine to create a completely non-functional checkout flow in Swag
 **Risk Assessment**: HIGH - The current state prevents any real payment processing on staging
 **Estimated Time to Fix**: 2-4 hours including testing
 **Priority**: P0 - Critical for staging environment functionality
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

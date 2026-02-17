@@ -120,3 +120,10 @@ After installation, expect:
 - ✅ **Automated** quality debt prevention
 
 This is the ultimate ARCHER SUPREME developer experience - transforming development from reactive debugging to proactive excellence.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

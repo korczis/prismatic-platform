@@ -289,3 +289,10 @@ CTU operator data is combined with IP intelligence (IPInfo, Shodan) and DNS data
 - [Censys](@/osint/censys.md) - Certificate and host scanning for telecom infrastructure
 - [OpenCorporates](@/osint/open-corporates.md) - Global corporate data for international operator groups
 - [SecurityTrails](@/osint/securitytrails.md) - DNS intelligence for operator domain infrastructure
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

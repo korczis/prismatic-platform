@@ -275,3 +275,10 @@ Each milestone includes:
 **Planning Owner**: Project Manager
 
 For planning questions or to request planning sessions, contact the project manager or use the planning discussion channels in Slack.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

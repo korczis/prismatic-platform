@@ -412,3 +412,10 @@ Tento test suite poskytuje **solidní základ** pro spolehlivé billing operace 
 
 🤖 Generated with Claude Code
 Co-Authored-By: Claude <noreply@anthropic.com>
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

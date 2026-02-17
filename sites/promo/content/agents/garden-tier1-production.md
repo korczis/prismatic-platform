@@ -107,3 +107,10 @@ The [NABLA Infinity](@/glossary/nabla-infinity.md) framework's Provenance Mandat
 - [**gardener-supreme**](@/agents/gardener-supreme.md) (L3) - Strategic oversight directing Tier 1 priorities and resource allocation
 - [**garden-analyzer**](@/agents/garden-analyzer.md) (L3) - Deep analysis providing assessments consumed for Tier 1 component evaluation
 - [**garden-extractor**](@/agents/garden-extractor.md) (L3) - Extraction operations drawing components from Tier 1 repositories
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

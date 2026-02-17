@@ -27,3 +27,10 @@ Retrieve baseline statistics.
 
 ### POST /api/v1/alerts/subscribe
 Subscribe to drift alerts via webhook.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -100,3 +100,10 @@ The coordinator tracks operational metrics including instance uptime, notebook e
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that all managed Livebook instances are properly secured and monitored. No instance operates without authentication. No notebook containing credentials enters version control. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that interactive analysis results produced through Livebook notebooks carry the same provenance and confidence scoring requirements as automated analysis -- the interactive nature of the tool does not exempt its outputs from epistemic rigor.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

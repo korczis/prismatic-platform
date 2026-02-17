@@ -455,3 +455,10 @@ Comprehensive, production-ready PostGIS database architecture for NGA GeoNames s
 **Date**: 2025-10-01
 **Author**: Database Architecture Specialist (Claude)
 **Status**: ✅ Complete
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

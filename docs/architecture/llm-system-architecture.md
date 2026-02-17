@@ -2673,3 +2673,10 @@ The system is designed to be bulletproof, extensible, and maintainable, providin
 ---
 
 *This enhanced architecture puts the Prismatic LLM capabilities on steroids, creating a bulletproof system that not only leverages proven community packages but also provides unprecedented flexibility in agent behavior and prompt generation through sophisticated state management and decorator integration.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

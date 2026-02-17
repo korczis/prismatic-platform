@@ -232,3 +232,10 @@ Generated code carries provenance metadata in module attributes that trace each 
 - [Quality Gates](@/capabilities/quality-gates.md) -- Generated code must pass all quality gate checks before acceptance
 - [AIAD Standard](@/capabilities/aiad-standard.md) -- Generated agent modules conform to AIAD specification format
 - [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Tidewave regeneration as part of automated quality repair cycles
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

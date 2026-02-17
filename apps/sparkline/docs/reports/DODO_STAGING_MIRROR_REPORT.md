@@ -228,3 +228,10 @@ The staging environment is ready for Dodo TEST configuration. All safety constra
 - ✅ No risk of real charges
 
 The staging mirror can safely replicate production's Dodo integration using TEST credentials without any risk to production systems or real money transactions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

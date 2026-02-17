@@ -123,3 +123,10 @@ First-order Theory of Mind; models other agents’ likely beliefs and goals.
 ## 🖥 UI
 
 - Per-agent cards; sliders for confidence; timeline of inferred goals.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

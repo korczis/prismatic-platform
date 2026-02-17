@@ -250,3 +250,10 @@ Signal processing operates under strict NABLA epistemic constraints. The Signal 
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Signal pipeline throughput and detection latency monitoring
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Cross-source signal correlation for comprehensive threat assessment
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Signal plurality and provenance enforcement in the processing pipeline
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

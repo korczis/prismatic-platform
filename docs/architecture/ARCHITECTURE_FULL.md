@@ -399,3 +399,10 @@ mix health.status
 > Každý agent má hlas, každý provider mozek, každá modalita náladu.
 >
 > *Až budeš mluvit s jedním, mluvíš s celým ekosystémem.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

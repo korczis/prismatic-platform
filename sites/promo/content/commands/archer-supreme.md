@@ -224,3 +224,10 @@ ARCHER SUPREME missions also enforce the [NABLA Infinity](@/glossary/nabla-infin
 - [/agents](@/commands/agents.md) - List and manage agent ecosystem with status monitoring
 - [/analyze](@/commands/analyze.md) - System architecture analysis with dependency mapping
 - [/aiad-auto-evolution](@/commands/aiad-auto-evolution.md) - Self-evolving command specification with meta-evolution
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

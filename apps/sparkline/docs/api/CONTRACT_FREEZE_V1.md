@@ -174,3 +174,10 @@ curl -X GET http://localhost:4000/api/v1/dev/billing/test_cards
 **Signed**: Backend API Contract Authority
 **Date**: 2026-01-03
 **Version**: CONTRACT FREEZE v1.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

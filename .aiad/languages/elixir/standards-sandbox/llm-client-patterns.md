@@ -189,3 +189,10 @@ mix dialyzer
 **Maintained by**: AIAD Language Standards Committee
 **Enforcement**: Automated quality gates + `/verify-patterns` command
 **Status**: ✅ Validation Phase
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -252,3 +252,10 @@ This testing infrastructure provides confidence in the system's **reliability, p
 **Estimated Coverage**: >95% of codebase with comprehensive edge case handling
 **Performance Validation**: Complete benchmarking suite with scalability testing
 **Production Readiness**: ✅ **VERIFIED**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -1,78 +1,74 @@
 # Prismatic Storage Core - Foundation Layer
 
-[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
-[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 
-## 📑 Navigation
+## Abstract
 
-- **[← Apps Overview](../README.md)** - All applications
-- **[← Platform Root](../../README.md)** - Main documentation
-- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
-- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+Prismatic Storage Core is the foundational component of the Prismatic Storage ecosystem. It defines a formal system of traits, protocols, and behaviors that implement a Rust-inspired abstraction layer for persistence in Elixir. By establishing a rigorous interface contract, it enables compile-time verification of storage adapter implementations, ensuring architectural consistency and type safety across diverse backends such as PostgreSQL, ETS, Meilisearch, and KuzuDB. This layer provides the essential infrastructure for unified data management, transactional integrity, and event-driven observation within the Prismatic Platform.
 
+---
 
+## 1. Theoretical Foundation
 
-The foundational component of the Prismatic Storage ecosystem that defines the core traits, protocols, and behaviors enabling a Rust-inspired trait system for Elixir storage abstraction.
+### 1.1 Problem Space
 
-[![Hex Version](https://img.shields.io/hexpm/v/prismatic_storage_core.svg)](https://hex.pm/packages/prismatic_storage_core)
-[![Documentation](https://img.shields.io/badge/docs-hexdocs-blue.svg)](https://hexdocs.pm/prismatic_storage_core/)
+Providing a unified interface for wildly different storage technologies (SQL, NoSQL, In-memory, Graph) is a classic challenge in system design. Traditional approaches often suffer from "lowest common denominator" syndrome or rely on runtime dynamic dispatch that incurs performance overhead. Prismatic Storage Core addresses this using established computer science paradigms:
 
-## Overview
+- **Trait-Based Abstraction:** Inspired by Rust's trait system, this module uses Elixir behaviors to define granular capabilities (traits) that an adapter can implement. This allows for both common operations and specialized features (like streaming or transactions) to be expressed formally.
+- **Formal Verification at Compile Time:** By leveraging Elixir's macro system, the library can verify that an adapter correctly implements all required callbacks for its declared traits before the code ever runs.
+- **Algebraic Data Types for Commands:** Storage operations are modeled as clean data structures, enabling consistent transformations and easier reasoning about data flow.
 
-Prismatic Storage Core provides the foundational building blocks for creating unified storage abstractions in Elixir. It implements a Rust-inspired trait system using Elixir behaviors and protocols, enabling compile-time verification of storage adapter implementations.
+---
 
-## Key Features
+## 2. Architecture & Design
 
-- **📄 Core Trait Definitions** - Essential traits that all storage adapters implement
-- **⚙️ Protocol Specifications** - Consistent behavior contracts across adapters
-- **🔍 Compile-time Verification** - Catch missing implementations at compile time
-- **🎨 Trait Composition** - Mix multiple traits seamlessly
-- **📊 Type Safety** - Associated types for generic programming
-- **📝 Default Implementations** - Reduce boilerplate while allowing overrides
+### 2.1 System Composition
 
-## Core Traits
+Storage Core acts as the "kernel" of the storage subsystem, defining the rules that all adapters must follow.
 
-### Storable
-Basic storage operations for all adapters:
-- `get/3` - Retrieve data by key
-- `put/4` - Store data with key
-- `delete/3` - Remove data by key
-- `put_batch/3` - Efficient batch storage
-- `get_batch/3` - Efficient batch retrieval
+```mermaid
+graph TD
+    subgraph "Storage Core"
+        A[Trait Registry] --> B[Protocol Engine]
+        B --> C[Contract Verifier]
+    end
+    subgraph "Adapters"
+        D[PostgreSQL Adapter] -. implements .-> C
+        E[ETS Adapter] -. implements .-> C
+        F[KuzuDB Adapter] -. implements .-> C
+    end
+    subgraph "Applications"
+        G[Prismatic Core] --> F
+        H[Prismatic agents] --> E
+    end
+```elixir
 
-### Identifiable
-Key management and validation:
-- `validate_key/1` - Ensure key is valid for adapter
-- `normalize_key/1` - Convert key to adapter format
-- `key_exists?/2` - Check if key exists
+### 2.2 Core Traits
 
-### Queryable
-Advanced query capabilities:
-- `query/3` - Execute complex queries
-- `count/3` - Count matching items
-- `exists?/3` - Check if query matches
+- **Storable**: Basic CRUD operations for all adapters.
+- **Identifiable**: Key management and validation logic.
+- **Queryable**: Advanced filtering and counting capabilities.
+- **Streamable**: High-throughput streaming operations.
+- **Transactional**: ACID compliance for multi-step operations.
+- **Observable**: Real-time event monitoring for data changes.
 
-### Streamable
-Streaming operations for large datasets:
-- `stream/2` - Create data stream
-- `stream_into/3` - Stream data into adapter
-- `transform_stream/3` - Transform streaming data
+---
 
-### Transactional
-ACID transaction support:
-- `transaction/2` - Execute operations in transaction
-- `rollback/2` - Roll back transaction
-- `commit/2` - Commit transaction
+## 3. Platform Integration
 
-### Observable
-Event monitoring and observation:
-- `subscribe/3` - Subscribe to storage events
-- `emit_event/3` - Emit events to subscribers
-- `unsubscribe/2` - Remove event subscription
+This application is deeply integrated into the Prismatic Platform ecosystem:
 
-## Installation
+- **[Glossary (docs/PLATFORM_GLOSSARY.md)]**: Technical terminology used in this application is defined in the centralized platform glossary.
+- **[Prismatic Academy (/academy)]**: Interactive learning paths and tutorials for this component are available in the Academy.
+- **[Prismatic Labs (/labs)]**: Experimental configurations and stress-testing scenarios for this application can be launched in the Labs.
+- **[Prismatic IDE (/ide)]**: Open this application's source code in the integrated development environment for live modification.
 
-Add `prismatic_storage_core` to your list of dependencies in `mix.exs`:
+---
+
+## 4. Implementation & Usage
+
+### 4.1 Installation
 
 ```elixir
 def deps do
@@ -80,11 +76,9 @@ def deps do
     {:prismatic_storage_core, "~> 0.1.0"}
   ]
 end
-```
+```text
 
-## Basic Usage
-
-### Implementing a Simple Adapter
+### 4.2 Basic Adapter Implementation
 
 ```elixir
 defmodule MySimpleAdapter do
@@ -94,105 +88,25 @@ defmodule MySimpleAdapter do
       PrismaticStorageCore.Traits.Identifiable
     ]
 
-  defstruct [:data, :name]
-
-  @impl true
-  def new(opts) do
-    %__MODULE__{
-      data: %{},
-      name: Keyword.get(opts, :name, :default)
-    }
-  end
-
-  # Storable trait implementation
-  @impl true
-  def get(%__MODULE__{data: data}, key, _opts) do
-    case Map.get(data, key) do
-      nil -> {:error, :not_found}
-      value -> {:ok, value}
-    end
-  end
-
-  @impl true
-  def put(%__MODULE__{data: data} = adapter, key, value, _opts) do
-    updated_data = Map.put(data, key, value)
-    {:ok, %{adapter | data: updated_data}}
-  end
-
-  @impl true
-  def delete(%__MODULE__{data: data} = adapter, key, _opts) do
-    updated_data = Map.delete(data, key)
-    {:ok, %{adapter | data: updated_data}}
-  end
-
-  # Identifiable trait implementation
-  @impl true
-  def validate_key(key) when is_binary(key), do: :ok
-  def validate_key(_), do: {:error, :invalid_key}
-
-  @impl true
-  def normalize_key(key) when is_atom(key), do: Atom.to_string(key)
-  def normalize_key(key) when is_binary(key), do: key
+  # Implementation includes required trait functions
 end
-```
+```elixir
 
-### Advanced Adapter with Multiple Traits
+### 4.3 Configuration
 
 ```elixir
-defmodule MyAdvancedAdapter do
-  use PrismaticStorageCore.Adapter,
-    traits: [
-      PrismaticStorageCore.Traits.Storable,
-      PrismaticStorageCore.Traits.Identifiable,
-      PrismaticStorageCore.Traits.Queryable,
-      PrismaticStorageCore.Traits.Streamable
-    ]
+config :prismatic_storage_core,
+  verify_contracts_at_compile: true,
+  enable_telemetry: true
+```text
 
-  # Implementation includes all required trait functions
-  # Plus query and streaming capabilities
-end
-```
+---
 
-## Associated Types and Constants
+## 5. Testing & Verification
 
-### Associated Types
-Provide type safety for generic programming:
+### 5.1 Contract Testing
 
-```elixir
-defmodule MyAdapter do
-  use PrismaticStorageCore.Adapter
-
-  @type key_type :: String.t()
-  @type value_type :: term()
-  @type query_type :: map()
-
-  def associated_types do
-    %{
-      key: :string,
-      value: :term,
-      query: :map
-    }
-  end
-end
-```
-
-### Associated Constants
-Adapter-specific configuration:
-
-```elixir
-def associated_constants do
-  %{
-    max_key_size: 256,
-    supports_transactions: true,
-    optimal_batch_size: 1000,
-    supports_streaming: true
-  }
-end
-```
-
-## Contract Testing
-
-### Basic Contract Tests
+Adapters are automatically verified against their declared traits:
 
 ```elixir
 defmodule MyAdapterTest do
@@ -200,324 +114,24 @@ defmodule MyAdapterTest do
   use PrismaticStorageCore.ContractTest,
     adapter_module: MyAdapter,
     traits: [Storable, Identifiable]
-
-  # All trait contracts are automatically tested
 end
 ```
 
-### Custom Contract Tests
+### 5.2 Property-Based Testing
 
-```elixir
-defmodule MyAdapterCustomTest do
-  use ExUnit.Case
-  use PrismaticStorageCore.ContractTest
-
-  test "custom adapter behavior" do
-    adapter = MyAdapter.new([])
-
-    # Test adapter-specific functionality
-    assert {:ok, _} = MyAdapter.put(adapter, "key", "value", [])
-    assert {:ok, "value"} = MyAdapter.get(adapter, "key", [])
-  end
-end
-```
-
-## Property-Based Testing
-
-```elixir
-defmodule MyAdapterPropertyTest do
-  use ExUnit.Case
-  use PropCheck
-  use PrismaticStorageCore.PropertyTest
-
-  property "storage operations maintain consistency" do
-    forall {key, value} <- {key_generator(), value_generator()} do
-      adapter = MyAdapter.new([])
-
-      # Property: what you put in, you can get out
-      {:ok, updated_adapter} = MyAdapter.put(adapter, key, value, [])
-      {:ok, retrieved_value} = MyAdapter.get(updated_adapter, key, [])
-
-      retrieved_value == value
-    end
-  end
-end
-```
-
-## Error Handling
-
-### Standard Error Types
-
-```elixir
-# Common error returns across all adapters
-{:error, :not_found}        # Key not found
-{:error, :invalid_key}      # Key format invalid
-{:error, :timeout}          # Operation timed out
-{:error, :connection_lost}  # Network/connection error
-{:error, :permission_denied} # Access denied
-{:error, :storage_full}     # Storage capacity exceeded
-```
-
-### Custom Error Handling
-
-```elixir
-defmodule MyAdapter do
-  # Define adapter-specific errors
-  defmodule Error do
-    defexception [:message, :reason, :adapter]
-
-    def new(reason, adapter) do
-      %__MODULE__{
-        message: "MyAdapter error: #{inspect(reason)}",
-        reason: reason,
-        adapter: adapter
-      }
-    end
-  end
-
-  def get(adapter, key, opts) do
-    case do_get(adapter, key, opts) do
-      {:ok, value} -> {:ok, value}
-      {:error, reason} -> {:error, Error.new(reason, adapter)}
-    end
-  end
-end
-```
-
-## Performance Considerations
-
-### Zero Runtime Overhead
-- Trait dispatch resolved at compile time
-- No runtime trait objects or dynamic dispatch
-- Minimal memory footprint
-
-### Efficient Protocol Implementation
-- Uses Elixir's native protocol system
-- Optimized for BEAM virtual machine
-- Lazy loading of trait implementations
-
-### Batch Operations
-- Default batch implementations using individual operations
-- Adapters can override for optimized batch processing
-- Automatic batching for streaming operations
-
-## Advanced Features
-
-### Trait Inheritance
-
-```elixir
-# Traits can build on other traits
-defmodule PrismaticStorageCore.Traits.Advanced do
-  use PrismaticStorageCore.Trait,
-    requires: [Storable, Queryable]
-
-  @callback advanced_operation(adapter(), term()) :: {:ok, term()} | {:error, term()}
-end
-```
-
-### Generic Constraints
-
-```elixir
-# Type bounds for generic programming
-defgeneric migrate_data, bounds: [Streamable, Storable] do
-  def migrate_data(source, target, opts) do
-    source
-    |> stream(opts)
-    |> Stream.map(&transform_item/1)
-    |> stream_into(target, opts)
-  end
-end
-```
-
-### Async Operations
-
-```elixir
-# Support for async/await patterns
-defmodule AsyncStorable do
-  @callback async_get(adapter(), key(), opts()) :: Task.t()
-  @callback async_put(adapter(), key(), value(), opts()) :: Task.t()
-
-  def async_get(adapter, key, opts) do
-    Task.async(fn -> adapter.__struct__.get(adapter, key, opts) end)
-  end
-end
-```
-
-## Telemetry and Monitoring
-
-### Core Telemetry Events
-
-```elixir
-# Trait system events
-[:prismatic_storage_core, :trait, :implementation_loaded]
-[:prismatic_storage_core, :adapter, :verified]
-[:prismatic_storage_core, :contract_test, :executed]
-
-# Operation events
-[:prismatic_storage_core, :operation, :start]
-[:prismatic_storage_core, :operation, :stop]
-[:prismatic_storage_core, :operation, :exception]
-```
-
-### Health Monitoring
-
-```elixir
-# System health checks
-PrismaticStorageCore.Health.check_trait_system()
-PrismaticStorageCore.Health.list_loaded_adapters()
-PrismaticStorageCore.Health.verify_adapter_contracts()
-```
-
-## Configuration
-
-### Trait Configuration
-
-```elixir
-# Configure trait system behavior
-config :prismatic_storage_core,
-  verify_contracts_at_compile: true,
-  enable_telemetry: true,
-  strict_type_checking: false
-```
-
-### Adapter Configuration
-
-```elixir
-# Global adapter defaults
-config :prismatic_storage_core, :adapter_defaults,
-  timeout: 5000,
-  retry_attempts: 3,
-  batch_size: 1000
-```
-
-## Testing Utilities
-
-### Mock Adapters
-
-```elixir
-# Use mock adapters for testing
-defmodule TestAdapter do
-  use PrismaticStorageCore.MockAdapter,
-    traits: [Storable, Identifiable]
-
-  # Automatically implements all traits with in-memory storage
-end
-```
-
-### Test Helpers
-
-```elixir
-defmodule MyTest do
-  use ExUnit.Case
-  import PrismaticStorageCore.TestHelpers
-
-  test "adapter behavior" do
-    adapter = create_test_adapter(MyAdapter, [])
-
-    assert_storage_operation(adapter, :put, ["key", "value", []])
-    assert_storage_operation(adapter, :get, ["key", []], "value")
-  end
-end
-```
-
-## Documentation Standards
-
-### Required Documentation
-- Every module needs comprehensive `@moduledoc`
-- Every public function needs `@doc` with examples
-- All functions need `@spec` typespecs
-- Include doctests for all examples
-
-### Example Documentation
-
-```elixir
-@doc """
-Retrieves a value by its key from the adapter.
-
-## Examples
-
-    iex> adapter = MyAdapter.new([])
-    iex> {:ok, adapter} = MyAdapter.put(adapter, "key", "value", [])
-    iex> MyAdapter.get(adapter, "key", [])
-    {:ok, "value"}
-
-    iex> adapter = MyAdapter.new([])
-    iex> MyAdapter.get(adapter, "nonexistent", [])
-    {:error, :not_found}
-
-"""
-@spec get(adapter(), key(), opts()) :: {:ok, value()} | {:error, error()}
-def get(adapter, key, opts \\ [])
-```
-
-## Contributing
-
-### Development Setup
-
-```bash
-cd apps/prismatic_storage_core
-mix deps.get
-mix test
-mix docs
-```
-
-### Adding New Traits
-
-1. Create trait behavior in `lib/traits/`
-2. Add comprehensive documentation with examples
-3. Implement default behaviors where sensible
-4. Add contract tests for the trait
-5. Update main trait composition system
-
-### Trait Design Principles
-
-- **Minimal interface** - Only essential functions in each trait
-- **Composable** - Traits should work well together
-- **Documentable** - Clear docs with executable examples
-- **Testable** - Comprehensive contract and property tests
-- **Backwards compatible** - Additive changes only
-
-## Links
-
-- **[Main Documentation](../../CLAUDE.md)** - Overall project architecture
-- **[Storage API Documentation](../prismatic_storage/CLAUDE.md)** - High-level API usage
-- **[ETS Adapter Documentation](../prismatic_storage_ets/CLAUDE.md)** - Reference implementation
-- **[Ecto Adapter Documentation](../prismatic_storage_ecto/CLAUDE.md)** - Database adapter
-
-## AIAD Integration
-
-This application provides the **foundational trait system** for the AIAD ecosystem's storage layer, enabling consistent adapter implementations.
-
-### Related Agents
-
-| Agent | Purpose | Authority |
-|-------|---------|-----------|
-| **traits-architect** | Trait system design | Domain Expertise |
-| **adapter-validator** | Contract testing and validation | Tactical |
-| **type-safety-guardian** | Type system enforcement | Specialized |
-
-### Related Commands
-
-| Command | Purpose |
-|---------|---------|
-| `/test` | Run contract and property tests |
-| `/analyze` | Deep code analysis |
-| `/refactor` | Safe code refactoring |
-
-### Doctrine Compliance
-
-This application enforces **NO MERCY, NO DOUBTS** doctrine:
-- All trait implementations must pass compile-time verification
-- Contract tests must achieve 100% coverage
-- No trait violations allowed in production adapters
+We use `PropCheck` to ensure storage consistency across all internal state changes and edge cases.
 
 ---
 
-## License
+## 6. References
 
-This project is licensed under the MIT License - see the [LICENSE](../../LICENSE) file for details.
+- [Rust Traits Documentation](https://doc.rust-lang.org/book/ch10-02-traits.html)
+- [Elixir Protocols & Behaviors](https://elixir-lang.org/getting-started/protocols.html)
+- **[Back to Apps Overview](../README.md)**
 
 ---
 
-_Prismatic Storage Core provides the foundational abstractions that make the unified storage system possible._
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
 
+[GHL License](../../docs/ghl/README.md)

@@ -582,3 +582,10 @@ This fix demonstrates the importance of understanding library APIs at a deep lev
 **Mission accomplished with textbook tactical brilliance.**
 
 🏹 **ARCHER SUPREME OUT**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

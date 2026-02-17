@@ -92,3 +92,10 @@ end
 - **ADR-0001**: Core system instructions followed
 - **ADR-0002**: Alpine workflow - incremental implementation
 - **ADR-0009**: Mix tasks use dot notation (tunnel.start, tunnel.demo)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

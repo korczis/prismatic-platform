@@ -112,3 +112,10 @@ Tactical Command effectiveness is measured through metrics that assess both coor
 ## Related Agents
 
 Tactical Command receives strategic directives from the [supreme-commander](@/agents/supreme-commander.md) and mission plans from the [supreme-coordinator](@/agents/supreme-coordinator.md). It coordinates with the [unified-orchestrator](@/agents/unified-orchestrator.md) for intelligent task routing within squads. The [swarm-evolution-coordinator-agent](@/agents/swarm-evolution-coordinator-agent.md) evaluates the tactical effectiveness of squad configurations as input to evolutionary optimization.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

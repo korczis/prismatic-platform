@@ -329,3 +329,10 @@ The discovery that production requires separate JWT authentication is a **positi
 *Signed: Production Deployment Team*
 *Classification: Production Mission Complete*
 *Next Phase: Financial Verification (JWT-dependent)*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

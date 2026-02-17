@@ -559,3 +559,10 @@ Od unora zvysujeme ceny o 40%
 
 *Product Email Sequences v1.0*
 *ARCHER SUPREME Sales Execution Squadron*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

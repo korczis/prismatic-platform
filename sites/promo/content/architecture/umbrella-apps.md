@@ -462,3 +462,10 @@ At runtime, the umbrella organization has zero overhead. All applications are lo
 ## Summary
 
 The [umbrella application](@/glossary/umbrella-application.md) architecture gives the Prismatic Platform the modularity of [microservices](@/glossary/microservices.md) with the operational simplicity of a monolith. By enforcing explicit dependency declarations, facade-based public APIs, and layered dependency directionality, the architecture scales to 90 applications and 2.8 million lines of code without degrading into either a tangled monolith or a coordination-heavy [distributed system](@/glossary/distributed-system.md). Combined with [OTP supervision trees](@/architecture/supervision-trees.md) for [fault tolerance](@/glossary/fault-tolerance.md), [event sourcing](@/architecture/event-sourcing.md) for state management, and [telemetry](@/architecture/telemetry.md) for [observability](@/glossary/observability.md), the umbrella architecture provides the structural foundation for a platform that evolves rapidly while maintaining production-grade reliability.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -278,3 +278,10 @@ If issues persist after following this guide, the problem might be:
 - Ecto adapter not configured correctly
 
 Check `config/dev.exs` and `config/runtime.exs` for database configuration.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

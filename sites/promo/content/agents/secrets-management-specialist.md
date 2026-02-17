@@ -115,3 +115,10 @@ The [NO MERCY](@/glossary/no-mercy.md) doctrine mandates absolute zero tolerance
 ## Related Agents
 
 Agents in the **infrastructure** domain collaborate with the secrets-management-specialist to maintain a security posture where sensitive credentials are never exposed, always rotated on schedule, and continuously monitored for unauthorized access or accidental disclosure. The agent's vigilance is foundational to the platform's overall security architecture.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

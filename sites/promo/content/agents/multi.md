@@ -175,3 +175,10 @@ As the platform evolves, existing Lean4 proofs may require updates to accommodat
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that all five core theorems pass verification before any evolutionary mutation is committed. There are no exceptions and no bypasses -- a single theorem failure blocks the entire mutation. The [NO DOUBTS](@/glossary/no-doubts.md) principle mandates that proof validity is mechanically verified by Lean4, not assumed through informal reasoning. The [Trinity Gate](@/glossary/trinity-gate.md) integrates formal verification results into its three-layer validation, with Lean4 proofs satisfying the formal necessity requirement.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

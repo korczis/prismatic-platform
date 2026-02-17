@@ -190,3 +190,10 @@ Phoenix successfully generates JSON responses via an **alternative mechanism**:
 **Core Mystery**: Phoenix uses unknown assembly mechanism
 **Evidence Quality**: **DEFINITIVE** (runtime instrumentation proof)
 **Next Phase Required**: Deep Phoenix execution tracing
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -981,3 +981,10 @@ readonly SERVER_PORT=4004
 ---
 
 **MISSION COMPLETE** | **Status**: ✅ DELIVERED | **Authority**: ARCHER SUPREME ANALYSIS
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

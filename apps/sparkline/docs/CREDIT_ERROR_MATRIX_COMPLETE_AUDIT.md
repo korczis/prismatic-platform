@@ -990,3 +990,10 @@ _(Add future incidents here)_
 **END OF AUDIT**
 
 **Next Action**: Implement Phase 1 Emergency Fix?
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

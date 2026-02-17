@@ -308,3 +308,10 @@ cd apps/prismatic_web/assets && npm install && npm run build
 **Last Updated**: 2025-10-17
 **Version**: 1.0.0
 **Compliance**: 100% Flowbite, WCAG 2.1 AA, TailwindCSS-First
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

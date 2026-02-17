@@ -483,3 +483,10 @@ mix run examples/tomas_rasovsky_analysis.exs
 **Verze:** 0.1.0
 **Status:** Production Ready
 **Autor:** Prismatic Intelligence Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

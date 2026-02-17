@@ -250,3 +250,10 @@ For issues or questions regarding workspace tracking key authentication:
 2. Verify authentication: Check for `X-Hawkeye-Key` header in requests
 3. Review logs: Authentication failures are logged with details
 4. Contact support with workspace ID and timestamp for investigation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

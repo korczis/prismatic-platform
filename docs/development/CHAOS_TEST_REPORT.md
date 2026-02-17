@@ -294,3 +294,10 @@ Successfully implemented comprehensive chaos testing framework with:
 2. Run tests: `mix test test/chaos/`
 3. Review playbook: `CHAOS_PLAYBOOK.md`
 4. Merge to main branch
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

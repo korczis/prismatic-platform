@@ -138,3 +138,10 @@ Successfully transformed Usage and Subscription LiveView pages from DaisyUI to P
 The transformation successfully eliminates all DaisyUI dependencies while providing a more professional, modern interface. The new Prismatic card design system offers better visual hierarchy, improved accessibility, and maintains full functionality with zero breaking changes.
 
 **Status**: Production Ready ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -320,3 +320,10 @@ system_evolution_modeling:
 **Status**: ACTIVE - Revolutionary Predictive Evolution Analytics Enabled
 
 *Revolutionary predictive evolution analytics dashboard providing future state prediction, capability emergence forecasting, and intelligence growth projection for unprecedented evolution planning and optimization.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

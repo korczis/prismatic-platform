@@ -98,3 +98,10 @@ The executor implements fine-grained resource management to prevent resource exh
 ## Enforcement
 
 Execution operations comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine -- workflows that violate resource limits, exceed timeout budgets, or produce invalid outputs are terminated without exception. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that all execution results include full provenance information tracking which bytecode instructions produced each output element. The [Trinity Gate](@/glossary/trinity-gate.md) validates execution outputs for critical workflows through structural consistency (output data structures match specification), logical consistency (output values satisfy workflow postconditions), and formal necessity (output derivation is traceable through the executed instruction sequence).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

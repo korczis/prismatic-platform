@@ -46,3 +46,10 @@ The blackboard follows the classic blackboard architecture pattern, adapted for 
 ---
 
 *The blackboard system serves as the communication backbone for multi-agent coordination and collaborative problem-solving in the Prismatic framework.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

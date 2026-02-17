@@ -616,3 +616,10 @@ Brief description of the document's purpose (1-3 paragraphs maximum).
 ---
 
 **This navigation system ensures consistent, automated, and maintainable documentation navigation across the entire `/docs/` directory structure while integrating seamlessly with development workflows.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

@@ -343,3 +343,10 @@ For continuous monitoring, configure the Prismatic Platform to periodically refr
 - [Justice.cz](/osint/justice-cz/) - Commercial Register with ownership and beneficial owner data
 - [UOHS](/osint/uohs/) - Competition authority decisions for regulatory intelligence
 - [Databaze firem](/osint/databaze-firem/) - Business directory for supplementary contact data
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

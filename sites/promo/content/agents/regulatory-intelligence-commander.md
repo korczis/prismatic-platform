@@ -83,3 +83,10 @@ Cross-jurisdictional analysis also identifies regulatory arbitrage opportunities
 ## Enforcement
 
 Regulatory intelligence products must pass [Trinity Gate](@/glossary/trinity-gate.md) validation before distribution. The [NO MERCY](@/glossary/no-mercy.md) doctrine requires complete source attribution on all regulatory claims. Interpretive intelligence carries explicit confidence levels, and the [NABLA Infinity](@/glossary/nabla-infinity.md) framework ensures that contradictory regulatory signals are preserved rather than editorially resolved. All intelligence products carry temporal validity markers and are subject to the [time decay](@/glossary/time-decay.md) axiom, reflecting the rapid pace of regulatory evolution.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

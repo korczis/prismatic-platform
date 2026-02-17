@@ -287,3 +287,10 @@ The system is designed for immediate deployment with minimal code changes, provi
 **Implementation Status**: ✅ COMPLETE
 **Authority**: SUPREME COMMAND
 **Mission**: ACCOMPLISHED WITH TACTICAL PRECISION
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

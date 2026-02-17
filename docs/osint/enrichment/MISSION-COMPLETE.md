@@ -414,3 +414,10 @@ ANALYSIS[0m
 thoroughly, deliver actionably - intelligence excellence through systematic OSINT operations.*[0m
 
 [38;2;248;248;242m**END MISSION REPORT**[0m
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

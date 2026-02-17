@@ -295,3 +295,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/debug-types](@/commands/debug-types.md) - Troubleshoot [Dialyzer](@/glossary/dialyzer.md) type inference issues
 - [/coordinate](@/commands/coordinate.md) - Orchestrate complex multi-agent operations
 - [/quality-gates](@/commands/quality-gates.md) - Enforce quality gate checkpoints with zero-warning compilation validation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

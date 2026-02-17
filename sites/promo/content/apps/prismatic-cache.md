@@ -284,3 +284,10 @@ Planned enhancements include adaptive TTL based on source update frequency, cach
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Tracks per-layer hit rates, API call savings, and cost estimation metrics for cache performance optimization
 - [Quality Gates](@/capabilities/quality-gates.md) -- Validates cache correctness through property-based testing of TTL expiration, promotion behavior, and invalidation patterns
 - [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Detects cache degradation and triggers automatic recovery through connection pool reset and warming cycles
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -95,3 +95,10 @@ For quality issues, I will:
 ```
 
 **Quality enforcement ready. What needs improvement?**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

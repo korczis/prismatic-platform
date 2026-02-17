@@ -1257,3 +1257,10 @@
 1. `:panoramic_awareness` - Wide-field consciousness
 1. `:nondual_awareness` - Subject-object unified consciousness
 1. `:transpersonal_awareness` - Beyond-individual consciousness
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

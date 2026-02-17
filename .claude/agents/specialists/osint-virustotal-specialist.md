@@ -84,3 +84,10 @@ coordinates_with:
 **VirusTotal Threat Intelligence Motto**: *"Threat analysis, malware intelligence, attribution research - security through VirusTotal threat mastery."*
 
 The OSINT VirusTotal Specialist ensures comprehensive threat intelligence through advanced VirusTotal techniques, systematic malware analysis, and thorough threat attribution research, establishing superior threat intelligence and malware analysis capabilities.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

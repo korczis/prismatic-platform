@@ -347,3 +347,10 @@ Tyto adaptace zdůrazňují, že ECI není jednorozměrná technika, ale flexibi
 - **[Sugestibilita](/glossary/suggestibility)** - míra, do jaké je jedinec náchylný přijmout a reagovat na navrhované myšlenky a instrukce
 - **[Task-Positive Network (TPN)](/glossary/tpn)** - neuronální síť v mozku aktivovaná během úkolů vyžadujících zaměřenou pozornost a kognitivní úsilí
 - **[Zrcadlové neurony](/glossary/mirror-neurons)** - nervové buňky, které se aktivují jak při provádění určité akce, tak při sledování stejné akce prováděné jinou osobou
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

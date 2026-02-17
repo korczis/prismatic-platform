@@ -215,3 +215,10 @@ RBAC implementation requires attention to several security concerns:
 - [Architecture](@/architecture/_index.md) - Platform security architecture
 - [Apps](@/apps/_index.md) - Prismatic API and Web applications
 - [OSINT](@/osint/_index.md) - OSINT access control and data scoping
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

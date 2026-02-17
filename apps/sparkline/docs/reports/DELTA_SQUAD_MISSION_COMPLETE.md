@@ -391,3 +391,10 @@ The Sparkline Vision Processing system with Vix/libvips integration is now **rea
 
 *"Excellence in deployment. Safety in production. Victory in execution."*
 - Delta Squad, January 2024
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -399,3 +399,10 @@ PrismaticStorage.enable_telemetry(:detailed)
 ---
 
 _This documentation covers the main API and coordination layer of Prismatic Storage, providing unified access to multiple storage backends._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

@@ -128,3 +128,10 @@ enforcement:
 **Documentation**: Complete
 **Version**: 4.0.0
 **Last Updated**: 2026-01-28
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

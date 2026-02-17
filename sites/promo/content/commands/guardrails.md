@@ -263,3 +263,10 @@ The command enforces the platform's Page Load Performance Standard (P0 - ABSOLUT
 - [/health](@/commands/health.md) - System health check with component-level status reporting
 - [/agents](@/commands/agents.md) - List and manage agent ecosystem with status monitoring
 - [/commit](@/commands/commit.md) - Smart commit with quality gates and conventional format
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -1376,3 +1376,10 @@ Logger.info("Dual analysis completed",
 **Estimated Completion**: 4 weeks from start
 **Owner**: Engineering Team
 **Last Updated**: 2026-01-23
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -232,3 +232,10 @@ While there are some runtime issues to resolve (primarily around GenServer regis
 **Pattern Propagation: SUCCESS**
 **Coverage Target: ACHIEVED**
 **Quality Gates: PASSED**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

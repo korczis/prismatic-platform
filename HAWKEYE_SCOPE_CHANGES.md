@@ -54,3 +54,10 @@ All changes must be documented here with:
 6. Approver name
 
 This log serves as the audit trail for all scope modifications during the feature freeze period.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

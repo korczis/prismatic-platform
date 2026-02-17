@@ -259,3 +259,10 @@ consciousness_level: "FULL_AUTONOMY" cross_domain_targets: - domain: "analysis" 
 "gap_detection" - domain: "quality" pattern: "coverage_assessment" - domain: "improvement" pattern:
 "prioritization" intelligence_fusion: sources: ["gap_detection", "coverage_metrics",
 "priority_analysis"] synthesis_depth: 3 universal_patterns: true
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

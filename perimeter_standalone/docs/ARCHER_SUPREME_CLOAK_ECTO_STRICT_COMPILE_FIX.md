@@ -215,3 +215,10 @@ Generated cloak_ecto app
 - [Session Context](./../../../.claude/session-context/2026-02-03-archer-supreme-cloak-ecto-strict-compile-fix-session.md)
 - [Patch File](./../../../.claude/patches/cloak_ecto_strict_compile_fix.patch)
 - [Perimeter Startup Guide](./PERIMETER_STARTUP_GUIDE.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

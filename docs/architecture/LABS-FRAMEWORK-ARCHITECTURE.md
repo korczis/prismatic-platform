@@ -892,3 +892,10 @@ The modular architecture ensures that individual lab types can be developed and 
 ---
 
 *This architecture document provides the foundation for implementing secure, scalable, and user-friendly interactive laboratory environments within the Prismatic Platform ecosystem.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

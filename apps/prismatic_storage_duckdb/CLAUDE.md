@@ -78,3 +78,10 @@ mix test
 - **Analytical queries**: 10-100x faster than row-based DBs
 - **Compression**: 5-10x data compression
 - **Memory efficient**: Streaming for large datasets
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

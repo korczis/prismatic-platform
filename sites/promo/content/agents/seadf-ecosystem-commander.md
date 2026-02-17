@@ -128,3 +128,10 @@ The [NO MERCY](@/glossary/no-mercy.md) doctrine applies to evolution operations 
 ## Related Agents
 
 Agents in the **strategic** domain coordinate with the seadf-ecosystem-commander to maintain platform-wide coherence during evolution operations. The commander ensures that evolutionary improvements propagate consistently across all 90 applications, preventing the emergence of inconsistent patterns or conflicting architectural decisions that would undermine platform unity.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

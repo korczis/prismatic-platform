@@ -297,3 +297,10 @@ The agent registry is cached in ETS and serves responses in under 50ms.
 The agent registry reflects the [Color Teams](@/glossary/color-teams.md) organizational structure. Security agents are organized into six color teams (Gray, Red, Blue, Purple, White, Black) with strict information flow protocols. Non-security agents are organized by functional domain.
 
 Each agent's operational constraints are enforced at the process level by the Elixir supervision tree. Sandbox-only agents run in isolated process groups with restricted capability sets. The [Quality DNA](@/glossary/quality-dna.md) system monitors agent performance metrics and triggers autonomous evolution when performance degrades below configured thresholds.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

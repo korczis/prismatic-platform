@@ -282,3 +282,10 @@ def has_permission?(%User{} = user, %Workspace{} = workspace, permission)
 The Sparkline platform's backend architecture is fundamentally sound for Solution A, with proper multi-tenant isolation at the data layer. However, several presentation-layer issues expose the workspace concept to clients. With the identified fixes (estimated 1-2 days of work), the platform can achieve full Solution A compliance where workspaces remain purely internal isolation primitives invisible to API consumers.
 
 **Final Assessment**: After implementing the recommended fixes, the platform will be **100% compatible** with Solution A requirements.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

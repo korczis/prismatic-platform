@@ -355,3 +355,10 @@ Gray Boundaries ───→  │ Closure │  ←──── Black Models (fil
 - [Black Team](@/teams/black.md) — Theoretical threat models informing strategic synthesis
 - [Quality Gates](@/capabilities/quality-gates.md) — Quality enforcement incorporating Purple security posture
 - [Regression Testing](@/capabilities/regression-tests.md) — Testing infrastructure supporting regression detection
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

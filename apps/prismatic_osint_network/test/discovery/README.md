@@ -273,3 +273,10 @@ Tests validate graceful degradation when:
 **Maintained by**: Prismatic Platform
 **Test Framework**: ExUnit + StreamData
 **CI/CD**: GitLab with Trinity Pre-Push Hooks
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

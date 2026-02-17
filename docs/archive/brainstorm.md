@@ -315,3 +315,10 @@ This foundation will enable Prismatic Platform to scale to enterprise requiremen
 ---
 
 **Next Steps**: Proceed to create detailed alignment summary document with specific implementation plans for each block.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

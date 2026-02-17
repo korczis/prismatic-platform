@@ -60,3 +60,10 @@ Works seamlessly with: - Sprint planning tools (Jira, Linear, etc.) - Version co
 ---
 
 **Last Updated**: 2025-11-11 **Status**: Production Ready
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

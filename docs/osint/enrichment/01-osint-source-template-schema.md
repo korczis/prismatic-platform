@@ -502,3 +502,10 @@ RESTful API endpoints for programmatic access
 **Quality Target**: 27,000 sources enriched to Tier 2+ standard within 12-month operational cycle.
 
 **Maintenance Protocol**: Continuous validation with quarterly comprehensive reviews.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

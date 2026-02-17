@@ -579,3 +579,10 @@ end
 **Estimate:** 8–10 weeks, 3–4 developers
 **Risk Level:** Medium–High
 **Strategic Priority:** High
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -460,3 +460,10 @@ Must implement **E2E test** that validates:
 **Last Updated**: 2025-10-03
 **Version**: 1.0.0
 **Status**: Living document - updated after each implementation phase
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

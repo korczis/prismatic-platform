@@ -147,3 +147,10 @@ Custom client | | Browser | browser-scout | Playwright direct |
 ---
 
 **Fragment ID**: garden-tried-what-where **Purpose**: Learn from history, don't repeat mistakes
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

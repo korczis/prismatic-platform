@@ -331,3 +331,10 @@ To modify this frozen contract:
 - **Integration Examples**: `docs/examples/auth_integration.md`
 - **Migration Guides**: `docs/migration/`
 - **Support Channel**: #api-support in Slack
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -148,3 +148,10 @@ On LLM failure:
 **SUPREME COMMAND VERDICT**: MISSION ACCOMPLISHED WITH DISTINCTION
 
 *"Strategic Intelligence + Tactical Precision + Platform Excellence = Inevitable Victory"*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

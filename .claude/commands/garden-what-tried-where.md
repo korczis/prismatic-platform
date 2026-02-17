@@ -55,3 +55,10 @@ For "$1", search the history and report:
 4. Recommendations
 
 Execute history lookup for: "$1"
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

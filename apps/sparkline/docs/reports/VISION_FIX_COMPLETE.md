@@ -127,3 +127,10 @@ The issues have been fixed:
 
 **ACTION REQUIRED**:
 Set ANTHROPIC_API_KEY and restart the server using one of the methods above.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

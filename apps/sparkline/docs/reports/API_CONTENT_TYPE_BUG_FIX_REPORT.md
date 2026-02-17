@@ -196,3 +196,10 @@ The solution is production-ready and can be deployed immediately.
 **Quality Gates**: ✅ ALL PASSING
 **Risk Level**: LOW
 **Deployment Ready**: YES
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -209,3 +209,10 @@ The API is now fully testable through SwaggerUI for all analysis modes!
 - Full API compatibility maintained
 
 The enhancement makes API testing significantly more efficient and user-friendly.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

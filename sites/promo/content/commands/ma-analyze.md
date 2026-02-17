@@ -251,3 +251,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/investigate](@/commands/investigate.md) - Launch comprehensive [OSINT](@/glossary/osint.md) investigation across 121+ sources
 - [/email-osint](@/commands/email-osint.md) - Email-based OSINT gathering with breach correlation and social profiling
 - [/intel-export](@/commands/intel-export.md) - Generate comprehensive intelligence packages for external LLM analysis
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

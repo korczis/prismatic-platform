@@ -212,3 +212,10 @@ garden/
 **Generated**: 2025-12-15
 **Author**: Garden Meta-Orchestrator + Claude Opus 4.5
 **Classification**: AIAD Integration Documentation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

@@ -212,3 +212,10 @@ The fix is minimal, safe, and preserves all existing contracts while enabling vi
 **Deployment Status**: Ready for staging deployment
 **Risk Level**: Low (additive fix only)
 **Testing**: Unit tests created and passing
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

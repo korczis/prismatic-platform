@@ -217,3 +217,10 @@ The implementation provides valuable interpretive guidance while maintaining com
 **Review Status**: Ready for Deployment
 **Risk Level**: LOW
 **Rollback Time**: < 30 seconds
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

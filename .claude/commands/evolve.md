@@ -583,3 +583,10 @@ EvolutionCoordination.orchestrate_agents() # => %{
 **Classification**: SUPREME | **Authority**: EVOLUTIONARY | **Domain**: AIAD Ecosystem + Mycelial Intelligence
 
 *Revolutionary evolution command providing continuous, intelligent improvement of the entire AIAD ecosystem through graph analysis, mycelial propagation, genetic optimization, and zero-regression quality enforcement.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -308,3 +308,10 @@ While full E2E testing was blocked by infrastructure issues (Oban table errors),
 **Report Generated**: 2026-01-25
 **Author**: Fair Billing Implementation Team
 **Mission Status**: ✅ ACCOMPLISHED (with infrastructure caveats documented)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

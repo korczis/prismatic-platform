@@ -1008,3 +1008,10 @@ AIAD.WatchBenchmark.run()
 **ROI**: Very High (10-300x faster developer workflow)
 
 **Ready for Implementation**: YES ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

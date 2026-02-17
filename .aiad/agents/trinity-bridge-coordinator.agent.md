@@ -214,3 +214,10 @@ after remediation - Zero regression incidents - Complete audit documentation
 **Agent Status**: ACTIVE **Trinity Bridge Version**: 1.0.0 **AIAD Tooling Version**: 4.0.0
 **Authority Level**: COSMIC CLEARANCE **Enforcement Policy**: ABSOLUTE - NO BYPASS **Last Updated**:
 2025-12-14
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

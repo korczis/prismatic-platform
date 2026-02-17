@@ -1,4 +1,9 @@
 # Prismatic OSINT EU Institutions
+## Abstract
+
+[PROMPT: Describe this application.]
+
+
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
@@ -55,7 +60,7 @@
 ```elixir
 # In mix.exs
 {:prismatic_osint_eu_institutions, in_umbrella: true}
-```
+```elixir
 
 ### Basic Usage
 
@@ -80,11 +85,11 @@ case profile.risk_assessment.level do
   :significant -> "Regulatory red flags present"
   :critical -> "Serious EU violations on record"
 end
-```
+```text
 
 ## Architecture
 
-```
+```elixir
 prismatic_osint_eu_institutions/
 ├── domain.ex              # Main API - unified access
 ├── correlation.ex         # Cross-source correlation
@@ -93,7 +98,7 @@ prismatic_osint_eu_institutions/
 ├── voting_analyzer.ex     # Analyze MEP voting patterns
 ├── procurement_matcher.ex # Match orgs to tenders
 └── multilingual_search.ex # Multi-language queries
-```
+```text
 
 ## EU Document Identifiers
 
@@ -103,6 +108,18 @@ prismatic_osint_eu_institutions/
 | **Case Number** | `C-123/25` | ECJ |
 | **OJ Reference** | `L 2025/123` | Official Journal |
 | **TED Notice** | `2025/S 123-456789` | Procurement |
+
+
+---
+
+## 5. Platform Integration
+
+This application is deeply integrated into the Prismatic Platform ecosystem:
+
+- **[Glossary (docs/PLATFORM_GLOSSARY.md)]**: Technical terminology used in this application is defined in the centralized platform glossary.
+- **[Prismatic Academy (/academy)]**: Interactive learning paths and tutorials for this component are available in the Academy.
+- **[Prismatic Labs (/labs)]**: Experimental configurations and stress-testing scenarios for this application can be launched in the Labs.
+- **[Prismatic IDE (/ide)]**: Open this application's source code in the integrated development environment for live modification.
 
 ## Testing
 
@@ -149,3 +166,14 @@ This module operates under **NO MERCY, NO DOUBTS** doctrine:
 ---
 
 *Part of [Prismatic Platform](../../README.md) - EU Institutions Intelligence Domain*
+
+---
+---
+---
+---
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -202,3 +202,10 @@ Memory pressure recovery in Topology D benefited from the health monitoring comp
 - [Multi-Agent Coordination](@/lab/multi-agent-coordination.md) -- Coordination patterns affected by topology
 - [Pipeline Experimentation](@/lab/pipeline-experimentation.md) -- Pipeline stages supervised by domain partitions
 - [Quality Evolution](@/lab/quality-evolution.md) -- Quality monitoring interacts with supervision health
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

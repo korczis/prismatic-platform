@@ -352,3 +352,10 @@ Prompt: "Check MCP service health and restart if needed"
 - [MCP Usage Guide](.claude/mcp/MCP-USAGE-GUIDE.md)
 - [Service Script](scripts/mcp-service/prismatic-mcp-service.sh)
 - [Mix Task](apps/prismatic/lib/mix/tasks/mcp.service.ex)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

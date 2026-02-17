@@ -245,3 +245,10 @@ If calibration cannot be achieved WITHOUT introducing format-specific logic or h
 **Format Bias**: NONE DETECTED ✅
 
 **The implementation maintains engine integrity by using only pure signal mathematics. No format biases, heuristics, or content assumptions have been introduced.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

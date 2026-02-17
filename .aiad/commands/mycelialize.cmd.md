@@ -388,3 +388,10 @@ alias Prismatic.Mycelium.Commander
 **Integration**: Complete | **Status**: Production Ready
 
 *Biological-inspired coordination command enabling emergent intelligence behaviors through pattern propagation, network healing, and cross-domain evolution.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

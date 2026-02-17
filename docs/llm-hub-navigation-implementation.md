@@ -291,3 +291,10 @@ This implementation provides a clean, maintainable solution that:
 - Is easily extendable for future features
 
 The URL-parameter approach is the recommended pattern for this type of single-page LiveView application with multiple views/panels.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

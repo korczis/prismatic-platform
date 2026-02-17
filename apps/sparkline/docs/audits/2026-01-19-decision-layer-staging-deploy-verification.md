@@ -305,3 +305,10 @@ The staging environment will now correctly populate `extensions.decision_layer` 
 **Report Generated**: 2026-01-19 17:30:00 UTC
 **Authority**: DEPLOYMENT OWNER SUPREME COMMAND
 **Classification**: MISSION ACCOMPLISHED
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

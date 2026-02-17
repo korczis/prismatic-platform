@@ -33,3 +33,10 @@ This consolidation:
 ---
 
 **This file will be removed in 30 days. Please update your bookmarks to the new location.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

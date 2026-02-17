@@ -169,3 +169,10 @@ The 401 error is expected behavior when using invalid tokens. Both endpoints cor
 2. User existence
 3. Workspace membership
 4. Required headers
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -314,3 +314,10 @@ When applying v6 to new projects:
 **Fragment Status**: ACTIVE
 **Propagation Signal**: nutrient_abundant (STRONG)
 **Last Updated**: 2026-01-21
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

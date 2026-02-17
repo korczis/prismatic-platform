@@ -582,3 +582,10 @@ This Constitution shall remain in effect indefinitely, subject only to the amend
 *"In preserving the sovereignty of human minds, we preserve the essence of human dignity itself. This Constitution stands as humanity's declaration that no artificial creation, however brilliant, shall diminish the fundamental capacity for independent thought that makes us human."*
 
 **- Final Statement of the Prismatic Platform Constitutional Convention**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

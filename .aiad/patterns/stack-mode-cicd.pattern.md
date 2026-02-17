@@ -492,3 +492,10 @@ BLOCKING | | **Unit Tests** | test | BLOCKING | | **Property Tests** | test | BL
 ---
 
 **Domain**: CI/CD Pipelines **Confidence**: 0.94 **Status**: Propagation Complete
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -873,3 +873,9 @@ assert length(ir4.nodes) == 2
 *Completion Time*: ~2 hours
 *Total Test Suite*: 63 tests passing
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

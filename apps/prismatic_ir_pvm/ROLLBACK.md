@@ -907,3 +907,10 @@ echo "Snapshot created successfully"
 **Maintainer**: DELTA Squad - Production Deployment Team
 **Version**: 1.0.0
 **Emergency Hotline**: [To be configured]
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

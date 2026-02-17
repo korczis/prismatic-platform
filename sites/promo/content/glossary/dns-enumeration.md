@@ -264,3 +264,10 @@ Results feed into the security rating engine, where DNS hygiene factors (DNSSEC 
 - [Penetration Testing](@/glossary/penetration-testing.md) - Security assessment that begins with DNS enumeration
 - [NIS2](@/glossary/nis2.md) - EU compliance framework requiring attack surface visibility
 - [Threat Intelligence](@/glossary/threat-intelligence.md) - Intelligence feeds enriching DNS discovery results
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -637,3 +637,10 @@ Lighthouse CI integration
 ---
 
 This comprehensive style guide establishes Prismatic's visual identity while maintaining the balance between sleek minimalism, scientific precision, and geek appeal that defines the brand.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

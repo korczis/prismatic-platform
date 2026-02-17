@@ -153,3 +153,10 @@ Phase 2 should focus on:
 ---
 
 *End of Phase 1 Strategic Intelligence Report*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -128,3 +128,10 @@ Test output:
 ## Conclusion
 
 The audit successfully identified that Sparkline generates 5+ valuable counterfactual recommendations but artificially caps exposure to 3. The implemented fix safely exposes all counterfactuals while maintaining 100% backward compatibility. This provides users with 67% more actionable insights at zero additional computational cost.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -333,3 +333,10 @@ fly deploy --app sparkline-staging --remote-only
 **Risk Level**: MINIMAL (rendering layer only, deterministic replacements)
 **Implementation Complexity**: LOW (3 simple string replacements)
 **Rollback Confidence**: HIGH (git revert, no infrastructure changes)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

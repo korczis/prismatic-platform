@@ -522,3 +522,10 @@ mix regression.enforce                  # Run full NFE enforcement
 **Mission**: 100% regression coverage enforcement
 
 *Built with ARCHER SUPREME precision. No Fucking Excuses for incomplete regression coverage.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

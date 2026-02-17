@@ -727,3 +727,10 @@ GenServer.call(PrismaticAcademy.ProgressTracker, {:get_user_progress, "user123"}
 
 **ARCHER SUPREME Mission: Academy MVP Complete**
 *Version 1.0.0 | API-First Dogfood Architecture | 2026-02-07*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

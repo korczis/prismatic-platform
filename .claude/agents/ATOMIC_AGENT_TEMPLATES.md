@@ -2446,3 +2446,10 @@ end
 ---
 
 *These atomic agent templates represent the future of agent specialization: ultra-focused, rapidly executing, organically coordinating micro-specialists that achieve excellence through precision rather than breadth. Textbook tactical excellence at the atomic level.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

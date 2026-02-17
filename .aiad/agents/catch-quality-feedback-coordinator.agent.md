@@ -21,3 +21,10 @@ Receives quality patterns from: - OSINT: Intelligence quality metrics - Nabla: C
 quality
 
 Propagates patterns to: - Societies: Evidence-based coordination patterns
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

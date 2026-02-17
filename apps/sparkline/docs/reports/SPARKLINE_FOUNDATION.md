@@ -272,3 +272,10 @@ The Sparkline Phoenix application is now:
 **Created by**: Alpha Squad - Elixir Core Specialist
 **Date**: 2025-12-29
 **Status**: Foundation Complete, Ready for Feature Development
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

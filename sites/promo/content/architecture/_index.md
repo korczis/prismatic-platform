@@ -415,3 +415,10 @@ The architectural components documented in this section -- supervision trees, st
 ---
 
 *Architecture documentation reflects the platform state as of 2026-02-06. Component counts and performance metrics are measured on a 10-core development machine running macOS.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

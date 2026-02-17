@@ -217,3 +217,10 @@ The image analysis implementation has strong security foundations but requires s
 **Approved for Implementation**
 Supreme Commander
 Prismatic Platform
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

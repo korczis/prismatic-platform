@@ -241,3 +241,10 @@ The command enforces the platform's Mandatory Session Discipline Protocol by ens
 - [/guardrails](@/commands/guardrails.md) - CI/CD guardrails enforcement for deployment safety
 - [/commit](@/commands/commit.md) - Smart commit with quality gates and conventional format
 - [/agents](@/commands/agents.md) - List and manage agent ecosystem with status monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -623,3 +623,10 @@ In case of compliance incident:
 ---
 
 *This assessment is based on GDPR requirements as of December 2024 and should be reviewed regularly for regulatory updates.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

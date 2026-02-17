@@ -56,3 +56,10 @@ Clear establishment of authorship, intellectual property rights, and the autonom
 ---
 
 *These foundational concepts inform all subsequent sections of the license.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../README.md)

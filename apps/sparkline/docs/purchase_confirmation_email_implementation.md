@@ -223,3 +223,10 @@ For issues or questions about the purchase confirmation email system:
 1. Check application logs
 2. Review Mailgun dashboard
 3. Contact platform team with Payment ID reference
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

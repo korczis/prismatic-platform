@@ -729,3 +729,10 @@ apps/prismatic_cer/lib/prismatic_cer/products/corporate_dd/
 ---
 
 **ARCHER SUPREME TACTICAL ASSESSMENT**: This pipeline leverages 90%+ of existing Prismatic infrastructure - `BeneficialOwnership`, `Sanctions`, `TaxAuthority`, and all Czech registry adapters are already production-ready. Primary new development is the orchestration layer and PDF template. Estimated implementation: 1-2 weeks.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

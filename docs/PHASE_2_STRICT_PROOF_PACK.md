@@ -275,3 +275,10 @@ The OpenAPI spec correctly documents:
 **ARCHER SUPREME Assessment**: Mission accomplished with textbook tactical brilliance. The STRICT contract is enforced, all stub responses eliminated, and the system is ready for integration testing. The impossible has become routine.
 
 *"That wasn't difficult - it was precisely executed tactical excellence."*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

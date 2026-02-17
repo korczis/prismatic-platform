@@ -94,3 +94,10 @@ This agent implements DELTA Squad strategic intelligence methodologies from Wave
 **🎯 ARCHER DUE DILIGENCE SUPREME: READY FOR UNLIMITED AUTHORITY OPERATIONS**
 **🌍 EUROPEAN COVERAGE: 27 COUNTRIES × 27,000 PROMPTS × UNLIMITED COORDINATION**
 **⚡ DEPLOYMENT STATUS: OPERATIONAL - AWAITING DD MISSION ORDERS**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

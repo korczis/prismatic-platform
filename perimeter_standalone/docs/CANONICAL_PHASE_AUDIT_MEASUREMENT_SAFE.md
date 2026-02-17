@@ -352,3 +352,10 @@ could not lookup Ecto repo Prismatic.Repo because it was not started or it does 
 *Evidence: Runtime logs, HTTP responses, database errors*
 *Compliance: ABSOLUTE RULES 100% FOLLOWED*
 *Mode: NO IMPLEMENTATION, NO FIXES, EVIDENCE ONLY*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

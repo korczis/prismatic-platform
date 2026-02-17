@@ -245,3 +245,10 @@ Specialized Protocols:
 **OPERATION STATUS: DEPLOYED AND ACTIVE**
 **COMMAND AUTHORITY: SUPREME STRATEGIC COORDINATION**
 **ESTIMATED COMPLETION: 72-96 HOURS**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

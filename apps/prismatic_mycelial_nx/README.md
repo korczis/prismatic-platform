@@ -1,9 +1,14 @@
 # Prismatic Mycelial NX
+## Abstract
+
+[PROMPT: Describe this application.]
+
+
 
 > Next-generation platform infrastructure combining NX-inspired computational patterns with biological mycelial network principles for intelligent dependency management, caching, and distributed synchronization.
 
-[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
-[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 [![Status](https://img.shields.io/badge/Status-Production-green.svg)]()
 [![Domain](https://img.shields.io/badge/Domain-Infrastructure-blue.svg)]()
 [![Tests](https://img.shields.io/badge/Tests-33+-brightgreen.svg)]()
@@ -54,7 +59,7 @@ alias PrismaticMycelialNx
 # Find affected by changes
 {:ok, affected} = PrismaticMycelialNx.affected_by(dag, ["compile"])
 # => MapSet<["test", "deploy"]>
-```
+```elixir
 
 ### Computational Cache
 
@@ -75,7 +80,7 @@ defmodule MyModule do
     # Automatically cached
   end
 end
-```
+```elixir
 
 ### Flow Integration
 
@@ -86,7 +91,7 @@ events
 |> PrismaticMycelialNx.map_cached(&expensive_transform/1, cache: :my_cache)
 |> Flow.filter(&valid?/1)
 |> Enum.to_list()
-```
+```text
 
 ### Distributed Sync
 
@@ -106,7 +111,7 @@ state = Sync.create_knowledge("node-1", :osint, %{entity: "target.com"})
 # Use CRDTs for distributed state
 counter = Sync.crdt(:gcounter).new("node-1")
 counter = Sync.crdt(:gcounter).increment(counter, 5)
-```
+```text
 
 ### Evolution Engine
 
@@ -121,7 +126,7 @@ alias PrismaticMycelialNx.Evolution.Orchestrator
 
 # Rollback if needed
 {:ok, _} = Orchestrator.rollback()
-```
+```text
 
 ---
 
@@ -183,7 +188,7 @@ alias PrismaticMycelialNx.Evolution.Orchestrator
 
 ## Architecture Overview
 
-```
+```elixir
 +===============================================================================+
 |                         PRISMATIC MYCELIAL NX                                  |
 +===============================================================================+
@@ -202,7 +207,7 @@ alias PrismaticMycelialNx.Evolution.Orchestrator
 |  +----------------+    +------------------+    +--------------------+          |
 |                                                                                |
 +===============================================================================+
-```
+```text
 
 ---
 
@@ -221,6 +226,18 @@ See [Performance Guide](../../docs/performance/MYCELIAL_NX_PERFORMANCE.md) for d
 
 ---
 
+
+---
+
+## 5. Platform Integration
+
+This application is deeply integrated into the Prismatic Platform ecosystem:
+
+- **[Glossary (docs/PLATFORM_GLOSSARY.md)]**: Technical terminology used in this application is defined in the centralized platform glossary.
+- **[Prismatic Academy (/academy)]**: Interactive learning paths and tutorials for this component are available in the Academy.
+- **[Prismatic Labs (/labs)]**: Experimental configurations and stress-testing scenarios for this application can be launched in the Labs.
+- **[Prismatic IDE (/ide)]**: Open this application's source code in the integrated development environment for live modification.
+
 ## Testing
 
 ```bash
@@ -237,7 +254,7 @@ mix test --cover
 
 # Benchmarks
 mix benchmark
-```
+```text
 
 ### Test Categories
 
@@ -268,7 +285,7 @@ config :prismatic_mycelial_nx,
     safety_level: :strict,
     quality_floor: 95
   ]
-```
+```elixir
 
 ---
 
@@ -321,3 +338,14 @@ open doc/index.html
 **Part of the [Prismatic Platform](../../README.md)** - Enterprise-grade unified intelligence operations platform.
 
 **Version**: 0.1.0 | **Last Updated**: 2026-01-26
+
+---
+---
+---
+---
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

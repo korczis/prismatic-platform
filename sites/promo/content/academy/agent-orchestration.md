@@ -353,3 +353,10 @@ Multi-agent orchestration in Prismatic follows a strict hierarchy: L1 specialist
 - [The AIAD Standard Explained](@/academy/aiad-standard.md) -- formal specification for agent interactions
 - [Color Team Security Operations](@/academy/color-team-security.md) -- see orchestration applied to adversarial-defensive teams
 - [Self-Evolving Agent Ecosystems](@/academy/evolution-patterns.md) -- how agent teams improve autonomously
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

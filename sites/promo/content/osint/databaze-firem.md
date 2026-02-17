@@ -287,3 +287,10 @@ The directory's greatest unique value is in contact discovery and industry class
 - [Hlidac statu](/osint/hlidac-statu/) - Government watchdog analytics and risk ratings
 - [CEDR](/osint/cedr/) - Central Register of Subsidies for public funding data
 - [Verejne zakazky](/osint/verejne-zakazky/) - Public procurement data for government contracts
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

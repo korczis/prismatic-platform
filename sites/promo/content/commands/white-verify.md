@@ -274,3 +274,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/trinity-3nl-fusion](@/commands/trinity-3nl-fusion.md) - Validate input through Trinity-3NL fusion pipeline
 - [/lean](@/commands/lean.md) - Execute Lean 4 code or prove a theorem with the lean-specialist agent
 - [/formal-verify](@/commands/formal-verify.md) - Formal verification of system properties and invariants
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

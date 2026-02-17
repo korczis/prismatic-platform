@@ -264,3 +264,10 @@ mix test --only performance
 - **[PrismaticLogicProlog](../../prismatic_logic_prolog/CLAUDE.md)** - Prolog engine implementation
 - **[TrinityBridge](../../prismatic/lib/prismatic/formal/trinity_bridge.ex)** - Holy Trinity integration
 - **[PrologBridge](../../prismatic_nabla/lib/prismatic_nabla/prolog_bridge.ex)** - NABLA integration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

@@ -267,3 +267,10 @@ All Blue Team operations are subject to the platform's security safety protocols
 - [Architecture](@/architecture/_index.md) -- Platform security architecture overview
 - [Technologies](@/technologies/_index.md) -- Technology stack details
 - [Capabilities](@/capabilities/_index.md) -- Platform defensive capability descriptions
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

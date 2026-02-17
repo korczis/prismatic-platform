@@ -700,3 +700,10 @@ Employee Screening Report
 
 *ARCHER SUPREME - Product Strategy Division*
 *"Converting impossible objectives into routine tactical victories."*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

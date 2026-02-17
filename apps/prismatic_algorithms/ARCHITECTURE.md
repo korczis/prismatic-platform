@@ -941,3 +941,10 @@ end
 **Document Version**: 1.0.0
 **Maintainer**: Platform Architecture Team
 **Compliance**: [No Mercy No Doubts Doctrine](../../.aiad/doctrine/no-mercy-no-doubts.doctrine.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

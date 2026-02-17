@@ -331,3 +331,10 @@ In crisis scenarios, ∇⁸ enables:
 ---
 
 *This chapter establishes the ethical consciousness and moral agency capabilities that enable agents to engage authentically with moral dimensions of their actions and decisions.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

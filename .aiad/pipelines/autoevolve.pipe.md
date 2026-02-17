@@ -55,3 +55,10 @@ KuzuDB pass 3. **Post-Evolution**: No quality regression allowed
 
 If any quality gate fails during execute phase: 1. Revert all applied changes 2. Restore previous
 quality state 3. Log failure reason 4. Notify stakeholders
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

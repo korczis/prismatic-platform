@@ -1,21 +1,157 @@
-# PrismaticAcademy
+# Prismatic Academy (`prismatic_academy`)
 
-**TODO: Add description**
+## Abstract
 
-## Installation
+Prismatic Academy is the interactive learning and knowledge management hub for the Prismatic Platform. It provides a structured, hands-on educational experience designed to accelerate developer onboarding and foster deep mastery of the platform's architecture, tools, and theoretical underpinnings. The Academy combines curated tutorials, executable documentation, and live-coding "katas" to create a dynamic and effective learning environment.
 
-If [available in Hex](https://hex.pm/docs/publish), the package can be installed
-by adding `prismatic_academy` to your list of dependencies in `mix.exs`:
+---
+
+## 1. Theoretical Foundation
+
+### 1.1 Problem Space
+
+Onboarding developers to a complex, proprietary platform is a significant challenge. Traditional static documentation quickly becomes outdated and fails to engage developers in a meaningful way. Prismatic Academy addresses this by creating an interactive learning environment grounded in established educational theories:
+
+- **Constructivist Learning:** The principle that learners construct knowledge through experience. The Academy embodies this by integrating directly with the `/ide` and `/labs`, allowing developers to "learn by doing" in a live environment.
+- **Spaced Repetition Systems (SRS):** To ensure long-term retention of key concepts, the Academy includes a system for scheduling reviews of previously completed modules at increasing intervals.
+- **Interactive Learning:** Passive reading is replaced with active participation. Live-coding challenges, real-time feedback, and sandboxed experiments are central to the Academy's pedagogy.
+
+### 1.2 Algorithmic Approach
+
+- **Knowledge Graph:** The Academy's content is modeled as a directed acyclic graph, where concepts build upon one another. This allows for personalized learning paths and the identification of knowledge gaps.
+- **Leitner System:** A classic Spaced Repetition algorithm is used to schedule content review, optimizing for long-term memory retention.
+
+---
+
+## 2. Architecture & Design
+
+### 2.1 System Composition
+
+Prismatic Academy is a Phoenix application that serves educational content, tracks user progress, and integrates with other platform components to create an interactive experience.
+
+```mermaid
+graph TD
+    subgraph Browser
+        A[User Interface] -- HTTP/WebSocket --> B[Phoenix Endpoint];
+    end
+    subgraph "Prismatic Academy"
+        B --> C{Course Engine};
+        C -- Tracks Progress --> D[Progress Tracker (ETS/DB)];
+        C -- Fetches Content --> E{Content Ingestor};
+    end
+    subgraph "Prismatic Platform"
+        E -- Scans for Docs --> F[All App Directories];
+        B -- Launches Kata --> G[Prismatic IDE (/ide)];
+        B -- Deploys Experiment --> H[Prismatic Labs (/labs)];
+        E -- References --> I[Prismatic API (/api)];
+    end
+```elixir
+
+### 2.2 Supervision Tree
+
+The core of the Academy is the `ProgressTracker`, which is supervised with a `persistent` strategy to ensure no user data is lost. The `ContentIngestor` runs as a supervised GenServer that periodically scans the platform's applications for new or updated documentation to integrate into the Academy.
+
+### 2.3 Data Flow
+
+1.  A user requests a course from the Phoenix-powered web UI.
+2.  The `CourseEngine` fetches the course structure from the Knowledge Graph.
+3.  Content (which may be Markdown docs, code samples, or IDE instructions) is loaded via the `ContentIngestor`.
+4.  As the user completes a module (e.g., a quiz or a coding kata), the result is sent to the `ProgressTracker`.
+5.  If the module is a coding kata, the Academy instructs `app_ide` to open a pre-configured environment.
+6.  The `ProgressTracker` updates the user's position in the knowledge graph and schedules future reviews using the Spaced Repetition system.
+
+---
+
+## 3. Implementation Details
+
+### 3.1 Key Modules
+
+- `Academy.CourseEngine`: A GenServer that manages the lifecycle of a user's interaction with a course.
+- `Academy.ProgressTracker`: A module responsible for persisting and retrieving user progress data, likely backed by an Ecto schema.
+- `Academy.ContentIngestor`: A worker that scans the project's `apps` directory, parsing `README.md` and inline documentation to make it available within the Academy.
+- `Academy.Web.CourseLive`: A Phoenix LiveView that renders the course content and handles user interaction.
+
+### 3.2 State Management
+
+- **User Progress:** A user's progress through courses and their Spaced Repetition schedule is stored persistently in the main platform database via Ecto.
+- **Course Content:** Educational content is ingested from the filesystem and cached in an ETS table for fast access, with the cache being invalidated as the `ContentIngestor` detects changes.
+
+---
+
+## 4. API Specification
+
+### 4.1 Public Interface
+
+The Academy exposes a simple API for other platform components to query the knowledge base.
+
+```elixir
+@doc "Returns the completion status of a concept for a given user."
+@spec concept_status(user_id :: integer, concept_id :: atom) :: :completed | :in_progress | :not_started
+
+@doc "Triggers a new learning path for a user."
+@spec start_path(user_id :: integer, path_name :: atom) :: {:ok, path_id :: integer} | {:error, :already_started}
+```text
+
+---
+
+## 5. Platform Integration & Usage
+
+Prismatic Academy is the starting point for any developer looking to build on the Prismatic Platform.
+
+- **[Prismatic IDE (`/ide`)]**: All coding exercises and "katas" within the Academy are performed in the `/ide`. A single click in the Academy UI can launch a fully configured, sandboxed development environment.
+- **[Prismatic Labs (`/labs`)]**: After completing a course on a specific type of agent, developers are encouraged to use the `/labs` environment to experiment with their own creations, applying their newly acquired knowledge.
+- **[Prismatic API (`/api`)]**: The Academy's content is the official, interactive documentation for the `/api`. It provides executable examples and detailed explanations for every major API.
+- **[Prismatic Core (`prismatic_core`)]**: The fundamental concepts taught in the Academy are those exposed by `prismatic_core`.
+
+### 5.1 Installation
+
+To include the Academy in the platform, add it to your `mix.exs` dependencies:
 
 ```elixir
 def deps do
   [
-    {:prismatic_academy, "~> 0.1.0"}
+    {:prismatic_academy, in_umbrella: true}
+    ...
   ]
 end
+```text
+
+And mount the Academy routes in your main `router.ex`:
+
+```elixir
+# in prismatic_web/lib/prismatic_web/router.ex
+scope "/academy", PrismaticAcademy.Web do
+  pipe_through :browser
+  live "/", CourseLive, :index
+  live "/courses/:id", CourseLive, :show
+end
+```elixir
+
+### 5.2 Configuration
+
+```elixir
+# config/config.exs
+config :prismatic_academy,
+  # The path to scan for discoverable documentation
+  content_root: File.expand_path("../..", __DIR__),
+  # How often to scan for new content (in ms)
+  ingestor_interval: 300_000
 ```
 
-Documentation can be generated with [ExDoc](https://github.com/elixir-lang/ex_doc)
-and published on [HexDocs](https://hexdocs.pm). Once published, the docs can
-be found at <https://hexdocs.pm/prismatic_academy>.
+---
 
+## 6. References
+
+- [Constructivism (philosophy of education) - Wikipedia](https://en.wikipedia.org/wiki/Constructivism_(philosophy_of_education))
+- [Making Things Public: The Gift of Fine-Grained & Live Programming](http://worrydream.com/MagicInk/#p207)
+- **[Back to Apps Overview](../README.md)**
+
+---
+---
+---
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

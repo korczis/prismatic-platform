@@ -1,0 +1,253 @@
+==> prismatic_web
+     warning: Phoenix.LiveViewTest.connect_from_static_token/1 is undefined or private
+     │
+ 129 │         Phoenix.LiveViewTest.connect_from_static_token(response)
+     │                              ~
+     │
+     └─ (prismatic_web 0.1.0) test/support/conn_case.ex:129:30: PrismaticWeb.ConnCase.safe_live/3
+
+    warning: @behaviour PrismaticWeb.Contexts.InvestigationsBehavior does not exist (in module PrismaticWeb.Contexts.Investigations.TestAdapter)
+    │
+  1 │ defmodule PrismaticWeb.Contexts.Investigations.TestAdapter do
+    │ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    │
+    └─ test/support/investigations_test_adapter.ex:1: PrismaticWeb.Contexts.Investigations.TestAdapter (module)
+
+    warning: got "@impl true" for function list_investigations/1 but no behaviour specifies such callback. There are no known callbacks, please specify the proper @behaviour and make sure it defines callbacks
+    │
+ 23 │   def list_investigations(opts \\ []) do
+    │   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    │
+    └─ test/support/investigations_test_adapter.ex:23: PrismaticWeb.Contexts.Investigations.TestAdapter (module)
+
+    warning: got "@impl true" for function get_investigation!/1 but no behaviour specifies such callback. There are no known callbacks, please specify the proper @behaviour and make sure it defines callbacks
+    │
+ 47 │   def get_investigation!(id) do
+    │   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    │
+    └─ test/support/investigations_test_adapter.ex:47: PrismaticWeb.Contexts.Investigations.TestAdapter (module)
+
+    warning: got "@impl true" for function get_investigation/1 but no behaviour specifies such callback. There are no known callbacks, please specify the proper @behaviour and make sure it defines callbacks
+    │
+ 58 │   def get_investigation(id) do
+    │   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    │
+    └─ test/support/investigations_test_adapter.ex:58: PrismaticWeb.Contexts.Investigations.TestAdapter (module)
+
+    warning: got "@impl true" for function create_investigation/1 but no behaviour specifies such callback. There are no known callbacks, please specify the proper @behaviour and make sure it defines callbacks
+    │
+ 80 │   def create_investigation(attrs) do
+    │   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    │
+    └─ test/support/investigations_test_adapter.ex:80: PrismaticWeb.Contexts.Investigations.TestAdapter (module)
+
+     warning: got "@impl true" for function update_investigation/2 but no behaviour specifies such callback. There are no known callbacks, please specify the proper @behaviour and make sure it defines callbacks
+     │
+ 108 │   def update_investigation(investigation, attrs) do
+     │   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     │
+     └─ test/support/investigations_test_adapter.ex:108: PrismaticWeb.Contexts.Investigations.TestAdapter (module)
+
+     warning: got "@impl true" for function delete_investigation/1 but no behaviour specifies such callback. There are no known callbacks, please specify the proper @behaviour and make sure it defines callbacks
+     │
+ 123 │   def delete_investigation(investigation) do
+     │   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     │
+     └─ test/support/investigations_test_adapter.ex:123: PrismaticWeb.Contexts.Investigations.TestAdapter (module)
+
+     warning: got "@impl true" for function search_investigations/2 but no behaviour specifies such callback. There are no known callbacks, please specify the proper @behaviour and make sure it defines callbacks
+     │
+ 134 │   def search_investigations(query, opts \\ []) do
+     │   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     │
+     └─ test/support/investigations_test_adapter.ex:134: PrismaticWeb.Contexts.Investigations.TestAdapter (module)
+
+
+03:04:43.993 [info] Migrations already up
+
+03:04:44.021 [info] Migrations already up
+
+03:04:44.047 [info] Migrations already up
+==> prismatic_web
+03:04:44.435 [warning] PrismaticOsintMonitoring disabled by configuration
+03:04:44.762 [warning] no configuration found for otp_app :app_ai_drift_web and module AppAiDriftWeb.Endpoint
+03:04:45.944 [warning] no configuration found for otp_app :prismatic_perimeter_web and module PrismaticPerimeterWeb.Endpoint
+03:04:46.065 [warning] [PurificationCoordinator] 🔥 DEPLOYING ALL 5 PURIFICATION PROTOCOLS
+Starting :prismatic_claude application...
+✓ Started :prismatic_claude and dependencies: []
+Starting :prismatic application...
+✓ Started :prismatic and dependencies: []
+Starting :prismatic_web application...
+✓ Started :prismatic_web and dependencies: []
+
+Verifying biological systems GenServers...
+  NutrientFlow: #PID<0.2482.0>
+  Energy: #PID<0.2483.0>
+  Symbiosis: #PID<0.2484.0>
+✓ Wallaby started successfully
+     warning: redefining module PrismaticWeb.Test.AgentRegistryMock (current version loaded from /Users/korczis/dev/prismatic-platform/_build/test/lib/prismatic_web/ebin/Elixir.PrismaticWeb.Test.AgentRegistryMock.beam)
+     │
+ 491 │     Module.create(name, [info | body], Macro.Env.location(__ENV__))
+     │     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     │
+     └─ /Users/korczis/dev/prismatic-platform/deps/mox/lib/mox.ex:491: PrismaticWeb.Test.AgentRegistryMock (module)
+
+     warning: redefining module Prismatic.MCP.Tools.BlackboardMock (current version loaded from /Users/korczis/dev/prismatic-platform/_build/test/lib/prismatic_web/ebin/Elixir.Prismatic.MCP.Tools.BlackboardMock.beam)
+     │
+ 491 │     Module.create(name, [info | body], Macro.Env.location(__ENV__))
+     │     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     │
+     └─ /Users/korczis/dev/prismatic-platform/deps/mox/lib/mox.ex:491: Prismatic.MCP.Tools.BlackboardMock (module)
+
+     warning: redefining module Prismatic.MCP.ServerMock (current version loaded from /Users/korczis/dev/prismatic-platform/_build/test/lib/prismatic_web/ebin/Elixir.Prismatic.MCP.ServerMock.beam)
+     │
+ 491 │     Module.create(name, [info | body], Macro.Env.location(__ENV__))
+     │     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     │
+     └─ /Users/korczis/dev/prismatic-platform/deps/mox/lib/mox.ex:491: Prismatic.MCP.ServerMock (module)
+
+     warning: redefining module PrismaticClaude.McpAutoLoaderMock (current version loaded from /Users/korczis/dev/prismatic-platform/_build/test/lib/prismatic_claude/ebin/Elixir.PrismaticClaude.McpAutoLoaderMock.beam)
+     │
+ 491 │     Module.create(name, [info | body], Macro.Env.location(__ENV__))
+     │     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     │
+     └─ /Users/korczis/dev/prismatic-platform/deps/mox/lib/mox.ex:491: PrismaticClaude.McpAutoLoaderMock (module)
+
+Running ExUnit with seed: 62946, max_cases: 24
+
+    warning: variable "html" is unused (if the variable is not meant to be used, prefix it with an underscore)
+    │
+ 46 │       {:ok, view, html} = live(conn, ~p"/dashboard")
+    │                   ~~~~
+    │
+    └─ test/prismatic_web/live/dashboard_live_test.exs:46:19: PrismaticWeb.DashboardLiveTest."test Dashboard Lifecycle & Data Loading handles data loading errors gracefully (resilience test)"/1
+
+03:04:47.641 [warning] retry: got exception, will retry in 1000ms, 3 attempts left
+03:04:47.652 [warning] ** (Req.TransportError) connection refused
+
+
+  1) test Real-time Updates & PubSub updates metrics when receiving system_metrics broadcast (PrismaticWeb.DashboardLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/dashboard_live_test.exs:52
+     Assertion with =~ failed
+     code:  assert render(view) =~ "42.5%"
+     left:  "<div id=\"phx-GJTmZ_vsbKLfhAAI\" data-phx-main=\"\" data-phx-session=\"SFMyNTY.g2gDaAJhBnQAAAAIdwJpZG0AAAAUcGh4LUdKVG1aX3ZzYktMZmhBQUl3B3Nlc3Npb250AAAAAHcKcGFyZW50X3BpZHcDbmlsdwZyb3V0ZXJ3GkVsaXhpci5QcmlzbWF0aWNXZWIuUm91dGVydwR2aWV3dyFFbGl4aXIuUHJpc21hdGljV2ViLkRhc2hib2FyZExpdmV3CHJvb3RfcGlkdwNuaWx3CXJvb3Rfdmlld3chRWxpeGlyLlByaXNtYXRpY1dlYi5EYXNoYm9hcmRMaXZldxFsaXZlX3Nlc3Npb25fbmFtZXcHZGVmYXVsdG4GAIrNV2mcAWIAAVGA.kQ4lQr28QM3-GkN_CxSKMPII8t03ejCykHcb5Bo-ZQ0\" data-phx-static=\"SFMyNTY.g2gDaAJhBnQAAAADdwJpZG0AAAAUcGh4LUdKVG1aX3ZzYktMZmhBQUl3BWZsYXNodAAAAAB3CmFzc2lnbl9uZXdqbgYAo81XaZwBYgABUYA.yfrrEZDnvhwr8mY95YfGTIUA_OHU1uqQDVDnnt4cDTM\"><button data-drawer-target=\"sidebar-navigation\" data-drawer-toggle=\"sidebar-navigation\" aria-controls=\"sidebar-navigation\" type=\"button\" class=\"inline-flex items-center p-2 mt-2 ms-3 text-sm text-gray-400 rounded-lg sm:hidden hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-white/10\"><span class=\"sr-only\">Open sidebar</span><svg class=\"w-6 h-6\" aria-hidden=\"true\" fill=\"currentColor\" viewBox=\"0 0 20 20\"><path clip-rule=\"evenodd\" fill-rule=\"evenodd\" d=\"M2 4.75A.75.75 0 012.75 4h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 4.75zm0 10.5a.75.75 0 01.75-.75h7.5a.75.75 0 010 1.5h-7.5a.75.75 0 01-.75-.75zM2 10a.75.75 0 01.75-.75h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 10z\"></path></svg></button><aside id=\"sidebar-navigation\" class=\"fixed top-16 left-0 z-40 w-64 h-[calc(100vh-4rem)] transition-transform -translate-x-full sm:translate-x-0\" aria-label=\"Sidebar\"><div class=\"h-full px-3 py-4 overflow-y-auto bg-gray-950 border-r border-white/5\"><div class=\"mb-4\"><span class=\"px-3 text-xs font-semibold uppercase tracking-wider text-gray-500\">\n        Main\n      </span><ul class=\"mt-2 space-y-1\"><li><a href=\"/dashboard\" data-phx-link=\"redirect\" data-phx-link-state=\"push\" class=\"flex items-center p-2 rounded-lg transition-colors duration-150 group text-white bg-white/10 font-medium\"><span class=\"hero-chart-bar-square w-5 h-5\"></span><span class=\"ms-3\">Dashboard</span></a></li><li><a href=\"/home\" data-phx-link=\"redirect\" data-phx-link-state=\"push\" class=\"flex items-center p-2 rounded-lg transition-colors duration-150 group text-gray-400 hover:text-white hover:bg-white/5\"><span class=\"hero-home w-5 h-5\"></span><span class=\"ms-3\">Home</span></a></li></ul></div><div class=\"mb-4\"><span class=\"px-3 text-xs font-semibold uppercase tracking-wider text-gray-500\">\n        Intelligence\n      </span><ul class=\"mt-2 space-y-1\"><li><button type=\"button\" class=\"flex items-center w-full p-2 text-base rounded-lg transition-colors duration-150 group text-gray-400 hover:text-white hover:bg-white/5\" aria-controls=\"sidebar-osint-submenu\" data-collapse-toggle=\"sidebar-osint-submenu\"><span class=\"hero-globe-alt w-5 h-5\"></span><span class=\"flex-1 ms-3 text-left whitespace-nowrap\">OSINT</span><svg class=\"w-3 h-3\" aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 10 6\"><path stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m1 1 4 4 4-4\"></path></svg></button><ul id=\"sidebar-osint-submenu\" class=\"hidden py-1 space-y-1\"><li><a href=\"/osint\" data-phx-link=\"redirect\" data-phx-link-state=\"push\" class=\"flex items-center w-full p-2 pl-11 text-sm rounded-lg transition-colors duration-150 text-gray-400 hover:text-white hover:bg-white/5\">\n                Hub\n              </a></li><li><a href=\"/osint/analyze\" data-phx-link=\"redirect\" data-phx-link-state=\"push\" class=\"flex items-center w-full p-2 pl-11 text-sm rounded-lg transition-colors duration-150 text-gray-400 hover:text-white hover:bg-white/5\">\n                Analyze\n              </a></li><li><a href=\"/osint/cases\" data-phx-link=\"redirect\" data-phx-link-state=\"push\" class=\"flex items-center w-full p-2 pl-11 text-sm rounded-lg transition-colors duration-150 text-gray-400 hover:text-white hover:bg-white/5\">\n                Cases\n              </a></li><li><a href=\"/osint/investigations\" data-phx-link=\"redirect\" data-phx-link-state=\"push\" class=\"flex items-center w-full p-2 pl-11 text-sm rounded-lg transition-colors duration-150 text-gray-400 hover:text-whi" <> ...
+     right: "42.5%"
+     stacktrace:
+       test/prismatic_web/live/dashboard_live_test.exs:64: (test)
+
+.
+
+  2) test Dashboard Lifecycle & Data Loading mounts successfully and displays initial system data (PrismaticWeb.DashboardLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/dashboard_live_test.exs:29
+     ** (MatchError) no match of right hand side value:
+
+         {:error,
+          #Ecto.Changeset<
+            action: :insert,
+            changes: %{
+              name: "Test-Redis-Adapter",
+              status: "active",
+              type: "redis",
+              configuration: %{"host" => "localhost"}
+            },
+            errors: [configuration: {"missing required fields: port", []}],
+            data: #Prismatic.Adapters.Adapter<>,
+            valid?: false,
+            ...
+          >}
+
+     stacktrace:
+       test/prismatic_web/live/dashboard_live_test.exs:15: PrismaticWeb.DashboardLiveTest.__ex_unit_setup_0_0/1
+       PrismaticWeb.DashboardLiveTest.__ex_unit_describe_0/1
+
+
+
+  3) test User Interactions can create a new adapter (PrismaticWeb.DashboardLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/dashboard_live_test.exs:100
+     ** (ArgumentError) selector "button" returned 11 elements and 3 of them matched the text filter "Add Adapter": 
+
+          <button phx-click="open_create_modal" class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"><svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                        Add Adapter
+                      </button>
+         <button phx-click="show_add_adapter_modal" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-indigo-600 bg-indigo-50 border border-indigo-200 rounded-md hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"><svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                            Add Adapter
+                          </button>
+         <button phx-click="show_add_adapter_modal" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-indigo-600 bg-indigo-50 border border-indigo-200 rounded-md hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"><svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                            Add Adapter
+                          </button>
+
+     code: |> render_click()
+     stacktrace:
+       (phoenix_live_view 1.1.22) lib/phoenix_live_view/test/live_view_test.ex:1169: Phoenix.LiveViewTest.call/2
+       test/prismatic_web/live/dashboard_live_test.exs:106: (test)
+
+
+
+  4) test User Interactions can open and close the Add Adapter modal (PrismaticWeb.DashboardLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/dashboard_live_test.exs:82
+     ** (ArgumentError) selector "button" returned 11 elements and 3 of them matched the text filter "Add Adapter": 
+
+          <button phx-click="open_create_modal" class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"><svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                        Add Adapter
+                      </button>
+         <button phx-click="show_add_adapter_modal" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-indigo-600 bg-indigo-50 border border-indigo-200 rounded-md hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"><svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                            Add Adapter
+                          </button>
+         <button phx-click="show_add_adapter_modal" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-indigo-600 bg-indigo-50 border border-indigo-200 rounded-md hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"><svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                            Add Adapter
+                          </button>
+
+     code: |> render_click()
+     stacktrace:
+       (phoenix_live_view 1.1.22) lib/phoenix_live_view/test/live_view_test.ex:1169: Phoenix.LiveViewTest.call/2
+       test/prismatic_web/live/dashboard_live_test.exs:88: (test)
+
+
+
+  5) test User Interactions refreshes dashboard data on demand (PrismaticWeb.DashboardLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/dashboard_live_test.exs:125
+     ** (ArgumentError) selector "button" returned 11 elements and 2 of them matched the text filter "Refresh": 
+
+          <button phx-click="refresh" class="inline-flex items-center text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"><svg class="w-4 h-4 mr-2 -ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                      Refresh
+                    </button>
+         <button phx-click="refresh_adapters" class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"><svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                      Refresh
+                    </button>
+
+     code: |> render_click()
+     stacktrace:
+       (phoenix_live_view 1.1.22) lib/phoenix_live_view/test/live_view_test.ex:1169: Phoenix.LiveViewTest.call/2
+       test/prismatic_web/live/dashboard_live_test.exs:130: (test)
+
+
+
+  6) test Dashboard Lifecycle & Data Loading handles data loading errors gracefully (resilience test) (PrismaticWeb.DashboardLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/dashboard_live_test.exs:38
+     ** (MatchError) no match of right hand side value:
+
+         {:error,
+          #Ecto.Changeset<
+            action: :insert,
+            changes: %{
+              name: "Test-Redis-Adapter",
+              status: "active",
+              type: "redis",
+              configuration: %{"host" => "localhost"}
+            },
+            errors: [configuration: {"missing required fields: port", []}],
+            data: #Prismatic.Adapters.Adapter<>,
+            valid?: false,
+            ...
+          >}
+
+     stacktrace:
+       test/prismatic_web/live/dashboard_live_test.exs:15: PrismaticWeb.DashboardLiveTest.__ex_unit_setup_0_0/1
+       PrismaticWeb.DashboardLiveTest.__ex_unit_describe_0/1
+
+
+Finished in 1.0 seconds (0.00s async, 1.0s sync)
+7 tests, 6 failures
+[os_mon] memory supervisor port (memsup): Erlang has closed
+[os_mon] cpu supervisor port (cpu_sup): Erlang has closed
+find: stdout: Undefined error: 0

@@ -299,3 +299,10 @@ Within the [Prismatic Platform](@/apps/prismatic.md), Nuclei serves as the prima
 - [FullHunt](@/osint/fullhunt.md) - Attack surface discovery platform
 - [OSV.dev](@/osint/osv-dev.md) - Open source vulnerability database
 - [Netlas](@/osint/netlas.md) - Internet intelligence for target discovery
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

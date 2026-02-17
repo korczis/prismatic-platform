@@ -229,3 +229,10 @@ enforcement:
   version: "2.0.0"
   compliance: mandatory
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

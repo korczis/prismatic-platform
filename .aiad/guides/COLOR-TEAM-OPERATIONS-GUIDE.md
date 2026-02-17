@@ -1230,3 +1230,10 @@ All Red Team scenario execution is constrained by:
 *Color Team Operations Guide v1.0.0 -- Prismatic Platform*
 *20 agents across 6 teams forming a complete adversarial-defensive epistemic loop.*
 *Built with NO MERCY, NO DOUBTS doctrine and NABLA INFINITY epistemic framework.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

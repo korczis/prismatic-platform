@@ -735,3 +735,10 @@ The OSINT MVP corridor is considered **COMPLETE** when:
 **Status**: Ready for implementation
 **Authority**: Archer Supreme Command
 **Confidence Level**: Inevitable Success ⚔️
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

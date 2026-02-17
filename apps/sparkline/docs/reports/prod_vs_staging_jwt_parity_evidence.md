@@ -209,3 +209,10 @@ All evidence collected during single session:
 **Chain of Custody**: MAINTAINED
 **Forensic Compliance**: FULL
 **Authority**: Supreme Command - Controlled Audit Mode
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

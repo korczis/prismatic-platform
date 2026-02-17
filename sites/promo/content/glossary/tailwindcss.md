@@ -201,3 +201,10 @@ Failure to rebuild after template changes causes newly used classes to be absent
 - [Architecture](@/architecture/_index.md) - Platform UI architecture and component strategy
 - [Technologies](@/technologies/_index.md) - Technology stack details
 - [Apps](@/apps/_index.md) - Applications using TailwindCSS for their interfaces
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

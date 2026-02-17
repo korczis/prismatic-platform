@@ -230,3 +230,10 @@ Supports three levels of product mapping:
 
 ## Baseline Established
 Phase 0 complete. System state captured. Ready for Phase 1 configuration changes.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

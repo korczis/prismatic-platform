@@ -367,3 +367,10 @@ mix test apps/prismatic/test/prismatic/llm/pipeline_test.exs
 **Document Version**: 1.0
 **Last Updated**: October 31, 2025
 **Author**: Claude (Anthropic AI)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

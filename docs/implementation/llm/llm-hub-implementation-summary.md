@@ -180,3 +180,10 @@ The ULTIMATE++ LLM Hub has been successfully implemented with all core requireme
 - ✅ WOW-level user experience
 
 **Ready for production use!** 🚀
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

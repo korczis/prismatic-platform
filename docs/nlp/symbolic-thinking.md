@@ -602,3 +602,10 @@ Tyto adaptace zdůrazňují potřebu individualizovaného a kontextuálně citli
 - **[Numinózní](/glossary/numinous)** - kvalita vzbuzující posvátnou bázeň a fascinaci, často spojená s mocnými symboly
 - **[Synchronicita](/glossary/synchronicity)** - jungiánský koncept smysluplné náhody bez kauzální souvislosti
 - **[Transcendentní funkce](/glossary/transcendent-function)** - psychická funkce integrující vědomé a nevědomé obsahy
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

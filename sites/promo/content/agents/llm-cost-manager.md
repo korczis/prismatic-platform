@@ -102,3 +102,10 @@ The cost manager implements several optimization strategies that collectively re
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that budget limits are enforced without exception. No agent bypasses budget controls regardless of its authority level. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that cost reporting is accurate and auditable, with every cost event traceable to its originating LLM request and the agent that initiated it.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

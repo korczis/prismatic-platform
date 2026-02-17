@@ -964,3 +964,10 @@ config :prismatic, :llm_backends,
 ---
 
 **🤖 LLM Security Notice**: The LLM security landscape evolves rapidly. Regular updates to detection models, threat intelligence, and security measures are essential. Monitor OWASP LLM Top 10 and other security frameworks for emerging threats.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

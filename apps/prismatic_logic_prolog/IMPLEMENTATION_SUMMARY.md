@@ -350,3 +350,10 @@ The Prolog engine implementation is **COMPLETE** and **PRODUCTION-READY**:
 *Implemented by elixir-core-specialist for ALPHA SQUAD mission*
 *Platform: Prismatic Platform*
 *Date: 2025-11-17*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

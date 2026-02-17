@@ -160,3 +160,10 @@ The 500 Internal Server Error was successfully resolved by adding proper nil use
 
 *ARCHER SUPREME - Tactical Excellence Demonstrated*
 *"Impossible? I prefer to call it 'textbook tactical resolution.'"*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

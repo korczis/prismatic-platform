@@ -185,3 +185,9 @@ The Self-Tuning Controller gives Prismatic nervový systém.
 Pozoruje, reaguje, a jemně ladí každý orgán tak, aby tělo běželo tiše, plynule a pořád v zeleném.
 Díky němu se systém nehroutí — jen se ladí, v nekonečné smyčce mezi řádem a chaosem.
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

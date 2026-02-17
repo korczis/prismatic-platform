@@ -317,3 +317,10 @@ The guide is now synchronized with reality. All Alpine Mode fixes are applied an
 **Total Time**: ~45 minutes (investigation + fixes + verification)
 
 **Next Steps**: Commit these fixes with regression tests
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -110,3 +110,10 @@ Recommendation: [advice]
 Provide structured analysis based on the target type with actionable insights.
 
 Analyze: "$1"
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -242,3 +242,10 @@ Integration tests exercise the full pipeline from EU source fetching through par
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-source EU evidence fusion for entity assessment
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Epistemic confidence scoring for sanctions screening results
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- EU source availability and data freshness monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

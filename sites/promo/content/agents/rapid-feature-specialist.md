@@ -136,3 +136,10 @@ end
 ## Enforcement
 
 Rapid feature delivery operates under strict [NO MERCY](@/glossary/no-mercy.md) enforcement: speed never justifies quality compromise. Every delivered feature must pass all 13 quality domains with zero violations. The [NO DOUBTS](@/glossary/no-doubts.md) principle mandates that delivery claims are verified through actual gate execution, not assumed from template compliance. The [Trinity Gate](@/glossary/trinity-gate.md) validates that delivered features maintain structural consistency with the existing codebase architecture.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

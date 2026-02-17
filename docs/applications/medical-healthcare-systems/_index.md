@@ -61,3 +61,10 @@ This section documents all **Medical & Healthcare Systems** applications in the 
 ---
 
 *This section is part of the Prismatic Applications catalogue.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

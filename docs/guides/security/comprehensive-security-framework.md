@@ -895,3 +895,10 @@ end
 ---
 
 **🔒 Security Notice**: This comprehensive security framework should be regularly updated to address emerging threats, particularly in the rapidly evolving LLM security landscape. Regular security assessments and penetration testing are essential for maintaining security posture.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

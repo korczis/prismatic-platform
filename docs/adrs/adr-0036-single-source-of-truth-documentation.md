@@ -324,3 +324,10 @@ README.md (Project Overview)
 **Review Schedule**: Monthly documentation architecture audits to ensure continued compliance.
 
 **Document Authority**: This ADR is the authoritative source for SSOT requirements in the Sig project.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

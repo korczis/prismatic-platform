@@ -117,3 +117,10 @@ User acceptance testing with accessibility-focused users[0m
 [38;2;248;248;242m**Implementation Date**: 2025-09-30 [0m [38;2;248;248;242m**Implemented By**:
 Claude (AI Assistant) [0m [38;2;248;248;242m**WCAG Version**: 2.1 Level AA [0m
 [38;2;248;248;242m**Success Criterion**: 2.3.3 Animation from Interactions[0m
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

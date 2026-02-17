@@ -547,3 +547,10 @@ mix deploy
 **Author**: Prismatic Platform Team
 **Maintained By**: Validation Infrastructure Team
 **License**: Internal Use Only
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

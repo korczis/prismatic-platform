@@ -1074,3 +1074,10 @@ metrics = Prismatic.Agent.Metrics.get_system_metrics()
 ---
 
 *The agent system represents the bulletproof foundation of Prismatic, designed with enterprise-grade reliability, SOLID principles, and comprehensive automation integration. Each agent is a self-contained, fault-tolerant process capable of sophisticated reasoning, memory management, and seamless integration with the broader Prismatic ecosystem.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -57,3 +57,10 @@ Generated perimeter app
 ```
 
 FINAL STATUS: FAIL (startup script exits non-zero due to multiple endpoint starts)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -587,3 +587,10 @@ iex> PrismaticOsintMonitoring.HealthCheck.Aggregator.current_status()
 **Built with textbook tactical excellence by ARCHER SUPREME**
 
 *2026-01-26 | Mission Complete | Ready for Production*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

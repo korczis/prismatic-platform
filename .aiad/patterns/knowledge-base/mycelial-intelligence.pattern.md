@@ -324,3 +324,10 @@ Mycelial Intelligence Network represents revolutionary advancement in distribute
 **Network Documentation**: `.aiad/mycelial/` network specifications
 **Generation DNA**: `.aiad/mycelial/generation-4-dna.yaml`
 **Phase 4 Planning**: Ready for emergence detection implementation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

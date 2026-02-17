@@ -1823,3 +1823,10 @@ For additional documentation:
 - **[AGENTS.md](./AGENTS.md)** - AI agent deployment guide
 - **[Root Documentation](../../CLAUDE.md)** - Platform architecture
 - **[Czech OSINT Knowledge](../../../.claude/knowledge/06-osint/27k-sources/CZ/)** - Registry documentation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

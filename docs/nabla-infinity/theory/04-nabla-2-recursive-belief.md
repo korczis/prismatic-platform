@@ -242,3 +242,10 @@ In multi-agent scenarios, ∇² enables:
 - **Enables:** [∇³ Emotional Modulation](05-nabla-3-emotional-modulation.md), [∇⁴ Contradiction Detection](06-nabla-4-contradiction-detection.md)
 - **Applications:** [Crisis Negotiation](18-simulation-applications.md), [Consciousness Detection](../applications/consciousness-detection.md)
 - **Implementation:** [Prismatic Architecture](19-prismatic-implementation.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

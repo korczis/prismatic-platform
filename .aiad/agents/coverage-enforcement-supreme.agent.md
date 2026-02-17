@@ -207,3 +207,10 @@ Status**: 285/285 agents, 138/138 commands **Quality Gate**: CRITICAL (20% weigh
 Integration**: FULL SPECTRUM
 
 *Built for absolute perfection. Zero degradation tolerance. Ultimate coverage enforcement authority.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

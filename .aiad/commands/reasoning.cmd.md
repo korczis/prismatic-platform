@@ -269,3 +269,10 @@ calibration - **Cross-Validation Rate**: 100% when multiple paradigms - **Explan
 
 *Multi-paradigm reasoning command for the NABLA Reasoning System - combining probabilistic, logical,
 and formal verification for comprehensive analysis.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

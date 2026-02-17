@@ -65,3 +65,10 @@ score must not decrease 3. **Complete Healing**: Continue until zero issues rema
 
 If verification shows remaining issues: 1. Increment healing level 2. Re-execute healing phase 3.
 Continue until zero issues or L5 exhausted 4. Report unresolvable issues for manual review
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

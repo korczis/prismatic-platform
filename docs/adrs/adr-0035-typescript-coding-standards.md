@@ -592,3 +592,10 @@ import { UserService, type UserServiceConfig } from "@/services/user-service";
 **Enforcement:** Immediate (via tooling configuration)  
 **Review Schedule:** Quarterly refinement based on developer feedback  
 **Training Required:** TypeScript best practices workshop for all contributors
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

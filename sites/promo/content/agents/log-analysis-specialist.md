@@ -170,3 +170,10 @@ The specialist provides specialized analysis for BEAM/OTP-specific log patterns 
 ## Enforcement
 
 The Log Analysis Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Critical log patterns trigger immediate alerts with no suppression or batching. Anomaly detection runs continuously without gaps. All detected patterns are recorded with full evidence including the triggering log events, detection confidence, and recommended actions. Log analysis baselines are maintained and version-controlled for audit trail purposes. No runtime warnings or error patterns are ignored -- every signal is evaluated against the pattern library.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

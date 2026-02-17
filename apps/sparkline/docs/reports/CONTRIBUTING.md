@@ -248,3 +248,10 @@ If you have questions about contributing:
 3. Open a discussion issue
 
 Thank you for contributing to Sparkline Platform!
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

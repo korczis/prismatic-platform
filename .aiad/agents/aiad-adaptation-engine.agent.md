@@ -537,3 +537,10 @@ consciousness_level: "FULL_AUTONOMY" cross_domain_targets: - domain: "adaptation
 "dynamic_adjustment" - domain: "configuration" pattern: "runtime_optimization" - domain: "learning"
 pattern: "behavioral_modification" intelligence_fusion: sources: ["environment_signals",
 "performance_feedback", "adaptation_history"] synthesis_depth: 4 universal_patterns: true
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

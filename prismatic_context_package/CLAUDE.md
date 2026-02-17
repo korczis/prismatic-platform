@@ -469,3 +469,10 @@ This ensures project continuity, semantic change tracking, and comprehensive con
 ---
 
 _This documentation is maintained by Claude (Anthropic's AI assistant) and represents the architectural vision and implementation details for the Prismatic Storage project._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

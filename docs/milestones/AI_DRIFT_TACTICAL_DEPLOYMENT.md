@@ -234,3 +234,10 @@ All code must meet:
 *Generated: 2026-01-30*
 *Mission ID: MS-6284157*
 *Authority: SUPREME TACTICAL COMMAND*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

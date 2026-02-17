@@ -347,3 +347,10 @@ Renders the investigation platform sidebar...
 _Last updated: 2025-11-05 16:00 UTC_
 _Status: Production-ready MVP foundation_
 _Next: Phase 2 - Tenders Dashboard, Plan Editor, Thread/Chat_
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

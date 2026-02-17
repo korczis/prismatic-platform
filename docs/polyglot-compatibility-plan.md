@@ -441,3 +441,10 @@ const tests = [
 ---
 
 *This polyglot approach ensures that the Prismatic documentation serves all users effectively, whether they prefer GitHub's familiar interface or need the advanced features of a modern documentation site.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

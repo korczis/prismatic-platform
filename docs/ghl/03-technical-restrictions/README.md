@@ -71,3 +71,10 @@ Comprehensive restrictions on autonomous agent and machine invocation.
 ---
 
 *These technical restrictions ensure the software's integrity across all computational contexts.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../README.md)

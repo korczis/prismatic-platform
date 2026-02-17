@@ -297,3 +297,10 @@ end
 - [Architecture](@/architecture/_index.md) - Storage architecture and graph database integration
 - [Technologies](@/technologies/_index.md) - Graph database technology stack
 - [Capabilities](@/capabilities/_index.md) - Intelligence and graph analytics capabilities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

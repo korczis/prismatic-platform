@@ -293,3 +293,10 @@ The 10th field `extensions` ensures deterministic field count while allowing evo
 
 ---
 *This document is the authoritative source for JSON contract responsibilities. Any code not conforming to these specifications is considered non-compliant and must be corrected.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

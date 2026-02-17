@@ -1,50 +1,103 @@
-# AI Metacognitive - Second-Order Reasoning Analysis Engine
+# AI Metacognitive (`app_ai_metacognitive`) - Second-Order Reasoning Analysis Engine
 
 [![Status](https://img.shields.io/badge/status-MVP-yellow.svg)]()
 [![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)]()
-[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
 
-## Navigation
+## Abstract
 
-| Link | Description |
-|------|-------------|
-| [Platform Root](../../README.md) | Main documentation |
-| [CLAUDE.md](./CLAUDE.md) | Architecture & development guide |
-| [AGENTS.md](./AGENTS.md) | Agent deployment patterns |
-| [Platform CLAUDE.md](../../CLAUDE.md) | Platform documentation |
-| [AIAD Standard](../../.aiad/README.md) | AI-Assisted Development |
+`app_ai_metacognitive` is a critical component for introspective AI governance within the Prismatic Platform. It functions as a second-order reasoning analysis engine, enabling AI systems to reason about their own reasoning processes. This module facilitates the detection of cognitive biases, quantifies uncertainty, builds dynamic self-models, and analyzes reasoning patterns, thereby profoundly enhancing AI explainability, trustworthiness, and adherence to foundational principles such as the NABLA axioms. It is a key enabler for advanced [AI Alignment Problem](#ai-alignment-problem) detection and self-correction.
 
 ---
 
-## Overview
+## 1. Theoretical Foundation
 
-AI Metacognitive is a metacognitive analysis engine for AI systems providing second-order reasoning about reasoning processes. It includes bias detection, uncertainty quantification, self-modeling, reasoning pattern analysis, and NABLA axiom compliance checking. Implements Alignable, EpistemicAware, Verifiable, Observable, and Configurable traits from AiAlignmentCore.
+### 1.1 Problem Space
 
-## Key Features
+For Artificial Intelligence systems to achieve higher levels of autonomy, reliability, and human alignment, they must possess capabilities beyond mere first-order task execution. They need to understand, monitor, and regulate their own cognitive processes. `app_ai_metacognitive` addresses this by applying principles from metacognition, cognitive psychology, and epistemology to AI:
 
-| Feature | Description |
-|---------|-------------|
-| **Reasoning Analysis** | Analyze reasoning traces for quality, coherence, completeness, and structural issues |
-| **Bias Detection** | Detect 8 cognitive biases with confidence scores, severity weights, and mitigations |
-| **Uncertainty Quantification** | Separate epistemic (reducible) and aleatoric (inherent) uncertainty components |
-| **Self-Modeling** | Build self-models from trace history identifying strengths and weaknesses |
-| **Reasoning Validation** | Detect circular reasoning, missing dependencies, and evidence gaps |
-| **NABLA Axiom Compliance** | Validate operations against all 7 NABLA axioms |
+-   **Metacognition in AI:** Defined as "cognition about cognition" or "thinking about thinking," metacognition in AI involves self-awareness (monitoring one's own internal states), self-regulation (controlling one's own processes), and self-reflection (evaluating one's own performance). These capabilities are crucial for AI systems to detect their own errors, adapt learning strategies, and reason about their own limitations.
+-   **Cognitive Biases in AI:** AI systems are susceptible to cognitive biases, often inherited from training data or emergent from algorithmic processes, which can lead to systematically flawed decision-making. This module leverages research into human cognitive biases to design detection signals and mitigation strategies applicable to AI reasoning traces, enhancing fairness and accuracy.
+-   **Uncertainty Quantification (UQ):** Differentiating between various forms of uncertainty (e.g., epistemic uncertainty, reducible with more data/knowledge; aleatoric uncertainty, inherent randomness) is vital for robust AI. `app_ai_metacognitive` provides mechanisms to quantify these components, allowing AI to communicate its confidence and limitations more effectively.
+-   **Self-Modeling in AI:** Enables AI systems to construct and maintain internal representations of their own architecture, current state, capabilities, and past performance. This self-model is dynamic, updating from reasoning traces, and is critical for self-diagnosis, adaptation, and complex planning.
+-   **Epistemology in AI:** Investigates the nature of knowledge, justification, and belief within AI systems. By analyzing reasoning traces for evidence gaps, circularity, or missing dependencies, the module contributes to the epistemological soundness of AI's conclusions.
+-   **AI Alignment & Ethics:** Metacognition is foundational for addressing the [AI Alignment Problem](#ai-alignment-problem). By enabling AI to introspect and self-regulate, it becomes possible to detect deviations from human values, self-correct, and adhere to ethical guidelines and foundational principles (like the [NABLA axioms](#nabla-infinity)) without constant external oversight.
 
-## 8 Detected Cognitive Biases
+---
 
-| Bias | Severity | Detection Signal |
-|------|----------|-----------------|
-| Confirmation | 0.9 | >70% steps with >0.85 confidence |
-| Overconfidence | 0.8 | High average confidence, sparse evidence |
-| Anchoring | 0.7 | Later steps clustered near first step |
-| Availability | 0.6 | Average evidence count <= 1.0 per step |
-| Survivorship | 0.6 | >90% positive/successful steps |
-| Framing | 0.5 | All steps use identical reasoning type |
-| Recency | 0.5 | Later steps systematically higher confidence |
-| Hindsight | 0.4 | Monotonically increasing confidence |
+## 2. Architecture & Design
 
-## Quick Start
+`app_ai_metacognitive` functions as an introspective layer within the Prismatic Platform, analyzing the reasoning processes of AI agents and providing critical insights into their cognitive behavior.
+
+### 2.1 System Composition
+
+```mermaid
+graph TD
+    subgraph Prismatic Platform
+        A[AI Agent (prismatic_agents)] -- Reasoning Traces/Telemetry --> B{Metacognitive Analyzer};
+        C[Prismatic Web (UI)] -- Queries Insights --> B;
+    end
+
+    subgraph "AI Metacognitive (app_ai_metacognitive)"
+        B -- Ingests --> D[Reasoning Analysis Engine];
+        D -- Detects --> E[Bias Detection Module];
+        D -- Quantifies --> F[Uncertainty Quantification Module];
+        D -- Builds --> G[Self-Modeling Component];
+        D -- Validates --> H[Nabla Axiom Enforcer];
+        D -- Generates --> I[Metacognitive Insights];
+        I -- Propagates Via --> J[Mycelial Bridge];
+    end
+
+    subgraph Prismatic Platform Services
+        I -- Visualized In --> C;
+        I -- Exposed Via --> K[Prismatic API (/api)];
+        I -- Audited By --> L[Prismatic AI Alignment Core];
+        I -- Used In --> M[Prismatic IDE];
+        I -- Monitored In --> N[Prismatic Labs (/labs)];
+        D -- Core Utils --> O[Prismatic Core];
+        A -- Benefits From --> I;
+    end
+
+    style B fill:#fff,stroke:#333,stroke-width:2px
+    style D fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style E fill:#fff,stroke:#333,stroke-width:2px
+    style F fill:#fff,stroke:#333,stroke-width:2px
+    style G fill:#fff,stroke:#333,stroke-width:2px
+    style H fill:#fff,stroke:#333,stroke-width:2px
+    style I fill:#fff,stroke:#333,stroke-width:2px
+    style J fill:#fff,stroke:#333,stroke-width:2px
+    style K fill:#fff,stroke:#333,stroke-width:2px
+    style L fill:#fff,stroke:#333,stroke-width:2px
+    style M fill:#fff,stroke:#333,stroke-width:2px
+    style N fill:#fff,stroke:#333,stroke-width:2px
+    style O fill:#fff,stroke:#333,stroke-width:2px
+```elixir
+
+### 2.2 Key Features
+
+-   **Reasoning Analysis**: Comprehensive analysis of AI reasoning traces for quality, coherence, completeness, and structural integrity, detecting circular reasoning, missing dependencies, and evidence gaps.
+-   **Bias Detection**: Identifies 8 key cognitive biases (Confirmation, Overconfidence, Anchoring, Availability, Survivorship, Framing, Recency, Hindsight) with associated confidence scores, severity weights, and suggested mitigations.
+-   **Uncertainty Quantification**: Separates and quantifies epistemic (reducible) and aleatoric (inherent) uncertainty components within AI decisions, enhancing reliability.
+-   **Self-Modeling**: Dynamically builds and refines internal self-models from AI reasoning trace history, identifying an agent's strengths, weaknesses, and preferred cognitive patterns.
+-   **Reasoning Validation**: Advanced mechanisms to detect logical fallacies, inconsistencies, and structural issues within AI's problem-solving processes.
+-   **NABLA Axiom Compliance**: Continuously validates AI operations and reasoning against the 7 foundational [NABLA axioms](#nabla-infinity), ensuring adherence to core principles.
+
+---
+
+## 3. Platform Integration & Usage
+
+`app_ai_metacognitive` provides crucial self-awareness and self-regulation capabilities, fostering more robust, transparent, and aligned AI systems within the Prismatic Platform.
+
+-   **[Prismatic API (`/api`)]**: Metacognitive insights (e.g., detected biases, uncertainty scores, self-model reports) are exposed via the `prismatic_api`, enabling programmatic access and integration with other governance systems.
+-   **[Prismatic Academy (`/academy`)]**: The Academy offers specialized modules on AI psychology, metacognition, cognitive biases in AI, and advanced techniques for building self-aware and self-regulating AI systems.
+-   **[Prismatic IDE (`/ide`)]**: Developers use the IDE to visualize AI reasoning traces, debug detected biases, and refine agent architectures based on metacognitive insights, facilitating the development of more robust AI.
+-   **[Prismatic Labs (`/labs`)]**: The Labs environment is utilized for simulating complex AI thought processes, stress-testing bias detection algorithms under various conditions, and validating the accuracy of uncertainty quantification.
+-   **[Prismatic Core (`prismatic_core`)]**: `app_ai_metacognitive` relies on `prismatic_core` for foundational utilities, ensuring consistent logging, telemetry integration, and adherence to platform-wide standards.
+-   **[Prismatic Agents (`prismatic_agents`)]**: AI agents managed by `prismatic_agents` are instrumented to provide their reasoning traces to `app_ai_metacognitive`, becoming subjects of introspective analysis for continuous self-improvement and alignment.
+-   **[Prismatic AI Alignment Core (`prismatic_ai_alignment_core`)]**: Metacognitive insights are directly fed into `prismatic_ai_alignment_core` to enhance [AI Alignment Problem](#ai-alignment-problem) detection, self-correction mechanisms, and the overall ethical governance of AI behavior.
+-   **[App AI Interpretability (`app_ai_interpretability`)]**: Collaborates with interpretability modules by providing a deeper analysis of the underlying reasoning that leads to particular explanations or decisions, thereby enriching transparency.
+
+### 3.1 Quick Start
 
 ```bash
 # Run tests
@@ -55,42 +108,34 @@ mix compile --warnings-as-errors --force
 mix credo --strict
 ```
 
-## Architecture
+---
 
-```
-lib/ai_metacognitive/
-  analyzer.ex                   # Core analysis coordination
-  application.ex                # OTP Application
-  axiom_enforcer.ex             # NABLA axiom compliance
-  bias_detection.ex             # 8-bias detection with mitigation
-  mycelial_bridge.ex            # Mycelial network integration
-  reasoning_patterns.ex         # Coherence, completeness, cycle/gap detection
-  self_model.ex                 # Self-model construction from traces
-  uncertainty_quantification.ex # Epistemic/aleatoric uncertainty separation
-```
+## 4. Key Modules
 
-## Dependencies
-
-| Package | Purpose |
-|---------|---------|
-| `ai_alignment_core` | Trait definitions and adapter framework (umbrella) |
-| `jason` ~> 1.4 | JSON serialization |
-| `telemetry` ~> 1.2 | Telemetry events |
-| `stream_data` ~> 1.1 | Property-based testing (dev/test) |
-
-## Testing
-
-```bash
-cd apps/ai_metacognitive && mix test
-```
-
-## Related Documentation
-
-- [CLAUDE.md](./CLAUDE.md) - Full architecture and development guide
-- [AI Alignment Core](../ai_alignment_core/CLAUDE.md) - Trait system foundation
-- [AI Safety](../ai_safety/CLAUDE.md) - Safety verification engine
-- [Platform Documentation](../../CLAUDE.md) - Main platform docs
+-   `AppAiMetacognitive.Analyzer`: Coordinates the core analysis functions, processing reasoning traces.
+-   `AppAiMetacognitive.BiasDetection`: Implements algorithms for identifying the 8 listed cognitive biases.
+-   `AppAiMetacognitive.UncertaintyQuantification`: Separates and quantifies epistemic and aleatoric uncertainties.
+-   `AppAiMetacognitive.SelfModel`: Constructs and maintains dynamic self-models of AI agents.
+-   `AppAiMetacognitive.ReasoningValidation`: Detects logical fallacies, inconsistencies, and evidence gaps.
+-   `AppAiMetacognitive.NablaAxiomEnforcer`: Validates reasoning processes against the NABLA axioms.
+-   `AppAiMetacognitive.MycelialBridge`: Facilitates the propagation of metacognitive insights across the platform.
 
 ---
 
-*AI Metacognitive v0.1.0 | Prismatic Platform*
+## 5. References
+
+-   [Metacognition - Wikipedia](https://en.wikipedia.org/wiki/Metacognition)
+-   [Cognitive Biases in AI - Towards Data Science](https://towardsdatascience.com/cognitive-biases-in-ai-a8b9821a719c) (placeholder, link may vary)
+-   [Uncertainty Quantification in AI - NIST](https://www.nist.gov/artificial-intelligence/trustworthy-ai/uncertainty-quantification) (placeholder, link may vary)
+-   [AI Alignment Problem - 80,000 Hours](https://80000hours.org/problem-profiles/ai-alignment/)
+-   **[Back to Apps Overview](../README.md)**
+
+---
+---
+---
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

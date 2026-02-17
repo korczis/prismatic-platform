@@ -177,3 +177,10 @@ The implementation uses a fallback mechanism in the `analysis_controller.ex`:
 5. Return error if user has no workspaces
 
 This change maintains full backwards compatibility while significantly simplifying the API for common use cases.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

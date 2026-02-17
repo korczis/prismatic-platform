@@ -55,3 +55,10 @@ Příklad: `hawkeye_source_snapshot_20251221T154813Z_e98bdffc7.zip`
 ---
 
 Pro kompletní dokumentaci viz `SNAPSHOT_HANDOFF.md`.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

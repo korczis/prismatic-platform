@@ -35,3 +35,10 @@ This document serves as the definitive registry for all tools available to Gemin
 ### Memory Tools
 
 - **`save_memory`**: Saves a fact to long-term memory.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

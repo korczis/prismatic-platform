@@ -273,3 +273,10 @@ Code understanding without sentiment.
 
 *Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>*
 *Generated under ARCHER SUPREME authority with unlimited coordination*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

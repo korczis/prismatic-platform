@@ -190,3 +190,10 @@ Lean 4 was chosen for its combination of a modern programming language, strong a
 - [prismatic_safety](@/apps/prismatic-safety.md) - QEVE verification engine hosting Lean 4 integration
 - [prismatic_lean4](@/apps/prismatic-lean4.md) - Lean 4 proof library and build infrastructure
 - [prismatic_lean](@/apps/prismatic-lean.md) - Legacy Lean integration module
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

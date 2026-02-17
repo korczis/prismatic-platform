@@ -162,3 +162,10 @@ This fix is:
 
 **ALPHA SQUAD MISSION COMPLETE**
 *Zero tolerance for production crashes. Maximum stability achieved.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

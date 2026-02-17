@@ -271,3 +271,10 @@ The mycelial network's design ensures that Strategic Command can communicate wit
 ## Authority Level
 
 **L1** - Supreme Authority - Platform-wide strategic and tactical control over all 434 agents and all operational domains.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -318,3 +318,10 @@ The Dodo payment integration has a solid foundation but critical gaps prevent pr
 
 **Audit Completed**: January 21, 2026
 **Next Audit Recommended**: After P0 implementation complete
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

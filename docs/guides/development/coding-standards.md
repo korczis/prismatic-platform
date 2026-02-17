@@ -389,3 +389,10 @@ def get_user_data(id), do: Repo.get(User, id)
 - [Developer Experience](../getting-started/developer-experience.md) - Development workflow and tools
 - [Security Guidelines](../security/security-guidelines.md) - Security implementation details
 - [Performance Optimization](../performance/performance-optimization.md) - Performance best practices
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

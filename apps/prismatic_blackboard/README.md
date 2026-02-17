@@ -1,33 +1,110 @@
-# PrismaticBlackboard
+# Prismatic Blackboard (`prismatic_blackboard`) - Shared Knowledge Repository (Blackboard Architecture)
 
-[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
-[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
+[![Status](https://img.shields.io/badge/Status-production-green.svg)]()
+[![Domain](https://img.shields.io/badge/Domain-knowledge%20management-blue.svg)]()
 
-Shared knowledge repository implementing the blackboard architecture pattern for multi-agent collaboration and loosely-coupled component coordination.
+## Abstract
 
-## 📑 Navigation
-
-- **[← Apps Overview](../README.md)** - All applications
-- **[← Platform Root](../../README.md)** - Main documentation
-- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
-- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+`prismatic_blackboard` implements the classic Blackboard Architecture pattern, serving as a central, shared knowledge repository for multi-agent collaboration and loosely-coupled component coordination within the Prismatic Platform. It facilitates complex problem-solving by enabling diverse, independent knowledge sources to contribute, retrieve, and react to dynamically evolving information. With its event-driven notification system, concurrent access capabilities, and support for knowledge source activation, this module acts as the crucial coordination mechanism for multi-agent systems, hypothesis testing, and dynamic information exchange across disparate AI systems and human operators.
 
 ---
 
-## Overview
+## 1. Theoretical Foundation
 
-PrismaticBlackboard implements the classic blackboard architecture pattern - a shared knowledge repository enabling loosely-coupled components to collaborate through a common data structure. It serves as the central coordination mechanism for multi-agent systems and complex problem-solving workflows.
+### 1.1 Problem Space
 
-## Key Features
+Solving complex, ill-structured problems that require diverse expertise and dynamic information exchange is a significant challenge in Artificial Intelligence. Traditional tightly-coupled architectures often lead to brittle systems, while simple message-passing can result in high communication overhead. The Blackboard Architecture pattern offers an elegant solution, which `prismatic_blackboard` leverages by integrating principles from:
 
-- **Shared State** - Central repository for multi-agent collaboration
-- **Event-Driven** - Publish/subscribe pattern for state changes
-- **Knowledge Sources** - Independent components contribute knowledge
-- **Control Shell** - Orchestrate knowledge source activation
-- **Concurrent Access** - Thread-safe read/write operations
-- **TTL Support** - Time-based data expiration
+-   **Blackboard Architecture Pattern:** This classic AI architectural pattern (originating from the Hearsay-II speech understanding system) consists of three main components:
+    -   **The Blackboard:** A global database or shared memory where problem-solving data is posted. `prismatic_blackboard` embodies this component.
+    -   **Knowledge Sources (KSs):** Independent, self-activating modules that respond to changes on the blackboard, contribute their expertise, and post new partial solutions. In the Prismatic Platform, [Prismatic Agents](#prismatic-agents) typically act as Knowledge Sources.
+    -   **Control Shell:** Orchestrates the activation of knowledge sources based on the state of the blackboard, prioritizing relevant KSs to advance the problem-solving process. In Prismatic, this often maps to higher-level orchestrators like the `prismatic` core application.
+    This pattern is particularly effective for problems where a clear solution path is unknown, and different types of knowledge need to be dynamically brought to bear.
+-   **Multi-Agent Systems (MAS) Coordination:** The Blackboard serves as a powerful coordination mechanism for MAS. Agents communicate indirectly through shared data on the blackboard rather than direct peer-to-peer messaging, promoting loose coupling, modularity, and scalability. This reduces dependencies and simplifies agent design.
+-   **Epistemic Management:** As a central knowledge repository, `prismatic_blackboard` is crucial for epistemic management—the systematic handling of knowledge, belief, and justification. It helps maintain the coherence, consistency, and timely availability of shared knowledge, essential for the reliable reasoning of AI agents.
+-   **Cognitive Architectures:** The blackboard pattern has conceptual parallels in cognitive architectures, where a global workspace facilitates the interaction between different cognitive modules (e.g., perception, memory, reasoning, action), enabling integrated problem-solving.
+-   **Event-Driven Architectures:** The publish/subscribe mechanism for state changes on the blackboard aligns with event-driven principles. Knowledge sources react to specific events (e.g., a new piece of data is posted, a hypothesis is updated), enabling reactive behavior and dynamic problem-solving.
 
-## Quick Start
+---
+
+## 2. Architecture & Design
+
+`prismatic_blackboard` implements the central Blackboard component of the Blackboard Architecture pattern, facilitating dynamic knowledge sharing and coordination.
+
+### 2.1 System Composition (Blackboard Architecture Pattern)
+
+```mermaid
+graph TD
+    subgraph Control Layer
+        A[Control Shell (e.g., prismatic)] -- Activates/Prioritizes --> B{Prismatic Blackboard};
+    end
+
+    subgraph "Prismatic Blackboard (prismatic_blackboard)"
+        B -- Writes/Reads --> C[Shared Knowledge Repository (ETS-backed)];
+        B -- Notifies Changes Via --> D[Event-Driven Notification System (PubSub)];
+    end
+
+    subgraph Knowledge Layer
+        E[Knowledge Source 1 (e.g., OSINT Agent)] -- Writes/Reads --> C;
+        E -- Subscribes To --> D;
+        F[Knowledge Source 2 (e.g., LLM Agent)] -- Writes/Reads --> C;
+        F -- Subscribes To --> D;
+        G[Knowledge Source N (e.g., Human Operator)] -- Writes/Reads --> C;
+        G -- Subscribes To --> D;
+    end
+
+    subgraph Prismatic Platform Services
+        C -- Relies On --> H[Prismatic Core (Utilities)];
+        C -- Benefits From --> I[Prismatic Storage ETS (Implementation)];
+        D -- Utilizes --> J[Phoenix.PubSub];
+        G -- Represented Via --> K[Prismatic Web (UI)];
+    end
+
+    style B fill:#fff,stroke:#333,stroke-width:2px
+    style C fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style D fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style E fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style F fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style G fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style H fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style I fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style J fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style K fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+```text
+
+### 2.2 Key Features
+
+-   **Shared State**: A central repository for multi-agent collaboration, allowing independent components to access and update common problem-solving data.
+-   **Event-Driven**: Implements a publish/subscribe pattern for state changes, enabling knowledge sources to react asynchronously and efficiently to relevant updates on the blackboard.
+-   **Knowledge Sources**: Designed to seamlessly integrate with independent components ([Prismatic Agents](#prismatic-agents)) that contribute their expertise by posting or modifying knowledge items.
+-   **Control Shell Support**: Provides mechanisms to facilitate a higher-level control component (e.g., the `prismatic` application) that orchestrates knowledge source activation based on the current state of the blackboard.
+-   **Concurrent Access**: Built on Elixir/OTP's concurrent primitives ([ETS](#ets-erlang-term-storage)), ensuring thread-safe read/write operations with high performance.
+-   **TTL Support**: Allows for time-based data expiration, enabling management of transient knowledge and preventing blackboard bloat.
+-   **Context Management**: Serves as a fundamental component for context management in complex dialogues and problem-solving sessions, particularly for LLM-driven interactions using [MCP (Model Context Protocol)](#mcp-model-context-protocol).
+
+---
+
+## 3. Platform Integration & Usage
+
+`prismatic_blackboard` is a foundational component for facilitating sophisticated multi-agent collaboration and dynamic knowledge coordination across the Prismatic Platform.
+
+-   **[Prismatic API (`/api`)]**: High-level knowledge items and state changes on the blackboard can be exposed or queried via the `prismatic_api`, enabling external systems to participate in collaborative problem-solving.
+-   **[Prismatic Academy (`/academy`)]**: The Academy offers modules on multi-agent systems, blackboard architectures, knowledge representation, and collaborative AI problem-solving, with practical exercises using `prismatic_blackboard`.
+-   **[Prismatic IDE (`/ide`)]**: Developers use the IDE to instrument new knowledge sources, visualize the dynamic state of the blackboard, and debug complex multi-agent workflows.
+-   **[Prismatic Labs (`/labs`)]**: The Labs environment is crucial for simulating complex problem-solving scenarios, stress-testing the blackboard's performance under high contention, and evaluating the efficacy of different control strategies.
+-   **[Prismatic Core (`prismatic_core`)]**: `prismatic_blackboard` relies on `prismatic_core` for foundational utilities, ensuring consistent logging, telemetry integration, and adherence to platform-wide standards.
+-   **[Prismatic Agents (`prismatic_agents`)]**: AI agents within the `prismatic_agents` framework are the primary knowledge sources, posting partial solutions, hypotheses, and data to the blackboard, and reacting to updates from other agents or the control shell.
+-   **[Prismatic 3NL (`prismatic_3nl`)]**: Utilizes the blackboard for robust context management in multi-turn natural language conversations, particularly for LLM-driven interactions, storing conversation history and shared facts.
+-   **[Prismatic Nabla (`prismatic_nabla`)]**: As the epistemic engine, `prismatic_nabla` can leverage the blackboard as a dynamic source of information for its reasoning processes and contribute derived knowledge back to it.
+-   **[Prismatic Audit (`prismatic_audit`)]**: All significant changes to knowledge items on the blackboard are subject to auditing by `prismatic_audit`, providing a verifiable and immutable record of knowledge evolution.
+-   **[Prismatic AI Alignment Core (`prismatic_ai_alignment_core`)]**: Metacognitive analysis of blackboard content and agent interactions can help identify inconsistencies or biases in shared knowledge, crucial for maintaining AI alignment.
+-   **[App AI Metacognitive (`app_ai_metacognitive`)]**: Metacognitive agents can analyze the evolution of knowledge on the blackboard, detecting reasoning patterns, biases, and uncertainties in the collective problem-solving process.
+-   **[Prismatic Bifurcation (`prismatic_bifurcation`)]**: The blackboard can serve as a repository for time-series data or state variables from dynamic systems, enabling `prismatic_bifurcation` to detect critical transitions.
+-   **[MCP (Model Context Protocol)](#mcp-model-context-protocol)**: The blackboard is the underlying persistence layer for managing conversation context as defined by the MCP.
+
+### 3.1 Quick Start
 
 ```elixir
 # Start blackboard
@@ -36,96 +113,49 @@ PrismaticBlackboard implements the classic blackboard architecture pattern - a s
 # Write to blackboard
 :ok = PrismaticBlackboard.write(:investigation, :findings, %{
   source: "web_crawler",
-  data: %{urls: ["http://example.com"]}
+  data: %{urls: ["http://example.com"]},
+  ttl: :timer.seconds(3600) # Optional TTL for ephemeral knowledge
 })
 
 # Read from blackboard
 {:ok, findings} = PrismaticBlackboard.read(:investigation, :findings)
 
-# Subscribe to changes
+# Subscribe to changes (via Phoenix.PubSub)
 :ok = PrismaticBlackboard.subscribe(:investigation, :findings)
-# Receive: {:blackboard_update, :findings, new_value}
+# In a GenServer or LiveView, handle_info({:blackboard_update, :findings, new_value})
 
 # Query multiple keys
 {:ok, state} = PrismaticBlackboard.query(:investigation, [:findings, :entities])
 ```
 
-## Architecture
+---
 
-```
-┌─────────────────────────────────────────┐
-│              Control Shell               │
-│         (Orchestration Logic)           │
-└────────────────┬────────────────────────┘
-                 │
-┌────────────────▼────────────────────────┐
-│              Blackboard                  │
-│         (Shared Knowledge)              │
-└─┬──────────┬──────────┬──────────┬─────┘
-  │          │          │          │
-┌─▼──┐    ┌──▼─┐    ┌───▼┐    ┌───▼┐
-│ KS1│    │ KS2│    │ KS3│    │ KS4│
-└────┘    └────┘    └────┘    └────┘
-  Knowledge Sources (Independent Components)
-```
+## 4. Key Modules
 
-## Configuration
-
-```elixir
-config :prismatic_blackboard,
-  default_ttl: :infinity,
-  max_entries: 10_000,
-  pubsub: Prismatic.PubSub
-```
-
-## Testing
-
-```bash
-cd apps/prismatic_blackboard
-mix test
-```
-
-## Dependencies
-
-- `prismatic_core` - Core utilities
-- `phoenix_pubsub` - Event broadcasting
-
-## AIAD Integration
-
-This application provides the **shared knowledge coordination layer** for the AIAD ecosystem, enabling multi-agent collaboration.
-
-### Related Agents
-
-| Agent | Purpose | Authority |
-|-------|---------|-----------|
-| **blackboard-coordinator** | Knowledge orchestration | Strategic |
-| **knowledge-source-manager** | Component coordination | Domain Expertise |
-| **state-synchronizer** | Cross-agent state sync | Tactical |
-
-### Related Commands
-
-| Command | Purpose |
-|---------|---------|
-| `/orchestrate` | Multi-agent orchestration |
-| `/investigate` | Investigation workflows |
-| `/connect` | Multi-instance coordination |
-
-### Doctrine Compliance
-
-**NO MERCY, NO DOUBTS** doctrine enforcement:
-- Knowledge updates must be atomic
-- Subscriptions must deliver reliably
-- Concurrent access must be thread-safe
-- State consistency must be maintained
+-   `PrismaticBlackboard.Supervisor`: The top-level supervisor for the blackboard system.
+-   `PrismaticBlackboard.Blackboard`: The core GenServer implementing the shared knowledge repository.
+-   `PrismaticBlackboard.KnowledgeSourceBehavior`: Defines the interface for independent knowledge sources.
+-   `PrismaticBlackboard.ControlShellBehavior`: Defines the interface for orchestration logic.
+-   `PrismaticBlackboard.QueryEngine`: Provides advanced querying capabilities for blackboard content.
+-   `PrismaticBlackboard.PubSubAdapter`: Manages event-driven notifications for state changes.
+-   `PrismaticBlackboard.ETSStore`: Internal ETS-based storage for high-performance concurrent access.
 
 ---
 
-## Links
+## 5. References
 
-- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
-- **[Prismatic Agents](../prismatic_agents/README.md)** - Agent runtime
-- **[Storage Core](../prismatic_storage_core/README.md)** - Foundation layer
+-   [Blackboard Systems - Wikipedia](https://en.wikipedia.org/wiki/Blackboard_system)
+-   [Hearsay-II: A Blackboard-Style System - ACM Digital Library](https://dl.acm.org/doi/10.1145/360252.360256) (historical example)
+-   [Multi-Agent Systems - Wooldridge, M.](https://www.wiley.com/en-us/An+Introduction+to+MultiAgent+Systems%2C+2nd+Edition-p-9780470519462) (conceptual link)
+-   [Epistemic Management in AI - Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/epistemology-ai/) (conceptual link)
+-   **[Back to Apps Overview](../README.md)**
 
 ---
+---
+---
+---
 
-_PrismaticBlackboard provides the shared knowledge infrastructure that enables sophisticated multi-agent collaboration patterns._
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

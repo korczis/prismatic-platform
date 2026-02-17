@@ -108,3 +108,10 @@ curl -s -X POST "https://sparkline-staging.fly.dev/api/v1/analyze_jwt?wait=true"
 **EVIDENCE**: DOCUMENTED
 
 Mission executed with precision. The staging deployment is live and ready for validation once authentication is configured.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

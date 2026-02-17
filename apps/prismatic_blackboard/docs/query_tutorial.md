@@ -858,3 +858,10 @@ end
 | Group by | `group_by/2` | `Builder.group_by(q, :field)` |
 | Validate | `validate/1` | `Builder.validate(q)` |
 | Compile | `compile/1` | `Builder.compile(q)` |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

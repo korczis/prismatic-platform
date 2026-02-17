@@ -173,3 +173,10 @@ The coordinator applies a multi-factor confidence scoring model to all intellige
 ## Enforcement
 
 The Intelligence Diffusion Coordinator operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. All intelligence records must include complete provenance chains (NABLA Provenance Mandatory). Confidence scores must be calculated, never assumed. Duplicate intelligence is detected and merged, never delivered twice to the same consumer. Intelligence without minimum confidence thresholds is quarantined for review rather than delivered to consumers. All routing decisions are logged with full [audit trail](@/glossary/audit-trail.md) for accountability.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

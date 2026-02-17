@@ -287,3 +287,10 @@ pack.full` - **Script**: `scripts/pack-sources.sh` - **MCP Tools**: `pack.create
 
 **Authority**: ARCHER SUPREME **Classification**: ARCHIVE AUTOMATION | AI CONTEXT | DEPLOYMENT
 SUPPORT **Evolution Status**: v1.0.0 (Quality-Integrated)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

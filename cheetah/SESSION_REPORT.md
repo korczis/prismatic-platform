@@ -1133,3 +1133,10 @@ This development session successfully transformed the Cheetah app from a basic M
 **Status**: ✅ **COMPLETE - READY FOR NEXT PHASE**
 
 🐆 **Cheetah is ready to run!**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

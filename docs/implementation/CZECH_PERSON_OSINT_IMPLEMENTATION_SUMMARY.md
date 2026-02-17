@@ -536,3 +536,10 @@ Justice.cz, ČÚZK, etc.), which are straightforward REST/scraping tasks that ca
 infrastructure in the platform.
 
 **Ready to investigate "Tomio Okamura - SPD" and any other Czech political figure!** 🇨🇿
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

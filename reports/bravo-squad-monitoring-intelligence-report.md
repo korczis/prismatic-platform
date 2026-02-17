@@ -376,3 +376,10 @@ This provides:
 *Classification: MVP Critical*
 *Distribution: Development Team*
 *Action Required: IMMEDIATE*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

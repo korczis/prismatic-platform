@@ -219,3 +219,10 @@ iex> :observer.start()
 
 - [Architecture](@/architecture/_index.md) - Platform observability architecture
 - [Technologies](@/technologies/_index.md) - Monitoring and debugging tools
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

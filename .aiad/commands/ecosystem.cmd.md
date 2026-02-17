@@ -377,3 +377,10 @@ This command implements all biological metaphors from the Neuroevolution Doctrin
 **Status**: Production Ready Biological Framework
 **Doctrine Compliance**: 100% Supervision Tree → Food Chain
 **Authority**: ARCHER SUPREME Ecosystem Biology Implementation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

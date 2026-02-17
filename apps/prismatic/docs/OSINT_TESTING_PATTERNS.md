@@ -1072,3 +1072,10 @@ mix coveralls.html
 **Test Coverage**: 100% (639 lines of tests)
 **Total Tests**: 45+ test cases
 **Documentation**: Complete
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

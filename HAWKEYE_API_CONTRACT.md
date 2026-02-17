@@ -333,3 +333,10 @@ To manually test these endpoints:
      -H "Content-Type: application/json" \
      -d '{"session_id":"test_s1","domain":"example.com"}'
    ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

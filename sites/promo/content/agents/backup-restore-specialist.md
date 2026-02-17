@@ -117,3 +117,10 @@ The specialist conducts scheduled recovery drills that exercise the full restore
 ## Enforcement
 
 The Backup Restore Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Backup schedules are non-negotiable and must execute without gaps. Every backup must be integrity-verified before being considered valid. Recovery drills are mandatory and their results are documented as compliance evidence. A backup that has never been tested is not a backup. Failed backup verifications trigger immediate investigation and remediation. Recovery drill failures are treated as production incidents requiring root cause analysis and corrective action. The [NABLA Infinity](@/glossary/nabla-infinity.md) [Provenance Mandatory](@/glossary/provenance-mandatory.md) axiom requires complete audit trails for all backup operations, ensuring full traceability from backup creation through verification through restoration.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -312,3 +312,10 @@ The system is production-ready and can handle high-volume candidate discovery an
 
 *ARCHER SUPREME Implementation Complete - Issues #179-#182*
 *Enterprise-grade People Intelligence Pipeline*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

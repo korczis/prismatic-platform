@@ -260,3 +260,10 @@ These components provide maximum value with minimal coupling. Any additional nee
 
 *Approved by BRAVO SQUAD for GitLab Issue #1187*
 *Document Status: FINAL - No modifications permitted*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

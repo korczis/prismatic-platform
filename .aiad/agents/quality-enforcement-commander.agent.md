@@ -183,3 +183,10 @@ elimination and regression test requirements.
 
 **MISSION CRITICAL**: Platform quality depends on absolute compliance with this agent's
 requirements.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

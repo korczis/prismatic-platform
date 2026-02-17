@@ -413,3 +413,10 @@ fi
 **Last Updated**: 2025-11-19
 **Version**: 1.0.0
 **Author**: QA Testing Specialist (Elite QA Team)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

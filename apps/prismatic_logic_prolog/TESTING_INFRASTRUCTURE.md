@@ -294,3 +294,10 @@ for i in {1..10}; do mix test --only concurrent; done
 ---
 
 **Ready for Production** ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

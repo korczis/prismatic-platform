@@ -504,3 +504,10 @@ Launch (2026-02-18): Compliance-ready MVP
 **Date**: 2026-01-21
 **Classification**: Executive Decision Brief
 **Validity**: 7 days (re-evaluate by 2026-01-28)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

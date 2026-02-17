@@ -680,3 +680,10 @@ config :prismatic, Prismatic.Repo,
 ---
 
 **This schema documentation should be updated whenever database structure changes. All schema modifications should be done through proper migrations and reviewed for performance and security implications.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

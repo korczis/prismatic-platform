@@ -360,3 +360,10 @@ FitnessEvaluator.evaluate_cross_domain_improvement(change) # => %{
 **Classification**: SPECIALIST | **Authority**: HIGH | **Domain**: Graph Analysis + Mycelial Intelligence
 
 *Comprehensive ecosystem intelligence providing cross-domain evolution planning with mycelial propagation across OSINT, Nabla Infinity, CATCH, and agent societies.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

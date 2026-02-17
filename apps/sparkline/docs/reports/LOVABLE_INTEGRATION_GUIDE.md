@@ -1072,3 +1072,10 @@ For technical questions or issues, contact the Sparkline team.
 **Document Status**: ✅ Ready for Implementation
 **Last Updated**: 2026-01-07
 **Review**: All endpoints verified in production
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

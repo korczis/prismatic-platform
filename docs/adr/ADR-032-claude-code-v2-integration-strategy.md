@@ -1493,3 +1493,10 @@ This ADR should be reviewed and potentially updated when:
 ---
 
 **This ADR represents a strategic decision to transform Prismatic Platform into the world's first autonomous AI coordination platform with provable ROI, delivering $1.4M in annual value through comprehensive Claude Code v2.0.42+ integration across 30 features in 4 phased waves over 16 weeks.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

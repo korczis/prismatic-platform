@@ -323,3 +323,10 @@ After successful commit, trigger GitLab synchronization:
 # Log sync status
 echo "GitLab sync triggered for issue #${ISSUE_IID}"
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

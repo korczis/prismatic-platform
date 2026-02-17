@@ -121,3 +121,10 @@ The fallback logic has been completely removed. When an image resize fails or ti
 4. Provides clear guidance on how to fix the issue (manually resize to ≤4096px)
 
 This ensures predictable, explicit behavior with no hidden fallbacks or degraded modes.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

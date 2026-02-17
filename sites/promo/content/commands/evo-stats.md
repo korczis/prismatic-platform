@@ -206,3 +206,10 @@ The evolution statistics system embodies the [NABLA Infinity](@/glossary/nabla-i
 - [/seadf](@/commands/seadf.md) - Self-Evolving Autonomous Development Framework control and monitoring
 - [/quality-gates](@/commands/quality-gates.md) - Enforce quality gate checkpoints with zero-warning compilation validation
 - [/regression-check](@/commands/regression-check.md) - Execute 25 custom [Credo](@/glossary/credo.md) regression checks preventing 700+ violations
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

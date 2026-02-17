@@ -226,3 +226,10 @@ Intelligence operations carry particular epistemic responsibility. The `/falcon-
 - [/delta-force](@/commands/delta-force.md) - Precision intelligence operations
 - [/navy-seal](@/commands/navy-seal.md) - Deep-dive intelligence extraction
 - [/agents](@/commands/agents.md) - List and manage agent ecosystem with status monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

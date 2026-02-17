@@ -607,3 +607,10 @@ Based on evidence from implementation:
 **Audit Complete with All Tasks**: 2026-01-17
 **All claims backed by file:line evidence or marked "NOT FOUND IN CODEBASE"**
 **Tasks 3-5 based strictly on forensic evidence from Tasks 1-2**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

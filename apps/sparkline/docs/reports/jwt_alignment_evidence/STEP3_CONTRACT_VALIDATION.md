@@ -95,3 +95,10 @@ The meta.input_type enum transformation has been successfully implemented and va
 - `STEP3_CONTRACT_VALIDATION.md` - This validation report
 
 **Recommendation**: Proceed to Fix #2 (meta.vision.status enum mapping) or complete Step 4 markdown reporting for Fix #1.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

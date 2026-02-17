@@ -239,3 +239,10 @@ The local screening database with pre-computed fuzzy matching indices enables su
 - [VR.cz](/osint/vr-cz/) - Czech public registers with beneficial ownership
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Sanctions in compliance ratings
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

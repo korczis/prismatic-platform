@@ -421,3 +421,10 @@ THRESHOLD = 0.7  # Consider redundant if overlap > 70%
 ---
 
 **END OF LOGIC DESIGN DOCUMENT**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

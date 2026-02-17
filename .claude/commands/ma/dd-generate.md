@@ -340,3 +340,10 @@ end
 **Created**: 2025-10-03
 **Authority**: M&A Intelligence Commander
 **Alpine Style**: Built in 2 hours, ready to invoice
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

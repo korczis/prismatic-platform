@@ -209,3 +209,10 @@ After following this guide, you should be able to:
 **💡 Pro Tip**: Don't try to understand everything at once! Start with small contributions and gradually build your knowledge through code reviews and exploration.
 
 **🎯 Goal Achieved**: You've gone from zero to productive contributor! Your next contribution will be even faster.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

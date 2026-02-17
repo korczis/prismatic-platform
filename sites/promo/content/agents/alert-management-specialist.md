@@ -169,3 +169,10 @@ The AIAD specification at `.aiad/agents/alert-management-specialist.agent.md` de
 - [Applications](@/apps/_index.md) -- Platform applications generating alert events
 - [Color Teams](@/teams/_index.md) -- Security teams with dedicated alert channels
 - [Glossary](@/glossary/_index.md) -- Technical terminology and concepts
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

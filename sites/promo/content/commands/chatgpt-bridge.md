@@ -226,3 +226,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/chatgpt-sync](@/commands/chatgpt-sync.md) - Synchronize context and progress between Claude and ChatGPT
 - [/local-llm](@/commands/local-llm.md) - Execute LLM requests using local providers with zero API cost
 - [/openrouter](@/commands/openrouter.md) - OpenRouter LLM provider operations and management
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -239,3 +239,10 @@ The engine is fully integrated, tested, and ready for production use.
 ---
 
 **Charlie Squad signing off. Mission accomplished with distinction.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

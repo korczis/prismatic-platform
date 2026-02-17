@@ -251,3 +251,10 @@ When adding new Orchestrator features:
 ---
 
 **Part of ECHO SQUAD tactical mission: Orchestrator testing infrastructure**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

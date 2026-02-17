@@ -488,3 +488,10 @@ wait
 *Generated: 2026-02-11 21:45 UTC*
 *Authority: ARCHER SUPREME COSMIC CLEARANCE*
 *Classification: Production Documentation*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -410,3 +410,10 @@ end
 **Owner**: Data Protection Officer
 
 *This LIA must be reviewed quarterly and updated upon any significant changes to processing operations, technology, or regulatory guidance.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

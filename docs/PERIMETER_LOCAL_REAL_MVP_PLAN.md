@@ -814,3 +814,10 @@ curl -X POST http://localhost:4000/api/v1/asset-discovery \
 | **TOTAL** | **22 hours** | **Functional local MVP** |
 
 **Result**: Fully functional local MVP that never lies about its capabilities, stores real data, and can be extended with user-provided integrations.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -295,3 +295,10 @@ S rozvojem neurověd a technik zobrazování mozku se otevírají nové možnost
 - **Theta vlny** - mozkové vlny (4-8 Hz) spojované s hlubší relaxací, tranzu a zpracováním paměti - [Odkaz do glosáře](/glossary/theta_waves.md)
 - **Transderivační vyhledávání** - nevědomý proces hledání významů a asociací v paměti - [Odkaz do glosáře](/glossary/transderivational_search.md)
 - **Změněný stav vědomí** - stav mysli odlišný od běžného bdělého stavu (např. hluboká relaxace, hypnóza) - [Odkaz do glosáře](/glossary/altered_states.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

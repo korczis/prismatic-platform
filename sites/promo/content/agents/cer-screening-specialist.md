@@ -190,3 +190,10 @@ config :prismatic_cer, Prismatic.CER.Screening.Specialist,
 - [**supplier-vetting-specialist**](@/agents/supplier-vetting-specialist.md) -- Supply chain screening and vendor assessment
 - [**aiad-dashboard-commander**](@/agents/aiad-dashboard-commander.md) (L3) -- Dashboard management for screening visualization
 - [Hot Code Reload](@/glossary/hot-code-reload.md) -- Registry adapter updates without screening downtime
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

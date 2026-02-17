@@ -1,7 +1,12 @@
 # PrismaticStorageKuzudb
+## Abstract
 
-[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
-[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+[PROMPT: Describe this application.]
+
+
+
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 
 **Status**: PRODUCTION-READY | **Driver**: kuzu_nif v0.10.1 | **Integration**: 2025-12-03
 
@@ -38,7 +43,7 @@ adapter = PrismaticStorageKuzudb.new(db_path: "priv/kuzu")
 {:ok, path} = PrismaticStorageKuzudb.Graph.shortest_path(adapter, "user:1", "user:2")
 {:ok, neighbors} = PrismaticStorageKuzudb.Graph.neighborhood(adapter, "user:1", 2)
 {:ok, hubs} = PrismaticStorageKuzudb.Graph.find_hubs(adapter, 10)
-```
+```elixir
 
 ## Features
 
@@ -58,7 +63,7 @@ config :prismatic_storage_kuzudb, PrismaticStorageKuzudb,
   pool_size: 10,                    # Connection pool size
   max_connections: 10,              # Max concurrent connections
   auto_create_tables: true          # Auto-create if missing
-```
+```text
 
 ## Traits
 
@@ -100,7 +105,7 @@ See `PrismaticStorageKuzudb.Graph` for advanced operations:
 
 ```elixir
 :ok = PrismaticStorageKuzudb.health_check(adapter)
-```
+```elixir
 
 Performs:
 1. Connection test
@@ -119,7 +124,19 @@ metrics = PrismaticStorageKuzudb.get_metrics(adapter)
   errors: 0,                # Error count
   graph_operations: 10      # Graph-specific operations
 }
-```
+```text
+
+
+---
+
+## 5. Platform Integration
+
+This application is deeply integrated into the Prismatic Platform ecosystem:
+
+- **[Glossary (docs/PLATFORM_GLOSSARY.md)]**: Technical terminology used in this application is defined in the centralized platform glossary.
+- **[Prismatic Academy (/academy)]**: Interactive learning paths and tutorials for this component are available in the Academy.
+- **[Prismatic Labs (/labs)]**: Experimental configurations and stress-testing scenarios for this application can be launched in the Labs.
+- **[Prismatic IDE (/ide)]**: Open this application's source code in the integrated development environment for live modification.
 
 ## Testing
 
@@ -128,7 +145,7 @@ mix test
 mix test --cover
 mix credo --strict
 mix dialyzer
-```
+```text
 
 ## Integration
 
@@ -146,7 +163,7 @@ case PrismaticStorageKuzudb.get(graph_adapter, key) do
   {:ok, data} -> data
   {:error, :not_found} -> PrismaticStorageRedis.get(cache_adapter, key)
 end
-```
+```text
 
 ## Use Cases
 
@@ -193,7 +210,7 @@ end
 
 ### Architecture
 
-```
+```text
 PrismaticStorageKuzudb (Elixir)
          |
     kuzu_nif (Rust NIF v0.10.1)
@@ -246,3 +263,14 @@ This adapter provides **graph database capabilities** for the AIAD ecosystem, es
 - [PrismaticStorageCore](../prismatic_storage_core) - Trait definitions
 - [PrismaticStorage](../prismatic_storage) - Unified adapter interface
 - [Prismatic Platform](../../docs/architecture) - System design
+
+---
+---
+---
+---
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

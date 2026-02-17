@@ -44,3 +44,10 @@ When a task exceeds an agent's authority or resource limits:
 1. **Request**: The agent sends a request up the chain.
 2. **Authorization**: Higher level approves or redirects resources.
 3. **Resolution**: Task proceeds with expanded authority.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

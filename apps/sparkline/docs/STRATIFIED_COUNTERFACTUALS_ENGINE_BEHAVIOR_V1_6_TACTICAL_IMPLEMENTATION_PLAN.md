@@ -873,3 +873,10 @@ Run A/B test with 5% traffic for 48 hours:
 **Authority**: Tactical Command
 **Status**: Ready for Engineering Review
 **Estimated Timeline**: 16 days from approval to full rollout
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

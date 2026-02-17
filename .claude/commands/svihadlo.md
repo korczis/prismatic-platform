@@ -465,3 +465,10 @@ Use SVIHADLO when speed matters. Use `/code` when quality matters most.
 **Version**: 1.0.0
 **Created**: 2025-10-03
 **Philosophy**: "Svívat" (rush/hurry) + "If not in UI, doesn't exist"
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

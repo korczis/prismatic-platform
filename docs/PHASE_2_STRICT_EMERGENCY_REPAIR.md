@@ -408,3 +408,10 @@ psql -U postgres prismatic_dev -c "INSERT INTO discoveries (id, discovery_id, do
 **Date**: 2026-02-02
 
 **NO MERCY, NO DOUBTS** - The system has been repaired with actual fixes, not just documented.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

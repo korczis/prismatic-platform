@@ -53,3 +53,10 @@ fly logs --config fly.production.toml
 - Error rate spike (>1%)
 - Latency increase (>50%)
 - Memory/CPU anomalies
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

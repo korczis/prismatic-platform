@@ -185,3 +185,10 @@ Verified key schemas are properly expanded with full object definitions:
 
 *BRAVO SQUAD - Schema Resolution Excellence Achieved*
 *NO MERCY, NO DOUBTS - Execute Without Compromise*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

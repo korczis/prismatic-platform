@@ -211,3 +211,10 @@ Chat = tvůj portál do jejich světa.
 
 A celek?
 Ekosystém, kde se logika, emoce a jazyk perou o to, kdo první odpoví na zprávu.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

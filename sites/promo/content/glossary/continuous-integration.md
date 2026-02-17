@@ -321,3 +321,10 @@ end
 - [Architecture](@/architecture/_index.md) -- CI/CD architecture within the platform
 - [Technologies](@/technologies/_index.md) -- CI tooling stack details
 - [Apps](@/apps/_index.md) -- Umbrella applications validated by the CI pipeline
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -202,3 +202,10 @@ Each connected LiveView user maintains a WebSocket connection to the server. The
 ## Enforcement
 
 All LiveView implementations comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: no page exceeding the 250ms load target ships to production, components without performance telemetry are rejected, and all LiveView pages require Benchee performance tests before merge. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that performance measurements are reproducible and statistically significant, using P95 latency percentiles rather than averages. TailwindCSS-first styling is mandatory per platform standards.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

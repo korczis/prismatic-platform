@@ -208,3 +208,10 @@ The Prismatic Platform uses URL path versioning (`/api/v1/`) for clarity and cac
 - [Architecture](@/architecture/_index.md) - Platform API architecture and auto-introspection design
 - [Technologies](@/technologies/_index.md) - Technology stack including API tooling
 - [Apps](@/apps/_index.md) - Applications exposing OpenAPI-documented endpoints
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

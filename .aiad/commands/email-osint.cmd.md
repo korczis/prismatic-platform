@@ -349,3 +349,10 @@ continuous mesh expansion and supervised learning integration...
 **Migration Information**: - **Source**: .claude/commands/email-osint.md - **Migrated**:
 2025-11-13T21:04:45.749404Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
 1.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

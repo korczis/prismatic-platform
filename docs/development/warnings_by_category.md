@@ -650,3 +650,10 @@ Or update to new API
 
 **Total effort to zero warnings**: 16-25 hours
 **Critical path effort (P0)**: 12-18 hours
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

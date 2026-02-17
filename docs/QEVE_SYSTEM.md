@@ -480,3 +480,10 @@ This LEGENDARY integration establishes Prismatic Platform as the definitive lead
 **Classification**: LEGENDARY SYSTEM INTEGRATION
 
 *Built with Prismatic Platform • Verified by QEVE • Proven Impossible → Possible*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -250,3 +250,10 @@ end
 ---
 
 **Final Assessment**: The JWT Contract Guard and Release Header implementation is COMPLETE and VERIFIED through targeted testing. While some verification aspects require a running environment, the core implementation is proven to work correctly through comprehensive unit tests and successful compilation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

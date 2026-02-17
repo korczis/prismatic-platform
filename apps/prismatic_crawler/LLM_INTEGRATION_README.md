@@ -580,3 +580,10 @@ echo "✅ ALL QUALITY GATES PASSED" || echo "❌ QUALITY GATES FAILED"
 ---
 
 **Built with precision. Designed for intelligence. Ready for OSINT.** 🚀
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

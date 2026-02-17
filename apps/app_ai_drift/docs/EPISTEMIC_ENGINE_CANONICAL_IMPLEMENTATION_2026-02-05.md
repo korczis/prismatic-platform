@@ -358,3 +358,10 @@ Any deviation requires:
 1) a new canonical document
 2) a new canonical date
 3) a full validation cycle
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

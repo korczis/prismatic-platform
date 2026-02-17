@@ -198,3 +198,10 @@ DDD is frequently combined with hexagonal (ports and adapters) architecture, whe
 
 - [Architecture](@/architecture/_index.md) -- Platform domain architecture and strategic design decisions
 - [Apps](@/apps/_index.md) -- Bounded context implementations across the umbrella
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

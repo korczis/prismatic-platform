@@ -90,3 +90,10 @@ Reports are generated on daily, weekly, and milestone-level cadences, with drill
 ## Enforcement
 
 The GitLab Full Circle Coordinator operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No work item bypasses lifecycle phases. Every deployed change must be traceable to an originating issue with defined acceptance criteria. Lifecycle shortcuts that skip validation or verification phases are blocked at the state machine level. Phase exit criteria are enforced automatically, and manual overrides require explicit authorization with documented justification. The coordinator maintains a complete [audit trail](@/glossary/audit-trail.md) of all lifecycle transitions, enabling retrospective analysis of any work item's complete journey through the development process.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

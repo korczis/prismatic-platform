@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **⚖️ REGULATORY INTELLIGENCE COMMANDER: COMPLIANCE AUTOMATION SPECIALIST**
 **💰 REVENUE POTENTIAL: €400K-3M ANNUAL PER ENTERPRISE**
 **⚡ TIME TO MARKET: 10-14 WEEKS FOR PLATFORM DEPLOYMENT**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

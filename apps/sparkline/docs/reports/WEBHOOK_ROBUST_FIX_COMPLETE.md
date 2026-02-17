@@ -116,3 +116,10 @@ The webhook system is now bulletproof against environment detection issues. Even
 - Any available environment for the product
 
 This ensures payment webhooks are ALWAYS processed successfully, only failing for legitimate reasons (invalid signature, missing workspace, etc.) rather than configuration issues.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

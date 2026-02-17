@@ -10,3 +10,10 @@ allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
 **Next Phase**: Core logic implementation with sensing layer
 **Authority**: ARCHER SUPREME - COSMIC CLEARANCE
 **Mission Critical**: Smart automation for platform excellence
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

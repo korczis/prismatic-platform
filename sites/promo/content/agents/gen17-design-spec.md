@@ -84,3 +84,10 @@ Specification effectiveness is measured across dimensions that reflect progress 
 ## Implementation Details
 
 The Gen17 Design Spec is defined as an [AIAD](@/glossary/aiad.md) agent specification at `.aiad/agents/gen17-design-spec.agent.md` with enforcement block requiring `no-mercy-no-doubts` doctrine compliance at version 2.0.0. The agent's runtime process is a [GenServer](@/glossary/genserver.md) supervised under the `prismatic_agents` application within the platform's [supervision tree](@/glossary/supervision-tree.md), using a `:one_for_one` restart strategy. Specification state -- capability gap analyses, validation results, and calibration parameters -- is persisted in [ETS](@/glossary/ets.md) tables with periodic disk snapshots to `.claude/gen17-spec/` for cross-session continuity. [Telemetry](@/glossary/telemetry.md) events are emitted under `[:prismatic_agents, :gen17_design_spec, :specification, *]` for gap analysis, validation, integration, and calibration phase transitions. The [BEAM](@/glossary/beam.md) runtime's hot-code-reload capability is architecturally significant: Gen17 specification updates can be deployed without interrupting ongoing evolution cycles.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

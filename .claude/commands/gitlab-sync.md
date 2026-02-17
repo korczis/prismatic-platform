@@ -399,3 +399,10 @@ end
 **Classification**: PRODUCTION READY | **Authority**: AIAD MYCELIALIZED | **Domain**: Issue Tracking + GitLab Integration
 
 *Production-grade GitLab issue tracking integration providing bidirectional synchronization, automatic label mapping, and comprehensive state management for enterprise issue tracking workflows.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

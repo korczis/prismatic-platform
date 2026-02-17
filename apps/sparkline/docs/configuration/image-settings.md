@@ -577,3 +577,10 @@ For configuration support:
 - Documentation: https://docs.sparkline.com/configuration
 - Examples: https://github.com/sparkline/config-examples
 - Support: config-support@sparkline.com
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

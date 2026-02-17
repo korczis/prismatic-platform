@@ -412,3 +412,10 @@ NO DOUBTS integrates with every major platform subsystem to ensure epistemic int
 | `/explain` | Understand context before proposing changes | Universal |
 | `/trinity-check` | Run Trinity Gate validation on current state | System |
 | `/confidence` | Report current confidence level for decision | Agent |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

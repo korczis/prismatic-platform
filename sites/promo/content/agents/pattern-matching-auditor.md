@@ -98,3 +98,10 @@ Pattern matching defects are enforced under the [NO MERCY](@/glossary/no-mercy.m
 ## Related Agents
 
 Agents in the **quality** domain collaborate to maintain the platform's perfect 100/100 quality score. The Pattern Matching Auditor contributes the pattern correctness dimension, working alongside type analysis, code style, test coverage, and documentation quality agents to ensure comprehensive code quality enforcement.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

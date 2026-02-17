@@ -287,3 +287,10 @@ Better developer onboarding
 
 **Evolution Source**: CI/CD Diagnostic Session 2025-11-28 **Implementation Priority**: High
 (directly addresses push failures) **Validation**: Works with existing .githooks/ infrastructure
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

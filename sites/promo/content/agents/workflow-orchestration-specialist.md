@@ -294,3 +294,10 @@ The execution engine is optimized for throughput through parallel step execution
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework governing execution provenance
 - [AIAD Standard](@/glossary/aiad.md) -- Agent specification standard
 - [Supervision Tree](@/glossary/supervision-tree.md) -- OTP supervision pattern used for workflow isolation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

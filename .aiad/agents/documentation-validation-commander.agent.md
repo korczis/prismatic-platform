@@ -217,3 +217,10 @@ git log --since="30 days ago" --oneline --grep="@impl\|Process.sleep\|String.to_
 
 **Authority**: Tactical Coordination | **Domain**: Documentation Quality
 **Created**: 2025-12-03 (ARCHER SUPREME Evolution Cycle)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

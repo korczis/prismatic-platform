@@ -343,3 +343,10 @@ end
 **Estimated Deploy Time**: 5 minutes staging + 10 minutes verification + 5 minutes production
 
 **Next Action**: Deploy to staging and execute verification commands.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

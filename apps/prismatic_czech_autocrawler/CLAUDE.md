@@ -265,3 +265,10 @@ mix test test/benchmarks/ --include benchmark
 **Built with ARCHER SUPREME authority for M44 milestone delivery.**
 
 *Part of the Prismatic Platform - Enterprise-grade OSINT Infrastructure*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

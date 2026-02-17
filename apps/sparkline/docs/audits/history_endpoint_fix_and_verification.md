@@ -211,3 +211,10 @@ $ mix test test/sparkline_web/controllers/api/v1/analysis_history_controller_tes
 ## Conclusion
 
 The history endpoint bug has been successfully fixed using a proven pattern from the codebase. The fix prevents 500 errors when users without workspaces access the endpoint, returning appropriate 403 responses instead. All tests pass, no regressions introduced, and the async processing remains completely unchanged.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

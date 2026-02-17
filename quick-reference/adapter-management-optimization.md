@@ -308,3 +308,10 @@ The new architecture provides a solid foundation for future enhancements while m
 ---
 
 *This optimization was implemented following the architectural guidelines outlined in the project's CLAUDE.md documentation and adheres to the streamlined architecture principles described in "The Benefits of Streamlined Architecture".*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

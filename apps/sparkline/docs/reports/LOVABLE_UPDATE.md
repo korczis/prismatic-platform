@@ -188,3 +188,10 @@ This will help debug any remaining issues!
 **Next step**: Retry your request and let me know if it works! 🚀
 
 If you see different errors, send me the full response and I'll help debug.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

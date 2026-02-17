@@ -144,3 +144,10 @@ The new Mailgun API key (`1b3746...58be1125`) successfully authenticates with Ma
 **Email Delivery**: ✅ **RESTORED**
 **Production Impact**: ✅ **ZERO DOWNTIME**
 **Message ID**: `20260122122227.060ede26090fe565@viral.expert`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

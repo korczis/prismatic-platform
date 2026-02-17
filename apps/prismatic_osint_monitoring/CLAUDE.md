@@ -587,3 +587,10 @@ iex> PrismaticOsintMonitoring.HealthCheck.Aggregator.current_status()
 **ARCHER SUPREME - Mission Complete**
 
 *Version 1.0.0 | Production-Ready | 2026-01-26*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

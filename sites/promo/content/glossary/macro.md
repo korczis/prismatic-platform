@@ -249,3 +249,10 @@ end
 - [Architecture](@/architecture/_index.md) - Code generation patterns and metaprogramming architecture
 - [Technologies](@/technologies/_index.md) - Elixir macro system and compile-time tooling
 - [Capabilities](@/capabilities/_index.md) - Code generation and automation capabilities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

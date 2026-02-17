@@ -110,3 +110,10 @@ The [NABLA Infinity](@/glossary/nabla-infinity.md) framework governs the Gemini 
 - [**3nl-coordinator**](@/agents/3nl-coordinator.md) (L3) - Cognitive framework coordinator consuming NLP analysis results for multi-layer reasoning
 - [**3nl-l1-logic**](@/agents/3nl-l1-logic.md) (L3) - Logic layer consuming statistically validated analytical inputs
 - [**3nl-l3-linguistic**](@/agents/3nl-l3-linguistic.md) (L3) - Linguistic layer consuming NLP processing outputs for natural language understanding
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

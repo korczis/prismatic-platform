@@ -99,3 +99,10 @@ We offer comprehensive support across all plans:
 ---
 
 *Have more questions? Contact our team at support@sparkline.ai or start your free trial to experience Sparkline's AI-powered insights firsthand.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

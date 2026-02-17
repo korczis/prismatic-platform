@@ -361,3 +361,10 @@ Would you like to:
 2. Sync to GitHub?
 3. Modify any issues?
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

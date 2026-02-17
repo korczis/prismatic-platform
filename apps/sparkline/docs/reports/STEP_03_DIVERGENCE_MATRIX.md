@@ -184,3 +184,9 @@ Execute STEP_04 to identify the minimal set of "smoking gun" code points causing
 
 These three points cause the majority of Golden contract violations and should be the focus of root cause analysis.
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

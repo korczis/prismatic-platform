@@ -266,3 +266,10 @@ Strategic Command has identified critical contract violations that undermine API
 **Strategic Command Authority**
 **Mission Status**: ANALYSIS COMPLETE - AWAITING TACTICAL EXECUTION
 **Next Action**: Implement Phase 1 Deduplication Algorithm
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -818,3 +818,10 @@ mix validate all        # ❌ FORBIDDEN - Use mix validate.all (dot notation req
 **Documentation Compliance**: 100% validation enforced through CI/CD and pre-commit hooks
 **Umbrella System**: ✅ COMPLETE - Compile-time auto-generation with behavior contracts
 **Last Updated**: December 19, 2024
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

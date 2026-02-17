@@ -250,3 +250,10 @@ Through its genetically enhanced pattern recognition capabilities, the Type Infe
 ## Authority Level
 
 **L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority to diagnose and resolve Dialyzer type inference issues across the entire platform.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

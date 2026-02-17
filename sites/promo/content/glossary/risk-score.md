@@ -240,3 +240,10 @@ Risk scores that fail epistemic robustness checks are flagged with reduced confi
 - [Architecture](@/architecture/_index.md) -- Platform security architecture
 - [Technologies](@/technologies/_index.md) -- Scanning and assessment technology details
 - [Capabilities](@/capabilities/_index.md) -- Platform risk assessment capabilities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

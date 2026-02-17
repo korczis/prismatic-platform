@@ -183,3 +183,10 @@
 **UPDATE FREQUENCY**: Daily at 21:00 UTC
 **AUTHORITY**: PRISMATIC SUPREME COMMANDER
 **CLASSIFICATION**: MISSION-CRITICAL
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

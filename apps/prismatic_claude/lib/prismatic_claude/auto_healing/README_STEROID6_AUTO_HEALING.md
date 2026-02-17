@@ -979,3 +979,10 @@ config :prismatic_claude, PrismaticClaude.AutoHealing.AutoScaler,
 _Implementation by Claude (Anthropic) under ARCHER SUPREME authority_
 _Prismatic Platform - Building Virtually Indestructible Systems_
 _November 17, 2025_
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

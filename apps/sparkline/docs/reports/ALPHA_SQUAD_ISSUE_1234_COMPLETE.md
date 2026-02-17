@@ -216,3 +216,10 @@ CHARLIE squad is now unblocked to begin database implementation.
 
 **Mission Complete**
 ALPHA Squad Out 🎯
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

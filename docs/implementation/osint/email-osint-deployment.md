@@ -228,3 +228,10 @@ The Email OSINT interface demonstrates the full power of the Prismatic Platform 
 ---
 
 *Generated with ultimate coordination authority through the Prismatic Platform ecosystem.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

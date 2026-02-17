@@ -194,3 +194,10 @@ The codebase meets all technical acceptance criteria and is ready for deployment
 ---
 
 **NO BULLSHIT GUARANTEE**: All issues identified have been fixed with concrete code changes, not workarounds. Tests prove the fixes work. Documentation ensures maintainability.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

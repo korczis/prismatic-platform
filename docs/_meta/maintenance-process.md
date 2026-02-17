@@ -164,3 +164,10 @@ Closes #issue-number (if applicable)
 - [Naming Conventions](naming-conventions.md)
 - [Cross-Reference Guide](cross-reference-guide.md)
 - [Developer Experience](../guides/developer-experience.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

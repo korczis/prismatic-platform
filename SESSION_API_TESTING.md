@@ -142,3 +142,10 @@ brew install curl wget jq
 # Ubuntu/Debian
 apt-get install curl wget jq
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

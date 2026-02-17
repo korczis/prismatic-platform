@@ -140,3 +140,10 @@ The [NO MERCY](@/glossary/no-mercy.md) doctrine and the Mandatory Session Discip
 ## Related Agents
 
 Agents in the **AIAD-automation-specialist** domain work together to reduce manual overhead in the platform's development workflow. The session-to-issue-automator ensures that the gap between session intelligence and project management is bridged automatically, preventing actionable items from being lost and maintaining the complete traceability demanded by the platform's quality standards.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

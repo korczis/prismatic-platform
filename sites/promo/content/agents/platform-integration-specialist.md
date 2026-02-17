@@ -182,3 +182,10 @@ Contract tests and simulation tests run in the continuous integration pipeline o
 ## Enforcement
 
 All integrations must pass contract tests that validate both success and failure paths before deployment. The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that every adapter handles timeout, authentication failure, [rate limiting](@/glossary/rate-limiting.md), and malformed response scenarios. No integration is promoted to production without complete [telemetry](@/glossary/telemetry.md) instrumentation and circuit breaker configuration. The [NO DOUBTS](@/glossary/no-doubts.md) principle mandates that integration health claims are backed by continuous monitoring data with [SEADF](@/glossary/seadf.md) evolutionary feedback loops.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

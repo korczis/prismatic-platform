@@ -1064,3 +1064,10 @@ For more examples and advanced usage, see:
 - [API Reference](https://docs.prismatic.com/perimeter/api)
 - [SDK Documentation](https://docs.prismatic.com/perimeter/sdks)
 - [Integration Guides](https://docs.prismatic.com/perimeter/integrations)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

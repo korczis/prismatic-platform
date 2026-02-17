@@ -672,3 +672,10 @@ Part of the Prismatic Platform.
 - [ProviderManager Documentation](../llm/provider_manager.ex) - API-based providers
 - [SocietyBridge Documentation](../../../../prismatic/lib/prismatic/llm/society_bridge.ex) - Multi-agent coordination
 - [AgentRuntime Documentation](../../../../prismatic/lib/prismatic/agents/runtime/agent_coordinator.ex) - Agent runtime system
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

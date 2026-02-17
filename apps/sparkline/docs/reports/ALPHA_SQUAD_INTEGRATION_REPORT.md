@@ -145,3 +145,10 @@ The analysis output now includes:
 **ALPHA SQUAD MISSION COMPLETE**
 
 The AlgorithmicLens is now fully integrated into the Core Analysis Engine. The integration is production-ready with proper error handling and backwards compatibility.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

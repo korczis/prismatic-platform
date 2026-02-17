@@ -500,3 +500,10 @@ Profile → Optimize → Profile again 5. **Monitor**: Continuous profiling in p
 **Migration Information**: - **Source**: .claude/commands/perf-profile.md - **Migrated**:
 2025-11-13T20:34:40.049979Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
 1.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

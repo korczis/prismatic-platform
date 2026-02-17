@@ -395,3 +395,10 @@ Use these to understand what assistance is needed:
 **Authority**: Prismatic Platform ChatGPT Adapter
 
 *This system prompt enables ChatGPT to serve as an effective development assistant for the Prismatic Platform while maintaining quality standards and integration with the broader AIAD ecosystem.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

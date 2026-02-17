@@ -442,3 +442,10 @@ Phase 2 Discovery (STRICT) → Network Analysis → FAIL (HTTP 424)
 *Phase 3 endpoint structure confirmed canonical-compliant.*
 *Operational verification blocked by Phase 2 discovery network analysis failure.*
 *Requires Phase 2 fix before Phase 3 proof can be completed.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

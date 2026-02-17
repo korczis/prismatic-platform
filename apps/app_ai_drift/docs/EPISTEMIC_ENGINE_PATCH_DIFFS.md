@@ -482,3 +482,10 @@ mix test apps/ai_drift/test/ai_drift/epistemic/
 MIX_ENV=test mix ecto.migrate
 mix test --only epistemic_engine
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

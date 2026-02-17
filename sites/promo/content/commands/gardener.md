@@ -228,3 +228,10 @@ The gardener role embodies the [NABLA](@/glossary/nabla-infinity.md) addiction p
 - [/garden-sync](@/commands/garden-sync.md) - Synchronize GARDEN submodules to latest remote commits
 - [/ollama](@/commands/ollama.md) - Local AI Ollama model management, installation and optimization
 - [/propagate-pattern](@/commands/propagate-pattern.md) - Propagate successful patterns across the ecosystem
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

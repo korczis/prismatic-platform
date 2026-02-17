@@ -418,3 +418,10 @@ external-integration:
 ---
 
 *Command provides comprehensive control and monitoring of automatic GitLab integration, enabling seamless synchronization of all development activities with zero manual overhead.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

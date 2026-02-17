@@ -249,3 +249,10 @@ Clear separation and organization of multi-language content.
 1. Implement standardization across all documentation files
 1. Validate and test all changes
 1. Document the applied standards for future maintenance
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

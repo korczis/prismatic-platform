@@ -104,3 +104,10 @@ Recovery testing verifies backup integrity through periodic restoration tests in
 ## Enforcement
 
 The Database Core Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Engine configuration changes must be backed by workload analysis evidence and tested in staging before production application. Autovacuum must never be disabled without documented justification and an alternative maintenance plan. WAL configuration must balance performance with recovery requirements -- no configuration that risks data loss is acceptable regardless of performance benefit. Transaction ID wraparound monitoring is mandatory and non-bypassable. Storage engine health metrics must be continuously monitored with alerts configured for critical thresholds.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

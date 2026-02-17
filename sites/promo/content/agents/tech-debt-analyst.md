@@ -104,3 +104,10 @@ The agent tracks metrics that quantify the platform's debt management effectiven
 ## Related Agents
 
 The Tech Debt Analyst works in close collaboration with the [technical-debt-reduction-specialist](@/agents/technical-debt-reduction-specialist.md), which executes the remediation plans produced by the analyst. The [system-architecture-specialist](@/agents/system-architecture-specialist.md) addresses architectural-level debt identified by the analyst. The [systematic-verifier](@/agents/systematic-verifier.md) validates that debt remediation does not introduce regressions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -87,3 +87,10 @@ Red Team operations are subject to the most stringent safety constraints in the 
 ## Enforcement
 
 Red Team operations comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: adversarial testing is thorough, comprehensive, and uncompromising in its pursuit of defensive weaknesses. The [NO DOUBTS](@/glossary/no-doubts.md) principle ensures that all findings are evidence-based and reproducible. The [Trinity Gate](@/glossary/trinity-gate.md) validates Red Team findings before they enter the platform's defensive improvement pipeline, ensuring that remediation efforts address genuine vulnerabilities rather than testing artifacts.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -83,3 +83,10 @@ The [NABLA Infinity](@/glossary/nabla-infinity.md) [signal plurality](@/glossary
 ## Enforcement
 
 All Reddit-derived intelligence complies with [NABLA Infinity](@/glossary/nabla-infinity.md) provenance requirements. Pseudonymous source data carries appropriately discounted confidence scores. The [NO MERCY](@/glossary/no-mercy.md) doctrine requires complete source attribution, and the [NO DOUBTS](@/glossary/no-doubts.md) principle prohibits identity claims from pseudonymous data without independent corroboration. All intelligence products pass [Trinity Gate](@/glossary/trinity-gate.md) validation before distribution.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

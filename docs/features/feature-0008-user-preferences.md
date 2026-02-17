@@ -78,3 +78,10 @@ enhance user satisfaction.
 - **Compatibility**: Hybrid (supports both human users and automated systems in managing preferences).
 - **Complexity**: Medium.
 - **Automation Potential**: Full (automated handling of user preferences and settings).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

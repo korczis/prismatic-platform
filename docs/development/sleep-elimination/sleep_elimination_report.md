@@ -532,3 +532,10 @@ backward compatibility.
 
 **Next Steps**: Apply Pattern 1 and Pattern 2 to remaining Category A and B files for maximum
 impact.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

@@ -794,3 +794,10 @@ living_evolution_components:
 *Last Updated: 2025-11-29*
 *Version: 1.1.0*
 *Status: Production Ready (Living Evolution Methodology)*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

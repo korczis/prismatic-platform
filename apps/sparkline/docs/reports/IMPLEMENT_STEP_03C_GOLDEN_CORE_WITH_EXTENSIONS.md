@@ -261,3 +261,10 @@ The existing tests should now show different behavior:
 **JWT COMPLIANCE**: ✅ Golden CORE + Extensions model implemented
 **EVIDENCE**: All code changes implemented with minimal surface area (15 lines modified)
 **FORENSIC TRAIL**: Complete file:line documentation provided
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

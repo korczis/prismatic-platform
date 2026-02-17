@@ -225,3 +225,10 @@ content-length: 61274
 content-type: text/html; charset=utf-8
 date: Wed, 04 Feb 2026 11:45:18 GMT
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

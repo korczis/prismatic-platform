@@ -114,3 +114,10 @@ The detector monitors specific quantitative indicators that signal emergent phen
 ## Enforcement
 
 The Emergence Detector Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Emergent patterns are classified and reported without suppression, whether they indicate positive capability or negative risk. Detection findings require evidence from multiple observation points per NABLA [Signal Plurality](@/glossary/signal-plurality.md). Harmful emergence triggers immediate containment protocols. Beneficial emergence is documented with full provenance for reproducibility analysis. No emergence report is issued without quantified confidence scores and explicit uncertainty bounds.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -109,3 +109,10 @@ The Explain Specialist operates under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-
 - [**code-specialist**](@/agents/code-specialist.md) (L3) - Intelligent code generation informed by code understanding
 - [**doc-specialist**](@/agents/doc-specialist.md) (L3) - Documentation generation complementing explanation
 - [**estimator**](@/agents/estimator.md) (L3) - Effort estimation using complexity analysis from explanations
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

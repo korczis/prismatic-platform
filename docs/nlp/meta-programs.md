@@ -304,3 +304,10 @@ S rozvojem umělé inteligence a automatizované lingvistické analýzy se také
 - **Shoda vs. rozdíl** - meta program určující, zda člověk primárně vnímá podobnosti nebo rozdíly - [Odkaz do glosáře](/glossary/matching_mismatching.md)
 - **Temporální orientace** - meta program určující preferovaný časový rámec pro zpracování informací - [Odkaz do glosáře](/glossary/temporal_orientation.md)
 - **Zrcadlové neurony** - nervové buňky, které se aktivují jak při provádění akce, tak při jejím pozorování u druhých - [Odkaz do glosáře](/glossary/mirror_neurons.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

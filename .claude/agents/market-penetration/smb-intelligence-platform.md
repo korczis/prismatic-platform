@@ -75,3 +75,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **⚡ SMB ADVANTAGE: $99/MONTH VS. PALANTIR'S $5M MINIMUM**
 **🚀 MARKET OPPORTUNITY: 400M BUSINESSES COMPLETELY IGNORED BY PALANTIR**
 **💡 CRITICAL INSIGHT: PALANTIR'S ENTERPRISE-ONLY FOCUS ABANDONS 99.9% OF BUSINESSES**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

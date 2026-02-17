@@ -87,3 +87,10 @@ access-control-allow-headers: authorization, content-type, accept, origin, user-
 - Staging detection function is properly configured to check multiple environment indicators
 
 ⚠️ **Note:** The `is_staging_environment?/0` function is defined but not actively used in the current CORS logic flow, as staging origins are handled through the static list approach.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

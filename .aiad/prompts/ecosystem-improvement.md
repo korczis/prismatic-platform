@@ -82,3 +82,10 @@ Zkontroluj kvalitu ekosystému:
 3. Total agents: find .aiad/agents -name "*.agent.md" | wc -l
 4. Total commands: find .aiad/commands -name "*.cmd.md" | wc -l
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

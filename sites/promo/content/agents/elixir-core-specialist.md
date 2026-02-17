@@ -113,3 +113,10 @@ end
 ## Enforcement
 
 All Elixir core implementations operate under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine with zero tolerance for quality violations. Every process must have a defined supervision strategy. No shared mutable state between processes is permitted. All message protocols must be explicitly typed with tagged tuples. The [Trinity Gate](@/glossary/trinity-gate.md) validation framework ensures structural consistency, logical coherence, and formal necessity for all architectural decisions. Code that does not leverage OTP capabilities is rejected under the meta-rule: if the same solution could be written identically in Node.js, it is wrong. The [NABLA Infinity](@/glossary/nabla-infinity.md) epistemic framework requires provenance for all design decisions, ensuring that biological architecture patterns are implemented with OTP rigor and full traceability, not just named with biological metaphors.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

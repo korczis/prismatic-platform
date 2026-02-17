@@ -88,3 +88,10 @@ Rollback capability is mandatory for every deployed configuration change. The pr
 ## Enforcement
 
 Evolution outcomes are validated through the [NO MERCY](@/glossary/no-mercy.md) doctrine: no network topology change is applied without demonstrating measurable fitness improvement. The [Trinity Gate](@/glossary/trinity-gate.md) validates that evolved configurations maintain structural consistency, and rollback capability is mandatory for every topology modification. All evolutionary decisions carry [NABLA Infinity](@/glossary/nabla-infinity.md) provenance chains that trace from deployed configuration back through the complete genealogy of genetic operations that produced it.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

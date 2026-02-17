@@ -505,3 +505,10 @@ end
 **Date**: 2025-01-10
 **Status**: Accepted
 **Implementation**: 3-week phased approach
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

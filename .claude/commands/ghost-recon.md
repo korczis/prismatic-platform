@@ -42,3 +42,10 @@ I'll execute this operation using the Intel OSINT Specialist with maximum stealt
 5. **Tactical Situation Report (SITREP)**
 
 Let me engage the Intel OSINT Specialist for this operation...
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -387,3 +387,10 @@ The fixes maintain 100% backward compatibility while ensuring deterministic, rel
 
 **Validation Status**: COMPLETE
 **Deployment Ready**: YES
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

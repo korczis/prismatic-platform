@@ -2897,3 +2897,10 @@ This architecture document defines a **production-grade, real-time Speech-to-Tex
 **Document Status:** ✅ Ready for Review
 **Approval Required:** Technical Lead, Product Owner
 **Implementation Start:** Upon approval
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

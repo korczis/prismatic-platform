@@ -382,3 +382,10 @@ end
 - [`ChatSession`](../../llm/chat_session.ex) - GenServer managing streaming sessions
 - [`OpenAIAdapter`](../../llm/providers/openai_adapter.ex) - Provider implementation
 - [`llm-hooks.js`](../../assets/js/llm-hooks.js) - JavaScript hooks
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../../docs/ghl/README.md)

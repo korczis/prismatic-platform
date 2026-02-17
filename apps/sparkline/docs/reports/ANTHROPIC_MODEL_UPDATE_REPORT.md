@@ -139,3 +139,10 @@ image_data = File.read!("path/to/test/image.png")
 **Time Elapsed**: ~25 minutes
 **Squad**: Single Tactical Specialist
 **Signature**: ARCHER SUPREME Wave 4 Protocol
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

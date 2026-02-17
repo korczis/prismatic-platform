@@ -94,3 +94,10 @@ Security operations are validated through the platform's [Color Team](@/glossary
 ## Enforcement
 
 Security operations are governed by [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine with zero-tolerance enforcement. No pipeline is permitted to execute without security scanning stages. Detected secrets trigger immediate pipeline failure and [incident response](@/glossary/incident-response.md). SLA violations for vulnerability remediation trigger automatic escalation. All security findings undergo [Trinity Gate](@/glossary/trinity-gate.md) validation before being classified as resolved, requiring structural, logical, and formal verification that the vulnerability has been genuinely eliminated rather than merely obscured.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

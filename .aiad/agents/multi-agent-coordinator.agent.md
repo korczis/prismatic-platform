@@ -172,3 +172,10 @@ mycelial_intelligence:
     synthesis_depth: 4
     universal_patterns: true
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

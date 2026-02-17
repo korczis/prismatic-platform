@@ -182,3 +182,10 @@ jobs:
 **Dependencies**: GitHub Actions, Anthropic API access, Node.js/TypeScript tooling  
 **Owner**: Architecture Team  
 **Review**: Quarterly effectiveness assessment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -177,3 +177,10 @@ Rather than V3 calibration, the data suggests:
 **Analysis Status**: COMPLETE
 **Recommendation**: TERMINATE V3 DEVELOPMENT
 **Engine Status**: MAINTAIN V1 PRODUCTION with V2 SHADOW MONITORING
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -162,3 +162,10 @@ In crisis scenarios, ∇¹ belief formation is crucial for:
 - **Influenced by:** [∇⁰ Raw Perception](02-nabla-0-raw-perception.md), [∇∞ Recursive Convergence](15-nabla-infinity-convergence.md)
 - **Implementation:** [Prismatic Architecture](19-prismatic-implementation.md)
 - **Applications:** [Crisis Negotiation](18-simulation-applications.md), [Consciousness Detection](../applications/consciousness-detection.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

@@ -278,3 +278,10 @@ The IDE serves as both a powerful development tool and a demonstration of the Si
 **Status**: Implemented
 **Implementation**: Complete - Full production deployment
 **Priority**: Strategic Development Experience Enhancement
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

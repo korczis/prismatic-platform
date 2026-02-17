@@ -231,3 +231,10 @@ graph TB
 ---
 
 **Next Document**: [02_ANALYSIS_ENGINE.md](02_ANALYSIS_ENGINE.md) - Deep dive into the analysis engine architecture
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

@@ -1318,3 +1318,10 @@ alias PrismaticBifurcation.Prolog.BifurcationRules
 
 *Part of [Prismatic Bifurcation Engine](README.md) - Mathematical Foundations for Dynamic Systems Analysis*
 *Quality Matrix: 10/10 LEGENDARY | Property Tests: 241+ | Coverage: 100%*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

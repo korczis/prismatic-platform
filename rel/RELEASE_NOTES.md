@@ -39,3 +39,10 @@ All changes are additive contracts and shims. Rollback via single commit revert 
 4. Add CSV dependency and implement wrapper
 5. P1-P3 warning cleanup
 6. Establish warnings-as-errors CI gate
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

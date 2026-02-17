@@ -443,3 +443,10 @@ config = %{n_bootstrap: 1000, seed: Application.get_env(:my_app, :random_seed, 4
 2. Gal, Y. & Ghahramani, Z. (2016). "Dropout as a Bayesian Approximation"
 3. Lakshminarayanan, B. et al. (2017). "Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles"
 4. Kendall, A. & Gal, Y. (2017). "What Uncertainties Do We Need in Bayesian Deep Learning for Computer Vision?"
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

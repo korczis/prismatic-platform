@@ -233,3 +233,10 @@ database with comprehensive error handling and user feedback.
 
 The implementation demonstrates enterprise-grade database monitoring capabilities suitable for
 production deployment.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

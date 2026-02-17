@@ -460,3 +460,10 @@ fly secrets list --app sparkline-staging
 **Report Generated**: 2026-01-18 20:40 UTC
 **Investigation Duration**: ~2 hours
 **Status**: ⏸️ **Paused - Awaiting Architecture Deep Dive**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

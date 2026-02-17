@@ -235,3 +235,10 @@ After local QA:
 2. Check code quality: `mix credo --strict`
 3. Verify no compilation warnings: `mix compile --warnings-as-errors`
 4. Deploy to staging for further testing
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

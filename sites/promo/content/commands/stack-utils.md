@@ -251,3 +251,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/checkpoint](@/commands/checkpoint.md) - Mark current frame as named checkpoint
 - [/goto](@/commands/goto.md) - Restore conversation to named checkpoint
 - [/agents](@/commands/agents.md) - List and manage agent ecosystem with status monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

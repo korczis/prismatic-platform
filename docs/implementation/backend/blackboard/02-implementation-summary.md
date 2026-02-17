@@ -340,3 +340,10 @@ The system is now **ready for production use** and provides an excellent foundat
 ---
 
 *This implementation follows the alpine workflow methodology and maintains strict compliance with AGENTS.md requirements for safety, testing, and documentation synchronization.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../ghl/README.md)

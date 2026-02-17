@@ -495,3 +495,10 @@ socket
 **Last Updated**: 2025-10-26
 **Maintainer**: Prismatic Platform UI Team
 **License**: MIT
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../../docs/ghl/README.md)

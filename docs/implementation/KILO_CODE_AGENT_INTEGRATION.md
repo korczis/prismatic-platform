@@ -479,3 +479,10 @@ The prismatic-platform's AI Agent System provides **100+ specialized agents** or
 - **Emergency situations** are handled by Elite Commando rapid response teams
 
 The agent system transforms Kilo Code from a code editor into a comprehensive **AI-powered development command center**, capable of handling everything from simple technical questions to complex platform-wide transformations with military precision and guaranteed success.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

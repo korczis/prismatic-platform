@@ -77,3 +77,10 @@ target_metrics:
   broken_references: 0
   discovery_accuracy: 98%
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

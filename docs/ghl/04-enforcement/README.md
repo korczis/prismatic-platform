@@ -39,3 +39,10 @@ Establishment of authoritative interpretation mechanisms and the author's final 
 ---
 
 *These enforcement mechanisms ensure the license remains living, sovereign, and aligned with authorial intent.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../README.md)

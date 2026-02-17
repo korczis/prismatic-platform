@@ -69,3 +69,10 @@ The API system is built on Phoenix framework with comprehensive authentication, 
 ---
 
 *The API system provides the integration foundation for external access and third-party development with the Prismatic framework.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

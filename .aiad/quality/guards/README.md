@@ -198,3 +198,10 @@ For legitimate emergency situations requiring bypass:
 4. After emergency, full audit review conducted
 
 **NOTE**: There are NO automatic bypass mechanisms. All bypasses require human L4 approval.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

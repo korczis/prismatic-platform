@@ -291,3 +291,10 @@ Planned enhancements include streaming result delivery (returning partial result
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-source result fusion with deduplication, confidence scoring, and provenance tracking
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Source health monitoring and availability tracking for continuous intelligence operations
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Every intelligence datum carries provenance metadata and confidence levels per epistemic axioms
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

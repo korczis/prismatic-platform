@@ -961,3 +961,10 @@ curl -X GET "https://sparkline-staging.fly.dev/api/v1/history?limit=1000" \
 **Audit Complete**: 2026-01-14
 **Auditor**: Claude (Anthropic AI)
 **Status**: ✅ Implementation is secure and functional, requires minor limit adjustment to meet exact requirement
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

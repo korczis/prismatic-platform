@@ -202,3 +202,10 @@ All three gates must pass (unanimous "consensus") before a claim is established 
 
 - [Architecture](@/architecture/_index.md) - Distributed coordination design
 - [Technologies](@/technologies/_index.md) - Consensus implementations in the stack
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

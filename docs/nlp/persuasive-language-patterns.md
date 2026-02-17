@@ -261,3 +261,10 @@ Neurovědecké studie využívající fMRI a EEG ukazují, že efektivní persua
 Persuasivní jazykové vzorce se přirozeně doplňují s mnoha dalšími komunikačními a terapeutickými přístupy:
 
 - **
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

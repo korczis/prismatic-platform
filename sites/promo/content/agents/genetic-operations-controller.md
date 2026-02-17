@@ -101,3 +101,10 @@ The [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine applies to 
 - [**genetic-spec-propagator**](@/agents/genetic-spec-propagator.md) (L3) - Propagates quality specifications using genetic evolution principles
 - [**darwinian-evolution-coordinator**](@/agents/darwinian-evolution-coordinator.md) (L3) - Broader evolutionary coordination applying survival-of-the-fittest to platform components
 - [**ecosystem-biologist-coordinator**](@/agents/ecosystem-biologist-coordinator.md) (L3) - Ecological perspective on platform evolution treating the system as a living ecosystem
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -257,3 +257,10 @@ Planned enhancements include custom dashboard layout persistence per operator, P
 
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Foundation for live drift data streaming and visualization
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Dashboard performance observability and render metrics
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

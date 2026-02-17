@@ -183,3 +183,10 @@ $ mix test test/sparkline/analysis/analyze_jwt_contract_enforcement_test.exs:232
 5. Apply to JWT endpoints only
 
 All tests pass with real evidence. The infinite loop of "exactly 3" vs "any number" counterfactuals has been permanently resolved.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

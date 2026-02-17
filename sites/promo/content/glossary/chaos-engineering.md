@@ -196,3 +196,10 @@ Together, property-based tests verify that individual components maintain their 
 
 - [Architecture](@/architecture/_index.md) - Platform resilience architecture
 - [Technologies](@/technologies/_index.md) - Fault tolerance technology stack
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -443,3 +443,10 @@ The optimized risk calculation system successfully meets all performance targets
 - ✅ **BitSight-compatible scoring**
 
 The implementation provides a solid foundation for the Perimeter MVP with room for future enhancements as the platform scales.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

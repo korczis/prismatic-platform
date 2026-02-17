@@ -220,3 +220,10 @@ config :prismatic_czech, Prismatic.Czech.PersonInvestigator,
 - [ARCHER SUPREME](@/glossary/archer-supreme.md) -- Supreme authority framework
 - [NABLA Infinity Framework](@/glossary/nabla-infinity.md) -- Epistemic quality framework
 - [ZKB Compliance](@/glossary/zkb.md) -- Czech cybersecurity regulatory framework
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

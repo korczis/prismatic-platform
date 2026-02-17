@@ -374,3 +374,10 @@ This plan provides a complete, evidence-based implementation strategy for local 
 4. **Zero risk** to production code
 
 The implementation can be completed in 4 days with comprehensive testing and documentation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

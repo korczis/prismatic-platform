@@ -621,3 +621,10 @@ The guide enables Phase 2 testing DESPITE these limitations, not because they're
 
 **VERIFIED SCOPE: STANDALONE DEV STARTUP ONLY.
 PRODUCTION USE IS NOT VALIDATED BY THIS GUIDE.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

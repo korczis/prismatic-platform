@@ -398,3 +398,10 @@ archer-supreme-integration:
 **Integration**: Complete platform GitLab intelligence
 
 *GitLab Strategic Intelligence - Transforming chaos into victory through systematic analysis and strategic execution.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

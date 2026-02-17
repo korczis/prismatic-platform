@@ -195,3 +195,10 @@ The implementation emphasizes that authentic, valuable content is more sustainab
 ---
 
 **Charlie Squad - Mission Complete** 🎯
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

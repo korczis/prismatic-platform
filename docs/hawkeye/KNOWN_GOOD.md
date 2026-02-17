@@ -373,3 +373,10 @@ When everything is working correctly, you should see:
 **Contact**: See project documentation for support
 **Version History**:
 - 1.0.0 (2025-12-28): Initial version with database guardrails and route invariants
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

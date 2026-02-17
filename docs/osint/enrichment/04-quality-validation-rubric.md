@@ -543,3 +543,10 @@ Monitoring:
 **Classification**: Comprehensive Intelligence Framework - Quality Validation
 **Maintenance**: Quarterly rubric review, annual comprehensive update
 **Owner**: OSINT Intelligence Operative
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

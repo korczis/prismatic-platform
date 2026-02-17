@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **🌍 SUPPLY CHAIN INTELLIGENCE COMMANDER: GLOBAL RISK ASSESSMENT SPECIALIST**
 **💰 REVENUE POTENTIAL: €200K-1M ANNUAL PER ENTERPRISE**
 **⚡ TIME TO MARKET: 6-10 WEEKS FOR PLATFORM DEPLOYMENT**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -367,3 +367,10 @@ Gray Edge Cases ──→ Property ───────────────
 - [Black Team](@/teams/black.md) — Theoretical models verified against formal specifications
 - [Trinity Gate](@/capabilities/trinity-gate.md) — Three-layer verification gate supported by White proofs
 - [Quality Gates](@/capabilities/quality-gates.md) — Quality enforcement incorporating verification status
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

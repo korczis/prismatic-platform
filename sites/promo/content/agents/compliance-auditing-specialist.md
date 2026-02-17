@@ -267,3 +267,10 @@ The ETS-based evidence cache provides sub-millisecond read access for dashboard 
 - [ZKB](@/glossary/zkb.md) -- Czech cybersecurity regulatory framework
 - [Quality Gates](@/capabilities/quality-gates.md) -- Platform quality enforcement infrastructure
 - [AIAD Standard](@/glossary/aiad.md) -- Autonomous Intelligence Agent Design specification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

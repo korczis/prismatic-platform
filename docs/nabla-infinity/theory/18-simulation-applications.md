@@ -436,3 +436,10 @@ end
 ---
 
 *This comprehensive exploration of simulation applications demonstrates the practical value and versatility of the ∇∞ framework across diverse domains, from life-saving crisis intervention to groundbreaking consciousness research.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

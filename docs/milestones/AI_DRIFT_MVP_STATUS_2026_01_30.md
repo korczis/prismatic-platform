@@ -212,3 +212,10 @@ Next 48 hours are critical for maintaining momentum. But with this level of exec
 **AUTHORITY**: ARCHER SUPREME
 
 **VICTORY IS INEVITABLE**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

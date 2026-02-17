@@ -208,3 +208,10 @@ mathematical reasoning - ✅ Foundation established for advanced formal verifica
 **Agent Status**: Ready for Deployment **Estimated Implementation Time**: 3 days **ROC Score**:
 7.8/10 **Dependencies**: MCP infrastructure, epistemic graph, Lean4/Prolog installations **Last
 Updated**: 2025-11-12
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

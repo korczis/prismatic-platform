@@ -275,3 +275,10 @@ The Email Intelligence Hub serves as the primary email investigation interface w
 - [Pipl](@/osint/pipl.md) - Deep people search and social profile resolution
 - [Clearbit](@/osint/clearbit.md) - Person and company enrichment
 - [IPQualityScore](@/osint/ipqualityscore.md) - Email validation with fraud scoring integration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -262,3 +262,10 @@ Black Team operates in maximum isolation to model worst-case adversarial optimiz
 - Evidence standards enforced by [NO DOUBTS](@/capabilities/no-doubts.md) for all findings and assessments
 - Supports [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) security validation for OSINT pipelines
 - [Quality Gates](@/capabilities/quality-gates.md) integrated into Purple Team deployment gates
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -709,3 +709,10 @@ Ethical Boundaries:
 **Classification**: Comprehensive Intelligence Framework - Category Enrichment Guidelines
 **Maintenance**: Quarterly updates, annual comprehensive review
 **Owner**: OSINT Intelligence Operative
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

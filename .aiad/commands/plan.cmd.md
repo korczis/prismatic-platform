@@ -702,3 +702,10 @@ Complete AIAD ecosystem:
 **Status**: Production Ready (FULL AIAD INTEGRATION)
 **Command**: /plan v2.0.0
 **Revolutionary**: First command with complete AIAD ecosystem integration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

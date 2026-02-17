@@ -134,3 +134,10 @@ Common error responses:
 - Only analyses with `status = "completed"` appear in history
 - Analyses are ordered by creation date (newest first)
 - The platform field is extracted from analysis metadata
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

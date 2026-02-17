@@ -115,3 +115,10 @@ accept both legacy and standard parameters
 
 The standardization will be implemented incrementally with zero breaking changes to preserve the
 100/100 quality score while achieving 8% efficiency improvement in command parsing and routing.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

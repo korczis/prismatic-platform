@@ -176,3 +176,10 @@ The product-grade CORE response is now ready for:
 ---
 
 **Mission Complete**: CORE now delivers monetizable, strategic insights that drive real business value.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

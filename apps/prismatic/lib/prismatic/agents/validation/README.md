@@ -578,3 +578,10 @@ When extending the Prolog agent:
 - [Prismatic Agent Architecture](../../../README.md)
 - [Validation System Schema](../../../../prismatic_web/lib/prismatic_web/schemas/)
 - [Blackboard System](../../../blackboard/README.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../../docs/ghl/README.md)

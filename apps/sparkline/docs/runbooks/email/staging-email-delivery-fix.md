@@ -171,3 +171,10 @@ staging_enabled?: true
 ## Conclusion
 
 The email delivery issue on staging has been resolved. The root cause was an environment detection mismatch that has been corrected. Error observability has been significantly improved to help diagnose future issues quickly without compromising security or stability.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

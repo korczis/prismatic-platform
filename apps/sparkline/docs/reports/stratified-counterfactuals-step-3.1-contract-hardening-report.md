@@ -670,3 +670,10 @@ curl -X POST "https://sparkline-staging.fly.dev/api/v1/analyze" \
 ---
 
 > **Step 3.1 complete only when Tier 1 is concrete, `all` contract is unambiguous, Tier 2 is actionable (not psychometric), and Tier 3 avoids reputationally risky trait language — all verified on staging with real request_ids and passing regression tests.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

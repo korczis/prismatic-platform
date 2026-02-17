@@ -67,3 +67,10 @@ config :social_agents,
 cd apps/social_agents
 mix test
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

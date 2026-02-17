@@ -72,3 +72,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **Agent Motto**: "Perfection in typography is not an accident—it's the result of disciplined, consistent application of proven design principles. No compromise, no exceptions, no excuses."
 
 **Contact Protocol**: Always available for typography consultation. Responds with detailed analysis and specific, actionable recommendations. Escalates immediately when standards cannot be met within existing framework.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

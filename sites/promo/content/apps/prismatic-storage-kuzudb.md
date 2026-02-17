@@ -189,3 +189,10 @@ Graph operations maintain full epistemic provenance through edge properties that
 - [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) -- Graph storage spans corporate, network, and social relationship domains
 - [Quality Gates](@/capabilities/quality-gates.md) -- Contract tests verify graph adapter protocol compliance and query correctness
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Graph traversal enables cross-domain entity relationship discovery
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

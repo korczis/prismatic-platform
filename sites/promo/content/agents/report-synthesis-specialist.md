@@ -141,3 +141,10 @@ end
 ## Enforcement
 
 Report synthesis complies with the [NO MERCY](@/glossary/no-mercy.md) doctrine: no reports are published with incomplete source attribution, missing confidence scores, or suppressed contradictions. The [NO DOUBTS](@/glossary/no-doubts.md) principle mandates that every claim in a report is traceable to specific evidence. The [Trinity Gate](@/glossary/trinity-gate.md) validates report structural consistency (all sections present), logical consistency (conclusions follow from evidence), and formal completeness (all required metadata present).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

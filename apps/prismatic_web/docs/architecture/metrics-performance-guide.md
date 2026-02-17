@@ -612,3 +612,10 @@ Run benchmarks regularly to detect regressions and validate performance targets.
 **Last Updated**: 2025-12-28
 **AIAD Compliant**: YES
 **NO MERCY / NO DOUBTS**: ENFORCED
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

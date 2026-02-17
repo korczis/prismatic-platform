@@ -481,3 +481,10 @@ This comprehensive managed intelligence services agreement provides a fully auto
 **Document Classification:** Legal - Confidential  
 **Last Updated:** October 7, 2025  
 **Version:** 1.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

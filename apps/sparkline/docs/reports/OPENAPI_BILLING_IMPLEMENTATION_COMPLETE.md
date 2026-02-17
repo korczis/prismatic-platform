@@ -93,3 +93,10 @@ All 5 target billing endpoints now render properly without "Could not render" er
 ✅ Confirmed all endpoints are executable in Swagger UI
 
 ## Mission Status: **COMPLETE** 🎯
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

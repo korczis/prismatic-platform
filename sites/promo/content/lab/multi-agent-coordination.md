@@ -228,3 +228,10 @@ The most significant finding is the failure resilience gap. When 10% of agents c
 - [Architecture Validation](@/lab/architecture-validation.md) -- Supervision trees that host coordinated agents
 - [Color Team Simulation](@/lab/color-team-simulation.md) -- Color Teams as a specialized coordination case
 - [Mycelial Propagation](@/lab/mycelial-propagation.md) -- Cross-domain pattern sharing via coordination
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

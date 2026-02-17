@@ -91,3 +91,10 @@ command-spec:
 
 - `.claude/quality-state/qdp-history.json`
 - `.claude/quality-state/qdp-baseline.txt`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

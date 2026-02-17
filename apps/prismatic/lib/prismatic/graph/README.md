@@ -675,3 +675,10 @@ ORDER BY r.confidence_score DESC
 **Last Updated**: 2024-10-18
 **Maintainer**: Prismatic Platform Team
 **License**: Proprietary - Internal Use Only
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

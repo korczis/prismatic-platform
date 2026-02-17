@@ -123,3 +123,10 @@ The API is ready for production use with complete OpenAPI 3.0 documentation avai
 
 **Mission Status**: ✅ COMPLETE - All API endpoints fixed and verified
 **Platform Status**: OPERATIONAL - Ready for production deployment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

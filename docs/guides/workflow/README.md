@@ -267,3 +267,10 @@ git checkout -b release/v1.2.0
 ---
 
 **💡 Workflow Tip**: The best workflow is one that becomes invisible to developers—automation handles the routine tasks while preserving flexibility for creative problem-solving.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

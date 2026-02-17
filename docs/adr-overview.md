@@ -1005,3 +1005,10 @@ mix adrs.compliance --evidence-audit
 **Framework Reference**: [Reality-Driven Development Flow](adr-0015-reality-driven-development-flow.md)
 
 _The ADRs system ensures that every architectural decision is evidence-based, thoroughly analyzed, successfully implemented, and contributes to a coherent, evolvable system architecture that enables innovation while maintaining quality, security, and strategic alignment._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

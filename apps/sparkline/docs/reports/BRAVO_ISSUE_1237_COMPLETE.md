@@ -168,3 +168,10 @@ grep -r "Provider" lib/sparkline/billing/
 *BRAVO Squad - Billing Provider Abstraction Layer*
 *Completed: 2024-12-30*
 *Zero vendor lock-in. Infinite flexibility.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

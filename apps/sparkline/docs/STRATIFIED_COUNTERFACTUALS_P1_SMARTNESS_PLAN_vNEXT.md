@@ -568,3 +568,10 @@ fly deploy --app sparkline-staging --remote-only
 **Implementation Complexity**: MODERATE (6 targeted improvements with minimal heuristics)
 **Rollback Confidence**: HIGH (git revert, no infrastructure changes)
 **Production Readiness**: HIGH (after P1 validation passes acceptance criteria)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

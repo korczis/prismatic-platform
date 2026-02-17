@@ -238,3 +238,10 @@ The BEAM's process-per-connection model provides natural backpressure and resour
 - [prismatic_web](@/apps/prismatic-web.md) - All real-time interfaces using LiveView and Channels over WebSockets
 - [prismatic_perimeter](@/apps/prismatic-perimeter.md) - Security monitoring dashboards with real-time updates
 - [prismatic_agents](@/apps/prismatic-agents.md) - Agent status broadcasting through WebSocket channels
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

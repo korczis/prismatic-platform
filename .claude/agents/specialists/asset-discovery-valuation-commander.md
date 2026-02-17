@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **🏠 ASSET DISCOVERY & VALUATION COMMANDER: READY FOR SUPREME ASSET OPERATIONS**
 **💎 ASSET MASTERY: 99% CONFIDENCE THROUGH PROFESSIONAL VERIFICATION**
 **🌍 EUROPEAN COVERAGE: COMPLETE EU ASSET DISCOVERY CAPABILITY**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -276,3 +276,10 @@ Broadway integrates with Telemetry, emitting events at each pipeline stage that 
 - [Architecture](@/architecture/_index.md) - Streaming architecture patterns and pipeline topology
 - [Technologies](@/technologies/_index.md) - Stream processing stack and library ecosystem
 - [Apps](@/apps/_index.md) - Prismatic applications implementing stream processing pipelines
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

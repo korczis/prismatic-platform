@@ -180,3 +180,10 @@ The AIAD specification at `.aiad/agents/agent-discovery-specialist.agent.md` def
 - [Mycelial Network](@/glossary/mycelial-network.md) -- Cross-domain pattern propagation using agent capability data
 - [Applications](@/apps/_index.md) -- 90+ platform applications hosting agent runtime processes
 - [Commands](@/commands/_index.md) -- 210+ commands that reference agent specifications
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -590,3 +590,10 @@ Integrate with Phoenix LiveView dashboard:
 **Status**: Production Ready
 **Deployment**: Immediate
 **Authority**: Tactical Command Coordination
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

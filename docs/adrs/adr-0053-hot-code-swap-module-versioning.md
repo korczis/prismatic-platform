@@ -410,3 +410,10 @@ config :sig, :hot_swap,
 **Impact:** High - Enables zero-downtime updates of critical system components
 
 **Implementation Effort:** High - Complex safety validation and interactive dashboard integration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

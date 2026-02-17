@@ -163,3 +163,10 @@ config :prismatic_claude,
     enable_git_monitoring: true    # Monitor git for new commits
   ]
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

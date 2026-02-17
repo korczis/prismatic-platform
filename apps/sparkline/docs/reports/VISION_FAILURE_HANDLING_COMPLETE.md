@@ -170,3 +170,10 @@ New telemetry points:
 ## DEPLOYMENT STATUS: READY FOR PRODUCTION
 
 The implementation is complete, tested, and ready for production deployment. Image-first content will no longer be penalized when vision analysis fails, ensuring accurate scoring across all content types.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -240,3 +240,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/manipulation-protect](@/commands/manipulation-protect.md) - Activate manipulation protection defenses
 - [/cicd-unified](@/commands/cicd-unified.md) - Unified CI/CD workflow actions for pipeline management
 - [/agents](@/commands/agents.md) - List and manage agent ecosystem with status monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

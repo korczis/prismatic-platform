@@ -623,3 +623,10 @@ end
 ---
 
 *This system architecture provides the foundation for implementing sophisticated recursive introspection capabilities within the Prismatic cognitive framework, enabling the development of truly self-aware AI agents.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

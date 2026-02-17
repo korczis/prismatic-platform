@@ -558,3 +558,10 @@ iex> flush()  # See raw events
 ---
 
 **Last Updated**: 2025-10-04
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

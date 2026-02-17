@@ -84,3 +84,10 @@ Topology modifications operate within a defined constraint set that prevents har
 ## Enforcement
 
 Topology modifications are validated through the [NO MERCY](@/glossary/no-mercy.md) doctrine: no modification is applied without demonstrated structural improvement, no degradation of any metric below acceptable thresholds is tolerated, and all modifications include rollback capability. The [Trinity Gate](@/glossary/trinity-gate.md) validates that topology changes maintain structural consistency with the network's design invariants, logical consistency with the agent authority hierarchy, and formal consistency with communication [protocol](@/glossary/protocol.md) requirements.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

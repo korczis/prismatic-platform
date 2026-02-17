@@ -611,3 +611,10 @@ config :sig, Sig.Search.Embeddings,
 **Date**: 2025-01-10
 **Status**: Proposed
 **Implementation Priority**: High (Performance Critical)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

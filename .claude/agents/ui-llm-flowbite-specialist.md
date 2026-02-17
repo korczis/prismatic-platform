@@ -580,3 +580,10 @@ Enhancement Areas:
 **Quality Assurance**: Multi-Stage Validation Pipeline
 
 This agent provides comprehensive Flowbite LLM integration capabilities, ensuring professional-quality UI component generation with strict design system compliance and optimal performance for the Prismatic Platform.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

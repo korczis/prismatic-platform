@@ -125,3 +125,10 @@ This section contains metadata about the documentation system itself - the stand
 - [Implementation Guides](../guides/README.md) - Step-by-step procedures
 - [Core Architecture](../core/README.md) - System design context
 - [Operations Procedures](../operations/README.md) - Maintenance and deployment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

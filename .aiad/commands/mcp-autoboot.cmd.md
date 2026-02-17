@@ -404,3 +404,10 @@ mix mcp.daemon install-systemd    # Linux
 
 *Authority: Domain Expertise | Version: 1.0.0 | Integration: Prismatic Platform*
 *Classification: P1 - Essential Infrastructure | Status: Production Ready*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -86,3 +86,10 @@ For code changes, I will:
 - Suggest tests if applicable
 
 **Elixir expertise ready. What do you need?**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

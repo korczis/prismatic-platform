@@ -1,299 +1,164 @@
-# Prismatic Compression
+# Prismatic Compression (`prismatic_compression`) - Context Compression System
 
-[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
-[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
+[![Status](https://img.shields.io/badge/Status-production-green.svg)]()
+[![Domain](https://img.shields.io/badge/Domain-AI%20Optimization-blue.svg)]()
 
-**Context compression system for Prismatic Platform with 4-level compression and guaranteed ≥80% information retention.**
+## Abstract
 
-## Navigation
-
-- **[Apps Overview](../README.md)** - All applications
-- **[Platform Root](../../README.md)** - Main documentation
-- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
-- **[Claude Integration](../prismatic_claude/README.md)** - Session context compression
+`prismatic_compression` is a high-performance, multi-level context compression system designed for optimizing data footprint within the Prismatic Platform. It offers advanced algorithms capable of reducing the size of textual and structured data by ratios up to 20:1 while rigorously guaranteeing a minimum of 80% information retention across all compression levels. This module is critical for enhancing the efficiency of Large Language Model (LLM) context windows, optimizing storage, reducing computational load, and facilitating scalable [Multi-Agent Systems (MAS)](#multi-agent-systems-mas) operations across diverse application domains, thereby improving overall platform performance and resource utilization.
 
 ---
 
-## Features
+## 1. Theoretical Foundation
 
-- **4 Compression Levels**: Light (2:1), Medium (5:1), Heavy (10:1), Extreme (20:1)
-- **Information Retention**: Guaranteed ≥80% across all levels
-- **Self-Referential**: Can compress its own source code
-- **Parallel Processing**: Batch compression with configurable concurrency
-- **Performance Optimized**: <500ms for 50KB documents
-- **Comprehensive Testing**: 40 tests with 100% API coverage
+### 1.1 Problem Space
 
-## Quick Start
+In modern AI and distributed systems, the sheer volume of data—especially textual contexts for Large Language Models (LLMs) and shared knowledge bases—poses significant challenges for storage, transmission, and computational processing. Unoptimized data handling leads to increased latency, higher costs, and limitations on the complexity of information AI systems can process. `prismatic_compression` addresses these issues by applying principles from:
+
+-   **Information Theory & Data Compression:** Rooted in Shannon's source coding theorem, data compression aims to reduce the number of bits required to represent information. The module explores the fundamental trade-offs between compression ratio (how much data is reduced) and information loss (fidelity to the original). It employs context-aware lossy compression techniques, prioritizing the retention of semantic meaning and structural integrity over bit-perfect reconstruction.
+-   **Context Management in LLMs:** Large Language Models operate with a finite "context window," limiting the amount of input text they can process at once. Uncompressed contexts can quickly exhaust these limits, leading to "forgetting" or requiring expensive re-processing. Context compression is a critical strategy for extending the effective context available to LLMs, thereby improving their inference efficiency, reducing token costs, and enabling more complex, long-duration conversations.
+-   **Knowledge Distillation & Information Retention:** "Information retention" in `prismatic_compression` is conceptually linked to knowledge distillation, where the most salient features, semantic meaning, or critical decision-relevant information are preserved, even under aggressive lossy compression. This is crucial for ensuring that compressed contexts remain functionally equivalent for AI reasoning. Metrics are used to quantify the quality of this information retention.
+-   **Scalability in Distributed Systems:** Reducing the data footprint through effective compression significantly impacts the scalability and performance of distributed systems. Lower data volumes reduce network bandwidth consumption, storage requirements, and the memory footprint of shared knowledge bases (like [Blackboard](#blackboard) systems), directly contributing to improved throughput and reduced latency in multi-agent environments.
+-   **Cognitive Load Reduction (for AI):** Just as with humans, an excessive amount of raw, unstructured information can overwhelm an AI system. Compressed, distilled contexts can reduce the "cognitive load" on AI agents, allowing them to process more information, focus on higher-level reasoning, and make more efficient decisions by presenting only the most relevant aspects of a given context.
+
+---
+
+## 2. Architecture & Design
+
+`prismatic_compression` operates as a central, high-performance service, providing multi-level data compression capabilities to various components within the Prismatic Platform.
+
+### 2.1 System Composition
+
+```mermaid
+graph TD
+    subgraph Data Sources (Producers)
+        A[LLM Context (prismatic_claude)] --> B{Prismatic Compression Service};
+        C[Knowledge Frames (prismatic_blackboard)] --> B;
+        D[Long Documents (prismatic_storage)] --> B;
+        E[Agent Messages (prismatic_agents)] --> B;
+    end
+
+    subgraph "Prismatic Compression (prismatic_compression)"
+        B -- Input Validation --> F[Input Processing & Analysis];
+        F -- Selects --> G[Compression Engine (by Level)];
+        G -- Applies Algorithms --> H[Compression Algorithms (Light, Medium, Heavy, Extreme)];
+        H -- Evaluates --> I[Information Retention Monitor];
+        I -- Generates --> J[Compression Result];
+    end
+
+    subgraph Data Consumers
+        J -- Consumed By --> K[LLM Inference (prismatic_claude)];
+        J -- Stored In --> L[Prismatic Storage];
+        J -- Transmitted To --> M[Agent Communication (prismatic_agents)];
+        J -- Displayed In --> N[Prismatic Web];
+        J -- Audited By --> O[Prismatic AI Alignment Core];
+    end
+
+    subgraph Core Platform Services
+        F & G & H & I -- Relies On --> P[Prismatic Core (Utilities)];
+        J -- Exposed Via --> Q[Prismatic API (/api)];
+    end
+
+    style B fill:#fff,stroke:#333,stroke-width:2px
+    style F fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style G fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style H fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style I fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style J fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style K fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style L fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style M fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style N fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style O fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style P fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style Q fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+```text
+
+### 2.2 Key Features
+
+-   **4 Compression Levels**: Provides configurable compression levels: Light (2:1), Medium (5:1), Heavy (10:1), and Extreme (20:1), allowing fine-grained control over ratio and retention.
+-   **Guaranteed Information Retention**: Rigorously ensures a minimum of 80% information retention across all compression levels, critical for preserving semantic meaning and functional integrity.
+-   **Self-Referential Compression**: Features the unique capability to compress its own source code, serving as a practical demonstration and continuous self-validation of its effectiveness.
+-   **Parallel Processing**: Supports batch compression with configurable concurrency, leveraging the underlying Elixir/OTP capabilities for high-throughput data processing.
+-   **Performance Optimized**: Achieves high efficiency with typical processing times of <500ms for 50KB documents, optimized for low-latency applications.
+-   **Comprehensive Testing**: Maintained with 100% API test coverage, ensuring reliability and correctness across all compression functions and levels.
+-   **Context-Aware Algorithms**: Employs algorithms (e.g., text summarization, entity extraction, semantic embedding) that prioritize the retention of key information for AI reasoning and decision-making.
+
+---
+
+## 3. Platform Integration & Usage
+
+`prismatic_compression` is a fundamental optimization service, crucial for improving the efficiency and scalability of AI-driven operations across the Prismatic Platform.
+
+-   **[Prismatic API (`/api`)]**: Compression services (e.g., document compression, context estimation) are exposed via the `prismatic_api`, enabling programmatic access for various platform components and external applications.
+-   **[Prismatic Academy (`/academy`)]**: The Academy offers specialized modules on Information Theory, data compression algorithms, LLM context engineering, and performance optimization techniques, using `prismatic_compression` for practical demonstrations.
+-   **[Prismatic IDE (`/ide`)]**: Developers use the IDE to integrate compression into data pipelines, develop new compression algorithms, test their efficiency, and visualize the trade-offs between ratio and retention.
+-   **[Prismatic Labs (`/labs`)]**: The Labs environment is crucial for benchmarking compression performance across diverse data types and loads, evaluating information retention rates rigorously, and stress-testing algorithms under extreme conditions.
+-   **[Prismatic Core (`prismatic_core`)]**: `prismatic_compression` relies on `prismatic_core` for foundational utilities, ensuring consistent logging, telemetry integration, and adherence to platform-wide standards.
+-   **[Prismatic Claude (`prismatic_claude`)]**: `prismatic_compression` is a primary dependency for `prismatic_claude`, providing essential context compression for managing LLM context windows, reducing token costs, and enabling longer, more coherent conversations.
+-   **[Prismatic Blackboard (`prismatic_blackboard`)]**: Leverages `prismatic_compression` to optimize the storage and exchange of knowledge frames and shared context, improving the scalability and responsiveness of multi-agent collaboration.
+-   **[Prismatic Storage (`prismatic_storage`)]**: Integrates with `prismatic_storage` to optimize the storage of large documents, historical data, and archival information, reducing storage footprint and improving retrieval efficiency.
+-   **[Prismatic 3NL (`prismatic_3nl`)]**: Utilizes compression algorithms to optimize the internal representations of language models and to manage conversation history efficiently within its L3 Language Layer.
+-   **[Prismatic AI Alignment Core (`prismatic_ai_alignment_core`)]**: Ensures that critical safety or alignment-relevant information is not inadvertently lost or distorted during the compression process, safeguarding the integrity of AI decision-making.
+
+### 3.1 Quick Start
+
+#### Basic Compression
 
 ```elixir
-# Add to your dependencies
-defp deps do
-  [
-    {:prismatic_compression, in_umbrella: true}
-  ]
-end
-
-# Basic compression
+# Basic compression of a document using the :medium level
 {:ok, result} = PrismaticCompression.compress(document, :medium)
+
+# Output includes original size, compressed size, ratio, and retention
 IO.puts("Original: #{result.original_size} bytes")
 IO.puts("Compressed: #{result.compressed_size} bytes")
 IO.puts("Ratio: #{result.compression_ratio}:1")
 IO.puts("Retention: #{result.retention_percentage}%")
+```text
 
-# Batch compression
-documents = ["doc1", "doc2", "doc3"]
+#### Batch Compression
+
+```elixir
+documents = ["doc1_content", "doc2_content", "doc3_content"]
 {:ok, results} = PrismaticCompression.compress_batch(documents, :light)
+```text
 
-# Self-compression
+#### Self-Compression (Dogfooding)
+
+```elixir
+# Demonstrates the module's ability to compress its own source code
 {:ok, result} = PrismaticCompression.compress_self(:heavy)
 ```
-
-## Compression Levels
-
-| Level    | Target Ratio | Use Case                           |
-|----------|-------------|-------------------------------------|
-| `:light`   | 2:1         | Preserve most details, fast         |
-| `:medium`  | 5:1         | Balanced compression and retention  |
-| `:heavy`   | 10:1        | Aggressive compression, key points  |
-| `:extreme` | 20:1        | Maximum compression, essentials only|
-
-## API Reference
-
-### Main Functions
-
-#### `compress/3`
-
-Compresses a document using the specified level.
-
-```elixir
-@spec compress(String.t(), compression_level(), keyword()) ::
-  {:ok, compression_result()} | {:error, atom()}
-
-# Examples
-{:ok, result} = PrismaticCompression.compress(doc, :light)
-{:ok, result} = PrismaticCompression.compress(doc, :medium, min_retention: 85.0)
-```
-
-#### `compress_batch/3`
-
-Compresses multiple documents in parallel.
-
-```elixir
-@spec compress_batch([String.t()], compression_level(), keyword()) ::
-  {:ok, [compression_result()]} | {:error, {integer(), atom()}}
-
-# Examples
-{:ok, results} = PrismaticCompression.compress_batch(docs, :light)
-{:ok, results} = PrismaticCompression.compress_batch(docs, :medium, parallel: false)
-```
-
-#### `compress_self/2`
-
-Compresses the module's own source code (dogfooding).
-
-```elixir
-@spec compress_self(compression_level(), keyword()) ::
-  {:ok, compression_result()} | {:error, atom()}
-
-# Example
-{:ok, result} = PrismaticCompression.compress_self(:heavy)
-```
-
-#### `level_info/1`
-
-Gets information about a compression level.
-
-```elixir
-@spec level_info(compression_level()) :: {:ok, map()} | {:error, :invalid_level}
-
-# Example
-{:ok, info} = PrismaticCompression.level_info(:medium)
-# => %{level: :medium, ratio: 5.0, target_retention: 80.0, characteristics: "..."}
-```
-
-#### `list_levels/0`
-
-Lists all available compression levels.
-
-```elixir
-@spec list_levels() :: [map()]
-
-# Example
-levels = PrismaticCompression.list_levels()
-# => [%{level: :light, ...}, %{level: :medium, ...}, ...]
-```
-
-#### `estimate/2`
-
-Estimates compression metrics without performing compression.
-
-```elixir
-@spec estimate(String.t(), compression_level()) :: {:ok, map()} | {:error, atom()}
-
-# Example
-{:ok, estimate} = PrismaticCompression.estimate(doc, :medium)
-# => %{original_size: 1000, estimated_compressed_size: 200, ...}
-```
-
-## Compression Result
-
-All compression functions return a result map with the following structure:
-
-```elixir
-%{
-  original: String.t(),              # Original document
-  compressed: String.t(),            # Compressed document
-  original_size: integer(),          # Original size in bytes
-  compressed_size: integer(),        # Compressed size in bytes
-  compression_ratio: float(),        # Actual compression ratio
-  retention_percentage: float(),     # Information retention %
-  duration_ms: integer(),            # Compression time in ms
-  level: atom(),                     # Compression level used
-  target_ratio: float(),             # Target compression ratio
-  min_retention: float(),            # Minimum retention guaranteed
-  metadata: %{
-    preserve_structure: boolean(),
-    self_referential: boolean(),
-    engine_version: String.t(),
-    timestamp: String.t()
-  }
-}
-```
-
-## Error Handling
-
-The module returns descriptive error tuples:
-
-```elixir
-{:error, :invalid_input}        # Non-string or invalid type
-{:error, :empty_document}       # Zero-length document
-{:error, :document_too_large}   # >10MB document
-{:error, :invalid_level}        # Unknown compression level
-{:error, :retention_too_low}    # Failed to meet min_retention
-{:error, :compression_failed}   # Engine failure
-```
-
-## Options
-
-All compression functions accept optional keyword arguments:
-
-- `:min_retention` - Minimum retention percentage (default: 80.0)
-- `:max_duration_ms` - Maximum compression time in ms (default: 500)
-- `:preserve_structure` - Preserve document structure (default: true)
-- `:metadata` - Additional metadata map to include
-- `:parallel` - Enable parallel compression for batch (default: true)
-- `:max_concurrency` - Maximum parallel tasks (default: System.schedulers_online())
-
-## Performance
-
-### Benchmarks
-
-- **Small documents** (<1KB): <5ms per document
-- **Medium documents** (1-10KB): <50ms per document
-- **Large documents** (10-50KB): <500ms per document
-- **Batch processing**: ~100 documents/second (parallel)
-
-### Memory Usage
-
-- O(n) where n = document size
-- Minimal overhead for compression metadata
-- Safe for concurrent processing
-
-## Testing
-
-```bash
-# Run all tests
-mix test
-
-# Run without performance tests
-mix test --exclude performance
-
-# Run with coverage
-mix test --cover
-
-# Run demo
-mix run demo.exs
-```
-
-## Example: Document Compression Pipeline
-
-```elixir
-defmodule MyApp.DocumentProcessor do
-  alias PrismaticCompression
-
-  def process_documents(documents) do
-    # Estimate total compression
-    estimates = Enum.map(documents, fn doc ->
-      {:ok, est} = PrismaticCompression.estimate(doc, :medium)
-      est
-    end)
-
-    total_original = Enum.sum(Enum.map(estimates, & &1.original_size))
-    total_estimated = Enum.sum(Enum.map(estimates, & &1.estimated_compressed_size))
-
-    IO.puts("Estimated compression: #{total_original} -> #{total_estimated} bytes")
-
-    # Perform actual compression
-    {:ok, results} = PrismaticCompression.compress_batch(
-      documents,
-      :medium,
-      max_concurrency: 4
-    )
-
-    # Verify retention
-    low_retention = Enum.filter(results, & &1.retention_percentage < 85.0)
-
-    if length(low_retention) > 0 do
-      IO.warn("#{length(low_retention)} documents had low retention")
-    end
-
-    results
-  end
-end
-```
-
-## Architecture
-
-```
-PrismaticCompression (API Layer)
-  ├── Input Validation
-  ├── Level Selection
-  └── PrismaticCompression.Engine (Compression Logic)
-      ├── Light Compression (2:1)
-      ├── Medium Compression (5:1)
-      ├── Heavy Compression (10:1)
-      └── Extreme Compression (20:1)
-```
-
-## Contributing
-
-This module is part of the Prismatic Platform. See the main platform documentation for contribution guidelines.
-
-## AIAD Integration
-
-### Related Agents
-- **[compression-specialist](.aiad/agents/)** - Document compression expertise
-- **[context-coordinator](.aiad/agents/)** - Session context management
-
-### Related Commands
-- **/compress** - Document compression command
-- **/session-compress** - Session context compression
-
-### Doctrine Compliance
-- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
-- **AIAD Standard** - Full compliance
-
-## Links
-
-- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture
-- **[Claude Integration](../prismatic_claude/README.md)** - Session context
-- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
-- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
 
 ---
 
-*Part of [Prismatic Platform](../../README.md) - Enterprise-grade AI Infrastructure*
+## 4. Key Modules
 
-**Status**: Production Ready ✅
-**Version**: 1.0.0
-**Last Updated**: 2025-11-19
+-   `PrismaticCompression.Engine`: Orchestrates the compression process, selects appropriate algorithms based on level.
+-   `PrismaticCompression.Algorithm.{Light, Medium, Heavy, Extreme}`: Implementations of specific compression algorithms for each level.
+-   `PrismaticCompression.InformationRetention`: Evaluates and guarantees minimum information retention.
+-   `PrismaticCompression.InputValidation`: Ensures documents and parameters meet compression criteria.
+-   `PrismaticCompression.BatchProcessor`: Manages parallel execution of batch compression tasks.
+-   `PrismaticCompression.Metrics`: Collects telemetry on compression performance, ratio, and retention.
+
+---
+
+## 5. References
+
+-   [Information Theory - Wikipedia](https://en.wikipedia.org/wiki/Information_theory)
+-   [Data Compression - Wikipedia](https://en.wikipedia.org/wiki/Data_compression)
+-   [Context Window in LLMs - Towards Data Science](https://towardsdatascience.com/understanding-the-context-window-in-llms-9104043b174b) (placeholder, link may vary)
+-   [Knowledge Distillation - Wikipedia](https://en.wikipedia.org/wiki/Knowledge_distillation)
+-   **[Back to Apps Overview](../README.md)**
+
+---
+---
+---
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

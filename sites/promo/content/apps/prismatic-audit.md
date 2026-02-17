@@ -264,3 +264,10 @@ Planned enhancements include distributed audit log replication across nodes, rea
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Provenance mandatory axiom ensures every audit event is traceable to its source with complete attribution
 - [Trinity Gate](@/capabilities/trinity-gate.md) -- Structural and logical consistency verification of the hash chain ensuring tamper-evident audit log integrity
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Synthesizes audit trail data into compliance reports across multiple regulatory frameworks
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

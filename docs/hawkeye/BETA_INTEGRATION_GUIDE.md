@@ -409,3 +409,10 @@ We value your feedback! Please report:
 ---
 
 *Thank you for participating in the HAWKEYE beta program! Your feedback helps us build better visitor intelligence tools.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

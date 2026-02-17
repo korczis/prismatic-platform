@@ -111,3 +111,10 @@ All Sparkline API endpoints are now accessible from Lovable domains:
 The CORS configuration has been successfully updated and deployed to production. The Lovable preview domain (https://1e316acd-3789-4da6-aa1e-e26c3a0fe4b9.lovableproject.com) can now access the Sparkline API at https://sparkline.fly.dev without CORS restrictions.
 
 All tests pass and the system is functioning correctly in production.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

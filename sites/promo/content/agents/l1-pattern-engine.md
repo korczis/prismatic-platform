@@ -89,3 +89,10 @@ The [GARDEN](@/glossary/garden.md) legacy knowledge repository provides historic
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that pattern recognition results include all detected matches without filtering or suppression. The [NABLA Infinity](@/glossary/nabla-infinity.md) signal plurality axiom requires that no pattern observation is treated as conclusive evidence by itself -- pattern matches are signals that require corroboration through entity resolution and multi-source verification at higher pipeline levels. The [NO DOUBTS](@/glossary/no-doubts.md) principle mandates explicit confidence scores on all pattern observations, reflecting match quality, data completeness, and temporal currency.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

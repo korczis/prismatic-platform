@@ -315,3 +315,10 @@ The Mandatory Regression Test Protocol integrates with the broader platform qual
 | `/regression-report` | Generate regression test report | Universal |
 | `mix test --only regression` | Run all regression tests | Development |
 | `mix test --only issue:NUMBER` | Run regression tests for specific issue | Development |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

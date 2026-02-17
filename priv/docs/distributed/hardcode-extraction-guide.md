@@ -479,3 +479,10 @@ When adding new configurable values:
 
 **Maintained By**: Prismatic Platform Team
 **Last Verified**: 2025-10-31
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -227,3 +227,10 @@ Erlang/OTP was chosen as the Prismatic Platform's runtime foundation because no 
 - [prismatic_agents](@/apps/prismatic-agents.md) - Agent runtime with OTP supervision, GenServer state, and Registry lookup
 - [prismatic_claude](@/apps/prismatic-claude.md) - Claude integration using GenServer state management and circuit breakers
 - [prismatic_web](@/apps/prismatic-web.md) - Phoenix web server built on OTP application structure
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

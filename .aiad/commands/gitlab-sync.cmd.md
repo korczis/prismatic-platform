@@ -150,3 +150,10 @@ Requires environment variables:
 **Authority**: ARCHER SUPREME
 **Created**: 2025-12-11
 **Status**: Production Ready
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

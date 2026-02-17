@@ -275,3 +275,10 @@ Mappings decay over time. A mapping that was accurate 90 days ago may not be acc
 
 *Purple Mapper v2.0.0 - Prismatic Platform*
 *Every finding has a mapping. Every mapping has a confidence. Every confidence has a timestamp.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

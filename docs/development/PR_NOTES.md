@@ -411,3 +411,10 @@ This PR establishes comprehensive observability infrastructure with:
 **Developer Impact**: LOW (no code changes required, additive only)
 
 Ready for immediate merge with Phase 4 (Integration) to follow.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

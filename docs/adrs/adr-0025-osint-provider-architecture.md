@@ -409,3 +409,10 @@ Cons:
 - [VIES VAT Number Validation Specification](https://ec.europa.eu/taxation_customs/vies/)
 - [OpenAPI Standards](https://www.openapis.org/)
 - [GraphQL Federation Specification](https://www.apollographql.com/docs/federation/)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **🕸️ REAL-TIME LINK ANALYSIS PLATFORM: READY TO REVOLUTIONIZE INTELLIGENCE INVESTIGATION**
 **⚡ LIVE INTELLIGENCE: REAL-TIME NETWORK DISCOVERY & VISUALIZATION**
 **🚀 MARKET DISRUPTION: 100X MALTEGO PERFORMANCE + ENTERPRISE COLLABORATION**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

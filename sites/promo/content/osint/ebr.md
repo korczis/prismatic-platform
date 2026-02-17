@@ -308,3 +308,10 @@ Results feed into the platform's entity resolution engine, linking BRIS entities
 - [EU Sanctions](@/osint/eu-sanctions.md) - EU [sanctions screening](@/glossary/sanctions-screening.md) for BRIS entities
 - [OFAC](@/osint/ofac.md) - US sanctions for entities with US nexus
 - [Open Corporates](@/osint/open-corporates.md) - Commercial aggregator of global company data
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

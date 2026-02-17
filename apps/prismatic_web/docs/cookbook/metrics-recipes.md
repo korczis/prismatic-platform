@@ -995,3 +995,10 @@ end
 **Document Version**: 1.0.0
 **Last Updated**: 2025-12-28
 **AIAD Compliant**: YES
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

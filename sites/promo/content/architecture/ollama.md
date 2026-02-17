@@ -526,3 +526,10 @@ Running LLMs locally introduces its own security surface. The platform addresses
 | `/ollama optimize` | Optimize model loading order and memory allocation | Resource optimization |
 
 These commands integrate with the platform's [AIAD command framework](@/capabilities/aiad-standard.md), ensuring consistent invocation patterns and telemetry tracking across all operational interfaces.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -325,3 +325,10 @@ Risk: None (test-only changes)
 **Risk**: ZERO
 
 **Ready to fix? Let's go!** 🚀
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

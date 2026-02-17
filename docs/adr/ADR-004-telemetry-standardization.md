@@ -530,3 +530,10 @@ message: "Quality gates taking > 60s at p95"
 ---
 
 **Authority**: This ADR has operational authority - all hygiene operations SHOULD emit telemetry. Strongly recommended for observability, not strictly enforced.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

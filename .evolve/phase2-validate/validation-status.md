@@ -319,3 +319,10 @@ mix quality.gates
 **Next Decision Required**: Select validation strategy (A, B, or C)
 **Timeline Impact**: 15 minutes to 2 hours depending on choice
 **Recommended**: Option B (15 minutes to unblock)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

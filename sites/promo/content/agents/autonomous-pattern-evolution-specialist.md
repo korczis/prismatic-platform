@@ -111,3 +111,10 @@ The specialist manages patterns across five primary categories.
 ## Enforcement
 
 The Autonomous Pattern Evolution Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Pattern codification requires evidence-based validation, not subjective preference. Pattern fitness evaluations must use measurable criteria with documented methodology. Pattern retirement is mandatory when fitness drops below threshold -- no pattern receives lifetime tenure. The [Trinity Gate](@/glossary/trinity-gate.md) validates all pattern specifications for structural consistency (pattern does not contradict existing patterns), logical consistency (pattern's claimed benefits follow from its implementation), and formal correctness (pattern's success criteria are measurable and testable).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

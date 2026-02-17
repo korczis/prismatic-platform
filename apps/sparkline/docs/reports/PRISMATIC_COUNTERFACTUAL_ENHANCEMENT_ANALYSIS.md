@@ -416,3 +416,10 @@ The modular architecture allows progressive enhancement without disrupting curre
 *Prepared by: ARCHER SUPREME Czech Intelligence Division*
 *Classification: Strategic Intelligence Report*
 *Distribution: Sparkline Development Team*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -213,3 +213,10 @@ The platform uses ETS for high-frequency, node-local lookups (agent registries, 
 - [Architecture](@/architecture/_index.md) - Platform architecture and data flow patterns
 - [Technologies](@/technologies/_index.md) - Complete technology stack overview
 - [Apps](@/apps/_index.md) - Applications consuming Redis services
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

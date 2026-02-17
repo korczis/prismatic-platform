@@ -343,3 +343,9 @@ The controller is now ready for comprehensive testing and staging deployment.
 For detailed implementation notes, see:
 - `TODO_ELIMINATION_OSINT_API_REPORT.md` (comprehensive analysis)
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

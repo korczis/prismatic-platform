@@ -193,3 +193,10 @@ if (!response.ok) {
 **Status**: ✅ **PRODUCTION READY**
 **Last Updated**: 2026-01-05
 **Contact**: If issues arise, provide full error response
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

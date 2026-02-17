@@ -362,3 +362,10 @@ end
 - [Technologies](@/technologies/_index.md) - Technology stack details
 - [Apps](@/apps/_index.md) - 90 umbrella applications under zero-warning enforcement
 - [Commands](@/commands/_index.md) - Quality commands enforcing the policy
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -1201,3 +1201,10 @@ This comprehensive architectural design provides a robust foundation for impleme
 4. **Security Teams** can review and validate the RBAC integration approach
 
 The architecture ensures scalability, maintainability, and security while providing an exceptional user experience for operational oversight and management.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

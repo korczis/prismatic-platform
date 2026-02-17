@@ -615,3 +615,10 @@ Track these metrics for each rollback:
 **Document Classification:** Internal Use Only
 **Review Status:** Approved
 **Next Review Date:** 2025-12-08
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

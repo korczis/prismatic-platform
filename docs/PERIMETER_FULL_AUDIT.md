@@ -172,3 +172,10 @@ The Prismatic Perimeter system as deployed has:
 - **Mock Status**: Extensive mocking/placeholders throughout business logic
 - **External Dependencies**: No OSINT provider configurations present
 - **Database**: Tables exist but cannot be tested due to missing endpoints
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

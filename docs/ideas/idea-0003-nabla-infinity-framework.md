@@ -562,3 +562,10 @@ domain_metrics:
 ---
 
 The Nabla-Infinity framework represents a significant step toward engineered recursive cognition, providing both theoretical rigor and practical implementation pathways for advanced AI consciousness research.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

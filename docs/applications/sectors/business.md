@@ -32,3 +32,10 @@ techniques**.
 🚀 **Transform business communication with AI-powered insights.** 
 
 🔗 [Explore other applications](/docs/applications/readme.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

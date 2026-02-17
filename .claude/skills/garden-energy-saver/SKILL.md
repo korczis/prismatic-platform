@@ -67,3 +67,10 @@ For "$1", check:
 4. Extraction or reference?
 
 Check garden before building: "$1"
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

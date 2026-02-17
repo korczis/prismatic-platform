@@ -124,3 +124,10 @@ Binds affect to beliefs; gradients influence salience, recall, and action-prepar
 ## 🖥 UI
 
 - Heatbars per emotion; overlays on beliefs; time sliders.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

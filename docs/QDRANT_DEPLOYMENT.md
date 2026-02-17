@@ -423,3 +423,10 @@ end
 **Next Step**: Run `./scripts/deploy-qdrant.sh create`
 **Owner**: Prismatic Platform Team
 **Last Updated**: 2025-12-23
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

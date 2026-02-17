@@ -200,3 +200,10 @@ Prismatic.IExAdvanced.export_session(society.id, :json)
 - [UI Documentation](../ui/README.md) - LiveView interface details
 - [Psychological Warfare](../psychological-warfare/README.md) - Manipulation detection and countermeasures for society-level defense
 - [Nabla-Infinity Framework](../nabla-infinity/README.md) - Recursive introspection and collective consciousness emergence detection
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -258,3 +258,10 @@ GET /api/mcp/events?filter=coordination
 **Classification**: Multi-Instance Development | **Authority**: Platform Command | **Coordination**: MCP Protocol
 
 *Enables 50-75% time savings through intelligent multi-instance coordination with comprehensive MCP protocol support.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

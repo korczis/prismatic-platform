@@ -254,3 +254,10 @@ The NABLA integration ensures that Monte Carlo results are never treated as grou
 - [Trinity Gate](@/capabilities/trinity-gate.md) -- Monte Carlo provides the probabilistic complement to Lean4 formal proofs in QEVE
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Simulation-based confidence intervals enrich intelligence assessments
 - [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Statistical simulation combined with formal verification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

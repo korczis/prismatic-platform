@@ -258,3 +258,10 @@ EmailRep feeds into the Prismatic email intelligence pipeline as the primary rep
 - [DeHashed](@/osint/dehashed.md) - Credential exposure details for breach-flagged emails
 - [IPQualityScore](@/osint/ipqualityscore.md) - Fraud scoring with email reputation integration
 - [Email Intelligence Hub](@/osint/email-intelligence.md) - Aggregation layer combining EmailRep with other sources
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

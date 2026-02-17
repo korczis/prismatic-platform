@@ -313,3 +313,10 @@ The `/prismatic-api` command works with the `prismatic-api-introspector` agent t
 ---
 
 *Complete auto-introspecting REST API gateway command for zero-configuration endpoint discovery, OpenAPI spec generation, and health monitoring across the Prismatic platform.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

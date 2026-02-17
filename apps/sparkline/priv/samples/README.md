@@ -461,3 +461,10 @@ The browser-based interface complements the CLI testing harness documented above
 - [Counterfactual Engine](../apps/prismatic/lib/sparkline/core/counterfactual_engine.ex)
 - [OpenAPI Controller](../sparkline/lib/sparkline_web/controllers/sparkline_analyze_controller.ex)
 - [OpenAPI Schemas](../sparkline/lib/sparkline_web/schemas/sparkline_analyze_api.ex)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

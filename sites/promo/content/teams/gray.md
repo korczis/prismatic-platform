@@ -319,3 +319,10 @@ Platform Codebase (read-only)
 - [Black Team](@/teams/black.md) — Separated from Gray by escalation guard (no direct integration)
 - [Quality Gates](@/capabilities/quality-gates.md) — Quality enforcement informed by specification coverage
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) — Observability infrastructure explored by Gray
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

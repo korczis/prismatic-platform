@@ -277,3 +277,10 @@ This enhancement will cement our position as the world's most sophisticated OSIN
 **Author**: Claude Code Analysis
 **Status**: Ready for Implementation
 **Priority**: High (Strategic Enhancement)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

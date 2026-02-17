@@ -104,3 +104,10 @@ Biometric data is classified as sensitive personal data under GDPR and equivalen
 ## Enforcement
 
 The Biometric Verification Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine with enhanced privacy protection requirements. No biometric data is processed without documented purpose, consent status, and retention limits. Biometric confidence scores must be calibrated and documented with methodology. The [Trinity Gate](@/glossary/trinity-gate.md) validates that biometric analysis conclusions maintain structural consistency with the entity resolution model, logical consistency with available evidence, and formal correctness of statistical matching methods. The NABLA [Signal Plurality](@/glossary/signal-plurality.md) axiom requires that biometric evidence is not used as the sole basis for identity determination -- it must be corroborated by at least one independent non-biometric signal.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -242,3 +242,10 @@ The `/seadf` command includes comprehensive error handling:
 1. **Circuit Breakers**: Repeated failures activate safety mechanisms
 1. **Human Escalation**: Critical issues automatically escalate to human operators
 1. **Audit Trail**: Complete logging of all operations for debugging and compliance
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

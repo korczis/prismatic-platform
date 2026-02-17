@@ -286,3 +286,10 @@ Umbrella Architecture Benefits:
 
 **Analysis Completed by Multi-Agent Strategic Command**
 **Next Action**: Deploy tactical squads for detailed component analysis**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -71,3 +71,10 @@ Proven patterns for quality debt elimination:
 3. **Empty Check** - Handle empty pattern matches
 4. **Timer Replacement** - Use monotonic time
 5. **Nuclear Cache** - Invalidate Dialyzer PLT
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

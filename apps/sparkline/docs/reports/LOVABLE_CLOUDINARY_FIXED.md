@@ -280,3 +280,10 @@ curl -X POST "https://sparkline.fly.dev/api/sparkline/v1/analyze" \
 ---
 
 **TL;DR**: Fixed! Cloudinary config was missing on production. Now set. Retry your request - should work! 🚀
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

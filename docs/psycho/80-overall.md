@@ -110,3 +110,10 @@ Vědomí -->|ovlivňuje| Epistémé
 ### **Závěr**
 
 Tento komplexní **Mermaid graf** ukazuje, jak **psychologické procesy**, **neurobiologické dráhy**, **biochemické změny** a **GABA receptory** interagují na několika úrovních, od individuálního rozhodování a vědomí až po **epistemické změny**. Propojení těchto procesů nám poskytuje hlubší pochopení toho, jak **stres** a **emoční stavy** ovlivňují naše schopnosti učení, adaptace, a zejména **epistemických struktur**.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

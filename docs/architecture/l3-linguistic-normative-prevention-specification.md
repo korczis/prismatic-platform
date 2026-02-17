@@ -560,3 +560,10 @@ The L3 Linguistic Layer provides comprehensive protection against normative lang
 **Document Version**: 1.0.0
 **Last Updated**: 2025-12-25
 **Maintained By**: Prismatic Platform Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

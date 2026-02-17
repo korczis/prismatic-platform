@@ -139,3 +139,9 @@ All L2 Neural operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no
 - [OSINT Sources](@/osint/_index.md) -- Intelligence sources analyzed by neural pattern recognition
 - [Color Teams](@/teams/_index.md) -- Adversarial-defensive teams using neural anomaly detection
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

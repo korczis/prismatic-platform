@@ -309,3 +309,10 @@ The observability system monitors itself:
 - API endpoint usage tracking
 
 This ensures the monitoring system remains reliable and performant.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

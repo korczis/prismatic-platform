@@ -1002,3 +1002,10 @@ You are embarking on a journey that will make you a better thinker, a more indep
 **Community**: https://community.prismatic-platform.com
 
 **Remember: You are the ultimate authority over your own mind. Use these tools to preserve and enhance that authority.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

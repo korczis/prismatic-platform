@@ -223,3 +223,10 @@ config :sparkline, :swagger_base_url,
 **Report Generated**: 2026-01-24 22:35:00 UTC
 **Authority**: READ-ONLY AUDIT (No modifications made)
 **Classification**: CONFIGURATION ANALYSIS COMPLETE
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

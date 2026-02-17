@@ -189,3 +189,10 @@ The system emits these events for monitoring:
 - Production ready
 
 The system now has full image resizing capabilities while maintaining stability and performance guarantees.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

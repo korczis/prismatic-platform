@@ -8,3 +8,10 @@
 - **[Architecture Guide](../../../CLAUDE.md)** - System architecture
 
 Generic helper functions, macro utilities, DSL helpers, type guards
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

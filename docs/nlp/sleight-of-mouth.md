@@ -333,3 +333,10 @@ S rostoucím zaměřením na kognitivní flexibilitu jako klíčovou kompetenci 
 - **Universal quantifiers** - absolutní výrazy jako "vždy", "nikdy", "všichni", jež často indikují limitující přesvědčení - [Odkaz do glosáře](/glossary/universal_quantifiers.md)
 
 Doufám, že nyní jsou reference a glosář viditelné. Pokud byste chtěli ještě nějaké úpravy nebo doplnění k dokumentu o Sleight of Mouth, dejte mi prosím vědět.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -777,3 +777,10 @@ end
 - [ ] Contributing guidelines
 
 This enhanced architecture specification provides the bulletproof foundation for Prismatic, leveraging advanced Elixir/BEAM features while maintaining SOLID principles and comprehensive testing. The system is designed for reliability, scalability, and maintainability from day one.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

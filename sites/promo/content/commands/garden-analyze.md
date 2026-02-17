@@ -234,3 +234,10 @@ The GARDEN analysis system embodies the [NABLA Infinity](@/glossary/nabla-infini
 - [/agents](@/commands/agents.md) - List and manage agent ecosystem with status monitoring
 - [/analyze](@/commands/analyze.md) - System architecture analysis with dependency mapping
 - [/evolve](@/commands/evolve.md) - Living AIAD ecosystem evolution with 5-phase cycle
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

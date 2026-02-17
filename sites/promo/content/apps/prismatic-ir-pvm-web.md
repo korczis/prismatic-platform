@@ -235,3 +235,10 @@ Integration tests exercise the full pipeline from IR PVM engine events through P
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Foundation for live case state streaming
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-source evidence fusion displayed through the viewer
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Dashboard performance observability
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

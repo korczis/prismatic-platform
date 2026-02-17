@@ -583,3 +583,10 @@ enforcement:
 *White Hacking Mycelial Pattern v2.0.0 -- Constructive Verification Through Network Intelligence*
 *Domain: white-hacking | Doctrine: NO MERCY, NO DOUBTS | Generation: 18*
 *Last Updated: 2026-01-31*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

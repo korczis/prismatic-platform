@@ -510,3 +510,10 @@ Phase 3 Proof → READY TO COMPLETE
 *Generated after fixing Phase 2 Discovery network analysis failure*
 *Working Directory: `/Users/linhnguyen/dev/prismatic-platform/perimeter_standalone`*
 *Runtime Proof: Complete with HTTP 201 response and database persistence verification*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

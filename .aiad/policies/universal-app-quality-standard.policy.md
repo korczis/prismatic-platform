@@ -1924,3 +1924,10 @@ enforcement:
 *This document is the SINGLE SOURCE OF TRUTH for quality requirements across the Prismatic Platform. NO MERCY, NO DOUBTS.*
 
 *Universal App Quality Standard v1.0.0 | 2026-02-07 | ARCHER SUPREME*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

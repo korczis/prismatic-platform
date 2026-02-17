@@ -91,3 +91,10 @@ Temporal correlation aligns events across registries to detect meaningful patter
 ## Enforcement
 
 All Czech business intelligence operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No entity profile is released without cross-registry validation. Ownership chain reconstructions must include confidence scores at each level and explicitly flag incomplete chains. Risk assessments must document the evidence basis for each risk indicator. Financial analysis requires verification against filed financial statements rather than relying solely on aggregated data. Intelligence products that affect regulatory compliance decisions must pass [Trinity Gate](@/glossary/trinity-gate.md) validation before distribution.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

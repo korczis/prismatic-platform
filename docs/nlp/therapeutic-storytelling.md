@@ -278,3 +278,10 @@ Tyto kontraindikace a adaptace zdůrazňují důležitost individualizovaného p
 - **[Transderivační vyhledávání](/glossary/transderivational-search)** - nevědomý proces, kterým mysl hledá osobní význam ve sděleních a příbězích
 - **[Trance stav](/glossary/trance-state)** - změněný stav vědomí charakterizovaný zúženou pozorností a zvýšenou sugestibilitou
 - **[Zrcadlové neurony](/glossary/mirror-neurons)** - neurony, které se aktivují jak při provádění určité akce, tak při pozorování stejné akce prováděné někým jiným
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

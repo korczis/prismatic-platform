@@ -301,3 +301,10 @@ The platform's compliance pipeline automatically queries ARES as part of multi-s
 - [Hlidac statu](@/osint/hlidac-statu.md) - Government watchdog with risk analytics
 - [CUZK](@/osint/cuzk.md) - Cadastral office for property ownership
 - [EU Sanctions](@/osint/eu-sanctions.md) - EU sanctions list for entity screening
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

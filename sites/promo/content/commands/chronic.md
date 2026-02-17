@@ -286,3 +286,10 @@ The command implements the NABLA framework's Provenance Mandatory axiom: all doc
 - [/compress](@/commands/compress.md) - Intelligent document compression with 4-level ratios
 - [/fix](@/commands/fix.md) - Bug fix implementation with mandatory [regression tests](@/capabilities/regression-tests.md)
 - [/refactor](@/commands/refactor.md) - Safe refactoring with zero-regression guarantee
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

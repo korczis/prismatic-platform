@@ -156,3 +156,10 @@ No special deployment steps required. The code is now release-safe and will work
 - Production (Fly.io release, FLY_APP_NAME=sparkline)
 
 The incident is resolved with defensive programming that prevents both the primary Mix.env() crash and secondary JSON encoding failures.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

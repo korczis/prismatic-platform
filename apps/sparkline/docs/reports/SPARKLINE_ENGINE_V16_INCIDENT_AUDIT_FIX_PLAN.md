@@ -544,3 +544,10 @@ end
 **Author**: Incident Response Team
 **Date**: 2024-01-20
 **Classification**: P0 Critical - Production Impact
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -214,3 +214,10 @@ config :prismatic_consolidation, PrismaticConsolidation.Architect,
 - [QDP](@/glossary/qdp.md) -- Quality Debt Points measurement
 - [Quality Gates](@/glossary/quality-gates.md) -- Platform quality enforcement
 - [AIAD Standard](@/glossary/aiad.md) -- Agent design specification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

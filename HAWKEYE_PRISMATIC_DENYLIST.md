@@ -334,3 +334,10 @@ hawkeye_isolation_check:
 
 *This document is MANDATORY reading for all Hawkeye developers.*
 *Violations will be tracked and reported to management.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

@@ -216,3 +216,10 @@ Application.started_applications()
 ---
 
 *Evolved from production debugging session 2025-11-29*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

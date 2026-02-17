@@ -183,3 +183,10 @@ Context management operates under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-d
 - [context-compression-enforcer-agent](@/agents/context-compression-enforcer-agent.md) -- Compression policy enforcement
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Monitoring infrastructure
 - [AIAD Standard](@/glossary/aiad.md) -- Agent design specification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

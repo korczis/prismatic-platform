@@ -99,3 +99,10 @@ Health alerts are categorized by severity and routed through appropriate notific
 ## Enforcement
 
 The Health Monitoring Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Health claims must be backed by measurable [telemetry](@/glossary/telemetry.md) data from independent sources. No component is considered healthy without active verification. Monitoring gaps are treated as L2 violations requiring immediate coverage expansion. Health alert suppression without documented justification is forbidden. Automated remediation actions are logged with full context for post-incident review.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

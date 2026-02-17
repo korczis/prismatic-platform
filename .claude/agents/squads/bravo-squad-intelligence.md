@@ -79,3 +79,9 @@ This agent supports ARCHER SUPREME Wave 4 4-squad coordination framework:
 
 ---
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

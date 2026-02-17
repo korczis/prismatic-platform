@@ -270,3 +270,9 @@ mix promo.enhance --dry-run
 - Identified Zola constraints (no taxonomies in sections, no date in _index.md)
 - Build verified: 1,040 pages, 0 errors, ~6s
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

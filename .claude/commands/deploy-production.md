@@ -232,3 +232,10 @@ This command orchestrates multiple specialized agents:
 - ✅ Clustering is operational (if configured)
 - ✅ Application responds to requests
 - ✅ No errors in logs for 5 minutes post-deploy
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

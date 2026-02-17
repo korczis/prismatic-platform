@@ -447,3 +447,10 @@ command-spec:
 **Implementation**: Zero Exceptions - Zero Bypasses
 
 *"Brutal enforcement ensures perfect compliance."*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

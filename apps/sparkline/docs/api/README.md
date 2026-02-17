@@ -409,3 +409,10 @@ The API emits telemetry for monitoring:
 Copyright © 2026 Sparkline. All rights reserved.
 
 API usage is subject to the [Sparkline Terms of Service](https://sparkline.com/terms).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

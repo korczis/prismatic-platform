@@ -70,3 +70,10 @@ config :prismatic_browser,
   pool_size: 5,
   timeout: 30_000
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -16,3 +16,10 @@ Engaging M&A Deal Manager for deal creation and workflow initialization...
 **Timeline**: 90 days (default)
 **Data Storage**: ENFORCED to data/presales/ma/deals/
 **Workflow**: AUTOMATIC ACTIVATION
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

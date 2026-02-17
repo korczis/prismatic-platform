@@ -485,3 +485,10 @@ Emit:
 ## Author
 
 Claude (Anthropic AI) - Architectural specification for knowledge audit agent
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

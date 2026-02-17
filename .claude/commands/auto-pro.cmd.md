@@ -226,3 +226,10 @@ Meta-Cognitive Reflection 🤔
 **Status**: REVOLUTIONARY - CUTTING EDGE INTELLIGENCE
 **Authority**: ARCHER SUPREME ULTIMATE - UNLIMITED INNOVATION
 **Next Evolution**: Quantum-biological hybrid intelligence integration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

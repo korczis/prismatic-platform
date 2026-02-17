@@ -216,3 +216,10 @@ enforcement:
 ---
 
 *Gray Hacking Epistemic Model v1.0.0 -- "Surface the ambiguity. Let others resolve it."*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

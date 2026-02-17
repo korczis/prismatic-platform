@@ -736,3 +736,10 @@ You're now ready to make meaningful contributions to Prismatic! Choose a path:
 - **🎨 UI/UX Contributor**: Work on the Phoenix web interface
 
 **Remember**: Every expert was once a beginner. Take your time, ask questions, and enjoy the journey of learning this powerful codebase!
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

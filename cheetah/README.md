@@ -515,3 +515,10 @@ For technical questions:
 
 **Status:** ✅ Production-Ready MVP with Full Integration & Auto-Recovery
 **Build:** Passing | **Tests:** 30/30 ✅ (100% coverage) | **Files:** 15 Swift files | **Lines:** ~3,000
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

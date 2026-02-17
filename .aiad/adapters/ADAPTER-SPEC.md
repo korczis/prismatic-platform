@@ -600,3 +600,10 @@ end
 **Next**: Implement adapters (W6.2-W6.4)
 
 *Last Updated: 2025-11-11*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

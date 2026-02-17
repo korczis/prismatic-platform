@@ -245,3 +245,10 @@ CQRS adds complexity and should be applied selectively. The Prismatic Platform a
 
 - [Architecture](@/architecture/_index.md) -- Platform design patterns and CQRS implementation
 - [Apps](@/apps/_index.md) -- Umbrella application structure reflecting CQRS boundaries
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

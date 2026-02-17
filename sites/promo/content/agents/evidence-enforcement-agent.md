@@ -125,3 +125,10 @@ The Evidence Enforcement Agent operates under the [NO MERCY, NO DOUBTS](@/glossa
 - [**coverage-enforcement-supreme-agent**](@/agents/coverage-enforcement-supreme-agent.md) (L3) - Test coverage enforcement and threshold management
 - [**formal-validator**](@/agents/formal-validator.md) (L3) - Lean4 formal proof generation and verification
 - [**cascade-quality-specialist**](@/agents/cascade-quality-specialist.md) (L3) - CASCADE pattern detection and quality improvement
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -193,3 +193,10 @@ config :prismatic_agents, PrismaticAgents.DXBrutalist.Analyst,
 - [**code-review-specialist-agent-v20**](@/agents/code-review-specialist-agent-v20.md) - Code review operations producing DX-relevant quality signals
 - [Quality Gates](@/glossary/quality-gates.md) - Pre-commit enforcement pipeline measured by brutalist analysis
 - [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) - Doctrine governing the uncompromising nature of brutalist assessments
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

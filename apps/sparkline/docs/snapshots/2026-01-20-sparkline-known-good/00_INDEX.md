@@ -90,3 +90,10 @@ Sparkline is an **AI-powered content analysis API** that predicts viral potentia
 **Evidence Sources**: Git repository, test results, configuration files, API contracts
 **Confidence Level**: HIGH (extensive evidence-based validation)
 **Next Review**: Recommend after next major engine update or breaking changes
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

@@ -75,3 +75,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **🚀 SPEED ADVANTAGE: 24 HOURS VS. PALANTIR'S 24 MONTHS (365X FASTER)**
 **💨 MARKET DISRUPTION: $3.5B SPEED INTELLIGENCE MARKET OPPORTUNITY**
 **💡 CRITICAL INSIGHT: PALANTIR'S SLOW DEPLOYMENT IS OUR SPEED OPPORTUNITY**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

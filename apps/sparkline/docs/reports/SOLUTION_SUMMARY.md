@@ -69,3 +69,10 @@ The fix has been verified to work with:
 
 ## Status: COMPLETE ✅
 The analysis results now properly display in the UI after form submission and redirect.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -235,3 +235,10 @@ Examples:
 - [Semantic Versioning Policy](semantic-versioning.md)
 - [CI/CD Implementation](ci-cd-implementation.md)
 - [Git Hooks Complete](git-hooks-complete.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

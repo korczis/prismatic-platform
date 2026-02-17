@@ -83,3 +83,10 @@ curl -X POST http://localhost:4004/api/v1/perimeter/discover \
 - **Dispatch**: `apps/prismatic_api/lib/prismatic_api/dispatch_controller.ex`
 - **OpenAPI spec**: `apps/prismatic_api/lib/prismatic_api/api_spec.ex`
 - **Docs**: `apps/prismatic_api/CLAUDE.md`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

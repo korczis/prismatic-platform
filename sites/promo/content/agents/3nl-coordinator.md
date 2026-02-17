@@ -124,3 +124,10 @@ All 3NL reasoning operations are governed by the [NO MERCY, NO DOUBTS](@/glossar
 - [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Platform capability for automatic recovery from failures
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Cross-agent coordination for multi-step intelligence operations
 - [Architecture Overview](@/architecture/_index.md) -- Platform architecture and design patterns
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

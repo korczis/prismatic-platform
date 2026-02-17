@@ -2035,3 +2035,10 @@ This comprehensive UI/UX design specification provides everything needed to buil
 3. Test accessibility with screen readers and keyboard navigation
 4. Validate responsive layouts on multiple devices
 5. Performance testing with real-time data streams
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -897,3 +897,10 @@ But this should be avoided in production.
 - **Phase 4**: Deployment - 1 hour
 
 **Total**: ~8 hours of implementation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

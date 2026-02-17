@@ -106,3 +106,10 @@ The 100% test coverage initiative has resulted in a robust, secure, and maintain
 **Report generated:** 2025-10-16  
 **Maintainer:** korczis  
 **Location:** [`TEST_COVERAGE_REPORT.md`](TEST_COVERAGE_REPORT.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

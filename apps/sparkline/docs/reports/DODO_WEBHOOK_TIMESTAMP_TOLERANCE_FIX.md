@@ -97,3 +97,10 @@ If issues occur, revert the changes in `webhook_verification.ex` to the original
 - ✅ Production security maintained (5-minute window)
 - ✅ Clear audit trail in logs for all webhook verifications
 - ✅ All existing tests pass
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

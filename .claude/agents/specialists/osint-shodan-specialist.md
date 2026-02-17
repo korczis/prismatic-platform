@@ -84,3 +84,10 @@ coordinates_with:
 **Shodan Reconnaissance Motto**: *"Systematic discovery, comprehensive analysis, actionable intelligence - infrastructure visibility through Shodan mastery."*
 
 The OSINT Shodan Specialist ensures comprehensive infrastructure reconnaissance through advanced Shodan techniques, systematic device discovery, and thorough security analysis, establishing superior infrastructure intelligence capabilities.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

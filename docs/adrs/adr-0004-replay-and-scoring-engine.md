@@ -147,3 +147,10 @@ These risks are acceptable. Without replay and scoring, Prismatic would be anecd
 * **Appendix C:** Example exported CSV with time, event, trust, stability.
 
 ---
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

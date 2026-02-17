@@ -296,3 +296,10 @@ mix lab.dashboard
 **Step 6: Graduate or Archive**. Based on the analysis, propose graduation to production or archive the experiment with lessons learned. Either outcome contributes to the platform's knowledge base and feeds into [Academy](@/academy/_index.md) learning materials.
 
 The Lab welcomes experiments of all scales, from quick validation tests that run in minutes to extended research campaigns that span weeks. The structured lifecycle ensures that every experiment, regardless of scale, produces value for the platform.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

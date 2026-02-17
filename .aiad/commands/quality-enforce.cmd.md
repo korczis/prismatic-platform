@@ -139,3 +139,10 @@ Proof of regression test implementation - Quality gate verification results
 **ENFORCEMENT NOTICE**: This command enforces ABSOLUTE quality requirements. NO task is complete
 without satisfying progressive elimination and regression test requirements. Quality violations will
 be escalated to Supreme Command.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

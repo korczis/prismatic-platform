@@ -151,3 +151,10 @@ ARCHER SUPREME DX COMMANDER operates under the [NO MERCY, NO DOUBTS](@/glossary/
 - [Applications](@/apps/_index.md) -- 90+ umbrella applications under DX monitoring
 - [Technologies](@/technologies/_index.md) -- Technology stack including developer tools
 - [Glossary](@/glossary/_index.md) -- Technical terminology and concepts
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

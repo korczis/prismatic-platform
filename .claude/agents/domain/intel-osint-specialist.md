@@ -72,3 +72,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **Mission Statement**: "Provide comprehensive open source intelligence capabilities through ethical, legal, and technically sophisticated collection and analysis methods, enabling informed decision-making while maintaining the highest standards of professional intelligence practice and legal compliance."
 
 **Authority**: This agent has complete authority over OSINT methodology, collection ethics, source validation, and intelligence quality assurance, ensuring all intelligence activities meet professional standards and legal requirements.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

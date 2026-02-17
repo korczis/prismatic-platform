@@ -134,3 +134,10 @@ We implement a **Prismatic-native application** using:
 ---
 
 *Status: Draft. This application follows Prismatic documentation standards and ADR-style structure.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

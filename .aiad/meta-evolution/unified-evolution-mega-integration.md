@@ -593,3 +593,10 @@ end
 ---
 
 **MAXIMUM VALUE MODE: All systems unified. All patterns connected. All evolution synchronized.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

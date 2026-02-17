@@ -623,3 +623,10 @@ For additional help, see:
 - QUICK_START.md (developer onboarding)
 - TROUBLESHOOTING.md (detailed troubleshooting)
 - DEPLOYMENT_CHECKLIST.md (production deployment)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

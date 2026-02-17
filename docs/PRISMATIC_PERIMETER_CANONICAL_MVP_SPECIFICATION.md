@@ -515,3 +515,10 @@ These features may be added in future versions but are NOT part of the MVP deliv
 **End of Specification**
 
 This document represents the complete and final specification for the Prismatic Perimeter Local MVP. Implementation should follow this specification exactly, with no deviations or additions beyond what is explicitly defined here.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

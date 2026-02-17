@@ -276,3 +276,10 @@ end
 - [Technologies](@/technologies/_index.md) - Technology stack details
 - [Architecture](@/architecture/_index.md) - Platform architecture overview
 - [Apps](@/apps/_index.md) - Umbrella applications using ETS across the platform
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

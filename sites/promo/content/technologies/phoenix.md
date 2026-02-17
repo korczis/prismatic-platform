@@ -253,3 +253,10 @@ Phoenix's combination of raw performance, native real-time support, and the BEAM
 - [prismatic_web](@/apps/prismatic-web.md) - Main web interface (port 4000) with all LiveView dashboards
 - [prismatic_api](@/apps/prismatic-api.md) - REST API gateway (port 4004) with auto-introspecting OpenAPI
 - [prismatic_perimeter](@/apps/prismatic-perimeter.md) - EASM module with Phoenix-powered dashboards
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

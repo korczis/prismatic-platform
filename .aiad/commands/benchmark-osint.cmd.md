@@ -270,3 +270,10 @@ deployment
 (OSINT quality assurance) **Validation**: 840 benchmarks across 7 adapter categories (ENFORCED 7±2
 per adapter) **Innovation**: Miller's Law test suite design + auto-report generation + comprehensive
 adapter coverage
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

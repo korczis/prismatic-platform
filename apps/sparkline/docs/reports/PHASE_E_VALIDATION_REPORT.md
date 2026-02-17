@@ -434,3 +434,10 @@ WHERE ct.id IS NULL
 **Production Ready**: YES (with monitoring)
 **Deployment Gate**: PASSED
 **Next Steps**: Deploy to staging → Production deployment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

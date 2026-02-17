@@ -174,3 +174,10 @@ When the adapter detects that the active file is Elixir, it applies platform-spe
 ## Enforcement
 
 The LLM Zed Adapter operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. All generated code must pass quality validation before being presented to the developer. Elixir code responses are validated against Credo and compilation requirements. Cost tracking is mandatory for every request, enabling accurate budget attribution. The adapter inherits all quality and security constraints from the platform's LLM infrastructure, ensuring that editor-originated requests receive the same governance as programmatic requests.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

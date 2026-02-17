@@ -316,3 +316,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/czech-autocrawler-supreme](@/commands/czech-autocrawler-supreme.md) - Czech Registry intelligence (uses Meilisearch indexes)
 - [/connect](@/commands/connect.md) - MCP server connection management across 14+ servers
 - [/agents](@/commands/agents.md) - List and manage agent ecosystem with status monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

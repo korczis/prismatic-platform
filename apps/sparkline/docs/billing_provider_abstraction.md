@@ -266,3 +266,10 @@ For questions or issues with the billing provider abstraction:
 2. Review provider-specific documentation
 3. Check test files for usage examples
 4. Contact the platform team for assistance
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

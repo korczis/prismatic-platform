@@ -279,3 +279,10 @@ Digital profile analysis supports employee vetting requirements:
 **Classification**: DOMAIN EXPERTISE
 **Domain**: OSINT / Employee Intelligence
 **Operation**: CZECH SHIELD - OSINT Digital Footprint Enhancement
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

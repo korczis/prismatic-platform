@@ -108,3 +108,10 @@ The model selector supports configurable selection strategies for different oper
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that model selection never produces requests to models that cannot meet the stated quality requirements. No cost optimization bypasses quality minimums. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that capability profiles are based on measured performance data, not assumed capabilities. Every profile claim is backed by benchmark or monitoring evidence.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -142,3 +142,10 @@ GET /api/v1/drift/detections?tenant_id=tenant-123&system_id=model-v2&detected=tr
 ## Conclusion
 
 The DriftController is now fully integrated with the drift detection engine and database storage layer. The implementation is production-ready with proper error handling, validation, tenant isolation, and comprehensive test coverage. All TODOs in the controller have been resolved with working implementations.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

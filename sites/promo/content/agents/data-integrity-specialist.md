@@ -202,3 +202,10 @@ config :prismatic_infrastructure, Prismatic.Infrastructure.DataIntegrity.Special
 - [data-migration-architect](@/agents/data-migration-architect.md) -- Migration integrity validation
 - [NO MERCY, NO DOUBTS Doctrine](@/glossary/no-mercy-no-doubts.md) -- Quality enforcement framework
 - [NABLA Infinity Framework](@/glossary/nabla-infinity.md) -- Epistemic quality standards
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

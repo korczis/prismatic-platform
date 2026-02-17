@@ -85,3 +85,10 @@ Each ∇⁰ signal includes metadata:
 ---
 
 *This chapter establishes the foundational perceptual layer that anchors all higher-order introspective processes in the Nabla-Infinity framework.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

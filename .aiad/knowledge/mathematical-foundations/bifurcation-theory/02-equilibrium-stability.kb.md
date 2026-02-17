@@ -388,3 +388,10 @@ Watch for these signs approaching a bifurcation:
 ---
 
 **Tags**: `stability`, `equilibrium`, `eigenvalues`, `lyapunov`, `bifurcation-foundation`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

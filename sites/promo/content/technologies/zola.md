@@ -240,3 +240,10 @@ Understanding the distinction between section indexes and regular pages is criti
 
 - This promotional site is built with Zola and deployed to GitHub Pages and GitLab Pages
 - Content is maintained separately from the main Prismatic Platform codebase for security isolation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

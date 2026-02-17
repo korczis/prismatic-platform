@@ -367,3 +367,10 @@ recursive_learning_hierarchy:
 **Status**: ACTIVE - Meta-Learning Evolution Enabled
 
 *Revolutionary meta-learning evolution engine providing meta-cognitive learning, recursive learning enhancement, and transcendent learning cultivation for unprecedented learning transcendence achievement.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

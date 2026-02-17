@@ -119,3 +119,10 @@ This pattern integrates with the mycelial network for:
 ## Version History
 
 - v1.0.0 (2025-12-17): Initial implementation via /evolve-mycelialize Issue #213
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

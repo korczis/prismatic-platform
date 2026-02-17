@@ -814,3 +814,10 @@ IO.inspect(estimate)
 
 **Document Status**: READY FOR REVIEW
 **Next Action**: Review with team, prioritize phases, begin Phase 1 implementation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

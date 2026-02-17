@@ -289,3 +289,10 @@ test/llm/ollama_client_test.exs - Add @tag :integration
 **Status**: READY FOR APPROVAL
 **Priority**: HIGH
 **Confidence**: 95%
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

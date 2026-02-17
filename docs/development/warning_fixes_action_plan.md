@@ -778,3 +778,10 @@ Create TODO files after each phase:
 **Prepared by**: Elixir Core Specialist
 **For**: Prismatic Platform Development Team
 **Priority**: Critical - Start Phase 1 immediately
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

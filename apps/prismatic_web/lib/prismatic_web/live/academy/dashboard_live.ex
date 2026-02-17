@@ -47,13 +47,24 @@ defmodule PrismaticWeb.Academy.DashboardLive do
         </ol>
       </nav>
       <!-- Header -->
-      <div class="mb-8">
-        <h1 class="text-3xl font-bold text-white">
-          Prismatic Academy
-        </h1>
-        <p class="mt-2 text-gray-400">
-          Interactive learning platform with evidence-based cases and real-world scenarios
-        </p>
+      <div class="mb-8 flex justify-between items-start">
+        <div>
+          <h1 class="text-3xl font-bold text-white">
+            Prismatic Academy
+          </h1>
+          <p class="mt-2 text-gray-400">
+            Interactive learning platform with evidence-based cases and real-world scenarios
+          </p>
+        </div>
+        <.link
+          navigate="/ide"
+          class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-900"
+        >
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+          </svg>
+          Launch IDE
+        </.link>
       </div>
       <!-- Stats Grid -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">

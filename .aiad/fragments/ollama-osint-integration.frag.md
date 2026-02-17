@@ -205,3 +205,10 @@ This pattern should propagate to:
 **Fragment Status**: ACTIVE
 **Propagation Signal**: growth_opportunity (STRONG)
 **Last Updated**: 2026-01-21
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

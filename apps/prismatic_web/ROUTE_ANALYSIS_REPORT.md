@@ -295,3 +295,10 @@ The Prismatic Platform has a comprehensive routing system with:
 **Analysis Tool**: Claude Code (Phoenix LiveView Specialist)
 **Platform Version**: Prismatic Platform v1.0
 **Router File**: `/Users/korczis/dev/prismatic-platform/apps/prismatic_web/lib/prismatic_web/router.ex`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

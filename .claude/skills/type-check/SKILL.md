@@ -92,3 +92,10 @@ mix dialyzer
 - **PLT file**: `priv/plts/dialyzer.plt`
 - **Dialyzer config**: `apps/*/mix.exs` (dialyzer section)
 - **Build cache**: `_build/dev/lib/*/`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

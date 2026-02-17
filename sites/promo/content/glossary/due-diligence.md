@@ -32,3 +32,10 @@ The [Labs](/labs) page includes a DD Investigation tile for quick access to case
 - [Triple-Check](@/glossary/triple-check.md) - Three-source cross-validation methodology
 - [Risk Score](@/glossary/risk-score.md) - Quantified risk assessment output
 - [Knowledge Graph](@/glossary/knowledge-graph.md) - Graph structure storing entity relationships
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

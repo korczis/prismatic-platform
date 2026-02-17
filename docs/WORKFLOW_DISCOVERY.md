@@ -247,3 +247,10 @@ head -50 .claude/workflows/WORKFLOW_NAME.md
 ---
 
 *CHARLIE Squad - Developer Experience Excellence*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

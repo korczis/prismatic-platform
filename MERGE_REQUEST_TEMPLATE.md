@@ -90,3 +90,9 @@ end
 **Approved By**: _Pending review_
 **Merged At**: _Pending_
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

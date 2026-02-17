@@ -187,3 +187,10 @@ Based on IDEA-0013: Behavioral Expression Framework
 ---
 
 *Documentation generated for Prismatic Platform Modalities Framework.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

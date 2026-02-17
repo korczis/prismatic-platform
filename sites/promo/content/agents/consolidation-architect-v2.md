@@ -214,3 +214,10 @@ config :prismatic_consolidation, PrismaticConsolidation.ArchitectV2,
 - [QDP](@/glossary/qdp.md) -- Quality Debt Points measurement system
 - [Property-Based Testing](@/glossary/property-based-testing.md) -- Behavioral equivalence verification
 - [AIAD Standard](@/glossary/aiad.md) -- Agent design specification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

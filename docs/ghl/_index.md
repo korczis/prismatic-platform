@@ -69,3 +69,10 @@ Supporting materials including the formal Oath of Licensed Invocation and visual
 ---
 
 *Navigate through the organized sections above to explore the complete license framework.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](README.md)

@@ -184,3 +184,10 @@ The AIAD specification at `.aiad/agents/aiad-agent-session.agent.md` defines L3 
 - [Architecture Overview](@/architecture/_index.md) -- Platform architecture including session lifecycle
 - [Commands](@/commands/_index.md) -- Session-related commands and slash operations
 - [Glossary](@/glossary/_index.md) -- Technical terminology and concepts
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

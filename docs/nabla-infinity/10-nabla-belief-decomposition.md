@@ -123,3 +123,10 @@ Safely fragments rigid beliefs; exposes trauma nodes; supports guided reconstruc
 ## 🖥 UI
 
 - Safe mode banners; stepwise decomposition UI; consent checkpoints.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

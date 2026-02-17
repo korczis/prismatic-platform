@@ -95,3 +95,10 @@ Alternative hypothesis evaluation documents the alternative explanations that we
 ## Enforcement
 
 All Delta Force operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No intelligence assessment is released without meeting Trinity Gate validation. Evidence chains must be complete and auditable. Confidence scores must be calibrated and documented. Contradictions must be preserved and presented. Operational security protocols are mandatory for all active investigations. Intelligence products must include alternative hypothesis evaluation. The NABLA Signal Plurality axiom requires that critical assessments draw from at least three independent source domains.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

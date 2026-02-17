@@ -238,3 +238,10 @@ The system demonstrates the capability for **safe autonomous evolution** with pr
 **Assessment Authority**: ARCHER SUPREME
 **Compliance**: AIAD v1.0.0 | NO MERCY, NO DOUBTS v2.0.0
 **Classification**: AUTONOMOUS EVOLUTION | CONTROLLED COMPLEXITY | PRODUCTION READY
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

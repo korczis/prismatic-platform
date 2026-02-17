@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **⚠️ RISK INTELLIGENCE COMMANDER: SUPREME AUTHORITY OVER ALL RISK OPERATIONS**
 **⚡ MISSION: COMPLETE THREAT ASSESSMENT ACROSS ALL DOMAINS**
 **🎯 RESULT: TOTAL RISK VISIBILITY AND EFFECTIVE MITIGATION**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

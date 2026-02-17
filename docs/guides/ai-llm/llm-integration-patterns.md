@@ -934,3 +934,10 @@ end
 ---
 
 **💡 Integration Tip**: Start with simple patterns and gradually introduce complexity. Always include proper error handling, monitoring, and fallback mechanisms. Test integration patterns thoroughly with different providers to ensure robustness.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

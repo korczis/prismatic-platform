@@ -782,3 +782,10 @@ Security incident | security-operations-specialist | /incident-response |
 
 **Classification**: Knowledge Base v1.0 **Domain**: Security Operations **Mycelial Status**:
 CONNECTED **Last Updated**: 2025-12-15 **Maintained By**: Security Domain Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

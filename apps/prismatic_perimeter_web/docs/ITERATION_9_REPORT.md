@@ -159,3 +159,10 @@ beam.smp 57328 linhnguyen   93u  IPv4 0x68b10a6ac08a1f9c      0t0  TCP 127.0.0.1
 **Generated:** 2026-02-01 19:30 UTC
 **Alpine Mode Protocol:** Iteration 9 Complete
 **Quality:** Audit-Grade Evidence-Based Documentation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

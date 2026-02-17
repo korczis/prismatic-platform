@@ -398,3 +398,10 @@ fly ssh console -a prismatic-prod -C '/app/bin/prismatic rpc "
 **Validation**: ✅ **PRODUCTION VERIFIED**
 
 *Specialized agent for synthesizing actionable intelligence reports from IR artifacts with multi-format data handling and contextual recommendation generation.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

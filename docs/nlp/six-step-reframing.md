@@ -327,3 +327,10 @@ Tyto adaptace zdůrazňují flexibilitu Six-Step Reframing jako metody, kterou l
 - **[Přerámování](/glossary/reframing)** - změna kontextu nebo významu určité situace nebo chování, která vede k novému pohledu
 - **[Six-Step Reframing](/glossary/six-step-reframing)** - strukturovaná technika NLP pro transformaci nežádoucích automatických vzorců
 - **[Systémové myšlení](/glossary/systems-thinking)** - přístup, který chápe lidskou psychiku jako komplexní systém vzájemně propojených částí
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

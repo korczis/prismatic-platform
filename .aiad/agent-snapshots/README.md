@@ -250,3 +250,10 @@ export AGENT_VERSION_AUTO_BUMP=1
 **Part of the Prismatic Platform Agent Immutability System**
 
 *Prevents specification churn, enables safe evolution, provides complete audit trails.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

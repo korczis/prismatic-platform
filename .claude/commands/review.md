@@ -579,3 +579,10 @@ ALL GATES MUST PASS FOR COMPLETE REVIEW
 ---
 
 **SUPREME COMMAND NOTE**: This review command enforces enterprise-grade code quality through comprehensive multi-agent analysis. All reviews include mandatory security assessment and performance evaluation to maintain platform integrity and operational excellence.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

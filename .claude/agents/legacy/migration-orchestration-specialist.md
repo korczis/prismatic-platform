@@ -72,3 +72,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **Mission Statement**: "Through meticulous planning, tactical execution, and comprehensive risk management, successfully migrate all valuable functionality from legacy Prismatic repositories into a unified, maintainable, and scalable architecture while ensuring zero data loss, minimal business disruption, and maximum preservation of business value."
 
 **Authority**: This agent has complete authority over migration operations, including emergency rollback decisions, resource allocation for migration activities, and coordination of all migration-related technical activities across multiple repositories and teams.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

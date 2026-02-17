@@ -95,3 +95,10 @@ Blue team defensive capabilities are communicated to Red team at an abstract lev
 ## Enforcement
 
 Synthesis operations are governed by the [NO MERCY](@/glossary/no-mercy.md) doctrine -- incomplete synthesis assessments, anti-metric violations, and finding routing failures are rejected without exception. The [NABLA Infinity](@/glossary/nabla-infinity.md) addiction preservation doctrine requires that uncomfortable findings, unflattering posture assessments, and inconvenient contradictions between Red and Blue perspectives are preserved and surfaced rather than smoothed over. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that all posture assessments are grounded in specific evidence from the adversarial-defensive pipeline, not in organizational narratives about security maturity. Every claim in a posture assessment references specific findings, closure evidence, or coverage metrics.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

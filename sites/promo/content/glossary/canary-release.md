@@ -310,3 +310,10 @@ end
 - [Architecture](@/architecture/_index.md) -- Release strategy architecture
 - [Technologies](@/technologies/_index.md) -- Deployment infrastructure
 - [Apps](@/apps/_index.md) -- Applications deployed via canary strategy
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

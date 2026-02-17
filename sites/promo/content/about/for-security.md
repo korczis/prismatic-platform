@@ -253,3 +253,10 @@ If you are evaluating Prismatic from a security perspective, here is what matter
 - [Color Teams](@/teams/_index.md) -- Full documentation of all 6 teams
 - [Glossary: EASM](@/glossary/easm.md) -- External Attack Surface Management explained
 - [Glossary: Color Teams](@/glossary/color-teams.md) -- Team definitions and protocols
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

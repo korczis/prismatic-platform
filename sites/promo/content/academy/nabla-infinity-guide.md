@@ -338,3 +338,10 @@ NABLA Infinity provides the epistemic foundation that ensures the platform's kno
 - [Formal Verification with Lean4](@/academy/formal-verification-guide.md) -- the formal proof layer of the Trinity Gate
 - [Color Team Security Operations](@/academy/color-team-security.md) -- NABLA axioms applied to adversarial analysis
 - [Self-Evolving Agent Ecosystems](@/academy/evolution-patterns.md) -- how NABLA governs evolutionary fitness evaluation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

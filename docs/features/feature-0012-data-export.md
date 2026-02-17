@@ -75,3 +75,10 @@ accessibility.
 - **Compatibility**: Hybrid (supports both human interaction and automated data processing).
 - **Complexity**: Medium.
 - **Automation Potential**: Full (automated data export processes and formats).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

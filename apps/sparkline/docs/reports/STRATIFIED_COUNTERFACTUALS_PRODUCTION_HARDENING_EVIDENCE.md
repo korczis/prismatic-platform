@@ -179,3 +179,10 @@ The system now fully complies with its stated contract and is ready for producti
 *Report Generated: 2026-01-20*
 *Final Version: v1.5.0*
 *Status: PRODUCTION READY*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -347,3 +347,10 @@ end
 **Generated**: 2026-02-03 19:15:00 UTC
 **Authority**: ARCHER SUPREME COMMAND
 **Classification**: PRODUCTION READY - ZERO BYPASS
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -167,3 +167,10 @@ config :sparkline, Sparkline.Mailer,
 **Mission Status**: ✅ **SUCCESSFUL**
 **Email Delivery**: ✅ **RESTORED**
 **Production Impact**: ✅ **ZERO DOWNTIME**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

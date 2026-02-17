@@ -224,3 +224,10 @@ config :prismatic_ma, Prismatic.MA.FinancialAnalyst,
 - [AIAD Standard](@/glossary/aiad.md) -- Agent specification framework
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework for evidence-based analysis
 - [SEADF](@/glossary/seadf.md) -- Self-healing for pipeline resilience
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

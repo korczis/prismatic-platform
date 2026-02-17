@@ -294,3 +294,10 @@ curl https://api.viral.expert/api/v1/dev/jwt_token
 - `tmp/audit/after_polarizing.json` - Truth constraints with decision_layer
 
 **This report contains ONLY real evidence. No placeholders. No expected samples. No guessing.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

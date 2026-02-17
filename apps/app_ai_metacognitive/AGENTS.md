@@ -94,3 +94,10 @@ Use the axiom enforcer pattern to validate all metacognitive operations against 
 ---
 
 *AI Metacognitive Agent Guide v1.0.0 | Prismatic Platform*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

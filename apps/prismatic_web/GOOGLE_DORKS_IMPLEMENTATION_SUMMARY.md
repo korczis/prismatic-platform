@@ -316,3 +316,10 @@ The design follows established Prismatic Platform patterns and can serve as a te
 **Last Updated**: 2025-10-03
 
 **Document Version**: 1.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

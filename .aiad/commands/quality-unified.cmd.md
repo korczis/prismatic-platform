@@ -203,3 +203,10 @@ All quality checks are enforced without exceptions:
 ---
 
 **Authority**: ARCHER SUPREME | **Domain**: Quality Infrastructure | **Mission**: Unified Quality Excellence
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

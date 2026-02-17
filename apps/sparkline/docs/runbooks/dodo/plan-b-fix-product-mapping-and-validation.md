@@ -238,3 +238,10 @@ curl -X POST https://api.viral.expert/api/v1/billing/checkout \
 **Report Generated**: 2025-01-17 18:47 PST
 **Operator**: ARCHER SUPREME
 **Mission Status**: PARTIALLY COMPLETE (Code fixed, deployment blocked)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

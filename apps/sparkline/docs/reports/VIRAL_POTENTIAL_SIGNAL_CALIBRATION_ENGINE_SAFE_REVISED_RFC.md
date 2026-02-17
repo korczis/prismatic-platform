@@ -293,3 +293,10 @@ confidence_multiplier = 1 / (1 + log(1 + normalized_variance × signal_strength)
 **This revised RFC incorporates all audit-mandated corrections and serves as the final technical specification for viral_potential calibration. Any deviation toward heuristics or format preferences triggers immediate deprecation.**
 
 **Engine integrity preserved. Ship with monitoring. Kill without hesitation if corrupted.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

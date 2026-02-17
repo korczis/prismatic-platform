@@ -196,3 +196,10 @@ config :prismatic_ma, Prismatic.MA.TechAssessor,
 - [AIAD Standard](@/glossary/aiad.md) -- Agent specification framework
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework for evidence-based assessment
 - [EASM](@/glossary/easm.md) -- External attack surface methodology
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

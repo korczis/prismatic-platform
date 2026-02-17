@@ -912,3 +912,10 @@ end
 ---
 
 **🔍 Analysis Tip**: Start with automated analysis to identify areas of concern, then use human expertise to validate findings and prioritize improvements. AI analysis is most effective when combined with domain knowledge and contextual understanding.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

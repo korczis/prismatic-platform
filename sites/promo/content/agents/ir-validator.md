@@ -103,3 +103,10 @@ This taxonomy enables aggregation of error patterns across workflows and over ti
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine mandates zero tolerance for validation errors. No workflow with unresolved error-level findings enters the PVM execution pipeline. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that every validation finding includes sufficient detail for the developer to understand and resolve the issue without additional investigation. Validation results include the specific location, the expected condition, the actual condition found, and a remediation suggestion.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

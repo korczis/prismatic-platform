@@ -387,3 +387,10 @@ git push --no-verify
 ---
 
 *Last Updated: 2025-11-29*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

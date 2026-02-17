@@ -258,3 +258,10 @@ config :prismatic, Prismatic.Agents.Validation.NablaEngine,
 ---
 
 **Next:** [Complete Examples Guide →](./EXAMPLES.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

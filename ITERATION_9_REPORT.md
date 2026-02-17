@@ -104,3 +104,10 @@ Shows various Prismatic applications starting (PrismaticBrowser, PrismaticLogicP
 **Complexity**: LOW - Simple conditional logic based on environment variable
 
 STOPPED — WAITING FOR HUMAN REVIEW
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

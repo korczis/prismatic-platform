@@ -284,3 +284,10 @@ end
 **Test Coverage**: 95%+
 **Property Tests**: 25 properties × 100 iterations = 2,500+ test cases
 **Performance**: All operations < 1ms
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

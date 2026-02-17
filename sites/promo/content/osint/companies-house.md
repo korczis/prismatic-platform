@@ -294,3 +294,10 @@ The Prismatic adapter implements response caching with 24-hour TTL for company p
 - [Justice.cz](@/osint/justice-cz.md) - Czech corporate details for UK-CZ connections
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Corporate entity verification in security ratings
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

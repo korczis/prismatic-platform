@@ -154,3 +154,10 @@ mix infodeska.full --broadway --max-docs 50
 The fix successfully resolves the GenServer timeout issue while maintaining all existing functionality and providing better user experience during heavy processing periods.
 
 **Status**: ✅ **COMPLETE AND TESTED**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

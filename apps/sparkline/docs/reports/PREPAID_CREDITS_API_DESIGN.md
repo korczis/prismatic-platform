@@ -475,3 +475,10 @@ This prepaid credits API design follows all established Sparkline patterns:
 - Audit trail for compliance
 
 The implementation integrates seamlessly with existing billing infrastructure while providing flexibility for users who prefer prepaid over subscriptions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

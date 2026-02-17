@@ -99,3 +99,10 @@ The coordinator enforces uniform quality standards across all AI assistant platf
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that AI-generated code meets the same quality standards regardless of originating tool. No exceptions are made for code produced through external AI platforms. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that the coordinator explicitly tracks and reports quality differences across AI tools, providing evidence-based assessments of tool effectiveness rather than assuming equivalence.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

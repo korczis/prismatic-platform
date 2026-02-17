@@ -162,3 +162,10 @@ future development ✅ **Mobile Responsiveness**: Improved responsive behavior
 
 The landing page will have a professional, consistent appearance that fully complies with Flowbite
 design standards once these changes are implemented.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../ghl/README.md)

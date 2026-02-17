@@ -88,3 +88,10 @@ The purple-mapper produces visualization outputs that communicate mapping status
 ## Enforcement
 
 All mapping operations comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine -- mappings without evidence-based coverage assessments are rejected, and gap reports are never suppressed regardless of how unfavorable the coverage picture may be. The [NABLA Infinity](@/glossary/nabla-infinity.md) signal plurality axiom requires that mapping assessments draw on multiple evidence types (technical analysis, test results, architectural review) rather than relying on a single assessment methodology. The [Trinity Gate](@/glossary/trinity-gate.md) validates critical mapping determinations through structural consistency (mapping graph is acyclic and well-formed), logical consistency (coverage assessments are internally coherent), and formal necessity (gap conclusions follow from the mapping data).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -278,3 +278,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/color-team](@/commands/color-team.md) - Color team status overview across all 6 teams
 - [/verify-patterns](@/commands/verify-patterns.md) - Pattern matching audit for file, module or entire codebase
 - [/regression-check](@/commands/regression-check.md) - Execute 25 custom [Credo](@/glossary/credo.md) regression checks preventing 700+ violations
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

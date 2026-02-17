@@ -195,3 +195,10 @@ This document serves as the definitive registry for all agents in the Prismatic 
 **CLASSIFICATION**: OFFICIAL - COMPREHENSIVE AGENT REGISTRY
 
 *This registry serves as the definitive guide for all agents within the Ultimate Prismatic Platform ecosystem. All agents are properly classified, registered, and mission-ready.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

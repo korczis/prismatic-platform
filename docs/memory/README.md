@@ -66,3 +66,10 @@ The memory system is built on a multi-layered architecture that supports differe
 ---
 
 *The memory system provides the cognitive foundation for agent learning, adaptation, and knowledge retention across the Prismatic framework.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

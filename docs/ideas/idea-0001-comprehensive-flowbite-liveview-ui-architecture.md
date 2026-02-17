@@ -345,3 +345,10 @@ _If we implement a comprehensive Flowbite-LiveView UI architecture with IRC-styl
 **Template Version:** 1.0.0  
 **Schema:** [idea.schema.json](../schemas/idea.schema.json)  
 **ADR Reference:** [ADR-0011](../adrs/adr-0011-ideas-system-architecture.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -256,3 +256,10 @@ The staging environment (`prismatic-staging.fly.dev`) receives automatic deploym
 - [Technologies](@/technologies/_index.md) - Technology stack
 - [Distributed System](@/glossary/distributed-system.md) - Multi-container distributed deployment
 - [Observability](@/glossary/observability.md) - Container health monitoring and logging
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

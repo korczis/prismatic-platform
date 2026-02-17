@@ -610,3 +610,10 @@ config :prismatic_storage_ets,
 ---
 
 _This documentation covers the ETS-based in-memory storage adapter for Prismatic Storage, providing high-performance caching and temporary storage capabilities._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

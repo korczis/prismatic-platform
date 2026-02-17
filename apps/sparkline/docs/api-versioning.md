@@ -334,3 +334,10 @@ If a new version has critical issues:
 **Last Updated**: December 30, 2024
 **Next Review**: June 30, 2025
 **Owner**: Sparkline API Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

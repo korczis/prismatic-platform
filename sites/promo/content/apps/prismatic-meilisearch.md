@@ -281,3 +281,10 @@ mix test test/prismatic_storage_meilisearch/adapter_test.exs
 - [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) -- Search spanning all data domains through multi-index queries
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Search latency and index health monitoring through telemetry
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-source data fusion populating search indexes
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

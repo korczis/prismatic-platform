@@ -382,3 +382,10 @@ development process optimized for:
 
 This approach acknowledges that great software emerges from the intersection of vision, sound
 architecture, quality implementation, and honest feedback about what actually works. w
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

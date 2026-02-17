@@ -203,5 +203,11 @@ Teď máš **čtyři živly**:
 - 👁️ Observation – vidí  
 - 🧠 Tuning – reaguje  
 - ⚙️ Optimization – učí se  
-- ♻️ Purification – čistí  
+- ♻️ Purification – čistí
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

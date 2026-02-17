@@ -184,3 +184,10 @@ The triple-check cross-validation methodology transforms due diligence from a be
 - [Confidence Scoring](@/glossary/confidence-scoring.md)
 - [Signal Plurality](@/glossary/signal-plurality.md)
 - [Contradiction Preservation](@/glossary/contradiction-preservation.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

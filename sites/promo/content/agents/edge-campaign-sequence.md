@@ -216,3 +216,10 @@ config :prismatic_agents, PrismaticAgents.ColorTeams.Gray.Edge,
 - [Color Teams](@/glossary/color-teams.md) - Six-team security operations framework within which EDGE agents operate
 - [Property-Based Testing](@/glossary/property-based-testing.md) - Testing methodology that EDGE agents generate tests for discovered boundaries
 - [NABLA Infinity](@/glossary/nabla-infinity.md) - Epistemic framework governing finding classification and evidence requirements
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

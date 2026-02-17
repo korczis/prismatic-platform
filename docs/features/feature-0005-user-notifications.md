@@ -76,3 +76,10 @@ regarding events such as account activity, system updates, and personalized mess
 - **Compatibility**: Hybrid (supports both human interaction and automated notifications).
 - **Complexity**: Medium.
 - **Automation Potential**: Full (automated generation and delivery of notifications).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

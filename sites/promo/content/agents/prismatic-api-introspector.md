@@ -181,3 +181,10 @@ JSON Response
 ## Enforcement
 
 API introspection operates under strict [NO MERCY](@/glossary/no-mercy.md) enforcement: modules without `@spec` annotations on public functions are flagged as non-compliant and excluded from the API catalog until specifications are added. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that every type mapping is verified for accuracy through round-trip validation. The [Trinity Gate](@/glossary/trinity-gate.md) validates the structural consistency of the generated OpenAPI specification, ensuring that all schema references resolve and all endpoint definitions are complete.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

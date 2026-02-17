@@ -581,3 +581,10 @@ operation :create_checkout_session,
 **Created**: January 1, 2025
 **Author**: Strategic Command
 **Classification**: Strategic Implementation Roadmap
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

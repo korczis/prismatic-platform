@@ -84,3 +84,10 @@ Message serialization format selection impacts both latency and bandwidth. The a
 ## Enforcement
 
 All real-time architecture decisions comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: latency requirements are treated as hard constraints rather than aspirational targets, and every architectural claim is backed by benchmark evidence. The [Trinity Gate](@/glossary/trinity-gate.md) validates architectural designs for structural consistency before implementation begins. Real-time infrastructure changes undergo load testing verification that confirms performance characteristics under realistic traffic patterns, ensuring that production behavior matches design expectations.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

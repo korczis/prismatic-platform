@@ -171,3 +171,10 @@
 **COORDINATION AUTHORITY:** @agent-archer-coordinator
 **TARGET VERIFICATION:** korczis@gmail.com
 **QUALITY BASELINE:** ENTERPRISE PRODUCTION STANDARDS
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

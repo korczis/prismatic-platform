@@ -151,3 +151,10 @@ Help improve these resources:
 **🔧 Quick Fix**: Most issues can be resolved by cleaning and rebuilding: `mix clean && mix deps.clean --all && mix deps.get && mix compile`
 
 **📞 Need Help?**: If these guides don't resolve your issue, check the [Community Support Guide](community-support-guide.md) for information on getting additional help.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

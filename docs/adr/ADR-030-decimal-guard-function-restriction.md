@@ -431,3 +431,10 @@ Hint: Move Decimal validation to function body:
 | Version | Date       | Author             | Changes                             |
 |---------|------------|--------------------|-------------------------------------|
 | 1.0     | 2025-10-19 | Static Gatekeeper  | Initial decision and enforcement    |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

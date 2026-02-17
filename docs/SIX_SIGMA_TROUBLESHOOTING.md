@@ -633,3 +633,10 @@ ls -la _build/dev/lib/*/ebin/*.beam | head -20
 ---
 
 **Doctrine**: NO MERCY, NO DOUBTS | **Standard**: Six Sigma (3.4 DPMO) | **Target**: 100/100
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -325,3 +325,10 @@ operational security...
 **Migration Information**: - **Source**: .claude/commands/google-hacking.md - **Migrated**:
 2025-11-13T21:04:47.461777Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
 1.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

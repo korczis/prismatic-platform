@@ -657,3 +657,10 @@ All technical claims in this document are backed by:
 
 No fabricated test results, percentages, or performance numbers are included.
 Tests marked as **NOT EXECUTED** where actual execution was not performed.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

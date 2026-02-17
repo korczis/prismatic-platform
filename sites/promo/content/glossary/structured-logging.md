@@ -310,3 +310,10 @@ end
 - [Architecture](@/architecture/_index.md) - Platform logging and observability architecture
 - [Technologies](@/technologies/_index.md) - Elixir Logger and telemetry configuration
 - [Capabilities](@/capabilities/_index.md) - Operational visibility capabilities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

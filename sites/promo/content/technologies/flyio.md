@@ -219,3 +219,10 @@ Fly.io was chosen because it is the only platform that provides native BEAM clus
 - [prismatic_api](@/apps/prismatic-api.md) - REST API gateway running on Fly.io
 - [prismatic_perimeter](@/apps/prismatic-perimeter.md) - EASM service utilizing Fly.io's global distribution
 - All 90 Prismatic Platform applications deploy as a single release to Fly.io
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

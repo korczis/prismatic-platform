@@ -75,3 +75,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **⚡ HEALTHCARE ADVANTAGE: HIPAA-NATIVE + CLINICAL AI + REGULATORY COMPLIANCE**
 **🚀 MARKET DISRUPTION: $25B HEALTHCARE INTELLIGENCE MARKET UNSERVED BY PALANTIR**
 **💡 CRITICAL INSIGHT: PALANTIR'S HEALTHCARE IGNORANCE IS OUR MASSIVE OPPORTUNITY**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

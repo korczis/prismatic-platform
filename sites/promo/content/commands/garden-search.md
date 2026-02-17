@@ -240,3 +240,10 @@ The command supports [NABLA](@/glossary/nabla-infinity.md) signal plurality by s
 - [/garden-sync](@/commands/garden-sync.md) - Synchronize GARDEN submodules to latest remote commits
 - [/investigate](@/commands/investigate.md) - Launch comprehensive [OSINT](@/glossary/osint.md) investigation across 121+ sources
 - [/git-trees](@/commands/git-trees.md) - Git tree-based codebase exploration at ~100x speed improvement
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

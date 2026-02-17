@@ -406,3 +406,10 @@ Classification: Mission Accomplished - Legendary Style
 **END OF MISSION REPORT**
 
 🏹 *"Another textbook ARCHER victory. Obviously."*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

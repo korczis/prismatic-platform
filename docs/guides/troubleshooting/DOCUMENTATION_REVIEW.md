@@ -332,3 +332,10 @@ This documentation set provides a solid foundation for community support and sho
 **Review Completed**: January 2025  
 **Next Review Due**: April 2025  
 **Documentation Status**: ✅ **PRODUCTION READY**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

@@ -173,3 +173,10 @@ The orchestrator tracks token consumption and cost across all providers to optim
 ## Enforcement
 
 The LLM Routing Orchestrator operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. All routing decisions are logged with full evidence including request profile, provider scores, and selection rationale. Cost budget overruns trigger automatic routing policy adjustments. Provider health degradation triggers immediate circuit breaker activation. No LLM request is sent to an unhealthy provider. Routing decisions maintain complete [audit trail](@/glossary/audit-trail.md) provenance for cost and quality analysis.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

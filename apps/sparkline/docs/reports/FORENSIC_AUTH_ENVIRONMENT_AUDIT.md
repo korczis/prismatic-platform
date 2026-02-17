@@ -429,3 +429,10 @@ This forensic audit reveals a well-structured authentication system with clear s
 
 ---
 *End of Forensic Audit*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

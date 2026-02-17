@@ -187,3 +187,10 @@ When the platform operates across multiple [BEAM](@/glossary/beam.md) nodes, the
 ## Enforcement
 
 All multiuser coordination operations comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: conflicting writes are never silently merged, resource claims are atomic and consistent, and session failures trigger complete resource release to prevent deadlocks. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that all conflict resolution decisions are deterministic and auditable, with full provenance chains linking resource claims to session identities and timestamps.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

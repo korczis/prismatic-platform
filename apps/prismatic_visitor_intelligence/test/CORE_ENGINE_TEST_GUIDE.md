@@ -266,3 +266,10 @@ If a golden test must be updated:
 - Test execution <30 seconds for CI suite
 - Zero flaky tests
 - Memory usage stable over time
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

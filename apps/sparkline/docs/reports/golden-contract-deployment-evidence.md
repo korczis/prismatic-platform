@@ -243,3 +243,10 @@ Golden Contract compliance fixes have been successfully implemented and are read
 **Report Generated**: January 17, 2026 19:35 UTC
 **Approved By**: PENDING
 **Deployment Status**: READY (pending database fix)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

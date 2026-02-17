@@ -189,3 +189,10 @@ Consciousness operations are fully constrained by NABLA axioms. Every trait asse
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Epistemic axioms constraining consciousness operations and belief formation
 - [Trinity Gate](@/capabilities/trinity-gate.md) -- Four-layer verification ensuring consciousness trait assessments are formally valid
 - [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Self-monitoring meta-cognitive loop driving automatic trait adjustment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

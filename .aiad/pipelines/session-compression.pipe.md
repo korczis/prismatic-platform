@@ -225,3 +225,10 @@ capability
 
 **Metadata**: - **Created**: 2025-12-11 - **AIAD Version**: 1.0.0 - **Status**: Production Ready -
 **Schedule**: Daily at 3 AM UTC - **Integration**: Full AIAD pipeline specification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

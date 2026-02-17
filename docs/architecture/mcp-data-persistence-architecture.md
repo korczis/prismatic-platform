@@ -1932,3 +1932,10 @@ config :prismatic, Prismatic.MCP,
 **End of Specification**
 
 This architecture provides a robust foundation for MCP data persistence and state management, balancing performance, reliability, and operational flexibility. Implementation should proceed incrementally, with comprehensive testing at each phase.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -346,3 +346,10 @@ Error responses are not rate-limited independently. However, repeated 401 errors
 - [Health Check](@/api/health.md) -- Verify the API is running when receiving connection errors
 
 The error handling system is validated by the [Trinity Gate](@/glossary/trinity-gate.md) to ensure consistency: every error code maps to exactly one HTTP status, every error message is actionable, and no error path leaks internal implementation details. The [Quality DNA](@/glossary/quality-dna.md) system tracks error rates and patterns to identify systemic issues before they impact consumers.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

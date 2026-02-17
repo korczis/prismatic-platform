@@ -165,3 +165,10 @@ The solution is clean, maintainable, and follows Elixir/Phoenix best practices. 
 **Risk Level**: Low
 **Impact**: High - All JWT-authenticated billing endpoints fixed
 **Quality Score**: 100/100 maintained
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -84,3 +84,10 @@ The specialist maintains performance baselines for all OSINT operations. Baselin
 ## Enforcement
 
 Benchmarking follows the [NO MERCY](@/glossary/no-mercy.md) doctrine: no performance regression is accepted without documented justification, all performance claims are backed by statistically valid measurements, and benchmark results are never manipulated to present favorable pictures. The [Trinity Gate](@/glossary/trinity-gate.md) validates that benchmark methodologies maintain structural, logical, and formal rigor.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

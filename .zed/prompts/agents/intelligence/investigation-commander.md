@@ -116,3 +116,10 @@ For investigations, I will:
 - Defensive research purposes
 
 **Investigation command ready. What target should I investigate?**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

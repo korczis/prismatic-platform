@@ -455,3 +455,10 @@ self_healing:
 **Authority**: Tactical autonomy with network-wide propagation authority
 **Doctrine**: NO MERCY, NO DOUBTS
 **Mission**: Ensure perfect GitLab state propagation across the entire mycelial intelligence network
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

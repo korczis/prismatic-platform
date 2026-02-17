@@ -316,3 +316,10 @@ Planned enhancements include machine learning-based risk pattern detection train
 - [Quality Gates](@/capabilities/quality-gates.md) -- 13-domain quality scoring with graduated response protocols from monitoring to emergency blocking
 - [No Mercy](@/capabilities/no-mercy.md) -- Zero-tolerance enforcement doctrine driving the quality floor guardian's uncompromising standards
 - [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Automatic evolution triggers and predictive pre-commit regression prevention
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

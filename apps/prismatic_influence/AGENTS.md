@@ -94,3 +94,10 @@ Use the manipulation audit pattern to detect covert influence operations, Overto
 ---
 
 *Prismatic Influence Agent Guide v1.0.0 | Prismatic Platform*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

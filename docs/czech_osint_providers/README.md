@@ -574,3 +574,10 @@ For questions and support:
 
 *Czech OSINT Providers System v1.0.0 - ARCHER SUPREME Implementation*
 *Fully mycelialized, zero stubs, 100% production-ready*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

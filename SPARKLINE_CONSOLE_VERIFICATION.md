@@ -160,3 +160,10 @@ All requirements delivered. The Sparkline Test Console is **fully operational** 
 testing.
 
 **Zero developer tools needed** - just open the browser and click buttons! 🚀
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

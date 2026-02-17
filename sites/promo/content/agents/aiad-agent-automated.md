@@ -141,3 +141,10 @@ The vulnerability check integrates with Hex.pm's security advisory feed and the 
 ## Enforcement
 
 All dependency management operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No deployment may proceed with unresolved critical vulnerabilities. The [Trinity Gate](@/glossary/trinity-gate.md) validates dependency changes across all four layers: structural consistency (dependency graph forms valid DAG), logical consistency (version constraints are satisfiable), formal necessity (no known CVEs in resolved versions), and epistemic validation (multiple vulnerability sources confirm findings). The [NABLA Infinity](@/glossary/nabla-infinity.md) Signal Plurality axiom requires that vulnerability assessments combine at least two independent sources -- Hex.pm advisories, mix_audit results, and CVE database correlations -- before any classification decision. Provenance is mandatory: every dependency recommendation traces to specific CVE identifiers, advisory sources, affected version ranges, and recommended remediation versions. Time Decay enforcement ensures that cached vulnerability data older than 24 hours is marked as potentially stale, preventing operators from acting on outdated information.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

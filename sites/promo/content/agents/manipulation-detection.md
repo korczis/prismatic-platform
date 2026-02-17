@@ -199,3 +199,10 @@ config :prismatic_safety, Prismatic.Safety.ManipulationDetection,
 - [AIAD Standard](@/glossary/aiad.md) -- Agent specification framework
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework for detection rigor
 - [Color Teams](@/glossary/color-teams.md) -- Security operations architecture
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

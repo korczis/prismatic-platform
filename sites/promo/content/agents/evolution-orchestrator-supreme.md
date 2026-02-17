@@ -125,3 +125,10 @@ All evolutionary operations execute under [NO MERCY, NO DOUBTS](@/glossary/no-me
 - [**evolution-analyzer-specialist**](@/agents/evolution-analyzer-specialist.md) (L3) - Ecosystem health assessment driving evolutionary strategy
 - [**evolution-executor-specialist**](@/agents/evolution-executor-specialist.md) (L3) - Mutation execution and verification
 - [**evolution-mycelial-fusion-commander**](@/agents/evolution-mycelial-fusion-commander.md) (L1) - Evolution-to-mycelial pattern distribution
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

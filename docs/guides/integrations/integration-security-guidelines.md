@@ -941,3 +941,10 @@ config :prismatic, :integrations,
 ---
 
 **🔗 Integration Tip**: Security for external integrations requires defense in depth—validate inputs, authenticate properly, monitor continuously, and have incident response procedures ready. Never trust external data or services completely.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

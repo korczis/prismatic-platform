@@ -689,3 +689,10 @@ A: DevOps engineers, SREs, or on-call engineer. Notify team lead within 5 minute
 ---
 
 **End of Rollback Procedure**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -141,3 +141,10 @@ end
 ## Enforcement
 
 Security mode transitions comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: once Ramon Mode is activated, all restrictions are applied atomically and without exception. No agent can operate outside the restrictions of the active security mode. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires evidence-based justification for every mode transition. The [NABLA Infinity](@/glossary/nabla-infinity.md) framework ensures that threat signals from multiple independent sources are required before escalating to higher security modes, preventing single-source false alarm escalation. The [Trinity Gate](@/glossary/trinity-gate.md) validates mode transition integrity.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

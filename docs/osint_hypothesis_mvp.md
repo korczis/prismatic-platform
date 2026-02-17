@@ -371,3 +371,10 @@ Gate decisions:
 - [Tool Installation Guide](osint_tools_install.md)
 - [Trinity Gate Architecture](architecture/trinity_gate.md)
 - [Nabla Philosophy](../philosophy/nabla.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

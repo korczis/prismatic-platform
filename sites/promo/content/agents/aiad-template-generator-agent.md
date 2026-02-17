@@ -130,3 +130,10 @@ All template generation operations are governed by the [NO MERCY, NO DOUBTS](@/g
 - [Technologies](@/technologies/_index.md) -- Technology stack informing template content
 - [Commands](@/commands/_index.md) -- Commands adapted for target project syntax
 - [Applications](@/apps/_index.md) -- Platform applications providing reference implementations
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -127,3 +127,10 @@ Transforms raw signals into first-order propositional beliefs with confidence, p
 
 - Belief table with filters (subject, predicate, confidence range).
 - Provenance explorer (graph popover).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

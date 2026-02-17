@@ -191,3 +191,10 @@ Drift detection also monitors for "creeping coupling" -- the gradual increase in
 ## Enforcement
 
 All architectural decisions comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: circular dependencies trigger immediate build failures, boundary violations block commits, and undeclared cross-application access is rejected at compile time. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that every service boundary decision is backed by cohesion and coupling analysis. Architecture drift detection runs continuously through the [SEADF](@/glossary/seadf.md) evolutionary framework, ensuring that the implemented architecture matches the designed architecture.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

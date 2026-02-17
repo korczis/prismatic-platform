@@ -77,3 +77,10 @@ After deployment, check logs:
 - **NEVER** set `DODO_SIMULATE=true` in production
 - Always ensure `DODO_API_KEY` is configured in production
 - The fix is backward compatible - existing deployments without DODO_SIMULATE will work correctly
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

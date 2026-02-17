@@ -62,3 +62,10 @@ curl -X POST https://api.prismatic.cz/api/cer/vet \
 - [CER Compliance Commander](.aiad/agents/cer-compliance-commander.agent.md)
 - [mix cer.vet](apps/prismatic_cer/lib/mix/tasks/cer.vet.ex)
 - [CER Controller](apps/prismatic_web/lib/prismatic_web/controllers/api/cer_controller.ex)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

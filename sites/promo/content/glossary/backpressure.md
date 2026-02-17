@@ -251,3 +251,10 @@ Together, these patterns create data pipelines that are resilient to load spikes
 - [Architecture](@/architecture/_index.md) -- Platform data pipeline architecture
 - [Technologies](@/technologies/_index.md) -- GenStage, Broadway, and BEAM technology details
 - [Capabilities](@/capabilities/_index.md) -- Platform data processing capabilities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

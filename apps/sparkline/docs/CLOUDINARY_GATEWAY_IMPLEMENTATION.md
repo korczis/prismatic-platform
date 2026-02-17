@@ -223,3 +223,10 @@ The Cloudinary gateway implementation provides:
 - ✅ No fallback policy for consistent behavior
 
 The implementation is production-ready and can be deployed with confidence.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

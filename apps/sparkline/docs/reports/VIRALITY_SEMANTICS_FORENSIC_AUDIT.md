@@ -245,3 +245,10 @@ viral_potential_detected: viral_potential > 0.1,  # Or keep both with OR logic
 ---
 
 **Audit Complete**: 5 critical semantic issues identified with surgical fix proposals.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

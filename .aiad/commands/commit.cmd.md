@@ -261,3 +261,10 @@ This command operates under **NO MERCY, NO DOUBTS** doctrine:
 - **GitLab Enforcement Version**: 1.0.0
 - **Authority**: COSMIC CLEARANCE - ARCHER SUPREME
 - **Last Updated**: 2026-01-28
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

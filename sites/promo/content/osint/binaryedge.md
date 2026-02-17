@@ -314,3 +314,10 @@ The platform schedules periodic BinaryEdge queries for all monitored assets, tra
 - [SecurityTrails](@/osint/securitytrails.md) - DNS and domain intelligence for infrastructure mapping
 - [FullHunt](@/osint/fullhunt.md) - Attack surface intelligence platform
 - [DNSdumpster](@/osint/dnsdumpster.md) - Free DNS reconnaissance and subdomain discovery
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

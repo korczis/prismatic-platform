@@ -198,3 +198,10 @@ The evidence-based approach to estimation directly embodies the [NABLA Infinity]
 - [/refactor](@/commands/refactor.md) - Safe refactoring with zero-regression guarantee
 - [/focus](@/commands/focus.md) - Strategic focus management and priority coordination
 - [/analyze](@/commands/analyze.md) - System architecture analysis with dependency mapping
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

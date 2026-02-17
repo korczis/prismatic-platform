@@ -193,3 +193,10 @@ Resilience decisions maintain epistemic integrity through provenance tracking. E
 - [Prismatic Storage Redis](@/apps/prismatic-storage-redis.md) -- Distributed lock and cache infrastructure supporting resilience fallbacks
 - [Prismatic Visitor Intelligence](@/apps/prismatic-visitor-intelligence.md) -- Consumer of resilience patterns for OSINT enrichment queries
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) -- EASM discovery leveraging circuit breakers for external service calls
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

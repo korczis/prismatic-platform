@@ -207,3 +207,10 @@ Phase F has successfully replaced all placeholder webhook verification with prod
 Mission Accomplished with Distinction
 Phase F Complete - Production Ready
 Strategic Success + Tactical Excellence = Mission Victory
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -73,3 +73,10 @@ This guide establishes comprehensive testing standards and practices to ensure c
 ---
 
 **📝 Note**: This is a placeholder guide that will be expanded with detailed testing strategies, code examples, and best practices specific to Elixir/Phoenix development.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

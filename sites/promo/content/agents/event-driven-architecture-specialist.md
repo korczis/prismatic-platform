@@ -96,3 +96,10 @@ The Event-Driven Architecture Specialist enforces [NO MERCY, NO DOUBTS](@/glossa
 - [**database-architecture-specialist**](@/agents/database-architecture-specialist.md) (L3) - Data modeling and database selection for event stores
 - [**distributed-systems-specialist**](@/agents/distributed-systems-specialist.md) (L3) - Distributed consistency guarantees for event systems
 - [**messaging-architecture-specialist**](@/agents/messaging-architecture-specialist.md) (L3) - Message queue patterns for event distribution
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

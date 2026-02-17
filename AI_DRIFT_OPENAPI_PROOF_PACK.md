@@ -189,3 +189,10 @@ All deliverables achieved:
 3. ✅ Proof pack with evidence
 
 The AI Drift MVP now has a fully documented API ready for frontend development.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

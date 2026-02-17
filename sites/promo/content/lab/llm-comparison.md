@@ -226,3 +226,10 @@ The local models show a characteristic strength in pattern-matching tasks (forma
 - [Multi-Agent Coordination](@/lab/multi-agent-coordination.md) -- Coordinating agents with different model backends
 - [Session Lifecycle](@/lab/session-lifecycle.md) -- Session context management across model switches
 - [Quality Evolution](@/lab/quality-evolution.md) -- Quality gates that validate LLM outputs
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -227,3 +227,10 @@ end
 - [EASM](@/glossary/easm.md) - Domain generating analytical workloads processed by DuckDB
 - [Broadway](@/glossary/broadway.md) - Data pipeline feeding analytical data into DuckDB
 - [Connection Pooling](@/glossary/connection-pooling.md) - Resource management pattern for database connections
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

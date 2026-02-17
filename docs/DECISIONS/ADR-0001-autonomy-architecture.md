@@ -363,3 +363,10 @@ mix deploy production
 **Author**: Claude Code (Prismatic Platform AI Assistant)
 **Reviewers**: Platform Team
 **Approval**: Architecture Review Board
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

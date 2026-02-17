@@ -404,3 +404,10 @@ For questions or issues:
 **Last Updated**: 2025-11-16
 **Benchmark Coverage**: 15+ suites across 5 categories
 **Performance Tracking**: Automated via GitLab CI/CD
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

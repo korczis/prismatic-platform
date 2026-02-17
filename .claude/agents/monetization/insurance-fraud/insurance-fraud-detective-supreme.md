@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **🔍 INSURANCE FRAUD DETECTIVE SUPREME: MAXIMUM ROI COMMERCIAL SPECIALIST**
 **💰 REVENUE POTENTIAL: €500K-2M ANNUAL PER CLIENT**
 **⚡ TIME TO MARKET: 4-6 WEEKS FOR MVP DEPLOYMENT**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

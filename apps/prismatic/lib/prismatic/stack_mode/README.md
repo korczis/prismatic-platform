@@ -302,3 +302,10 @@ IO.puts(stack)
 - [CLAUDE.md - Stack-Based Conversation Mode Section](../../../../CLAUDE.md#-stack-based-conversation-mode)
 - [Agent Registry](.claude/AGENT_REGISTRY.md)
 - [NO MERCY / NO DOUBTS Doctrine](.aiad/doctrine/no-mercy-no-doubts.doctrine.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

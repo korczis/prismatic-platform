@@ -1048,3 +1048,10 @@ Incident response | incident-response-specialist | /incident |
 
 **Classification**: Knowledge Base v1.0 **Domain**: DevOps Operations **Mycelial Status**: CONNECTED
 **Last Updated**: 2025-12-15 **Maintained By**: DevOps Engineering Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

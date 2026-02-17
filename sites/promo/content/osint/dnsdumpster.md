@@ -283,3 +283,10 @@ DNSdumpster integration within the Prismatic Platform adheres to NABLA epistemic
 - [FullHunt](@/osint/fullhunt.md) - Attack surface intelligence platform
 - [BuiltWith](@/osint/builtwith.md) - Technology profiling for discovered domains
 - [GreyNoise](@/osint/greynoise.md) - Scanner identification for discovered IP addresses
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

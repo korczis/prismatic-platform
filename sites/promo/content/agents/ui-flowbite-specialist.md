@@ -302,3 +302,10 @@ The UI Flowbite Specialist enforces WCAG 2.1 AA accessibility compliance as a bl
 ## Authority Level
 
 **L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority to enforce the TailwindCSS-first design system and reject non-compliant UI changes.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

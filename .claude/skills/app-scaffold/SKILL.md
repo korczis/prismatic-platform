@@ -79,3 +79,10 @@ After creation:
 - **Existing apps**: `apps/` (99 directories)
 - **Reference mix.exs**: `apps/prismatic_core/mix.exs`
 - **Quality standard**: `.aiad/policies/universal-app-quality-standard.policy.md`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

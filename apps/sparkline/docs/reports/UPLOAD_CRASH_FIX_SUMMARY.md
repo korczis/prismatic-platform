@@ -84,3 +84,10 @@ The fix includes comprehensive tests covering:
 - State cleanup on result clear
 
 All tests pass and the implementation is production-ready.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

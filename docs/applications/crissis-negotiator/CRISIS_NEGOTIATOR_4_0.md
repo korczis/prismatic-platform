@@ -243,3 +243,10 @@ Chceš-li pokračovat s rozšířením implementace, řekni:
 Chceš-li rozšířit další části nebo dokumentaci (README, UI, evaluator, DSL…), řekni:
 
 > **“Rozviň sekci …”** nebo **“Zobraz UI návrh replay systému”** apod.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

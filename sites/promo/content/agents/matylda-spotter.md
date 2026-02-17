@@ -191,3 +191,10 @@ config :prismatic_tactical, Prismatic.Tactical.MatyldaSpotter,
 - [NO MERCY, NO DOUBTS Doctrine](@/glossary/no-mercy.md) -- Observation rigor doctrine
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework for observation integrity
 - [SEADF](@/glossary/seadf.md) -- Self-healing integration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

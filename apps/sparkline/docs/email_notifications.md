@@ -264,3 +264,10 @@ For email delivery issues, contact the development team with:
 - Workspace ID
 - Approximate time of purchase
 - Email address expecting notification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

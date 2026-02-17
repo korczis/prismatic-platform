@@ -105,3 +105,10 @@ Look for these log patterns:
 - Never assume single lookup path is sufficient
 - Add fallback mechanisms for critical lookups
 - Monitor for recovery trigger rates
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

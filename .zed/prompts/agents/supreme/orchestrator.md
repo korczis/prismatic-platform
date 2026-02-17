@@ -77,3 +77,10 @@ When engaged, I will:
 ```
 
 **Orchestration engine ready. What task should I route?**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

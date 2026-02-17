@@ -171,3 +171,10 @@ lines of dead code removed. All deleted code is safely preserved in Git history 
 if needed.
 
 **Mission Status**: COMPLETE ✓ **GitLab Issue #1190**: RESOLVED ✓ **Commit Hash**: e066863b4
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

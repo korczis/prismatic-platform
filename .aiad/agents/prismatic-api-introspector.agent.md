@@ -440,3 +440,10 @@ Single Phoenix controller that handles all `/api/v1/:app/:action` requests. Look
 **Priority**: P0 | **Doctrine**: NO MERCY, NO DOUBTS v2.0.0
 
 *Strategic API introspection agent providing zero-configuration REST endpoint generation through Elixir runtime reflection, type-safe OpenAPI 3.0 schema derivation, and generic dispatch for the entire Prismatic platform.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -541,3 +541,10 @@ For more details, see:
 - CLAUDE.md (complete project overview)
 - OPERATIONS_GUIDE.md (operational procedures)
 - TROUBLESHOOTING.md (detailed troubleshooting)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -240,3 +240,10 @@ The implementation achieves all strategic objectives:
 ---
 
 *Implementation completed by Strategic Command with perfect execution.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

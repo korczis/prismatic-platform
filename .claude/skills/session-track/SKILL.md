@@ -215,3 +215,10 @@ end
 **Authority**: COSMIC CLEARANCE - Mandatory Session Tracking
 **Classification**: CRITICAL INFRASTRUCTURE - Cannot Be Disabled
 **Status**: Production Ready - Zero Optional Components
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

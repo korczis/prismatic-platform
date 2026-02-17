@@ -271,3 +271,10 @@ The deployment pipeline is optimized for speed without sacrificing safety. Docke
 - [/commit](@/commands/commit.md) - Smart commit with quality gates and conventional format
 - [/emergency](@/commands/emergency.md) - Emergency response for deployment failures
 - [/benchmark](@/commands/benchmark.md) - Comprehensive performance benchmarking with P95/P99 analysis
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

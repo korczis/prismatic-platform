@@ -302,3 +302,10 @@ $ ls -la lib/sparkline_web/controllers/api/v1/analysis_json.ex.backup
 **HOTFIX STATUS: ✅ IMPLEMENTED SUCCESSFULLY**
 
 **Summary:** The canonical bypass has been removed. All JWT responses will now go through unified contract enforcement, ensuring "extensions" field is always present and no excess top-level keys exist.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

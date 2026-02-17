@@ -268,3 +268,10 @@ Platform-wide warning cleanup initiative requiring:
 ---
 
 **Approved for Commit**: P2 Warning Fixes Complete ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

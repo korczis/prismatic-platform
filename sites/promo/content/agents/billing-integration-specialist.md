@@ -122,3 +122,10 @@ The specialist implements a structured recovery process for failed payments that
 ## Enforcement
 
 Billing operations execute under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine with enhanced security rigor. No webhook is processed without cryptographic signature verification. No subscription state transition occurs without audit trail logging. Payment data handling follows PCI-DSS aligned practices with zero tolerance for credential exposure. The NABLA [Provenance Mandatory](@/glossary/provenance-mandatory.md) axiom requires every financial transaction to be fully traceable from initiation through settlement. Reconciliation discrepancies are treated as incidents requiring investigation within 24 hours. The [Trinity Gate](@/glossary/trinity-gate.md) validates that billing system changes maintain structural consistency with the subscription state machine, logical consistency with financial rules, and formal correctness of payment processing contracts.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

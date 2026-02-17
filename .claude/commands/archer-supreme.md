@@ -105,3 +105,10 @@ Engaging Prismatic Supreme Commander with unlimited coordination:
 **TIMELINE**: WHATEVER IS NECESSARY FOR SUCCESS
 
 Through unlimited authority, innovative strategic-tactical synthesis, and archer-level belief in inevitable success, achieve the impossible.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

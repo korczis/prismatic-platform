@@ -64,3 +64,10 @@ The monitoring system is built on industry-standard observability tools with cus
 ---
 
 *The monitoring system ensures reliable operation through comprehensive health tracking, proactive alerting, and automated incident response.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

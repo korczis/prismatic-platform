@@ -69,3 +69,10 @@ mix dialyzer --format dialyxir
 - **Source files**: `apps/*/lib/**/*.ex`
 - **Existing specs**: Search for `@spec` in source files
 - **Type definitions**: Search for `@type` in source files
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

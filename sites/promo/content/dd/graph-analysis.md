@@ -250,3 +250,10 @@ Graph-based relationship analysis is the analytical engine that transforms indiv
 - [OSINT Integration Framework](@/dd/osint-integration.md)
 - [Phoenix LiveView](@/glossary/liveview.md)
 - [M&A Due Diligence](@/dd/ma-due-diligence.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

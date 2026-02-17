@@ -108,3 +108,10 @@ The Evolution-Mycelial Fusion Commander is defined as an [AIAD](@/glossary/aiad.
 - [**evolution-orchestrator-supreme**](@/agents/evolution-orchestrator-supreme.md) (L3) - Evolutionary strategy and plan approval providing the evolution pipeline that the Fusion Commander bridges to mycelial propagation
 - [**evolution-executor-specialist**](@/agents/evolution-executor-specialist.md) (L3) - Mutation execution and verification performing the concrete code changes that produce evolution outcomes for fusion
 - [**autonomous-pattern-evolution-specialist**](@/agents/autonomous-pattern-evolution-specialist.md) (L3) - Pattern codification discovering and formalizing the quality patterns that flow through the fusion pipeline
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

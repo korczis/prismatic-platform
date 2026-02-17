@@ -721,3 +721,10 @@ graph LR
 ---
 
 **These diagrams are living documents that should be updated as the system evolves. They serve as both design communication tools and implementation reference materials.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

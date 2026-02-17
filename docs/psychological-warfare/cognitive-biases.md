@@ -186,3 +186,10 @@ The system provides:
 ---
 
 *The Cognitive Biases Detection and Mitigation system enhances human decision-making by identifying systematic errors in reasoning and providing evidence-based interventions to improve judgment quality.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -321,3 +321,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/commit](@/commands/commit.md) - Smart commit with quality gates and conventional format
 - [/chronic](@/commands/chronic.md) - Chronic documentation scan and technical hygiene maintenance
 - [/compress](@/commands/compress.md) - Intelligent document compression with 4-level ratios
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

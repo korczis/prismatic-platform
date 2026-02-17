@@ -195,3 +195,10 @@ Target workspace `15f1d1a3-c5ef-439d-a39d-3616d071c637` for user `linh+3@futuret
 **Authority**: Tactical Command
 **Mission ID**: tactical_mission_1000
 **Classification**: MISSION SUCCESSFUL
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

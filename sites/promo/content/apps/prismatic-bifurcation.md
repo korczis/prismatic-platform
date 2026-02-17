@@ -182,3 +182,10 @@ Scenario evaluations parallelize across branches. Monte Carlo iterations are emb
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Confidence propagation through decision branches with provenance tracking
 - [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Combines Monte Carlo, graph analysis, and decision theory for scenario evaluation
 - [Trinity Gate](@/capabilities/trinity-gate.md) -- Formal verification of scenario probability consistency and cascading effect logic
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

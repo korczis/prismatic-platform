@@ -553,3 +553,10 @@ mix dialyzer                   # Static analysis
 ---
 
 **🎯 Ready to test HAWKEYE! Follow the Quick Start Checklist above for the fastest path to a working local environment.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

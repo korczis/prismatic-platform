@@ -229,3 +229,10 @@ $ ps aux | grep beam | wc -l
 **Evidence Type**: Raw Runtime Outputs Only
 **Analysis**: None (Per STRICT Requirements)
 **Recommendations**: None (Per STRICT Requirements)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

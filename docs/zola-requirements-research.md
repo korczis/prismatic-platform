@@ -484,3 +484,10 @@ Applications:
 ---
 
 *This research provides the technical foundation for implementing a robust Zola blog transformation while maintaining full GitHub compatibility.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

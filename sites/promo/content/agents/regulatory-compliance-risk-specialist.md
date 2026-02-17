@@ -81,3 +81,10 @@ The **evidence collection phase** gathers available information about the entity
 ## Enforcement
 
 Compliance assessments are held to the highest standard under the [NO MERCY](@/glossary/no-mercy.md) doctrine: no assessment is published without complete regulatory citation, gap evidence, and confidence qualification. The [Trinity Gate](@/glossary/trinity-gate.md) validates all compliance determinations before they enter decision-support workflows. The [NABLA Infinity](@/glossary/nabla-infinity.md) framework ensures that compliance claims are traceable, and contradictory compliance signals between frameworks are preserved rather than editorially resolved.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

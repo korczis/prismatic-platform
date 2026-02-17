@@ -333,3 +333,10 @@ Cannot merge unless all gates pass.
 **Classification**: Quality Assurance | **Authority**: Quality Commander | **Score**: 100/100
 
 *Automated quality gate enforcement achieving 100/100 quality score through systematic gate management and progressive elimination.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

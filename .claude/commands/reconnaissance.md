@@ -374,3 +374,10 @@ config :prismatic, :reconnaissance_templates, [
   - AIAD workflow integration
   - Quality metrics and reporting
   - Agent ecosystem coordination
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

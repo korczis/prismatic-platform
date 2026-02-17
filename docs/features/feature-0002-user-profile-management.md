@@ -73,3 +73,10 @@ experiences based on user preferences.
 - **Compatibility**: Hybrid (supports both human users and automated agent interactions).
 - **Complexity**: Medium.
 - **Automation Potential**: Partial (some processes like profile updates can be automated).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

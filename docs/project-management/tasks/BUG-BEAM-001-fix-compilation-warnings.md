@@ -153,3 +153,10 @@ end
 
 **Last Updated**: 2025-01-03  
 **Next Review**: 2025-01-04
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

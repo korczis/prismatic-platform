@@ -83,3 +83,10 @@ $ curl -s http://localhost:4001/api/v1/security-ratings/never-rated.example | jq
 ## Conclusion
 
 The fix has been successfully applied. The SecurityRatingController now properly handles non-existent domains by returning a 404 Not Found status with the expected JSON error response structure.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

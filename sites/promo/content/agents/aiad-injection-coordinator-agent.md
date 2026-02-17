@@ -119,3 +119,9 @@ All injection operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no
 - [Technologies](@/technologies/_index.md) -- Platform technology stack including supported target languages
 - [Architecture Overview](@/architecture/_index.md) -- Platform architecture and knowledge transfer patterns
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

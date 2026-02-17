@@ -292,3 +292,10 @@ ExUnit was chosen as the platform's test framework because it is built into Elix
 - [prismatic_safety](@/apps/prismatic-safety.md) - Quality Floor Guardian monitoring test coverage and pass rates
 - [prismatic_perimeter](@/apps/prismatic-perimeter.md) - Security-critical code with extensive property-based and contract tests
 - [prismatic_storage_core](@/apps/prismatic-storage-core.md) - Defines contract test macros used by all storage adapter implementations
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

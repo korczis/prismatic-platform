@@ -251,3 +251,10 @@ The adapter implements intelligent quota management, prioritizing high-priority 
 - [EU Sanctions](@/osint/eu-sanctions.md) - European sanctions for compliance context
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Adverse media in [security rating](@/glossary/security-rating.md)s
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

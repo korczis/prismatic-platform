@@ -1156,3 +1156,10 @@ Is this change required for OSINT MVP?
 *This document is MANDATORY for all implementation runs (#5-#9).*
 *Violations may result in platform breakage and emergency rollback.*
 *Follow these rails, and the MVP will succeed safely.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

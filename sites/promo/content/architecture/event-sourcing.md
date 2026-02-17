@@ -603,3 +603,10 @@ These tradeoffs are acceptable for the Prismatic Platform because the benefits -
 ## Summary
 
 Event sourcing in the Prismatic Platform transforms the append-only event log from a mere persistence mechanism into an architectural cornerstone that enables [audit trails](@/glossary/audit-trail.md), temporal queries, deterministic testing, and real-time event distribution. By separating the write model (aggregates enforcing domain invariants) from read models (projections optimized for specific query patterns), the [CQRS](@/glossary/cqrs.md) architecture achieves both consistency and performance. Combined with [supervision trees](@/architecture/supervision-trees.md) for [fault-tolerant](@/glossary/fault-tolerance.md) event processing, [telemetry integration](@/architecture/telemetry.md) for [observability](@/glossary/observability.md), and the [umbrella architecture](@/architecture/umbrella-apps.md) for clean module boundaries, event sourcing provides the data foundation for a security intelligence platform where every fact is permanent, every change is traceable, and every state is reproducible.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

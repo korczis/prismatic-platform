@@ -226,3 +226,10 @@ Expected: 4 tests, 0 failures
 **Generated**: 2026-02-13 19:38:00 CET  
 **Session**: FINAL CLOSURE - NO MERCY MODE  
 **Status**: HARDENING COMPLETE ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

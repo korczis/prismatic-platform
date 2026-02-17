@@ -496,3 +496,10 @@ AI Drift MVP je **95% kompletní** a **production ready** s následujícími cha
 **Audit vypracoval**: Archer Supreme (Orchestration Command)
 **Datum**: 2026-01-31
 **Verze**: 1.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

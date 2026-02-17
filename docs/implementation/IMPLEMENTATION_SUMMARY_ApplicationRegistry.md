@@ -689,3 +689,10 @@ The ApplicationRegistry system provides a robust foundation for application coor
 **Implementation Time**: ~1 hour
 **Status**: ✅ READY FOR TESTING
 **Next Phase**: Comprehensive test suite creation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

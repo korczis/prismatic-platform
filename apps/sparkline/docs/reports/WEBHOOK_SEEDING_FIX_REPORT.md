@@ -152,3 +152,10 @@ The core fix has been implemented and deployed. The supervised GenServer approac
 4. Idempotent upserts prevent duplicates
 
 However, we need production access to verify the mappings exist and to see the actual webhook behavior with real Dodo events.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

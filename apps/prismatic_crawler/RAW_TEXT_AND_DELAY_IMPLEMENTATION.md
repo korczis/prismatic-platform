@@ -407,3 +407,10 @@ Add query hint to prefer raw or processed text:
 **Implementation Date**: 2025-11-19
 **Implemented By**: Claude (Anthropic's AI)
 **Status**: COMPLETE - Ready for Production Testing
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

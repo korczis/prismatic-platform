@@ -144,3 +144,10 @@ All modules are **skeleton implementations** that:
 **Mission Status**: COMPLETE ✅
 **Date**: 2025-10-20
 **Agent**: Phoenix LiveView Specialist
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

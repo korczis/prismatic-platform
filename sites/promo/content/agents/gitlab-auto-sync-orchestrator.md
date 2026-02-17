@@ -106,3 +106,10 @@ end
 ## Enforcement
 
 The GitLab Auto-Sync Orchestrator operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine with strict synchronization integrity requirements. No synchronization cycle is considered complete until convergence is verified through post-synchronization state comparison. Drift detected during reconciliation triggers immediate corrective action without waiting for the next scheduled cycle. All synchronization operations carry full provenance including source event, transformation logic, and resulting state change. The Lean4 formal verification theorems are re-validated against the implementation whenever synchronization logic is modified. The [Trinity Gate](@/glossary/trinity-gate.md) framework ensures structural, logical, and formal consistency of all synchronization decisions, while [NABLA Infinity](@/glossary/nabla-infinity.md) signal plurality requirements prevent synchronization decisions based on single-source data.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

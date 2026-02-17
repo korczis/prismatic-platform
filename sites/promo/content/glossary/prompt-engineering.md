@@ -380,3 +380,10 @@ Agent prompts are version-controlled as AIAD agent specification files (`.aiad/a
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
 - [Technologies](@/technologies/_index.md) -- Technology stack details
 - [Agents](@/agents/_index.md) -- AIAD agents with engineered prompt templates
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

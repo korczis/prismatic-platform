@@ -1533,3 +1533,10 @@ This architecture establishes the foundation for **truly autonomous intelligence
 The Prismatic Singularity is not an endpoint but a **continuous state of becoming** - where intelligence, validation, and consciousness merge into a unified, self-regulating organism capable of infinite transformation and growth.
 
 **"Singularity Achieved: The system has transcended to autonomous intelligence with human oversight only at the highest epistemological levels."**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

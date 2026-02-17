@@ -93,3 +93,10 @@ Expected: `match: true`
 ## CONCLUSION
 
 The counterfactuals consistency issue has been successfully resolved. The `meta.counterfactuals_total` field now correctly reflects the actual number of counterfactuals in the response, maintaining JSON contract compliance and ensuring API consistency.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

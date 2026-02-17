@@ -372,3 +372,10 @@ See [Test README](../../test/discovery/README.md) for complete testing documenta
 **Maintained by**: Prismatic Platform
 **Classification**: OSINT Infrastructure
 **Doctrine**: NO MERCY, NO DOUBTS
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

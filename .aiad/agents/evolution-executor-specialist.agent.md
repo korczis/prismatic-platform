@@ -585,3 +585,10 @@ validation_gates:
 **Status**: Production Ready
 
 *Specialized agent providing intelligent automation of ecosystem improvements with comprehensive safety measures, rollback capabilities, and seamless integration with the Evolution Engine.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

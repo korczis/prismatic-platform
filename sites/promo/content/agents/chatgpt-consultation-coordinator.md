@@ -186,3 +186,10 @@ All consultation operations are governed by the [NO MERCY, NO DOUBTS](@/glossary
 - [chatgpt-workflow-orchestrator](@/agents/chatgpt-workflow-orchestrator.md) -- Multi-step workflow execution
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Cross-domain intelligence aggregation
 - [AIAD Standard](@/glossary/aiad.md) -- Agent design specification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

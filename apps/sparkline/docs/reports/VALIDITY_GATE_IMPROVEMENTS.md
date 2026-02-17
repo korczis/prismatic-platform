@@ -86,3 +86,10 @@ After deployment, monitor:
 2. False positive rate (should remain low)
 3. User feedback on rejected inputs
 4. Credit consumption patterns
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

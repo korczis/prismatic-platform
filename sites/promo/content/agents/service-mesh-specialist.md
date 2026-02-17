@@ -105,3 +105,10 @@ The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that all inter-service 
 ## Related Agents
 
 Agents in the **integration** domain collaborate with the service-mesh-specialist to maintain reliable, observable communication across the platform. The agent ensures that the 90-application umbrella operates as a cohesive distributed system rather than a collection of independent processes communicating through ad-hoc patterns.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

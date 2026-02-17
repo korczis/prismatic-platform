@@ -103,3 +103,10 @@ Modified:
 ---
 
 **Mission Complete**: Documentation debt eliminated. Truth preserved. No mercy for aspirational content.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

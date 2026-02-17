@@ -328,3 +328,10 @@ Key takeaways:
 - [Building Your First Autonomous Agent](@/academy/first-agent.md) -- put the workflow into practice by building a real component
 - [Understanding NO MERCY, NO DOUBTS](@/academy/quality-standards.md) -- deeper understanding of what the quality gates enforce
 - [Building LiveView Dashboards](@/academy/liveview-dashboards.md) -- apply the workflow to frontend development
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

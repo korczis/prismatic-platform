@@ -414,3 +414,10 @@ Planned application additions follow the platform's strategic roadmap:
 ---
 
 *This document catalogs the complete application landscape of the Prismatic Platform as of 2026-02-06. Application counts and metrics are updated to reflect the current state of the platform.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -688,3 +688,10 @@ The [telemetry](@/architecture/telemetry.md) system tracks verification times pe
 - [Drift Detection](@/lab/drift-detection.md) -- Formal proofs validate that invariants still hold after changes
 - [Architecture Validation](@/lab/architecture-validation.md) -- Structural verification of umbrella app dependencies
 - [Pipeline Experimentation](@/lab/pipeline-experimentation.md) -- Testing pipeline throughput under formal verification load
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

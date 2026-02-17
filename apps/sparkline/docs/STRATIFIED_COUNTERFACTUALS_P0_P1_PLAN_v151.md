@@ -413,3 +413,10 @@ end
 **Risk Level**: LOW (minimal blast radius, preserved infrastructure)
 **Estimated Implementation**: 3-5 days
 **Rollback Time**: < 15 minutes
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

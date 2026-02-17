@@ -244,3 +244,10 @@ isolation - ✅ No cross-branch contamination - ✅ Complete audit trail
 
 *Generated under ARCHER SUPREME authority* *Classification: P0 ABSOLUTE ENFORCEMENT - DESTRUCTIVE
 BRANCHING* *Authority: COSMIC CLEARANCE - Universal Implementation*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

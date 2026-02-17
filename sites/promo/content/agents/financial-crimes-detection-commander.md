@@ -111,3 +111,10 @@ The agent tracks operational metrics that balance detection effectiveness with i
 
 - [**financial-forensics-specialist**](@/agents/financial-forensics-specialist.md) (L3) - Deep transaction-level forensic analysis with evidence-grade documentation for regulatory proceedings
 - [**financial-intelligence-commander**](@/agents/financial-intelligence-commander.md) (L3) - Broad financial intelligence synthesis covering market analysis, economic indicators, and strategic financial risk assessment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

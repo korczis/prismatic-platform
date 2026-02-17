@@ -209,3 +209,10 @@ Closes: Documentation consistency and validation requirements
 **Status:** ✅ Ready for commit and merge
 **Impact:** High - Significantly improves documentation quality and developer experience
 **Risk:** Low - No breaking changes, optional adoption of new features
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

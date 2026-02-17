@@ -688,3 +688,10 @@ Metaphorical Communication se přirozeně doplňuje s mnoha dalšími terapeutic
 - **[Vtělené poznání](/glossary/embodied-knowledge)** - znalost, která je zakořeněna v tělesné zkušenosti a vnímání
 - **[Zdrojová doména](/glossary/source-domain)** - konkrétní, zkušenostně založená oblast, která se používá k vysvětlení abstraktní domény
 - **[Zrcadlové neurony](/glossary/mirror-neurons)** - neurony, které se aktivují jak při provádění akce, tak při pozorování stejné akce u druhých
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

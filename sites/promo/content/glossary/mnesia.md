@@ -316,3 +316,10 @@ end
 - [Architecture](@/architecture/_index.md) - Distributed storage architecture
 - [Technologies](@/technologies/_index.md) - Database technology stack
 - [Capabilities](@/capabilities/_index.md) - Distributed data management capabilities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

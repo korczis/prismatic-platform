@@ -499,3 +499,10 @@ criminal_record_sources: %{
 **Vytvořeno**: 2025-12-10
 **Verze**: v6.1 (ARCHER SUPREME)
 **Status**: Production-ready s doporučeními pro enhancement
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

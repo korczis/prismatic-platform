@@ -336,3 +336,10 @@ universal_optimization:
 **Status**: ACTIVE - Revolutionary Multi-Provider Intelligence Enabled
 
 *Revolutionary multi-provider intelligence dashboard providing real-time coordination, analytics, and optimization across Claude, Gemini, Zed, and future AI providers for unprecedented universal intelligence enhancement.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

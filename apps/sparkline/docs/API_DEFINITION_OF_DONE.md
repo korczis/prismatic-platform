@@ -384,3 +384,10 @@ A: Fix flakiness before marking as done. DoD requires reliable tests.
 **Last Updated**: 2026-01-01
 **Version**: 1.0.0
 **Authority**: MANDATORY (NO EXCEPTIONS)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

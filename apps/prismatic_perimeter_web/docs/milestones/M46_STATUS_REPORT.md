@@ -294,3 +294,10 @@ The discrepancy with "25 open issues" requires GitLab access to investigate. Cor
 **Generated**: 2026-01-29
 **Session**: charlie-squad-m46-milestone-continuation
 **Agent**: Claude Sonnet 4.5
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

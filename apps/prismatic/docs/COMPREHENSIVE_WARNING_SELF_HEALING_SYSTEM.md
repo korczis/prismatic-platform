@@ -580,3 +580,10 @@ The system's modular design, extensive configuration options, and comprehensive 
 - **Integration Friendly**: Seamless integration with existing Prismatic infrastructure
 
 For questions, issues, or enhancement requests, please refer to the project documentation or contact the development team.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

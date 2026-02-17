@@ -293,3 +293,10 @@ The OSINT Source Integration Framework provides the data foundation for the Pris
 - [Telemetry System](@/glossary/telemetry.md)
 - [Adapter Pattern](@/glossary/adapter-pattern.md)
 - [Behaviour Contract](@/glossary/behaviour.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

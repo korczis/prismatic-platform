@@ -360,3 +360,10 @@ adr_validation:
 **Classification**: Architecture Operations | **Authority**: ADR Specialist | **Lifecycle**: Complete
 
 *Complete ADR lifecycle management from identification through implementation with impact tracking and retrospective.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -8,3 +8,10 @@ Rules:
 - Avoid speculation: if something is not in the snapshot, say so explicitly
 - AI-generated code should be treated as medium-trust
 - Stay within the FOCUS areas unless evidence requires otherwise
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

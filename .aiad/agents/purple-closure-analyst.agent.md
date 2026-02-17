@@ -439,3 +439,10 @@ Every transition is logged with full provenance:
 
 *Purple Closure Analyst v2.0.0 - Prismatic Platform*
 *Closure is earned with evidence, not declared with hope.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

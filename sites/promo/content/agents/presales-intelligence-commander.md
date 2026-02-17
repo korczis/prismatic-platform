@@ -182,3 +182,10 @@ The commander synthesizes market intelligence from multiple public sources to ma
 ## Enforcement
 
 All presales intelligence complies with the [NO MERCY](@/glossary/no-mercy.md) doctrine: market claims are backed by verifiable data, competitive assessments are evidence-based rather than aspirational, and pipeline forecasts use probability-weighted values rather than optimistic projections. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that opportunity qualification scores are traceable to specific evidence, and that win probability estimates carry explicit confidence intervals. [NABLA Infinity](@/glossary/nabla-infinity.md) provenance chains link all intelligence products to their source data.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

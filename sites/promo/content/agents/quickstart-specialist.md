@@ -143,3 +143,10 @@ Post-Generation Verification (actual gate run)
 ## Enforcement
 
 Generated code must satisfy the [NO MERCY](@/glossary/no-mercy.md) doctrine from creation: no stubs, no placeholders, no incomplete implementations, no TODO markers. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that generated code is verified through quality gates, not assumed compliant. Every scaffolding operation concludes with actual gate execution confirming full compliance. The [Trinity Gate](@/glossary/trinity-gate.md) validates that generated code maintains structural consistency with the existing codebase.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

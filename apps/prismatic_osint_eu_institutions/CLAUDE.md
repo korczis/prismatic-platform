@@ -432,3 +432,10 @@ end
 *CHARLIE Squad - Phase 3 Deliverable*
 *Operation: Mycelial Genesis - Cross-Domain Emergence*
 *Pattern Application Guide - November 16, 2025*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

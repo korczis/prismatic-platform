@@ -409,3 +409,10 @@ These features are routed but untested:
 **CRITICAL PATH**: 30 minutes to fix P0 bug
 **PRODUCTION-READY PATH**: ~12 hours to fix P0+P1 gaps
 **FULL BACKLOG EFFORT**: ~21 hours
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

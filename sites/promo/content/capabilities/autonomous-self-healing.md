@@ -343,3 +343,10 @@ config :prismatic_safety, PrismaticSafety.AutoHeal,
 - Validated through [Trinity Gate](@/capabilities/trinity-gate.md) for healing correctness verification
 - [AIAD Standard](@/capabilities/aiad-standard.md) specifications define healing agent contracts
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) benefits from quality-assured data pipelines
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

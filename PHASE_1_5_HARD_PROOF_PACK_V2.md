@@ -108,3 +108,10 @@ Root Cause: Architecture boundary violations and banned defaults
 Test Added: apps/prismatic_perimeter_web/test/domain_boundary_enforcement_test.exs
 Validation: ✅ Test enforces boundaries and validates no defaults
 Coverage: Web layer isolation, database default prevention
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

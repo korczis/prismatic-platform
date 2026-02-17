@@ -172,3 +172,10 @@ Assistant:
 ```
 User: We're about to try a risky refactoring. Let me create a checkpoint first.
 User: /checkpoint pre-refactor-stable
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

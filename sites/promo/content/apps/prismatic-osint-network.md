@@ -226,3 +226,10 @@ Source orchestration tests verify quota management, cost optimization, and plura
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-source network intelligence fusion across Shodan, Censys, and others
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous monitoring of network infrastructure changes
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Signal plurality enforced across independent network intelligence sources
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

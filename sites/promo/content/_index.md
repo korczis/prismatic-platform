@@ -381,3 +381,10 @@ The platform is production-deployed, continuously evolving, and open for explora
 ---
 
 *Prismatic Platform v7.5.0 -- Generation 18 -- Quality 100/100 -- February 2026*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

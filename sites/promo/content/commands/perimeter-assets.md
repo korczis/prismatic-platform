@@ -244,3 +244,10 @@ Discovery performance depends on the target domain's complexity (number of subdo
 - [/investigate](@/commands/investigate.md) - Launch comprehensive [OSINT](@/glossary/osint.md) investigation across 121+ sources
 - [/email-osint](@/commands/email-osint.md) - Email-based OSINT gathering with breach correlation and social profiling
 - [/google-hacking](@/commands/google-hacking.md) - Google dorking and advanced search intelligence extraction
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -119,3 +119,10 @@ Security operations agents integrate deeply with the platform's six-team Color-T
 ## Operational Security
 
 Security agents themselves are subject to stringent operational security requirements. All security scanning operations are logged with full audit trails. Intelligence gathered through OSINT and EASM operations is classified and access-controlled. Security agent configurations are reviewed under the same security audit process applied to application code. No security agent operates outside the [AIAD](@/glossary/aiad.md) standard's behavioral rules, and all security operations comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine's zero-tolerance enforcement.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -217,3 +217,10 @@ aggregated_blue_signals:
 **Domain**: Epistemic Defense (Cross-Signal Correlation)
 
 *Specialist agent providing NABLA-compliant cross-domain signal correlation to the Blue Team Commander, enforcing plurality, contradiction preservation, and provenance tracking across all 8 Blue Team signal categories.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

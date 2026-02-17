@@ -257,3 +257,10 @@ The foundation created by this breakdown will support the complete enterprise tr
 ---
 
 **Note**: This breakdown focuses on Phase 1-2 as requested, providing a solid foundation for the enterprise consolidation while maintaining the flexibility to continue with the full strategy when ready.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

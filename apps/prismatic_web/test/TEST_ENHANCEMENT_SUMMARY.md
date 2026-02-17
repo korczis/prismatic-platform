@@ -237,3 +237,9 @@ The estimated coverage improvement of **40%+** for the target modules significan
 **Test Quality**: **EXCELLENT**
 **Recommendation**: **READY FOR DEPLOYMENT**
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -261,3 +261,10 @@ Integration tests exercise the full pipeline from OSINT data ingestion through g
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Graph traversal enables cross-domain entity relationship discovery
 - [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) -- Graph spans corporate, infrastructure, and social domains
 - [Quality Gates](@/capabilities/quality-gates.md) -- Graph schema and query correctness verified through contract testing
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

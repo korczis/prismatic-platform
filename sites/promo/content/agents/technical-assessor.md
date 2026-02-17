@@ -112,3 +112,10 @@ The Technical Assessor supports both proactive and reactive assessment modes. In
 ## Related Agents
 
 The Technical Assessor provides assessment intelligence to the [system-architecture-specialist](@/agents/system-architecture-specialist.md) for architectural decision-making. The [tech-debt-analyst](@/agents/tech-debt-analyst.md) uses technology assessments to evaluate debt remediation alternatives. The [supplier-risk-specialist](@/agents/supplier-risk-specialist.md) leverages technical assessments for evaluating supplier technology capabilities.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

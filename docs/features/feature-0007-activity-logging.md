@@ -77,3 +77,10 @@ within the application, providing insights for debugging, security auditing, and
 - **Compatibility**: Hybrid (supports both human use and automated systems for logging).
 - **Complexity**: Medium.
 - **Automation Potential**: Full (automated logging of user actions and system events).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

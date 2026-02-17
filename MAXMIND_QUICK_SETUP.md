@@ -171,3 +171,10 @@ Po úspěšném setupu:
 **Náklady: FREE forever s GeoLite2**
 **Latence: <5ms per lookup**
 **Accuracy: 95% (GeoLite2) nebo 99%+ (GeoIP2 paid)**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

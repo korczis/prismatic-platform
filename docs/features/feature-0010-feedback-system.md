@@ -78,3 +78,10 @@ development team.
 - **Compatibility**: Hybrid (supports both human feedback and automated response mechanisms).
 - **Complexity**: Medium.
 - **Automation Potential**: Full (automated handling of feedback and categorization).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

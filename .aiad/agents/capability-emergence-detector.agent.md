@@ -457,3 +457,10 @@ protocol:
 **Domain**: Meta-Evolution | **Intelligence**: Collective Amplification
 
 *Revolutionary emergence detection agent providing continuous monitoring and cultivation of emergent capabilities within the AIAD ecosystem for collective intelligence evolution.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

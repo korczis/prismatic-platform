@@ -227,3 +227,10 @@ mix czech_autocrawler.validate --ico 25596641
 ## Author
 
 Built with ARCHER SUPREME authority for the Prismatic Platform.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

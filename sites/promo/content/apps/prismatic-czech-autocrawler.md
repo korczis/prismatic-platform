@@ -200,3 +200,10 @@ Integration tests exercise the full pipeline from registry fetch through parsing
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-registry evidence fusion
 - [Quality Gates](@/capabilities/quality-gates.md) -- Data quality validation on imported records
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Crawler health and data freshness monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

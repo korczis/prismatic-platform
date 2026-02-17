@@ -301,3 +301,10 @@ Within the [Prismatic Platform](@/apps/prismatic.md), ThreatFox serves as a spec
 - [MISP](@/osint/misp.md) - Structured threat intelligence sharing platform
 - [GreyNoise](@/osint/greynoise.md) - Scanner and noise identification
 - [URLScan](@/osint/urlscan.md) - URL and website analysis
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

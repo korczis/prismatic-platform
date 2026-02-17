@@ -321,3 +321,10 @@ end
 ---
 
 **This ADR documents a foundational architectural decision that influences all subsequent development work. It should be reviewed and updated as the system and team evolve.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

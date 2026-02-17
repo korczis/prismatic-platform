@@ -215,3 +215,10 @@ npx playwright test -g "test name" --debug
 - User journey tests: 15 tests
 - Console tests: 25+ tests
 - Total: 60+ comprehensive E2E tests
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

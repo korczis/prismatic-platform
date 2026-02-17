@@ -173,3 +173,10 @@ ETS operations emit telemetry events with timestamps and table identifiers, sati
 - [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) -- ETS adapter serves as the universal L1 cache across all platform domains
 - [Quality Gates](@/capabilities/quality-gates.md) -- Contract tests verify adapter protocol compliance before deployment
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Storage operation metrics emitted for performance monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

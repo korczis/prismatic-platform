@@ -217,3 +217,10 @@ The implementation is ready for production deployment.
 - Implementation: 2026-01-19 17:10 UTC
 - Testing: 2026-01-19 17:10 UTC
 - Verification: 2026-01-19 17:10 UTC
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

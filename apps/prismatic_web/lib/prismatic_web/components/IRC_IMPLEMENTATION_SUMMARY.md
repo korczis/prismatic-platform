@@ -477,3 +477,10 @@ Ready for integration into production LLM chat applications.
 **Delivered**: 2025-10-05
 **Status**: Production Ready ✅
 **Specialist**: UI Flowbite Specialist
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

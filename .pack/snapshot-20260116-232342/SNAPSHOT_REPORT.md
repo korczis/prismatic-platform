@@ -17,3 +17,10 @@
 
 ## Next action
 Upload the files listed in UPLOAD_INSTRUCTIONS.md into ChatGPT → Project → Project files.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

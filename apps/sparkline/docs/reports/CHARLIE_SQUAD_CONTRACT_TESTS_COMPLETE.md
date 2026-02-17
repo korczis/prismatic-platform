@@ -122,3 +122,10 @@ If someone removes required top-level keys or changes the meta.engine_version, t
 
 ## Summary
 The contract tests are comprehensive, robust, and will effectively prevent regression of the API fixes. They cover all critical aspects of the response structure, decision consistency, and platform intelligence features. The tests are well-documented with clear assertions and error messages that will help developers understand what went wrong if a test fails.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

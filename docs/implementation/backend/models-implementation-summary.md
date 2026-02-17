@@ -202,3 +202,10 @@ The models directory architecture provides a robust foundation for AI model mana
 **Implementation Date**: December 19, 2024  
 **ADR Reference**: ADR-0012 Models Directory Architecture  
 **Status**: ✅ Complete and Ready for Use
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

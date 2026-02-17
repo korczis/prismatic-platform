@@ -266,3 +266,10 @@ All layout changes are purely visual - no logic, data flow, or functionality was
 
 **Pattern Credit**: Based on successful `email_confirmed.html.heex` layout
 **Design Principle**: Centered container card with branded header
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

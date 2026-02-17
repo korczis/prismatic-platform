@@ -27,3 +27,10 @@ OSINT Intelligence -> Nabla Processing -> Quality Validated -> CATCH/Societies
 
 This agent receives intelligence quality metrics from OSINT and uses them to: - Validate input data
 quality - Adjust processing parameters - Propagate improvements back to OSINT
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -108,3 +108,10 @@ This rule activates automatically when Zed detects:
 4. Cross-editor coordination requests
 
 No manual intervention required for standard operation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

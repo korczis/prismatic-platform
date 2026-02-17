@@ -379,3 +379,10 @@ Batch operations benefit from the BEAM VM's lightweight process model. Each oper
 The total batch execution time is approximately equal to the slowest individual operation plus a small overhead for result aggregation (typically under 5ms). A batch of 50 rating lookups that each take 200ms completes in approximately 205ms rather than 10,000ms.
 
 The [Trinity Gate](@/glossary/trinity-gate.md) validates that batch results maintain consistency: every operation in a batch produces the same result it would produce if called individually. No cross-operation interference is permitted, and the [No Mercy](@/glossary/no-mercy.md) doctrine ensures that partial batch failures are reported transparently rather than masked.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

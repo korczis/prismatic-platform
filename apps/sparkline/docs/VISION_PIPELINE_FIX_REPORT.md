@@ -204,3 +204,10 @@ All objectives achieved:
 6. ✅ Clear documentation provided
 
 The vision pipeline is now production-ready with proper error handling and real Anthropic Claude Vision enforcement.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

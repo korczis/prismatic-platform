@@ -183,3 +183,10 @@ These are acceptable; the benefits to reliability and governance outweigh the co
   Transient (timeouts, 429/503) → retry with jitter; Persistent (4xx validation) → fail fast; Circuit break on rolling error windows; emit telemetry + DLQ record if adapter errors exceed threshold.
 
 ---
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

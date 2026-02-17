@@ -307,3 +307,10 @@ grep -n "Process\.sleep" <file> && \
 ---
 
 **Keep this doc open while refactoring for fast pattern lookup!**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

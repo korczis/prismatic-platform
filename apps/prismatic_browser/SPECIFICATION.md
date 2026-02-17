@@ -859,3 +859,10 @@ end
 **PRIORITY**: HIGH (unlocks 30% of investigation automation)
 
 **END OF SPECIFICATION**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -254,3 +254,10 @@ fly secrets set VAULT_TOKEN=<new-token> --app prismatic-prod
 1. ⏭️ Set up backup automation
 1. ⏭️ Enable audit logging
 1. ⏭️ Configure auto-unseal (AWS KMS)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

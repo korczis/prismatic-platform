@@ -273,3 +273,10 @@ Content-Type: application/json; charset=utf-8
 **INCIDENT STATUS**: ✅ **RESOLVED**
 **FIX STATUS**: ✅ **IMPLEMENTED AND TESTED**
 **DEPLOYMENT STATUS**: 🚀 **READY FOR STAGING**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

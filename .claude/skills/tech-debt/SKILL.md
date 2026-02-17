@@ -435,3 +435,10 @@ config :prismatic, :custom_debt_categories, [
   - Strategic remediation planning
   - AIAD workflow integration
   - Executive and team reporting dashboards
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

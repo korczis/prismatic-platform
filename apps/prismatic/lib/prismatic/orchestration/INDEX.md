@@ -185,3 +185,10 @@ cat .claude/P0_ORCHESTRATION_SUMMARY.txt
 *Built with zero hallucination by ARCHER SUPREME*  
 *Date: 2025-11-23*  
 *Version: 1.0.0*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

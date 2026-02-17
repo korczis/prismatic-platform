@@ -78,3 +78,10 @@ mix test
 - **Read/Write**: ~5-50ms (depends on network/DB load)
 - **Concurrent ops**: Scales with connection pool
 - **Bulk inserts**: ~10,000-50,000 rows/second
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

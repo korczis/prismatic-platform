@@ -605,3 +605,10 @@ The key to success will be:
 ---
 
 *This implementation roadmap provides a practical path to delivering a robust, secure, and scalable Labs Framework within the Prismatic Platform ecosystem.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

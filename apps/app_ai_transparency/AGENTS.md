@@ -94,3 +94,10 @@ Use the audit expert for immutable decision logging with system ID, action, reas
 ---
 
 *AI Transparency Agent Guide v1.0.0 | Prismatic Platform*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

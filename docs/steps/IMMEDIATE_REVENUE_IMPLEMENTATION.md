@@ -537,3 +537,10 @@ Month 6: €100,000 MRR (market leadership)
 ---
 
 **This implementation plan leverages all existing SIG components in a composable, DRY architecture to achieve €10k-100k/month recurring revenue within 90 days. Every component reuses existing infrastructure while adding minimal new code for maximum efficiency and speed to market.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

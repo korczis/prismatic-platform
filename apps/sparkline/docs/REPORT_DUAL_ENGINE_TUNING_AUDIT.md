@@ -436,3 +436,10 @@ curl ... | jq '.comparison.primary_driver_metric'
 
 Supreme Command Authority
 2026-01-25
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

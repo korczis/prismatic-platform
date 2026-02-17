@@ -228,3 +228,10 @@ MIX_ENV=test mix compile --warnings-as-errors
 - [Justfile](../../../Justfile) - Complete task runner
 - [mix.exs](../../../mix.exs) - Mix aliases
 - [.githooks/](../../../.githooks/) - Git hook implementations
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

@@ -323,3 +323,10 @@ end
 **ENUM DRIFT RISK**: ELIMINATED - Only "text" can be emitted by JWT responses
 **EVIDENCE**: All changes documented with exact file paths and line numbers
 **NEXT ACTION**: Ready for STEP 5 implementation when authorized
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -110,3 +110,10 @@ Through [SEADF](@/glossary/seadf.md) integration, the scripts-infrastructure-sup
 ## Related Agents
 
 Agents in the **mycelial-propagation** domain work together to maintain the connective infrastructure that enables the entire platform ecosystem to function as a cohesive unit rather than a collection of isolated applications. The scripts-infrastructure-supreme provides the L1 authority that ensures infrastructure standards are universally applied and consistently maintained across all 37,000+ files in the platform.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

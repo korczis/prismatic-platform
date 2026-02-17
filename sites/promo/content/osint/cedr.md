@@ -255,3 +255,10 @@ Understanding which competitors receive public subsidies, from which programs, a
 - [Verejne zakazky](@/osint/verejne-zakazky.md) - Public procurement portal for complete public spending view
 - [EU Sanctions](@/osint/eu-sanctions.md) - Sanctions screening for subsidy recipients
 - [Justice.cz](@/osint/justice-cz.md) - Commercial register for beneficial ownership and financial statements
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

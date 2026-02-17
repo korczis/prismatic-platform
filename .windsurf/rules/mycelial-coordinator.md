@@ -145,3 +145,10 @@ No manual configuration required for standard operation.
 - [Mycelial Bridge Configuration](/.aiad/adapters/mycelial-bridge.yaml)
 - [Cross-Editor Integration Guide](/.claude/docs/CROSS-EDITOR-INTEGRATION.md)
 - [AIAD Specification](/.aiad/SPEC.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

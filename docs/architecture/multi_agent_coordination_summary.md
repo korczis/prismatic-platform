@@ -694,3 +694,10 @@ The system is designed for **intelligence over automation**, leveraging 100+ spe
 **Total:** ~5,000 lines of production code and documentation
 
 **Status:** ✅ Ready for Integration and Testing
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

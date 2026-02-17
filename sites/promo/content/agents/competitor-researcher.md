@@ -177,3 +177,10 @@ All competitive intelligence operations are governed by the [NO MERCY, NO DOUBTS
 - [OSINT](@/glossary/osint.md) -- Open source intelligence methodology
 - [Entity Resolution](@/glossary/entity-resolution.md) -- Identity resolution
 - [AIAD Standard](@/glossary/aiad.md) -- Agent design specification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

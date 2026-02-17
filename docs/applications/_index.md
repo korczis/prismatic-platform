@@ -279,3 +279,10 @@ Each application follows an **ADR-style** structure with unified TOML headers, c
 ---
 
 *Generated scaffold aligned with Prismatic Documentation Standards.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

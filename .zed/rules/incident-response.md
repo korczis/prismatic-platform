@@ -54,3 +54,10 @@ fly logs -a prismatic | grep -i error
 ```bash
 fly releases rollback --config fly.production.toml
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

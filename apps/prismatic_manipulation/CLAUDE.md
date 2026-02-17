@@ -125,3 +125,10 @@ mix test apps/prismatic_manipulation/test/variants/white_test.exs
 ---
 
 **NO MERCY, NO DOUBTS** - This system detects and prevents manipulation. It does not create or deploy it.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

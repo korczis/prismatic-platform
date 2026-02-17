@@ -105,3 +105,10 @@ Flaky tests, those that produce non-deterministic results, are treated as critic
 ## Related Agents
 
 The Test Specialist works closely with the [test-generator-agent](@/agents/test-generator-agent.md), which produces automated tests that the specialist validates and integrates. The [systematic-verifier](@/agents/systematic-verifier.md) executes the test suites as part of its verification protocol. The [type-inference-debugger](@/agents/type-inference-debugger.md) contributes type-level insights that improve test generation targeting.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

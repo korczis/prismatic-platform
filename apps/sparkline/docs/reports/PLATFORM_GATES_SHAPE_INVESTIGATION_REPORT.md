@@ -185,3 +185,10 @@ These will show:
 1. Run the dev console with logging to confirm the shape mismatch
 2. Implement the immediate fix to handle both shapes
 3. Plan the architectural fix to use PlatformGates.evaluate_gates consistently
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

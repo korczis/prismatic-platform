@@ -132,3 +132,10 @@ mix compile
 ---
 
 **This P0 CRITICAL fix is COMPLETE and ready for production deployment.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

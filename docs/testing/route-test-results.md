@@ -199,3 +199,10 @@ The health endpoints are critical infrastructure and must be resolved immediatel
 **Testing Status**: ACTIVE - Health endpoint debugging required  
 **Next Update**: After health endpoint resolution  
 **Coordinator**: Investigating server-side errors
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

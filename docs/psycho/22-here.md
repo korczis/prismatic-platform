@@ -74,3 +74,10 @@ Ztráta_sebeidentifikace -->|Nedostatek_autenticity| Osobní_krize
 ### **Závěr**
 
 Tento **rozvinutý graf** ukazuje složitou dynamiku mezi **epistemickou krizí** a **epistemickou anihilací**. Každý z uzlů a jeho skrytá vrstvá propojuje jak **vnější**, tak **vnitřní** faktory, které vedou k těmto hlubokým změnám v našem **vědomí** a **kognici**. Přidání **skrytých vrstev** nám poskytuje lepší přehled o jednotlivých **psychologických, biochemických** a **kognitivních procesech**, které vedou k rozpadu našeho porozumění světu.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -650,3 +650,10 @@ Meilisearch supports API key authentication with fine-grained permissions (searc
 ### Monitoring
 
 The [telemetry system](@/architecture/telemetry.md) tracks search latency, indexing throughput, and error rates. Alerts fire when search p99 latency exceeds 100ms or when the synchronization backlog exceeds 1,000 pending documents, enabling proactive capacity management before users notice degradation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

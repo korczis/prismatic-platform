@@ -215,3 +215,10 @@ This separation ensures that API traffic (high volume, stateless) does not conte
 - [Architecture](@/architecture/_index.md) - Platform architecture and multi-endpoint design
 - [Technologies](@/technologies/_index.md) - Technology stack details
 - [Applications](@/apps/_index.md) - Umbrella apps with independent endpoints
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

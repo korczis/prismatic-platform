@@ -8,3 +8,10 @@
 - **[Architecture Guide](../../../CLAUDE.md)** - System architecture
 
 Scenario planner that composes, adapts, or mutates plans dynamically
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

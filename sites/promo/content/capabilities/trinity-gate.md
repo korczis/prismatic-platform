@@ -448,3 +448,10 @@ The Trinity Gate connects to the platform's epistemic and quality infrastructure
 | `/trinity-report` | Generate full validation report with gate details | Universal |
 | `/trinity-status` | Display Trinity Gate pass/fail statistics | System |
 | `/trinity-debug` | Detailed gate-by-gate analysis for debugging | System |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

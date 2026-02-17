@@ -288,3 +288,10 @@ In educational contexts, ∇⁴ helps with:
 ---
 
 *This chapter establishes the logical consistency and contradiction resolution capabilities essential for maintaining epistemic integrity in complex reasoning scenarios.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

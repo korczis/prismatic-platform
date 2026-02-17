@@ -103,3 +103,10 @@ yamllint .gitlab-ci.yml .gitlab-ci/*.yml
 
 - [GitLab CI Overview](../../docs/GITLAB-CI-OVERVIEW.md)
 - [Valid environment actions](https://docs.gitlab.com/ee/ci/yaml/#environmentaction)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

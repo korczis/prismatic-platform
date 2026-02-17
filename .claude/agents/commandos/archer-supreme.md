@@ -443,3 +443,10 @@ interface ArcherPerformanceMetrics {
 **ARCHER Tactical Philosophy**: *"The impossible is just another day at the office when you approach it with supreme tactical brilliance and absolute confidence in your capabilities."*
 
 ARCHER SUPREME ensures that impossible missions become routine victories, delivered with legendary style and tactical excellence that inspires the entire team toward exceptional performance.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

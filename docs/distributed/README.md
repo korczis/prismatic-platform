@@ -70,3 +70,10 @@ The distributed system leverages Elixir/OTP's built-in distribution capabilities
 ---
 
 *The distributed system provides the scalability foundation for large-scale multi-agent deployments across the Prismatic framework.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

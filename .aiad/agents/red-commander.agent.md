@@ -225,3 +225,10 @@ Every finding follows the RedFinding specification from the Epistemic Model:
 ---
 
 *Red Team Commander v1.0.0 | Adversarial Epistemics | Simulation Only | 2026-01-31*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

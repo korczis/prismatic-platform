@@ -115,3 +115,10 @@ The agent's verification pipeline is integrated into the platform's git hook inf
 ## Related Agents
 
 The Systematic Verifier works closely with the [technical-debt-reduction-specialist](@/agents/technical-debt-reduction-specialist.md) to ensure that debt elimination does not introduce regressions. The [test-generator-agent](@/agents/test-generator-agent.md) produces tests that the verifier executes, and the [type-inference-debugger](@/agents/type-inference-debugger.md) resolves type-level issues identified during Stage 1 verification. The [swarm-evolution-coordinator-agent](@/agents/swarm-evolution-coordinator-agent.md) depends on the verifier to validate evolutionary changes.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

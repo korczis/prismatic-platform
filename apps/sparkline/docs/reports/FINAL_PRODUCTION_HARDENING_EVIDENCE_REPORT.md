@@ -225,3 +225,10 @@ The system can now be deployed to production with complete confidence in contrac
 **Final Production Version**: v1.5.0
 **Staging Deployment**: Version 103 (deployment-01KFDRMSEM25XH5XXXVMHPD6ZB)
 **Contract Status**: FULLY COMPLIANT
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

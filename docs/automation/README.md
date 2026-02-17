@@ -744,3 +744,10 @@ Prismatic.Automation.deploy_workflow(automation_config)
   countermeasures across all monitored channels
 - [Nabla-Infinity Framework](../nabla-infinity/README.md) - Recursive introspection and
   consciousness-aware automation processes
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

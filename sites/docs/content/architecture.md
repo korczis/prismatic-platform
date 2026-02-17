@@ -30,3 +30,10 @@ Inspired by Rust's trait system, we use Elixir protocols and behaviors to define
 
 - **Polymorphism**: Switch between PostgreSQL, Redis, or Meilisearch without changing business logic.
 - **Type Safety**: Associated types ensure adapter configurations are validated at compile time.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

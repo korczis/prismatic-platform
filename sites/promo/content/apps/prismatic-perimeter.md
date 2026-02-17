@@ -360,3 +360,10 @@ Planned enhancements include active scanning capabilities (with opt-in authoriza
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous OSINT source polling with change detection for attack surface surveillance
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Evidence-based security ratings from 121+ OSINT sources with multi-factor scoring
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Ratings grounded in epistemic axioms with provenance tracing and confidence scoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

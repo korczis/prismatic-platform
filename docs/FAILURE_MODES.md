@@ -629,3 +629,10 @@ For each new failure mode discovered:
 **Next Review**: 2025-01-28
 **Maintainer**: Platform Reliability Team
 **Version**: 1.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

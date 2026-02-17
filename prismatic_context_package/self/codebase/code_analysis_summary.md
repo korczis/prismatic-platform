@@ -202,3 +202,10 @@ mix docs       # documentation generation
 The Prismatic Platform represents a **sophisticated, enterprise-grade system** with exceptional code quality, comprehensive feature implementation, and production-ready architecture. The combination of advanced storage abstraction, real-time web interface, and extensive agent ecosystem creates a powerful platform for rapid development and reliable operations.
 
 **Recommendation**: The codebase is ready for production deployment with continued development for planned enhancements.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

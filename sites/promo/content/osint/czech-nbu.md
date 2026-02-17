@@ -265,3 +265,10 @@ Analysts should maintain awareness that the public clearance registry represents
 - [UOHS](/osint/uohs/) - Competition authority decisions on defense sector mergers
 - [Hlidac statu](/osint/hlidac-statu/) - Government watchdog analytics on public spending
 - [Registr smluv](/osint/registr-smluv/) - Contract registry for classified contract metadata
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -101,3 +101,10 @@ The operative produces legal intelligence products including legal risk profiles
 ## Enforcement
 
 All legal intelligence operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Legal risk assessments must document the evidence basis for each risk indicator. Proceeding monitoring must maintain currency guarantees appropriate to the proceeding's significance. Regulatory compliance assessments must reference specific legal provisions and their applicability criteria. Intelligence products that inform compliance decisions must pass [Trinity Gate](@/glossary/trinity-gate.md) validation. The NABLA Contradiction Preservation axiom ensures that conflicting legal assessments are preserved and presented with their respective evidence rather than prematurely resolved.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

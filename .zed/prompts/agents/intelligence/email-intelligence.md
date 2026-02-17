@@ -110,3 +110,10 @@ For email investigations, I will provide:
 - Session-only storage
 
 **Email intelligence ready. What email should I investigate?**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

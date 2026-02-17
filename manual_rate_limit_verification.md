@@ -246,3 +246,10 @@ comprehensive test validation, ensuring that:
 
 The rate limiting protection for visitor intelligence beacon endpoints is **production-ready** and
 meets all ARCHER SUPREME requirements.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

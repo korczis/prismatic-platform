@@ -153,3 +153,10 @@ The Prismatic Platform billing system is now production-grade and ready for depl
 **Authority: SUPREME COMMAND**
 **Status: MISSION ACCOMPLISHED**
 **Quality: ZERO DEFECTS**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

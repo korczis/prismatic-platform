@@ -571,3 +571,10 @@ end
 - [Emergence-to-Genetics Pipeline](./emergence-to-genetics-pipeline.md)
 - [Self-Aware Agent Template](../agents/templates/self-aware-agent.template.md)
 - [/mendelize Command](../commands/mendelize.cmd.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

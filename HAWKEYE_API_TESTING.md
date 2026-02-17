@@ -929,3 +929,10 @@ This documentation provides:
 
 Everything can be tested without UI access, making the backend fully verifiable through automated
 testing and CI/CD pipelines.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

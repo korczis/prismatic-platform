@@ -119,3 +119,10 @@ The Sparkline production environment is now **FULLY CONFIGURED** for **LIVE Dodo
 **Executed with SUPREME OPERATIONAL COMMAND authority**
 **Deviation from protocol: ZERO**
 **Mission objective: ACHIEVED**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -326,3 +326,10 @@ The Decision Layer V2 default-on implementation is **complete and verified local
 **Implementation Authority**: Strategic Command → ALPHA Squad
 **Quality Assurance**: ✅ COMPLETE (All requirements satisfied)
 **Production Readiness**: ✅ SAFE (Contract compliant, fully reversible)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

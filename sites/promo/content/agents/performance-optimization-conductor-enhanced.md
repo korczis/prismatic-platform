@@ -109,3 +109,10 @@ The enhanced conductor operates under strict [NO MERCY](@/glossary/no-mercy.md) 
 ## Related Agents
 
 The enhanced conductor represents the autonomous evolution of the performance optimization domain, working within the broader performance agent ecosystem to maintain and improve platform performance through self-directed, evidence-validated optimization campaigns.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

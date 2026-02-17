@@ -787,3 +787,10 @@ end
 **Last Updated**: 2025-10-05
 **Maintained By**: UI Flowbite Specialist
 **Status**: Production Ready ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

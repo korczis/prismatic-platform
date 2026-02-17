@@ -295,3 +295,10 @@ apps/prismatic_web/lib/prismatic_web/
 **ARCHER SUPREME Production Quality**
 **Enterprise-Grade Security Monitoring**
 **Date: 2026-01-01**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../../docs/ghl/README.md)

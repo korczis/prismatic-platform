@@ -34,3 +34,10 @@ Emergence observation center - Collective intelligence coordinator
 
 Specialized in detecting: - New collective capabilities forming - Beneficial swarm behaviors -
 Cross-domain pattern convergence - Novel coordination strategies
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

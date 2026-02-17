@@ -267,3 +267,10 @@ Supreme command for orchestrating the complete Czech Registry Autocrawler system
 
 **Authority**: SUPREME | **Classification**: PRODUCTION | **Integration**: AIAD v2.0
 **Maintained by**: ARCHER SUPREME | **Last Updated**: 2025-12-23
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

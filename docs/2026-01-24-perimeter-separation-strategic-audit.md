@@ -628,3 +628,10 @@ The platform is not ready for repository separation. Focus on:
 *"Strategic intelligence reveals that structural separation without disciplined boundaries is architectural suicide. The platform's strength lies in its integrated AIAD capabilities - preserve this at all costs while establishing clear product boundaries through engineering discipline, not repository splits."*
 
 **- Supreme Command Strategic Intelligence Division**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

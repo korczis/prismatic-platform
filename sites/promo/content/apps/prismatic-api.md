@@ -338,3 +338,10 @@ Planned enhancements include GraphQL schema auto-generation from the same intros
 - [Quality Gates](@/capabilities/quality-gates.md) -- Ensures all exposed functions carry proper type specifications and documentation required for auto-discovery
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Provides request-level observability with latency distributions, error rates, and dispatch metrics for every API endpoint
 - [AIAD Standard](@/capabilities/aiad-standard.md) -- Standardizes the interface between the API gateway and the 404 agent ecosystem for command dispatch
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

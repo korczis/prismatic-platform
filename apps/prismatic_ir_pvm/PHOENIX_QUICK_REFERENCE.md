@@ -312,3 +312,10 @@ Total 12× improvement =
 **Version**: 1.0.0
 **Last Updated**: 2025-11-19
 **Maintained By**: PHOENIX RISING Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

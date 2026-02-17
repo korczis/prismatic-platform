@@ -237,3 +237,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/gardener](@/commands/gardener.md) - [GARDEN](@/glossary/garden.md) legacy knowledge repository management across 116 repos
 - [/garden-explore](@/commands/garden-explore.md) - Explore GARDEN repositories for patterns and knowledge
 - [/connect](@/commands/connect.md) - MCP server connection management across 14+ servers
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

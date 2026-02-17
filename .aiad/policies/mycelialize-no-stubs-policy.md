@@ -241,3 +241,10 @@ Logs stored in: `.claude/audit/mycelialize-executions/`
 *Policy Author*: ARCHER SUPREME DX DIRECTIVE
 *Enforcement Authority*: COSMIC CLEARANCE
 *Review Date*: N/A (Permanent Policy)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

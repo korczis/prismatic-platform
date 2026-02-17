@@ -295,3 +295,10 @@ is_staging = is_staging_environment?()
 1. `/lib/sparkline/billing/provider_product_mapping.ex` - Remove lines 383, 388
 2. `/lib/mix/tasks/billing/seed_product_mappings.ex` - Remove lines 152-153
 3. `/config/billing_providers.exs` - Remove hardcoded defaults in lines 36-37
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

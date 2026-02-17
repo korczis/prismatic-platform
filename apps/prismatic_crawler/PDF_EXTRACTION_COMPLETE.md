@@ -567,3 +567,10 @@ defp detect_tables(_), do: false
 **Conclusion**: The Prismatic Crawler provides **100% comprehensive PDF processing** with complete data extraction, metadata generation, and full-text indexing. Every piece of information from every PDF is captured, processed, and made searchable.
 
 **Status**: ✅ **PRODUCTION READY** - All systems operational, all data captured, all tests passing.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

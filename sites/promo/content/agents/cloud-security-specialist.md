@@ -184,3 +184,10 @@ All cloud security operations are governed by the [NO MERCY, NO DOUBTS](@/glossa
 - [alert-management-specialist](@/agents/alert-management-specialist.md) -- Alert management
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) -- External attack surface management
 - [AIAD Standard](@/glossary/aiad.md) -- Agent design specification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

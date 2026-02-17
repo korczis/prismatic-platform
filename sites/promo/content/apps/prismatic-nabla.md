@@ -289,3 +289,10 @@ All platform modules that make assessments or form conclusions integrate with Na
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- The 7 non-negotiable axioms implemented and enforced by the Prismatic Nabla framework
 - [Trinity Gate](@/capabilities/trinity-gate.md) -- The 4-layer verification system (structural, logical, formal, consciousness) managed by Nabla
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Belief graph construction and confidence scoring for multi-source intelligence fusion
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

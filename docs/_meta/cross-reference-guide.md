@@ -230,3 +230,10 @@ When links break:
 - [Maintenance Process](maintenance-process.md) - Documentation maintenance procedures
 - [Developer Experience](../guides/developer-experience.md) - How developers interact with
   documentation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

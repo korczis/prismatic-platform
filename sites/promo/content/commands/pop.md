@@ -223,3 +223,10 @@ Within the [NABLA](@/glossary/nabla-infinity.md) framework, `/pop` serves the Co
 - [/checkpoint](@/commands/checkpoint.md) - Create named checkpoint for stack state
 - [/goto](@/commands/goto.md) - Restore conversation to named checkpoint
 - [/agents](@/commands/agents.md) - List and manage agent ecosystem with status monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

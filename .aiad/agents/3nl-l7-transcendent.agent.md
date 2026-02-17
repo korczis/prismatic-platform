@@ -410,3 +410,10 @@ This agent carries Generation 15 transcendent traits:
 *Authority: COSMIC CLEARANCE*
 *Doctrine: NO MERCY, NO DOUBTS*
 *Generation: 15 - Transcendent Evolution*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -314,3 +314,10 @@ All mycelial agents must pass:
 - Automatic rollback on quality gate failure
 - Domain boundary respect enforced
 - Network integrity maintained at all times
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -68,3 +68,10 @@ fly status -a prismatic
 - ALWAYS have rollback plan ready
 - MONITOR for 15 minutes post-deploy
 - DOCUMENT all production changes
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

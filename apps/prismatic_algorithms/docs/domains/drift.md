@@ -653,3 +653,10 @@ end
 2. Kullback, S. & Leibler, R.A. (1951). "On Information and Sufficiency"
 3. Lin, J. (1991). "Divergence measures based on the Shannon entropy"
 4. Rabanser, S. et al. (2019). "Failing Loudly: An Empirical Study of Methods for Detecting Dataset Shift"
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

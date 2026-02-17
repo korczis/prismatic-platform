@@ -174,3 +174,10 @@ Each product includes mandatory NABLA Infinity provenance sections that link eve
 ## Enforcement
 
 All network intelligence outputs comply with strict [NO MERCY](@/glossary/no-mercy.md) doctrine requirements: no network model is published without complete provenance chains, every entity requires verified identification, and all relationship claims must pass [Trinity Gate](@/glossary/trinity-gate.md) validation. The agent enforces source independence per [NABLA Infinity](@/glossary/nabla-infinity.md) axioms to prevent single-source network claims from entering analytical products. Speculative connections are labeled with explicit confidence scores and never presented as established facts.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

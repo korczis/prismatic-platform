@@ -99,3 +99,10 @@ git status
 **You're ready! Start with the 3 commands above. 🚀**
 
 **Questions?** Read CHATGPT_HANDOFF.md for detailed info.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

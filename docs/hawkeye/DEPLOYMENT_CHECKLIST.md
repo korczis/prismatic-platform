@@ -331,3 +331,10 @@ If critical issues occur:
 ---
 
 *HAWKEYE Beta Deployment Checklist v1.0 - Enterprise-Grade Production Deployment*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

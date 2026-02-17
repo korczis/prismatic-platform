@@ -68,3 +68,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 
 **Agent Designation**: Export Formatter Agent
 **Prismatic Platform**: Specialized Intelligence Processing
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -214,3 +214,10 @@ mix test apps/prismatic_web/test/prismatic_web/controllers/api/validation_contro
 ## License
 
 Copyright © 2025 Prismatic Platform
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

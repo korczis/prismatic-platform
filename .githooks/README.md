@@ -310,3 +310,10 @@ AIAD_BYPASS_WHITELIST: "admin@company.com,emergency@company.com"
 - [Quality Enforcement Setup](../scripts/setup-quality-enforcement.sh) - Setup script
 - [Quality Gates](../apps/prismatic/lib/mix/tasks/quality/gates.ex) - Quality gates implementation
 - [CLAUDE.md](../CLAUDE.md) - Platform documentation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

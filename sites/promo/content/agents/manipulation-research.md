@@ -206,3 +206,10 @@ config :prismatic_research, Prismatic.Research.ManipulationResearch,
 - [AIAD Standard](@/glossary/aiad.md) -- Agent specification framework
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework for evidence-based research
 - [Trinity Gate](@/glossary/trinity-gate.md) -- Three-layer validation for research conclusions
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

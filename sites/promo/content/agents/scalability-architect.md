@@ -271,3 +271,10 @@ Agents in the **architecture** domain collaborate to ensure the platform's techn
 ## Authority Level
 
 **L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority to recommend and enforce scaling policies across umbrella applications.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

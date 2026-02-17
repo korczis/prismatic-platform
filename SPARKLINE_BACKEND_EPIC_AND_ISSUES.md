@@ -220,3 +220,10 @@ Build a standalone Elixir application providing epistemic analysis of social med
 - **AI Integration**: Max 1 Claude API call per Pro analysis request
 - **Deployment**: Standalone Fly.io application
 - **Integration**: AIAD consumes via HTTP API only, no code imports
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

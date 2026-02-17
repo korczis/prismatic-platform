@@ -187,3 +187,10 @@ Credo was chosen as the Elixir code quality tool for its comprehensive check cov
 - [prismatic_safety](@/apps/prismatic-safety.md) - Quality Floor Guardian that monitors Credo compliance across the platform
 - [prismatic_web](@/apps/prismatic-web.md) - LiveView modules held to strict readability standards by Credo
 - [prismatic_agents](@/apps/prismatic-agents.md) - Agent modules validated for design quality and naming conventions
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

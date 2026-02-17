@@ -459,3 +459,10 @@ This P0 bug blocks Engine v1.6 testing and creates poor user experience. The fix
 **Risk Level**: LOW - Changes are surgical and well-contained with clear rollback path.
 
 **Success Criteria**: Swagger UI testing works, no 500 errors, professional error messages for validation failures.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -410,3 +410,10 @@ curl -X POST https://sparkline-staging.fly.dev/api/v1/analyze_jwt \
 - [x] No fabricated zeros in traits/virality (null if unavailable)
 - [x] Regression tests pass
 - [x] Benchmark shows 0% violation rate
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

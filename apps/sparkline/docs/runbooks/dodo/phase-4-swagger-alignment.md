@@ -232,3 +232,10 @@ curl -X POST 'https://api.viral.expert/api/v1/billing/webhooks/dodo' \
 
 ## Phase 4 Complete
 OpenAPI specification is functional with minor discrepancies. No blocking issues for Dodo billing integration. System ready for production use with recommended documentation updates.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

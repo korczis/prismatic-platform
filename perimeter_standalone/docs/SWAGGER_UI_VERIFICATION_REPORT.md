@@ -372,3 +372,10 @@ From previous session `/orchestrate` command:
 **Testing**: Server running, HTTP endpoints verified
 **Status**: PHASE 1 COMPLETE - AWAITING BROWSER VERIFICATION
 **Authority**: Tactical Command - Alpine Mission Orchestration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

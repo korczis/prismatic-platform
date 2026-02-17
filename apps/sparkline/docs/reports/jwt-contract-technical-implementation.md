@@ -674,3 +674,10 @@ The implementation is production-tested, performance-optimized, and fully docume
 
 *Technical documentation prepared by CHARLIE Squad*
 *Version 1.0.0 - Production Release*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -276,3 +276,10 @@ Broadway is best suited for scenarios that involve continuous data ingestion fro
 - [Technologies](@/technologies/_index.md) - Technology stack
 - [Fault Tolerance](@/glossary/fault-tolerance.md) - Reliability through supervision and acknowledgment
 - [Rate Limiting](@/glossary/rate-limiting.md) - Throughput control in Broadway pipelines
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

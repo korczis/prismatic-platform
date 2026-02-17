@@ -101,3 +101,10 @@ Every deployment decision is recorded with the decision-maker (commander agent),
 ## Enforcement
 
 The Deployment Commander Agent operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No deployment proceeds without verified [quality gates](@/glossary/quality-gates.md). No untested code reaches production. Failed health checks trigger immediate automated rollback with no manual intervention required. Every deployment is fully reversible, fully auditable, and fully accountable. Deployment bypasses are forbidden regardless of urgency -- quality gates cannot be skipped for expediency.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

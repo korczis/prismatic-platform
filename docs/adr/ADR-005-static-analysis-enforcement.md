@@ -521,3 +521,10 @@ mix quality.weekly_report
 ---
 
 **Authority**: This ADR has infrastructure-level authority - all code MUST pass quality gates. No exceptions without emergency procedures. Enforced automatically by CI/CD pipeline.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

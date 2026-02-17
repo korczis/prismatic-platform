@@ -114,3 +114,10 @@ The agent's analytical products support compliance with multiple regulatory fram
 ## Related Agents
 
 The Supreme Court Specialist collaborates with other Czech domain agents to provide comprehensive legal intelligence. The [supplier-risk-specialist](@/agents/supplier-risk-specialist.md) and [supplier-vetting-specialist](@/agents/supplier-vetting-specialist.md) consume judicial intelligence as inputs to their supplier assessment workflows. OSINT domain agents contribute complementary intelligence from non-judicial sources that enriches the context surrounding judicial proceedings.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

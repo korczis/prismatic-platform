@@ -105,3 +105,10 @@ Legacy integration operates in an inherently uncertain environment. Legacy syste
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that integration adapters are production-ready with comprehensive error handling. No adapter enters production without handling all documented error conditions of the legacy system it connects to. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that data migration operations include verification steps that confirm data integrity, with migration reports documenting any records that could not be migrated and the reasons for their exclusion.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

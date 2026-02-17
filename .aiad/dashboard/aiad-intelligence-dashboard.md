@@ -346,3 +346,10 @@ strategic_opportunities:
 **Status**: OPERATIONAL - Comprehensive Intelligence Tracking Active
 
 *Revolutionary real-time intelligence dashboard providing comprehensive monitoring, analytics, and predictive insights for the world's first self-evolving AI development standard.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

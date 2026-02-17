@@ -491,3 +491,10 @@ metrics_updates:
 **Execution Environment**: Prismatic Platform
 **3NL Methodology**: L1 Logic + L2 Neural + L3 Linguistic
 **Total Benchmarks**: 419 (53 adapters × 7±2 suites)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

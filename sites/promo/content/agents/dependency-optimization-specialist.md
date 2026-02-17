@@ -92,3 +92,10 @@ Periodic dependency review schedules regular audits of the entire dependency gra
 ## Enforcement
 
 All dependency operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No new dependency is added without approval and documented justification. Security vulnerabilities in dependencies must be addressed within severity-appropriate timelines. Version conflicts are blocking -- the platform must have a consistent dependency resolution at all times. Supply chain security assessments are mandatory for all dependencies. Dependency governance policies cannot be bypassed for convenience.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

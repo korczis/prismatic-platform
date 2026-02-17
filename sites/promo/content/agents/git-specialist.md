@@ -116,3 +116,10 @@ The [NABLA Infinity](@/glossary/nabla-infinity.md) framework's Provenance Mandat
 - [**code-specialist**](@/agents/code-specialist.md) (L3) - Code generation coordinating with version control for committed code management
 - [**fix-specialist**](@/agents/fix-specialist.md) (L3) - Bug fix implementation coordinating commit and branch management for fix delivery
 - [**doc-specialist**](@/agents/doc-specialist.md) (L3) - Documentation maintenance coordinating version control for documentation updates
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

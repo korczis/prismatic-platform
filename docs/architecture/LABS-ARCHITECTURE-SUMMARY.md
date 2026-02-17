@@ -304,3 +304,10 @@ This architecture is ready for implementation and provides clear guidance for de
 ---
 
 *This architecture summary provides the executive overview and next steps for implementing the comprehensive Labs Framework within the Prismatic Platform.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

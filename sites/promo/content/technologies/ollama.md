@@ -249,3 +249,10 @@ Ollama was chosen for its minimal setup complexity, built-in model management, a
 - [prismatic_claude](@/apps/prismatic-claude.md) - Multi-provider AI layer hosting the Ollama adapter
 - [prismatic_agents](@/apps/prismatic-agents.md) - AI-powered agent operations using local inference
 - [prismatic_ollama](@/apps/prismatic-ollama.md) - Ollama-specific integration and model management
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

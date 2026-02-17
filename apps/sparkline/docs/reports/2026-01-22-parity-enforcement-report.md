@@ -274,3 +274,10 @@ The environments are verified 1:1 parity for auth email flows. The "no email arr
 **Authority**: /orchestrate command execution complete
 **Next Steps**: Use smoke script for ongoing parity validation
 **Emergency**: If parity breaks, re-run `./scripts/parity-smoke.sh` for immediate validation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

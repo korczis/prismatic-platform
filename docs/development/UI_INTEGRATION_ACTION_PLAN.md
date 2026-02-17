@@ -375,3 +375,10 @@ A feature is COMPLETE when:
 **Document Owner**: Development Team
 **Last Updated**: 2025-10-03
 **Review Frequency**: Weekly during 4-week sprint
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

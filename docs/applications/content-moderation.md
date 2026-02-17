@@ -153,3 +153,10 @@ The Content Moderation system provides:
 ---
 
 *The Content Moderation Application demonstrates the power of AI-driven content governance, balancing free expression with community safety through sophisticated, context-aware decision making.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -445,3 +445,10 @@ For periodically forced systems, use stroboscopic map and discrete-time center m
 ---
 
 **Tags**: `center-manifold`, `dimension-reduction`, `bifurcation-analysis`, `invariant-manifold`, `slow-dynamics`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -871,3 +871,10 @@ The Prismatic Platform represents a **production-ready, enterprise-grade mycelia
 **Last Updated**: November 1, 2025
 **Maintained By**: Prismatic Platform Team
 **Contact**: architecture@prismatic.platform
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

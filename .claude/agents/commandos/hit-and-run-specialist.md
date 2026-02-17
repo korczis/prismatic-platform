@@ -370,3 +370,10 @@ interface HitAndRunMetrics {
 **Lightning Strike Motto**: *"In fast, strike clean, out immediately - surgical precision at lightning speed."*
 
 The Hit-and-Run Specialist ensures that critical issues are eliminated with lightning speed and surgical precision, maintaining system stability through rapid tactical strikes with immediate extraction capability.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -82,3 +82,10 @@ All hidden asset findings adhere to the [NABLA Infinity](@/glossary/nabla-infini
 ## Enforcement
 
 The Hidden Asset Detection Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. All hidden asset claims must be backed by verifiable evidence with complete source provenance. Confidence assessments must accurately reflect the strength of supporting evidence without inflation. Detection findings undergo [Trinity Gate](@/glossary/trinity-gate.md) validation for structural, logical, and formal consistency. No finding is published without peer review by at least one other intelligence agent. Data collection adheres to all applicable legal frameworks and privacy regulations.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

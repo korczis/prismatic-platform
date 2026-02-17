@@ -195,3 +195,10 @@ mix test --trace test/prismatic/realtime_intelligence_generator_test.exs
 **Test Specialist**: ARCHER SUPREME
 **Date**: 2025-10-17
 **Status**: COMPLETE
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

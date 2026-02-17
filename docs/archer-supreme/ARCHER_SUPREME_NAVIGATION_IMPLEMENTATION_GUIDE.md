@@ -476,3 +476,10 @@ Add to `badge_style/1` function:
 **ARCHER SUPREME Implementation Motto**: "Measure twice, implement once, and execute with supreme confidence. Textbook tactical excellence in every deployment."
 
 *Implementation Guide Complete - Ready for Legendary Execution*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

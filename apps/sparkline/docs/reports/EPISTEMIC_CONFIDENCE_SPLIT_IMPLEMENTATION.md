@@ -199,3 +199,10 @@ The system now clearly communicates:
 - When both dimensions align for high-confidence predictions
 
 This transparency enables users to make informed decisions about content strategy while understanding the limitations of AI predictions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

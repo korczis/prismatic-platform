@@ -1,4 +1,9 @@
 # PrismaticSignals - Real-time DWT Weak Signals Detection
+## Abstract
+
+[PROMPT: Describe this application.]
+
+
 
 **Version**: 1.0.0
 **Status**: Production Ready
@@ -20,7 +25,7 @@ Real-time signal ingestion and Daubechies Discrete Wavelet Transform (DWT) integ
 
 ## 🎯 Architecture Overview
 
-```
+```elixir
 [ External signal sources ]
            │
            ▼
@@ -40,7 +45,7 @@ Real-time signal ingestion and Daubechies Discrete Wavelet Transform (DWT) integ
            │
            ▼
 [ PrismaticBifurcation.DecisionEnvelope ]  ←──── Decision Integrity Layer
-```
+```elixir
 
 ### 🔄 Signal Flow Pipeline
 
@@ -65,7 +70,7 @@ def deps do
     {:prismatic_signals, in_umbrella: true}
   ]
 end
-```
+```elixir
 
 ### Basic Usage
 
@@ -95,7 +100,7 @@ case decision_result do
   {:defer, reason} -> # Decision deferred due to conditions
   {:hold, reason} -> # Decision held due to critical issues
 end
-```
+```text
 
 ### Integration with Decision Envelope
 
@@ -111,7 +116,7 @@ envelope = PrismaticBifurcation.DecisionEnvelope.new(
   payload: %{result: :positive},
   metadata: Map.merge(existing_metadata, metadata)
 )
-```
+```text
 
 ---
 
@@ -176,7 +181,7 @@ See [`Types.default_config/0`](lib/prismatic_signals/types.ex#L114-L131):
   compute_every_n: 16,         # Trigger every N samples
   compute_interval_ms: 1000    # Or every 1 second
 }
-```
+```text
 
 ### Custom Configuration
 
@@ -190,7 +195,7 @@ config = %{
 }
 
 {:ok, _pid} = PrismaticSignals.start_context("analysis_001", config)
-```
+```text
 
 ---
 
@@ -198,7 +203,7 @@ config = %{
 
 ### Test Structure
 
-```
+```elixir
 test/
 ├── test_helper.exs          # Test configuration, factories, utilities
 ├── unit/                    # Unit tests (100% coverage)
@@ -209,7 +214,7 @@ test/
 │   └── full_pipeline_test.exs    # End-to-end pipeline tests
 └── property/               # Property-based tests (StreamData)
     └── features_properties_test.exs  # Invariant testing
-```
+```text
 
 ### Running Tests
 
@@ -228,7 +233,7 @@ mix test --only property
 
 # Coverage report
 mix test --cover
-```
+```text
 
 ### Test Helpers
 
@@ -243,7 +248,7 @@ composite_signal = PrismaticSignals.TestSignals.composite_signal(256)
 # Use test utilities
 PrismaticSignals.TestUtils.assert_approx_equal(actual, expected, tolerance)
 {:ok, pid} = PrismaticSignals.TestUtils.start_test_context("test_ctx")
-```
+```elixir
 
 ---
 
@@ -289,7 +294,7 @@ defp process_webhook_data(%{"metrics" => metrics}, context_id) do
     PrismaticSignals.ingest(context_id, channel_id, timestamp_ms(), value)
   end)
 end
-```
+```text
 
 ---
 
@@ -326,7 +331,7 @@ config = %{
   levels: 6,                  # More DWT levels
   peak_threshold_percentile: 0.99  # More selective
 }
-```
+```elixir
 
 ---
 
@@ -351,7 +356,7 @@ result = PrismaticSignals.DecisionBridge.gate_decision(context_id, decision, [
   cooldown_window_ms: 30_000,       # 30-second cooldown
   high_confidence_threshold: 0.85   # Evidence requirement trigger
 ])
-```
+```text
 
 ### Gate Metadata
 
@@ -369,7 +374,7 @@ metadata = %{
     # ... other gate details
   }
 }
-```
+```text
 
 ---
 
@@ -413,7 +418,7 @@ def make_important_decision(session_id, decision_data) do
       escalate_to_human(session_id, decision_data, reason)
   end
 end
-```
+```text
 
 ### Batch Analysis
 
@@ -441,7 +446,7 @@ PrismaticSignals.stop_context("analysis_batch_001")
 
 # Generate report
 generate_analysis_report(weak_signals, final_snapshot)
-```
+```elixir
 
 ### A/B Testing Integration
 
@@ -472,7 +477,7 @@ defmodule ExperimentSignalTracker do
     context_id
   end
 end
-```
+```text
 
 ---
 
@@ -508,7 +513,7 @@ if avg_time > 1000 do  # > 1 second
   Logger.warn("Slow signal processing in #{context_id}: #{avg_time}ms avg")
   # Consider reducing configuration complexity
 end
-```
+```elixir
 
 ---
 
@@ -531,7 +536,7 @@ Via `PrismaticSignals.MetricsCollector`:
     turbulence_distribution: %{low: 5, medium: 3, high: 1, critical: 0}
   }
 )
-```
+```elixir
 
 ### Telemetry Handler Setup
 
@@ -557,7 +562,7 @@ defmodule MyApp.TelemetryHandler do
     MyMonitoring.histogram("prismatic_signals.computation_time", measurements.avg_computation_time)
   end
 end
-```
+```elixir
 
 ---
 
@@ -591,7 +596,7 @@ defmodule MySignalProcessor do
     handle_signal_analysis(session_id, weak_signals, turbulence)
   end
 end
-```
+```text
 
 ### Data Migration
 
@@ -621,7 +626,7 @@ def migrate_historical_signals(historical_data) do
     PrismaticSignals.stop_context(session_id)
   end)
 end
-```
+```elixir
 
 ---
 
@@ -699,3 +704,14 @@ Part of the Prismatic Platform. Built with precision for impossible missions.
 ---
 
 *Built with NO MERCY, NO DOUBTS doctrine • Version 1.0.0 • 2025-01-24*
+
+---
+---
+---
+---
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

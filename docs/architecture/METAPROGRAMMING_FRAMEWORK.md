@@ -970,3 +970,10 @@ The framework follows Elixir best practices and OTP design principles, enabling 
 **Document Version**: 1.0.0
 **Framework Version**: 7.1.0
 **Last Updated**: 2026-01-26
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

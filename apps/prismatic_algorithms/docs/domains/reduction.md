@@ -641,3 +641,10 @@ end
 2. Jolliffe, I.T. (2002). "Principal Component Analysis"
 3. Bishop, C.M. (2006). "Pattern Recognition and Machine Learning" (Ch. 12)
 4. Halko, N. et al. (2011). "Finding Structure with Randomness: Probabilistic Algorithms for Constructing Approximate Matrix Decompositions"
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

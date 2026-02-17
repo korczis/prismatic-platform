@@ -158,3 +158,10 @@ glab api -X POST "projects/korczis%2Fprismatic-platform/issues/{iid}/reset_spent
 
 *ARCHER SUPREME Time Tracking Enforcement Policy - 2025-12-14*
 *Authority: MANDATORY P0 - No Exceptions*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

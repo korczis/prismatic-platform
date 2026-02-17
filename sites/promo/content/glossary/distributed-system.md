@@ -195,3 +195,10 @@ The BEAM ecosystem occupies a unique position in this evolution. While most dist
 
 - [Architecture](@/architecture/_index.md) -- Distributed platform architecture
 - [Technologies](@/technologies/_index.md) -- BEAM distributed computing technology stack
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

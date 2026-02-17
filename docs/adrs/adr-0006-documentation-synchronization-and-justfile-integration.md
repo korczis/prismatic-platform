@@ -605,3 +605,10 @@ If failure criteria are met, this ADR should be marked as "Failed" and a new ADR
 ---
 
 **This ADR establishes the foundation for consistent, automated documentation management and unified development operations that enable effective multi-agent collaboration in the Sig project.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

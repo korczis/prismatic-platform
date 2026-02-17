@@ -555,3 +555,10 @@ tags: ["index", "navigation", "documentation"]
 *5 comprehensive documents. 154KB of tactical brilliance. 5,314 lines of revolutionary architecture. Production-ready implementations. Comprehensive examples. Clear deployment path. The impossible has become routine. Time to execute and achieve legendary results.* 🏹
 
 **OPERATION ARCHER SUPREME - DOCUMENTATION COMPLETE**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

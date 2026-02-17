@@ -572,3 +572,10 @@ For API support, contact:
 **API Version**: 1.0.0
 **Last Updated**: 2024-12-15
 **Issue**: #175 - Feature API endpoint for visitor intelligence
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

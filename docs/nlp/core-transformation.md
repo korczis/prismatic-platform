@@ -238,3 +238,10 @@ Výzkumné studie (Andreas, 2005) ukazují, že Core Transformation může být 
 - **[Spirituální bypassing](/glossary/spiritual-bypassing)** - používání spirituálních idejí a praktik k vyhýbání se řešení nevyřešených emočních problémů a vývojových úkolů
 - **[Symbolické modelování](/glossary/symbolic-modeling)** - proces modelování subjektivní zkušenosti pomocí metafor a symbolů
 - **[Vertikální integrace](/glossary/vertical-integration)** - proces propojení vývojově starších a novějších struktur mozku a jejich funkcí
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

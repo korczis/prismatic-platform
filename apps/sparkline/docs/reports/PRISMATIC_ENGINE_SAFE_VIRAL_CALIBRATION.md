@@ -256,3 +256,10 @@ Example: Only aggregate subscores >0.6, set others to zero in weighted sum.
 ---
 
 **This document serves as binding criteria for viral_potential's continued existence as a first-class decision signal in the Prismatic platform.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

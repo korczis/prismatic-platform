@@ -75,3 +75,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **⚡ FIELD ADVANTAGE: 100% MOBILE INTELLIGENCE VS. PALANTIR'S 0% MOBILE**
 **🚀 MARKET OPPORTUNITY: $5B MOBILE INTELLIGENCE MARKET COMPLETELY UNSERVED**
 **💡 CRITICAL INSIGHT: PALANTIR'S MOBILE BLINDNESS IS OUR MASSIVE OPPORTUNITY**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

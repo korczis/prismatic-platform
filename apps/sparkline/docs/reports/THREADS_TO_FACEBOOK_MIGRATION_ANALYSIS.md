@@ -404,3 +404,10 @@ The change represents a strategic evolution rather than a revolutionary overhaul
 **Review status**: Ready for stakeholder review
 **Next steps**: Executive approval for implementation planning
 **Contact**: Architecture Team for technical deep-dive
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

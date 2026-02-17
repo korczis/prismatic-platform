@@ -54,3 +54,10 @@ Several modules referenced in the codebase are not yet implemented:
 - `CSV` module (for CSV encoding)
 
 These should either be implemented or their references removed/replaced with existing functionality.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

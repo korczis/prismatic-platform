@@ -309,3 +309,10 @@ For development questions, refer to:
 **Build Date:** October 22, 2025
 **Status:** ✅ Production-Ready MVP
 **Next Milestone:** TestFlight Beta
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

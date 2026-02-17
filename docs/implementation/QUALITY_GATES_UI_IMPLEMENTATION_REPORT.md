@@ -557,3 +557,10 @@ Successfully implemented a comprehensive quality gates admin UI with 5 interacti
 **Generated**: 2025-10-19
 **Platform**: Prismatic Platform
 **Implementation**: Phoenix LiveView + Chart.js + Flowbite UI
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

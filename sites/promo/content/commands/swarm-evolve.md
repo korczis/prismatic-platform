@@ -249,3 +249,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/seadf](@/commands/seadf.md) - Self-Evolving Autonomous Development Framework control and monitoring
 - [/quality-gates](@/commands/quality-gates.md) - Enforce quality gate checkpoints with zero-warning compilation validation
 - [/meta-evolve](@/commands/meta-evolve.md) - Evolve the evolution system itself
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

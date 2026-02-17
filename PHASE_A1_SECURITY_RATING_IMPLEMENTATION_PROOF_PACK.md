@@ -240,3 +240,10 @@ The implementation is production-ready and follows the CANONICAL_MVP_SPECIFICATI
 **Prepared by**: Supreme Command Authority
 **Mission**: P0 Blocker Resolution for Prismatic Perimeter MVP
 **Result**: SUCCESS - Phase 3 Unblocked
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

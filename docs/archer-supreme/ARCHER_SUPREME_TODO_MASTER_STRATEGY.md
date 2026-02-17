@@ -253,3 +253,10 @@
 
 *"Impossible? This is Tuesday. Let's make it legendary."*
 - ARCHER SUPREME
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

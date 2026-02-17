@@ -992,3 +992,10 @@ end
 ```
 
 This comprehensive integration ensures that the feature branch workflow works seamlessly with the existing sophisticated documentation system, maintaining quality and consistency while reducing manual overhead.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

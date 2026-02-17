@@ -217,3 +217,10 @@ Map.get(platform_scores, platform, 0.0)  # Default on failure
 The platform now has a robust, centralized platform limits system with comprehensive error handling and test coverage. All production crash scenarios have been addressed, and the system provides exactly ONE consistent verdict per platform.
 
 **DEPLOYMENT READY** - All fixes tested and validated.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

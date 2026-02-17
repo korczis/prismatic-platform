@@ -391,3 +391,10 @@ Sparkline Engine v1.6.2 represents a **generational leap** in content analysis t
 ---
 
 **Strategic Intelligence Assessment**: Sparkline Engine possesses **decisive competitive advantages** in technical sophistication, actionable intelligence, and value delivery that position it as the category-defining solution for pre-publication content optimization.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

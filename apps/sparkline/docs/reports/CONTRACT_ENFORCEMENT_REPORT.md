@@ -190,3 +190,10 @@ The system operates with:
 *Generated: 2025-01-17T19:45:00Z*
 *Executor: TACTICAL COMMAND*
 *Classification: CONTRACT ENFORCEMENT COMPLETE*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

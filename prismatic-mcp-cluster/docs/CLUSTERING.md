@@ -538,3 +538,10 @@ kubectl get pv prismatic-mcp-data -o yaml > backup/persistent-volumes.yaml
 - Network latency > 100ms
 - GC pressure high
 - Session count approaching limits
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

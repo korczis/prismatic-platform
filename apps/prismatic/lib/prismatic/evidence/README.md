@@ -387,3 +387,10 @@ For questions or issues:
 **Last Updated**: 2025-10-18
 **Maintainer**: Prismatic Platform Team
 **License**: Proprietary - Prismatic Intelligence Platform
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

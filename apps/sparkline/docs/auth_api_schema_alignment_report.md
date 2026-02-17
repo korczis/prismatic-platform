@@ -114,3 +114,10 @@ Given the constraints:
 3. 🔧 Apply schema fixes listed above
 4. ✅ Verify with contract tests
 5. ✅ Update OpenAPI JSON spec
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -383,3 +383,10 @@ The discovery foundation enables security rating implementation:
 - Database schema supports rating calculations
 
 **Phase 2 Status: COMPLETE** ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

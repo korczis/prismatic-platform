@@ -309,3 +309,10 @@ Human: [implements to make tests pass]
 **Classification**: Quality Assurance | **Authority**: QA Specialist | **Coverage Target**: 90%+
 
 *Comprehensive AI-assisted testing workflow achieving 80-90% time savings with systematic coverage of unit, integration, and property-based tests.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

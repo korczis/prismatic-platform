@@ -311,3 +311,10 @@ If you encounter any issues:
 ---
 
 **🎯 Bottom Line**: Everything is ready! Run `mix infodeska.test` to see real PDF content being extracted and indexed with full metadata and chunks. No more placeholders! 🚀
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

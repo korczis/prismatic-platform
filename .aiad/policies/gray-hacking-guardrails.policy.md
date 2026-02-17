@@ -117,3 +117,10 @@ enforcement:
 ---
 
 *Gray Hacking Guardrails Policy v1.0.0 -- Explore boundaries. Never cross them.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

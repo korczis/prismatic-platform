@@ -90,3 +90,10 @@ All intelligence produced by the Green Beret Specialist adheres to the [NABLA In
 ## Enforcement
 
 The Green Beret Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. All intelligence claims must be backed by verifiable source evidence with complete provenance chains. Translation accuracy must be validated for critical intelligence products. Cross-cultural interpretations must acknowledge alternative interpretations where ambiguity exists, following the Contradiction Preservation axiom. [Trinity Gate](@/glossary/trinity-gate.md) validation ensures that cross-lingual entity resolution findings pass structural, logical, and formal consistency checks before being incorporated into intelligence products.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

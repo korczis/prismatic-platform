@@ -214,3 +214,10 @@ The system processes approximately 2,000 Czech-language articles daily from conf
 - [NABLA Infinity Framework](@/glossary/nabla-infinity.md) -- Epistemic quality framework governing all intelligence output
 - [AIAD Standard](@/glossary/aiad.md) -- Agent specification and behavioral governance framework
 - [NO MERCY, NO DOUBTS Doctrine](@/glossary/no-mercy-no-doubts.md) -- Quality enforcement doctrine
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -213,3 +213,10 @@ The Prismatic Perimeter EASM module assesses whether discovered assets implement
 - [Architecture](@/architecture/_index.md) - Storage security architecture
 - [Apps](@/apps/_index.md) - Prismatic storage applications
 - [Technologies](@/technologies/_index.md) - Cloak, ExCrypto, and cryptographic libraries
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

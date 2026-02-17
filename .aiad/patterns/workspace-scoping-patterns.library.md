@@ -545,3 +545,10 @@ When implementing workspace scoping:
 
 _Pattern Library v1.0.0 - Extracted from HAWKEYE Production Implementation_
 _Validated with 8/8 isolation tests passing and 95% code coverage_
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

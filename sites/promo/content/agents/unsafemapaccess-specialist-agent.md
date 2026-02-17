@@ -235,3 +235,10 @@ The incremental scanning strategy ensures that typical development workflows exp
 - [Credo](@/glossary/credo.md) -- Style and consistency checking
 - [AIAD Standard](@/glossary/aiad.md) -- Agent specification standard
 - [Pattern Matching](@/glossary/pattern-matching.md) -- Preferred safe access mechanism in Elixir
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

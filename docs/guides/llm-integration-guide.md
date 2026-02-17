@@ -904,3 +904,10 @@ This guide provides comprehensive coverage of the LLM integration system. For ad
 - [Backend Configuration Guide](../configuration/llm-backends.md)
 
 For support or questions, please refer to the project's issue tracker or documentation repository.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

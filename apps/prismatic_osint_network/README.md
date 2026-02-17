@@ -1,9 +1,14 @@
 # Prismatic OSINT Network
+## Abstract
+
+[PROMPT: Describe this application.]
+
+
 
 > Network analysis capabilities for OSINT investigations including infrastructure mapping, domain analysis, and network topology discovery.
 
-[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
-[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 [![Status](https://img.shields.io/badge/Status-production-green.svg)]()
 [![Domain](https://img.shields.io/badge/Domain-osint-blue.svg)]()
 
@@ -56,21 +61,21 @@
 ```elixir
 {:ok, records} = PrismaticOsintNetwork.dns_lookup("example.com")
 # => [%{type: :A, value: "93.184.216.34", ttl: 3600}, ...]
-```
+```elixir
 
 ### IP Intelligence
 
 ```elixir
 {:ok, info} = PrismaticOsintNetwork.ip_info("8.8.8.8")
 # => %{asn: "AS15169", org: "Google LLC", country: "US"}
-```
+```text
 
 ### Certificate Analysis
 
 ```elixir
 {:ok, cert} = PrismaticOsintNetwork.cert_info("example.com")
 # => %{issuer: "DigiCert", valid_until: ~U[2025-12-01], san: [...]}
-```
+```text
 
 ### Build Network Graph
 
@@ -80,7 +85,7 @@
   include: [:dns, :certs, :whois]
 )
 # => %{nodes: [...], edges: [...]}
-```
+```text
 
 ---
 
@@ -96,12 +101,24 @@
 
 ---
 
+
+---
+
+## 5. Platform Integration
+
+This application is deeply integrated into the Prismatic Platform ecosystem:
+
+- **[Glossary (docs/PLATFORM_GLOSSARY.md)]**: Technical terminology used in this application is defined in the centralized platform glossary.
+- **[Prismatic Academy (/academy)]**: Interactive learning paths and tutorials for this component are available in the Academy.
+- **[Prismatic Labs (/labs)]**: Experimental configurations and stress-testing scenarios for this application can be launched in the Labs.
+- **[Prismatic IDE (/ide)]**: Open this application's source code in the integrated development environment for live modification.
+
 ## Testing
 
 ```bash
 cd apps/prismatic_osint_network
 mix test
-```
+```text
 
 ---
 
@@ -134,3 +151,14 @@ config :prismatic_osint_network,
 ---
 
 **Part of the [Prismatic Platform](../../README.md)** - Enterprise-grade unified intelligence operations platform.
+
+---
+---
+---
+---
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

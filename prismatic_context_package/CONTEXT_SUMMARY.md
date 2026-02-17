@@ -176,3 +176,10 @@ PrismaticStorage.put(:search_index, "key", data)
 ---
 
 This context package provides comprehensive documentation for understanding the Prismatic Platform's architecture, capabilities, and current implementation status.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

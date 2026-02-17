@@ -220,3 +220,10 @@ config :prismatic_ai, Prismatic.AI.ChatGPT.Bridge,
 - [Ollama](@/glossary/ollama.md) -- Local AI model infrastructure for fallback operations
 - [Circuit Breaker](@/glossary/circuit-breaker.md) -- Resilience pattern preventing cascading failures
 - [Lean4](@/glossary/lean4.md) -- Formal verification of bridge safety properties
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

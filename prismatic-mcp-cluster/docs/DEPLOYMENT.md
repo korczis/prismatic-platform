@@ -479,3 +479,10 @@ sudo systemctl start prismatic-mcp-cluster
 - 10,000+ concurrent sessions
 - 100,000+ HTTP requests/second
 - Geographic distribution support
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

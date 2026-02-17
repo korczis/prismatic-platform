@@ -194,3 +194,10 @@ Flowbite pattern adherence
 
 These changes will transform the landing page into a professional, Flowbite-compliant interface
 while maintaining all existing functionality and improving overall user experience.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../ghl/README.md)

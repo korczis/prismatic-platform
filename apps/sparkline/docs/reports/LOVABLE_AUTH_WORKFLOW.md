@@ -572,3 +572,10 @@ const result = await makeAuthenticatedRequest(
 ---
 
 **TL;DR**: User tokens ⊂ Browser. Direct call > Edge function. Simple > Complex. Fast > Slow. ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

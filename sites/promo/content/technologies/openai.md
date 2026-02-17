@@ -259,3 +259,10 @@ OpenAI complements Claude and Ollama in the platform's AI architecture: Claude p
 - [prismatic_claude](@/apps/prismatic-claude.md) - Multi-provider AI layer hosting the OpenAI adapter
 - [prismatic_agents](@/apps/prismatic-agents.md) - Agent system that may route to OpenAI for specific tasks
 - [prismatic_storage_meilisearch](@/apps/prismatic-storage-meilisearch.md) - Search engine consuming OpenAI embeddings
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

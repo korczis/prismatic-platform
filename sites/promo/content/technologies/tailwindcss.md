@@ -288,3 +288,10 @@ TailwindCSS was chosen because it provides excellent server-rendered compatibili
 
 - [prismatic_web](@/apps/prismatic-web.md) - All browser-facing interfaces styled with TailwindCSS
 - [prismatic_perimeter](@/apps/prismatic-perimeter.md) - EASM dashboards with Tailwind-based security rating UI
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

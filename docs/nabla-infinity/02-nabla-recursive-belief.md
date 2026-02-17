@@ -124,3 +124,10 @@ Builds beliefs-about-beliefs; maintains second-order structures and dependency g
 ## 🖥 UI
 
 - Collapsible belief trees; highlight support vs. conflict edges.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

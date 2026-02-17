@@ -57,3 +57,10 @@ The analytics system is built on a streaming data pipeline with real-time proces
 ---
 
 *The analytics system provides deep insights into system performance, agent behavior, and emergent patterns through comprehensive data analysis and visualization.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

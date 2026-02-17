@@ -334,3 +334,10 @@ The approach prioritizes:
 2. **Measurability:** Clear success/failure signals
 3. **Safety:** Default-off with opt-in activation
 4. **Scalability:** Batch processing architecture ready
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

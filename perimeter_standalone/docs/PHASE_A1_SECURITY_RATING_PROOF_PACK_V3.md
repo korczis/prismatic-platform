@@ -118,3 +118,10 @@ Server remained stable for 180+ seconds with same PID.
 - ✅ Server remains stable for 180+ seconds
 - ✅ Discovery creation works with mock data
 - ❌ Security rating calculation fails with internal error
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

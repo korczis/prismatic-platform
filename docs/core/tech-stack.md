@@ -293,3 +293,10 @@ Detailed breakdown of technologies, libraries, and tools used in the Prismatic p
 - [Deployment Procedures](../operations/deployment-procedures.md) - Production technology
   configuration
 - [Troubleshooting](../operations/troubleshooting.md) - Technology-specific issue resolution
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

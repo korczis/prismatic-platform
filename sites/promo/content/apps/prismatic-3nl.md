@@ -261,3 +261,10 @@ Planned enhancements include support for additional languages (German, Slovak, P
 - [Trinity Gate](@/capabilities/trinity-gate.md) -- Three-layer verification gate ensuring structural, logical, and formal consistency of epistemic claims produced at Level 3
 - [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Combines syntactic, semantic, and epistemic paradigms for comprehensive natural language intelligence extraction
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Seven non-negotiable axioms governing confidence scoring, provenance tracking, and signal plurality in the epistemic layer
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -481,3 +481,10 @@ This test suite ensures:
 _Test Specialist: ARCHER SUPREME_
 _Date: 2025-10-17_
 _Status: MISSION ACCOMPLISHED_
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

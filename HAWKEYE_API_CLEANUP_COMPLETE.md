@@ -112,3 +112,10 @@ The Hawkeye API surface is now clean and production-ready. All endpoints are doc
 
 **Mission Complete** ✅
 </content>
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

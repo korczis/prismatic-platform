@@ -147,3 +147,10 @@ The SPARKLINE CORE ENGINE Epic represents a significant technical achievement, u
 ---
 
 *Report generated with repository analysis expertise and administrative precision.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

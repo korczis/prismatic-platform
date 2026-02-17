@@ -151,3 +151,10 @@ The app acts as a **bridge between theory (Prismatic cognitive architecture)** a
 - [Replay & Scoring Engine](../replay/README.md) - Logging + metrics
 - [Persona Library](../personas/README.md) - Persona definitions
 - [Blackboard System](../blackboard/README.md) - Distributed event bus
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

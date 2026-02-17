@@ -115,3 +115,10 @@ The enforcer sits at a critical junction in the Color Team signal flow architect
 ## Enforcement
 
 All Black Abstraction Enforcer operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine with additional MAXIMUM isolation constraints. No Black Team output exits the isolation domain without passing all four abstraction filter levels. Any output containing executable content, specific exploit steps, or concrete attack instructions is immediately destroyed and the producing operation is halted. There are zero exceptions to abstraction filtering, and attempts to bypass the enforcer trigger immediate security escalation to the highest authority level. The [Trinity Gate](@/glossary/trinity-gate.md) validates that filtering decisions maintain structural consistency (filter chain completeness), logical consistency (filtered output cannot be reversed to recover concrete details), and formal correctness (abstraction levels satisfy defined safety properties).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

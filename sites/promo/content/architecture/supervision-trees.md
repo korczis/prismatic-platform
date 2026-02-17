@@ -370,3 +370,10 @@ Actor frameworks in the JVM and .NET ecosystems provide similar supervision capa
 ## Summary
 
 Supervision trees in the Prismatic Platform provide the foundation for [fault tolerance](@/glossary/fault-tolerance.md) that scales from individual agent processes to platform-wide resilience. By embracing the [let it crash](@/glossary/let-it-crash.md) philosophy, separating error detection from error recovery, and using hierarchical restart strategies matched to dependency patterns, the platform achieves [self-healing](@/glossary/self-healing.md) behavior that requires zero human intervention. Combined with [dynamic supervision](@/glossary/dynamic-supervisor.md) for runtime process management, [circuit breakers](@/glossary/circuit-breaker.md) for external dependency protection, and deep [telemetry integration](@/architecture/telemetry.md) for observability, the supervision tree architecture ensures that the Prismatic Platform's 400+ agents and 90 applications operate with the reliability expected of mission-critical intelligence systems.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

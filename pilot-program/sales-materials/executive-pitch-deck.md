@@ -293,3 +293,10 @@
 - End-to-end encryption
 - Audit trails and logging
 - Professional indemnity insurance
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

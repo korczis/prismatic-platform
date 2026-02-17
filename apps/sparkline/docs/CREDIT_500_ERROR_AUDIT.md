@@ -514,3 +514,10 @@ curl -X POST ... -d '{"request_id": "test-123", ...}'
 **ETA**: 30 minut implementace + 1 hodina testing
 
 **Priority**: P0 - Fix ASAP před dalšími losses
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -572,3 +572,10 @@ end
 *ARCHER SUPREME - OSINT Adapter Testing Guide*
 *Version: 1.0.0*
 *Last Updated: 2025-12-27*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

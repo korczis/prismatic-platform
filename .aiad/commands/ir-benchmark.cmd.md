@@ -261,3 +261,10 @@ benchmark:
 **Command Status**: ✅ **PRODUCTION READY**
 **Integration**: ✅ **AIAD COMPATIBLE**
 **Unified Benchee**: ✅ **34 benchmark files across 8 categories**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

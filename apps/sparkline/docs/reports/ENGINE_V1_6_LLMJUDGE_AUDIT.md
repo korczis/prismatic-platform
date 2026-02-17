@@ -177,3 +177,10 @@ The platform has robust Anthropic integration infrastructure. The LLM Judge can 
 4. Preserving all contracts to avoid breaking changes
 
 **Next Step**: Implement LLMJudgeV1 module with deterministic caching and integrate into decision flow.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

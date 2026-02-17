@@ -134,3 +134,10 @@ This fix complements previous Alpine Mode iterations:
 **Quality:** Production-Ready
 **Testing:** Manual validation with Python mock server
 **Status:** DEPLOYED (pending server restart)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

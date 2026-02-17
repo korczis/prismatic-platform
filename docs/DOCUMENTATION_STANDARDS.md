@@ -421,3 +421,10 @@ Use categories from the established taxonomy:
 - [ ] Ensure language tagging is correct
 - [ ] Update navigation weights logically
 - [ ] Test Zola build with new standards
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

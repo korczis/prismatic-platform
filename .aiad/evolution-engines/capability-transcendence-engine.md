@@ -367,3 +367,10 @@ transcendence_progression:
 **Status**: ACTIVE - Capability Transcendence Engine Enabled
 
 *Revolutionary capability transcendence engine providing transcendent capability development, infinite potential unlocking, and universal transcendence achievement for unprecedented capability transcendence mastery.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -1,7 +1,12 @@
 # Prismatic Property Intelligence
+## Abstract
 
-[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
-[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+[PROMPT: Describe this application.]
+
+
+
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 
 ## Navigation
 
@@ -28,7 +33,7 @@ Czech Property Intelligence System for automated real estate data collection, ca
 
 ## Architecture
 
-```
+```elixir
 ┌─────────────────────────────────────────────────────────────┐
 │             Prismatic Property Intelligence                  │
 │                        Core API                              │
@@ -46,7 +51,7 @@ Czech Property Intelligence System for automated real estate data collection, ca
 │  └──────────────┘  └──────────────┘  └──────────────┘     │
 │                                                              │
 └─────────────────────────────────────────────────────────────┘
-```
+```elixir
 
 ## Installation
 
@@ -58,7 +63,7 @@ def deps do
     {:prismatic_property_intelligence, in_umbrella: true}
   ]
 end
-```
+```elixir
 
 ## Quick Start
 
@@ -82,7 +87,7 @@ end
     ownership_share: "1/1"
   }
 ]
-```
+```text
 
 ### Search Properties by Address
 
@@ -94,7 +99,7 @@ end
   house_number: "337",
   orientation_number: "7"
 )
-```
+```text
 
 ### Get Property Details
 
@@ -123,7 +128,7 @@ end
   easements: [],     # Rights of way
   restrictions: []   # Legal restrictions
 }
-```
+```text
 
 ### Estimate Property Value
 
@@ -144,7 +149,7 @@ end
   comparable_properties_count: 15,
   last_updated: ~U[2025-01-15 10:30:00Z]
 }
-```
+```text
 
 ### Verify Property Ownership
 
@@ -162,7 +167,7 @@ end
   registration_date: ~D[2021-05-15],
   verified_at: ~U[2025-01-15 10:30:00Z]
 }
-```
+```text
 
 ### Automated Property Crawling
 
@@ -188,7 +193,7 @@ end
   queue_size: 2,
   results_count: 3
 }
-```
+```text
 
 ## Configuration
 
@@ -209,7 +214,7 @@ config :prismatic_property_intelligence, PrismaticPropertyIntelligence.Valuation
 config :prismatic_property_intelligence, PrismaticPropertyIntelligence.RateLimiter,
   cuzk_rate_limit: 30,  # requests per minute
   cuzk_burst: 5         # burst allowance
-```
+```text
 
 ## Advanced Usage
 
@@ -228,7 +233,7 @@ config :prismatic_property_intelligence, PrismaticPropertyIntelligence.RateLimit
   "Ponava",
   :commercial
 )
-```
+```elixir
 
 ### Comparable Properties
 
@@ -239,7 +244,7 @@ config :prismatic_property_intelligence, PrismaticPropertyIntelligence.RateLimit
   max_age_difference: 10,
   max_results: 15
 )
-```
+```text
 
 ### Ownership History
 
@@ -249,7 +254,7 @@ config :prismatic_property_intelligence, PrismaticPropertyIntelligence.RateLimit
   from_date: ~D[2020-01-01],
   to_date: ~D[2024-12-31]
 )
-```
+```text
 
 ## Data Sources
 
@@ -298,7 +303,19 @@ case PrismaticPropertyIntelligence.search_by_owner(name: "Invalid") do
   {:error, reason} ->
     # Other errors
 end
-```
+```text
+
+
+---
+
+## 5. Platform Integration
+
+This application is deeply integrated into the Prismatic Platform ecosystem:
+
+- **[Glossary (docs/PLATFORM_GLOSSARY.md)]**: Technical terminology used in this application is defined in the centralized platform glossary.
+- **[Prismatic Academy (/academy)]**: Interactive learning paths and tutorials for this component are available in the Academy.
+- **[Prismatic Labs (/labs)]**: Experimental configurations and stress-testing scenarios for this application can be launched in the Labs.
+- **[Prismatic IDE (/ide)]**: Open this application's source code in the integrated development environment for live modification.
 
 ## Testing
 
@@ -311,7 +328,7 @@ mix test --cover
 
 # Run specific test file
 mix test test/prismatic_property_intelligence_test.exs
-```
+```text
 
 ## Documentation
 
@@ -319,7 +336,7 @@ Generate documentation:
 
 ```bash
 mix docs
-```
+```elixir
 
 View at: `doc/index.html`
 
@@ -368,7 +385,7 @@ defmodule DueDiligence do
     }
   end
 end
-```
+```text
 
 ### Real Estate Portfolio Management
 
@@ -440,3 +457,14 @@ Contributions welcome! Please read CONTRIBUTING.md for guidelines.
 ---
 
 *Part of [Prismatic Platform](../../README.md) - Enterprise-grade Property Intelligence*
+
+---
+---
+---
+---
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

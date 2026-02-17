@@ -131,3 +131,10 @@
 **Code Quality**: Clean implementation with no warnings, comprehensive test coverage, and maintainable error handling patterns.
 
 **Production Ready**: Deploy immediately to prevent production crashes from non-image URLs.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -1563,3 +1563,10 @@ Memory Usage:
 ---
 
 *This implementation guide provides everything needed to deploy organic agent coordination with peer-to-peer discovery, reputation-based trust, and emergent collaborative intelligence. Textbook tactical excellence meets fungal network elegance.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

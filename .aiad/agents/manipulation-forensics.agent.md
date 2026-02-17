@@ -255,3 +255,10 @@ BLACK variant operations:
 - manipulation-research.agent.md
 - incident-response.agent.md
 - security-ops.agent.md
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

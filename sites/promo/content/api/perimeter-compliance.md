@@ -357,3 +357,10 @@ for fw_name, fw_data in data["frameworks"].items():
 - [Security Rating](@/api/perimeter-rating.md) -- Complementary security score from the same underlying data
 - [Webhooks](@/api/webhooks.md) -- Get notified when compliance status changes
 - [Error Handling](@/api/error-handling.md) -- Standard error response format
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

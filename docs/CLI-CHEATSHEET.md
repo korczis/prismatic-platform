@@ -184,3 +184,10 @@ dialyzer      contract
 
 *Last Updated: 2025-11-29*
 *Version: 2.1.0*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

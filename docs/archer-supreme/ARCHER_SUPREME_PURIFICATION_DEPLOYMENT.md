@@ -551,3 +551,10 @@ end
 **END OF DEPLOYMENT REPORT**
 
 🏹 ARCHER SUPREME - Elite Tactical Commander
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

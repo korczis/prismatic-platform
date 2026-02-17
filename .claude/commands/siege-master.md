@@ -71,3 +71,10 @@ Deploying Migration Orchestration Specialist for extended siege operations:
 - **Strategic Advantage**: Long-term intelligence superiority
 
 Engaging Migration Orchestration Specialist for sustained siege operations...
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

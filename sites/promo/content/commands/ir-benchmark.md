@@ -239,3 +239,10 @@ The command integrates with the [NABLA Infinity](@/glossary/nabla-infinity.md) e
 - [/pvm-trace](@/commands/pvm-trace.md) - Real-time execution tracing and debugging for PVM programs
 - [/fix](@/commands/fix.md) - Bug fix implementation with mandatory [regression tests](@/capabilities/regression-tests.md)
 - [/refactor](@/commands/refactor.md) - Safe refactoring with zero-regression guarantee
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

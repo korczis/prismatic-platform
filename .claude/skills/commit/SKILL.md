@@ -279,3 +279,10 @@ Settings:
 **Slash Command**: `/commit` active and ready
 **Agent**: Commit Coordinator ready for deployment
 **Status**: Fully operational
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -181,3 +181,10 @@ Digital profiling operations must be conducted with awareness of operational sig
 ## Enforcement
 
 All digital profiling operations comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: no identity linkage is published without meeting minimum confidence thresholds, all profile attributions carry provenance chains to source platforms, and speculative connections are clearly labeled as unverified. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that entity resolution decisions are deterministic and reproducible. The [Trinity Gate](@/glossary/trinity-gate.md) validates that profile conclusions maintain structural consistency across all linked identities.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

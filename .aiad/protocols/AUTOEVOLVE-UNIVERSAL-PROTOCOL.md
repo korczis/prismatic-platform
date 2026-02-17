@@ -709,3 +709,10 @@ session_end() {
 ---
 
 *Every AI interaction MUST evolve the platform. This protocol ensures continuous improvement through genetic algorithms and mycelial intelligence networks.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

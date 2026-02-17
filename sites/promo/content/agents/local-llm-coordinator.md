@@ -186,3 +186,10 @@ The coordinator manages Ollama server configuration for optimal performance.
 ## Enforcement
 
 The Local LLM Coordinator operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. All model health checks must pass before models are marked as available for routing. Quality monitoring triggers automatic cloud fallback when local model quality degrades below thresholds. Memory management prevents out-of-memory conditions through proactive eviction. Model configurations are version-controlled and reproducible. Performance metrics are continuously collected and analyzed for optimization opportunities.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

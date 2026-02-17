@@ -343,3 +343,10 @@ HTTP 500 Internal Server Error
 **FINAL STATUS: The JWT analyze_jwt contract is now MECHANICALLY ENFORCED and UNBREAKABLE. Any attempt to violate the 27 canonical invariants will be immediately detected and prevented. The system provides absolute guarantee of contract compliance with zero ambiguity tolerance.**
 
 **CONTRACT ENFORCEMENT ENGINEER - MISSION COMPLETE**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

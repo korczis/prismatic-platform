@@ -258,3 +258,10 @@ Intelligence synthesis is executed by 62+ specialized OSINT agents organized by 
 - [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) enables multi-domain investigation workflows
 - Supports [EASM](@/capabilities/easm.md) with external attack surface intelligence
 - Supports [Compliance](@/capabilities/compliance.md) with regulatory assessment data
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -472,3 +472,10 @@ Success depends on careful rollout, continuous monitoring, and maintaining the b
 **Last Updated**: 2025-01-02
 **Author**: Strategic Command
 **Status**: Ready for Implementation Review
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

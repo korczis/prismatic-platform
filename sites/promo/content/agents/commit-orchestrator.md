@@ -168,3 +168,10 @@ Commit orchestration operates under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no
 - [code-quality-commander](@/agents/code-quality-commander.md) -- Quality enforcement
 - [SEADF](@/glossary/seadf.md) -- Ecosystem evolution
 - [AIAD Standard](@/glossary/aiad.md) -- Agent design specification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

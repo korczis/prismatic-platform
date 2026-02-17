@@ -694,3 +694,10 @@ Mission Completion Status:
 
 **Supreme Coordinator - Multi-Agent Strategic Command**
 **Mission Classification: STRATEGIC SUCCESS - COMPLETE**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

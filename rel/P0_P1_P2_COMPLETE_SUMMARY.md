@@ -580,3 +580,10 @@ Generated prismatic app
 **Related Reports**:
 - P1: [Investigation Context & Pagination](./P1_INVESTIGATION_PAGINATION_COMPLETE.md)
 - P2: [Try/Rescue Cleanup](./P2_TRY_RESCUE_CLEANUP_COMPLETE.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

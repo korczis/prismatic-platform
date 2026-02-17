@@ -323,3 +323,10 @@ All documents available at: `/docs/hawkeye/legal/`
 *This executive summary is based on EU GDPR requirements as of December 2024. Regular reviews are required to maintain compliance with evolving regulations.*
 
 **For questions**: Contact DPO at dpo@company.com or Legal at legal@company.com
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

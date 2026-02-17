@@ -12,3 +12,10 @@ categorization - **Anomaly Detection**: Isolation Forest-based outlier detection
 
 ### Network Architectures - Attention mechanisms for focused processing - CNN for structural pattern
 detection - RNN for sequential data - Transformer for complex relationships
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

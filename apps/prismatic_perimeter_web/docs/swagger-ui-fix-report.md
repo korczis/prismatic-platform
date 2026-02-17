@@ -262,3 +262,10 @@ The Swagger UI OpenAPI specification is now complete with all 10 required endpoi
 **Generated:** 2026-01-31
 **Version:** OpenApiSpex 3.22.2
 **Swagger UI:** 5.17.14
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -1470,3 +1470,10 @@ ComplianceContext.start_link(
 - [Architecture Guide](ARCHITECTURE.md)
 - [Main README](../README.md)
 - [Platform CLAUDE.md](../../../CLAUDE.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

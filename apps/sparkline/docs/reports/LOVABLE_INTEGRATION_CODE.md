@@ -541,3 +541,10 @@ const analyzeWithCache = async (content, imageUrl) => {
 **Ready to integrate!** 🚀
 
 Copy the code, replace Cloudinary credentials, and you're good to go.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

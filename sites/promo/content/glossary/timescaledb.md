@@ -333,3 +333,10 @@ end
 - [Architecture](@/architecture/_index.md) - Platform data storage architecture
 - [Technologies](@/technologies/_index.md) - Database technology stack
 - [Capabilities](@/capabilities/_index.md) - Time-series analysis and trend detection capabilities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

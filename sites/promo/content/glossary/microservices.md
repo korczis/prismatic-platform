@@ -197,3 +197,10 @@ The BEAM virtual machine provides most of what microservices architectures simul
 - [Architecture](@/architecture/_index.md) - Platform architecture and umbrella vs microservices analysis
 - [Apps](@/apps/_index.md) - Catalog of 90 umbrella applications
 - [Technologies](@/technologies/_index.md) - Technology stack and architectural patterns
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

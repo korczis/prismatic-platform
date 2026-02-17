@@ -268,3 +268,10 @@ The platform persists quality state through multiple mechanisms to survive catas
 - [Quality DNA](@/glossary/quality-dna.md) - Cross-session state persistence surviving platform restarts
 - [Docker](@/glossary/docker.md) - Immutable container images enabling clean environment reconstruction
 - [Fly.io](@/glossary/fly-io.md) - Deployment platform providing multi-region failover infrastructure
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

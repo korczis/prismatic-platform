@@ -242,3 +242,10 @@ Ramon Mode adds minimal overhead to command execution. The guidance generation i
 - [/quality-unified](@/commands/quality-unified.md) - Unified quality command with quick, full, pre-commit and CI modes
 - [/analyze](@/commands/analyze.md) - System architecture analysis with dependency mapping
 - [/rc1-orchestrate](@/commands/rc1-orchestrate.md) - Complete RC1 delivery pipeline execution with ROC optimization
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

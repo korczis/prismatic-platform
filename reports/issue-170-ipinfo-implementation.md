@@ -228,3 +228,10 @@ Successfully delivered a production-grade IPinfo.io integration with intelligent
 ---
 
 *Executed with COSMIC CLEARANCE authority as Parallel Track B of supreme implementation strategy.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

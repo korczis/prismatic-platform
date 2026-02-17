@@ -4,44 +4,103 @@
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 [![OSINT](https://img.shields.io/badge/OSINT-Foundation-green.svg)]()
 
-**Foundation component of the Prismatic OSINT ecosystem defining core behaviors, protocols, and infrastructure.**
+## Abstract
 
-## 📑 Navigation
-
-- **[← Apps Overview](../README.md)** - All applications
-- **[← Platform Root](../../README.md)** - Main documentation
-- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
-- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+`prismatic_osint_core` serves as the foundational module for the Prismatic OSINT (Open-Source Intelligence) ecosystem, establishing core behaviors, protocols, and infrastructure for standardized, extensible, and fault-tolerant intelligence gathering and analysis. It provides the essential framework for processing vast amounts of noisy, unstructured open-source data, enabling other platform components to extract actionable intelligence efficiently and reliably.
 
 ---
 
-## Overview
+## 1. Theoretical Foundation
 
-`prismatic_osint_core` provides the foundational layer for the entire OSINT investigation framework. It defines standardized interfaces, type-safe schemas, and infrastructure services that enable a consistent, extensible intelligence platform.
+### 1.1 Problem Space
 
-**Key Statistics**:
-- **3 Core Behaviours** - Provider, Source, Client interfaces
-- **2 Schemas** - Finding, SourceResult type definitions
-- **Infrastructure** - Rate limiting, circuit breakers, telemetry
+Open-Source Intelligence (OSINT) involves the collection and analysis of information from publicly available sources. This process is inherently challenging due to the immense volume, heterogeneity, and often low signal-to-noise ratio of available data. `prismatic_osint_core` addresses these challenges by applying principles from:
 
-## Key Features
+-   **Information Theory & Signal-to-Noise Ratio (SNR):** OSINT operations constantly battle high noise levels. The core components define structured approaches to identify, extract, and prioritize relevant "signals" from the background "noise" of publicly available information, improving the efficacy of intelligence findings.
+-   **Data Fusion & Correlation:** The `Finding` schema and provider/source behaviors are designed to facilitate data fusion, allowing for the combination of disparate pieces of information from multiple sources to form a more complete and confident intelligence picture.
+-   **Reliability Engineering (Rate Limiting, Circuit Breakers):** Interacting with external OSINT sources often involves rate limits and potential service instability. The embedded `RateLimiter` and planned `CircuitBreaker` components are critical for maintaining system stability, preventing resource exhaustion, and ensuring graceful degradation in the face of external system failures, aligning with robust reliability engineering practices.
+-   **Contract-Based Design:** The `Provider` and `Source` `behaviours` enforce strict contracts for OSINT integration, while the `Finding` schema ensures a standardized, type-safe representation of intelligence output. This contract-based approach is crucial for data quality, interoperability, and the extensibility of the OSINT ecosystem.
 
-- **Provider Behaviour** - Interface for OSINT investigation providers (268 lines)
-- **Source Behaviour** - Interface for 27K+ intelligence sources (372 lines)
-- **Finding Schema** - Type-safe data structures with risk assessment
-- **RateLimiter** - Production-grade token bucket algorithm with ETS storage
-- **Telemetry Integration** - Standardized metrics and monitoring
+---
 
-## Quick Start
+## 2. Architecture & Design
 
-### Installation
+`prismatic_osint_core` acts as the central nervous system for all OSINT activities within the Prismatic Platform, connecting various data sources with processing and analysis clients.
+
+### 2.1 System Composition
+
+```mermaid
+graph TD
+    subgraph OSINT Sources (External)
+        A[Social Media Feeds]
+        B[Public Registries]
+        C[News Aggregators]
+        D[Web Crawlers]
+    end
+
+    subgraph "Prismatic OSINT Core"
+        A -- Calls --> E{OSINT Provider Behavior};
+        B -- Calls --> E;
+        C -- Calls --> E;
+        D -- Calls --> E;
+
+        E -- Produces --> F[Source Result Schema];
+        F -- Transforms to --> G[Finding Schema];
+
+        E -- Infrastructure --> H[RateLimiter];
+        E -- Infrastructure --> I[CircuitBreaker];
+        E -- Infrastructure --> J[Telemetry];
+
+        K[OSINT Client Behavior] -- Consumes --> G;
+    end
+
+    subgraph Prismatic Platform Clients
+        L[Prismatic API] --> K;
+        M[Prismatic Agents] --> K;
+        N[Prismatic Web] --> K;
+    end
+
+    style E fill:#fff,stroke:#333,stroke-width:2px
+    style F fill:#fff,stroke:#333,stroke-width:2px
+    style G fill:#fff,stroke:#333,stroke-width:2px
+    style H fill:#fff,stroke:#333,stroke-width:2px
+    style I fill:#fff,stroke:#333,stroke-width:2px
+    style J fill:#fff,stroke:#333,stroke-width:2px
+    style K fill:#fff,stroke:#333,stroke-width:2px
+```elixir
+
+### 2.2 Key Features
+
+-   **Provider Behaviour** - Interface for OSINT investigation providers.
+-   **Source Behaviour** - Interface for 27K+ intelligence sources.
+-   **Finding Schema** - Type-safe data structures with risk assessment.
+-   **RateLimiter** - Production-grade token bucket algorithm with ETS storage.
+-   **Telemetry Integration** - Standardized metrics and monitoring.
+-   **CircuitBreaker** - Fault tolerance for external service interactions (planned).
+
+---
+
+## 3. Platform Integration & Usage
+
+`prismatic_osint_core` provides the fundamental building blocks for all Open-Source Intelligence activities within the Prismatic Platform. Other applications consume its behaviors, schemas, and infrastructure to build specialized OSINT capabilities.
+
+-   **[Prismatic API (`/api`)]**: The Prismatic API (`prismatic_api`) exposes aggregated OSINT findings and allows for the initiation of OSINT investigations, leveraging the underlying `prismatic_osint_core` behaviors.
+-   **[Prismatic Academy (`/academy`)]**: The Academy offers comprehensive training modules on OSINT methodologies, ethical considerations, and practical guides on developing and integrating new OSINT providers using the `prismatic_osint_core` framework.
+-   **[Prismatic IDE (`/ide`)]**: Developers use the IDE to implement new `PrismaticOsintCore.Provider` and `PrismaticOsintCore.Source` behaviors, define custom `Finding` schemas, and build specialized OSINT tools that seamlessly integrate with the platform.
+-   **[Prismatic Labs (`/labs`)]**: The Labs environment is utilized for rigorously testing OSINT providers against various external sources, validating rate limiting configurations, and analyzing the performance and resilience of intelligence gathering workflows.
+-   **[Prismatic Core (`prismatic_core`)]**: `prismatic_osint_core` relies heavily on `prismatic_core` for fundamental utilities, such as UUID generation, structured logging, and common data types, ensuring platform-wide consistency.
+-   **Specialized OSINT Applications (`prismatic_osint_*`)**: Other applications like `prismatic_osint_sources`, `prismatic_osint_social_media`, and `prismatic_osint_czech_legal` are built directly on top of this core, implementing its behaviors and utilizing its infrastructure.
+
+### 3.1 Quick Start
+
+#### Installation
 
 ```elixir
 # In mix.exs
 {:prismatic_osint_core, in_umbrella: true}
-```
+```text
 
-### Basic Usage
+#### Basic Usage
 
 ```elixir
 alias PrismaticOsintCore.Schemas.Finding
@@ -62,26 +121,9 @@ case RateLimiter.check_rate_limit("czech_ares") do
   :ok -> make_api_call()
   {:error, :rate_limited} -> handle_rate_limit()
 end
-```
+```text
 
-## Architecture
-
-```
-prismatic_osint_core/
-├── behaviours/
-│   ├── provider.ex    # OSINT provider interface
-│   ├── source.ex      # Intelligence source interface
-│   └── client.ex      # HTTP client interface (planned)
-├── schemas/
-│   ├── finding.ex     # Intelligence finding schema
-│   └── source_result.ex # Query result schema (planned)
-└── infrastructure/
-    ├── rate_limiter.ex   # Token bucket rate limiting
-    ├── circuit_breaker.ex # Fault tolerance (planned)
-    └── telemetry.ex       # Metrics collection (planned)
-```
-
-## Configuration
+## 4. Configuration
 
 ```elixir
 # Rate limiter configuration
@@ -89,9 +131,9 @@ config :prismatic_osint_core, :rate_limits,
   czech_ares: %{max_tokens: 10, refill_rate: 2, refill_interval: 1000},
   linkedin: %{max_tokens: 5, refill_rate: 1, refill_interval: 1000},
   default: %{max_tokens: 10, refill_rate: 2, refill_interval: 1000}
-```
+```text
 
-## Testing
+## 5. Testing
 
 ```bash
 cd apps/prismatic_osint_core
@@ -104,7 +146,7 @@ mix test --cover
 mix test test/prismatic_osint_core_test.exs
 ```
 
-## Dependencies
+## 6. Dependencies
 
 | Package | Version | Purpose |
 |---------|---------|---------|
@@ -113,40 +155,21 @@ mix test test/prismatic_osint_core_test.exs
 | `telemetry` | 1.2+ | Metrics and monitoring |
 | `phoenix_pubsub` | 2.1+ | Event broadcasting |
 
-## AIAD Integration
-
-### Related Agents
-
-| Agent | Purpose | Authority |
-|-------|---------|-----------|
-| **osint-intelligence-operative** | OSINT investigation coordination | Domain Expertise |
-| **asset-intelligence-commander** | Asset intelligence operations | Domain Expertise |
-| **network-intelligence-commander** | Network intelligence analysis | Domain Expertise |
-
-### Related Commands
-
-| Command | Purpose |
-|---------|---------|
-| `/investigate` | Comprehensive investigation |
-| `/email-osint` | Email intelligence operations |
-| `/google-hacking` | Google dorking searches |
-
-### Doctrine Compliance
-
-This module operates under **NO MERCY, NO DOUBTS** doctrine:
-- All behaviors enforce complete implementation
-- Rate limiting provides zero-tolerance enforcement
-- Findings require validated data structures
-
 ---
 
-## Links
+## 7. References
 
-- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture & implementation guide
-- **[OSINT Sources](../prismatic_osint_sources/README.md)** - 120 production adapters
-- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
-- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+-   [Open-source intelligence - Wikipedia](https://en.wikipedia.org/wiki/Open-source_intelligence)
+-   [Information Theory - Wikipedia](https://en.wikipedia.org/wiki/Information_theory)
+-   [Rate Limiting - Wikipedia](https://en.wikipedia.org/wiki/Rate_limiting)
+-   **[Back to Apps Overview](../README.md)**
 
 ---
+---
+---
+---
 
-*Part of [Prismatic Platform](../../README.md) - OSINT Foundation Layer*
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

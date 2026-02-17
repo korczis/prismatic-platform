@@ -275,3 +275,10 @@ Staging Swagger UI at `https://sparkline-staging.fly.dev/api/swaggerui` now uses
 **Authority**: Implementation Complete
 **Mission ID**: swagger-staging-relative-fix
 **Classification**: MISSION SUCCESSFUL
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

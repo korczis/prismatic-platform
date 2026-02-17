@@ -478,3 +478,10 @@ For comprehensive documentation, see:
 - [Main CLAUDE.md](../../CLAUDE.md)
 - [IR/PVM App](../prismatic_ir_pvm/CLAUDE.md)
 - [Investigations](../prismatic/lib/prismatic/investigations/)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

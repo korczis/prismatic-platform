@@ -883,3 +883,10 @@ emergency_reset_all_circuit_breakers()
 ---
 
 **🔧 Troubleshooting Tip**: Most LLM integration issues fall into configuration, network, or rate limiting categories. Start with the quick diagnostic commands above to identify the problem area, then apply the targeted solutions. Always test fixes in development before applying to production.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

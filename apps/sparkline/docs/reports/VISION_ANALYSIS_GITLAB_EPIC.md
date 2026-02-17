@@ -255,3 +255,10 @@ Comprehensive testing of vision analysis system with focus on edge cases and adv
 - Issues #2 and #3 can begin development in parallel after Issue #1 core is stable
 - UI work (Issue #4) can begin mockups during Phase 2-3
 - QA test case design (Issue #6) can begin during Phase 1
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

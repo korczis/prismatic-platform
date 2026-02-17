@@ -131,3 +131,10 @@ If emails still not received:
 
 **STATUS**: Production fix deployed. Manual intervention needed for existing user.
 **PRIORITY**: Send manual confirmation email NOW to unblock user!
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

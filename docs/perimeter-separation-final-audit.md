@@ -394,3 +394,10 @@ All claims in this report are backed by:
 ---
 
 *"In strategy, verification is paramount. In implementation, evidence is truth. The Perimeter separation logical boundaries stand enforced and audit-ready."*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

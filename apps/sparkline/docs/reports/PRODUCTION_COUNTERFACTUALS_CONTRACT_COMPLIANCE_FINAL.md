@@ -248,3 +248,10 @@ All contract requirements have been successfully implemented and deployed to sta
 5. Tier-specific formatting compliance
 
 The implementation is backward-compatible (legacy fields preserved) while ensuring forward compliance through the extensions.counterfactuals.stratified structure.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

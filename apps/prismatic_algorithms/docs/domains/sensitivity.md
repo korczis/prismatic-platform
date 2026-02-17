@@ -460,3 +460,10 @@ end
 1. Saltelli, A. et al. (2008). "Global Sensitivity Analysis: The Primer"
 2. Sobol, I.M. (2001). "Global sensitivity indices for nonlinear mathematical models"
 3. Razavi, S. & REDACTED, H.V. (2015). "What do we mean by sensitivity analysis?"
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

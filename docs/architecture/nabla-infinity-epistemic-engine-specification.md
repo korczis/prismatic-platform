@@ -2024,3 +2024,10 @@ Application.put_env(:prismatic_nabla, :decay_rate, 0.02)
 *This specification provides the COMPLETE, PRODUCTION-READY architecture for the Nabla Infinity Epistemic Engine. All 15 sections are exhaustively documented with zero abstraction escapes and zero undefined behavior.*
 
 **SPECIFICATION STATUS**: COMPLETE
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

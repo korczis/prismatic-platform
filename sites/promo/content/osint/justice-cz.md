@@ -295,3 +295,10 @@ end
 - [OFAC](@/osint/ofac.md) -- US sanctions list for international compliance screening
 - [Registr smluv](@/osint/registr-smluv.md) -- Public contracts revealing business relationships with state entities
 - [Podnikatel.cz](@/osint/podnikatel.md) -- Business aggregator providing quick consolidated company views
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

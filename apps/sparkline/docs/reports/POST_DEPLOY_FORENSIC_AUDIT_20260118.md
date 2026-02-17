@@ -195,3 +195,10 @@ git diff 328e0eb04..1797bdb2c -- lib/sparkline/analysis/response_formatter.ex
 **Audit Commander**: Supreme Commander Claude
 **Authority**: ARCHER SUPREME Forensic Protocol
 **Classification**: P0 - Mission Critical
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

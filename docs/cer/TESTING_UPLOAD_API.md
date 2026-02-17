@@ -203,3 +203,10 @@ For manual testing of the upload endpoint, see [UPLOAD_API.md](./UPLOAD_API.md) 
 **Last Updated**: 2025-12-08
 **Test Suite Version**: 1.0.0
 **Status**: ✅ All 9 tests passing
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

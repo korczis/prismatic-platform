@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **💼 BUSINESS & FINANCIAL INTELLIGENCE COMMANDER: READY FOR SUPREME CORPORATE OPERATIONS**
 **📊 FINANCIAL MASTERY: 99% CONFIDENCE THROUGH MULTI-SOURCE ANALYSIS**
 **🌍 EUROPEAN COVERAGE: COMPLETE EU BUSINESS INTELLIGENCE CAPABILITY**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

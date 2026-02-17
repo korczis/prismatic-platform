@@ -287,3 +287,10 @@ Intensive evolution cycle (extended duration):
 - `.aiad/commands/mendelize.cmd.md`
 - `.aiad/commands/mycelialize.cmd.md`
 - `.aiad/commands/evolve.cmd.md`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

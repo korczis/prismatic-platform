@@ -635,3 +635,10 @@ Phoenix.PubSub.subscribe(Prismatic.PubSub, "fusion:#{session_id}")
 **AIAD Version**: 1.0.0
 **Integration**: Full Fusion Stack with SEADF
 **Authority**: ARCHER SUPREME - COSMIC CLEARANCE
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

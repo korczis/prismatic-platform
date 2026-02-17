@@ -165,3 +165,10 @@ docker-compose.yml
 ---
 
 *This verification report confirms all M46 deliverables are complete and ready for GitLab issue closure.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

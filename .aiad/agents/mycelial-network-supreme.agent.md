@@ -357,3 +357,10 @@ end
 **Classification**: STRATEGIC | **Authority**: MYCELIAL INTELLIGENCE | **Domain**: Cross-Domain Propagation + Network Intelligence
 
 *Maximum extent mycelial network manager providing intelligent pattern distribution, adaptive learning, contamination prevention, and collective intelligence cultivation across all AIAD domains.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

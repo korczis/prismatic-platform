@@ -221,3 +221,10 @@ The `/mcp` command works with the `mcp-evolution-coordinator` agent to provide:
 ---
 
 *Complete Model Context Protocol command for ARCHER SUPREME auto-integration with 100% test coverage and property testing.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

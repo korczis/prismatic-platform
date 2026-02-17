@@ -1452,3 +1452,10 @@ defmodule PrismaticWeb.Telemetry.OpsEvents do
       final_measurements,
       %{
         session_id: session.i
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

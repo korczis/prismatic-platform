@@ -209,3 +209,10 @@ context coordination
 **Evolution Source**: Wave 3 60KB documentation excellence **Implementation Priority**: Critical
 (Foundation for all operations) **Validation**: 100% restoration capability proven in Wave 3
 **Innovation**: Real-time preservation + forensic integrity + cross-agent coordination
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -185,3 +185,10 @@ The zero-friction staging smoke test successfully meets all requirements:
 - ✅ Full debugging capability
 
 The script is production-ready and can be immediately used by non-developer team members to test the Sparkline viral analysis engine.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

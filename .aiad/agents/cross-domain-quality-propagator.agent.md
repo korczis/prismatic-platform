@@ -45,3 +45,10 @@ Network-Wide Adoption
 
 - Pattern throughput: 500K patterns/sec - Adaptation latency: <10ms - Cross-domain latency: <50ms -
 Propagation success: >98%
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

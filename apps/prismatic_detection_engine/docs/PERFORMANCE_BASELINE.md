@@ -239,3 +239,10 @@ All benchmarks must pass without errors:
 **Status**: BASELINE ESTABLISHMENT IN PROGRESS
 **Next Deliverable**: Complete performance results and optimization roadmap
 **Mission Authority**: BRAVO Squad - Performance Revolution
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

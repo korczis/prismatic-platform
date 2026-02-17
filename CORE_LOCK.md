@@ -521,3 +521,10 @@ The CI/CD pipeline will:
 *No exceptions without HP4 milestone achievement.*
 
 **LOCKDOWN EFFECTIVE IMMEDIATELY**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

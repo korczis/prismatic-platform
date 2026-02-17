@@ -240,3 +240,10 @@ The fix creates a dedicated `:swagger_ui` pipeline that:
 **Report prepared by**: Claude (Anthropic AI)
 **Methodology**: Forensic code analysis with evidence-based reasoning
 **Confidence Level**: 100% - Root cause identified, fix implemented, and verified in production
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

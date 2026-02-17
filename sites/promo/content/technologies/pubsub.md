@@ -235,3 +235,10 @@ PubSub also serves as the decoupling layer between umbrella applications, allowi
 - [prismatic_perimeter](@/apps/prismatic-perimeter.md) - Security event publisher for rating and finding changes
 - [prismatic_agents](@/apps/prismatic-agents.md) - Agent status broadcasting and coordination via PubSub
 - [prismatic_storage_meilisearch](@/apps/prismatic-storage-meilisearch.md) - Search index synchronization through PubSub events
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

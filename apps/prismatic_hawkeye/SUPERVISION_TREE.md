@@ -191,3 +191,10 @@ mix hawkeye.supervision --test-crash
 ✅ No orphan processes after restart
 
 The enrichment service is now a robust, production-ready component of the Hawkeye application.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

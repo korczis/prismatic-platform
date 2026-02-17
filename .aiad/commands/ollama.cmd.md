@@ -356,3 +356,10 @@ end
 **Last Updated**: 2026-01-19
 
 *Local intelligence. Global capability. Infinite possibilities.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

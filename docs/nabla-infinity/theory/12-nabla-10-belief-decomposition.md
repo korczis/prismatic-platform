@@ -354,3 +354,10 @@ In educational contexts, ∇¹⁰ enables:
 ---
 
 *This chapter establishes the belief decomposition and epistemic analysis capabilities that enable agents to understand and improve their own knowledge systems at the most fundamental level.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

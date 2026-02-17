@@ -229,3 +229,10 @@ Certain paths are automatically excluded:
 ---
 
 **Authority**: ARCHER SUPREME | **Domain**: Quality Infrastructure | **Mission**: Ultra-Fast Code Hygiene Detection
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

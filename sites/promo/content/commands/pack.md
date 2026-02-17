@@ -234,3 +234,10 @@ The command leverages Git Trees for file discovery, achieving approximately 100x
 - [/analyze](@/commands/analyze.md) - System architecture analysis with dependency mapping
 - [/pattern](@/commands/pattern.md) - AI pattern lookup and pattern library access
 - [/integrate](@/commands/integrate.md) - Cross-system integration design and implementation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

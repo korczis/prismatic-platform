@@ -466,3 +466,10 @@ end
 **Status**: Ready for Implementation
 **Priority**: High (required for ADR-0010 compliance)
 **Estimated Time**: 2-4 hours for Phase 1 (PostgreSQL only)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

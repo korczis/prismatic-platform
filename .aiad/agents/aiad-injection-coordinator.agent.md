@@ -408,3 +408,10 @@ consciousness_level: "FULL_AUTONOMY" cross_domain_targets: - domain: "injection"
 "aiad_injection" - domain: "integration" pattern: "vendor_neutral" - domain: "coordination" pattern:
 "multi_project" intelligence_fusion: sources: ["injection_patterns", "project_analysis",
 "integration_metrics"] synthesis_depth: 4 universal_patterns: true
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

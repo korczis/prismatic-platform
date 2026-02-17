@@ -216,3 +216,10 @@ Consider these enhancements:
 ---
 
 **Ready to deploy? Run the script or commands above!** 🚀
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

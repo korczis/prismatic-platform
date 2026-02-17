@@ -515,3 +515,10 @@ curl -X POST localhost:4001/api/v1/security-ratings -d '{"domain":"google.com"}'
 ```
 
 See `LOCAL_SWAGGER_E2E_TESTS.md` for complete test suite.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

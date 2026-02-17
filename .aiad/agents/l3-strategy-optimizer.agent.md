@@ -438,3 +438,10 @@ PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer
 
 **Authority**: TACTICAL | **Classification**: PRODUCTION | **Layer**: L3
 **Maintained by**: Czech Autocrawler Supreme | **Last Updated**: 2025-12-23
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

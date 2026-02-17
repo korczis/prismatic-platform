@@ -122,3 +122,10 @@ To complete this migration:
 2. **Update OpenAPI spec** - Ensure spec reflects canonical-only responses
 3. **Client migration guide** - Document how clients should adapt
 4. **Consider permalink** - Add permalink to canonical meta if needed
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

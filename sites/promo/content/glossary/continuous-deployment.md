@@ -333,3 +333,10 @@ The platform implements a two-layer quality system that catches issues before th
 - [Architecture](@/architecture/_index.md) -- Deployment architecture
 - [Technologies](@/technologies/_index.md) -- Deployment infrastructure
 - [Apps](@/apps/_index.md) -- Applications in the CD pipeline
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

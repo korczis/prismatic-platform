@@ -460,3 +460,10 @@ dashboard_integration:
 **Status**: ACTIVE - Advanced Performance Intelligence Enabled
 
 *Advanced real-time performance monitoring system providing comprehensive performance intelligence, predictive analytics, and optimization recommendations for unprecedented system performance optimization.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

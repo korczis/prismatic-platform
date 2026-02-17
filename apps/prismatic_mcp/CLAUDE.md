@@ -566,3 +566,10 @@ Prismatic.MCP.Cache.stats()
 ---
 
 *Documentation generated for Prismatic Platform MCP Gateway.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

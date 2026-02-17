@@ -242,3 +242,10 @@ Despite infrastructure challenges (Oban issues), we obtained the required runtim
 *Signed: Supreme Command - Fair Billing Verification Mission*
 *Classification: Production Gate Decision*
 *Authority: SUPREME COMMAND PROTOCOL*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

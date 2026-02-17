@@ -483,3 +483,10 @@ Supervisor.start_link(children, strategy: :one_for_one)
 **Agent Status**: Production-Ready | **Deployment**: November 13, 2025 | **Test Coverage**: 100% (10/10 integration tests)
 
 *Repair Society Coordinator provides autonomous epistemic coherence repair with intelligent strategy selection, comprehensive monitoring, and production-grade fault tolerance.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

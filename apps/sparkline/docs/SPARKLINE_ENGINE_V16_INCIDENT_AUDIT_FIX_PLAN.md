@@ -504,3 +504,10 @@ This incident represents a **design flaw** where the system's validation rules c
 **Rollback**: Complete rollback capability at every level with <5 minute recovery time
 
 This incident will ultimately **improve** platform reliability by forcing systematic error handling improvements while preserving all Engine v1.6 behavioral advances.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -86,3 +86,10 @@ mix hex.audit               # Security audit
 - **App deps**: `apps/*/mix.exs` (per-app dependencies)
 - **Lock file**: `mix.lock`
 - **Hex cache**: `~/.hex/`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -261,3 +261,10 @@ end
 - [Architecture](@/architecture/_index.md) - Platform architecture
 - [Fault Tolerance](@/glossary/fault-tolerance.md) - System reliability through process isolation
 - [Observability](@/glossary/observability.md) - Monitoring LiveView performance via telemetry
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

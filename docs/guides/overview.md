@@ -27,3 +27,10 @@ For detailed information, see:
 - [Browser Implementation](browser.html)
 - [Distribution Guide](distribution.html)
 - [REST API](api.html)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

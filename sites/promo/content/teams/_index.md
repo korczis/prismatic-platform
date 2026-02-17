@@ -513,3 +513,10 @@ The 20 agents across six teams, operating under NABLA Infinity's epistemic frame
 ---
 
 *20 specialized agents. 6 color teams. Continuous adversarial-defensive synthesis for epistemic security.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

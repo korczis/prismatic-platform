@@ -330,3 +330,10 @@ Forensic-grade precision in all documentation - **Integrity**: Cryptographically
 Critical (Foundation for all session continuity) **Authority Level**: MANDATORY (Required for all
 operations) **Validation**: 100% restoration capability proven across Wave 3 **Innovation**:
 Real-time preservation + forensic integrity + multi-agent coordination + perfect continuity
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

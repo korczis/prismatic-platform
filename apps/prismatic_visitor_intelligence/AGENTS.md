@@ -61,3 +61,10 @@ Agent deployment patterns for **prismatic_visitor_intelligence**, HAWKEYE proces
 
 **Authority**: Visitor Intel Coordinator
 **Template Version**: 2.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

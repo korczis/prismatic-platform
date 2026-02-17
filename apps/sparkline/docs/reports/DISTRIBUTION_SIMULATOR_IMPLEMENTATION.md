@@ -171,3 +171,10 @@ The implementation is complete, tested, and ready for production deployment.
 **Implementation by**: Claude (Anthropic)
 **Model**: Claude Opus 4.5
 **GitLab Issue**: [#1225](https://gitlab.com/korczis/prismatic-platform/-/issues/1225)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

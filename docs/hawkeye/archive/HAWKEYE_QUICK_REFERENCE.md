@@ -222,3 +222,10 @@ git clean -xfd
 ---
 **Version**: 1.0.0 | **Updated**: 2025-12-28
 **Quick Help**: Type `hwhelp` for interactive help
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

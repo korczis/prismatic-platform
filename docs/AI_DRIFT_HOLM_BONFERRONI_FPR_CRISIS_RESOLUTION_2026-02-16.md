@@ -501,3 +501,10 @@ The AI Drift false positive rate crisis has been successfully addressed through 
 **Prepared by**: Claude (Sonnet 4)
 **Date**: 2026-02-16T17:04:00Z
 **Version**: 1.0 FINAL
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -334,3 +334,10 @@ mix credo suggest --strict apps/prismatic_web/lib/prismatic_web/ops/crypto.ex
 
 **ARCHER SUPREME**
 *Supreme Confidence + Tactical Brilliance = Legendary Victory*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

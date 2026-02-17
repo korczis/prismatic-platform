@@ -1028,3 +1028,10 @@ enforcement:
 
 *Red Team Safety Policy v1.0.0 | Adversarial Epistemics | Safety-Critical | 2026-01-31*
 *NO MERCY. NO DOUBTS. NO EXCEPTIONS. NO UNSAFE OPERATIONS.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

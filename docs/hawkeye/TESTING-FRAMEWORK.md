@@ -510,3 +510,10 @@ Part of Prismatic Platform - Internal Testing Framework
 **Built with precision by ARCHER SUPREME** 🏆
 **Version 1.0.0 - Production Ready** ✅
 **Date: 2025-12-17**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

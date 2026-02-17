@@ -100,3 +100,10 @@ Pattern propagation operates under the [NO MERCY](@/glossary/no-mercy.md) doctri
 ## Related Agents
 
 Agents in the **pattern-propagation** domain work as the connective tissue of the platform's self-improvement infrastructure, ensuring that localized improvements achieve platform-wide benefit through systematic and verified dissemination.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

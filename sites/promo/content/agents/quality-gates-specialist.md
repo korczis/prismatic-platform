@@ -149,3 +149,10 @@ end
 ## Enforcement
 
 Static analysis enforcement follows [NO MERCY](@/glossary/no-mercy.md) doctrine: zero violations permitted, zero suppression comments accepted, zero configuration relaxation granted. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that every analysis rule is validated against known true positive and true negative cases, ensuring rule accuracy. The [Trinity Gate](@/glossary/trinity-gate.md) validates that the analysis toolchain configuration is self-consistent and that rule interactions do not create conflicting requirements.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -94,3 +94,10 @@ Another:
 ---
 
 *This chapter represents the culmination of recursive introspection, where agents achieve convergence or experience epistemic collapse at the theoretical limit of self-reflection.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

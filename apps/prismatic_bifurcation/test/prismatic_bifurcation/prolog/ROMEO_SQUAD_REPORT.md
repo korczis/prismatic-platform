@@ -510,3 +510,10 @@ ROMEO Squad has successfully evolved the Prolog Logic Engine Bifurcation Classif
 *Generated with military precision by ROMEO Squad*
 *ARCHER SUPREME PHASE 7 - COSMIC CLEARANCE*
 *2026-01-26*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

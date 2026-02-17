@@ -185,3 +185,10 @@ The specialist also tracks the "dependency health score" for each external packa
 ## Enforcement
 
 All modernization operations comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: no upgrade is deployed that introduces compilation warnings, test failures, quality score regressions, or [Dialyzer](@/glossary/beam.md) violations. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that every modernization decision is backed by compatibility analysis and risk assessment. Rollback capability is mandatory for every migration step -- if any stage of the three-stage verification fails, the entire modernization is automatically reverted to the pre-migration baseline.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

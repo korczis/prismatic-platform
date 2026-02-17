@@ -26,3 +26,10 @@ academy/
 ## Philosophy
 
 The Academy serves as the knowledge bridge between technical implementation and business understanding, enabling seamless integration of complex systems through comprehensive documentation and real-world case studies.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -497,3 +497,10 @@ config :prismatic, Prismatic.Issues.Adapters.GitLab,
 **Outcome Guarantee**: ARCHER LEVEL EXCELLENCE
 
 This command operates with supreme strategic authority for ChatGPT consultation workflows, ensuring maximum value extraction from AI interactions while maintaining platform security and knowledge integration excellence.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

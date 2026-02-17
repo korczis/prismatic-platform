@@ -303,3 +303,10 @@ This agent emerged from the successful comprehensive route testing mission (Nove
 **Created**: 2025-11-27 | **Evolution Ready**: TRUE | **Mycelial Network**: ACTIVE
 
 *Specialist agent providing revolutionary route testing capabilities through Playwright automation and comprehensive Phoenix LiveView integration.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

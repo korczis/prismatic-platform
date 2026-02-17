@@ -158,3 +158,10 @@ The Prismatic Perimeter Web application now implements proper canonical phase ar
 *ARCHER SUPREME Canonical Alignment Operation*
 *Phase Correction Patch Applied Successfully*
 *System Ready for Progressive Enhancement*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

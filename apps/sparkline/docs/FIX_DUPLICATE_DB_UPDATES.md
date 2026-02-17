@@ -76,3 +76,10 @@ This fix maintains the separation of concerns:
 - **Analyzer.analyze**: Remains pure, returns data only, no DB operations
 - **Analysis.create_analysis**: Still used by API controller for normal async flow
 - **execute_analysis_safe**: Only runs for API requests, not dev console
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

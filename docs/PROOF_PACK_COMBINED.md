@@ -282,3 +282,10 @@ The system can now implement security rating calculation:
 - **Phase 5**: 🔄 Ready (Production Readiness)
 
 **Total Progress: 40% (2/5 phases complete)**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

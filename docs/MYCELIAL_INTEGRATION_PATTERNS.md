@@ -1022,3 +1022,10 @@ RuntimeAdapter.step_finished(run_id, step_id, "ok", result, duration_ms, module,
 
 **Version History**:
 - **1.0.0** (2025-11-01): Initial release with 9 patterns and 17 integrated orchestrators
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

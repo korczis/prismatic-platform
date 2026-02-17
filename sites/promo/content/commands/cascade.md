@@ -302,3 +302,10 @@ The CASCADE system enforces the mandatory regression test protocol: every fix mu
 - [/refactor](@/commands/refactor.md) - Safe refactoring with zero-regression guarantee
 - [/darwinize](@/commands/darwinize.md) - Natural selection operation for evolutionary fitness optimization
 - [/evolve](@/commands/evolve.md) - Living AIAD ecosystem evolution with 5-phase cycle
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

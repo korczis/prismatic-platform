@@ -187,3 +187,10 @@ https://prismatic-prod.fly.dev/cer/results
 
 *Vytvořeno: 2025-12-09*
 *Pro otázky: Zkontrolujte error zprávy nebo konzultujte dokumentaci*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

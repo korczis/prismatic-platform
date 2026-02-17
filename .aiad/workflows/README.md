@@ -94,3 +94,10 @@ no_doubts_workflow_protocol:
 ---
 
 **[NO MERCY | NO DOUBTS] CERTIFIED**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

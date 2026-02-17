@@ -69,3 +69,10 @@ The reasoning system integrates multiple reasoning paradigms and external reason
 ---
 
 *The reasoning system provides the logical foundation for intelligent decision-making and problem-solving across the Prismatic framework.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

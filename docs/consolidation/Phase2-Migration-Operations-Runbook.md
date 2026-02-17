@@ -634,3 +634,10 @@ tar -czf consolidation-phase2-$(date +%Y%m%d).tar.gz consolidation/
 **Document Owner**: Migration Operations Team
 
 *This runbook is a living document and should be updated based on operational experience and lessons learned.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

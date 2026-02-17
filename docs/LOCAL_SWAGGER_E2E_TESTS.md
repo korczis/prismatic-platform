@@ -475,3 +475,10 @@ The tests prove that:
 **Total Test Time**: ~15 minutes for full suite
 **Prerequisites**: PostgreSQL, curl/HTTPie, 5 minutes setup
 **Repeatability**: 100% - same results every run
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

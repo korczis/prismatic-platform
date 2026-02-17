@@ -308,3 +308,10 @@ apps/prismatic_visitor_intelligence/
 │   └── guards/
 │       └── epistemic_guard.ex
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

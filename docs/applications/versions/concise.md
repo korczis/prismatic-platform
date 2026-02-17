@@ -13,3 +13,10 @@ writing, and persuasion tactics** to help you make better decisions.
 - Get **AI-powered insights into tone, credibility, and strategy**
 
 🔗 [Read the detailed version](/docs/applications/versions/detailed.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

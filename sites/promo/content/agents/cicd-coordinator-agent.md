@@ -170,3 +170,10 @@ CI/CD coordination operates under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-d
 - [cicd-tooling-specialist](@/agents/cicd-tooling-specialist.md) -- CI tooling management
 - [Quality Gates](@/capabilities/quality-gates.md) -- Platform quality enforcement
 - [AIAD Standard](@/glossary/aiad.md) -- Agent design specification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

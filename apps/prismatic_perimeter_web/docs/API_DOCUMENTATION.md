@@ -792,3 +792,10 @@ Initial production release:
 **Built with precision. Secured with excellence.**
 
 *© 2025 Prismatic Platform. All rights reserved.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

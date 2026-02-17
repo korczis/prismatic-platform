@@ -335,3 +335,10 @@ The engagement confidence reframing was a well-intentioned improvement but was *
 **Report Generated**: 2026-01-19 20:47:00 UTC
 **Forensic Authority**: ARCHER SUPREME - Tactical Forensic Division
 **Classification**: CRITICAL INCIDENT - CONTRACT VIOLATION CASCADE
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

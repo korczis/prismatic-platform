@@ -252,3 +252,10 @@ S pokrokem v našem porozumění neuroplasticitě a stavům vědomí se otevíra
 14. Lane, R. D., Ryan, L., Nadel, L., & Greenberg, L. (2015). Memory reconsolidation, emotional arousal, and the process of change in psychotherapy. *Behavioral and Brain Sciences*, 38, e1.
 15. Müller, K., Bacht, K., & Schramm, S. (2013). Activation of serotonergic and noradrenergic systems during hypnotic states. *The International Journal of Clinical and Experimental Hypnosis*, 56(1), 48-62.
 16. Naish, P. L. N. (2014). The perception of time in
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

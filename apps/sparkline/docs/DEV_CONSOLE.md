@@ -251,3 +251,10 @@ Potential improvements (PRs welcome):
 - [ ] Export/import test data
 - [ ] Add performance metrics display
 - [ ] Include webhook testing interface
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

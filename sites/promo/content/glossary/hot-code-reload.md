@@ -261,3 +261,10 @@ This approach is efficient because recompilation only occurs on the next request
 - [Architecture](@/architecture/_index.md) - Deployment and upgrade architecture
 - [Technologies](@/technologies/_index.md) - BEAM runtime and OTP release handling
 - [Capabilities](@/capabilities/_index.md) - Zero-downtime deployment capabilities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

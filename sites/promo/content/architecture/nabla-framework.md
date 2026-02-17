@@ -456,3 +456,10 @@ This integration ensures that the [epistemic pipeline](@/glossary/epistemic-pipe
 ## Future Directions
 
 The NABLA framework continues to evolve. Current research areas include integration with probabilistic programming languages (specifically, extending the Lean4 bridge to support probabilistic proofs), real-time belief graph visualization through [Phoenix LiveView](@/architecture/phoenix-liveview.md), and cross-agent belief propagation protocols that maintain provenance across the platform's [PubSub infrastructure](@/architecture/pubsub.md). The goal is a platform where every conclusion, no matter how deeply nested in the agent hierarchy, can be traced back to its originating signals with full confidence accounting at every step.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

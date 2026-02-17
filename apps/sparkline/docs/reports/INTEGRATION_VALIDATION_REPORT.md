@@ -154,3 +154,10 @@ The remaining test failures are due to outdated test fixtures and missing mock e
 ## Mission Status: SUCCESS WITH CAVEATS
 
 The production code is fully resilient and meets all requirements. Test suite updates are needed to match the new error handling patterns, but these are documentation/testing issues, not production bugs.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

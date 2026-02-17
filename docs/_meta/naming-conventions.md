@@ -147,3 +147,10 @@ See also:
 
 - [Maintenance Process](maintenance-process.md)
 - [Cross-Reference Guide](cross-reference-guide.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

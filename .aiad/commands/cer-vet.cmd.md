@@ -274,3 +274,10 @@ curl -X POST https://api.prismatic.cz/api/cer/vet \
 **Classification**: STRATEGIC_COMMAND | **Authority**: L1 | **Domain**: CER Compliance
 
 *Production-ready supplier vetting command for Czech critical infrastructure compliance.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

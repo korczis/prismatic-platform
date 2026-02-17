@@ -198,3 +198,10 @@ The controller maintains a registry of all tools provided by MCP servers, enabli
 ## Enforcement
 
 The MCP Service Controller operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. P1 servers must maintain 99.9% uptime. Health check failures trigger immediate recovery action with no manual delay. Server configurations are version-controlled and reproducible. All server lifecycle events are recorded in the [audit trail](@/glossary/audit-trail.md) including startup parameters, health check results, failure details, and recovery actions. No MCP server modification proceeds without configuration review.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

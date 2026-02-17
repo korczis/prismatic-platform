@@ -140,3 +140,10 @@ All adapter implementations are governed by the [NO MERCY, NO DOUBTS](@/glossary
 - [Architecture Overview](@/architecture/_index.md) -- Platform architecture patterns
 - [Technologies](@/technologies/_index.md) -- Platform technology stack
 - [Applications](@/apps/_index.md) -- 90+ applications using adapter patterns
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

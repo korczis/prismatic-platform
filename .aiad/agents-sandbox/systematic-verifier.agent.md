@@ -49,3 +49,10 @@ Primary command: `/verify-impact [changes]`
 
 - **Created**: 2025-11-24 - **Source**: Operation Type Inference Fix Audit Team success -
 **Status**: Validation Phase
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

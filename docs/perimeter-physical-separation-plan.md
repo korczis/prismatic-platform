@@ -259,3 +259,10 @@ Only when ALL criteria are met should physical separation be attempted.
 **Status**: BLOCKED on compilation warnings and boundary violations
 **Next Review**: After completion of Phase 2A preparation
 **Authority**: Platform Architecture Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

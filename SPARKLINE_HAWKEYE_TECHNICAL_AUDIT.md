@@ -431,3 +431,10 @@ The platform is ready for production deployment after addressing the compilation
 ---
 
 *"Strategic Intelligence + Tactical Precision + Platform Excellence = Inevitable Victory"*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

@@ -206,3 +206,10 @@ Alpine.js was chosen over heavier frontend frameworks because the Prismatic Plat
 - [prismatic_web](@/apps/prismatic-web.md) - Client-side Alpine interactions in LiveView dashboards for collapsible panels and local preferences
 - [prismatic_perimeter](@/apps/prismatic-perimeter.md) - Alpine-powered filter controls on the EASM dashboard for asset filtering
 - [prismatic_api](@/apps/prismatic-api.md) - Swagger UI enhanced with Alpine.js for interactive API exploration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -597,3 +597,10 @@ PrismaticLogicProlog.assert_rule(
 
 **Previous**: [← Tutorial 02: Advanced Queries](02_advanced_queries.md)
 **Next**: [Tutorial 04: Performance Tuning →](04_performance_tuning.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

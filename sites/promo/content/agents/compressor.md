@@ -237,3 +237,10 @@ The ETS cache provides sub-millisecond retrieval for hot documentation artifacts
 - [SEADF](@/glossary/seadf.md) -- Self-Evolving Autonomous Development Framework
 - [AIAD Standard](@/glossary/aiad.md) -- Agent design specification
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Platform monitoring infrastructure
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -146,3 +146,10 @@ The fix ensures:
    - Check Fly.io dashboard for health check status
    - Verify no increase in restart frequency
    - Confirm successful health check passes
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

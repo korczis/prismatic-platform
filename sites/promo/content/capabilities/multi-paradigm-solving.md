@@ -274,3 +274,10 @@ config :prismatic_agents, PrismaticAgents.ParadigmMonitor,
 - [Quality Gates](@/capabilities/quality-gates.md) enforce paradigm-specific quality requirements
 - [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) enables paradigm application across domains
 - [Color Teams](@/capabilities/color-teams.md) White Team provides formal verification paradigm
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

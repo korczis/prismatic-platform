@@ -264,3 +264,10 @@ Within the [Prismatic Platform](@/apps/prismatic.md), Pulsedive serves as a comp
 - [GreyNoise](@/osint/greynoise.md) - Scanner and noise identification
 - [MISP](@/osint/misp.md) - Structured threat intelligence sharing
 - [Shodan](@/osint/shodan.md) - Infrastructure intelligence for IP context
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

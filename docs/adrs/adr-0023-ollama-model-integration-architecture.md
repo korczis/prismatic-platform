@@ -151,3 +151,10 @@ This ADR follows established architectural patterns:
 **Implementation Owner:** Development Team  
 **Review Date:** 2025-02-09  
 **Dependencies:** Ollama binary, existing Mix task infrastructure
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

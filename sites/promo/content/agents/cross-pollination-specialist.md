@@ -99,3 +99,10 @@ Knowledge velocity acceleration increases the speed at which innovations propaga
 ## Enforcement
 
 Cross-pollination operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No pattern is propagated without evidence of fitness in its origin domain. Failed transplantation attempts trigger immediate rollback and post-mortem analysis. The NABLA [Contradiction Preservation](@/glossary/contradiction-preservation.md) axiom ensures that conflicting pattern implementations are maintained and studied rather than prematurely resolved. Pattern fitness claims must be backed by measured metrics with documented methodology. Transplanted patterns that fail to achieve minimum fitness thresholds in the target domain within the evaluation window are automatically reverted with no exceptions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

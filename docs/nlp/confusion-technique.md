@@ -1027,3 +1027,10 @@ Tyto adaptace zdůrazňují potřebu individualizovaného a pečlivě kalibrovan
 - **[Syntaktická konfuze](/glossary/syntactic-confusion)** - zmatení vytvořené pomocí neobvyklých nebo komplexních gramatických konstrukcí
 - **[Task-Positive Network](/glossary/task-positive-network)** - neuronální síť aktivní během úkolů vyžadujících zaměřenou pozornost a kognitivní kontrolu
 - **[Transderivativní vyhledávání](/glossary/transderivational-search)** - nevědomý proces hledání významu nebo souvislostí na základě aktuálních vstupů
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

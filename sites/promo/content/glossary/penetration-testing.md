@@ -208,3 +208,10 @@ end
 
 - [Architecture](@/architecture/_index.md) - Security testing architecture
 - [Technologies](@/technologies/_index.md) - Security tooling stack
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

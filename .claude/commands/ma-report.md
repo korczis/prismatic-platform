@@ -466,3 +466,10 @@ Engaging M&A reporting system for comprehensive report generation...
 **Format**: PDF (default)
 **Data Storage**: ENFORCED to data/presales/ma/deals/$1/06-reporting/
 **Generation**: AUTOMATIC
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

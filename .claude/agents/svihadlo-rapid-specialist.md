@@ -74,3 +74,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **Created**: 2025-10-03
 **Authority**: Tactical Execution (Speed-Optimized)
 **Coordination**: Phoenix LiveView + UI Flowbite + Tactical Command
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -126,3 +126,10 @@ For debt elimination:
 5. **Document** improvement
 
 **Debt elimination ready. What should I clean up?**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

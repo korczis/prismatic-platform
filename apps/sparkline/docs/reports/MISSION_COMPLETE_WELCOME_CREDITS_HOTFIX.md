@@ -130,3 +130,10 @@ Mission executed with NO MERCY, NO DOUBTS. Critical financial bug eliminated wit
 *Supreme Command Authority*
 *Prismatic Platform*
 *2026-01-19 18:35 UTC*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

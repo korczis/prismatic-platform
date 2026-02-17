@@ -215,3 +215,10 @@ echo $OPENROUTER_API_KEY
 - `apps/prismatic_web/lib/prismatic_web/llm/cli/commands.ex` - Slash commands
 - `apps/prismatic_web/lib/prismatic_web/llm/cli/streamer.ex` - Streaming handler
 - `apps/prismatic_web/lib/prismatic_web/llm/cli/config.ex` - Configuration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

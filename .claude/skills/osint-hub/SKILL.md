@@ -68,3 +68,10 @@ The OSINT hub coordinates across 8 specialized apps:
 - **Core engine**: `apps/prismatic_osint_core/`
 - **Providers**: `apps/prismatic_osint_sources/lib/`
 - **Reports**: `apps/prismatic_dd/priv/data/`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

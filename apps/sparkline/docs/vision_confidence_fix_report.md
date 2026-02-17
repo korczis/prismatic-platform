@@ -312,3 +312,10 @@ git diff --stat HEAD~1
 
 **Commit SHA**: 80cea797b
 **Date**: 2025-01-25
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

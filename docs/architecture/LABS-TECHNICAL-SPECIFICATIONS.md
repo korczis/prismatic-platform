@@ -1390,3 +1390,10 @@ The specification addresses the practical concerns raised about existing system 
 ---
 
 *This technical specification provides the detailed implementation guidance needed to successfully deliver the Labs Framework within the Prismatic Platform ecosystem.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

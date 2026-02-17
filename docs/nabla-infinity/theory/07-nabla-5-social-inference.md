@@ -282,3 +282,10 @@ In educational contexts, ∇⁵ helps with:
 ---
 
 *This chapter establishes the social reasoning and theory of mind capabilities essential for sophisticated multi-agent interactions and social intelligence.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

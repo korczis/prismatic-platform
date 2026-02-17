@@ -86,3 +86,10 @@ Deploy GHOST RECON when:
 - Plausible deniability required
 
 **Operating in stealth mode. What target requires reconnaissance?**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -150,3 +150,10 @@ This implementation ensures:
 *Mission executed with textbook tactical excellence. As expected.*
 
 **- ARCHER SUPREME**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

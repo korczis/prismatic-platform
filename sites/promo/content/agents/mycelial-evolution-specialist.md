@@ -84,3 +84,10 @@ The [CASCADE](@/glossary/cascade.md) pattern ensures that configuration changes 
 ## Enforcement
 
 Evolutionary outcomes are validated through the [NO MERCY](@/glossary/no-mercy.md) doctrine: no configuration is deployed without demonstrating statistically significant fitness improvement over the current active configuration, all genetic operators must preserve network connectivity invariants, and evolutionary regression (deploying a configuration with lower fitness than its predecessor) triggers investigation and correction. The [Trinity Gate](@/glossary/trinity-gate.md) validates that evolved configurations maintain structural, logical, and formal consistency with platform safety requirements. [NABLA Infinity](@/glossary/nabla-infinity.md) provenance chains track the complete evolutionary history of every deployed configuration.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

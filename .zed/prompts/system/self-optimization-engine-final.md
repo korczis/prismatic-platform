@@ -172,3 +172,9 @@ The Self-Optimization Engine gives Prismatic a will to improve.
 It studies its own behaviour, rewrites what wastes cycles, and proves each change with evidence.
 When it reports “Stable”, tobě zbývá jediné — dát mu volno a koukat, jak tě nahrazuje.
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

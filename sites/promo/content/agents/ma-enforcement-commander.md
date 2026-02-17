@@ -240,3 +240,10 @@ Performance is achieved through [ETS](@/glossary/ets.md) caching of frequently a
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework for evidence-based enforcement
 - [Trinity Gate](@/glossary/trinity-gate.md) -- Three-layer validation for enforcement decisions
 - [Lean4](@/glossary/lean4.md) -- Formal verification for M&A safety theorems
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

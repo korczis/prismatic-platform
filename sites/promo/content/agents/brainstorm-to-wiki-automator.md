@@ -118,3 +118,10 @@ The automator applies quality checks to ensure that generated wiki pages meet pl
 ## Enforcement
 
 The Brainstorm-to-Wiki Automator operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Every brainstorm session that generates platform-relevant content must be processed. Generated wiki pages must meet documentation quality standards. Decisions without documented rationale are flagged as incomplete. Implementation tasks without acceptance criteria are rejected. The [Trinity Gate](@/glossary/trinity-gate.md) validates that generated documentation maintains structural consistency with the existing wiki structure, logical consistency between related content sections, and formal correctness of cross-references and metadata. The NABLA [Provenance Mandatory](@/glossary/provenance-mandatory.md) axiom requires that every piece of generated wiki content traces back to specific session content with timestamps and context.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

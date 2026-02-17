@@ -300,3 +300,10 @@ The platform is **production-ready** for the Sparkline CORE Analysis Engine with
 **Test Suite Maintainer**: Claude (Anthropic AI Assistant)
 **Platform**: Sparkline CORE Analysis Engine
 **Last Updated**: 2026-01-03
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -231,3 +231,10 @@ The command supports the [NABLA](@/glossary/nabla-infinity.md) time decay axiom 
 - [/garden-search](@/commands/garden-search.md) - Fast pattern search across all GARDEN reference repositories
 - [/git-trees](@/commands/git-trees.md) - Git tree-based codebase exploration at ~100x speed improvement
 - [/commit](@/commands/commit.md) - Smart commit with quality gates and conventional format
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

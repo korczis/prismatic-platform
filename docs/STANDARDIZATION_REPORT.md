@@ -215,3 +215,10 @@ All dates standardized to: `2025-01-27` format (ISO 8601 without quotes)
 ---
 
 *This standardization effort establishes a solid foundation for maintainable, discoverable, and user-friendly documentation across the entire Prismatic framework.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

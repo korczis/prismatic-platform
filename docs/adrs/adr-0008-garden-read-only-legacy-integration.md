@@ -537,3 +537,10 @@ If fundamental issues arise:
 ---
 
 **This ADR establishes garden/ as a disciplined, read-only approach to legacy integration that maintains strict quality standards while enabling systematic reuse of valuable existing code through controlled, contract-driven adoption processes.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

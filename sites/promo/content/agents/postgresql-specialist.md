@@ -193,3 +193,10 @@ For tables that grow beyond hundreds of millions of rows, the specialist designs
 ## Enforcement
 
 All database operations comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: no query exceeding performance thresholds ships to production, migrations require rollback verification, and schema changes must pass data integrity checks. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that optimization recommendations are backed by EXPLAIN ANALYZE evidence. Index additions must demonstrate measurable query improvement through before/after benchmarking with [SEADF](@/glossary/seadf.md) performance tracking.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

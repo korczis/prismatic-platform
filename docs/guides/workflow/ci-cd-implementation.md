@@ -1375,3 +1375,10 @@ debug:pipeline:
 ---
 
 **This comprehensive CI/CD implementation ensures consistent code quality, automated testing, semantic versioning, and seamless integration with both GitHub Actions and GitLab CI platforms while supporting the feature branch workflow.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

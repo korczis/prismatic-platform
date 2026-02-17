@@ -405,3 +405,10 @@ Triggers: Legal changes, system upgrades, user feedback, quality degradation
 **Framework Version**: 1.0.0
 **Release Date**: 2025-10-01
 **Next Review**: 2026-01-01
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

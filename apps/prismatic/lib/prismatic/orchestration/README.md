@@ -404,3 +404,10 @@ Part of the Prismatic Platform.
 **Quality**: Zero hallucination, comprehensive testing  
 
 *Built with precision by ARCHER SUPREME - 2025-11-23*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

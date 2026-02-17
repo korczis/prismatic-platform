@@ -102,3 +102,10 @@ ANTHROPIC_BASE_URL=http://localhost:11434
 - **Fly config**: `fly.toml`
 - **Docker**: `Dockerfile`, `.dockerignore`
 - **CI/CD**: `.gitlab-ci.yml`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

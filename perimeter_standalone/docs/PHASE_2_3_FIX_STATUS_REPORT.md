@@ -390,3 +390,10 @@ After fresh compile with fixed bytecode, all Phase 3 tests need re-execution to 
 **Authority**: Archer Supreme Command  
 **Classification**: OPERATIONAL REPORT  
 **Status**: AWAITING BYTECODE REFRESH FOR FINAL PROOF
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

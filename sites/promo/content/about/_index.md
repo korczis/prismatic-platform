@@ -197,3 +197,10 @@ The NO MERCY, NO DOUBTS doctrine is not theatrical. It was born from real experi
 - [Platform Capabilities](@/capabilities/_index.md) -- Doctrines, quality systems, and governance frameworks
 - [Glossary](@/glossary/_index.md) -- 127 defined terms with precise meanings
 - [Color Teams](@/teams/_index.md) -- Detailed breakdown of the 6 security teams
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

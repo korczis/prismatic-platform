@@ -483,3 +483,10 @@ This domain layer uses aggregation patterns to combine:
 *BRAVO Squad - Phase 2C Deliverable*
 *Operation: Mycelial Genesis*
 *Last Updated: 2025-11-16*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

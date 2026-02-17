@@ -43,3 +43,10 @@ These protocols are automatically used by:
 - Agent Behavior
 - Simulation environments
 - Code mutators / reflectors
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../ghl/README.md)

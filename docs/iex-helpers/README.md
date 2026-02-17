@@ -229,3 +229,10 @@ processes = Prismatic.IExAdvanced.list_active_processes()
 - [Society Management](../societies/README.md) - Agent group coordination
 - [Scenarios](../scenarios/README.md) - Crisis training scenarios
 - [Development Plan](../development-plan.md) - Overall project roadmap
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

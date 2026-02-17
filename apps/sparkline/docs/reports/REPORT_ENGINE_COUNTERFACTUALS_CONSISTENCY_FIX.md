@@ -101,3 +101,10 @@ Update `build_canonical_from_legacy` to calculate from the right location, but t
 - [ ] No breaking changes to JSON contract
 - [ ] Staging tests pass
 - [ ] Production deployment successful
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

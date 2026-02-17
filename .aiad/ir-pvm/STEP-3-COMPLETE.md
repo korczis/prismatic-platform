@@ -130,3 +130,10 @@ mix test
 **STATUS**: ✅ STEP 3 COMPLETE - IR → PVM COMPILER
 
 **READY FOR**: Step 4 - PVM Executor and MCP Integration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

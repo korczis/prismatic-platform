@@ -298,3 +298,10 @@ end
 **Owner**: QA Code Review Specialist
 
 **Questions?** Review `TODO_FIX_COMPLETION_REPORT.md` for comprehensive details.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

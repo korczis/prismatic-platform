@@ -330,3 +330,10 @@ Commands can be replayed for:
 - Complete audit trail for all operations
 - Cryptographic integrity verification
 - Regular compliance reviews
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

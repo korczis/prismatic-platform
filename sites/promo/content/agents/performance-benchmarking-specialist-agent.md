@@ -109,3 +109,10 @@ The specialist's findings carry authoritative weight under the [NO MERCY](@/glos
 ## Related Agents
 
 The Performance Benchmarking Specialist Agent works within the broader performance optimization ecosystem, providing the measurement expertise that validates the work of optimization agents and informs the prioritization decisions of performance management agents across the platform.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

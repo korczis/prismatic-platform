@@ -215,3 +215,10 @@ KuzuDB was chosen for its embedded architecture (zero network latency), Cypher c
 - [prismatic_storage_kuzudb](@/apps/prismatic-storage-kuzudb.md) - KuzuDB storage adapter with Elixir NIF bindings
 - [prismatic_osint_sources](@/apps/prismatic-osint-sources.md) - Intelligence graph population and querying
 - [prismatic_graph](@/apps/prismatic-graph.md) - Graph operations and visualization support
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

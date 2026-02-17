@@ -184,3 +184,10 @@ If critical issues arise, rollback requires:
 **Verification Method**: Test-Driven Development
 **Security Level**: MAXIMUM ENFORCEMENT
 **Bypass Paths**: ZERO
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

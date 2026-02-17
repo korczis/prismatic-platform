@@ -411,3 +411,10 @@ current_evolution:
 **System**: Garden Evolution Tracker
 **Version**: 1.0.0
 **Status**: Active
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

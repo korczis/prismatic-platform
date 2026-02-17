@@ -704,3 +704,10 @@ definition |
 
 **Pattern Author**: Claude (Anthropic AI) **Pattern Type**: Mycelial Network Integration **Domain**:
 Czech Legal OSINT **Status**: Active
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

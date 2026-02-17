@@ -742,3 +742,10 @@ When extending the Nabla agent:
 - [Blackboard System](../../../blackboard/README.md)
 
 Together with the Prolog and Lean 4 agents, the Nabla Infinity agent provides comprehensive epistemic validation with rigorous confidence assessment and uncertainty quantification across all consciousness levels (L1-L12) in the Prismatic Singularity system.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../../docs/ghl/README.md)

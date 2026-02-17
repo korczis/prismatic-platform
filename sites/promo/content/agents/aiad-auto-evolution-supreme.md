@@ -179,3 +179,10 @@ The AIAD specification at `.aiad/agents/aiad-auto-evolution-supreme.agent.md` de
 - [Mycelial Network](@/glossary/mycelial-network.md) -- Cross-domain pattern propagation substrate
 - [CASCADE](@/glossary/cascade.md) -- Anti-pattern detection and remediation engine
 - [Applications](@/apps/_index.md) -- 90+ umbrella applications with agent specifications
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

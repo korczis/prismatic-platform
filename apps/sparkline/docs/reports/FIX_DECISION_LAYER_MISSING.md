@@ -44,3 +44,10 @@ Three changes needed:
 1. `lib/sparkline_web/controllers/api/v1/analysis_json.ex` - Fix decision layer function
 2. `lib/sparkline/analysis/response_formatter.ex` - Ensure conn passthrough
 3. Test file to verify fix works
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -203,3 +203,10 @@ The MANDATORY authority level means this command operates at the highest enforce
 - [/refactor](@/commands/refactor.md) - Safe refactoring with zero-regression guarantee
 - [/optimize](@/commands/optimize.md) - Performance optimization with measurement validation
 - [/evolve](@/commands/evolve.md) - Living AIAD ecosystem evolution with 5-phase cycle
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

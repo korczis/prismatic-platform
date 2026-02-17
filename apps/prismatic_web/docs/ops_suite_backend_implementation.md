@@ -253,3 +253,10 @@ This implementation fully complies with the master architecture document require
 - ✅ **Quality Standards**: Comprehensive testing and documentation
 
 The Ops Suite backend foundation is now ready for Phase 2 UI implementation and carousel integration.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

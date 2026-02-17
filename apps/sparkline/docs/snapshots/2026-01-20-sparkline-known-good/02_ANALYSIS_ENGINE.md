@@ -303,3 +303,10 @@ decision_gate = %{
 ---
 
 **Next Document**: [03_BACKEND_API.md](03_BACKEND_API.md) - Complete API endpoint reference
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

@@ -33,3 +33,10 @@ Reload specific agent - `/reload registry` - Sync registry - `/reload status` - 
 
 **Classification**: Domain Expertise **Doctrine**: NO MERCY, NO DOUBTS **Status**: Production Ready
 **Last Updated**: 2025-12-24
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

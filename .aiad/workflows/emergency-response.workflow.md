@@ -422,3 +422,10 @@ Normal operations have resumed. We apologize for any inconvenience.
 **Classification**: Crisis Response | **Authority**: ARCHER SUPREME | **Priority**: P0
 
 *Crisis response workflow enabling rapid multi-squad coordination for critical system issues with comprehensive recovery procedures.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

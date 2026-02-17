@@ -327,3 +327,10 @@ AI: [concurrency analysis, atomic operation suggestions]
 **Classification**: Crisis Response | **Authority**: Platform Command | **Time Savings**: 60-80%
 
 *Collaborative AI-assisted debugging workflow achieving 60-80% faster bug resolution with comprehensive root cause analysis and regression prevention.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

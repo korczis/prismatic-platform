@@ -220,3 +220,10 @@ HAWKEYE's primary differentiator is its integration with the Prismatic Platform'
 - [Architecture](@/architecture/_index.md) - Platform security architecture and visitor intelligence integration
 - [Technologies](@/technologies/_index.md) - Technology stack powering behavioral analysis
 - [Capabilities](@/capabilities/_index.md) - Security and intelligence capabilities overview
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

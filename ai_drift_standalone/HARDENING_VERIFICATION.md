@@ -126,3 +126,10 @@ All requirements met. The implementation now provides:
 - Deterministic behavior through config-based control
 
 The system is ready for production use with full confidence in its reliability and debuggability.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

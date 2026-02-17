@@ -749,3 +749,10 @@ end
 - [3NL Recursive Orchestrator](./3nl-recursive-orchestrator.md)
 - [Intelligence Amplification Engine](./intelligence-amplification-engine.md)
 - [Mycelial Network](.aiad/mycelialize/network-topology.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

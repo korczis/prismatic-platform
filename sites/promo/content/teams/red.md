@@ -293,3 +293,10 @@ Black Team Models ────────┘    ├──→ Blue Team (Defense
 - [White Team](@/teams/white.md) — Formal verification of defenses against Red findings
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) — Detection infrastructure tested by Red Team
 - [Quality Gates](@/capabilities/quality-gates.md) — Quality enforcement validated against adversarial pressure
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

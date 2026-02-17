@@ -281,3 +281,10 @@ curl -X POST http://localhost:4002/api/v1/dev/billing/simulate_payment \
 *Implementation completed by Strategic Command*
 *Date: January 1, 2025*
 *Platform: Sparkline CORE v1.1.0*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

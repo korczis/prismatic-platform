@@ -206,3 +206,10 @@ Logger.warning("vision_analysis_failed", %{
 **Status**: READY FOR PRODUCTION DEPLOYMENT
 
 The critical failures have been resolved through defensive programming, proper fallback mechanisms, and comprehensive error handling. The system now maintains analytical capabilities even when vision providers fail, ensuring consistent and reliable content analysis for production use.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

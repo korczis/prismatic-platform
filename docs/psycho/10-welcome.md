@@ -120,3 +120,10 @@ Buněčný_cyklus -->|kontroluje| DNA_replikace
 ## **Závěr**
 
 Tento rozsáhlý graf ukazuje komplexní propojení mezi **epistemickými procesy**, **psychologickými stresory**, **biochemickými reakcemi** a **neurobiologickými mechanismy**. Epistemická krize může být vyvolána řadou **externích i interních faktorů**, což následně vyvolává **psychologické a biochemické změny**, které narušují naše **kognitivní schopnosti** a **vnímání reality**.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

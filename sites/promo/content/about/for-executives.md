@@ -166,3 +166,10 @@ DevSecOps platforms add security checks to CI/CD pipelines. Prismatic integrates
 - [QEVE Deep Dive](@/about/qeve-deep-dive.md) -- How the verification engine produces auditable conclusions
 - [Platform Capabilities](@/capabilities/_index.md) -- Full governance and doctrinal framework
 - [Glossary: EASM](@/glossary/easm.md) -- External Attack Surface Management explained
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

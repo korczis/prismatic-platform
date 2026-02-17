@@ -597,3 +597,10 @@ This schema provides a comprehensive foundation for OSINT investigations targeti
 - Graph database compatibility
 
 The design prioritizes flexibility, data quality, and investigative workflows while maintaining performance for large-scale investigations.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

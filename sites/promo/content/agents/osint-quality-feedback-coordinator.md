@@ -164,3 +164,10 @@ The feedback loop also connects to the [SEADF](@/glossary/seadf.md) evolutionary
 ## Enforcement
 
 Quality standards are enforced under the [NO MERCY](@/glossary/no-mercy.md) doctrine. OSINT agents operating below quality thresholds receive mandatory remediation directives. Source reliability scores are evidence-based per [NO DOUBTS](@/glossary/no-doubts.md), and all quality assessments carry [NABLA Infinity](@/glossary/nabla-infinity.md) provenance chains with [time decay](@/glossary/time-decay.md) applied to historical quality metrics. Quality scoring algorithms are validated through the [Trinity Gate](@/glossary/trinity-gate.md) to ensure structural, logical, and formal consistency.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

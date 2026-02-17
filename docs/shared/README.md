@@ -103,3 +103,10 @@ When adding to shared resources:
 - [Navigation Templates](../guides/documentation-navigation-templates.md) - Template specifications
 - [Cross-Reference Guide](../_meta/cross-reference-guide.md) - Linking and reference standards
 - [Maintenance Process](../_meta/maintenance-process.md) - Documentation maintenance procedures
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

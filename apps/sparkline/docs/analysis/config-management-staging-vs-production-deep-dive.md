@@ -795,3 +795,10 @@ fly secrets set \
 
 **Analysis Complete**: 2026-01-21 21:30 UTC
 **Recommendation**: Execute immediate action to align staging with production configuration management strategy.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

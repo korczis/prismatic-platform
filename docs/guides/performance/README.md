@@ -108,3 +108,10 @@
 ---
 
 **⚡ Performance Philosophy**: Great performance is achieved through consistent attention to performance considerations throughout the development lifecycle. Measure first, optimize based on data, and monitor continuously.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

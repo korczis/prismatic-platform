@@ -91,4 +91,10 @@ end
 defmodule PrismaticKernel.Application do
   @moduledoc """
   The PrismaticKernel Application.
-  
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

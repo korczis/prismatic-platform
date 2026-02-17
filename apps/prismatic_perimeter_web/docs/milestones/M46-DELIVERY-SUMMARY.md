@@ -247,3 +247,10 @@ The Prismatic Perimeter MVP is now feature-complete with:
 
 *Delivered by Supreme Command Orchestration*
 *2026-01-29*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -317,3 +317,10 @@ Implement appropriate operational security when handling DeHashed results. Proce
 - [VirusTotal](/osint/virustotal/) - Threat correlation for breach-related indicators
 - [DataBreaches.net](/osint/databreaches-net/) - Breach reporting and threat actor tracking
 - [ThreatFox](/osint/threatfox/) - IOC sharing for malware associated with breaches
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

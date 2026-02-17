@@ -846,3 +846,10 @@ end
 ---
 
 **ARCHER SUPREME TACTICAL ASSESSMENT**: This pipeline leverages 85%+ of existing Prismatic infrastructure - `PrismaticCer.Screening`, `PrismaticCer.OSINT.DigitalProfile`, `PrismaticCer.Sanctions`, and all Czech registry adapters are already production-ready. Primary new development is the streamlined orchestration and batch processing. Estimated implementation: 1 week.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -709,3 +709,10 @@ test/support/mock_services/
 **Mission**: ALPHA-103 Complete ✅
 **Quality**: Production-Ready
 **Coverage**: All external dependencies mocked
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

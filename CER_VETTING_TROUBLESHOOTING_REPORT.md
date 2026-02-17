@@ -239,3 +239,10 @@ For immediate assistance:
 
 **Resolution Status**: IN PROGRESS
 **Next Update**: Within 2 hours
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

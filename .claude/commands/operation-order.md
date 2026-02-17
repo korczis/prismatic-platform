@@ -161,3 +161,10 @@ DTG: [Date-Time Group]
 | **Supreme Command** | Impossible mission classification | Supreme Commander authority |
 
 Engaging Prismatic Guru with Migration Orchestration Specialist for comprehensive operation planning...
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

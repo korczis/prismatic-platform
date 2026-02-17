@@ -330,3 +330,10 @@ config :prismatic_perimeter_web,
 *M46 MVP - Prismatic Perimeter*
 *Last Updated: 2025-01-28*
 *Supervision Tree: TIER 1B Architecture (Issue #1300)*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

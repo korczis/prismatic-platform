@@ -551,3 +551,10 @@ mix clean && mix compile --warnings-as-errors --force && mix test
 ### Testing
 - **RuntimeAdapter Tests**: [`runtime_adapter_test.exs`](../apps/prismatic/test/prismatic/llm/runtime_adapter_test.exs)
 - **Pipeline Tests**: [`pipeline_test.exs`](../apps/prismatic/test/prismatic/llm/pipeline_test.exs)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

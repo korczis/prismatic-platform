@@ -444,3 +444,10 @@ console.log('API Response:', {
 This document provides the complete, extracted backend contract for Lovable frontend integration.
 All endpoints, request/response formats, and implementation details are based on actual code analysis.
 No assumptions or redesigns - this is what exists NOW on staging.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

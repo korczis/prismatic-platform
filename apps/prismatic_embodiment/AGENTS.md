@@ -94,3 +94,10 @@ Use the trust mapper pattern for identifying authority figures, building trust n
 ---
 
 *Prismatic Embodiment Agent Guide v1.0.0 | Prismatic Platform*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

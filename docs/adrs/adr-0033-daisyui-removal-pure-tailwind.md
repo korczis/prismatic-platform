@@ -120,3 +120,10 @@ mix format --check-formatted                            # ✅ PASSED
 **Decision Authority:** Architecture Team  
 **Implementation:** Complete  
 **Next Review:** Q2 2025 (during UI system audit)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

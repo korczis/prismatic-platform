@@ -227,3 +227,10 @@ explanations.assumptions: array of strings
 
 **NEXT STEP**:
 Execute STEP 02 to trace current response assembly from request to JSON output, mapping all formatting/serialization modules involved.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

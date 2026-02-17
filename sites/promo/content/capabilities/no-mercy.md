@@ -348,3 +348,10 @@ The NO MERCY doctrine has produced measurable, auditable results across the plat
 | `mix quality.gates` | Full quality gate pipeline | CI/CD |
 | `mix compile --warnings-as-errors` | Zero-warning compilation | Pre-commit |
 | `mix credo --strict` | Zero-issue code quality | Pre-commit |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -265,3 +265,10 @@ The evolution gate check is optimized through dependency analysis: only theorems
 - [Property-Based Testing](@/glossary/property-based-testing.md) -- Complementary probabilistic verification approach
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework governing verification claims
 - [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) -- Quality monitoring consuming verification health metrics
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

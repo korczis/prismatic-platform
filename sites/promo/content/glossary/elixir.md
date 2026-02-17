@@ -214,3 +214,10 @@ Key platform components and their Elixir-specific architectures:
 - [Protocol](@/glossary/protocol.md) - Polymorphic dispatch mechanism for data-driven extensibility
 - [Behaviour](@/glossary/behaviour.md) - Callback contract mechanism for pluggable implementations
 - [LiveView](@/glossary/liveview.md) - Server-rendered reactive UI framework built on Phoenix
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

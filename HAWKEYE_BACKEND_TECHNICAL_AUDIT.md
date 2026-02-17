@@ -913,3 +913,10 @@ BOUNDARIES:
 ---
 
 **Audit Complete** - HAWKEYE backend architecture documented and analyzed for production deployment.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

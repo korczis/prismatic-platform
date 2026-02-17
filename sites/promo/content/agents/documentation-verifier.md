@@ -192,3 +192,10 @@ config :prismatic_agents, PrismaticAgents.DocumentationVerifier,
 - [**integration-testing-specialist**](@/agents/integration-testing-specialist.md) (L3) - End-to-end integration testing across system boundaries
 - [**documentation-validation-commander**](@/agents/documentation-validation-commander.md) (L3) - Strategic commander coordinating documentation quality campaigns
 - [Quality Gates](@/glossary/quality-gates.md) - Platform quality enforcement pipeline consuming verification results
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

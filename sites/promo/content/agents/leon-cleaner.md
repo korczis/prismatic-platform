@@ -101,3 +101,10 @@ The leon-cleaner tracks comprehensive impact metrics for every cleanup campaign.
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that identified cleanup opportunities are addressed, not deferred. The leon-cleaner tracks cleanup backlog size and escalates when the backlog exceeds configurable thresholds. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that every cleanup operation is verified to be behavior-preserving -- no cleanup is applied without evidence that system behavior is unchanged.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

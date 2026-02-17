@@ -1585,3 +1585,35 @@ help:
     @echo "  just discover   # Find all tools"
     @echo ""
     @echo -e "{{PURPLE}}🍄 Mycelial Network: Justfile ←→ Mix ←→ Hooks ←→ Scripts ←→ AIAD{{NC}}"
+
+# ============================================================================
+# 💎 Project Synapse - Universal AI Context Bridge
+# ============================================================================
+
+# Synchronize project context for a specified AI or all AIs.
+# This makes the project's structure dynamically available to AI tools.
+#
+# Usage:
+#   just sync-context gemini  - Sync context for Gemini
+#   just sync-context claude  - Sync context for Claude
+#   just sync-context all     - Sync for all supported AIs
+[group('synapse')]
+sync-context target="all":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{PURPLE}}💎 Project Synapse - Syncing context for '{{target}}'...{{NC}}"
+
+    if [[ "{{target}}" == "all" ]]; then
+        echo -e "\n{{CYAN}}→ Syncing for Gemini...{{NC}}"
+        ./scripts/ai_context_sync.sh gemini
+        echo -e "\n{{CYAN}}→ Syncing for Claude...{{NC}}"
+        ./scripts/ai_context_sync.sh claude
+    elif [[ "{{target}}" == "gemini" ]] || [[ "{{target}}" == "claude" ]]; then
+        ./scripts/ai_context_sync.sh {{target}}
+    else
+        echo -e "{{RED}}❌ Unknown target '{{target}}'. Use 'gemini', 'claude', or 'all'.{{NC}}"
+        exit 1
+    fi
+
+    echo -e "\n{{GREEN}}✅ Project Synapse context sync complete for '{{target}}'.{{NC}}"

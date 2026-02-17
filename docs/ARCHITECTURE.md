@@ -511,3 +511,10 @@ See `docs/DECISIONS/` for formal ADRs documenting major architectural choices.
 **Document Status**: LIVING DOCUMENT - Updated with each major architectural change
 **Next Review**: 2025-01-28
 **Maintainer**: Platform Architecture Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

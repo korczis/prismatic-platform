@@ -632,3 +632,10 @@ For issues with this setup:
 **Phase 1 Complete**: Local CER backend operational on MacBook Pro
 **Created**: 2025-12-08
 **Status**: Production Ready - No Regression Risk
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -84,3 +84,10 @@ The commander tracks six key performance indicators that define platform quality
 ## Implementation Details
 
 The code-quality-commander's runtime infrastructure is implemented as an OTP [GenServer](@/glossary/genserver.md) within the `prismatic_safety` application's [supervision tree](@/glossary/supervision-tree.md). The Quality Floor Guardian process maintains quality state in ETS with disk persistence, enabling sub-millisecond quality lookups during pre-commit evaluation. Quality gate execution is exposed through [mix task](@/glossary/mix-task.md)s (`mix quality.gates`, `mix quality.gates.check --fast`) that invoke the GenServer's assessment pipeline. Telemetry events under the `:prismatic_safety` namespace provide real-time quality observability, with events emitted for assessment completion, violation detection, remediation application, and threshold transitions across all four Quality Floor Guardian enforcement levels.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

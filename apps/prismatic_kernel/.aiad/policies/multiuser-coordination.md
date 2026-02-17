@@ -89,3 +89,10 @@ Prismatic.MCP.Blackboard.release_lock("context:write", session_id)
 *Authority: SUPREME_COMMAND*
 *Enforcement: MANDATORY*
 *Created: 2025-12-07*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

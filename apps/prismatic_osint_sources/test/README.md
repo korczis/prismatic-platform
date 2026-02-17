@@ -316,3 +316,10 @@ This testing framework follows:
 
 *ARCHER SUPREME - OSINT Adapter Testing Framework*
 *Last Updated: 2025-12-27*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

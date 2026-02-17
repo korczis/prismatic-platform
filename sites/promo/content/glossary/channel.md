@@ -285,3 +285,10 @@ channel.join()
 - [Architecture](@/architecture/_index.md) - Platform real-time communication architecture
 - [Technologies](@/technologies/_index.md) - Communication technology stack
 - [Apps](@/apps/_index.md) - Applications using Phoenix Channels for real-time features
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

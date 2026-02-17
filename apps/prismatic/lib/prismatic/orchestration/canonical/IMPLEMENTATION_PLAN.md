@@ -158,3 +158,10 @@ Result Return
 - Follow ARCHER SUPREME protocols
 - Zero-warning compilation mandatory
 - Comprehensive test coverage required
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../../docs/ghl/README.md)

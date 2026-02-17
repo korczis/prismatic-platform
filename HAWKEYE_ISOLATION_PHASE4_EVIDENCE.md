@@ -155,3 +155,10 @@ The system is now more secure with:
 **Mission Status**: SUCCESS ✅
 **Isolation Status**: GREEN 🟢
 **Security Posture**: ENHANCED 🔒
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

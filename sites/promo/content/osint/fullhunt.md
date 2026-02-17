@@ -318,3 +318,10 @@ Integrate FullHunt data with vulnerability management workflows by mapping disco
 - [ZoomEye](/osint/zoomeye/) - Cyberspace search engine with Asia-Pacific coverage
 - [WhoisXML](/osint/whoisxml/) - WHOIS and DNS intelligence for domain attribution
 - [crt.sh](/osint/crtsh/) - Certificate transparency log search for subdomain discovery
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

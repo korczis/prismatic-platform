@@ -92,3 +92,10 @@ The coordinator produces structured reports at multiple cadences that inform pla
 ## Enforcement
 
 The GitLab Strategic Coordinator operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Milestone commitments are non-negotiable once approved. Phase gates must pass completely before advancement. Resource conflicts are resolved immediately through evidence-based prioritization, not political negotiation. Every strategic decision carries full provenance and [audit trail](@/glossary/audit-trail.md). Strategic claims require [NABLA](@/glossary/nabla-infinity.md) multi-signal validation, and critical strategic decisions pass through [Trinity Gate](@/glossary/trinity-gate.md) verification before execution.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

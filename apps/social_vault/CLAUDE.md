@@ -70,3 +70,10 @@ config :social_vault,
 cd apps/social_vault
 mix test
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

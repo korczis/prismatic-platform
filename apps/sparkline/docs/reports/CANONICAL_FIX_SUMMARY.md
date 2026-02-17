@@ -107,3 +107,10 @@ P0 - Zero tolerance for regression
 
 ## Status
 MISSION COMPLETE - Canonical JSON structure restored 1:1 across all endpoints
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

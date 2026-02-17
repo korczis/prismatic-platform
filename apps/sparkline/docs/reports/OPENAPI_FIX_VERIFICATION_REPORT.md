@@ -123,3 +123,10 @@ operation :subscription,
 
 ## Conclusion
 The fix pattern is clear: use HTTP status code maps instead of keyword lists in OpenAPI operation definitions. The billing controller needs operation specs added for all endpoints to properly integrate with Swagger UI.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

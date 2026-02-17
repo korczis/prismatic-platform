@@ -89,3 +89,10 @@ cp /tmp/step1.diff docs/reports/jwt_alignment_evidence/diffs/step1.diff
 
 ## Result: ✅ Step 1 Complete
 Minimal code change applied successfully. All target lines modified to transform meta.input_type from strings to integer enums per golden standard.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

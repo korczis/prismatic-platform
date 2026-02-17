@@ -197,3 +197,10 @@ curl -X GET http://localhost:4002/api/v1/billing/subscription \
 **Validation Status**: PARTIALLY COMPLETE
 - OpenAPI/Swagger requirements: ✅ FULLY MET
 - Runtime execution: ⚠️ REQUIRES FIX
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

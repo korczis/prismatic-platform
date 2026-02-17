@@ -444,3 +444,10 @@ PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper
 
 **Authority**: TACTICAL | **Classification**: PRODUCTION | **Layer**: L2
 **Maintained by**: Czech Autocrawler Supreme | **Last Updated**: 2025-12-23
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

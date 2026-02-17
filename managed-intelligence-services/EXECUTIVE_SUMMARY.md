@@ -267,3 +267,10 @@ This comprehensive managed intelligence service offering positions Prismatic as 
 **Last Updated:** October 7, 2025  
 **Version:** 1.0  
 **Approval Required:** Executive Team and Board of Directors
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

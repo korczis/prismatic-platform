@@ -98,3 +98,10 @@ For batch operations (where latency is less critical than throughput), the optim
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that performance regressions are detected and addressed, not ignored. The optimizer alerts on sustained performance degradation and escalates when regressions persist beyond configurable thresholds. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that all optimization recommendations are backed by measured performance data with statistical significance, not anecdotal observations or theoretical projections.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

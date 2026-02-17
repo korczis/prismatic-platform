@@ -307,3 +307,10 @@ to maintain diversity.
 
 **Pattern Analyst ready.**
 **Analysis engines initialized. Awaiting analysis requests.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

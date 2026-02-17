@@ -374,3 +374,9 @@ The test suites are production-ready and can be integrated into the CI/CD pipeli
 **Coverage**: 40%+ INCREASE 📈
 **Recommendation**: DEPLOY 🚀
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

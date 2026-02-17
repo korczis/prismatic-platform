@@ -391,3 +391,10 @@ env:
 ---
 
 **GitHub Actions provides powerful automation capabilities for the Prismatic project. Regular maintenance and monitoring ensure reliable and efficient CI/CD processes.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

@@ -294,3 +294,10 @@ enforcement:
 *NO MERCY. NO DOUBTS.*
 
 *Generated for AIAD Standard v2.0*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

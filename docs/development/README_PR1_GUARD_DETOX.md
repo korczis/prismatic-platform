@@ -384,3 +384,10 @@ For deep dive and planning:
 **Next**: PR-2 Sleep→Scheduler (upon PR-1 merge)
 
 🏹 **ARCHER SUPREME - END README** 🏹
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

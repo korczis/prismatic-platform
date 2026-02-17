@@ -198,3 +198,10 @@ Git is the universal standard for version control in the Elixir ecosystem, with 
 - All 90 Prismatic Platform applications are managed in a single Git monorepo
 - [prismatic_safety](@/apps/prismatic-safety.md) - Quality Floor Guardian enforced through Git hooks
 - [prismatic_claude](@/apps/prismatic-claude.md) - Session lifecycle integrated with Git commit tracking
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

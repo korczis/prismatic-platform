@@ -442,3 +442,10 @@ influencers = analysis.centrality
 *Pattern Application Guide - November 16, 2025*
 
 **LEGAL DISCLAIMER**: This domain requires careful implementation with legal review. Social media scraping may violate Terms of Service. Use only with proper authorization and within legal bounds.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

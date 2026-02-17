@@ -603,3 +603,10 @@ fly scale show -a prismatic-prod
 ---
 
 *Document maintained by: Universe Echo - Production Infrastructure Excellence*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

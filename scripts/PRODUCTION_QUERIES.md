@@ -429,3 +429,10 @@ end
 **Created**: 2025-12-07
 **Author**: Claude (Anthropic)
 **Purpose**: Easy production database access for debugging and monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

@@ -566,3 +566,10 @@ MIX_ENV=test mix test --only llm_ui
 ---
 
 **Remember**: Test behavior, not implementation. Use stable selectors (data-testid, data-role, ARIA). Avoid brittle text matching.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../../docs/ghl/README.md)

@@ -266,3 +266,10 @@ date = 2025-03-12
 ---
 
 *This analysis provides the foundation for transforming the comprehensive Prismatic documentation into a modern, searchable, and navigable Zola blog while maintaining full GitHub compatibility.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

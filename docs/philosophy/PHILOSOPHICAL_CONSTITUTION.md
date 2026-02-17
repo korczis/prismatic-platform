@@ -293,3 +293,10 @@ The strength of this platform lies not in its capabilities, but in its constitut
 ---
 
 *This Constitution is effective immediately and in perpetuity. No system component may operate outside these constitutional constraints.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

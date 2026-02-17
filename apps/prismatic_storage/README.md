@@ -1,7 +1,7 @@
 # Prismatic Storage - Unified Storage API
 
-[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
-[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 
 ## 📑 Navigation
 
@@ -12,26 +12,84 @@
 
 
 
-The main API and coordination layer for the Prismatic Storage system. This component provides a unified interface for interacting with multiple storage backends while handling adapter coordination, configuration management, and high-level operations.
+## Abstract
 
-[![Hex Version](https://img.shields.io/hexpm/v/prismatic_storage.svg)](https://hex.pm/packages/prismatic_storage)
-[![Documentation](https://img.shields.io/badge/docs-hexdocs-blue.svg)](https://hexdocs.pm/prismatic_storage/)
+`prismatic_storage` provides a unified, polymorphic abstraction layer for data persistence and retrieval within the Prismatic Platform. It orchestrates operations across heterogeneous storage backends through a contract-driven API, acting as an intelligent facade that manages adapter coordination, configuration, data migration, and cross-backend consistency. This architecture enables platform components to interact with diverse data stores (in-memory, relational, graph, search, distributed cache) through a consistent interface, promoting flexibility, scalability, and resilience in data management.
 
-## Overview
+---
 
-Prismatic Storage serves as the primary interface for all storage operations in the Prismatic ecosystem. It coordinates multiple storage adapters, provides intelligent operation routing, and handles complex multi-adapter scenarios like data migration and cross-backend consistency.
+## 1. Theoretical Foundation
 
-## Key Features
+### 1.1 Problem Space
 
-- **🎯 Unified API** - Single interface for all storage operations
-- **🔄 Multi-Adapter Support** - Coordinate operations across multiple backends
-- **📊 Intelligent Routing** - Smart operation routing to appropriate backends
-- **🚀 Data Migration** - Safe migration between storage systems
-- **📈 Health Monitoring** - Built-in adapter health checks and metrics
-- **🌊 Streaming Operations** - Handle large datasets with backpressure
-- **🔒 Transaction Support** - Multi-adapter transaction coordination
+Modern enterprise platforms often rely on a variety of storage technologies, each optimized for different data types, access patterns, and performance characteristics. Directly integrating with each backend introduces complexity, tight coupling, and challenges in maintaining data consistency and managing migrations. `prismatic_storage` addresses these issues by applying established software design patterns and distributed systems principles:
 
-## Installation
+-   **Abstraction Layer Design:** The module acts as an abstraction layer, decoupling client applications from the underlying storage implementation details. This facilitates the "Adapter Pattern" or "Facade Pattern," presenting a simplified, unified interface to a complex subsystem.
+-   **Polymorphism & Interface-Based Design:** Leveraging the trait system from `prismatic_storage_core`, `prismatic_storage` achieves polymorphism. Any backend conforming to the `Storage.Behaviour` can be seamlessly integrated, allowing for runtime interchangeability of storage solutions and adherence to a common interface.
+-   **Distributed Data Management Challenges:** It addresses challenges inherent in distributed systems such as maintaining consistency across multiple data stores, ensuring high availability, and optimizing for partition tolerance, through its multi-adapter coordination and migration capabilities.
+-   **Intelligent Routing & Load Balancing:** Requests are intelligently routed to appropriate backends based on data characteristics, operational requirements, and configured preferences, akin to strategies found in distributed query processors and API gateways.
+
+---
+
+## 2. Architecture & Design
+
+`prismatic_storage` serves as the central orchestration layer for all data persistence and retrieval operations across the Prismatic Platform. It mediates between client applications and specialized storage adapters.
+
+### 2.1 System Composition
+
+```mermaid
+graph TD
+    subgraph Client Applications
+        A[Prismatic API] --> B{prismatic_storage};
+        C[Prismatic Agents] --> B;
+        D[Prismatic Web] --> B;
+    end
+    subgraph "Prismatic Storage"
+        B -- Dispatches Ops --> E[PrismaticStorage.Router];
+        E -- Uses Traits From --> F[prismatic_storage_core];
+        E -- Routes To --> G[Adapter 1 (e.g., PrismaticStorageEts)];
+        E -- Routes To --> H[Adapter 2 (e.g., PrismaticStorageEcto)];
+        E -- Routes To --> I[Adapter N (e.g., PrismaticStorageMeilisearch)];
+    end
+    subgraph Physical Storage Backends
+        G -- Interacts With --> J[(ETS Table)];
+        H -- Interacts With --> K[(PostgreSQL)];
+        I -- Interacts With --> L[(Meilisearch Index)];
+    end
+
+    style B fill:#fff,stroke:#333,stroke-width:2px
+    style E fill:#fff,stroke:#333,stroke-width:2px
+    style G fill:#fff,stroke:#333,stroke-width:2px
+    style H fill:#fff,stroke:#333,stroke-width:2px
+    style I fill:#fff,stroke:#333,stroke-width:2px
+```elixir
+
+---
+
+### 2.2 Key Features
+
+-   **🎯 Unified API** - Single interface for all storage operations.
+-   **🔄 Multi-Adapter Support** - Coordinate operations across multiple backends.
+-   **📊 Intelligent Routing** - Smart operation routing to appropriate backends.
+-   **🚀 Data Migration** - Safe migration between storage systems.
+-   **📈 Health Monitoring** - Built-in adapter health checks and metrics.
+-   **🌊 Streaming Operations** - Handle large datasets with backpressure.
+-   **🔒 Transaction Support** - Multi-adapter transaction coordination.
+
+---
+
+## 3. Platform Integration & Usage
+
+`prismatic_storage` is fundamental to the data layer of the Prismatic Platform, providing a consistent and robust way for all other components to interact with stored information.
+
+-   **[Prismatic API (`/api`)]**: The Prismatic API (`prismatic_api`) exposes many of the functionalities of `prismatic_storage` through its GraphQL interface, allowing external and internal clients to perform CRUD operations, queries, and migrations programmatically.
+-   **[Prismatic Academy (`/academy`)]**: The Academy provides educational modules on data modeling, efficient storage strategies, and how to effectively leverage `prismatic_storage` for various use cases, including hands-on labs for data migration.
+-   **[Prismatic IDE (`/ide`)]**: Developers working within the IDE can create, configure, and test new storage adapters, as well as interact directly with the storage system for data manipulation and inspection.
+-   **[Prismatic Labs (`/labs`)]**: The Labs environment is crucial for stress-testing storage adapters, validating data migration strategies under load, and benchmarking the performance of new storage configurations.
+-   **[Prismatic Core (`prismatic_core`)]**: `prismatic_storage` relies heavily on the shared schemas and utilities defined in `prismatic_core` for consistent data types, logging, and telemetry integration.
+-   **[Prismatic Storage Core (`prismatic_storage_core`)]**: This module provides the essential traits and protocols that all `prismatic_storage` adapters must implement, ensuring plug-and-play compatibility and a unified interface.
+
+### 3.1 Installation
 
 Add `prismatic_storage` to your list of dependencies in `mix.exs`:
 
@@ -41,11 +99,11 @@ def deps do
     {:prismatic_storage, "~> 0.1.0"}
   ]
 end
-```
+```elixir
 
-## Quick Start
+### 3.2 Quick Start
 
-### Basic Configuration
+#### Basic Configuration
 
 ```elixir
 # config/config.exs
@@ -56,9 +114,9 @@ config :prismatic_storage,
     search: {PrismaticStorageMeilisearch, [host: "localhost:7700"]}
   ],
   default_adapter: :cache
-```
+```text
 
-### Basic Operations
+#### Basic Operations
 
 ```elixir
 # Store data in specific adapter
@@ -69,9 +127,9 @@ PrismaticStorage.put(:cache, "user:123", user_data)
 
 # Delete data from specific adapter
 PrismaticStorage.delete(:cache, "user:123")
-```
+```elixir
 
-### Multi-Adapter Operations
+#### Multi-Adapter Operations
 
 ```elixir
 # Store in multiple adapters
@@ -79,7 +137,10 @@ PrismaticStorage.put_all([:cache, :database], "key", value)
 
 # Retrieve from first available adapter
 {:ok, value} = PrismaticStorage.get_from_any([:cache, :database], "key")
-```
+```text
+
+---
+
 
 ## Core API
 
@@ -100,7 +161,7 @@ PrismaticStorage.query(adapter_name, query_spec, opts \\ [])
 
 # Streaming operations (if adapter supports Streamable trait)
 PrismaticStorage.stream(adapter_name, opts \\ [])
-```
+```text
 
 ### Multi-Adapter Operations
 
@@ -112,7 +173,7 @@ PrismaticStorage.get_from_any(adapter_names, key, opts \\ [])
 # Migration between adapters
 PrismaticStorage.migrate(opts)
 # opts: [from: :source, to: :target, filter: query, batch_size: 1000]
-```
+```text
 
 ### Management Operations
 
@@ -125,7 +186,7 @@ PrismaticStorage.health_check(adapter_name)
 
 # Performance metrics
 PrismaticStorage.metrics(adapter_name)
-```
+```text
 
 ## Advanced Features
 
@@ -150,7 +211,7 @@ PrismaticStorage.migrate(
 )
 
 # Result: {:ok, %{migrated: 5000, errors: 0}}
-```
+```text
 
 ### Streaming Operations
 
@@ -165,7 +226,7 @@ stream
 |> Flow.from_enumerable(stages: 4)
 |> Flow.map(&transform_data/1)
 |> Flow.into(PrismaticStorage.stream_sink(:search_index))
-```
+```text
 
 ### Health Monitoring
 
@@ -177,7 +238,7 @@ stream
 # Get performance metrics
 {:ok, metrics} = PrismaticStorage.metrics(:database)
 # %{operations_per_second: 1500.0, average_latency: 0.8, error_rate: 0.001}
-```
+```text
 
 ## Configuration
 
@@ -212,7 +273,7 @@ config :prismatic_storage,
       database: 0
     ]}
   ]
-```
+```text
 
 ### Operation Routing
 
@@ -223,7 +284,7 @@ config :prismatic_storage,
     read_preference: [:cache, :database],
     write_targets: [:database, :cache, :search]
   ]
-```
+```elixir
 
 ## Supported Adapters
 
@@ -246,7 +307,7 @@ config :prismatic_storage,
 {:error, :timeout}            # Operation timed out
 {:error, :invalid_key}        # Key validation failed
 {:error, :connection_lost}    # Network/connection error
-```
+```text
 
 ### Error Recovery
 
@@ -260,7 +321,7 @@ case PrismaticStorage.get(:primary_cache, key) do
       {:error, _} -> :default_value
     end
 end
-```
+```text
 
 ## Performance
 
@@ -281,7 +342,7 @@ PrismaticStorage.Benchmark.compare_adapters([:cache, :database], [
   operations: 1_000,
   data_size: :small
 ])
-```
+```text
 
 ### Performance Characteristics
 
@@ -312,7 +373,7 @@ defmodule MyAppTest do
     assert {:ok, "value"} = PrismaticStorage.get(:cache, "key")
   end
 end
-```
+```text
 
 ### Integration Testing
 
@@ -326,7 +387,7 @@ defmodule IntegrationTest do
     # Test data consistency across multiple real adapters
   end
 end
-```
+```elixir
 
 ## Telemetry and Monitoring
 
@@ -348,7 +409,7 @@ Prismatic Storage emits comprehensive telemetry:
 # Health events
 [:prismatic_storage, :adapter, :health_check]
 [:prismatic_storage, :system, :health_check]
-```
+```elixir
 
 ### Metrics Integration
 
@@ -372,7 +433,7 @@ defmodule MyAppWeb.Telemetry do
     ]
   end
 end
-```
+```text
 
 ## Production Considerations
 
@@ -390,7 +451,7 @@ config :prismatic_storage,
     read_preference: [:primary_cache, :backup_cache, :database],
     write_targets: [:database, :primary_cache]
   ]
-```
+```elixir
 
 ### Monitoring Setup
 
@@ -414,7 +475,7 @@ defmodule MyAppWeb.HealthController do
     end
   end
 end
-```
+```elixir
 
 ## Migration from Other Systems
 
@@ -429,7 +490,7 @@ PrismaticStorage.get(:database, "users:#{id}")
 
 # Benefit: Can now easily add caching
 PrismaticStorage.get_from_any([:cache, :database], "users:#{id}")
-```
+```text
 
 ### From Direct Redis Usage
 
@@ -441,7 +502,7 @@ Redix.command!(conn, ["GET", key])
 PrismaticStorage.get(:redis, key)
 
 # Benefit: Unified API across all storage backends
-```
+```text
 
 ## Dependencies
 
@@ -486,48 +547,21 @@ mix docs
 4. **Backwards Compatibility** - Maintain existing API contracts
 5. **Performance** - Benchmark new features
 
-## Links
-
-- **[Main Project Documentation](../../CLAUDE.md)** - Overall architecture
-- **[Core Foundation Documentation](../prismatic_storage_core/CLAUDE.md)** - Trait system
-- **[Application Layer Documentation](../prismatic/CLAUDE.md)** - Phoenix integration
-- **[ETS Adapter Documentation](../prismatic_storage_ets/CLAUDE.md)** - In-memory caching
-- **[Ecto Adapter Documentation](../prismatic_storage_ecto/CLAUDE.md)** - Database persistence
-
-## AIAD Integration
-
-This application is the **central storage coordination layer** for the AIAD ecosystem, providing unified access to all storage backends.
-
-### Related Agents
-
-| Agent | Purpose | Authority |
-|-------|---------|-----------|
-| **storage-architect** | Storage system design | Domain Expertise |
-| **migration-specialist** | Data migration operations | Tactical |
-| **performance-optimizer** | Storage performance tuning | Specialized |
-
-### Related Commands
-
-| Command | Purpose |
-|---------|---------|
-| `/migrate` | Legacy system migration operations |
-| `/optimize` | Performance optimization |
-| `/health` | System health monitoring |
-
-### Doctrine Compliance
-
-This application enforces **NO MERCY, NO DOUBTS** doctrine:
-- All storage operations must be reliable and consistent
-- Failover chains must be properly configured
-- Health monitoring must be continuous and accurate
-
 ---
 
-## License
+## 8. References
 
-This project is licensed under the MIT License - see the [LICENSE](../../LICENSE) file for details.
+-   [Adapter Pattern - Wikipedia](https://en.wikipedia.org/wiki/Adapter_pattern)
+-   [Polymorphism in Computer Science - Wikipedia](https://en.wikipedia.org/wiki/Polymorphism_(computer_science))
+-   [CAP Theorem - Wikipedia](https://en.wikipedia.org/wiki/CAP_theorem)
+-   **[Back to Apps Overview](../README.md)**
 
 ---
+---
+---
+---
 
-_Prismatic Storage provides the unified interface that makes working with multiple storage backends seamless and efficient._
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
 
+[GHL License](../../docs/ghl/README.md)

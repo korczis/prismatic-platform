@@ -309,3 +309,10 @@ We align with industry-standard security frameworks:
 **Thank you for helping us keep Prismatic Platform secure! 🛡️**
 
 *This security policy is reviewed and updated quarterly to ensure it remains current with evolving threats and best practices.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

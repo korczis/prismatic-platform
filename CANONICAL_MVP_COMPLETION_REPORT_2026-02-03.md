@@ -301,3 +301,10 @@ Mode: FULL FUNCTIONALITY (real database + business logic)
 *Files Created/Modified: 13*
 *Lines of Code: ~950*
 *Mock/Stub Count: 0*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

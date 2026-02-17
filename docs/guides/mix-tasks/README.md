@@ -270,3 +270,10 @@ All tasks should include:
 ---
 
 For specific task documentation, see the individual guide files in this directory.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

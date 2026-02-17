@@ -268,3 +268,10 @@ Planned enhancements include [ISO 27001](@/glossary/iso-27001.md) framework supp
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Signal plurality and provenance mandatory axioms ensure compliance assessments are backed by multiple independent evidence sources
 - [Trinity Gate](@/capabilities/trinity-gate.md) -- Three-layer verification ensures compliance conclusions pass structural, logical, and formal consistency checks
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Synthesizes evidence from 15+ platform sources into unified compliance posture assessments across frameworks
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

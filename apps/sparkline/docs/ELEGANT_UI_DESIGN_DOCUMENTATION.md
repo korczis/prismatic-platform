@@ -322,3 +322,10 @@ The elegant UI redesign successfully transforms the Prismatic Platform landing p
 
 *Designed and implemented under Supreme Command Authority*
 *Mission executed with strategic brilliance and tactical precision*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

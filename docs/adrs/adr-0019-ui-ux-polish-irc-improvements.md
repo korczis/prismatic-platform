@@ -424,3 +424,10 @@ The systematic approach to visual consistency and user experience polish demonst
 **Last Updated:** December 19, 2024  
 **Implementation Status:** ✅ Complete  
 **Version:** 1.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

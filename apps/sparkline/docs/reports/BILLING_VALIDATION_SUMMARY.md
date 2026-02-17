@@ -95,3 +95,10 @@ The Swagger UI requirements are fully satisfied. Runtime functionality will be c
 **Validated by**: ARCHER SUPREME Protocol
 **Verification Method**: Automated testing + Manual inspection
 **Quality Score**: 100% (All Swagger UI requirements met)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

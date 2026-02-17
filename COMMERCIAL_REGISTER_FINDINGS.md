@@ -443,3 +443,9 @@ end
 **Test Environment**: macOS 25.1.0 | Elixir 1.17+
 **Adapter Version**: `/apps/prismatic_osint_sources/lib/prismatic_osint_sources/adapters/czech/commercial_register.ex`
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

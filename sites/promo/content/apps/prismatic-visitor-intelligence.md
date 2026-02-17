@@ -268,3 +268,10 @@ HAWKEYE's risk scoring model maintains full provenance for every risk assessment
 **Bot Detection**: 98.5% accuracy
 **Dashboard**: Real-time LiveView at `/visitors`
 **Risk Scoring**: Dynamic 0-100 scale with 5 classification levels
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

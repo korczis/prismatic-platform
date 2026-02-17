@@ -250,3 +250,10 @@ This agent coordinates with:
 1. Full sync cycle
 1. Emergency coordination
 1. ARCHER SUPREME escalation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

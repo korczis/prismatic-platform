@@ -289,3 +289,10 @@ Within the [Prismatic Platform](@/apps/prismatic.md), SZIF serves as a specializ
 - [Registr smluv](@/osint/registr-smluv.md) - Agricultural public contracts
 - [Hlidac statu](@/osint/hlidac-statu.md) - Government watchdog with subsidy analytics
 - [Verejne zakazky](@/osint/verejne-zakazky.md) - Public procurement for agricultural tenders
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

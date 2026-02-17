@@ -227,3 +227,10 @@ The AI Drift platform now has fully functional baseline management and risk asse
 **Lines of Code Added**: ~1,500
 **Test Coverage**: Comprehensive unit and integration tests
 **Production Ready**: ✅ YES
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

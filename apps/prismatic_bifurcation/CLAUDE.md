@@ -573,3 +573,10 @@ PrismaticBifurcation.Supreme.UnifiedEngine.quick_analyze_dil(engine, data, opts)
 | Previous | Up | Next |
 |----------|-----|------|
 | [README.md](./README.md) | [Platform CLAUDE.md](../../CLAUDE.md) | [AGENTS.md](./AGENTS.md) |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

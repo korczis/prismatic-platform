@@ -261,3 +261,10 @@ echo "✅ JWT Self-Healing Deployment Complete!"
 **Risk Level**: LOW
 **Rollback Time**: < 2 minutes
 **Customer Impact**: POSITIVE (eliminates 409 errors)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

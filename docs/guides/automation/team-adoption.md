@@ -118,3 +118,10 @@ This comprehensive guide provides strategies, procedures, and best practices for
 **📝 Note**: This is a comprehensive placeholder guide that will consolidate team adoption strategies from various sources and provide a unified approach to implementing automation and workflow changes across the Prismatic project.
 
 **🎯 Success Focus**: Successful team adoption requires careful planning, adequate training, ongoing support, and continuous improvement based on team feedback and experience.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

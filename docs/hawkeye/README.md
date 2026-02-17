@@ -241,3 +241,10 @@ fly deploy --app prismatic-prod
 
 *HAWKEYE MVP 2.0 - Production Ready*
 *Last Updated: 2025-12-17*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

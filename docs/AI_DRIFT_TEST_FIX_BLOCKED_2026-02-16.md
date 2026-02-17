@@ -515,3 +515,10 @@ stacktrace:
 **Report Generated**: 2026-02-16
 **Session**: AI Drift Test Fix Mission (Post TRUE REVERT)
 **Authority**: User Supreme Directive
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

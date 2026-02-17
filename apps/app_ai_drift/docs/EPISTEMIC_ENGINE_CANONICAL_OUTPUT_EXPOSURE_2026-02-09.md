@@ -343,3 +343,10 @@ After lock:
 This document represents the complete canonical specification for Epistemic Engine output exposure. Implementation may proceed immediately under ARCHER SUPREME authority with COSMIC CLEARANCE.
 
 🏹 **CANONICAL SPECIFICATION COMPLETE. STEP 2 UNBLOCKED.** 🎯
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

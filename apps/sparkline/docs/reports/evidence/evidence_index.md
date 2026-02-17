@@ -96,3 +96,10 @@ find docs/reports -type f -name "*.json" -o -name "*.md" -o -name "*.log" | \
 
 ---
 *Evidence index complete. All mandatory files accounted for.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

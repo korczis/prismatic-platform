@@ -749,3 +749,10 @@ Before deploying to production:
 **Document Version**: 1.0.0
 **Last Updated**: 2026-02-05
 **Next Review**: After Phase A implementation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

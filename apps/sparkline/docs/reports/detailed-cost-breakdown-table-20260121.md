@@ -165,3 +165,10 @@ To break even with current overhead ($3.20 per analysis):
 *Note: Overhead estimates based on typical SaaS startup costs*
 *Actual Anthropic pricing verified from official documentation*
 *Infrastructure costs based on Fly.io pricing tiers*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -182,3 +182,10 @@ The Dodo checkout URL bug has been successfully fixed. The issue was a simple bu
 4. ✅ All tests updated to validate correct behavior
 
 The implementation is complete and ready for deployment after manual testing with actual Dodo credentials.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

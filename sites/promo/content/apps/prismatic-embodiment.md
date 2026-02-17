@@ -210,3 +210,10 @@ Integration tests exercise the full pipeline from protocol adapter through norma
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Sensor data feeds into platform-wide monitoring dashboards
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Device health and pipeline metrics instrumented through Telemetry
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Physical-digital data fusion for comprehensive situational awareness
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

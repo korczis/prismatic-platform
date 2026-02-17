@@ -364,3 +364,10 @@ quality_trends:
 **Status**: ACTIVE - Revolutionary Quality Intelligence Enabled
 
 *Revolutionary real-time quality intelligence dashboard providing comprehensive quality monitoring, predictive analytics, and optimization recommendations for unprecedented quality excellence achievement.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

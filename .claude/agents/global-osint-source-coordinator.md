@@ -341,3 +341,10 @@ weather_environment:
 ---
 
 *Global OSINT Source Coordinator - Supreme orchestrator for 1000+ OSINT sources providing comprehensive global intelligence collection capabilities integrated with the European OSINT Supreme Command ecosystem.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

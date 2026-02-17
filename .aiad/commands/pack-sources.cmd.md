@@ -323,3 +323,10 @@ pack-sources:
 **Authority**: ARCHER SUPREME - Mycelial Evolution
 **Classification**: UTILITY | ARCHIVE MANAGEMENT | AI INTEGRATION
 **Evolution Status**: v2.0.0 (Mycelial-Enhanced)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

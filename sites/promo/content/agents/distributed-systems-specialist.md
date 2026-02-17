@@ -101,3 +101,10 @@ The Distributed Systems Specialist enforces [NO MERCY, NO DOUBTS](@/glossary/no-
 - [**database-architecture-specialist**](@/agents/database-architecture-specialist.md) (L3) - Data modeling, schema design, and database selection strategies
 - [**event-driven-architecture-specialist**](@/agents/event-driven-architecture-specialist.md) (L3) - [Event sourcing](@/glossary/event-sourcing.md), [CQRS](@/glossary/cqrs.md) patterns, and event-driven system design
 - [**messaging-architecture-specialist**](@/agents/messaging-architecture-specialist.md) (L3) - Message queue architecture, pub/sub patterns, and async communication
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -82,3 +82,10 @@ mix xref graph --format dot
 - **Source files**: `apps/*/lib/**/*.ex` (6,652 files)
 - **Test files**: `apps/*/test/**/*_test.exs` (5,532 files)
 - **Cross-ref data**: `mix xref` (built from compilation)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

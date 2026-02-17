@@ -503,3 +503,10 @@ protocol:
 **Domain**: Business Intelligence | **Focus**: Sustainable Monetization
 
 *Strategic billing integration agent enabling comprehensive revenue management and sustainable commercialization of the AIAD platform through sophisticated usage tracking and billing optimization.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

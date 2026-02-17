@@ -139,3 +139,10 @@ This guide provides a comprehensive reference for diagnosing and resolving commo
 
 **For all issues:**  
 After remediation, always run `mix precommit` to ensure code quality and pass all checks. Maintain up-to-date documentation and tests to prevent regressions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

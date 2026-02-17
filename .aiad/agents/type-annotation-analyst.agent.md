@@ -246,3 +246,10 @@ This agent was created during the ARCHER SUPREME @spec deployment session (2025-
 **Classification**: QUALITY ASSURANCE | **Authority**: TACTICAL EXECUTION
 **Created**: 2025-12-23 | **Origin**: AIAD Auto-Evolution Session
 **Mycelial Network**: Connected for pattern propagation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

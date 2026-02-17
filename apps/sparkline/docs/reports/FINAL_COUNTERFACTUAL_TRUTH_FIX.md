@@ -382,3 +382,10 @@ The test `counterfactuals contains ONLY real data - NO FABRICATION` will immedia
 - **Tests**: Validate truth not artificial shape compliance
 
 **SUPREME COMMAND CONFIRMS**: Data fabrication has been permanently terminated. The system now enforces truth over shape requirements. Epistemic integrity restored across all contract enforcement layers.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

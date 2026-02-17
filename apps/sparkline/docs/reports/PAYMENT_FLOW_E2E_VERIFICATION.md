@@ -260,3 +260,10 @@ The payment integration pipeline is fully compiled, tested, and documented. All 
 5. Confirm credits applied correctly
 
 **CHARLIE SQUAD MISSION: COMPLETE**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

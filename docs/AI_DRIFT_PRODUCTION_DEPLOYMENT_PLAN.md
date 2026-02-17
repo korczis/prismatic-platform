@@ -690,3 +690,10 @@ Week 5: Deployment → Monitoring → Customer Onboarding
 - Last Updated: January 31, 2026
 - Next Review: February 3, 2026
 - Classification: CONFIDENTIAL
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

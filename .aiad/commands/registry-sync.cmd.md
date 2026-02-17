@@ -65,3 +65,10 @@ changes - No content modification, only counts
 
 This command is automatically invoked by: - `/evolve --scope all` - Evolution registry-sync phase -
 Post-agent-creation hooks
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -162,3 +162,10 @@ Commit coordination operates under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-
 - [cicd-guardrails-enforcer](@/agents/cicd-guardrails-enforcer.md) -- Guardrail consistency
 - [Quality Gates](@/capabilities/quality-gates.md) -- Platform quality enforcement
 - [AIAD Standard](@/glossary/aiad.md) -- Agent design specification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

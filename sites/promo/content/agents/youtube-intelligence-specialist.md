@@ -297,3 +297,10 @@ The agent respects YouTube API rate limits through token bucket rate limiting ca
 - [Trinity Gate](@/glossary/trinity-gate.md) -- Three-layer validation for intelligence findings
 - [NO DOUBTS Doctrine](@/glossary/no-doubts.md) -- Evidence-based decision making requirement
 - [AIAD Standard](@/glossary/aiad.md) -- Agent specification standard
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

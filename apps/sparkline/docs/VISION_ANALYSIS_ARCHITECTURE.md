@@ -767,3 +767,10 @@ Algorithmic Prediction: Strong performance across platforms
 **FINAL MANDATE**: This system must never encourage truth laundering or manipulation. It explains algorithms to promote understanding, not exploitation. Every feature must pass the test: "Does this help users recognize truth, or does it help them game systems?"
 
 **ENFORCEMENT**: This architecture is governed by Sparkline's epistemic principles. Any deviation requires explicit approval and version increment.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

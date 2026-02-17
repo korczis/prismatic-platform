@@ -716,3 +716,10 @@ This validation pipeline orchestration system is part of the Prismatic Platform 
 ---
 
 **Part of the [Prismatic Platform](../README.md)** - Enterprise-grade unified storage abstraction and intelligence operations platform.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

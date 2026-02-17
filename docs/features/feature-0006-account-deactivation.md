@@ -79,3 +79,10 @@ deleting their information.
 - **Complexity**: Medium.
 - **Automation Potential**: Full (automated notifications and processing for
   deactivation/reactivation).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

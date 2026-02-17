@@ -72,3 +72,10 @@ comprehensive planning.
 
 **Migration Information**: - **Source**: .claude/agents/meta/strategic-command.md - **Migrated**:
 2025-11-13T20:09:31.646477Z - **Tool**: Strategic Agent Migrator (Wave 1) - **AIAD Version**: 1.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

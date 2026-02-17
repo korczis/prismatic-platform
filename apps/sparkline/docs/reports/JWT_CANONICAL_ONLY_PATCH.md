@@ -125,3 +125,10 @@ conn
 - Clients must adapt to parse canonical format at root level
 - Status now in meta.status instead of data.status
 - No data wrapper - all fields at root
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

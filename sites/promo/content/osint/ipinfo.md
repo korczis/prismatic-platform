@@ -231,3 +231,10 @@ API token via query parameter (`?token=`) or `Authorization: Bearer` header. Fre
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - IP intelligence in [EASM](@/glossary/easm.md) ratings
 - [HAWKEYE](@/apps/prismatic-hawkeye.md) - Visitor intelligence with IP enrichment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

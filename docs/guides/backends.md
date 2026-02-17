@@ -44,3 +44,10 @@ defmodule Prismatic.Browsers.Backend do
   @callback execute_script(browser_pid, script :: String.t()) :: {:ok, term()} | {:error, term()}
 end
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

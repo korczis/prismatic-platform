@@ -75,3 +75,10 @@ Agent deployment patterns for **prismatic_manipulation**, manipulation detection
 **Template Version**: 2.0.0
 
 **NO MERCY, NO DOUBTS** - Detection only. Never creation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

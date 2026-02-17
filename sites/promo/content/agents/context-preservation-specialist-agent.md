@@ -166,3 +166,10 @@ end
 ## Enforcement
 
 Context preservation operates under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No session is permitted to end without a context save operation. Incomplete context saves that omit critical state information are treated as L2 violations. The NABLA [Provenance Mandatory](@/glossary/provenance-mandatory.md) axiom requires all preserved context to include traceable provenance, ensuring that restored sessions can verify the origin and reliability of every piece of preserved state. Context files that fail integrity verification during restoration are flagged and the session starts with explicit acknowledgment of the gap.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -480,3 +480,10 @@ If needed, rollback by:
 
 *Report generated: 2026-02-03*
 *Approved: TACTICAL COMMAND*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -138,3 +138,10 @@ The domains are now ready for provider abstraction:
 *BRAVO Squad Lead*
 *Parallel Domain Architecture Specialist*
 *Execution Time: 15 minutes*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

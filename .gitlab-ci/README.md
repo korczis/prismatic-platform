@@ -98,3 +98,10 @@ The original CI configurations are backed up:
 - [CLI Cheatsheet](../docs/guides/development/CLI-CHEATSHEET.md) - Local commands
 - [.githooks/README.md](../.githooks/README.md) - Git hooks
 - [Justfile](../Justfile) - Task runner
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

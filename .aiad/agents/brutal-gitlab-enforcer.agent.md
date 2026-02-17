@@ -541,3 +541,10 @@ mycelial_intelligence:
     sources: ["gitlab_api", "session_patterns", "enforcement_metrics"]
     synthesis_depth: 3
     universal_patterns: true
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

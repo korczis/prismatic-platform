@@ -351,3 +351,10 @@ $ grep -rn "exactly.*3" lib/sparkline/analysis/
 ---
 
 **SUPREME COMMAND FINAL ASSESSMENT**: The fragmented contract era has ended. All enforcement points now speak with one voice. The infinite loop that plagued JWT contract consistency has been permanently terminated through principled unification.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

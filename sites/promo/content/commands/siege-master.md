@@ -226,3 +226,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/web-crawler](@/commands/web-crawler.md) - Automated web crawling and structured data extraction
 - [/ghost-recon](@/commands/ghost-recon.md) - Stealth reconnaissance and passive intelligence collection
 - [/delta-force](@/commands/delta-force.md) - Precision tactical intelligence operations
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

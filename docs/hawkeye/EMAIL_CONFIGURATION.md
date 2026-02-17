@@ -325,3 +325,10 @@ For issues or questions:
 
 Last Updated: 2024-12-29
 Issue References: #1195, #1196
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

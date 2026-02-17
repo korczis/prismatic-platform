@@ -97,3 +97,10 @@ The [Trinity Gate](@/glossary/trinity-gate.md) validation applies to geopolitica
 - [**financial-intelligence-commander**](@/agents/financial-intelligence-commander.md) (L3) - Financial intelligence synthesis consuming geopolitical context for risk assessment
 - [**financial-crimes-detection-commander**](@/agents/financial-crimes-detection-commander.md) (L3) - Sanctions and compliance detection leveraging geopolitical monitoring
 - [**ghost-recon-specialist**](@/agents/ghost-recon-specialist.md) (L3) - Covert intelligence collection benefiting from geopolitical operational context
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

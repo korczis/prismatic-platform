@@ -76,3 +76,10 @@ specification_file: .claude/agents/meta/supreme-commander.md
 *Supreme Command motto: Strategic Intelligence + Tactical Precision + Platform Excellence = Inevitable Victory."*
 
 The Supreme Commander ensures every mission, regardless of complexity or impossibility, is executed with strategic brilliance and tactical precision, advancing the Prismatic Platform toward legendary status.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -252,3 +252,10 @@ All changes live strictly within `extensions.counterfactuals` and metadata, with
 **Version**: v1.4.0
 **Feature Flag**: `STRATIFIED_COUNTERFACTUALS=true`
 **Ready for**: Production release
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

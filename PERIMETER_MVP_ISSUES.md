@@ -363,3 +363,10 @@ end
 **Review Criteria**: This plan addresses all identified gaps while staying within MVP constraints. Each issue is discrete, testable, and audit-defensible.
 
 **Approval**: Ready for GitLab issue creation and sprint planning
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

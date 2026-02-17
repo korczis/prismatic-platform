@@ -199,3 +199,10 @@ After implementing these fixes:
 
 These changes maintain all existing functionality while bringing the design into full compliance
 with Flowbite standards. No breaking changes to the component API or data structures are required.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../ghl/README.md)

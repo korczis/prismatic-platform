@@ -71,3 +71,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 
 **📈 INVESTMENT PORTFOLIO ANALYST: READY FOR EXPERT INVESTMENT EVALUATION**
 **💼 PORTFOLIO MASTERY: 99% CONFIDENCE THROUGH PROFESSIONAL ANALYSIS**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -186,3 +186,10 @@ mix quality.gates
 **Commando**: Hit-and-Run Specialist
 **Authority**: Rapid Response Authority
 **Classification**: Elite Rapid Strike Mission Complete
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -417,3 +417,10 @@ CASCADE operations available across all AIAD-compatible editors:
 **Classification**: Tactical Quality Expert | **Domain**: Pattern Elimination | **Safety**: Zero-Regression Guarantee
 
 *Systematic quality debt elimination through CASCADE strikes - evolved from ARCHER SUPREME success to provide zero-regression quality improvement with measurable production impact.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -507,3 +507,10 @@ PrismaticSuppression.EthicsMonitor.status()
 ---
 
 *Built for epistemic transparency. Operating in research-only mode.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

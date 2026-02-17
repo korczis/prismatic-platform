@@ -345,3 +345,10 @@ This workflow ensures:
 - **Performance**: Optimized Flowbite components
 
 **Remember: This is not optional. Every UI change must follow this process.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

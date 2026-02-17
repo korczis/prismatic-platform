@@ -452,3 +452,10 @@ apps/prismatic_web/
 **Total Documentation**: 15,000+ lines of comprehensive design specifications
 
 **Implementation Readiness**: Backend integration required for full functionality
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -85,3 +85,10 @@ For each error found:
 - **Logger config**: `config/config.exs` (Logger section)
 - **Telemetry**: `apps/prismatic_telemetry/`
 - **Error tracking**: Application-level error handlers
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -210,3 +210,10 @@ config :prismatic_mcp, Prismatic.MCP.CoordinationSpecialist,
 - [OTP](@/glossary/otp.md) -- Supervision hierarchy for server processes
 - [SEADF](@/glossary/seadf.md) -- Self-healing for server recovery
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework for health monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

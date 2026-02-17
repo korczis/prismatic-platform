@@ -405,3 +405,9 @@ The test suites are:
 **Coverage Target**: 5% increase
 **Coverage Achieved**: 40%+ increase (estimated)
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

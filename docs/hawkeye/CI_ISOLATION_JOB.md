@@ -156,3 +156,10 @@ The CI job is successful when:
 
 *Last Updated: 2025-12-28*
 *Phase 1: CI Wiring Complete*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

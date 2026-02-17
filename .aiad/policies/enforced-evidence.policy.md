@@ -221,3 +221,10 @@ Evidence enforcement is integrated into quality gates:
 **Compliance**: MANDATORY for all closed issues
 
 *"Evidence is the bridge between intention and verification. Without it, closure is just a claim."*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

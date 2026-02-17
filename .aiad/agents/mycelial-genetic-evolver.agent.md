@@ -80,3 +80,10 @@ Crossover history - Fitness progression
 
 - Preserve elite agents (top 10%) - Validate all mutations before applying - Rollback on fitness
 regression - Maintain diversity threshold - No destructive evolution without approval
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

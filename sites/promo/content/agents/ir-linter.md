@@ -107,3 +107,10 @@ This evolutionary approach ensures that the linting rule set remains current wit
 ## Enforcement
 
 The ir-linter enforces strict quality standards under the [NO MERCY](@/glossary/no-mercy.md) doctrine. Error-level findings block workflow deployment -- no workflow with known quality errors enters production. Warning-level findings are tracked in the platform's [quality debt](@/glossary/quality-debt.md) system and must be addressed within a configurable timeframe. Info-level findings are recorded for trend analysis but do not create enforcement obligations. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that every finding includes a clear explanation and concrete remediation path, ensuring that developers can act on findings without additional research.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

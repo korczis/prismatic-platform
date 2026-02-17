@@ -790,3 +790,10 @@ iex> Prismatic.CircuitBreaker.status(:all)
 **Last Updated**: 2025-10-19
 **Maintained By**: Chaos Orchestrator Agent
 **Review Frequency**: Quarterly
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

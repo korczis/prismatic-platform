@@ -379,3 +379,10 @@ mix dialyzer
 | `/quality-gates.full` | Full pipeline including benchmarks | CI/CD |
 | `mix quality.gates` | Mix task for quality gate execution | Development |
 | `mix quality.enforce_standard` | Compliance check across all apps | System |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -563,3 +563,10 @@ enforcement:
 **[NO MERCY | NO DOUBTS] PERFORMANCE CERTIFIED**
 *Version 1.0.0 - Benchee 1.5.0 Integration*
 *Execute fast. Measure precisely. Deliver with confidence.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

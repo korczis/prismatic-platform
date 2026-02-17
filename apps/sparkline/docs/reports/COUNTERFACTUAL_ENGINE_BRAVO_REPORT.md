@@ -291,3 +291,10 @@ The engine provides monetizable, actionable insights for content optimization ac
 ---
 
 **BRAVO SQUAD MISSION: ACCOMPLISHED** 🎯
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

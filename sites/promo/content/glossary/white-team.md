@@ -331,3 +331,10 @@ All White Team output must pass the [Trinity Gate](@/glossary/trinity-gate.md) b
 - [Technologies](@/technologies/_index.md) - Technology stack details
 - [Agents](@/agents/_index.md) - Agent registry including White Team agents
 - [Apps](@/apps/_index.md) - Application ecosystem verified by White Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

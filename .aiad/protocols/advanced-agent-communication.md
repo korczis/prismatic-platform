@@ -279,3 +279,10 @@ performance_optimization:
 **Status**: ACTIVE - Enhanced Agent Communication Enabled
 
 *Revolutionary advanced agent communication protocol providing real-time intelligence sharing, enhanced collaboration, and performance optimization for unprecedented agent coordination effectiveness.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

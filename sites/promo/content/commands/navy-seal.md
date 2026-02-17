@@ -231,3 +231,10 @@ The command additionally enforces [NABLA](@/glossary/nabla-infinity.md) axioms a
 - [/delta-force](@/commands/delta-force.md) - Rapid tactical intelligence for time-critical targets
 - [/osint-engines](@/commands/osint-engines.md) - Multi-engine OSINT source coordination and parallel querying
 - [/perimeter](@/commands/perimeter.md) - External [attack surface](@/glossary/attack-surface.md) management dashboard and overview
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

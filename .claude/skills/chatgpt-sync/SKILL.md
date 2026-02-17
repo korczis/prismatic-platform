@@ -411,3 +411,10 @@ mix chatgpt.sync --notify     # With notifications
 **Reliability Guarantee**: ARCHER LEVEL EXCELLENCE
 
 This command operates with supreme strategic authority for ChatGPT project synchronization, ensuring seamless, reliable, and efficient integration between Prismatic Platform and ChatGPT consultation workflows.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

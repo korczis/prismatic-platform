@@ -297,3 +297,10 @@ Campaign performance is optimized through prioritized task ordering (high-impact
 - [SEADF Framework](@/glossary/seadf.md) -- Autonomous evolution framework using verification status
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework governing verification claims
 - [Color Teams](@/glossary/color-teams.md) -- Security operations team architecture
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

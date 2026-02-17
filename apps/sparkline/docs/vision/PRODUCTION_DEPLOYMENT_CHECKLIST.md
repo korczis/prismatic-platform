@@ -341,3 +341,10 @@
 **Document Status**: Ready for deployment
 **Next Review**: After Phase 1 deployment
 **Version**: 1.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -370,3 +370,10 @@ Before re-attempting deployment after a rollback:
 
 *Last Updated: January 2024*
 *Version: 1.0.0 - Production Ready with Vix Integration*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

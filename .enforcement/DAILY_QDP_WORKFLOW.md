@@ -164,3 +164,10 @@ Month 3:   8,877 QDP (33.6% improvement)
 
 *Remember: Každý eliminovaný TODO = 2 QDP closer to excellence*
 *Enforcement system is watching. Quality is mandatory.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

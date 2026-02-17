@@ -267,3 +267,10 @@ Rozvíjející se oblast "precision psychiatry" (Fernandes et al., 2017) a perso
 - **Teorie chaosu** - studium nelineárních dynamických systémů citlivých na počáteční podmínky - [Odkaz do glosáře](/glossary/chaos_theory.md)
 - **Theta-gamma coupling** - synchronizace theta a gamma mozkových vln důležitá pro kognitivní procesy - [Odkaz do glosáře](/glossary/theta_gamma_coupling.md)
 - **Vtělená kognice (Embodied cognition)** - teorie, že kognice je hluboce ovlivněna fyzickým tělem - [Odkaz do glosáře](/glossary/embodied_cognition.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -107,3 +107,10 @@
 
 **SUBMIT TO**: GitLab issue with label `hawkeye-change-request`
 **REVIEW SLA**: 24 hours for critical, 72 hours for others
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

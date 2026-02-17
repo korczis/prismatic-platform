@@ -344,3 +344,10 @@ Every frame generation emits:
 ---
 
 *Deterministic by contract. Auditable by design. No LLM, no randomness, no drift.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -305,3 +305,10 @@ UWDS is part of the AIAD (AI-Assisted Development) ecosystem:
 ---
 
 **Built for provider independence. Designed for consistency. Ready for any LLM.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

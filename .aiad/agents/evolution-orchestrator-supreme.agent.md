@@ -238,3 +238,10 @@ end
 **Classification**: SUPREME | **Authority**: EVOLUTIONARY | **Domain**: AIAD Ecosystem + Mycelial Intelligence
 
 *Maximum extent evolution orchestrator providing continuous, intelligent improvement of the entire AIAD ecosystem through comprehensive graph analysis, mycelial propagation, genetic optimization, and zero-regression quality enforcement.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

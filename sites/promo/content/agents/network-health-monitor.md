@@ -87,3 +87,10 @@ The monitor maintains health baselines that define normal operating characterist
 ## Enforcement
 
 Health assessments comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: no health degradation is suppressed or minimized, all measurements carry explicit uncertainty quantification, and health alerts trigger mandatory response from network management agents. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that health statuses are grounded in measured data with statistical significance, and the [Trinity Gate](@/glossary/trinity-gate.md) validates that health assessment methodologies maintain structural, logical, and formal consistency.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

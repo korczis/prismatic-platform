@@ -92,3 +92,10 @@ Document formatting follows configurable brand guidelines including typography, 
 ## Enforcement
 
 All generated documents comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine -- incomplete documents, documents with unsubstantiated claims, or documents that fail quality assurance checks are rejected. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that every factual claim in a generated document is traceable to a specific platform data source with explicit confidence attribution. Documents containing security-sensitive findings pass through additional review gates before external delivery, ensuring that disclosed information is appropriate for the target audience and complies with responsible disclosure practices.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

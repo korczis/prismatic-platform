@@ -72,3 +72,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **Created**: 2025-10-03
 **Last Updated**: 2025-10-03
 **Alpine Style**: Fast, light, iterative - Ship every day
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -153,3 +153,10 @@ Initiating Green Beret unconventional operation against target: **$1** using irr
 - **Coordinating Agent**: Consolidation Architect for strategic integration
 
 Engaging Green Beret A-Team for unconventional intelligence warfare operations...
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

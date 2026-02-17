@@ -246,3 +246,10 @@ Testing covers platform adapter authentication and rate limit compliance, profil
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Cross-platform social intelligence fusion
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous social media monitoring
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Source independence weighting for multi-platform intelligence
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

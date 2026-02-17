@@ -162,3 +162,10 @@ Both GitLab CI and GitHub Actions run the same commands:
 - [CLI Cheatsheet](../../docs/guides/development/CLI-CHEATSHEET.md) - Local commands
 - [.githooks/README.md](../../.githooks/README.md) - Git hooks
 - [Justfile](../../Justfile) - Task runner
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -391,3 +391,10 @@ cat .claude-plugin/hooks/hooks.json | jq
 
 *Version: 1.0.0*
 *Last Updated: 2025-12-18*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

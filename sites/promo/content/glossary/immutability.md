@@ -187,3 +187,10 @@ For the Prismatic Platform's workloads -- agent coordination, security scanning,
 - [Architecture](@/architecture/_index.md) - Immutability as a core platform design principle
 - [Technologies](@/technologies/_index.md) - Elixir's functional programming foundations
 - [Capabilities](@/capabilities/_index.md) - Platform capabilities built on immutable data guarantees
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

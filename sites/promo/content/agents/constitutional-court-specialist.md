@@ -215,3 +215,10 @@ config :prismatic_czech, PrismaticCzech.ConstitutionalCourtSpecialist,
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework
 - [OSINT](@/glossary/osint.md) -- Open Source Intelligence methodology
 - [GARDEN](@/glossary/garden.md) -- Legacy knowledge integration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -476,3 +476,10 @@ end
 **Last Updated**: 2025-11-17
 
 *Built with precision. Designed for reliability. Ready for production.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

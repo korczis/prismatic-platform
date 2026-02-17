@@ -156,3 +156,10 @@ end
 ## Enforcement
 
 Route testing operates under absolute [NO MERCY](@/glossary/no-mercy.md) enforcement at the supreme level: no untested route reaches production, no performance violation is accepted, and no deployment proceeds with route test failures. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that route test results are deterministic -- the same route tested under the same conditions produces the same result. The [Trinity Gate](@/glossary/trinity-gate.md) validates route testing infrastructure integrity, ensuring that the testing system itself correctly detects the violations it claims to detect.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

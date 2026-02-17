@@ -590,3 +590,10 @@ The Hawkeye backend is fully exposed and testable through the comprehensive Open
 - ✅ Monitoring and alerting setup
 
 The system is production-ready and fully verifiable through automated testing pipelines.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

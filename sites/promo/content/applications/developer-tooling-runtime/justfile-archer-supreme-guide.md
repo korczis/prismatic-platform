@@ -678,3 +678,10 @@ This ARCHER SUPREME edition includes advanced features:
 
 *Last Updated: 2025-11-24*
 *Version: 3.0.0 - ARCHER SUPREME Edition*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

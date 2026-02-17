@@ -94,3 +94,10 @@ multi_level_cache:
 - [ ] Tests pass after extraction
 
 Execute extraction for: "$1" from "${2:-auto-detect}"
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

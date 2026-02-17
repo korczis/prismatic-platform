@@ -122,3 +122,10 @@ Nervová_aktivita -->|aktivuje| Emoční_reakce
 Tento **rozvinutý graf** poskytuje **komplexní pohled na mechanismy a techniky**, které vedou k **epistemické anihilaci**. Pomocí **skrytých vrstev** a **detailních technik** je jasně vidět, jak **externí a interní faktory** interagují a jak mohou **psychologické**, **biochemické** a **neurobiologické procesy** společně přispívat k **kolapsu kognitivních rámců** a **identitnímu rozpadu**.
 
 Pokud máš nějaké specifické požadavky na další detaily nebo změny, dej vědět!
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

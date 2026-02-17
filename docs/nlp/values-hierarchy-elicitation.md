@@ -255,3 +255,10 @@ S rozvojem pozitivní neuropsychologie se otevírají nové možnosti pro pochop
 21. Schwartz, S. H., & Bardi, A. (2020). Value hierarchies across cultures: Taking a similarities perspective. *Journal of Cross-Cultural Psychology*, 32(3), 268-290.
 22. Singer, J. A., Blagov, P., Berry, M., & Oost, K. M. (2016). Self-defining memories, scripts, and the life story: Narrative identity in personality and psychotherapy. *Journal of Personality*, 81(6), 569-582.
 23. Thagard, P. (2015). *Value maps: The neural organization of values and emotions*. Oxford University Press.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

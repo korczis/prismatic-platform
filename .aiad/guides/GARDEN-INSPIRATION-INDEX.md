@@ -309,3 +309,10 @@ Philosophy:
 **Classification**: Inspiration Index v1.0
 **Purpose**: Quick reference for garden exploration
 **Maintained By**: GARDENER SUPREME
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

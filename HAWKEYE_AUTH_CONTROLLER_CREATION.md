@@ -105,3 +105,10 @@ open http://localhost:4001/register  # Create an account
 open http://localhost:4001/login      # Login
 open http://localhost:4001/dashboard  # View dashboard (requires auth)
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

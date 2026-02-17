@@ -45,3 +45,9 @@
 4. **Credo Cleanup**: Systematic reduction of 25K+ warnings
 5. **Cross-Domain Intelligence**: Agent coordination optimization
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

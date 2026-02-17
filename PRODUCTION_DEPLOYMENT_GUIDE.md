@@ -865,3 +865,10 @@ After 30 days in production:
 **Date**: 2025-11-08
 **Version**: 1.0.0
 **Status**: Ready for Production Deployment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

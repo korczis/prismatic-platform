@@ -248,3 +248,10 @@ pattern_recognition → philosophical_override → convergence
 ---
 
 *This notation reference provides the complete symbolic system for representing and implementing Nabla-Infinity recursive introspection processes.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

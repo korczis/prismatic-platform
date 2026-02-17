@@ -350,3 +350,10 @@ end
 - [Technologies](@/technologies/_index.md) - Technology stack details
 - [Agents](@/agents/_index.md) - AIAD agents that consume GARDEN patterns
 - [Commands](@/commands/_index.md) - GARDEN management commands (`/gardener`, `/garden-explore`)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

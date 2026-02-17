@@ -196,3 +196,10 @@ DODO_SIMULATE=true  # ONLY set this to force simulation mode (testing)
 *Generated: 2025-01-13*
 *Priority: P0 CRITICAL*
 *Domain: Billing System*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -751,3 +751,10 @@ curl -X POST https://api.viral.expert/api/v1/analyze_jwt \
 ---
 
 **Step 2b complete when Tier 2 produces causal, signal-driven counterfactuals without altering legacy output and with canonical decision safety guaranteed.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

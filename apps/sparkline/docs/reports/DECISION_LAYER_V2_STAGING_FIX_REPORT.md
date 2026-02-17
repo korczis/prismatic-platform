@@ -394,3 +394,10 @@ Decision Layer V2 is now functioning correctly on sparkline-staging with:
 **Mission Commander**: Strategic Command + Multi-Squad Coordination
 **Authority**: ORCHESTRATE Unified Command
 **Quality Assurance**: ✅ NO QUICK FIXES - Systematic Root Cause Resolution
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

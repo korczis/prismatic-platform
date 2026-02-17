@@ -234,3 +234,10 @@ Hawkeye MVB is successful when:
 _Enforced by ARCHER SUPREME ALPHA SQUAD_
 _Zero Tolerance for Feature Creep_
 _Backend Truth Only_
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

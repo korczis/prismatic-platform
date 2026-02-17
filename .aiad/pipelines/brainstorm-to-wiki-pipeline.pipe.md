@@ -728,3 +728,10 @@ external_integration:
 ---
 
 *Pipeline transforms creative brainstorming chaos into structured, actionable knowledge while preserving all insights and enabling seamless discovery and implementation tracking.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

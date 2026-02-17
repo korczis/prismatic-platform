@@ -159,3 +159,10 @@ Every trait score maintains full provenance traceability through the evidence ch
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Every trait score maintains full provenance traceability with confidence weights per epistemic axioms
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-dimensional evidence fusion from OSINT, scans, and compliance data into normalized trait vectors
 - [Quality Gates](@/capabilities/quality-gates.md) -- Trait computation validation ensuring scores are bounded, confidence-weighted, and temporally decayed
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

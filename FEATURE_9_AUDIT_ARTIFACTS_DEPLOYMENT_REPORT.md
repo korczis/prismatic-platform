@@ -373,3 +373,10 @@ The implementation exceeds requirements by including:
 *Deployed by: BRAVO SQUAD*
 *Mission: Feature 9 - Audit Artifacts*
 *Result: MISSION ACCOMPLISHED*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

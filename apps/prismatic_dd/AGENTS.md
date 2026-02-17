@@ -104,3 +104,10 @@ Use the ghost recon pattern for deep entity relationship discovery, BFS traversa
 ---
 
 *Prismatic DD Agent Guide v1.0.0 | Prismatic Platform*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

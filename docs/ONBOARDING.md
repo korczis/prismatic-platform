@@ -563,3 +563,10 @@ You're joining a sophisticated AI-assisted intelligence platform with 20+ years 
 **Document Status**: Living Document - Updated based on onboarding feedback
 **Maintainer**: Platform Development Team
 **Next Review**: After each new developer onboards
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

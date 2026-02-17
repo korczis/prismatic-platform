@@ -296,3 +296,10 @@ Redis is used alongside ETS in the Prismatic Platform: ETS for hot-path, single-
 - [prismatic_web](@/apps/prismatic-web.md) - Session storage and PubSub backing
 - [prismatic_storage_redis](@/apps/prismatic-storage-redis.md) - Redis storage adapter implementation
 - [prismatic_visitor_intelligence](@/apps/prismatic-visitor-intelligence.md) - HyperLogLog unique visitor counting
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

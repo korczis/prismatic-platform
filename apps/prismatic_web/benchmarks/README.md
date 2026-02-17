@@ -292,3 +292,10 @@ When adding new benchmarks:
 *AIAD Compliant | NO MERCY / NO DOUBTS*
 
 *Generated: 2025-12-28*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

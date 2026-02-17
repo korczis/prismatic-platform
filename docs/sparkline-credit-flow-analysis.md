@@ -364,3 +364,10 @@ The term "insufficient_credits" accurately reflects a **wallet with zero balance
 *Analysis completed: 2026-01-09*
 *Auditor: Claude (Anthropic)*
 *Codebase: Prismatic Platform - Sparkline Module*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

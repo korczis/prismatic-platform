@@ -386,3 +386,10 @@ Kdykoliv se ozvete.
 
 *LinkedIn Templates v2.0 - Product Specific*
 *ARCHER SUPREME Sales Execution Squadron*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

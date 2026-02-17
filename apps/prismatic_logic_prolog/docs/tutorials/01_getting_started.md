@@ -341,3 +341,10 @@ Try building these knowledge bases:
 ---
 
 **Next**: [Tutorial 02: Advanced Queries →](02_advanced_queries.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

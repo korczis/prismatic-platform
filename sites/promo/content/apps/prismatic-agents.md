@@ -278,3 +278,10 @@ Planned enhancements include dynamic agent loading without restart, agent compos
 - [AIAD Standard](@/capabilities/aiad-standard.md) -- The YAML-based specification standard governing all 404 agent definitions, capabilities, and authority tiers
 - [Color Teams](@/capabilities/color-teams.md) -- Six-team adversarial-defensive security operations framework with 20 specialized agents
 - [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Enables the agent runtime to detect failures and trigger automatic recovery through circuit breakers and evolution cycles
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -279,3 +279,10 @@ For questions about this enforcement:
 **Last Updated:** January 2026
 **Version:** 1.0.0
 **Status:** ENFORCED IN PRODUCTION
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

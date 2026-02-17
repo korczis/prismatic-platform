@@ -471,3 +471,10 @@ end
 
 *Part of the Prismatic Platform - Enterprise-grade AI Infrastructure*
 *ARCHER SUPREME Alpha Squad Mission - January 2025*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

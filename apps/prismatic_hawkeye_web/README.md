@@ -1,113 +1,140 @@
-# Prismatic Hawkeye Web
+# Prismatic Hawkeye Web (`prismatic_hawkeye_web`) - Visitor Intelligence UI & API Gateway
+
+> **NOTE**: This module is currently a foundational skeleton with no runtime impact. The architecture and capabilities described below represent its **intended design and future role** within the Prismatic Platform, adhering to the **MANDATORY FEATURE FREEZE** notice.
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+[![Status](https://img.shields.io/badge/Status-Foundational%20Skeleton-yellow.svg)]()
+[![Domain](https://img.shields.io/badge/Domain-visitor%20intelligence-blue.svg)]()
 
-**Hawkeye Visitor Intelligence Web Application**
+## Abstract
 
-## Navigation
-
-- **[Apps Overview](../README.md)** - All applications
-- **[Platform Root](../../README.md)** - Main documentation
-- **[Hawkeye Domain](../prismatic_hawkeye/README.md)** - Domain logic
-- **[HAWKEYE Scope](/HAWKEYE_SCOPE.md)** - Governance rules
+`prismatic_hawkeye_web` is designed as the dedicated web application within the Prismatic Platform, serving as the primary user interface and API gateway for Hawkeye's visitor intelligence domain. Its envisioned role is to provide intuitive, real-time visitor analytics dashboards, interactive session replay functionalities, privacy-compliant visitor tracking interfaces, and robust billing/subscription management. Leveraging Phoenix LiveView for rich, interactive experiences, this module aims to translate complex behavioral data and probabilistic inferences (from `prismatic_hawkeye`) into actionable insights, ensuring a data-driven approach to visitor engagement and strategic decision support within a secure and compliant web architecture.
 
 ---
 
-## Overview
+## 1. Theoretical Foundation
 
-`prismatic_hawkeye_web` is the dedicated OTP web application for Hawkeye's user interface and HTTP endpoints. This application is deliberately isolated from `prismatic_web` to enable independent deployment, scaling, and product-focused web architecture.
+### 1.1 Problem Statement
 
-## Purpose
+Transforming raw visitor data and complex probabilistic inferences into digestible, actionable intelligence for human users requires a sophisticated web interface that prioritizes clarity, interactivity, and privacy. Traditional web development approaches often struggle to deliver real-time insights or maintain strict compliance. `prismatic_hawkeye_web` addresses these by integrating principles from Human-Computer Interaction (HCI), real-time web architectures, and privacy-by-design:
 
-This application provides:
-- Landing page and authentication interface
-- Real-time visitor analytics dashboards
-- Session replay and visitor tracking UI
-- Privacy-compliant visitor intelligence interface
-- Billing and subscription management web UI
-- Dedicated HTTP endpoint with separate session namespace
+-   **Human-Computer Interaction (HCI) for Intelligence Dashboards:** The interface design will be optimized to minimize cognitive load and maximize the accessibility of actionable insights for intelligence analysts, marketing professionals, and business stakeholders. This involves intuitive navigation, clear information visualization, and interactive data exploration tools tailored for behavioral analytics and probabilistic inference results.
+-   **Real-time Web Applications (Phoenix LiveView):** Leveraging Phoenix LiveView, `prismatic_hawkeye_web` will deliver rich, interactive, and real-time user experiences with minimal JavaScript. This architecture allows for sub-second updates to analytics dashboards, session replays, and visitor tracking interfaces, creating immediate feedback loops essential for dynamic visitor intelligence.
+-   **Privacy-Preserving UI Design:** The user interface will strictly adhere to privacy-by-design principles, emphasizing techniques like data anonymization, aggregation, explicit consent management controls, and granular access features in the UI. This ensures that sensitive visitor data is presented responsibly and in compliance with regulations (e.g., GDPR), fostering trust and ethical usage.
+-   **Architectural Isolation for Scalability & Compliance:** The decision to isolate Hawkeye's web application (`prismatic_hawkeye_web`) from the main platform web application (`prismatic_web`) is a strategic one. This separation enables independent deployment, optimized scaling for visitor-heavy traffic, and allows for stricter control over data presentation and access for enhanced security and compliance auditing specific to visitor intelligence.
+-   **API Gateway & Domain Separation:** `prismatic_hawkeye_web` will function as a dedicated API gateway for the Hawkeye domain, consuming domain-specific logic from `prismatic_hawkeye` and interacting with the broader platform services via `prismatic_api`. This ensures a clear separation of concerns between the presentation layer, domain logic, and core platform functionalities.
 
-## Architecture
+---
 
-**Status**: Skeleton/Placeholder (v0.1.0)
+## 2. Architecture & Design
 
-This is a minimal OTP web application skeleton created as the foundation for Hawkeye web isolation. It establishes clear architectural boundaries without affecting existing functionality.
+`prismatic_hawkeye_web` is envisioned as the user-facing web application for the Hawkeye domain, providing interactive dashboards and interfaces powered by `prismatic_hawkeye`'s domain logic.
 
-### Current Components (All Placeholders)
+### 2.1 System Composition (Intended Architecture)
 
-- `PrismaticHawkeyeWeb` - Main web module with Phoenix helpers
-- `PrismaticHawkeyeWeb.Application` - Supervision tree (empty children)
-- `PrismaticHawkeyeWeb.Endpoint` - Placeholder endpoint (no port binding yet)
-- `PrismaticHawkeyeWeb.Router` - Placeholder router (no routes migrated yet)
-- `PrismaticHawkeyeWeb.CoreComponents` - Placeholder UI components
-- `PrismaticHawkeyeWeb.Layouts` - Placeholder HTML layouts
+```mermaid
+graph TD
+    subgraph User Interaction
+        A[Web Browser] --> B{Phoenix LiveView Client};
+    end
 
+    subgraph "Prismatic Hawkeye Web (prismatic_hawkeye_web)"
+        B -- Renders UI & Handles Events --> C[LiveView Controllers & Components];
+        C -- Queries/Commands --> D[Hawkeye API Gateway];
+        D -- For Domain Logic --> E[Prismatic Hawkeye (Domain App)];
+        D -- For Platform Services --> F[Prismatic API (/api)];
+        C -- Utilizes --> G[Shared UI Components (prismatic_web)];
+        C -- Authentication Via --> H[Prismatic Auth];
+    end
 
-## NO Runtime Impact
+    subgraph Prismatic Platform Backend Services
+        E -- Provides Visitor Intelligence --> I[Visitor Data Store (prismatic_storage)];
+        E -- Provides Probabilistic Inference --> J[Probabilistic Inference Engine];
+        F -- Connects To --> K[Platform Core Services];
+        H -- Validates --> L[User Credentials];
+        C -- Logs Events To --> M[Prismatic Audit];
+        D -- Guided By --> N[Prismatic AI Alignment Core];
+        D -- Checked By --> O[App AI Safety];
+        D -- Audited By --> P[App AI Transparency];
+    end
 
-**IMPORTANT**: This app currently serves NO HTTP requests and binds to NO ports. It exists solely to establish the OTP application boundary. All existing Hawkeye functionality continues through `prismatic_web`.
+    style B fill:#fff,stroke:#333,stroke-width:2px
+    style C fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style D fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style E fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style F fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style G fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style H fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style I fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style J fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style K fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style L fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style M fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style N fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style O fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style P fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+```
 
-## Dependencies
+### 2.2 Key Features (Envisioned)
 
-Minimal Phoenix dependencies consistent with umbrella:
-- `phoenix` ~> 1.8.1
-- `phoenix_live_view` ~> 1.1.0
-- `phoenix_html` ~> 4.1
-- `jason` ~> 1.2
-- `prismatic_hawkeye` (domain app dependency)
+-   **Real-time Visitor Analytics Dashboards**: Interactive dashboards (powered by [Phoenix LiveView](#liveview)) displaying key visitor metrics, engagement trends, and inferred insights with sub-second updates.
+-   **Session Replay & Tracking UI**: User interface for replaying historical visitor sessions, understanding user journeys, and tracking individual visitor behavior in a privacy-compliant manner.
+-   **Probabilistic Profile Visualization**: Dashboards for visualizing inferred decision-maker profiles, including roles, influence scores, interests, and confidence levels.
+-   **Privacy-Compliant Data Interface**: Controls and displays emphasizing data minimization, aggregation, anonymization, and explicit consent for visitor data access.
+-   **Billing & Subscription Management UI**: Web interface for managing Hawkeye-specific subscriptions, usage, and billing details.
+-   **Dedicated HTTP Endpoint**: Provides a separate, dedicated HTTP endpoint and session namespace for Hawkeye's web interface, isolated from the main platform web application.
 
+---
 
-## Usage
+## 3. Platform Integration & Usage
 
-This app starts automatically as part of the umbrella application but performs no HTTP operations. No manual interaction required.
+`prismatic_hawkeye_web` is envisioned as the primary user interface for all Hawkeye-related visitor intelligence and management activities within the Prismatic Platform.
 
-## Testing
+-   **[Prismatic API (`/api`)]**: The web application will serve as an API gateway for Hawkeye, consuming data from the `prismatic_api` for its dashboards and potentially exposing specialized Hawkeye web functionalities.
+-   **[Prismatic Academy (`/academy`)]**: The Academy will offer specialized modules on UI/UX design for analytics dashboards, data visualization best practices, and privacy-preserving web development, showcasing Hawkeye's interface.
+-   **[Prismatic IDE (`/ide`)]**: Developers will use the IDE to develop UI components, refine dashboard layouts, and design custom analytics visualizations for Hawkeye's web interface.
+-   **[Prismatic Labs (`/labs`)]**: The Labs environment will be utilized for stress-testing UI responsiveness under high data loads, simulating complex visitor behavior scenarios, and evaluating user experience for intelligence consumption.
+-   **[Prismatic Core (`prismatic_core`)]**: `prismatic_hawkeye_web` will rely on `prismatic_core` for foundational utilities, ensuring consistent logging, telemetry integration, and adherence to platform-wide standards.
+-   **[Prismatic Hawkeye (`prismatic_hawkeye`)]**: This module will be the primary backend for `prismatic_hawkeye_web`, providing the domain logic, probabilistic inference capabilities, and visitor intelligence data.
+-   **[Prismatic Web (`prismatic_web`)]**: While `prismatic_hawkeye_web` is isolated, it will leverage shared UI components, design systems (e.g., TailwindCSS/Flowbite), and potentially authentication services from `prismatic_web` to maintain brand and UX consistency.
+-   **[Prismatic Auth (`prismatic_auth`)]**: Essential for user authentication and enforcing role-based access control (RBAC) to sensitive visitor intelligence and administrative functionalities within the web interface.
+-   **[Prismatic Audit (`prismatic_audit`)]**: All user interactions, data accesses, and administrative actions performed through the web interface will be meticulously logged by `prismatic_audit`, providing a comprehensive audit trail for compliance and security oversight.
+-   **[Prismatic Storage (`prismatic_storage`)]**: User preferences, dashboard configurations, and potentially aggregated analytics results will be persisted and managed by `prismatic_storage`.
+-   **[Prismatic AI Alignment Core (`prismatic_ai_alignment_core`)]**: Will guide the design of the UI to ensure ethical presentation of intelligence, responsible data access, and mitigation of potential biases in visualization.
+-   **[App AI Safety (`app_ai_safety`)]**: Will monitor user interactions within the web interface for safety-critical operations or compliance violations related to visitor data handling.
+-   **[App AI Transparency (`app_ai_transparency`)]**: Will provide comprehensive audit trails for all data accessed and decisions displayed through the web interface, ensuring accountability and traceability in visitor intelligence.
 
-Basic test suite validates placeholder modules:
+### 3.1 Local Development (Current Skeleton Status)
 
 ```bash
+# Basic test suite validates placeholder modules:
 cd apps/prismatic_hawkeye_web && mix test
 ```
 
-Tests verify:
-- Module compilation
-- Placeholder function responses
-- Basic application structure
+---
 
+## 4. Key Modules (Envisioned)
 
-## Related Apps
-
-- `prismatic_hawkeye` - Domain logic (created previously)
-- `prismatic_web` - Main web application (currently serves Hawkeye routes)
-- `prismatic` - Main application (contains Hawkeye business logic)
-
-## AIAD Integration
-
-### Related Agents
-- **[visitor-intelligence-specialist](.aiad/agents/)** - Visitor analytics expertise
-- **[hawkeye-web-coordinator](.aiad/agents/)** - Web layer coordination
-
-### Related Commands
-- **/svihadlo** - Rapid UI feature implementation
-- **/ui-enhance** - UX improvements
-
-### Doctrine Compliance
-- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
-- **GDPR Compliance** - Privacy-first visitor intelligence
-- **TailwindCSS-First** - Flowbite design system
-
-## Links
-
-- **[Hawkeye Domain](../prismatic_hawkeye/README.md)** - Domain logic
-- **[HAWKEYE Scope](/HAWKEYE_SCOPE.md)** - Governance rules
-- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
-- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
+-   `PrismaticHawkeyeWeb.Endpoint`: Phoenix HTTP endpoint with dedicated port and session namespace.
+-   `PrismaticHawkeyeWeb.Router`: Manages routes for dashboards, analytics, and administrative interfaces.
+-   `PrismaticHawkeyeWeb.DashboardLive`: LiveView components for real-time visitor analytics dashboards.
+-   `PrismaticHawkeyeWeb.SessionReplayLive`: LiveView for interactive session replay and visitor journey visualization.
+-   `PrismaticHawkeyeWeb.BillingLive`: LiveView for subscription and billing management.
+-   `PrismaticHawkeyeWeb.PrivacyControlsLive`: UI components for user consent and data privacy settings.
+-   `PrismaticHawkeyeWeb.Components`: Shared UI components and helpers built with Phoenix LiveView.
 
 ---
 
-*Part of [Prismatic Platform](../../README.md) - Enterprise-grade Visitor Intelligence*
+## 5. References
 
-## Labels
+-   [Phoenix LiveView Documentation](https://hexdocs.pm/phoenix_live_view/)
+-   [Human-Computer Interaction - Wikipedia](https://en.wikipedia.org/wiki/Human%E2%80%93computer_interaction)
+-   [Privacy by Design - Ann Cavoukian](https://www.ipc.on.ca/wp-content/uploads/resources/7foundationalprinciples.pdf)
+-   [GDPR - Official Text](https://gdpr-info.eu/)
+-   **[Back to Apps Overview](../README.md)**
 
-hawkeye, web, architecture, safe
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*

@@ -1411,3 +1411,10 @@ mix dialyzer
 ---
 
 **🚀 Generation Tip**: Start with simple function generation to build confidence and understanding. Gradually move to more complex module generation as you refine your prompts and validation processes. Always prioritize code quality and maintainability over generation speed.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

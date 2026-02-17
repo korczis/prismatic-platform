@@ -288,3 +288,10 @@ The seven-dimensional Risk Assessment Framework provides a rigorous, evidence-ba
 - [Security Rating](@/glossary/security-rating.md)
 - [Risk Score](@/glossary/risk-score.md)
 - [NABLA Infinity](@/glossary/nabla-infinity.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

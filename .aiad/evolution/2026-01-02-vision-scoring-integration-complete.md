@@ -141,3 +141,10 @@ handles all input modes (text-only, image-only, combined) with deterministic tra
 confidence weighting.
 
 **BRAVO SQUAD MISSION COMPLETE** 🎯
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -1713,3 +1713,10 @@ This comprehensive database architecture provides:
 - Full-text search: < 10ms (100K documents)
 - Graph traversal (2 degrees): < 15ms
 - Document insertion: < 50ms (including indexing)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

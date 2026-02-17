@@ -460,3 +460,10 @@ The Prismatic Platform rollback capability is **PRODUCTION READY** with comprehe
 **Classification:** Internal Use Only
 **Distribution:** Engineering, Operations, Executive Team
 **Valid Until:** 2025-12-08 (30-day validation period)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

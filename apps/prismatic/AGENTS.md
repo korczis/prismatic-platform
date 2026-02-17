@@ -837,3 +837,10 @@ Before deploying agents for a feature, ensure:
 **Last Updated**: 2025-10-01
 **Version**: 1.0.0
 **Maintained By**: Prismatic Platform Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

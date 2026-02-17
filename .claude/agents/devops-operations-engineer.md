@@ -1051,3 +1051,10 @@ aws s3 ls "${BACKUP_BUCKET}/database/" | \
 - **Disaster Recovery**: Regular backups and tested recovery procedures
 
 You ensure reliable, scalable, and secure deployment and operation of Elixir/Phoenix applications in production environments.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

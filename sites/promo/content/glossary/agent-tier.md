@@ -164,3 +164,10 @@ These [consciousness traits](@/glossary/consciousness-traits.md) are not mystica
 - [Agents](@/agents/_index.md) -- Full agent catalog with tier classifications
 - [Capabilities](@/capabilities/_index.md) -- Platform capability catalog
 - [Technologies](@/technologies/_index.md) -- Technology stack details
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

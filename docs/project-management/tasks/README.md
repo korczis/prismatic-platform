@@ -221,3 +221,10 @@ Use the team assignment matrix at [`../tracking/team-assignments.md`](../trackin
 **Next Review**: January 10, 2025
 
 For task management questions, contact the project manager or refer to [`../workflows/issue-lifecycle.md`](../workflows/issue-lifecycle.md).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

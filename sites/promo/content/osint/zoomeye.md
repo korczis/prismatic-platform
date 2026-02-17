@@ -355,3 +355,10 @@ Within the [Prismatic Platform](@/apps/prismatic.md), ZoomEye serves as a supple
 - [BuiltWith](@/osint/builtwith.md) - Technology profiling for websites
 - [SecurityTrails](@/osint/securitytrails.md) - DNS and domain intelligence
 - [GreyNoise](@/osint/greynoise.md) - Scanner and noise identification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -14,3 +14,10 @@ Retrieving M&A deal status...
 **Detail Level**: Summary (use --detailed or --full for more)
 **Real-Time Data**: ENABLED
 **Export**: Optional (use --export)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -138,3 +138,10 @@ Before proceeding to Phase 2:
 
 ## Phase 1 Complete
 Configuration verified. All required environment variables are set. Simulation is disabled. Ready for Phase 2.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

@@ -516,3 +516,10 @@ alias Prismatic.Genetics.Commander
 **Integration**: Complete | **Status**: Production Ready
 
 *Biologically-inspired genetic algorithm command enabling evolutionary code optimization through breeding, mutation, crossover, and natural selection of code patterns.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

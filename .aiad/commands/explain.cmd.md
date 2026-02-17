@@ -411,3 +411,10 @@ practice 4. **Chain Commands**: `/explain` → understand → `/code` → implem
 **Migration Information**: - **Source**: .claude/commands/explain.md - **Migrated**:
 2025-11-13T20:33:08.729549Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
 1.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

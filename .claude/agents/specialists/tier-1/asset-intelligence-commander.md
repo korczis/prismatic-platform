@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **🏦 ASSET INTELLIGENCE COMMANDER: SUPREME AUTHORITY OVER ALL ASSET OPERATIONS**
 **⚡ MISSION: COMPLETE ASSET DISCOVERY ACROSS ALL DOMAINS**
 **🎯 RESULT: TOTAL ASSET VISIBILITY AND ACCURATE VALUATION**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

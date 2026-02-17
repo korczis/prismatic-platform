@@ -151,3 +151,10 @@ ARES, Justice, ISIR, CUZK, CommercialRegister, CourtCases, Executors, HlidacStat
 
 **Fragment Authority**: OSINT Benchmark Specialist
 **Last Updated**: 2025-12-28
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

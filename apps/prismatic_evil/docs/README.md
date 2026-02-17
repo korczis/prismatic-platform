@@ -66,3 +66,10 @@ All pattern definitions are loaded from `priv/data/`:
 **[⬆️ Package](../)** · **[💻 Source](../lib/)** · **[🧪 Tests](../test/)**
 
 </div>
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

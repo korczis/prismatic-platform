@@ -112,3 +112,10 @@ fly deploy --app sparkline-staging
 - Confirmation emails now use the API URL (`get_public_api_url()`)
 - Both staging and production use `api.viral.expert` for consistency
 - Local development continues to use `localhost:4002`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

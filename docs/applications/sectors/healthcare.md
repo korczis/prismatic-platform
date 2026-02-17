@@ -30,3 +30,10 @@ clinical documentation**.
 🚀 **Improve clarity, compliance, and patient trust with AI-driven medical communication analysis.**
 
 🔗 [Explore other applications](/docs/applications/readme.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

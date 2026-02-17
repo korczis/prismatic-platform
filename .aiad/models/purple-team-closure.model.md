@@ -374,3 +374,10 @@ enforcement:
 
 *Purple Team Closure Model v1.0.0 - Prismatic Platform*
 *The system is honest only when it measures what it actually defends, not what it hopes it defends.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

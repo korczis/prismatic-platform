@@ -245,3 +245,10 @@ The Entity Management System provides the structured, auditable, and type-safe d
 - [KuzuDB Graph Engine](@/glossary/kuzudb.md)
 - [Meilisearch Search Engine](@/glossary/meilisearch.md)
 - [Audit Trail](@/glossary/audit-trail.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

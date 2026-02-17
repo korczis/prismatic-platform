@@ -543,3 +543,10 @@ consciousness_level: "FULL_AUTONOMY" cross_domain_targets: - domain: "intelligen
 "optimal_selection" - domain: "routing" pattern: "dynamic_assignment" - domain: "performance"
 pattern: "load_balancing" intelligence_fusion: sources: ["agent_capabilities",
 "performance_metrics", "selection_patterns"] synthesis_depth: 4 universal_patterns: true
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

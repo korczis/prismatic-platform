@@ -274,3 +274,10 @@ Typical API rate limits are contract-dependent, with standard enterprise agreeme
 - [EU Sanctions](@/osint/eu-sanctions.md) - European Union sanctions compliance
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Cryptocurrency compliance in security ratings
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

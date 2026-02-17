@@ -333,3 +333,10 @@ This design maintains engine integrity by:
 ---
 
 **This RFC serves as binding technical specification for viral_potential calibration. No deviations from signal-based approach will be accepted.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

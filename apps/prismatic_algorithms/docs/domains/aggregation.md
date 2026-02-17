@@ -616,3 +616,10 @@ end
 2. Hwang, C.L. & Yoon, K. (1981). "Multiple Attribute Decision Making: Methods and Applications"
 3. Grabisch, M. et al. (2009). "Aggregation Functions"
 4. Miettinen, K. (1999). "Nonlinear Multiobjective Optimization"
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

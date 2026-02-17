@@ -96,3 +96,10 @@ The checkout 500 errors have been successfully resolved through:
 4. Successful production deployment
 
 The system is now resilient to various Dodo API error conditions and provides meaningful error messages to clients.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

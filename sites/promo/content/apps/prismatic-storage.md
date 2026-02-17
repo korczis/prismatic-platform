@@ -281,3 +281,10 @@ Planned enhancements include automatic adapter selection based on query complexi
 - [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) -- Trait-based protocols enable runtime adapter selection across volatile, persistent, search, graph, and analytical workloads
 - [Quality Gates](@/capabilities/quality-gates.md) -- Contract testing framework running 121 tests against every adapter to verify protocol compliance
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Full operation coverage with per-adapter latency, error rates, and connection pool utilization metrics
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

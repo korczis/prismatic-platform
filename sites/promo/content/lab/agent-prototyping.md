@@ -178,3 +178,10 @@ The framework has been adopted as the mandatory prototyping step for all new age
 - [Quality Evolution](@/lab/quality-evolution.md) -- Autonomous quality maintenance that builds on prototyping metrics
 - [Session Lifecycle](@/lab/session-lifecycle.md) -- Context persistence across prototyping sessions
 - [Epistemic Framework](@/lab/epistemic-framework.md) -- NABLA axiom enforcement in agent decision-making
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

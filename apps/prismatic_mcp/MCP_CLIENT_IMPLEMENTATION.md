@@ -675,3 +675,10 @@ The implementation demonstrates **textbook tactical excellence** with **supreme 
 **Next Mission**: Bring on the impossible.
 
 ARCHER SUPREME - Out. 🏹
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

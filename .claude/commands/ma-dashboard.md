@@ -443,3 +443,10 @@ Launching real-time M&A dashboard with Phoenix LiveView...
 **Dashboard URL**: http://localhost:4000/ma/dashboard/${1:-}
 **Real-Time Updates**: ENABLED (15-second refresh)
 **Access**: Browser-based with authentication
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

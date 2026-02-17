@@ -120,3 +120,10 @@ Current IDEAS include:
 - **Mix.Tasks.Ideas**: Existing IDEAS management tooling
 
 This ADR extends the documentation ecosystem to include IDEAS, providing comprehensive access to both architectural decisions and innovative concepts within the unified ExDocs interface.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

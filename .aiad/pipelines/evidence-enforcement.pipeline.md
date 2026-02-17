@@ -297,3 +297,10 @@ evidence_enforcement:
 **Compliance**: MANDATORY
 
 *"Every closure tells a story. Evidence makes it true."*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

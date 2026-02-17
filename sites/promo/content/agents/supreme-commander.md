@@ -116,3 +116,10 @@ Across the platform's 18 evolutionary generations, the Supreme Commander has gui
 ## Related Agents
 
 The Supreme Commander works in close coordination with the [supreme-coordinator](@/agents/supreme-coordinator.md), which handles multi-domain coordination and mission planning under the Supreme Commander's strategic direction. The [tactical-command](@/agents/tactical-command.md) agent executes multi-squad tactical operations as directed by supreme-level authority. The [unified-orchestrator](@/agents/unified-orchestrator.md) provides intelligent task routing that implements the Supreme Commander's resource allocation decisions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

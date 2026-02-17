@@ -208,3 +208,10 @@ Within the platform, services communicate through internal load balancing:
 
 - [Architecture](@/architecture/_index.md) - Infrastructure and deployment architecture
 - [Technologies](@/technologies/_index.md) - Deployment and hosting infrastructure
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

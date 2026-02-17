@@ -289,3 +289,10 @@ end
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview including vector search infrastructure
 - [Technologies](@/technologies/_index.md) -- Technology stack details for embedding and search systems
 - [Apps](@/apps/_index.md) -- Applications leveraging cosine similarity for intelligence
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

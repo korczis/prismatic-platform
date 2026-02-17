@@ -236,3 +236,10 @@ Pattern matching is pervasive throughout the Prismatic Platform's 6,652 source f
 - [Technologies](@/technologies/_index.md) - Elixir language features and idioms
 - [Architecture](@/architecture/_index.md) - Pattern matching in platform design patterns
 - [Capabilities](@/capabilities/_index.md) - Platform capabilities leveraging declarative dispatch
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -60,3 +60,10 @@ mix mycelialize status
 # Sync with blackboard
 mix mcp.status
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

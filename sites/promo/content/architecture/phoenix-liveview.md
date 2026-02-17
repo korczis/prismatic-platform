@@ -448,3 +448,10 @@ The [supervision tree](@/architecture/supervision-trees.md) for the web applicat
 ## Summary
 
 Phoenix LiveView is not merely a convenience for avoiding JavaScript -- it is an architectural decision that aligns the UI layer with the same process-oriented, fault-tolerant model that governs the rest of the Prismatic Platform. Every dashboard is a supervised process. Every user interaction is a message. Every real-time update flows through the same [PubSub](@/architecture/pubsub.md) infrastructure that coordinates [agents](@/apps/prismatic-agents.md) and [storage adapters](@/architecture/storage-adapters.md). This uniformity reduces cognitive overhead, eliminates entire categories of bugs (client-server state drift, race conditions between user actions and server events), and enables the platform to serve real-time dashboards at scale with a remarkably small codebase.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

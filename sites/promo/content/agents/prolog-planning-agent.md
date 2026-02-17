@@ -88,3 +88,10 @@ The agent employs multiple heuristic strategies selectable based on problem char
 ## Enforcement
 
 Plan generation and execution are governed by the [NO MERCY](@/glossary/no-mercy.md) doctrine -- incomplete plans, plans with unsatisfied preconditions, or plans violating safety invariants are rejected without exception. The [Trinity Gate](@/glossary/trinity-gate.md) validates critical plans through structural consistency (plan graph is a valid DAG with no circular dependencies), logical consistency (all preconditions satisfied and effects correctly propagated), and formal necessity (safety invariants proven to hold at every plan step). Plans for production-affecting operations require L3+ authorization and pass through the complete verification pipeline before execution authorization is granted.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

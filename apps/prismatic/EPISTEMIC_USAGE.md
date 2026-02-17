@@ -601,3 +601,10 @@ The epistemic pipeline represents a production-ready implementation of evidence-
 **Total Implementation**: 1,631 lines of production-ready Elixir code across 8 modules, demonstrating enterprise-grade quality and zero technical debt.
 
 This system successfully detected the IČO 45274649 identity mismatch (user assumption: "Česká spořitelna" vs ARES reality: "ČEZ, a. s."), proving the value of the epistemic approach for intelligence verification.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -56,3 +56,10 @@ CI validates:
 5. Use `!status`, `!timeline` to monitor
 
 Keep the system lean, clear, and introspectable.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

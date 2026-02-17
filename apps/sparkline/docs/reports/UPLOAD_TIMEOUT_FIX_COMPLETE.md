@@ -96,3 +96,10 @@ The implementation is production-ready with:
 Run `mix compile --force` to verify clean compilation (0 warnings).
 
 The UI will NEVER hang regardless of transport or network conditions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

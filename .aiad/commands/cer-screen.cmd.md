@@ -280,3 +280,10 @@ curl -X POST https://api.prismatic.cz/api/cer/screen \
 **Classification**: DOMAIN_EXPERTISE | **Authority**: L2 | **Domain**: CER Compliance
 
 *Production-ready employee screening command for Czech critical infrastructure compliance.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

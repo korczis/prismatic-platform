@@ -252,3 +252,10 @@ NABLA axiom compliance for integrations:
 - [/migrate](@/commands/migrate.md) - Safe migration planning with rollback strategies
 - [/refactor](@/commands/refactor.md) - Safe refactoring with zero-regression guarantee
 - [/pattern](@/commands/pattern.md) - AI pattern lookup and pattern library access
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

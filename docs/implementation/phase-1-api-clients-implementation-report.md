@@ -408,3 +408,10 @@ The implementation provides a solid foundation for comprehensive Czech legal OSI
 while respecting rate limits and preventing cascading failures.
 
 **Ready for Phase 2: Agent Implementation and HTML Parsing**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

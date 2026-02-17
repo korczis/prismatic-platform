@@ -176,3 +176,10 @@ The DevSparklineConsole now supports both text-only and image+text analysis with
 **Mission Status**: **COMPLETE** ✅
 **Code Quality**: Production-ready
 **Testing**: Manual testing guide provided
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

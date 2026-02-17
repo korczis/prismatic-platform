@@ -227,3 +227,10 @@ end
 ---
 
 **This ADR establishes the foundation for professional, consistent, and comprehensive documentation processing across the entire Prismatic Sig system.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

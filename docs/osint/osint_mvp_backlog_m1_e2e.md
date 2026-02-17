@@ -1236,3 +1236,10 @@ LOC: ~200
 **Datum**: 2025-11-17
 **Typ**: Implementation Backlog (ACTIONABLE)
 **Verze**: 1.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

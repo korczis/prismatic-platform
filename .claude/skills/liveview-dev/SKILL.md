@@ -79,3 +79,10 @@ live "/dashboard", DashboardLive, :index
 - `/perimeter/compliance` - NIS2/ZKB compliance
 - `/perimeter/easm` - Advanced EASM
 - `/dd/cases` - Due diligence cases
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

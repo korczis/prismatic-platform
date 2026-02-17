@@ -638,3 +638,10 @@ mix adr.list
 ---
 
 _These system instructions ensure the Prismatic project maintains its architectural integrity, epistemic consistency, and development quality throughout its evolution. They are living guidelines that evolve through the established ADR process while preserving the project's foundational principles._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

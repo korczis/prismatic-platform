@@ -165,3 +165,10 @@ end
 ## Enforcement
 
 The Intelligence Export Coordinator operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No intelligence is exported without authorization verification. All exports undergo mandatory redaction appropriate to the target audience. Export output validation ensures no internal metadata leaks through formatting artifacts. Every export operation is recorded in an immutable [audit trail](@/glossary/audit-trail.md) with complete provenance. Failed validation at any stage blocks the export entirely with no partial delivery.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

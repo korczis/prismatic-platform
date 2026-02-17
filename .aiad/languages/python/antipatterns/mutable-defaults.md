@@ -287,3 +287,10 @@ def test_mutable_default_bug():
 **Enforcement Level**: WARNING (pylint W0102)
 **Auto-Fix Available**: No (requires refactoring)
 **Related Checks**: `pylint`, `flake8-bugbear`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

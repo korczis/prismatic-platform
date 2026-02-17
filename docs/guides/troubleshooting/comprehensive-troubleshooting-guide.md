@@ -1004,3 +1004,10 @@ echo "📤 Please attach this file when asking for help"
 - Check the [FAQ](faq.md) for common questions
 - Review [Error Reference Guide](error-reference-guide.md) for specific errors
 - Use [Debug Tools Guide](debug-diagnostic-tools.md) for advanced techniques
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

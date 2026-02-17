@@ -74,3 +74,10 @@ mix credo explain Credo.Check.X     # Explain a check
 - **Credo config**: `.credo.exs` (root)
 - **Per-app override**: `apps/*/.credo.exs` (if exists)
 - **Source files**: `apps/*/lib/**/*.ex`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

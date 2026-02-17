@@ -104,3 +104,10 @@ The Provenance Mandatory axiom requires that all analytical conclusions trace ba
 - [**garden-explorer-agent**](@/agents/garden-explorer-agent.md) (L3) - Navigates repository structures providing the raw exploration data that the analyzer processes
 - [**garden-extractor**](@/agents/garden-extractor.md) (L3) - Extracts specific components based on the analyzer's recommendations
 - [**garden-pattern-scout**](@/agents/garden-pattern-scout.md) (L3) - Scouts for specific patterns using the analyzer's pattern catalogs as a reference
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -307,3 +307,10 @@ mix run benchmarks/investigations/person_investigation_benchmark.exs
 - Performance benchmarks
 - Real API integration tests
 - Well-known person fixtures
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

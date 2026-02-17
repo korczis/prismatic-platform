@@ -204,3 +204,10 @@ Every endpoint returns fake success. No endpoint admits failure. No real discove
 - Return 428 if no discovery exists for domain
 
 **PRINCIPLE TO ENFORCE**: "Failing real system acceptable. Successful fake system not acceptable."
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -209,3 +209,10 @@ Dockerfile.api                    # Added missing packages and config files
 **Generated**: 2026-02-02 07:45 CET
 **By**: ARCHER SUPREME Deployment Automation
 **Session**: Prismatic API Deployment Initiative
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

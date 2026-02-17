@@ -292,3 +292,10 @@ Events → Ingestion API → Feature Extraction → Drift Detection → Risk Sco
 *Generated: 2026-01-29*
 *Classification: PRIORITY PRODUCTION*
 *Authority: SUPREME COMMAND*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

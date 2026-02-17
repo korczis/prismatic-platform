@@ -220,3 +220,10 @@ Result: Added to manual review queue
 **Compliance**: MANDATORY
 
 *"Every closure deserves its evidence. Every commit tells a story."*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

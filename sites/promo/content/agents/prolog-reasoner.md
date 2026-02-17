@@ -92,3 +92,10 @@ When the prolog-reasoner receives a query, it follows a structured processing pi
 ## Enforcement
 
 All reasoning operations comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine -- conclusions without valid proof trees are rejected, knowledge base modifications that violate integrity constraints are blocked, and queries that exceed computational budgets are terminated with explicit incomplete-result annotations. The [Trinity Gate](@/glossary/trinity-gate.md) validates critical reasoning outputs through structural consistency (proof tree forms a valid derivation), logical consistency (all resolution steps are sound), and formal necessity (conclusions follow necessarily from premises under the given inference rules).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -482,3 +482,10 @@ end, fallback: &fallback_schedule/1)
 **Documentation**: Complete with Examples
 
 *Generated for PVM 3.0 Cognitive Evolution Initiative*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

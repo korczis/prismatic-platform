@@ -262,3 +262,10 @@ Integration tests exercise the full pipeline from [Prismatic Perimeter Core](@/a
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- LiveView WebSocket connections delivering sub-second security rating and asset discovery updates
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Dashboard performance metrics including mount time, WebSocket latency, and DOM diff size
 - [Quality Gates](@/capabilities/quality-gates.md) -- TailwindCSS-first design system enforcement and component accessibility compliance
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -234,3 +234,10 @@ Integration tests exercise the full pipeline from backend event emission through
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Powers live visitor analytics with sub-second update latency
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Tracks dashboard performance metrics
 - [Quality Gates](@/capabilities/quality-gates.md) -- Validates LiveView component rendering and design consistency
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

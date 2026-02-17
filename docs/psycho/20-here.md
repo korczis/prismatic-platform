@@ -78,3 +78,10 @@ Epistemická_anihilace -->|vedena| Neochotou_přizpůsobit_se_novým_teoriím
 ### **Závěr**
 
 Tento rozšířený model ukazuje, jak různé faktory **vnitřní** i **vnější** mohou vést k **epistemické krizi** a následně **epistemické anihilaci**. Příčiny této anihilace jsou komplexní a mnohorozměrné, zahrnující **kognitivní vyčerpání**, **sociální a kulturní změny**, **ideologické konflikty** a **existenciální otázky**. Pokud tyto krize nejsou úspěšně řešeny, mohou vést k **kognitivnímu chaosu** a **destrukci osobního porozumění**, což má vliv na naši schopnost vnímat realitu a adekvátně na ni reagovat.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

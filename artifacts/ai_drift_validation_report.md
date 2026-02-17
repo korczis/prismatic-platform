@@ -197,3 +197,10 @@ The AI Drift engine demonstrates solid foundational capabilities with proper sta
 *Mission: Enterprise-Grade AI Drift Engine Verification Harness*
 *Authority: COSMIC CLEARANCE*
 *Confidence: SUPREME*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

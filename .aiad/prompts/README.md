@@ -90,3 +90,10 @@ Output: ...
 - ✅ Parameter validation
 - ✅ Usage documentation
 - ✅ Example-driven documentation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

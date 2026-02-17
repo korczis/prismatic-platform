@@ -298,3 +298,10 @@ Each lane MUST implement minimum 3 checks:
 **Authority**: ARCHER SUPREME
 **Classification**: COSMIC CLEARANCE
 **Status**: SPECIFICATION COMPLETE - READY FOR IMPLEMENTATION
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

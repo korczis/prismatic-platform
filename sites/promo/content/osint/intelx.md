@@ -254,3 +254,10 @@ Within the [Prismatic Platform](@/apps/prismatic.md), IntelX serves as the prima
 - [Pulsedive](@/osint/pulsedive.md) - Threat intelligence enrichment
 - [ThreatFox](@/osint/threatfox.md) - Malware IOC sharing
 - [SecurityTrails](@/osint/securitytrails.md) - DNS and WHOIS intelligence
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

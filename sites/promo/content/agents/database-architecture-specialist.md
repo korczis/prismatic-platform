@@ -97,3 +97,10 @@ Connection management designs connection pooling configurations for each storage
 ## Enforcement
 
 All database architecture decisions are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No schema reaches production without architecture review. Data model changes that affect shared entities require cross-application impact assessment. Database technology selections must include documented trade-off analysis. Schema designs must include migration strategies for anticipated evolution. Performance-critical data paths must have documented access patterns with validated performance characteristics.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

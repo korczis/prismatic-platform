@@ -230,3 +230,10 @@ end
 - [ARCHITECTURE.md](../../ARCHITECTURE.md) - System design
 - [docs/theory/](../theory/) - Mathematical foundations (if available)
 - [docs/examples/](../examples/) - Complete examples (if available)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

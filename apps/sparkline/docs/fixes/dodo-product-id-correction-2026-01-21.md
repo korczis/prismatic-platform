@@ -194,3 +194,10 @@ ProviderProductMapping.get_by_package_id("pro", "dodo", "production")
 **Fix Status**: ✅ **COMPLETE AND VERIFIED**
 **Production Status**: ✅ **OPERATIONAL WITH CORRECT PRODUCT IDS**
 **Revenue Risk**: ✅ **ELIMINATED**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -253,3 +253,10 @@ As the doctrine's primary command interface, `/nmnd` is self-referentially bound
 - [/seadf](@/commands/seadf.md) - Self-Evolving Autonomous Development Framework control and monitoring
 - [/rc1-orchestrate](@/commands/rc1-orchestrate.md) - Complete RC1 delivery pipeline execution with ROC optimization
 - [/inject](@/commands/inject.md) - AIAD injection coordination for pattern and agent deployment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

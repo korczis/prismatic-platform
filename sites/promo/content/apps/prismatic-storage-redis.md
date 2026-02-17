@@ -165,3 +165,10 @@ Redis operations carry provenance metadata through key namespacing and telemetry
 - [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) -- Redis adapter provides cross-node state coordination for all platform domains
 - [Quality Gates](@/capabilities/quality-gates.md) -- Contract tests verify adapter protocol compliance and concurrency safety
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Cache hit rates and latency metrics emitted for performance monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

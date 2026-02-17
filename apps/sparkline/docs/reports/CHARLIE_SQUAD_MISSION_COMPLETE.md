@@ -315,3 +315,10 @@ The vision analysis pipeline is now protected by comprehensive test coverage, en
 **Mission Status**: COMPLETE ✅
 **Regression Prevention**: GUARANTEED ✅
 **Production Ready**: YES ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

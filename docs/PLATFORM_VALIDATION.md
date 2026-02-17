@@ -166,3 +166,10 @@ children = [
 ---
 
 *Generated: 2025-10-04 06:40:00 UTC*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

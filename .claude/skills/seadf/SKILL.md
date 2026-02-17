@@ -347,3 +347,10 @@ mix seadf validate quality-gates   # Quality gate validation
 **Classification**: STRATEGIC COMMAND | **Authority**: Multi-domain coordination | **Domain**: Autonomous Development + Self-Healing
 
 *Revolutionary autonomous development framework providing endless development capabilities while maintaining the platform's legendary 100/100 quality score through advanced predictive healing and cross-domain innovation.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

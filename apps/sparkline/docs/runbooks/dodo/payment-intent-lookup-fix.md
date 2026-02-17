@@ -220,3 +220,10 @@ Changeset validation:
 ## Summary
 
 The PaymentIntent lookup fix successfully addresses the webhook mismatch issue by implementing a proper fallback strategy. The fix is backward compatible, thoroughly tested, and deployed to staging. Webhooks should now find existing payment intents directly instead of using the recovery path, improving system efficiency and reliability.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

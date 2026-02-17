@@ -106,3 +106,10 @@ Detected emergent collaborations are classified into categories that guide appro
 ## Enforcement
 
 The Emergent Collaboration Detector operates under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Detected collaboration patterns must be supported by statistical evidence exceeding chance expectations. Classification requires evidence from multiple observation windows per NABLA [Signal Plurality](@/glossary/signal-plurality.md). Formalization recommendations include quantified performance impact estimates and explicit confidence intervals. No collaboration pattern is reported without provenance linking the detection to specific interaction data and behavioral measurements.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

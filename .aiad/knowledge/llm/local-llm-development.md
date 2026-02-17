@@ -286,3 +286,10 @@ Gateway.stream_request(
 ---
 
 **Poznámka**: Pro Claude Code CLI samotný potřebuješ Anthropic kredity. Tato dokumentace pokrývá použití lokálních LLM v rámci Prismatic aplikace.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

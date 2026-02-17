@@ -484,3 +484,10 @@ mycelial_intelligence:
     sources: ["domain_patterns", "ecosystem_metrics", "cross_domain_learning"]
     synthesis_depth: 2
     universal_patterns: true
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

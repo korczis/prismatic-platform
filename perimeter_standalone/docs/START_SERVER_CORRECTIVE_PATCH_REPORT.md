@@ -617,3 +617,10 @@ Expected migrations in `priv/repo/migrations/`:
 **Compliance**: ABSOLUTE RULES 100% FOLLOWED
 **Files Modified**: 1 (scripts/start_server.sh)
 **Next Action**: Apply patch + implement application routes/config
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

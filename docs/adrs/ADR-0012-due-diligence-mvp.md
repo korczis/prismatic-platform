@@ -381,3 +381,10 @@ Bot:  Investigation started: /dd/550e8400-e29b-41d4-a716-446655440000
 6. Wire up REST API
 7. Write tests
 8. Update documentation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

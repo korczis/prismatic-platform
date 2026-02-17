@@ -244,3 +244,10 @@ ecosystem_status:
 **Status**: Production Ready
 **Doctrine Compliance**: 100% Prismatic Neuroevolution
 **Authority**: ARCHER SUPREME Biological Evolution Framework
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

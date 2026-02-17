@@ -279,3 +279,10 @@ The platform is ready for production deployment and customer pilots.
 *M46 Milestone Completion Report*
 *Generated: 2026-01-29*
 *Version: 1.0.0-FINAL*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -787,3 +787,10 @@ mix format                # Format code
 ---
 
 _This MVP specification provides a concrete, achievable milestone that demonstrates the core value of Sig while establishing a solid foundation for future development. The successful delivery of core features validates the architecture and approach, enabling confident progression to more advanced cognitive architecture features._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -775,3 +775,10 @@ GenServer.cast(coordinator, {:dispatch_event, network_message})
 *Status: MVP Specification*
 *Target: RC2 Foundation*
 *Last Updated: 2025-11-24*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

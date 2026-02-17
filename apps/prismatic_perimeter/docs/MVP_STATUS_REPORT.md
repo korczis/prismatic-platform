@@ -202,3 +202,10 @@ The platform core is operational. Focus on:
 *"Reality exceeds perception. The platform is stronger than assessed."*
 
 *Supreme Command Strategic Intelligence*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

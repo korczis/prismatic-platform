@@ -296,3 +296,10 @@ end
 - [Technologies](@/technologies/_index.md) - Technology stack details
 - [Agents Registry](@/agents/_index.md) - All 434 agents carrying NM/ND enforcement
 - [Commands Registry](@/commands/_index.md) - Commands implementing NM/ND enforcement
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -394,3 +394,10 @@ end
 ---
 
 This enhanced monitoring and observability infrastructure provides the foundation for operating a production-ready multi-agent system with comprehensive visibility into system behavior, performance characteristics, and operational health. The implementation follows Elixir/OTP best practices while providing professional-grade monitoring capabilities suitable for complex distributed systems.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

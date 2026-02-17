@@ -373,3 +373,10 @@ The Prismatic Platform's 45-technology stack is the product of deliberate engine
 The unifying principle across all eight layers is **composability through well-defined interfaces**. Storage adapters abstract persistence backends. The Plug pipeline composes HTTP middleware. PubSub decouples event producers from consumers. GenServer contracts define process communication. This interface discipline enables the platform to evolve individual technologies -- replacing Redis with a BEAM-native alternative, swapping Meilisearch for a different search engine, upgrading AI models -- without cascading changes through the codebase.
 
 For detailed documentation on any individual technology, select from the catalog below or navigate directly to the technology detail pages linked throughout this overview.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -220,3 +220,10 @@ Transform GitLab integration from periodic synchronization into continuous strat
 **Command Status**: Production Ready
 **Authority**: ARCHER SUPREME
 **Deployment**: Platform-Wide Integration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

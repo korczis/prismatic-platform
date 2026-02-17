@@ -270,3 +270,10 @@ The current implementation will work safely in production. The refinements impro
 ---
 
 **Strategic Command Assessment**: Implementation demonstrates solid engineering with proper concurrency handling and comprehensive testing. Minor naming issues should be addressed for long-term maintainability.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

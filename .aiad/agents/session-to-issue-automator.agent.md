@@ -447,3 +447,10 @@ session-integration:
 ---
 
 *Agent provides seamless automation between Claude sessions and GitLab project management, ensuring comprehensive tracking and zero information loss in the development process.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

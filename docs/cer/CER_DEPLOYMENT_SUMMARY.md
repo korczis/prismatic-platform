@@ -314,3 +314,10 @@ Po deploymentu budete mít:
 ---
 
 *Pokud máte otázky nebo problémy, konzultujte dokumentaci nebo zkontrolujte error zprávy.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

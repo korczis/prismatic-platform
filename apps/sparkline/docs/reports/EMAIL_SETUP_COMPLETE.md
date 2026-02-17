@@ -181,3 +181,10 @@ Email system is working when:
 - **Mailgun Status**: https://status.mailgun.com
 - **Sparkline Logs**: `fly logs --app sparkline`
 - **Quick Start Guide**: `MAILGUN_QUICK_START.md`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

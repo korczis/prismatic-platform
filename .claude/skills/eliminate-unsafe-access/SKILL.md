@@ -350,3 +350,10 @@ mix compile --warnings-as-errors
 **Agent Dependency**: unsafe-map-access-specialist
 **Quality Gates**: Compilation + Credo + Tests
 **Automation Level**: Hybrid (intelligent routing)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

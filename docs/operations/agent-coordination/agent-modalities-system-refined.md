@@ -313,3 +313,10 @@
 ---
 
 **Závěr**: Rafinovaný Agent Modalities System představuje revolučně sofistikovaný framework s 800+ modalitami organizovanými do hierarchických struktur s emergentními vlastnostmi. Systém poskytuje dynamický operační jazyk pro human-AI interakci s teoreticky validovanými základy, matematickými interakčními modely a adaptivním škálováním. Jeho implementace umožňuje vytváření AI agentů s bezprecedentní behaviorální sofistikovaností, kulturní citlivostí a kontextuální inteligencí.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

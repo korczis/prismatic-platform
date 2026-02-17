@@ -250,3 +250,10 @@ Product Owner: _________________ Date: _______
 Engineering Lead: _______________ Date: _______
 Business Stakeholder: ___________ Date: _______
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

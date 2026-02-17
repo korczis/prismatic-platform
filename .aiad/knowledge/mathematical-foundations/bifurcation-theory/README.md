@@ -256,3 +256,10 @@ This knowledge base provides comprehensive documentation of **bifurcation theory
 ---
 
 **Tags**: `bifurcation`, `dynamical-systems`, `stability`, `phase-transitions`, `catastrophe`, `critical-component`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

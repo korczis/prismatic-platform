@@ -123,3 +123,10 @@ Isolates contradictions via controlled context forking; manages incompatible but
 ## 🖥 UI
 
 - Branch map; diff of beliefs across contexts; merge simulator.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

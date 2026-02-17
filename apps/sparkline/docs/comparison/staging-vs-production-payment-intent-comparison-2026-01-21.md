@@ -502,3 +502,10 @@ fly secrets set DODO_PRO_PRODUCT_ID="pdt_0NW0UkePdYk623AZeRwpZ" --app sparkline-
 **Report Generated**: 2026-01-21 21:00 UTC
 **Last Verified**: 2026-01-21 21:00 UTC
 **Next Review**: After staging pricing alignment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

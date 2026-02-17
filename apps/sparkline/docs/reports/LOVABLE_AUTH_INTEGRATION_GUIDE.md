@@ -1196,3 +1196,10 @@ Content-Type: application/json
 **Contract Status**: FROZEN
 **Last Updated**: 2026-01-06
 **Backend Version**: Sparkline v1.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

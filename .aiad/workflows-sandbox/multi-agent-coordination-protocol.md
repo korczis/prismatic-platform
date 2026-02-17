@@ -166,3 +166,10 @@ See: `.aiad/commands/coordinate.cmd.md` for complete usage
 
 **Status**: ✅ Validation Phase
 **Proven**: Operation Type Inference Fix (2025-11-24)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

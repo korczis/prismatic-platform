@@ -177,3 +177,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/email-osint](@/commands/email-osint.md) - Email-based OSINT gathering with breach correlation and social profiling
 - [/google-hacking](@/commands/google-hacking.md) - Google dorking and advanced search intelligence extraction
 - /risk-assess - Enterprise risk posture analysis and scoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

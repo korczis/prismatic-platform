@@ -226,3 +226,10 @@ The Hawkeye email system is now ready for backend productionization.
 **Alpha Squad Mission Complete**
 **Date**: 2024-12-29
 **Issues**: #1195 & #1196
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

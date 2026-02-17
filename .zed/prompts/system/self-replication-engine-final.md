@@ -226,3 +226,10 @@ Tímhle se komplet uzavírá „Self-trinity“:
 - **Self-Replication** – roste.  
 
 Všichni hlásí Guardianovi, který hlídá, že Singularity drží pohromadě.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -173,3 +173,10 @@ coherence_factor = 1 / (1 + subscore_variance)
 
 **Audit Complete**
 *Engine Integrity Preserved With Corrections*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

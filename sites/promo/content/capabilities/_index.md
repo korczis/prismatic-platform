@@ -474,3 +474,10 @@ These capabilities position the Prismatic Platform as a foundational technology 
 ---
 
 *This document represents the comprehensive capabilities framework of the Prismatic Platform, maintained according to academic standards and updated to reflect current system capabilities as of 2026-02-06.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

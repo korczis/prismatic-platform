@@ -268,3 +268,10 @@ All changes are contained in a single logical unit and can be reverted atomicall
 ## Conclusion
 
 The implementation successfully hides all workspace concepts from the API surface while maintaining complete multi-tenant security internally. The API now appears as a single-tenant system to external clients, simplifying integration while preserving all security and isolation guarantees.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

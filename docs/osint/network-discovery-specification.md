@@ -429,3 +429,10 @@ hosts
 This comprehensive network discovery methodology provides Prismatic Platform with enterprise-grade External Attack Surface Mapping capabilities. The modular architecture allows for easy extension while maintaining ethical scanning practices and performance optimization.
 
 The integration with the broader OSINT ecosystem enables correlation of network intelligence with other data sources, providing a complete picture of an organization's digital footprint and exposure.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

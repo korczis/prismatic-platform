@@ -620,3 +620,9 @@ After successful pilot:
 **Risk Level**: LOW (proven methodology from PR-2)
 **Dependencies**: None (Support.AtomValidator is standalone)
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

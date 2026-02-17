@@ -360,3 +360,10 @@ For organizations conducting defensive GitHub OSINT on their own presence, consi
 - [SpiderFoot](/osint/spiderfoot/) - Automated OSINT with GitHub integration modules
 - [FullHunt](/osint/fullhunt/) - Attack surface correlation with discovered infrastructure
 - [VirusTotal](/osint/virustotal/) - Malware analysis for suspicious code findings
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -60,3 +60,10 @@ description: Ultra-fast feature implementation (5-15 min) for focused, bounded t
 - Minimal test if critical path
 - No extra documentation
 - Ready for immediate use
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

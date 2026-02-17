@@ -399,3 +399,10 @@ tail -n 25 IMPLEMENT_STEP_03D_ALWAYS_EXTENSIONS.md
 ---
 
 **FINAL AUTHORITY GUARANTEE**: All JWT responses (`POST /api/v1/analyze_jwt` and `GET /api/v1/analyses/:id`) will return exactly 10 top-level keys with deterministic structure, preserving all analysis data under explicit Golden CORE + Extensions contract.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

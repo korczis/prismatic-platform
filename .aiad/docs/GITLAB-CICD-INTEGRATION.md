@@ -1185,3 +1185,10 @@ git push origin main
 **Status**: Production Ready
 **Authority**: Evolution Orchestrator + Evidence Scribe
 **Session Reference**: `.claude/session-context/2025-11-17-gitlab-cicd-fix-session.md`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

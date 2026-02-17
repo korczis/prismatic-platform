@@ -370,3 +370,10 @@
 ---
 
 This comprehensive onboarding checklist ensures every pilot starts with a solid foundation, clear expectations, and strong client relationships that maximize the probability of pilot success and enterprise contract conversion.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

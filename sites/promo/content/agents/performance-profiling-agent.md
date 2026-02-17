@@ -104,3 +104,10 @@ Profiling reports follow a standardized format that enables efficient root cause
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that identified performance bottlenecks are resolved, not deferred. Profiling reports carry full diagnostic evidence per [NO DOUBTS](@/glossary/no-doubts.md), and all performance claims are backed by measured data with reproducibility instructions. Performance issues identified during profiling sessions are tracked until resolution, with escalation timelines that prevent indefinite deferral of performance problems.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

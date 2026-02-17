@@ -33,3 +33,10 @@ The risk assessment framework assigns elevated risk scores to entities with opaq
 - [Sanctions Screening](@/glossary/sanctions-screening.md) - Checking identified UBOs against sanctions lists
 - [Knowledge Graph](@/glossary/knowledge-graph.md) - Graph structure storing ownership relationships
 - [Risk Score](@/glossary/risk-score.md) - Elevated risk for opaque ownership structures
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

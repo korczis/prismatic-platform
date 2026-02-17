@@ -126,3 +126,10 @@ Sparkline.Analysis.SemanticClarityTest
 ## Conclusion
 
 The semantic clarity implementation successfully resolves the confusion between epistemic confidence and performance scores. The system now provides accurate, meaningful metrics that properly represent what they measure, with full backward compatibility maintained.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

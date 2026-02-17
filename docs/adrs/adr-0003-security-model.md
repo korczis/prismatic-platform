@@ -518,3 +518,10 @@ end
 ---
 
 **This ADR establishes the foundation for all security implementations in the Prismatic application. It should be regularly reviewed and updated as the threat landscape and regulatory environment evolve.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

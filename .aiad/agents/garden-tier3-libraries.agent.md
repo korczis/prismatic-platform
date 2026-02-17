@@ -311,3 +311,10 @@ cat garden/github/library/lib/module.ex
 **Authority**: Tactical Specialist
 **Domain**: Tier 3 Libraries
 **Status**: Active
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

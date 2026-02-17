@@ -1209,3 +1209,10 @@ Use rate limiting and timeout handling for resource protection:
 *Implementation Date: 2025-11-17*
 *Version: 2.0.0 (Extended)*
 *Phase: 7 of 10 (70% Complete)*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -137,3 +137,10 @@ All L1 Logic operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-
 - [Trinity Gate](@/glossary/trinity-gate.md) -- Four-layer validation system dependent on L1 logical consistency
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework governing axiom enforcement
 - [Architecture Overview](@/architecture/_index.md) -- Platform architecture and design patterns
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

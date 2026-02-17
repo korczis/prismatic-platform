@@ -421,3 +421,10 @@ All commands executed successfully with verbatim outputs demonstrating:
 3. All 6 guide steps executed identically
 4. All 5 verification steps passed
 5. 180+ second stability proven
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

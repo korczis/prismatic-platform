@@ -386,3 +386,10 @@ For questions or issues:
 **Lines of Documentation**: 3,500+
 **Lines of Code**: 1,500+
 **Files Created**: 13
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

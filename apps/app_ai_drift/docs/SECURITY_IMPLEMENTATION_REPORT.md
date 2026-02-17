@@ -318,3 +318,10 @@ The implementation follows security best practices and is ready for production d
 **Prepared by**: ARCHER SUPREME Security Implementation Team
 **Reviewed by**: Platform Security Architecture
 **Approved for**: Production Deployment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

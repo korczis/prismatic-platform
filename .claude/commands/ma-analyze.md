@@ -387,3 +387,10 @@ Engaging M&A multi-domain specialist team for comprehensive due diligence...
 **Expected Duration**: 3-4 weeks (full scope)
 **Data Storage**: ENFORCED to data/presales/ma/deals/$1/02-due-diligence/
 **Report Generation**: AUTOMATIC
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

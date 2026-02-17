@@ -722,3 +722,10 @@ Kompletní data → [Dashboard] → Přehledný report + grafy
 ---
 
 *Prismatic OSINT - Profesionální open source intelligence pro 21. století*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

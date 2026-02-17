@@ -350,3 +350,10 @@ enforcement:
 ---
 
 Black Hacking Containment Architecture v1.0.0 -- Five-layer isolation for safe epistemic modeling.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

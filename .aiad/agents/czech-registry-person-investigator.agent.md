@@ -378,3 +378,10 @@ mix investigate.person "Jan Novák" 1985 --format json --output investigation.js
 *Last Updated: 2025-12-06*
 *Classification: Production Ready*
 *Authority Level: Specialist | Autonomy: Tactical*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

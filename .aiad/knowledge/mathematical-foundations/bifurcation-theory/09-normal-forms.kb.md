@@ -474,3 +474,10 @@ For normal form `dy/dt = μy - y³`:
 ---
 
 **Tags**: `normal-form`, `bifurcation`, `resonance`, `coordinate-transformation`, `canonical-form`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

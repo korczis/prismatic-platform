@@ -1040,3 +1040,10 @@ end
 ---
 
 **🚀 Implementation Tip**: Start with one use case, perfect it, then gradually expand. Success with AI-assisted development comes from consistent application of best practices, not from trying to do everything at once.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

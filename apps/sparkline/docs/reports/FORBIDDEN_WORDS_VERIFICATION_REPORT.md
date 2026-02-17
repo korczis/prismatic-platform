@@ -189,3 +189,10 @@ The controller properly calls `rewrite_counterfactual_explanations(counterfactua
 The forbidden words elimination system is fully operational and integrated throughout the Sparkline API. All tests pass, validation errors return proper HTTP status codes (422, not 500), and no forbidden words leak through in counterfactual explanations or interpretations.
 
 **Mission Accomplished**: The system now provides clean, professional output without prescriptive language while maintaining semantic meaning and technical accuracy.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

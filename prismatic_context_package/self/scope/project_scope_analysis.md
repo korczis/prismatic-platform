@@ -271,3 +271,10 @@ mix test         # Comprehensive test suite execution
 - Enterprise identity management system
 
 The project scope is well-defined, technically sound, and achievable within the current architecture and implementation approach.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

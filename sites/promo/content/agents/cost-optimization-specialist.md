@@ -168,3 +168,10 @@ The specialist analyzes CI/CD pipeline execution to identify waste and optimizat
 ## Enforcement
 
 Cost optimization operates under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No optimization is proposed without quantified savings projections backed by telemetry data. No optimization is deployed without verified rollback capability. Cost reductions that degrade performance below established thresholds are rejected. The NABLA Evidence axioms require all savings claims to be measured, not estimated. Post-implementation verification confirms that projected savings materialize within the expected timeframe.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

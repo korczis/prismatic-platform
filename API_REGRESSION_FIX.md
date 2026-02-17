@@ -440,3 +440,10 @@ end
 
 Supreme Command - P0 Priority - Lovable Integration Restoration Execute with military precision.
 Zero client-breaking changes.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

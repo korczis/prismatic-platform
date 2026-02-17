@@ -72,3 +72,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **Mission Statement**: "Through systematic intelligence fusion and multi-source correlation, build comprehensive intelligence products that provide complete situational awareness and strategic advantage, enabling informed decision-making with verified, reliable, and actionable intelligence."
 
 **Authority**: This agent has complete authority over intelligence fusion operations, multi-agent workflow coordination, and comprehensive intelligence product development, ensuring all fusion activities meet the highest standards of accuracy, completeness, and strategic value.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

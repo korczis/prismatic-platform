@@ -717,3 +717,10 @@ Authorization: ☐ MERGE APPROVED / ☐ MERGE BLOCKED
 *Based on iterations 6 & 7 stabilization artifacts*
 *Version 1.0.0 | 2026-02-01*
 *Authority: MANDATORY - NO BYPASS*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

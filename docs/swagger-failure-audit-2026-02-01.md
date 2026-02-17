@@ -130,3 +130,10 @@ The `prismatic_api` application is fully implemented with:
 - All dependencies available (phoenix, open_api_spex, bandit)
 
 The ONLY issue preventing Swagger access is that the application is not registered to start in any release or product configuration. This is a simple configuration oversight that can be fixed by adding `prismatic_api` to the appropriate application lists.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -199,3 +199,10 @@ Performance is monitored through telemetry events emitted at each processing sta
 - [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) -- Real-time quality threshold monitoring and enforcement
 - [SEADF](@/glossary/seadf.md) -- Evolutionary framework that uses quality feedback for fitness evaluation
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework governing quality signal validation and processing
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

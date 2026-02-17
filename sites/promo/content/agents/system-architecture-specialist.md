@@ -116,3 +116,10 @@ Architectural quality is assessed through quantitative metrics that track struct
 ## Related Agents
 
 The System Architecture Specialist collaborates with the [technical-assessor](@/agents/technical-assessor.md) for technology evaluation support and the [tech-debt-analyst](@/agents/tech-debt-analyst.md) for identifying architectural debt. The [systematic-verifier](@/agents/systematic-verifier.md) provides verification capabilities for architectural invariants. The [ui-flowbite-specialist](@/agents/ui-flowbite-specialist.md) contributes frontend architecture expertise within the design system domain.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -402,3 +402,10 @@ PrismaticStorage.Config.get_config().failover_chains
 ---
 
 *Documentation generated for Prismatic Platform storage coordination layer.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

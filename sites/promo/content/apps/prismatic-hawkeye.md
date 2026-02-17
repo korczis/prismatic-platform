@@ -320,3 +320,10 @@ Planned enhancements include machine learning model integration for behavioral c
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Foundation for HAWKEYE's sub-100ms visitor profiling and live dashboard updates
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-source intelligence fusion combining behavioral signals with external threat feeds
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Comprehensive event coverage for visitor profiling latency and bot detection metrics
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

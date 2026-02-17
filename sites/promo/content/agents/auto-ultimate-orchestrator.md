@@ -108,3 +108,10 @@ The orchestrator implements specific safeguards against risks inherent to autono
 ## Implementation Details
 
 The Auto-Ultimate Orchestrator is defined as an AIAD agent specification at `.aiad/agents/auto-ultimate-orchestrator.agent.md` with enforcement block requiring `no-mercy-no-doubts` doctrine compliance at version 2.0.0. Its runtime process is a [GenServer](@/glossary/genserver.md) supervised under the `prismatic_agents` application's DynamicSupervisor. The MENDEL population store uses dedicated ETS tables with `:ordered_set` type for fitness-ranked access. AXON/EXLA inference workers run under a separate DynamicSupervisor with configurable `max_children` to bound resource consumption. [Telemetry](@/glossary/telemetry.md) events are emitted under `[:prismatic_agents, :auto_ultimate_orchestrator, :evolution, *]` for cycle start, fitness evaluation, propagation, and generation advancement. The propagation pipeline uses GenStage with partition dispatching to parallelize across umbrella applications while maintaining per-application ordering.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

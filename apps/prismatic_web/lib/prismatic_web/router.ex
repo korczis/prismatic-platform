@@ -237,7 +237,8 @@ defmodule PrismaticWeb.Router do
 
       live "/catch", CatchLive, :index
       live "/contact", ContactLive, :index
-      # Enhanced Alpine-Mycelial Framework 2.0 Landing Page
+      # Enhanced Alpine-Mycelial Framework 2.0 Landing Page (Now serving at root)
+      live "/", LandingLiveEnhanced, :index
       live "/landing-enhanced", LandingLiveEnhanced, :index
 
       # Product Landing Pages - Customer Acquisition (Days 6-8)
@@ -250,7 +251,7 @@ defmodule PrismaticWeb.Router do
     end
 
     # Simple landing page controller for UI_PREVIEW mode (no database dependencies)
-    get "/", LandingController, :index
+    get "/legacy-static-landing", LandingController, :index
   end
 
   # Protected routes requiring authentication
@@ -1640,6 +1641,13 @@ defmodule PrismaticWeb.Router do
       post "/heal", MyceliumApiController, :heal
       get "/health", MyceliumApiController, :health
       post "/sync", MyceliumApiController, :sync
+    end
+
+    # Project Synapse API - Universal AI Context Bridge notifications
+    scope "/api/v1/synapse", PrismaticWeb.API do
+      pipe_through :secure_api
+
+      post "/context-update", SynapseController, :context_update
     end
 
     # AutoEvolve API - Autonomous self-evolving development with genetic algorithms

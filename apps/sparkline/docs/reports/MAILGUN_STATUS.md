@@ -140,3 +140,10 @@ If the API issue persists, check:
 
 **Current Blocker**: Fly.io API connectivity (temporary)
 **Solution Ready**: ✅ Yes - run `./configure-mailgun-now.sh` when API accessible
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

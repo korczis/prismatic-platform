@@ -164,3 +164,10 @@ config :prismatic_perimeter_web, :enabled_phases, [1, 2, 3, 4, 5]
 - Database connectivity: EVID-003, EVID-011
 - MCP errors: EVID-010
 - Network analyzer code: Direct file inspection
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

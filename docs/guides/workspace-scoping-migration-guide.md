@@ -621,3 +621,10 @@ For questions or issues during migration:
 
 _This migration guide is based on the successful HAWKEYE workspace scoping implementation._
 _Proven in production with 0 data leaks and 23% performance improvement._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

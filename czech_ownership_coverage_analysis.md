@@ -356,3 +356,10 @@ The 5% remaining unverifiable companies are **appropriate** to flag with 0.2 own
 ---
 
 **End of Coverage Analysis**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

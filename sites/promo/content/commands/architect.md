@@ -220,3 +220,10 @@ The command leverages Git Trees for file discovery, achieving approximately 100x
 - [/cascade](@/commands/cascade.md) - Execute [CASCADE pattern](@/glossary/cascade-pattern.md) fix for systematic anti-pattern removal
 - [/benchmark](@/commands/benchmark.md) - Comprehensive performance benchmarking with P95/P99 analysis
 - [/pattern](@/commands/pattern.md) - AI pattern lookup and pattern library access
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

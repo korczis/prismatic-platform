@@ -458,3 +458,10 @@ _See [ADR-0008: Garden Read-Only Legacy Integration](docs/adrs/adr-0008-garden-r
 - ❗ **Never decrease quality of code**:
   - Maintain or improve documentation, tests, doctests, specs.
   - Never compromise professional quality.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

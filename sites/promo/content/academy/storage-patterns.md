@@ -339,3 +339,10 @@ The Prismatic storage architecture separates storage concerns into behaviors (tr
 - [Building LiveView Dashboards](@/academy/liveview-dashboards.md) -- display storage data in real-time interfaces
 - [API Integration Guide](@/academy/api-integration.md) -- expose storage operations through the REST API
 - [OTP Design Patterns for Prismatic](@/academy/otp-fundamentals.md) -- understand the process patterns behind storage adapters
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

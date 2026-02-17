@@ -76,3 +76,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **Classification**: CRITICAL - Platform Evolutionary Infrastructure
 
 *Named in honor of Gregor Mendel, father of genetics and heredity science*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -204,3 +204,10 @@
 **Risk Level**: LOW
 **Test Results**: 8 tests, 0 failures
 **Golden Contract Compliance**: ✅ RESTORED
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -349,3 +349,10 @@ $ mix test test/sparkline_web/controllers/api/v1/jwt_canonical_contract_simple_t
 **FINAL STATUS**: The JWT analyze_jwt response contract has been perfected according to all canonical requirements. Zero ambiguity rule compliance achieved. Frontend engineers will never ask "which one should I trust?" again.
 
 **IMPLEMENTATION COMPLETE**: All code changes deployed, tests passing, contract verified.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

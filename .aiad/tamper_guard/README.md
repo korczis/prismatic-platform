@@ -210,3 +210,10 @@ The evidence log has been modified externally. This is a security incident.
 ---
 
 **NO MERCY, NO DOUBTS** - Tamper protection enforced without compromise.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

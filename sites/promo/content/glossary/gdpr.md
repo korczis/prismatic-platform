@@ -269,3 +269,10 @@ end
 - [Architecture](@/architecture/_index.md) - Privacy architecture and data protection patterns
 - [Technologies](@/technologies/_index.md) - Security and privacy technology stack
 - [Apps](@/apps/_index.md) - Applications implementing GDPR compliance
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

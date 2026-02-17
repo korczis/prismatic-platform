@@ -252,3 +252,10 @@ By submitting this PR, I confirm that I have:
 **Thank you for contributing to Prismatic Platform! 🚀**
 
 *This PR template helps ensure consistent quality and thorough review of all changes to the platform.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

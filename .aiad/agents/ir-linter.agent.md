@@ -189,3 +189,10 @@ Provide comprehensive static analysis and code quality enforcement for IR workfl
 
 **Agent Status**: ✅ **PRODUCTION READY**
 **Integration**: ✅ **AIAD COMPATIBLE**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

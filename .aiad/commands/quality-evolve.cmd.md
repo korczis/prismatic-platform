@@ -298,3 +298,10 @@ This ensures the quality evolution system stays current with development pattern
 **Domain**: Meta-Evolution | **Integration**: AIAD + Credo + Session Analysis
 
 *Automatic quality tooling evolution based on real development patterns. Part of the AIAD auto-evolution ecosystem.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -158,3 +158,10 @@ end
 ## Enforcement
 
 LLM retry operations comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: no LLM call silently fails, every failure is logged with classification details, and retry exhaustion triggers explicit error propagation. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that retry decisions are based on error classification evidence, not arbitrary retry counts. The [Trinity Gate](@/glossary/trinity-gate.md) validates retry configuration consistency, ensuring that timeout values, retry limits, and circuit breaker thresholds are coherent across the LLM operations pipeline.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

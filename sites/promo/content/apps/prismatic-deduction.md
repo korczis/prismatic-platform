@@ -217,3 +217,10 @@ Deduction is one of the most NABLA-critical modules in the platform, as it gener
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Provenance mandatory axiom on all conclusions
 - [Trinity Gate](@/capabilities/trinity-gate.md) -- Formal verification of logical consistency
 - [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Forward, backward, and abductive reasoning unified
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

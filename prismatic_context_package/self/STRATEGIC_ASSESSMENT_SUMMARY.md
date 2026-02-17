@@ -260,3 +260,10 @@ The Prismatic Platform represents a **sophisticated implementation** of modern a
 ---
 
 *End of Strategic Assessment Summary*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

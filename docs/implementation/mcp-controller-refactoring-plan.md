@@ -547,3 +547,10 @@ curl http://localhost:4000/api/mcp/describe
 **Estimated Effort**: 3-5 days
 **Risk Level**: Low (Strangler Fig + comprehensive testing)
 **Approval Required**: Yes
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

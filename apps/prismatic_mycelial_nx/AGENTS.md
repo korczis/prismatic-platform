@@ -52,3 +52,10 @@ Agent deployment patterns for **prismatic_mycelial_nx**, next-gen pipeline frame
 
 **Authority**: Infrastructure Coordinator
 **Template Version**: 2.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

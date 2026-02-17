@@ -90,3 +90,10 @@ Mission accomplished with surgical precision. The LiveView upload complexity has
 Total time to implement: ~15 minutes
 Code reduction: ~170 lines
 Reliability improvement: 100%
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

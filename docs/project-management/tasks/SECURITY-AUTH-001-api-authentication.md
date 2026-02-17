@@ -259,3 +259,10 @@ Implement comprehensive API authentication and authorization system for all Pris
 **Last Updated**: 2025-01-03  
 **Security Review Date**: TBD  
 **Next Review**: 2025-01-04
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

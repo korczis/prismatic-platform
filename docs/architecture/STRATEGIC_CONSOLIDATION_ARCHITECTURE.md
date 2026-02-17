@@ -778,3 +778,10 @@ After deployment, monitor:
 
 *Document version 1.0.0 | Generated for Prismatic Platform strategic consolidation*
 *79 apps | 393 agents | 598+ telemetry patterns | Zero breaking changes*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

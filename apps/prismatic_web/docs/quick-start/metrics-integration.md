@@ -219,3 +219,10 @@ config :prismatic_web, PrismaticWeb.Metrics.HistoryManager,
 **Time to Value**: 5 minutes
 **Documentation Version**: 1.0.0
 **AIAD Compliant**: YES
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

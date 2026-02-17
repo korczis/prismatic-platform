@@ -280,3 +280,10 @@ end
 ## Conclusion
 
 The JWT endpoint maintains **26 core invariants** that guarantee response structure consistency. The implementation uses the canonical function as a central dispatcher ensuring these invariants hold across all response states. Critical invariants include top-level structure presence, string-only keys, and context-aware content that adapts to status while maintaining structural consistency.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

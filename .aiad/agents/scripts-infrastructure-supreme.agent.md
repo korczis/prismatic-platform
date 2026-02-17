@@ -312,3 +312,10 @@ mycelial_intelligence:
 **Authority**: ARCHER SUPREME | **Domain**: Scripts Infrastructure | **Mission**: Maximum DX Impact Through AIAD Integration
 
 *Revolutionary scripts ecosystem evolution agent providing comprehensive AIAD integration, intelligent discovery, and mycelial quality propagation across 358 platform scripts.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

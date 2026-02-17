@@ -238,3 +238,10 @@ Dimension scorer tests verify per-dimension evidence evaluation and confidence c
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Confidence-adjusted risk scores and evidence-weighted ratings grounded in epistemic axioms
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-source evidence fusion across 12 security dimensions with contradiction detection
 - [Quality Gates](@/capabilities/quality-gates.md) -- Scoring algorithm invariant verification ensuring grades remain monotonically ordered and bounded
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

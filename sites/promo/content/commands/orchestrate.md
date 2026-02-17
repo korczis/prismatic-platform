@@ -260,3 +260,10 @@ The Supreme Platform Intelligence authority level provides unrestricted access t
 - [/operation-order](@/commands/operation-order.md) - Military-grade operation order generation for complex tasks
 - [/archer-supreme](@/commands/archer-supreme.md) - Elite tactical commander for impossible mission execution
 - [/code](@/commands/code.md) - Core coding implementation and feature development
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

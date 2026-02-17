@@ -220,3 +220,10 @@ Ve světle současných neurovědeckých poznatků o vtělené kognici a důlež
 - **Terapeutická metafora** - cíleně vytvořená metafora s terapeutickým záměrem - [Odkaz do glosáře](/glossary/therapeutic_metaphor.md)
 - **Ventrovagální komplex** - část parasympatického nervového systému spojená s pocity bezpečí a sociálním zapojením - [Odkaz do glosáře](/glossary/ventral_vagal_complex.md)
 - **Vtělená kognice** - teorie, že myšlení je fundamentálně ovlivněno fyzickým tělem - [Odkaz do glosáře](/glossary/embodied_cognition.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

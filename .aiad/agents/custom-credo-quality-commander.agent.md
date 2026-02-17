@@ -341,3 +341,10 @@ end
 - **Test Coverage**: 23 tests across 4 test files
 - **Categories Covered**: OSINT, Agents, MCP, Storage, Telemetry, LiveView
 - **Last Updated**: 2025-12-08
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

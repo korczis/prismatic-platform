@@ -551,3 +551,10 @@ mix coveralls.detail | grep "0%"
 **Test Continuously**: Run tests after each phase
 **Document Changes**: Update docs as you go
 **Seek Help**: Reference [TESTING_PATTERNS.md](./TESTING_PATTERNS.md) for examples
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../../docs/ghl/README.md)

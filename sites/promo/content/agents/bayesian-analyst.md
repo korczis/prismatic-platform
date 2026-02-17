@@ -109,3 +109,10 @@ For scenarios where exact Bayesian inference is computationally infeasible, the 
 ## Enforcement
 
 All probabilistic reasoning operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Every probability estimate must include the methodology used, the evidence incorporated, and the prior assumptions applied. Probability claims without documented methodology are rejected. The Bayesian Analyst never produces point estimates without accompanying uncertainty ranges, and overconfident predictions (confidence exceeding evidence support) trigger automatic recalibration review. The NABLA [Contradiction Preservation](@/glossary/contradiction-preservation.md) axiom requires that conflicting evidence is preserved in the belief network rather than being discarded to achieve artificial consensus. The [Trinity Gate](@/glossary/trinity-gate.md) validates that probabilistic conclusions maintain structural consistency with the belief network, logical consistency with formal constraints, and formal necessity through mathematical proof of the underlying inference.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

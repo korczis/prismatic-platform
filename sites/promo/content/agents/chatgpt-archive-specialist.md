@@ -203,3 +203,10 @@ config :prismatic_ai, Prismatic.AI.Archive.Specialist,
 - [**chatgpt-prompt-engineer**](@/agents/chatgpt-prompt-engineer.md) (L3) -- Consumer of extracted prompt patterns
 - [**context-preservation-specialist-agent**](@/agents/context-preservation-specialist-agent.md) -- Platform-wide context preservation alignment
 - [GDPR](@/glossary/gdpr.md) -- Data protection regulation governing archive retention policies
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

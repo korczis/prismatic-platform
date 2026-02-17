@@ -198,3 +198,10 @@ mix test --cover
 
 *Evolution monitoring engine for AI systems. Bifurcation detection, drift analysis, version control, and automated rollback.*
 *Last Updated: 2026-02-07*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

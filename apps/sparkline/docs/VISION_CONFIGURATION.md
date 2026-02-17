@@ -195,3 +195,10 @@ Final Result
 3. **No Silent Failures**: Strict mode ensures explicit errors
 4. **Cost Controls**: Budget limits enforced ($0.30 per analysis)
 5. **Security Limits**: Image size/dimension restrictions
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -217,3 +217,10 @@ The platform now has guaranteed data sovereignty with all vision analysis flowin
 **Execution Time**: 3 hours
 **Quality Score**: 100/100
 **Security Level**: MAXIMUM ENFORCEMENT
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

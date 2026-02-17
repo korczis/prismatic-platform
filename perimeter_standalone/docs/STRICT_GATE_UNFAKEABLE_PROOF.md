@@ -109,3 +109,10 @@ cat /tmp/compile_strict.log
 Compiling 97 files (.ex)
 Generated prismatic_perimeter_web app
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

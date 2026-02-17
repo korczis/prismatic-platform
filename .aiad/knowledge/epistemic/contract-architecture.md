@@ -243,3 +243,10 @@ mix test apps/prismatic_storage_core/test/prismatic_storage_core/contracts/
   validation pattern
 - [ContractTest](../../apps/prismatic_storage_core/lib/prismatic_storage_core/contract_test.ex) -
   Storage adapter contracts
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -473,3 +473,10 @@ This plan prioritizes TRUTH over appearance. The system will:
 4. Deploy to Fly.io with honest capabilities rather than a demo facade
 
 The MVP will be less feature-complete but 100% real. This is the correct trade-off for production deployment.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

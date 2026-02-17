@@ -103,3 +103,10 @@ The platform has been successfully migrated with:
 - ✅ Clean user-facing presentation (no "Threads" visible)
 - ✅ Consistent internal canonicalization
 - ✅ Full test coverage for migration paths
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

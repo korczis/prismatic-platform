@@ -563,3 +563,10 @@ metrics and charts ✅ **Mobile-responsive design** for monitoring on any device
 The system delivers enterprise-grade performance monitoring capabilities while maintaining the
 flexibility and simplicity that makes Prismatic Storage a powerful unified storage abstraction
 layer.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

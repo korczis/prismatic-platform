@@ -379,3 +379,10 @@ Date: _______________________
 **Last Updated:** October 6, 2025  
 **Template Classification:** Legal - Confidential  
 **Approval Required:** Legal Counsel and Pilot Program Director
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

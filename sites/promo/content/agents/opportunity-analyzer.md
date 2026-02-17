@@ -84,3 +84,10 @@ The qualification model is continuously calibrated against historical outcomes. 
 ## Enforcement
 
 Opportunity assessments must comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: no incomplete analyses are published, every score includes full factor attribution, and over-optimistic qualification without supporting evidence is rejected. All assessments carry mandatory [NABLA Infinity](@/glossary/nabla-infinity.md) provenance chains, and the [Trinity Gate](@/glossary/trinity-gate.md) validates structural, logical, and formal consistency of all published assessments.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

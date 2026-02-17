@@ -359,3 +359,10 @@ access-control-allow-credentials: true ✅
 ---
 
 **TL;DR**: Edge function je zbytečná overhead. Direct browser call je rychlejší, jednodušší a bezpečný. CORS už funguje. Just use fetch()! 🚀
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

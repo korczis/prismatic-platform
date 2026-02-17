@@ -222,3 +222,10 @@ Total test files: 4
 Total tests: 67+
 Test coverage: 100% of requirements
 Mission status: SUCCESS ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

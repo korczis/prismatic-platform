@@ -212,3 +212,10 @@ The business model is sound, scalable, and defensible. With focused execution on
 *Prepared by: Business Intelligence Unit*
 *Confidence Level: High (based on actual system analysis)*
 *Next Review: February 1, 2026*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -170,3 +170,10 @@ Before committing code with typespecs:
 **Maintained by**: AIAD Language Standards Committee
 **Enforcement**: Automated quality gates + CI/CD pipeline
 **Status**: ✅ Validation Phase
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

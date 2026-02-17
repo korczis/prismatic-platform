@@ -468,3 +468,10 @@ based on session characteristics.
 **Metadata**: - **Created**: 2025-12-11 - **AIAD Version**: 1.0.0 - **Status**: Production Ready -
 **Self-Referential**: Yes (can compress own command specification) - **Integration**: Full AIAD
 ecosystem integration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

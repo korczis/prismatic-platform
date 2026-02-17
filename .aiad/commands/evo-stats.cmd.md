@@ -242,3 +242,10 @@ Prismatic.EvoStats.distributed_evolve(
 - [Monte Carlo Documentation](../apps/prismatic_monte_carlo/CLAUDE.md)
 - [Genetics Documentation](../apps/prismatic/lib/prismatic/genetics/)
 - [Mycelial Integration](../.aiad/guides/GARDEN-MASTER-INTEGRATION-GUIDE.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

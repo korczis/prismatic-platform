@@ -1185,3 +1185,10 @@ fi
 - [ ] Team onboarding automation
 
 This comprehensive configuration ensures consistent implementation of the feature branch workflow across all team members and environments.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

@@ -383,3 +383,10 @@ Headers: PRIVATE-TOKEN: ${GITLAB_TOKEN}
 **Status**: Fully operational with GitLab integration
 **Version**: 2.0.0
 **Last Updated**: 2026-01-28
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

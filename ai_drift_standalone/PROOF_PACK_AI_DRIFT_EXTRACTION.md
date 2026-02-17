@@ -488,3 +488,10 @@ All validation checks passed. The AI Drift standalone application is:
 **Validation Completed**: 2026-02-03 21:45:00 UTC
 **Validated By**: ARCHER SUPREME
 **Result**: MISSION COMPLETE ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

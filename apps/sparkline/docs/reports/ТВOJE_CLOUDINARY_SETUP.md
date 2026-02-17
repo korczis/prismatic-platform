@@ -272,3 +272,10 @@ Upload preset je **unsigned** = bezpečný pro browser:
 ---
 
 **NEXT STEP**: Vytvoř ten upload preset v Cloudinary dashboardu a dej vědět!
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

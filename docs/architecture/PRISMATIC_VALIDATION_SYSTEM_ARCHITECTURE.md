@@ -2005,3 +2005,10 @@ The modular architecture supports future enhancements including:
 - Advanced visualization and explanation capabilities
 
 This validation system positions Prismatic as the definitive platform for formally verified intelligence analysis, setting a new standard for rigor and reliability in the OSINT and due diligence industry.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

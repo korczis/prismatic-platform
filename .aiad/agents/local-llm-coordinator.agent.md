@@ -303,3 +303,10 @@ workflow-step:
 - `PrismaticIrPvm.LLM.ProviderProfileExecutor` - Execution engine
 - `PrismaticWeb.LLM.Providers.*` - Provider adapters
 - `Prismatic.MCP.Blackboard` - Evidence logging
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

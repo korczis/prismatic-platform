@@ -115,3 +115,10 @@ And return:
 - **High Priority**: This was blocking Lovable frontend integration
 - **Breaking Change**: No - Backward compatible
 - **Security**: No security implications
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

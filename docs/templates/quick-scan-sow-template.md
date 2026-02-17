@@ -371,3 +371,10 @@ Please complete and return within 24 hours of SOW execution:
 **Document Version:** 1.0
 **Template Date:** October 2025
 **Classification:** Template - Confidential when completed
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

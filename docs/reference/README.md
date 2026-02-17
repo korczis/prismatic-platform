@@ -150,3 +150,10 @@ When adding or updating reference materials:
 - [Core Architecture](../core/README.md) - System design and architecture
 - [Operations Procedures](../operations/README.md) - Deployment and maintenance
 - [Architecture Decisions](../architecture/README.md) - Design rationale and context
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

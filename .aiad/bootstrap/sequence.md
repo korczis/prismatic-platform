@@ -412,3 +412,10 @@ Track for analytics:
 **Next**: Implementation (W5.2-W5.6)
 
 *Last Updated: 2025-11-11*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

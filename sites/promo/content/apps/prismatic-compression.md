@@ -221,3 +221,10 @@ Telemetry events: `[:prismatic, :compression, :compress]`, `[:prismatic, :compre
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Compression metrics feed into platform-wide observability
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Storage tier utilization and compression ratio monitoring
 - [Quality Gates](@/capabilities/quality-gates.md) -- Compression correctness verified through round-trip property tests
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

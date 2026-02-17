@@ -193,3 +193,10 @@ Quality scoring is optimized for pre-commit gate integration with sub-300ms exec
 - [Prismatic Testing](@/apps/prismatic-testing.md) -- Test infrastructure feeding coverage data to quality scoring
 - [Prismatic Traits](@/apps/prismatic-traits.md) -- Conceptual parallel: trait-based profiling applied to code quality
 - [Prismatic Transcendence](@/apps/prismatic-transcendence.md) -- Quality metrics serve as fitness inputs for consciousness evolution
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

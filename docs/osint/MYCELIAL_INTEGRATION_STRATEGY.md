@@ -509,3 +509,10 @@ This mycelial integration strategy has **SUPREME AUTHORITY** backing:
 **Document Status**: Ready for Implementation
 **Authority Level**: Cosmic Clearance
 **Confidence Rating**: ⚔️ ARCHER SUPREME ⚔️
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

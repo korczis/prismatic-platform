@@ -1454,3 +1454,10 @@ const eventSource = client.subscribeToEvents('exec', {
 - OpenAPI Schema: `apps/prismatic/priv/openapi/mcp_api.yaml`
 - Source Code: `apps/prismatic/lib/prismatic/mcp/`
 - Tests: `apps/prismatic/test/prismatic/mcp/`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

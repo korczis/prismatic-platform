@@ -284,3 +284,10 @@ stats = OsintPersistent.get_report_statistics()
 This implementation provides a production-ready, enterprise-grade OSINT reports system that fully
 satisfies the requirement for reports to be "persisted, listable, navigable, browsable, updatable,
 just great."
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

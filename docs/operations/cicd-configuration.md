@@ -1260,3 +1260,10 @@ strategy:
 ---
 
 **Effective CI/CD pipelines are crucial for maintaining code quality, security, and deployment reliability. Regular review and optimization of pipeline configurations ensures continued effectiveness as the project evolves.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

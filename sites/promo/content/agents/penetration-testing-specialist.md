@@ -107,3 +107,10 @@ Penetration testing findings are enforced under the [NO MERCY](@/glossary/no-mer
 ## Related Agents
 
 Agents in the **infrastructure** domain collaborate with security-focused agents across multiple domains to provide layered security coverage, with the Penetration Testing Specialist contributing active security validation that complements passive monitoring, configuration analysis, and OSINT-based security assessment.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

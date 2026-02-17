@@ -98,3 +98,10 @@ We will implement an event-driven synchronization system:
 - PostgreSQL: https://www.postgresql.org/
 - MeiliSearch: https://www.meilisearch.com/
 - KuzuDB: https://kuzudb.com/
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

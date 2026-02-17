@@ -401,3 +401,10 @@ Logger.configure(level: :debug)
 **Integration Complexity**: Medium
 **Rollout Risk**: Low (with feature flags)
 **Expected Timeline**: 1-2 weeks
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

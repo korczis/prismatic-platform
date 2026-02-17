@@ -1,110 +1,145 @@
-# Prismatic - Core Platform
+# Prismatic (`prismatic`) - Core Platform Orchestration & Business Logic Hub
 
 [![Status](https://img.shields.io/badge/status-active-success.svg)]()
 [![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)]()
-[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
-[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 
-## 📑 Navigation
+## Abstract
 
-- **[← Apps Overview](../README.md)** - All applications
-- **[← Platform Root](../../README.md)** - Main documentation
-- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
-- **[AGENTS.md](./AGENTS.md)** - Agent deployment patterns
-- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+`prismatic` serves as the central orchestration layer and business logic hub for the entire Prismatic Platform. Built on a robust Elixir/OTP foundation, it implements a sophisticated multi-domain system that integrates and coordinates diverse functionalities including Large Language Model (LLM) orchestration, comprehensive Open-Source Intelligence (OSINT) operations, multi-agent system coordination, and specialized data source management. Through its behaviour-based architecture and advanced concurrency patterns, this module forms the core of an enterprise-grade intelligence operations platform, ensuring fault tolerance, scalability, and intelligent automation of complex workflows.
 
 ---
 
-## Overview
+## 1. Theoretical Foundation
 
-**Prismatic** is the central coordination layer and business logic hub for the Prismatic Platform. It implements a sophisticated **multi-domain system** leveraging advanced Elixir/OTP patterns with **32,698 lines of code** across **81 modules**, organized into 8 major domains.
+### 1.1 Problem Space
 
-This is a production-grade Elixir application demonstrating:
+Managing a complex ecosystem of specialized AI agents, diverse data sources, and advanced analytical tools within a single platform demands a powerful, resilient, and extensible core. Decentralized approaches often struggle with consistency and holistic oversight, while overly monolithic designs stifle agility. `prismatic` addresses these challenges by integrating principles from distributed systems, software architecture, and AI orchestration:
 
-- **Domain-Driven Design** with clear domain boundaries
-- **Advanced OTP Supervision Trees** for fault-tolerant hierarchical process supervision
-- **Behaviour-Based Architecture** for extensible protocol implementations
-- **Actor Model Concurrency** with GenServer-based state management
-- **Event-Driven Communication** via Phoenix.PubSub
-- **Type-Safe Interfaces** with comprehensive `@spec` and `@type` annotations
+-   **Orchestration & Choreography in Distributed Systems:** `prismatic` primarily acts as an orchestrator, providing centralized control over complex, multi-step workflows involving various agents and services. This approach ensures consistent execution, simplifies error handling, and provides a single point of control for high-level business logic, complementing decentralized choreography patterns used in specific micro-interactions.
+-   **Domain-Driven Design (DDD) & Bounded Contexts:** The application's structure around 8 major domains (e.g., `LLM Integration`, `Czech Intelligence`, `OSINT Operations`, `Agent Coordination`) directly applies DDD principles. Each domain represents a bounded context, managing its internal complexity and communicating with other domains via well-defined interfaces, enhancing modularity, maintainability, and scalability.
+-   **Actor Model Concurrency & Fault Tolerance (Elixir/OTP):** Leveraging Elixir/OTP's actor model (implemented via GenServers) and hierarchical supervision trees, `prismatic` is inherently designed for high concurrency, resilience, and self-healing. Individual processes (actors) encapsulate state and communicate via messages, preventing shared-memory concurrency issues and enabling automatic recovery from failures without impacting the entire system.
+-   **Knowledge Representation & Management (Blackboard Pattern):** The integration of the [Blackboard Pattern](#blackboard) and `Prompt Library` domains facilitates a shared knowledge space where various agents can contribute, retrieve, and refine information collaboratively, enabling complex problem-solving and continuous learning.
+-   **Intelligent Automation & AI-Driven Workflows:** At its core, `prismatic` enables intelligent automation by orchestrating complex workflows that often involve human-like reasoning and decision-making by AI agents. This transforms multi-stage operational processes into coherent, AI-driven pipelines.
 
-## Key Features
+---
 
-### 🤖 LLM Integration (20 modules)
+## 2. Architecture & Design
 
-Multi-provider LLM orchestration with unified API:
+`prismatic` serves as the primary coordination layer, integrating disparate services and business logic under a robust Elixir/OTP umbrella application.
 
-- **4 LLM Providers**: OpenAI (GPT-4), Anthropic (Claude), Ollama, LM Studio
-- **Decorator Pattern**: Logger, Memory, Archive decorators
-- **Memory Management**: Multi-tier memory system (short/long/vector/episodic)
-- **Chat Coordination**: DynamicSupervisor for per-conversation processes
-- **Automatic Failover**: Provider health monitoring and automatic fallback
+### 2.1 System Composition (High-Level Domain Architecture)
 
-### 🇨🇿 Czech Intelligence (4 modules)
+```mermaid
+graph TD
+    subgraph External Interfaces
+        A[Prismatic API (/api)] -- Queries/Commands --> B{Prismatic Core Application};
+        C[Prismatic Web (UI)] -- Interacts Via --> B;
+        D[Prismatic IDE (Development)] -- Manages Workflows --> B;
+    end
 
-Native clients for Czech government registries:
+    subgraph "Prismatic Core Application (prismatic)"
+        B -- Orchestrates --> E[LLM Integration Domain];
+        B -- Orchestrates --> F[Czech Intelligence Domain];
+        B -- Orchestrates --> G[OSINT Operations Domain];
+        B -- Orchestrates --> H[Agent Coordination Domain];
+        B -- Orchestrates --> I[Prompt Library Domain];
+        B -- Orchestrates --> J[Blackboard Pattern Domain];
+        B -- Orchestrates --> K[Property Intelligence Domain];
+        B -- Orchestrates --> L[Storage & Crawlers Domain];
+        E & F & G & H & I & J & K & L -- Utilizes --> M[Prismatic Core (Library)];
+        E & F & G & H & I & J & K & L -- Persists Data To --> N[Prismatic Storage];
+        H -- Deploys --> O[Prismatic Agents];
+        B -- Ensures Safety & Alignment Via --> P[Prismatic AI Alignment Core];
+    end
 
-- **ARES**: Business Registry API client (Administrativní registr ekonomických subjektů)
-- **ČÚZK**: Land Registry API client (Český úřad zeměměřický a katastrální)
-- **Justice.cz**: Justice Portal client (Commercial Register, Court Records, ISIR)
-- **Unified Facade**: Single interface for comprehensive due diligence
+    subgraph External Services
+        Q[LLM Providers (OpenAI, Anthropic)] <-- Connects To --> E;
+        R[Czech Government APIs (ARES, ČÚZK)] <-- Connects To --> F;
+        S[Global OSINT Sources] <-- Connects To --> G;
+    end
 
-### 🔍 OSINT Operations (15 modules)
+    style B fill:#fff,stroke:#333,stroke-width:2px
+    style E fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style F fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style G fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style H fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style I fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style J fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style K fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style L fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style M fill:#fff,stroke:#333,stroke:#333,stroke:#333,stroke-width:2px
+    style N fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style O fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style P fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+```elixir
 
-Open-Source Intelligence gathering and analysis:
+### 2.2 OTP Supervision Tree
 
-- **27,000+ Intelligence Sources**: Comprehensive global OSINT database
-- **Czech Legal Investigation**: Specialized Czech legal system integration
-- **Report Generation**: Automated investigation report creation
-- **Email Intelligence**: Email analysis and tracking
-- **Link Analysis**: Network relationship mapping and graph analysis
+```elixir
+Prismatic.Application (Supervisor, strategy: :one_for_one)
+├── Prismatic.Repo (Ecto.Repo) - PostgreSQL connection pool
+├── DNSCluster - Service discovery
+├── {Phoenix.PubSub, name: Prismatic.PubSub} - Event broadcasting
+├── {Registry, name: PrismaticWeb.LLM.ChatRegistry} - Process registry
+├── Prismatic.OSINT.SourcesInitializer - 27K sources loader
+│
+├── Prismatic.Storage.Supervisor - Storage domain
+│   ├── Storage adapters (ETS, Ecto, Meilisearch, KuzuDB)
+│   └── Prismatic.Storage.TelemetrySupervisor - Metrics
+│
+├── Prismatic.LLM.Supervisor - LLM domain
+│   ├── Prismatic.LLM.Orchestrator (GenServer) - Request routing
+│   ├── Prismatic.LLM.MemoryManager (GenServer) - Memory management
+│   └── Prismatic.LLM.ChatSessionSupervisor (DynamicSupervisor)
+│       └── [ChatSession processes] - One per active conversation
+│
+├── Prismatic.Crawler.Supervisor - Web crawler domain
+├── Prismatic.PropertyIntelligence.Supervisor - Property data domain
+└── Prismatic.CrossDomain.Supervisor - Cross-cutting concerns
+```text
 
-### 👥 Agent Coordination (9 modules)
+**Supervision Strategy**: `:one_for_one` - Independent failure isolation. Each child can crash and restart without affecting siblings.
 
-Multi-agent orchestration system:
+### 2.3 Key Features
 
-- **Protocol-Based Communication**: Structured message passing between agents
-- **Workflow Engine**: Complex multi-agent workflow coordination
-- **Metrics Collection**: Comprehensive agent performance tracking
-- **Relationship Management**: Agent dependency and collaboration mapping
-- **Load Balancing**: Intelligent task distribution across agents
+-   **LLM Integration (20 modules)**: Multi-provider Large Language Model (LLM) orchestration with unified API, decorator patterns (Logger, Memory, Archive), multi-tier memory management, chat coordination, and automatic failover. Leverages [MCP (Model Context Protocol)](#mcp-model-context-protocol).
+-   **Czech Intelligence (4 modules)**: Native clients for Czech government registries (ARES, ČÚZK, Justice.cz) providing a unified facade for comprehensive due diligence.
+-   **OSINT Operations (15 modules)**: Advanced Open-Source Intelligence gathering and analysis from 27,000+ sources, including specialized Czech legal investigations, automated report generation, and link analysis.
+-   **Agent Coordination (9 modules)**: Multi-agent orchestration system with protocol-based communication, a workflow engine, metrics collection, relationship management, and load balancing for `prismatic_agents`.
+-   **Prompt Library (5 modules)**: Template management system with versioning, TimescaleDB-backed storage, and multiple storage adapters for prompt templates.
+-   **Blackboard Pattern (6 modules)**: Implementation of the [Blackboard Pattern](#blackboard) for a collaborative knowledge space, facilitating centralized information sharing and frame management between agents.
+-   **Property Intelligence (2 modules)**: Real estate and property data analysis, including ČÚZK integration for ownership analysis.
+-   **Storage & Crawlers (4 modules)**: Domain supervision for fault-tolerant storage adapter management ([prismatic_storage](#prismatic_storage)), telemetry integration, web crawler framework, and respectful rate limiting.
 
-### 📝 Prompt Library (5 modules)
+---
 
-Template management system with versioning:
+## 3. Platform Integration & Usage
 
-- **TimescaleDB-Backed Storage**: Scalable prompt template storage
-- **Template Management**: Create, version, and organize prompt templates
-- **Version Control**: Track prompt template evolution over time
-- **Multiple Storage Adapters**: Filesystem and database storage options
+`prismatic` is the operational core, driving intelligence workflows and connecting all major components of the Prismatic Platform.
 
-### 🗂️ Blackboard Pattern (6 modules)
+-   **[Prismatic API (`/api`)]**: The `prismatic_api` serves as the public-facing GraphQL interface, exposing all major functionalities and data orchestrated by `prismatic`, from LLM interactions to OSINT investigations.
+-   **[Prismatic Academy (`/academy`)]**: The Academy offers comprehensive courses and practical workshops on understanding `prismatic`'s architecture, leveraging its LLM and OSINT capabilities, and developing advanced agent workflows.
+-   **[Prismatic IDE (`/ide`)]**: Developers use the IDE to extend `prismatic`'s core business logic, develop new domain-specific modules, integrate external services, and build complex intelligence workflows.
+-   **[Prismatic Labs (`/labs`)]**: The Labs environment is crucial for simulating and testing `prismatic`'s complex multi-domain workflows, evaluating the performance of LLM orchestrations, and validating agent coordination strategies under various scenarios.
+-   **[Prismatic Core (`prismatic_core`)]**: `prismatic` relies heavily on `prismatic_core` for foundational utilities, shared schemas, and common behaviors, ensuring platform-wide consistency and robustness.
+-   **[Prismatic Agents (`prismatic_agents`)]**: This module directly orchestrates and manages the lifecycle of specialized AI agents deployed via `prismatic_agents`, assigning tasks, monitoring performance, and coordinating their collective intelligence.
+-   **[Prismatic OSINT Core (`prismatic_osint_core`)]**: `prismatic` integrates deeply with `prismatic_osint_core` to perform sophisticated OSINT operations, leveraging its extensive source base and analytical capabilities.
+-   **[Prismatic Web (`prismatic_web`)]**: The main web interface provides dashboards and user interaction points for `prismatic`'s features, from monitoring LLM usage to reviewing OSINT investigation reports.
+-   **[Prismatic AI Alignment Core (`prismatic_ai_alignment_core`)]**: Ensures that all AI orchestration and decision-making driven by `prismatic` adheres to human values and ethical principles, providing critical oversight and intervention mechanisms.
+-   **[App AI Drift (`app_ai_drift`)]**: Monitors the behavior of AI components managed by `prismatic` for drift, ensuring their long-term reliability and performance.
+-   **[App AI Evo Monitor (`app_ai_evo_monitor`)]**: Tracks the evolutionary progress of AI systems orchestrated by `prismatic`, detecting bifurcations and ensuring controlled adaptation.
+-   **[App AI Interpretability (`app_ai_interpretability`)]**: Provides explanations for decisions and actions taken by `prismatic`'s AI components, fostering transparency and trust.
+-   **[App AI Metacognitive (`app_ai_metacognitive`)]**: Analyzes the reasoning processes of `prismatic`'s AI, detecting biases and quantifying uncertainty to improve decision quality.
+-   **[App AI Safety (`app_ai_safety`)]**: Enforces safety constraints on all AI components and workflows orchestrated by `prismatic`, triggering alerts or halts as necessary.
+-   **[App AI Transparency (`app_ai_transparency`)]**: Maintains comprehensive audit trails and data provenance for all AI-driven operations orchestrated by `prismatic`, ensuring accountability.
+-   **[App AI Value Align (`app_ai_value_align`)]**: Integrates specific human value models into `prismatic`'s orchestration, ensuring that AI decisions reflect desired ethical outcomes.
+-   **[Prismatic Storage (`prismatic_storage`)]**: `prismatic` utilizes `prismatic_storage` to interact with various data stores, providing a unified abstraction for all persistence needs.
 
-Collaborative knowledge space implementation:
+### 3.1 Quick Start
 
-- **Shared Knowledge Space**: Centralized information sharing between agents
-- **Frame Management**: Structured knowledge representation
-- **Document Collaboration**: Multi-agent document editing and annotation
-
-### 🏘️ Property Intelligence (2 modules)
-
-Real estate and property data analysis:
-
-- **ČÚZK Integration**: Land registry data crawling and analysis
-- **Ownership Analysis**: Property ownership tracking and investigation
-
-### 💾 Storage & Crawlers (4 modules)
-
-Domain supervision and data management:
-
-- **Storage Supervision**: Fault-tolerant storage adapter management
-- **Telemetry Integration**: Comprehensive metrics collection
-- **Web Crawler Framework**: Supervised crawling processes
-- **Rate Limiting**: Respectful external API interaction
-
-## Quick Start
-
-### Installation
+#### Installation
 
 Add `prismatic` to your application dependencies:
 
@@ -114,9 +149,9 @@ def deps do
     {:prismatic, in_umbrella: true}
   ]
 end
-```
+```text
 
-### Configuration
+### 3.2 Configuration
 
 ```elixir
 # config/config.exs
@@ -139,9 +174,9 @@ config :prismatic, Prismatic.Repo,
   username: "postgres",
   password: "postgres",
   hostname: "localhost"
-```
+```elixir
 
-### Environment Variables
+### 3.3 Environment Variables
 
 ```bash
 # LLM Provider API Keys
@@ -158,11 +193,11 @@ export OSINT_SOURCES_PATH=".claude/knowledge/06-osint/27k-sources"
 
 # Database
 export DATABASE_URL="postgres://user:pass@localhost/prismatic_dev"
-```
+```text
 
-## Usage Examples
+### 3.4 Usage Examples
 
-### LLM Chat Example
+#### LLM Chat Example
 
 ```elixir
 # Simple chat with default provider (OpenAI GPT-4)
@@ -192,9 +227,9 @@ IO.puts(response)
 stream
 |> Stream.each(&IO.write/1)
 |> Stream.run()
-```
+```text
 
-### Czech Registry Lookup
+#### Czech Registry Lookup
 
 ```elixir
 alias Prismatic.Registries.CzechRegistryClient
@@ -215,9 +250,9 @@ IO.inspect(results, label: "Due Diligence Results")
 {:ok, ares_data} = Prismatic.Registries.AresClient.search_by_name("ACME s.r.o.")
 {:ok, property_data} = Prismatic.Registries.CuzkClient.search_by_owner("Jan Novák")
 {:ok, court_cases} = Prismatic.Registries.JusticeClient.search_court_cases("ACME s.r.o.")
-```
+```text
 
-### OSINT Investigation
+#### OSINT Investigation
 
 ```elixir
 alias Prismatic.OSINT.Investigation
@@ -245,71 +280,13 @@ IO.inspect(status)
 # - Property ownership
 # - Link analysis graph
 # - Risk assessment
-```
+```text
 
-## Architecture
+---
 
-### High-Level Domain Architecture
+## 4. Domain Overview
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                     Prismatic Application                        │
-│                  (OTP Application Supervisor)                    │
-└─────────────────────────────────────────────────────────────────┘
-                                │
-                ┌───────────────┴───────────────┐
-                │                               │
-         ┌──────▼──────┐                ┌──────▼──────┐
-         │  Foundation │                │   Domains   │
-         │   Services  │                │ Supervisors │
-         └─────────────┘                └─────────────┘
-                │                               │
-    ┌───────────┼───────────┐          ┌───────┴────────┬──────────┐
-    │           │           │          │                │          │
-┌───▼───┐  ┌───▼───┐  ┌───▼───┐  ┌───▼───┐      ┌────▼────┐ ┌──▼──┐
-│ Repo  │  │PubSub │  │ DNS   │  │  LLM  │ ...  │  OSINT  │ │Agent│
-│ Pool  │  │Events │  │Cluster│  │Domain │      │ Domain  │ │Coord│
-└───────┘  └───────┘  └───────┘  └───┬───┘      └────┬────┘ └──┬──┘
-                                      │               │         │
-                          ┌───────────┼───────────┐   │         │
-                          │           │           │   │         │
-                     ┌────▼────┐ ┌───▼────┐ ┌───▼───▼──┐   ┌──▼──┐
-                     │Memory   │ │Chat    │ │Czech     │   │Work │
-                     │Manager  │ │Session │ │Legal     │   │flow │
-                     │GenServer│ │DynSup  │ │Agents    │   │Eng  │
-                     └─────────┘ └────────┘ └──────────┘   └─────┘
-```
-
-### OTP Supervision Tree
-
-```elixir
-Prismatic.Application (Supervisor, strategy: :one_for_one)
-├── Prismatic.Repo (Ecto.Repo) - PostgreSQL connection pool
-├── DNSCluster - Service discovery
-├── {Phoenix.PubSub, name: Prismatic.PubSub} - Event broadcasting
-├── {Registry, name: PrismaticWeb.LLM.ChatRegistry} - Process registry
-├── Prismatic.OSINT.SourcesInitializer - 27K sources loader
-│
-├── Prismatic.Storage.Supervisor - Storage domain
-│   ├── Storage adapters (ETS, Ecto, Meilisearch, KuzuDB)
-│   └── Prismatic.Storage.TelemetrySupervisor - Metrics
-│
-├── Prismatic.LLM.Supervisor - LLM domain
-│   ├── PrismaticWeb.LLM.Orchestrator (GenServer) - Request routing
-│   ├── PrismaticWeb.LLM.MemoryManager (GenServer) - Memory management
-│   └── Prismatic.LLM.ChatSessionSupervisor (DynamicSupervisor)
-│       └── [ChatSession processes] - One per active conversation
-│
-├── Prismatic.Crawler.Supervisor - Web crawler domain
-├── Prismatic.PropertyIntelligence.Supervisor - Property data domain
-└── Prismatic.CrossDomain.Supervisor - Cross-cutting concerns
-```
-
-**Supervision Strategy**: `:one_for_one` - Independent failure isolation. Each child can crash and restart without affecting siblings.
-
-## Domain Overview
-
-### 1. LLM Integration (`lib/prismatic/llm/`)
+### 4.1 LLM Integration (`lib/prismatic/llm/`)
 
 **Purpose**: Unified interface for multiple LLM providers with automatic failover.
 
@@ -322,16 +299,16 @@ Prismatic.Application (Supervisor, strategy: :one_for_one)
 
 **Integration Points**: `prismatic_web` (chat interface), `prismatic_agents` (agent runtime)
 
-### 2. Czech Registry Integration (`lib/prismatic/registries/`)
+### 4.2 Czech Registry Integration (`lib/prismatic/registries/`)
 
 **Purpose**: Native clients for Czech government data sources.
 
 **Data Sources**:
-- ARES: Company registrations, ownership, financial data
+- ARES: Business Registry API client (Administrativní registr ekonomických subjektů)
 - Justice.cz: Commercial register, court cases, insolvency
 - ČÚZK: Land registry, property ownership, cadastral maps
 
-### 3. OSINT Operations (`lib/prismatic/osint/`)
+### 4.3 OSINT Operations (`lib/prismatic/osint/`)
 
 **Purpose**: Intelligence gathering from 27K+ open sources.
 
@@ -341,7 +318,7 @@ Prismatic.Application (Supervisor, strategy: :one_for_one)
 - Parallel data gathering with supervised agents
 - Report generation and risk assessment
 
-### 4. Agent Coordination (`lib/prismatic/agent_coordination/`)
+### 4.4 Agent Coordination (`lib/prismatic/agent_coordination/`)
 
 **Purpose**: Multi-agent system orchestration and communication.
 
@@ -351,31 +328,25 @@ Prismatic.Application (Supervisor, strategy: :one_for_one)
 - Metrics-driven optimization
 - Relationship-aware coordination
 
-### 5-8. Additional Domains
+### 4.5 Prompt Library (`lib/prismatic/prompt_library/`)
 
-See [CLAUDE.md](./CLAUDE.md) for complete domain documentation.
+**Purpose**: Template management system with versioning.
 
-## Integration Points
+### 4.6 Blackboard Pattern (`lib/prismatic/blackboard/`)
 
-### Storage Layer
-- **prismatic_storage_core**: Trait system and core abstractions
-- **prismatic_storage_ecto**: PostgreSQL adapter for persistent storage
-- **prismatic_storage_ets**: In-memory adapter for caching
+**Purpose**: Collaborative knowledge space implementation.
 
-### Agent Runtime
-- **prismatic_agents**: Agent execution environment and lifecycle management
+### 4.7 Property Intelligence (`lib/prismatic/property_intelligence/`)
 
-### Web Interface
-- **prismatic_web**: Phoenix LiveView dashboards and user interface
+**Purpose**: Real estate and property data analysis.
 
-### External Services
-- **OpenAI API**: GPT-4 and GPT-3.5 models
-- **Anthropic API**: Claude 3 models
-- **Ollama**: Local LLM runtime
-- **Czech Government APIs**: ARES, Justice.cz, ČÚZK
-- **TimescaleDB**: Time-series data for prompts
+### 4.8 Storage & Crawlers (`lib/prismatic/storage_crawlers/`)
 
-## Testing
+**Purpose**: Domain supervision and data management.
+
+---
+
+## 5. Testing
 
 ```bash
 # All tests
@@ -388,7 +359,9 @@ mix test --cover
 mix test.watch
 ```
 
-## AIAD Integration
+---
+
+## 6. AIAD Integration
 
 This application is integrated with the **AIAD (AI-Assisted Development)** ecosystem.
 
@@ -413,28 +386,26 @@ This application is integrated with the **AIAD (AI-Assisted Development)** ecosy
 
 ### Doctrine Compliance
 
-- **NO MERCY, NO DOUBTS** - Universal execution doctrine enforced
-- **Stack-Based Conversation Mode** - Epistemic architecture enabled
-- **Quality Gates** - 100/100 quality score maintained
-
-## Documentation
-
-- **[CLAUDE.md](./CLAUDE.md)** - Complete technical reference with OTP architecture deep-dive
-- **[AGENTS.md](./AGENTS.md)** - Agent deployment guide and coordination patterns
-- **[Root Documentation](../../CLAUDE.md)** - Platform-wide guidelines and policies
-- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - 393+ specialized agents
-- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - 189+ slash commands
-- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development framework
-- **[OSINT Sources](../../.claude/knowledge/06-osint/)** - 27K+ intelligence sources
-
-## Contributing
-
-See [CONTRIBUTING.md](../../CONTRIBUTING.md) for development guidelines.
-
-## License
-
-Copyright (c) 2024 Prismatic Platform
+-   **NO MERCY, NO DOUBTS** - Universal execution doctrine enforced
+-   **Stack-Based Conversation Mode** - Epistemic architecture enabled
+-   **Quality Gates** - 100/100 quality score maintained
 
 ---
 
-**Built with Elixir/OTP** | **Powered by Phoenix** | **Designed for Scale**
+## 7. References
+
+-   [Orchestration vs. Choreography in Microservices - NGINX](https://www.nginx.com/blog/orchestration-vs-choreography-in-microservices/) (placeholder, link may vary)
+-   [Domain-Driven Design - Wikipedia](https://en.wikipedia.org/wiki/Domain-driven_design)
+-   [The Actor Model in Elixir - Elixir School](https://elixirschool.com/en/lessons/advanced/otp-concurrency/) (placeholder, link may vary)
+-   [AI Alignment Problem - 80,000 Hours](https://80000hours.org/problem-profiles/ai-alignment/)
+-   **[Back to Apps Overview](../README.md)**
+
+---
+---
+---
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

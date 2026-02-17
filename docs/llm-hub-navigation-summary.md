@@ -146,3 +146,10 @@ See `/Users/korczis/dev/prismatic-platform/docs/llm-hub-navigation-implementatio
 - Backward compatible (old URLs still work)
 - LiveView handles all state transitions
 - Zero JavaScript changes needed
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

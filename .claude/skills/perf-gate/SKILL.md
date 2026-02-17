@@ -432,3 +432,10 @@ performance_gate:
 **Version**: 1.0.0
 **Last Updated**: 2026-02-17
 **Integration**: GitLab CI/CD, Quality DNA, Trinity System, Real-User Monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

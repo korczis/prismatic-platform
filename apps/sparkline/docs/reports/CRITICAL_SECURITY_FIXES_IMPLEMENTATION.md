@@ -229,3 +229,10 @@ All critical security vulnerabilities have been successfully patched. The implem
 **Implementation by**: TACTICAL COMMAND
 **Review Status**: Ready for deployment
 **Risk Level**: Significantly reduced from CRITICAL to LOW
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

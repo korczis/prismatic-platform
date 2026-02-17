@@ -205,3 +205,10 @@ Findings that fail Trinity Gate are flagged as unverified with explicit explanat
 - EASM data from [External Attack Surface Management](@/capabilities/easm.md) feeds cybersecurity risk domain
 - Monitored through [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) infrastructure
 - Supports [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) through adapter-based source integration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

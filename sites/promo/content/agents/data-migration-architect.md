@@ -201,3 +201,10 @@ config :prismatic_integration, Prismatic.Integration.DataMigration.Architect,
 - [data-integrity-specialist](@/agents/data-integrity-specialist.md) -- Integrity validation
 - [AIAD Standard](@/glossary/aiad.md) -- Agent specification framework
 - [Mycelial Network](@/glossary/mycelial-network.md) -- Pattern propagation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

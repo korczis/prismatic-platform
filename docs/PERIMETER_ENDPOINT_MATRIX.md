@@ -37,3 +37,10 @@
 - Router definition: `apps/prismatic_perimeter_web/lib/perimeter_web/router.ex`
 - Phase Guard: `apps/prismatic_perimeter_web/lib/perimeter_web/phase_guard.ex`
 - Available routes shown in 404 errors: EVID-009
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

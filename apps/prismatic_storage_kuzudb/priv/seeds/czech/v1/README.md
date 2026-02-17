@@ -20,3 +20,10 @@ Tento dataset je **syntetický** (fiktivní) a slouží jako seed pro globální
 - companies: 330
 - orgs: 114
 - jurisdictions: 6
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../../docs/ghl/README.md)

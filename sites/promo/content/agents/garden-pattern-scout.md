@@ -112,3 +112,10 @@ The [NABLA Infinity](@/glossary/nabla-infinity.md) framework governs pattern cat
 - [**garden-analyzer**](@/agents/garden-analyzer.md) (L3) - Provides raw analytical data from which patterns are identified and refined
 - [**garden-explorer-agent**](@/agents/garden-explorer-agent.md) (L3) - Reports pattern observations from interactive exploration sessions
 - [**garden-extractor**](@/agents/garden-extractor.md) (L3) - Consumes pattern specifications for guided extraction and transformation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

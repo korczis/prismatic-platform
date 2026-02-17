@@ -110,3 +110,10 @@ The [NABLA Infinity](@/glossary/nabla-infinity.md) framework governs the Explore
 - [**garden-analyzer**](@/agents/garden-analyzer.md) (L3) - Receives exploration findings for deeper automated analysis
 - [**garden-extractor**](@/agents/garden-extractor.md) (L3) - Receives extraction referrals with contextual recommendations
 - [**garden-pattern-scout**](@/agents/garden-pattern-scout.md) (L3) - Receives new pattern observations from exploration discoveries
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

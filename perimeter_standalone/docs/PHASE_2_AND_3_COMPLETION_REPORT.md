@@ -517,3 +517,10 @@ curl -i "http://localhost:4001/api/v1/security-ratings/example.org"
 *Both Phase 2 Discovery and Phase 3 Security Rating completed successfully.*
 *End-to-end flow from discovery to rating verified with database evidence and canonical compliance.*
 *Ready for next phase or production deployment.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

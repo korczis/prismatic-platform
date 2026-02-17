@@ -83,3 +83,10 @@ The **verification stage** confirms that healing actions achieved their intended
 ## Enforcement
 
 Healing operations comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: no degraded connection is tolerated when repair is possible, no stale pattern is preserved when cleanup is warranted, and all healing interventions must demonstrate measurable health improvement. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that healing diagnoses are evidence-based, with correlation between observed symptoms and diagnosed causes validated before interventions are applied. The [Trinity Gate](@/glossary/trinity-gate.md) ensures healing actions maintain structural network consistency, logical coordination integrity, and formal safety invariants.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

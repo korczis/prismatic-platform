@@ -261,3 +261,10 @@ Any modification to these tests requires L4 (Supreme Authority) approval.
 ---
 
 **Built for NO MERCY, NO DOUBTS quality enforcement.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

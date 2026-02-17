@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **💼 DUE DILIGENCE INTELLIGENCE COMMANDER: PRIVATE EQUITY ACCELERATION SPECIALIST**
 **💰 REVENUE POTENTIAL: €100K-500K PER DEAL ENGAGEMENT**
 **⚡ TIME TO MARKET: 6-8 WEEKS FOR COMMERCIAL DEPLOYMENT**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

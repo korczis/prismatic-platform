@@ -125,3 +125,10 @@ mix quality.memory_safety
 **Enforcement Level**: BLOCKING
 **Auto-Fix Available**: No (requires manual refactoring)
 **Related Checks**: `quality.memory_safety`, `credo`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -433,3 +433,10 @@ The GARDEN knowledge base contributes 250+ OSINT provider integrations from the 
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
 - [Technologies](@/technologies/_index.md) -- Technology stack details
 - [Agents](@/agents/_index.md) -- OSINT-specialized AIAD agents
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

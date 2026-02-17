@@ -96,3 +96,10 @@ Phoenix LiveDashboard at `/dashboard` (dev only) provides:
 - **Event handlers**: `apps/prismatic_telemetry/lib/`
 - **Phoenix telemetry**: `apps/prismatic_web/lib/prismatic_web/telemetry.ex`
 - **Config**: `config/config.exs` (telemetry section)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

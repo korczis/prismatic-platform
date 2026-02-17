@@ -245,3 +245,10 @@ end
 **Performance**: 🟢 **ACCEPTABLE** - Page load times and memory usage within acceptable limits.
 
 The Prismatic Platform UI is thoroughly tested and verified to be working correctly with comprehensive navigation functionality across all domains and features.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

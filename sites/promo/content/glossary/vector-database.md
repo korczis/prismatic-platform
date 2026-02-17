@@ -270,3 +270,10 @@ The Prismatic Platform uses both: vector search for finding semantically relevan
 
 - [Technologies](@/technologies/_index.md) -- Storage technology stack including vector capabilities
 - [Architecture](@/architecture/_index.md) -- Search and retrieval architecture design
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

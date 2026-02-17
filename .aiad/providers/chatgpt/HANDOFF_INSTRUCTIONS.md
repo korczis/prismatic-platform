@@ -319,3 +319,10 @@ For issues with AIAD ChatGPT integration:
 **Authority**: Cross-Provider Handoff Protocol
 
 *This document enables seamless session handoff between ChatGPT and other AIAD-compatible providers while maintaining platform quality standards.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

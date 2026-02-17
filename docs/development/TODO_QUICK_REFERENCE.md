@@ -372,3 +372,10 @@ Risk: MEDIUM (external API dependencies)
 **Last Updated**: 2025-11-04
 **Next Review**: Weekly
 **Owner**: Development Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

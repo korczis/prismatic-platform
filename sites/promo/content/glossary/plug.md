@@ -308,3 +308,10 @@ The `Plug.Test` module provides helper functions (`conn/2`, `put_req_header/3`) 
 - [Technologies](@/technologies/_index.md) - Technology stack
 - [JWT](@/glossary/jwt.md) - Token format used in authentication plugs
 - [TLS](@/glossary/tls.md) - Transport layer security for plug connections
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

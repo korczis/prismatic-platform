@@ -414,3 +414,10 @@ curl -X POST staging-api/analyze_jwt | jq '.platform_intelligence.decision_gates
 **Implementation Status**: PLAN COMPLETE - AWAITING REVIEW APPROVAL
 **Next Step**: Review and approve this plan before any code changes
 **Risk Level**: LOW (assembly logic only, full rollback capability)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

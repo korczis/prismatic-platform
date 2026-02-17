@@ -227,3 +227,10 @@ The command supports [NABLA](@/glossary/nabla-infinity.md) signal plurality by s
 - [/garden-sync](@/commands/garden-sync.md) - Synchronize GARDEN submodules to latest remote commits
 - [/ollama](@/commands/ollama.md) - Local AI Ollama model management, installation and optimization
 - [/propagate-pattern](@/commands/propagate-pattern.md) - Propagate successful patterns across the ecosystem
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

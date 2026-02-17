@@ -281,3 +281,10 @@ For questions or customization assistance:
 - **Design Changes**: Modify CSS and component styling
 
 **Mission Status**: ✅ **DEPLOYMENT COMPLETE - WORLD-CLASS LANDING PAGE OPERATIONAL**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

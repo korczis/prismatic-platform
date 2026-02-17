@@ -85,3 +85,10 @@ The orchestrator implements comprehensive failure handling at multiple levels. *
 ## Enforcement
 
 Workflow execution complies with the [NO MERCY](@/glossary/no-mercy.md) doctrine: no incomplete workflow is marked as successful, every task output must meet defined quality thresholds, and workflow deadlines are enforced without exception. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that task assignments are evidence-based (grounded in measured agent capabilities), workflow results carry full execution provenance, and all quality claims are verifiable through the execution log. The [Trinity Gate](@/glossary/trinity-gate.md) validates workflow outputs for structural, logical, and formal consistency.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

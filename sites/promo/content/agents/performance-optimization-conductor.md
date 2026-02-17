@@ -104,3 +104,10 @@ Performance optimization enforcement follows the [NO MERCY](@/glossary/no-mercy.
 ## Related Agents
 
 The Performance Optimization Conductor serves as the central coordination point for the platform's performance optimization ecosystem, synthesizing inputs from monitoring, profiling, and benchmarking agents and orchestrating improvement campaigns that maintain the platform's performance standards.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

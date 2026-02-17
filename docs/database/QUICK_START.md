@@ -431,3 +431,10 @@ For issues or questions:
 **Quick Start Time**: ~20 minutes total
 **Generated**: 2025-10-01
 **Status**: Production-ready
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

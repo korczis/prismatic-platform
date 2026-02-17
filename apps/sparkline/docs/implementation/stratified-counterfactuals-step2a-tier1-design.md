@@ -732,3 +732,10 @@ This design specification provides a complete blueprint for implementing Tier 1 
 ---
 
 **DESIGN READY FOR IMPLEMENTATION**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

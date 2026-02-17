@@ -243,3 +243,10 @@ Performance is monitored through telemetry events and reported to the Quality Fl
 - [**evidence-enforcement-agent**](@/agents/evidence-enforcement-agent.md) (L3) - Platform-wide evidence enforcement that consumes document authentication verdicts for quality gate decisions
 - [AIAD Standard](@/glossary/aiad.md) - Agent specification framework defining document schemas that the authentication specialist validates against
 - [NABLA Infinity](@/glossary/nabla-infinity.md) - Epistemic framework governing authentication evidence requirements and confidence thresholds
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

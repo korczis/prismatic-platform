@@ -720,3 +720,10 @@ openssl x509 -in cert.pem -out cert.crt
 ---
 
 **This command reference is regularly updated as new tools and procedures are added to the Prismatic project. For the most current command options, use the `--help` flag with any command.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

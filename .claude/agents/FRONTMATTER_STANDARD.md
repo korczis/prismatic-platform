@@ -208,3 +208,10 @@ Before finalizing agent updates:
 - [ ] Platform integration is documented
 - [ ] Success metrics are defined
 - [ ] Documentation links are valid
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

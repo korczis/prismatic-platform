@@ -435,3 +435,10 @@ Key takeaways:
 - [Multi-Agent Orchestration Patterns](@/academy/agent-orchestration.md) -- coordinate agents defined by AIAD specs
 - [Self-Evolving Agent Ecosystems](@/academy/evolution-patterns.md) -- how AIAD specs evolve over generations
 - [API Integration Guide](@/academy/api-integration.md) -- exposing AIAD components through the REST API
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

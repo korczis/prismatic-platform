@@ -18,3 +18,10 @@ Based on the diagnostic report above, provide:
 3. Prevention strategy
 
 Keep response concise and actionable.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -146,3 +146,10 @@ The startup script's Step 5 represents a textbook implementation of defensive pr
 - Fails fast and loudly (no silent failures)
 
 This is precisely the level of engineering discipline expected in production-grade systems.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

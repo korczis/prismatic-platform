@@ -978,3 +978,10 @@ samples: 5_000  # ~100ms
 
 **Last Updated:** 2025-10-12  
 **Maintained By:** Prismatic Platform Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

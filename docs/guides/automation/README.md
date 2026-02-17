@@ -482,3 +482,10 @@ end
 ---
 
 **🔧 Automation Tip**: The best automation is invisible to users—it just makes their work easier, faster, and more reliable without getting in the way. Start with the biggest pain points and automate incrementally based on team feedback.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

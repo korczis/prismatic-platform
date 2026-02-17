@@ -78,3 +78,10 @@ The agent maintains specialized techniques for Elixir/OTP refactoring that accou
 ## Enforcement
 
 Refactoring operations comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: every transformation must demonstrably improve at least one quality metric while degrading none. The [NO DOUBTS](@/glossary/no-doubts.md) principle mandates that improvement claims are verified through quantitative measurement. Refactored code must pass the complete quality gate pipeline: zero compilation warnings, Dialyzer compliance, Credo strict mode, and full test suite passage. The [Trinity Gate](@/glossary/trinity-gate.md) validates that refactoring changes maintain structural consistency across the affected codebase.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

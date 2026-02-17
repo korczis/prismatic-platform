@@ -217,3 +217,10 @@ The NO MERCY, NO DOUBTS doctrine requires absolute enforcement. Quality gates ex
 ---
 
 *NO MERCY, NO DOUBTS - Quality gates are non-negotiable.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -177,3 +177,10 @@ These performance characteristics compare favorably with alternative proof assis
 - [Epistemic Pipeline](@/glossary/epistemic-pipeline.md) -- 16-level pipeline whose upper levels invoke formal verification
 - [SEADF](@/glossary/seadf.md) -- Autonomous evolution framework with Lean4-backed quality assurance
 - [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) -- Monitoring system that tracks formal verification status
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

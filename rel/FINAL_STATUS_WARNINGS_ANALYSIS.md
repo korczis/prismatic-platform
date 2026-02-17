@@ -360,3 +360,10 @@ $ mix compile --warnings-as-errors
 **Deferred**: Platform-wide warning cleanup (P4+ initiative)
 
 **Sign-off**: Core Implementation Complete ✅, Platform Warnings Documented ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

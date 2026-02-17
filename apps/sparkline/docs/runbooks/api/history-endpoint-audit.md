@@ -272,3 +272,10 @@ Pokud endpoint "nefunguje", zkontrolujte:
 **Autor**: incident-response-agent
 **Datum**: 2026-01-18
 **Prostředí**: STAGING (api.viral.expert)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

@@ -140,3 +140,10 @@ end
 ## Enforcement
 
 Replication management operates under the [NO MERCY](@/glossary/no-mercy.md) doctrine: replication lag exceeding critical thresholds triggers immediate automated response, and no deployment is permitted when replication health is degraded. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that replication status claims are backed by actual lag measurements, not configuration assumptions. The [Trinity Gate](@/glossary/trinity-gate.md) validates replication topology configurations for structural consistency before application.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

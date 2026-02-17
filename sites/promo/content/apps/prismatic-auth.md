@@ -304,3 +304,10 @@ Planned enhancements include OAuth 2.0 provider integration for external identit
 - [Color Teams](@/capabilities/color-teams.md) -- Red Team simulates credential attacks and privilege escalation while Blue Team validates defensive posture of the auth pipeline
 - [Quality Gates](@/capabilities/quality-gates.md) -- Enforces comprehensive test coverage for all authentication paths, permission checks, and brute force protection logic
 - [Session Discipline](@/capabilities/session-discipline.md) -- Governs session management standards including idle timeout enforcement and maximum concurrent session limits
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

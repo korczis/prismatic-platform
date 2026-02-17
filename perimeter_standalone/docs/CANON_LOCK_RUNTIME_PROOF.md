@@ -384,3 +384,10 @@ curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:4001/swaggerui/"
 ```
 200
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

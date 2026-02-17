@@ -189,3 +189,10 @@ $ rg -n "processing_time_ms" lib
 $ rg -n "input_type" lib
 [... 50+ results showing usage across multiple modules including fix_input_type function ...]
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

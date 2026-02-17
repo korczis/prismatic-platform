@@ -121,3 +121,10 @@ This builds perfectly on Alpha Squad's crash elimination work:
 - System: Stable, performant, production-ready ✅
 
 The platform now has enterprise-grade image analysis with actual resizing capabilities!
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

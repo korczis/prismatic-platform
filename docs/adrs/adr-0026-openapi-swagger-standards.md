@@ -358,3 +358,10 @@ The "no regression" policy for critical endpoints ensures this investment in dev
 **Related ADRs**: ADR-0001 (Core System), ADR-0002 (Workflow), ADR-0025 (Single Source of Truth)
 **Implementation**: Complete for critical endpoints, ongoing for advanced features
 **Review Date**: 2025-12-01
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

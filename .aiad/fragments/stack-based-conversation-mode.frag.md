@@ -245,3 +245,10 @@ immutability."* | | **During Response** | *"Active stack only. No cross-branch c
 
 **Classification**: P0 ABSOLUTE ENFORCEMENT **Authority**: COSMIC CLEARANCE **Doctrine**: NO MERCY,
 NO DOUBTS v2.0.0 **Bypass Options**: NONE
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -540,3 +540,10 @@ GET /api/v1/visitor-intelligence/health
 **Next Steps**: Execute migration phases 1-4
 **Timeline**: 3 weeks to complete headless transformation
 **Risk**: LOW - API layer already functional
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

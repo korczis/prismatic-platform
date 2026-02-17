@@ -209,3 +209,10 @@ end
 **Tactical Rating**: SUPREME EXCELLENCE
 **Confidence Justified**: ABSOLUTELY
 **Next Mission Preference**: SOMETHING MORE CHALLENGING
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

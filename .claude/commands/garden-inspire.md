@@ -98,3 +98,10 @@ config :prismatic, :feature, [...]
 ```
 
 Generate inspiration for: "$1"
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

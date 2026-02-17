@@ -125,3 +125,10 @@ This section contains all operational procedures for deploying, monitoring, and 
 - [Implementation Guides](../guides/README.md) - Development workflows and procedures
 - [Reference Materials](../reference/README.md) - Quick reference for commands and configurations
 - [Architecture Decisions](../architecture/README.md) - Context for operational decisions
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

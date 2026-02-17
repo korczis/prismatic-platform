@@ -509,3 +509,10 @@ end
 ---
 
 *This application framework demonstrates how the Nabla-Infinity recursive introspection system can be applied to save lives and resolve critical situations through sophisticated psychological understanding and ethical decision-making.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

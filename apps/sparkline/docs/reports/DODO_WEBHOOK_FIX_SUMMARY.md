@@ -74,3 +74,10 @@ All tests pass ✅
 - **Signature verification is working correctly** - DO NOT modify
 - The fix handles both nested (real Dodo) and flat (legacy/test) structures
 - All payment types (success, failure, refund) properly extract nested data
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

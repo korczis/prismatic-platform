@@ -188,3 +188,10 @@ Prompt engineering operates under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-d
 - [chatgpt-consultation-coordinator](@/agents/chatgpt-consultation-coordinator.md) -- Consultation workflow management
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Performance monitoring
 - [AIAD Standard](@/glossary/aiad.md) -- Agent design specification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

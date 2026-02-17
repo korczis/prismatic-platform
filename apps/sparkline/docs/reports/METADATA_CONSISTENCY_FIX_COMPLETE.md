@@ -149,3 +149,10 @@ The fixes maintain all existing error handling patterns while improving semantic
 - [x] No breaking changes
 
 **BRAVO SQUAD MISSION COMPLETE** 🎯
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

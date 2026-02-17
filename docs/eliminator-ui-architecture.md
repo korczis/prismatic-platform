@@ -403,3 +403,10 @@ Desktop (>1024px):
 **Last Updated**: 2025-10-19
 **Author**: Claude (Anthropic AI)
 **Status**: Production Ready
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -293,3 +293,10 @@ The following documents must be updated to reference this ADR and the new workfl
 **Timeline:** 4 weeks  
 **Dependencies:** ADR-0002, ADR-0009, ADR-0036  
 **Review Date:** 2025-02-11
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -154,3 +154,10 @@ author: system
 - **ADR-0002**: Alpine workflow - incremental phases
 - **ADR-0016**: Extends UI architecture appropriately  
 - **ADR-0020**: Complements ExDocs integration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

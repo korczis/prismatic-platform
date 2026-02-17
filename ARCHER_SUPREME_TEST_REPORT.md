@@ -20,3 +20,10 @@
 4. Celebrate ARCHER SUPREME 100% coverage achievement!
 
 ========================================
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

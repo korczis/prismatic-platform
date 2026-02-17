@@ -127,3 +127,10 @@ Traits can be combined to create realistic agent personalities that evolve based
 ## License
 
 Part of the Prismatic Platform. See main repository for license information.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

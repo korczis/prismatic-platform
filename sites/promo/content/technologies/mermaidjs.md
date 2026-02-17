@@ -222,3 +222,10 @@ Mermaid.js was chosen for its browser-native rendering (no server dependencies),
 - Documentation across all 90 Prismatic Platform applications uses Mermaid diagrams
 - [prismatic_web](@/apps/prismatic-web.md) - LiveView dashboards with embedded Mermaid architecture diagrams
 - [prismatic_perimeter](@/apps/prismatic-perimeter.md) - EASM pipeline visualization using sequence diagrams
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

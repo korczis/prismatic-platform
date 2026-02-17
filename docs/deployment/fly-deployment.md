@@ -450,3 +450,10 @@ fly scale memory 1024
 **Production URL**: https://prismatic-osint-platform.fly.dev
 
 **Mission Status**: ✅ COMPLETE - Platform deployed with tactical excellence.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

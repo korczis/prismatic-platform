@@ -844,3 +844,10 @@ The steady-state phase revealed the true value of the system: zero QDP introduct
 - [Epistemic Framework](@/lab/epistemic-framework.md) -- Epistemic quality correlates with code quality
 - [Drift Detection](@/lab/drift-detection.md) -- Quality drift is one category of drift detected
 - [Formal Verification](@/lab/formal-verification.md) -- Formal proofs complement quality metrics
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

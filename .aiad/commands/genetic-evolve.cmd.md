@@ -282,3 +282,10 @@ alias Prismatic.Evolution.GeneticEvolver
 **Classification**: EVOLUTIONARY AUTOMATION | **Authority**: TACTICAL
 **Created**: 2025-12-23 | **Origin**: AIAD Auto-Evolution Session Reflection
 **Integration**: Mendelize, spec_coverage mix task, type-annotation-analyst agent
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

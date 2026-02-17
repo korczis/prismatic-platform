@@ -245,3 +245,10 @@ Leon CANNOT skip Matylda for MEDIUM+ risk operations.
 **Version**: 1.0.0
 **Created**: 2025-12-15
 **Author**: Claude (Anthropic)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

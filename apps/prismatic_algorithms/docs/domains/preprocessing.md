@@ -529,3 +529,10 @@ end
 2. Vaswani, A. et al. (2017). "Attention Is All You Need" (Positional Encoding)
 3. Zheng, A. & Casari, A. (2018). "Feature Engineering for Machine Learning"
 4. Kuhn, M. & Johnson, K. (2013). "Applied Predictive Modeling"
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

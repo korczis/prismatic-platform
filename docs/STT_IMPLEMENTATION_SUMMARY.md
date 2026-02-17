@@ -100,3 +100,10 @@ Based on "dotahovací prompt", focus should shift to:
 **Implementation Date**: 2025-10-12
 **Lead**: Kilo Orchestrator
 **Status**: STT Core Complete, Ready for System-Wide Hardening
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

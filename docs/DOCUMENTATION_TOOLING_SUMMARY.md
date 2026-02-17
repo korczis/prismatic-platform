@@ -428,3 +428,10 @@ This implementation follows the alpine-climbing methodology by providing small, 
 ---
 
 *This documentation tooling implementation ensures the Sig project maintains the highest standards of documentation quality and architectural decision tracking, supporting both human developers and AI agents in collaborative development workflows.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -748,3 +748,10 @@ state = Sync.create_knowledge(node, domain, data)
 **Document Version**: 1.0.0
 **Last Updated**: 2026-01-26
 **Author**: Strategic Command / Quebec Squad
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

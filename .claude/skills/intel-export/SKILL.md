@@ -58,3 +58,10 @@ Platform knowledge base.
 
 **Migration Information**: - **Source**: .claude/commands/intel_export.md - **Migrated**:
 2025-11-13T00:00:00Z - **Tool**: ARCHER SUPREME Manual Migration (Wave 3) - **AIAD Version**: 1.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

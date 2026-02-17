@@ -207,3 +207,10 @@ Make a test API call to create a checkout session and verify it uses the correct
 
 ## Phase 2 Complete
 Product mapping seeding is configured and should be running automatically. The system uses `ProductMappingSeederWorker` to seed mappings on startup. Verification commands provided above to confirm successful seeding.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

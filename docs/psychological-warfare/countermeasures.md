@@ -198,3 +198,10 @@ The countermeasures system provides:
 ---
 
 *The Psychological Warfare Countermeasures system provides comprehensive protection against manipulation and influence operations through detection, response, and resilience-building capabilities.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

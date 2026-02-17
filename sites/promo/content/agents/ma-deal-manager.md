@@ -165,3 +165,10 @@ Each deal receives a composite risk score based on multiple dimensions.
 ## Enforcement
 
 The M&A Deal Manager operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No deal advances to the next phase without satisfying all gate criteria. Due diligence workstreams must reach minimum completeness thresholds before the DD phase can close. All intelligence findings require source provenance (NABLA Provenance Mandatory). Risk scores below critical thresholds block deal progression without exception. Every deal action is recorded in an immutable [audit trail](@/glossary/audit-trail.md) with timestamps and actor identification.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

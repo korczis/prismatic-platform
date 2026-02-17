@@ -181,3 +181,10 @@ Each application document follows a consistent structure for clarity and compara
 ---
 
 *These applications demonstrate the transformative potential of the Prismatic framework across industries, providing concrete examples of how autonomous agent systems can solve real-world business challenges while delivering measurable value and competitive advantage.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

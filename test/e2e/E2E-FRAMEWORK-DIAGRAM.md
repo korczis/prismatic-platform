@@ -375,3 +375,10 @@ Target full suite: 2-3 hours (400+ tests)
 **Version**: 1.0.0
 **Framework**: PrismaticPlatform.E2ECase
 **Coverage Target**: 400+ tests, 83% platform
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

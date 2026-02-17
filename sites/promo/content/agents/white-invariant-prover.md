@@ -296,3 +296,10 @@ The progressive methodology is designed for performance: L0 and L1 verification 
 - [Trinity Gate](@/glossary/trinity-gate.md) -- Three-layer validation for proof artifacts
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework governing invariant claims
 - [Dialyzer](@/glossary/dialyzer.md) -- Erlang type analysis used for L0 verification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

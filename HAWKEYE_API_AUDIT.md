@@ -254,3 +254,10 @@ All current Hawkeye API routes are functional and should be kept:
 
 The Hawkeye API is in good shape with all production endpoints properly implemented. The only recommended removal is the test page endpoint. The platform correctly follows the HEADLESS_ARCHITECTURE with no UI routes remaining.
 </content>
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

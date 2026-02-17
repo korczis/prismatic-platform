@@ -113,3 +113,10 @@ end
 *Generated: 2026-02-04*
 *Change Type: Compilation Fix*
 *Pattern: PATH A - Code.ensure_loaded? Guards*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

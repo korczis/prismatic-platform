@@ -158,3 +158,10 @@ All requirements from the specification have been validated:
 - ✅ Error handling is consistent and clear
 
 The integration is ready for production deployment.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

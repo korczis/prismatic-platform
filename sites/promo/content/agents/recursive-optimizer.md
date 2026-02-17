@@ -84,3 +84,10 @@ The [mycelial network](@/glossary/mycelial-network.md) provides the communicatio
 ## Enforcement
 
 Optimization recommendations are held to the [NO MERCY](@/glossary/no-mercy.md) standard: every recommendation must include quantitative evidence from execution trace analysis, predicted impact with confidence intervals, and a validation plan for measuring actual outcomes. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that optimization claims are verified through measurement rather than assumption. The [Trinity Gate](@/glossary/trinity-gate.md) validates that optimization changes maintain structural consistency, logical correctness, and formal safety properties before they are applied to production systems.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

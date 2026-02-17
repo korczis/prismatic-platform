@@ -197,3 +197,10 @@ The BEAM was chosen as the Prismatic Platform's runtime because its design prope
 - [prismatic_agents](@/apps/prismatic-agents.md) - 404+ agents running as supervised BEAM processes
 - [prismatic_web](@/apps/prismatic-web.md) - Phoenix web server leveraging BEAM's concurrent connection handling
 - [prismatic_safety](@/apps/prismatic-safety.md) - Quality monitoring processes using BEAM's Observer integration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

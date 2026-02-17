@@ -156,3 +156,10 @@ end
 ## Enforcement
 
 The quality-enforcement-commander embodies the [NO MERCY](@/glossary/no-mercy.md) doctrine at its most literal: zero quality violations are accepted, zero exceptions are granted, and zero deferrals are permitted. Every enforcement action is tracked, measured, and auditable. The [Trinity Gate](@/glossary/trinity-gate.md) validates the enforcement system's own consistency, ensuring that quality standards are applied uniformly across all domains and applications.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

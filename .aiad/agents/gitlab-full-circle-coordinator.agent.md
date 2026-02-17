@@ -278,3 +278,10 @@ mycelial_propagation:
 **Authority**: Strategic coordination with tactical autonomy
 **Doctrine**: NO MERCY, NO DOUBTS
 **Mission**: Complete GitLab ecosystem integration with AIAD intelligence
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

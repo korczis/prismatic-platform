@@ -228,3 +228,10 @@ scenarios[0m
 
 [38;2;248;248;242mEach phase builds on the previous one, ensuring a solid foundation before moving
 to more advanced testing techniques.[0m
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

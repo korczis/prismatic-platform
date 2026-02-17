@@ -32,3 +32,10 @@ Prismatic applies **AI-powered discourse analysis to identify bias, framing tact
 🚀 **Enhance media accuracy and credibility with AI-powered language insights.**
 
 🔗 [Explore other applications](/docs/applications/readme.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

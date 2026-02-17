@@ -661,3 +661,10 @@ For technical support, questions, or contributions:
 **Confidence Level**: MAXIMUM (ARCHER LEVEL) 🎯
 
 *Through supreme coordination, archer-level confidence, and legendary execution - the impossible becomes inevitable.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

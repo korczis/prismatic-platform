@@ -198,3 +198,10 @@ The system automatically maintains only the 10 most recent analyses per workspac
 
 **Audit performed by**: Claude (AI Assistant)
 **Audit methodology**: Code analysis, configuration review, API documentation inspection
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -86,3 +86,10 @@ Pipeline throughput scales horizontally through the BEAM's process model. Each r
 ## Enforcement
 
 All reasoning conclusions are held to the [NO MERCY](@/glossary/no-mercy.md) standard: incomplete reasoning chains are rejected, unsupported confidence claims are blocked, and reasoning that bypasses paradigm-appropriate validation is prohibited. The [NO DOUBTS](@/glossary/no-doubts.md) principle mandates that every conclusion carries traceable provenance from evidence through reasoning steps to final determination. The [NABLA Infinity](@/glossary/nabla-infinity.md) framework governs the entire reasoning process, with particular emphasis on [signal plurality](@/glossary/signal-plurality.md) (no conclusion from a single evidence source), [contradiction preservation](@/glossary/contradiction-preservation.md) (disagreements are surfaced, not hidden), and [provenance mandatory](@/glossary/provenance-mandatory.md) (every step is traceable).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

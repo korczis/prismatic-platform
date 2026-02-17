@@ -255,3 +255,10 @@ Rate limiting works in concert with several other traffic management patterns:
 - [Architecture](@/architecture/_index.md) - Traffic management architecture
 - [Apps](@/apps/_index.md) - Prismatic API gateway application
 - [Technologies](@/technologies/_index.md) - Hammer library and rate limiting infrastructure
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

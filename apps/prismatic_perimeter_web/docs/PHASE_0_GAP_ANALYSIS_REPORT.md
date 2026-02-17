@@ -280,3 +280,10 @@ vulnerability_path  GET   /api/v1/vulnerabilities/:id            PrismaticPerime
 **Execution Authority**: ARCHER SUPREME - Zero Bypass Protocol
 **Proof Pack Series**: Phase 0 of 3 (Phase 0, 3, 4, 5 expected)
 **Location**: `apps/prismatic_perimeter_web/docs/PHASE_0_GAP_ANALYSIS_REPORT.md`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

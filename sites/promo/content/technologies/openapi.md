@@ -206,3 +206,10 @@ The Prismatic Platform chose OpenAPI as the primary API specification because it
 - [prismatic_api](@/apps/prismatic-api.md) - The auto-introspecting REST API gateway on port 4004
 - [prismatic_web](@/apps/prismatic-web.md) - The main web application whose facades are exposed through the API
 - [prismatic_storage_core](@/apps/prismatic-storage-core.md) - Storage abstractions whose traits are discoverable via the scanner
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

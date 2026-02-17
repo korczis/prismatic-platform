@@ -755,3 +755,10 @@ Meta-evolution generates:
 **Version**: 2.0.0 with GitLab-Native + AIAD-Integrated capabilities
 
 *The /meta-evolve command enables the evolution system to evolve itself with full GitLab observability and AIAD ecosystem statistics tracking.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

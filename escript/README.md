@@ -179,3 +179,10 @@ When adding new scripts:
 
 - [Project Documentation](../CLAUDE.md) - Main project documentation
 - [Development Guidelines](../README.md) - Development setup and guidelines
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

@@ -273,3 +273,10 @@ S pokrokem v našem porozumění mozku a narativity se otevírají další možn
 - **Transderivační vyhledávání** - nevědomý proces hledání významů a asociací v paměti - [Odkaz do glosáře](/glossary/transderivational_search.md)
 - **Verbálně přístupná paměť (VAM)** - explicitní, vyprávěcí forma paměti - [Odkaz do glosáře](/glossary/verbally_accessible_memory.md)
 - **Vtělená kognice (Embodied cognition)** - teorie, že kognice je hluboce ovlivněna fyzickým tělem - [Odkaz do glosáře](/glossary/embodied_cognition.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

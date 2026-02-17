@@ -350,3 +350,10 @@ External service responses are mocked for:
 **Last Updated**: 2026-02-17
 **Maintainer**: ARCHER SUPREME Integration
 **Status**: Production Ready
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../../../docs/ghl/README.md)

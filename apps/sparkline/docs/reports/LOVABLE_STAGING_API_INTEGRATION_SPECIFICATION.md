@@ -476,3 +476,10 @@ curl -X POST https://api.viral.expert/api/v1/analyze_jwt \
 ---
 
 **END OF SPECIFICATION**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

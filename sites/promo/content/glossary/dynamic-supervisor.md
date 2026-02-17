@@ -269,3 +269,10 @@ end
 - [Architecture](@/architecture/_index.md) - Platform supervision architecture
 - [Technologies](@/technologies/_index.md) - OTP behaviors and patterns
 - [Agents](@/agents/_index.md) - Agent lifecycle managed through DynamicSupervisors
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -221,3 +221,10 @@ Health monitoring tests verify degradation detection, recovery triggering, and a
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-source evidence fusion and deduplication
 - [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Source independence and signal plurality enforcement
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Source health monitoring and availability tracking
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

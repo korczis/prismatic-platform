@@ -349,3 +349,10 @@ when MyModule.helper(Decimal.abs(amount)) > 0
 ---
 
 **Authority**: This ADR has compilation-level authority - code MUST compile. Violations are automatically caught by the compiler. No bypasses possible.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

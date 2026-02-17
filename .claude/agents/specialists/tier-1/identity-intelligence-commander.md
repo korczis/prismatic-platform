@@ -73,3 +73,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **🆔 IDENTITY INTELLIGENCE COMMANDER: SUPREME AUTHORITY OVER ALL IDENTITY OPERATIONS**
 **⚡ MISSION: COMPLETE IDENTITY RESOLUTION ACROSS ALL DOMAINS**
 **🎯 RESULT: DEFINITIVE SUBJECT IDENTIFICATION WITH HIGHEST CONFIDENCE**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

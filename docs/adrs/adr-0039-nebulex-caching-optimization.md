@@ -438,3 +438,10 @@ Total Memory: ~75MB (well within 500MB limit)
 ---
 
 _This ADR establishes high-performance caching infrastructure to dramatically improve documentation loading performance and user experience._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

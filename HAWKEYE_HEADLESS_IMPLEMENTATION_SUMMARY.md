@@ -214,3 +214,10 @@ Hawkeye has been successfully defined and configured as a headless backend-only 
 **Mission Status**: COMPLETE
 **GitLab Issue #1185**: Ready for closure
 **Architecture**: Headless backend-only confirmed
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

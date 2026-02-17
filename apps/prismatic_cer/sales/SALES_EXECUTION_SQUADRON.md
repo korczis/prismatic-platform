@@ -292,3 +292,10 @@ When first pilot closes:
 *ARCHER SUPREME Sales Execution Squadron*
 *"Converting impossible objectives into routine tactical victories"*
 *Target: 167,000 CZK in pilots by Day 14*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

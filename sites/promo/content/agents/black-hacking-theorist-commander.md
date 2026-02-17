@@ -111,3 +111,10 @@ The Black Team operates under the strictest isolation constraints in the platfor
 ## Enforcement
 
 The Black Hacking Theorist Commander operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine with MAXIMUM isolation override. All analytical operations are constrained to synthetic data and theoretical modeling. No output leaves the Black domain without passing through the [Black Abstraction Enforcer](@/agents/black-abstraction-enforcer.md)'s four-level filter chain. Automated ethics checks run continuously and have authority to immediately halt any operation flagged for ethical concern. The [Trinity Gate](@/glossary/trinity-gate.md) validates that threat model conclusions maintain structural consistency with the attack taxonomy, logical consistency with modeled adversarial capabilities, and formal correctness of impact assessment methodology. The [NABLA Infinity](@/glossary/nabla-infinity.md) framework ensures that threat assessments carry explicit confidence scores and that multiple independent analytical approaches support each high-severity finding.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -209,3 +209,10 @@ Phase 2 has been successfully implemented with all requirements met. The system 
 **Lines of Code**: ~800
 **Test Coverage**: 100% of critical paths
 **Status**: ✅ COMPLETE AND OPERATIONAL
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

@@ -319,3 +319,10 @@ HALF_OPEN --[probe failure]--> OPEN
 ---
 
 *Tri-System Membrane: isolation preserves correctness, bridges enable intelligence.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

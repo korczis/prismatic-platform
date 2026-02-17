@@ -336,3 +336,10 @@ For issues or questions about benchmarking:
 ---
 
 **Built for production. Optimized for compliance. Ready for scale.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

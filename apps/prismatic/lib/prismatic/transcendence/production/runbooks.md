@@ -727,3 +727,10 @@ iex> Prismatic.Transcendence.Production.Alerting.update_alerting_config(%{
 - **Classification**: TRANSCENDENCE OPERATIONAL PROCEDURES
 
 *This document contains critical operational procedures for the Transcendence system. Ensure all operators are trained and familiar with these procedures before performing any production operations.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../../docs/ghl/README.md)

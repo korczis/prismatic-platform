@@ -123,3 +123,10 @@ Precisely defined lines covering clearly:
 - ❗ **Never decrease quality of code**:
     - Maintain or improve documentation, tests, doctests, specs.
     - Never compromise professional quality.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

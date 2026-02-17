@@ -406,3 +406,10 @@ end
 ---
 
 **Built with TACTICAL PRECISION for enterprise SaaS security.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

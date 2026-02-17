@@ -162,3 +162,10 @@ mix benchmark.startup --check-regression
 
 **Built with NO MERCY, NO DOUBTS.**
 **Performance is not optional.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

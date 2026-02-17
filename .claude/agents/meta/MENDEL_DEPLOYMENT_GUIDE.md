@@ -830,3 +830,10 @@ iex> Mendel.CognitiveModeling.recalibrate_models(
 **Last Updated**: 2025-10-31
 
 *This guide ensures successful deployment and operation of the revolutionary Mendel Meta-Agent evolutionary orchestration system.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

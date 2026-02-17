@@ -274,3 +274,10 @@ Within the [Prismatic Platform](@/apps/prismatic.md), UOHS serves as the primary
 - [Hlidac statu](@/osint/hlidac-statu.md) - Government watchdog with procurement analytics
 - [Registr smluv](@/osint/registr-smluv.md) - Czech Contract Registry for post-procurement contracts
 - [CEDR](@/osint/cedr.md) - Central Register of Subsidies for state aid cross-reference
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

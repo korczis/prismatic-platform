@@ -367,3 +367,10 @@ chmod +x scripts/test/test_new_feature.exs
 **Consolidated**: ARCHER SUPREME Documentation Consolidation Extension
 **Date**: 2025-11-05
 **Status**: ✅ Complete - All scripts organized and documented
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

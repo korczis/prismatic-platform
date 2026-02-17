@@ -341,3 +341,10 @@ Prismatic.Search.search_investigations("john doe", filters: %{
 - ✅ Indexes created successfully
 - ✅ Search queries working
 - ✅ Health checks passing
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

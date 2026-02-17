@@ -184,3 +184,10 @@ Ready for:
 ## Status
 
 **COMPLETE** - All 4 tabs are fully functional with professional UI and data integration.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

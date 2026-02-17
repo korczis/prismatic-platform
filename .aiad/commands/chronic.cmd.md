@@ -198,3 +198,10 @@ Based on manual verification from ARCHER SUPREME session:
 **Enhanced DX Impact**: Transform documentation maintenance from reactive manual process to proactive automated intelligence system based on real-world ARCHER SUPREME session learnings.
 
 *Command evolved from ARCHER SUPREME documentation alignment mission experience to provide enhanced aid and developer experience through intelligent automation.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

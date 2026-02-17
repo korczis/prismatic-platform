@@ -169,3 +169,10 @@ Both endpoints have **IDENTICAL** authentication requirements:
 3. User must be member of the workspace
 
 The 401 error is caused by using an invalid test token ("test-token") instead of a properly signed JWT from Guardian.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

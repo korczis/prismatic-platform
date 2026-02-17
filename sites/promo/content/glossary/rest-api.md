@@ -244,3 +244,10 @@ GET /api/v1/assets?type=domain&sort=-risk_score&limit=20&after=abc123
 
 - [Architecture](@/architecture/_index.md) - API architecture design
 - [Applications](@/apps/_index.md) - Prismatic API application details
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

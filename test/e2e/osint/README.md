@@ -393,3 +393,10 @@ All 60 E2E tests implemented with:
 *Generated: 2025-11-27*
 *Squadron: CHARLIE SQUAD*
 *Platform: Prismatic OSINT*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -98,3 +98,10 @@ Cache warming runs during platform startup, pre-compiling frequently-used workfl
 ## Enforcement
 
 Compilation operations comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine -- bytecode that fails verification against the source specification is rejected, and optimization passes that introduce correctness bugs are immediately disabled and flagged for investigation. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that every compiled artifact includes verification evidence demonstrating semantic equivalence with its source specification. The [Trinity Gate](@/glossary/trinity-gate.md) validates compilation outputs through structural consistency (bytecode instruction sequence is well-formed), logical consistency (data flow types match across instruction boundaries), and formal necessity (compiled behavior matches specification for all valid inputs).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -177,3 +177,10 @@ The Cloudinary gateway implementation is:
 - ✅ **Reversible** with instant rollback
 
 The implementation follows all strategic requirements and is ready for production deployment.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

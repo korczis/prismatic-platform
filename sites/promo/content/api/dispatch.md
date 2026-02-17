@@ -314,3 +314,10 @@ Individual endpoints may override these defaults. Check the `rate_limit` field i
 The generic dispatch architecture embodies the [No Mercy](@/glossary/no-mercy.md) principle: every function exposed through the API must have a complete `@spec`, proper `@doc`, and pass through the [Trinity Gate](@/glossary/trinity-gate.md) verification. Functions without type specifications are excluded from discovery. Functions without documentation are flagged for correction. There are no half-measures in API exposure.
 
 The `safe_apply/3` wrapper ensures that no single API call can destabilize the platform. Process isolation through `Task.async` means a crashing function kills only its own process, not the dispatch controller. The timeout mechanism prevents long-running operations from consuming connection pool resources. The [AIAD](@/glossary/aiad.md) agent framework monitors dispatch telemetry and automatically flags endpoints with high error rates or degrading performance.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

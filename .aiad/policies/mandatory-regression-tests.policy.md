@@ -138,3 +138,10 @@ Regression tests:
 **This policy is effective immediately and applies to all platform operations.**
 
 *Last Updated: 2026-01-30*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -62,3 +62,10 @@ curl -s -H "PRIVATE-TOKEN: $(printenv GITLAB_TOKEN)" ...
 ---
 
 *This is a declarative policy. Enforcement is handled by security gates and monitoring.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

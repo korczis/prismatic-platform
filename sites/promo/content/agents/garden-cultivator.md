@@ -110,3 +110,10 @@ The [NABLA Infinity](@/glossary/nabla-infinity.md) framework's Time Decay axiom 
 - [**gardener-supreme**](@/agents/gardener-supreme.md) (L3) - Strategic oversight directing the Cultivator's maintenance priorities
 - [**garden-analyzer**](@/agents/garden-analyzer.md) (L3) - Analytical assessment consuming Cultivator health and freshness data
 - [**garden-explorer-agent**](@/agents/garden-explorer-agent.md) (L3) - Navigation capabilities operating on synchronized and maintained repository content
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -198,3 +198,10 @@ mix compile
 **JWT COMPLIANCE**: Single authority established for both endpoints  
 **EVIDENCE**: All changes documented with exact file paths and line numbers  
 **NEXT ACTION**: Ready for STEP 2 implementation when authorized
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

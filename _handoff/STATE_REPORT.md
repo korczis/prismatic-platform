@@ -183,3 +183,10 @@ Pro více informací viz `README.md` a `CLAUDE.md` v root snapshot.
 **Vytvořeno**: HAWKEYE Snapshot System (Mix Task)
 **Klasifikace**: Development Documentation
 **Účel**: External Code Analysis & Review
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

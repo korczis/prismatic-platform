@@ -224,3 +224,10 @@ Supreme Coordinator (Command Authority)
 4. Generate comprehensive intelligence products for strategic decision-making
 
 **Mission Timeline**: Active analysis in progress with real-time intelligence gathering and strategic assessment delivery.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

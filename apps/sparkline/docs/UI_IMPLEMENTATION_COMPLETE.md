@@ -214,3 +214,10 @@ The implementation successfully bridges the gap between:
 - Existing authentication system
 
 All code is **production-ready**, **fully compilable**, and **integrated with real engine functions**. No mocks or placeholders were used - this is a complete, working implementation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

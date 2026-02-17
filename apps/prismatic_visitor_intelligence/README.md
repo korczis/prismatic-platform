@@ -1,9 +1,14 @@
 # Prismatic Visitor Intelligence
+## Abstract
+
+[PROMPT: Describe this application.]
+
+
 
 > High-throughput visitor data ingestion and intelligence platform for behavioral analysis and profiling.
 
-[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
-[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 [![Status](https://img.shields.io/badge/Status-production-green.svg)]()
 [![Domain](https://img.shields.io/badge/Domain-intelligence-blue.svg)]()
 
@@ -61,21 +66,21 @@
   url: "https://example.com/products",
   timestamp: DateTime.utc_now()
 })
-```
+```elixir
 
 ### Get Visitor Profile
 
 ```elixir
 {:ok, profile} = PrismaticVisitorIntelligence.get_profile("v_123")
 # => %{sessions: 15, pages_viewed: 45, interests: [:tech, :finance], ...}
-```
+```text
 
 ### Analyze Behavior
 
 ```elixir
 {:ok, analysis} = PrismaticVisitorIntelligence.analyze("v_123")
 # => %{engagement: :high, intent: :purchase, score: 85}
-```
+```text
 
 ### Stream Processing
 
@@ -83,13 +88,13 @@
 PrismaticVisitorIntelligence.stream_events(fn event ->
   process_event(event)
 end)
-```
+```text
 
 ---
 
 ## Architecture
 
-```
+```elixir
 lib/prismatic_visitor_intelligence/
 ├── application.ex      # OTP Application
 ├── broadway/
@@ -100,7 +105,7 @@ lib/prismatic_visitor_intelligence/
 │   └── behavioral.ex   # Behavior analysis
 └── intelligence/
     └── generator.ex    # Intelligence output
-```
+```text
 
 ---
 
@@ -113,6 +118,18 @@ lib/prismatic_visitor_intelligence/
 | Profile Build | <500ms |
 
 ---
+
+
+---
+
+## 5. Platform Integration
+
+This application is deeply integrated into the Prismatic Platform ecosystem:
+
+- **[Glossary (docs/PLATFORM_GLOSSARY.md)]**: Technical terminology used in this application is defined in the centralized platform glossary.
+- **[Prismatic Academy (/academy)]**: Interactive learning paths and tutorials for this component are available in the Academy.
+- **[Prismatic Labs (/labs)]**: Experimental configurations and stress-testing scenarios for this application can be launched in the Labs.
+- **[Prismatic IDE (/ide)]**: Open this application's source code in the integrated development environment for live modification.
 
 ## Testing
 
@@ -143,3 +160,14 @@ mix test --cover
 ---
 
 **Part of the [Prismatic Platform](../../README.md)** - Enterprise-grade unified intelligence operations platform.
+
+---
+---
+---
+---
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

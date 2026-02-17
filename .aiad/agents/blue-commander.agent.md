@@ -289,3 +289,10 @@ intelligence_fusion:
 **Domain**: Epistemic Defense | **Intelligence**: Defensive Posture Synthesis
 
 *Strategic defensive coordinator providing unified epistemic posture assessment through evidence synthesis from Blue Team specialist agents, grounded in NABLA axioms and integrated with cross-team interfaces.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

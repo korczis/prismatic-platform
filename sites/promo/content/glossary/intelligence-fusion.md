@@ -256,3 +256,10 @@ end
 - [Architecture](@/architecture/_index.md) - Intelligence fusion architecture and data flow
 - [Technologies](@/technologies/_index.md) - Fusion processing technology stack
 - [Capabilities](@/capabilities/_index.md) - Intelligence and analysis capabilities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

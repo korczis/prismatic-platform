@@ -235,3 +235,10 @@ end
 - [Technologies](@/technologies/_index.md) - Elixir language features and idioms
 - [Architecture](@/architecture/_index.md) - Pipeline-oriented design patterns
 - [Capabilities](@/capabilities/_index.md) - Platform capabilities built through function composition
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

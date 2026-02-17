@@ -253,3 +253,10 @@ The Perimeter Standalone application now has a **production-ready strict warning
 **Author**: ARCHER SUPREME Agent
 **Classification**: TECHNICAL PROOF
 **Status**: MISSION COMPLETE ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

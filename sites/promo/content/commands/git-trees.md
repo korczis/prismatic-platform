@@ -236,3 +236,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/ecosystem](@/commands/ecosystem.md) - Platform ecosystem overview and status monitoring
 - [/analyze](@/commands/analyze.md) - System architecture analysis with dependency mapping
 - [/inject](@/commands/inject.md) - AIAD injection coordination for pattern and agent deployment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

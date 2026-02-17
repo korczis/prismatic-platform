@@ -289,3 +289,10 @@ OVERRIDE_WORKSPACE_ID=550e8400-e29b-41d4-a716-446655440000 \
 
 **ARCHER SUPREME AUTHORITY**
 Zero unproven claims | 100% evidence-based analysis | Legendary tactical brilliance demonstrated
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

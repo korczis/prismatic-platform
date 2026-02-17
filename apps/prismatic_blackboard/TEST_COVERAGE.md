@@ -361,3 +361,10 @@ When adding new features to PrismaticBlackboard:
 **Last Updated**: 2025-11-17
 **Version**: 1.0.0
 **Test Suite Maturity**: Production-Ready
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -183,3 +183,10 @@ live "/perimeter/alerts", PerimeterLive.AlertManager, :index
 
 ## Conclusion
 The implementation provides a production-ready continuous monitoring dashboard with enterprise-grade features including real-time updates, comprehensive change tracking, alert management, and extensive visualization capabilities. The system is built for scalability and can handle thousands of concurrent monitoring targets with sub-second update latency.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

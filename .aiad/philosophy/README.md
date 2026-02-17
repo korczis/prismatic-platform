@@ -167,3 +167,10 @@ Agents implementing the Neuroevolution Doctrine:
 **Authority**: Prismatic Neuroevolution Doctrine
 **Implementation**: AIAD Evolutionary Architecture v1.0
 **Status**: Foundational Specification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

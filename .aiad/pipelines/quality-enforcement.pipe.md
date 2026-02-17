@@ -205,3 +205,10 @@ quality assessment - Performance Engineers for regression prevention
 
 **ENFORCEMENT NOTICE**: This pipeline is MANDATORY for ALL quality debt elimination. NO exceptions
 permitted. Quality violations trigger immediate escalation to Supreme Command.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

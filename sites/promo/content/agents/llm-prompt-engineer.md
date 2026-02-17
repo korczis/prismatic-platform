@@ -100,3 +100,10 @@ Prompt injection defense is particularly important in the Prismatic Platform whe
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that all platform LLM interactions use optimized prompt templates from the managed library. Ad-hoc prompt construction is prohibited for production operations. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that prompt optimization decisions are backed by measured quality data from A/B tests or benchmark evaluations, not subjective assessments of prompt quality.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

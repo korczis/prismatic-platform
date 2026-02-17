@@ -360,3 +360,10 @@ The blackboard system now provides both a sophisticated LiveView dashboard and a
 ---
 
 *This implementation follows strict architectural principles while maintaining full compatibility with the existing Sig blackboard system and ADR-0010 requirements.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../ghl/README.md)

@@ -93,3 +93,10 @@ Legal document intelligence feeds provide structured data feeds from extracted l
 ## Enforcement
 
 All legal extraction operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No extracted data is released without validation against the source document. Entity extraction must include confidence scores that reflect the extraction methodology's accuracy for each entity type. Legal reference resolution must be verified against the legal reference database. Extraction pipelines must include regression tests that verify continued accuracy when document formats change. Intelligence products derived from legal extraction must carry provenance metadata linking each data element to its source document and extraction method.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

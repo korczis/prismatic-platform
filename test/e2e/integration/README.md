@@ -168,3 +168,10 @@ When adding new integration tests:
 3. Include appropriate tags (`:integration`, `:cross_domain`)
 4. Document integration points in module doc
 5. Add performance assertions where applicable
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

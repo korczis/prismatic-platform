@@ -108,3 +108,10 @@ p:  text-xl/text-lg/text-base with proper leading
 ---
 
 **Mission Complete**: Landing page successfully refactored with Prismatic UI patterns, zero inline styles, and enhanced maintainability.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

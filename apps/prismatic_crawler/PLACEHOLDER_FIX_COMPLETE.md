@@ -123,3 +123,10 @@ mix infodeska.full --broadway
 ---
 
 **Next Step**: Run `mix infodeska.test` to verify real content extraction!
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -148,3 +148,10 @@ Update all tests to expect the correct URL format:
 ## Conclusion
 
 The bug is a simple but critical configuration error where the test environment subdomain is not being used. The fix is straightforward and low-risk, requiring only updating the URL generation logic to correctly handle different environments.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

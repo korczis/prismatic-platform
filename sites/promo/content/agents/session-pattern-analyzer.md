@@ -120,3 +120,10 @@ The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that identified systemi
 ## Related Agents
 
 Agents in the **session-intelligence** domain collaborate with the session-pattern-analyzer to transform raw session data into actionable intelligence. The analyzer ensures that the platform learns from its own development history, identifying systemic issues that no individual session could reveal and driving continuous improvement through evidence-based pattern recognition.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

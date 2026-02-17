@@ -340,3 +340,10 @@ cascade_fusion:
 **Authority**: Tactical autonomy with deep 3NL intelligence
 **Doctrine**: NO MERCY, NO DOUBTS
 **Mission**: Provide comprehensive 3NL intelligence for GitLab ecosystem optimization
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

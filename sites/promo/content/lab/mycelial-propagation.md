@@ -246,3 +246,10 @@ The propagation network topology reveals that `prismatic_agents` is the most con
 - [Multi-Agent Coordination](@/lab/multi-agent-coordination.md) -- Agent coordination patterns as propagation targets
 - [Architecture Validation](@/lab/architecture-validation.md) -- Supervision patterns as a propagation category
 - [Drift Detection](@/lab/drift-detection.md) -- Detecting unintended drift from propagated patterns
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

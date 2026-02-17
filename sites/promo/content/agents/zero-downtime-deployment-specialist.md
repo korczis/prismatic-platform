@@ -370,3 +370,10 @@ The agent optimizes deployment speed while maintaining safety through progressiv
 - [NO MERCY Doctrine](@/glossary/no-mercy.md) -- Zero-tolerance for service disruption
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework for deployment health claims
 - [AIAD Standard](@/glossary/aiad.md) -- Agent specification standard
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

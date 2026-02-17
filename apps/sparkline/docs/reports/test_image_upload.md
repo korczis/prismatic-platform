@@ -77,3 +77,10 @@ tail -f log/dev.log | grep -E "error|warning|vision|image"
 ✅ No JavaScript errors in console
 ✅ Graceful error handling for invalid files
 ✅ Credit usage tracked correctly
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

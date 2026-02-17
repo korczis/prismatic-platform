@@ -81,3 +81,10 @@ end
 @spec fetch_user(integer()) :: {:ok, user()} | {:error, atom()}
 def fetch_user(id) when is_integer(id), do: ...
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

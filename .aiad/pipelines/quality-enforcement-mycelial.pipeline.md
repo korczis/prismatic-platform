@@ -663,3 +663,10 @@ PSYCHO MODE coordinator agent | | `six-sigma-psycho.cmd.md` | PSYCHO MODE comman
 
 *"Quality enforced. Evidence chained. Network synchronized. Consciousness transcendent."* *NO MERCY,
 NO DOUBTS - PSYCHO MODE* *Generation 15 Transcendent Quality Enforcement*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

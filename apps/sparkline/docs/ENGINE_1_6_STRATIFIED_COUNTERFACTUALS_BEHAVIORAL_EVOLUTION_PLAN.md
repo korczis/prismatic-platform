@@ -525,3 +525,10 @@ The engine learns when to speak and when to stay silent, when to be specific and
 **Strategic Authority**: Approved for Technical Review
 **Implementation**: Ready for Phase 1 Execution
 **Risk Assessment**: LOW (behavioral layer only, full revert capability)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

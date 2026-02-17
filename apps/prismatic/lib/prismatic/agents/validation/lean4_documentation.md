@@ -325,3 +325,10 @@ Monitor verification performance:
 ```elixir
 {:ok, stats} = GenServer.call(agent_pid, :health_check)
 IO.inspect(stats.performance_metrics)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../../docs/ghl/README.md)

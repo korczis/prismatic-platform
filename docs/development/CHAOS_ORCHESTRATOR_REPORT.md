@@ -598,3 +598,10 @@ MIX_ENV=test mix test test/chaos/ --warnings-as-errors
 ```
 
 **End of Report**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -174,3 +174,10 @@ The promotion pipeline verifies that experimental code meets full NABLA axiom co
 - [Cross-Pollination Specialist](@/agents/cross-pollination-specialist.md) -- Identifies cross-domain experiment opportunities and pattern transfers
 - [Quality Gates](@/capabilities/quality-gates.md) -- Enforces quality thresholds before experiments can be promoted to production
 - [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Enables diverse experimental approaches across reasoning paradigms
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

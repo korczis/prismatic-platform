@@ -207,3 +207,10 @@ If issues persist after hotfix:
 **Hotfix Status**: READY FOR DEPLOYMENT
 **Risk Level**: LOW (timeout protection only, no logic changes)
 **Rollback Plan**: Revert timeout changes if issues occur
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

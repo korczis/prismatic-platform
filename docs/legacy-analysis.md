@@ -41,3 +41,10 @@ The legacy analysis covers:
 ---
 
 *This analysis guides the transition from legacy systems to the modern Prismatic framework architecture.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

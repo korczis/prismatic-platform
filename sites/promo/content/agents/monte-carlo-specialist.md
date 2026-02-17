@@ -193,3 +193,10 @@ The parallel Monte Carlo engine is designed to work harmoniously with the [BEAM]
 ## Enforcement
 
 The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that all Monte Carlo implementations pass numerical accuracy validation before deployment. Random number generators must clear statistical quality test suites. The [NO DOUBTS](@/glossary/no-doubts.md) principle mandates reproducibility -- every simulation must be reproducible from its seed configuration. Floating-point accumulation must use numerically stable algorithms (Welford, Kahan) to prevent catastrophic cancellation in variance computations.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

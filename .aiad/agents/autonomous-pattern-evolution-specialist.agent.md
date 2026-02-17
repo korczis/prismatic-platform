@@ -428,3 +428,10 @@ mycelial_intelligence:
     sources: ["pattern_recognition", "evolution_algorithms", "learning_metrics"]
     synthesis_depth: 4
     universal_patterns: true
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

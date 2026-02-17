@@ -210,3 +210,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/google-hacking](@/commands/google-hacking.md) - Google dorking and advanced search intelligence extraction
 - [/ma-analyze](@/commands/ma-analyze.md) - Comprehensive M&A analysis including financial, legal and operational review
 - [/osint-engines](@/commands/osint-engines.md) - Multi-engine OSINT source coordination and parallel querying
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

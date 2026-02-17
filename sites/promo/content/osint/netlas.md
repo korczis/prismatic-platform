@@ -272,3 +272,10 @@ Within the [Prismatic Platform](@/apps/prismatic.md), Netlas serves as a supplem
 - [ZoomEye](@/osint/zoomeye.md) - Cyberspace search engine
 - [ONYPHE](@/osint/onyphe.md) - French cyber defense search
 - [SecurityTrails](@/osint/securitytrails.md) - DNS and domain intelligence
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

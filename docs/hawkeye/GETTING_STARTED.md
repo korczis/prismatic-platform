@@ -156,3 +156,10 @@ For issues specific to greenfield Hawkeye:
 - Check logs for `[HAWKEYE]` prefixed messages
 - Verify isolation with `mix hawkeye.isolation.verify`
 - Ensure all environment variables are set correctly
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

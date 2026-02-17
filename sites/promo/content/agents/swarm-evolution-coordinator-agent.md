@@ -115,3 +115,10 @@ The Swarm Evolution Coordinator tracks ecosystem-wide fitness metrics that quant
 ## Related Agents
 
 The Swarm Evolution Coordinator works under the strategic direction of the [supreme-commander](@/agents/supreme-commander.md) and [supreme-coordinator](@/agents/supreme-coordinator.md), which set evolutionary priorities and resource allocations. The [trinity-integration-coordinator](@/agents/trinity-integration-coordinator.md) provides formal verification support for evolution safety proofs. The [systematic-verifier](@/agents/systematic-verifier.md) validates that evolutionary changes do not introduce regressions in system behavior.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

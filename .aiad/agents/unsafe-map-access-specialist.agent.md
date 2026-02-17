@@ -730,3 +730,10 @@ session_metrics:
 2. **Pattern consistency**: Same transformation across related patterns
 3. **Immediate verification**: `mix compile` after each file
 4. **Session documentation**: Capture patterns for future automation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

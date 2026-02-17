@@ -354,3 +354,10 @@ The `--warnings-as-errors` flag ensures that a missing behaviour callback implem
 - [Architecture](@/architecture/_index.md) - Platform architecture overview and behaviour-based contracts
 - [Technologies](@/technologies/_index.md) - Technology stack details and OTP behaviour usage
 - [Agents](@/agents/_index.md) - Agent specifications implementing PrismaticAgents.AgentBehaviour
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -95,3 +95,10 @@ BRAVO SQUAD has successfully identified and fixed the runtime issue. Decision Ga
 
 *BRAVO SQUAD - Runtime Investigation Complete*
 *2025-01-01*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

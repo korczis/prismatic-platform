@@ -151,3 +151,10 @@ Navigation links are automatically generated and include:
 **Last Updated**: December 19, 2024
 **Current Version**: 0.2.0
 **Total Versions**: 3
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

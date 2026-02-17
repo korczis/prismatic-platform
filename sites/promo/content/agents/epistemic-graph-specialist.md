@@ -101,3 +101,10 @@ The Epistemic Graph Specialist operates under [NO MERCY, NO DOUBTS](@/glossary/n
 - [**evidence-enforcement-agent**](@/agents/evidence-enforcement-agent.md) (L3) - Evidence quality enforcement and formal validation
 - [**formal-validator**](@/agents/formal-validator.md) (L3) - Formal proofs for graph structural properties
 - [**blue-signal-aggregator**](@/agents/blue-signal-aggregator.md) (L2) - Cross-domain signal correlation feeding the belief network
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -701,3 +701,10 @@ Blackboard.append("workflow:#{workflow_id}:results", agent_result)
 
 *All examples tested and verified for AIAD Agent Network MVP (RC2)*
 *Last Updated: 2025-11-24*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

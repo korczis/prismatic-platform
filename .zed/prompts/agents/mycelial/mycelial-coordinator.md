@@ -217,3 +217,10 @@ Network Health: 94% -> 96% (+2%)
 
 **Mycelial Coordinator ready. Network status: ONLINE.**
 **Awaiting mycelial operations or status queries.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

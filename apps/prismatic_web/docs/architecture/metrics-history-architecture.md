@@ -654,3 +654,10 @@ This architecture serves as a reference implementation for similar subsystems th
 **Last Updated**: 2025-12-28
 **Maintained by**: Prismatic Platform Team
 **AIAD Compliant**: YES
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

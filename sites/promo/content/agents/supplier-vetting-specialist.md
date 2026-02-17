@@ -127,3 +127,10 @@ Investigation depth and resource allocation are calibrated to the risk level of 
 ## Related Agents
 
 The Supplier Vetting Specialist works in close coordination with the [supplier-risk-specialist](@/agents/supplier-risk-specialist.md), which provides initial risk screening that identifies candidates for deep vetting. The [supreme-court-specialist](@/agents/supreme-court-specialist.md) contributes legal proceeding analysis for Czech jurisdiction cases. Agents in the [OSINT](@/glossary/osint.md) domain provide specialized data collection capabilities that feed into the vetting evidence corpus.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

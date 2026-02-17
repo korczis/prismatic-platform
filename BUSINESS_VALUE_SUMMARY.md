@@ -160,3 +160,10 @@ elixir demo_epistemic_run.exs 12345678
 ---
 
 **Ready to revolutionize intelligence gathering. Contact us for pilot program discussion.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](docs/ghl/README.md)

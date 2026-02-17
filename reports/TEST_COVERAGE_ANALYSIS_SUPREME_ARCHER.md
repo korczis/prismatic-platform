@@ -882,3 +882,10 @@ Deploy specialized testing agents in the following order:
 ---
 
 END OF REPORT
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

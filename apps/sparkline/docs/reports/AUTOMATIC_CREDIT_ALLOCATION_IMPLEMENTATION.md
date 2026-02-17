@@ -850,3 +850,10 @@ The recommended approach minimizes risk while maximizing user experience benefit
 **Estimated Implementation Time**: 1 week development + 2 weeks staged rollout
 **Risk Level**: LOW (with proper safeguards)
 **Expected Impact**: HIGH (improved activation and conversion)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

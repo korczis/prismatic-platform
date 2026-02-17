@@ -320,3 +320,10 @@ The `/investigate` command automatically detects email addresses and routes to t
 ---
 
 Engaging Email Intelligence Specialist for comprehensive digital profile construction with continuous mesh expansion and supervised learning integration...
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

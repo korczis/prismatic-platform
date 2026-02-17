@@ -455,3 +455,10 @@ Emits telemetry events:
 **Owner**: Test Generator Agent
 **Timeline**: 28 hours for full platform coverage
 **Impact**: 60x speedup in test creation velocity
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

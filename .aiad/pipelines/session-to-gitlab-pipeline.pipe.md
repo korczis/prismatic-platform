@@ -588,3 +588,10 @@ external_integration:
 ---
 
 *Pipeline provides comprehensive automation for converting Claude sessions into GitLab project management artifacts, ensuring complete development transparency and traceability with zero manual overhead.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

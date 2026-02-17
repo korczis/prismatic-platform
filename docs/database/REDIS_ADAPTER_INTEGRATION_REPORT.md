@@ -703,3 +703,10 @@ The Redis adapter is **production-ready** from an implementation standpoint. The
 **Report prepared by**: Database Core Specialist
 **Review date**: 2025-10-01
 **Next review**: 2025-10-08
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

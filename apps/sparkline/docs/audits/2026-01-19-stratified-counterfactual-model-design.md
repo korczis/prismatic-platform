@@ -1019,3 +1019,10 @@ All 7 counterfactuals respect `do_not_post` canonical decision by:
 **Next Step**: Implementation planning and code review
 **Authority**: Strategic Command
 **Approval Required**: Product Owner + Engineering Lead
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

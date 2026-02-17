@@ -265,3 +265,10 @@ Broadcasts sync events to MCP blackboard for coordination.
 **Classification**: Primary Producer
 **Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

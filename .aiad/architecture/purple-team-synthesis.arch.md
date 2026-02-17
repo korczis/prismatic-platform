@@ -397,3 +397,10 @@ enforcement:
 
 *Purple Team Synthesis Architecture v1.0.0 - Prismatic Platform*
 *Architecture for honesty, not for comfort.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -448,3 +448,10 @@ end
 **VERIFICATION COMPLETE** ✅
 
 All implementation deliverables from the previous session have been confirmed, verified, and are ready for deployment or further testing as directed.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

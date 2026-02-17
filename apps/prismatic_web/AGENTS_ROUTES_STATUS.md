@@ -151,3 +151,10 @@ Visit `/routes/status` to see real-time status of all routes including agent rou
 - Navigation: `apps/prismatic_web/lib/prismatic_web/components/navigation.ex`
 - Agent Schema: `apps/prismatic/lib/prismatic/agents/schema/agent_registry.ex`
 - Agent Behavior: `apps/prismatic/lib/prismatic/agents/behaviour.ex`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

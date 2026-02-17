@@ -120,3 +120,10 @@ If auth is still required:
 
 **STATUS: READY FOR IMMEDIATE BACKEND TESTING**
 No database setup or seed data required!
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -639,3 +639,10 @@ enforcement:
 *White Hacking Epistemic Model v2.0.0 -- Constructive Verification for the Prismatic Platform*
 *Domain: white-hacking | Doctrine: NO MERCY, NO DOUBTS | NABLA: Full Compliance*
 *Last Updated: 2026-01-31*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -315,3 +315,10 @@ Within the [Prismatic Platform](@/apps/prismatic.md), OSV.dev serves as the prim
 - [Nuclei](@/osint/nuclei.md) - Template-based vulnerability scanning
 - [VirusTotal](@/osint/virustotal.md) - Malware and threat analysis
 - [Netlas](@/osint/netlas.md) - Internet intelligence with CVE mapping
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

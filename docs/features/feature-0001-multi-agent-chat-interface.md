@@ -73,3 +73,10 @@ The **Multi-Agent Chat Interface** provides an IRC-style real-time communication
 - [ADR-0017](../adrs/adr-0017-multi-agent-chat-interface.md) - Architecture decision
 - [Agent Personality System](../agents/personality-system.md) - Personality implementation
 - [LiveView Chat Components](../../lib/sig_web/live/chat_live/) - Technical implementation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

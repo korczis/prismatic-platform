@@ -127,3 +127,10 @@ All PRs must pass:
 ---
 
 **Doctrine**: NO MERCY, NO DOUBTS | **Target**: 100/100 | **Standard**: Six Sigma (3.4 DPMO)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

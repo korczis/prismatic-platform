@@ -101,3 +101,10 @@ The [Trinity Gate](@/glossary/trinity-gate.md) validation ensures that intellige
 - [**delta-force-specialist**](@/agents/delta-force-specialist.md) (L3) - Precision targeting for focused collection on specific high-value objectives
 - [**falcon-strike-specialist**](@/agents/falcon-strike-specialist.md) (L3) - Rapid deployment intelligence providing initial awareness for stealth follow-up
 - [**email-intelligence-specialist**](@/agents/email-intelligence-specialist.md) (L3) - Digital profiling capabilities supporting indirect collection through email-based investigation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -361,3 +361,10 @@ A delivery is considered failed when the receiver returns a non-2xx status code 
 - [Compliance Assessment](@/api/perimeter-compliance.md) -- Source of compliance events
 - [Authentication](@/api/authentication.md) -- Scope management for webhook access
 - [Error Handling](@/api/error-handling.md) -- Standard error response format
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

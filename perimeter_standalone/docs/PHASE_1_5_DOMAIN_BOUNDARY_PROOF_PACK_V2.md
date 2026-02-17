@@ -409,3 +409,10 @@ mix test apps/prismatic/test/prismatic/perimeter/schema_defaults_regression_test
 
 **Authority**: USER SUPREME DECISION REQUIRED
 **Next Phase**: Awaiting "GO PHASE 3" authorization from user
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

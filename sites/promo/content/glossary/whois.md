@@ -345,3 +345,10 @@ end
 - [Technologies](@/technologies/_index.md) - Technology stack details
 - [Apps](@/apps/_index.md) - Application ecosystem including Prismatic Perimeter
 - [Agents](@/agents/_index.md) - Intelligence agents consuming WHOIS data
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

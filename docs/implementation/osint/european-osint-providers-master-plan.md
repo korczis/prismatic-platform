@@ -402,3 +402,10 @@ end
 **COMMAND AUTHORITY**: Ultimate Prismatic Platform Command
 
 *This master plan establishes the framework for creating the world's most comprehensive European OSINT intelligence network with precise 27,000 provider deployment across all EU member states.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

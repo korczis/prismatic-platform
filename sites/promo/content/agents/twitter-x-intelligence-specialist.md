@@ -264,3 +264,10 @@ Beyond individual tweet and account analysis, the Twitter/X Intelligence Special
 ## Authority Level
 
 **L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority over Twitter/X-specific intelligence collection and analysis operations.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

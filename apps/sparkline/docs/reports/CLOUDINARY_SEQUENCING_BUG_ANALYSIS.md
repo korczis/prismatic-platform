@@ -117,3 +117,10 @@ curl -X POST http://localhost:4000/api/sparkline/v1/analyze \
 The bug is a simple sequencing error where we're trying to fetch from the Cloudinary transformation URL instead of the original image URL. The Cloudinary URL should be used for **delivery optimization** in responses, not for **server-side fetching**.
 
 **Single Line Fix Required**: Change `source` to `image_source` on line 872.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

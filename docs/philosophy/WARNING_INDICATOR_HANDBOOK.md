@@ -368,3 +368,10 @@ Remember: **When in doubt about a pattern's severity, always escalate to the nex
 ---
 
 **This handbook must be reviewed and updated quarterly to incorporate new pattern recognition insights and maintain effectiveness against evolving philosophical risks.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

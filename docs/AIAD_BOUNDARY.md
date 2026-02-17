@@ -248,3 +248,10 @@ For AIAD access questions or boundary rule changes, contact the Platform Archite
 ---
 
 *This boundary enforcement is critical for maintaining product separation while preserving AIAD functionality. All violations must be addressed before merge.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

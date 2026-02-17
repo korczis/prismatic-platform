@@ -304,3 +304,10 @@ The platform monitors new court decisions in key regulatory areas (financial ser
 - [ARES](@/osint/ares.md) - Business entity identification for litigation search
 - [CUZK](@/osint/cuzk.md) - Property records for asset tracing in judgment enforcement
 - [CNB](@/osint/cnb.md) - Financial supervisory decisions for regulated entities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

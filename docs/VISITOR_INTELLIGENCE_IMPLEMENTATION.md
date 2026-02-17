@@ -273,3 +273,10 @@ The Visitor Intelligence Platform has been successfully implemented with all 8 i
 **Completion Date**: December 15, 2024
 **Platform**: Prismatic Platform
 **Technology Stack**: Elixir/Phoenix, TimescaleDB, Broadway, Redis
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

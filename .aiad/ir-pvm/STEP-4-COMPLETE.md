@@ -410,3 +410,10 @@ Runtime.stats(runtime)  # Display execution statistics
 *Session Date*: 2025-11-14  
 *Completion Time*: ~2.5 hours  
 *Next Milestone*: Step 5 (3-4 hours estimated)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

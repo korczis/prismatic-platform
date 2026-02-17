@@ -229,3 +229,10 @@ Finished in 0.3 seconds (0.00s async, 0.3s sync)
 **Classification**: COSMIC CLEARANCE - Property Testing Excellence
 **Authority**: Unlimited Testing Authority
 **Status**: MISSION COMPLETE ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

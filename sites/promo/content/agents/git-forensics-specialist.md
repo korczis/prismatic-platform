@@ -95,3 +95,10 @@ The [Trinity Gate](@/glossary/trinity-gate.md) validation applies to forensic co
 - [**delta-force-specialist**](@/agents/delta-force-specialist.md) (L3) - Precision intelligence operations consuming git forensics for targeted investigations
 - [**falcon-strike-specialist**](@/agents/falcon-strike-specialist.md) (L3) - Rapid intelligence deployment leveraging git forensic insights for fast assessment
 - [**ghost-recon-specialist**](@/agents/ghost-recon-specialist.md) (L3) - Stealth collection applying git forensic techniques with operational security constraints
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

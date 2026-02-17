@@ -720,3 +720,10 @@ See: `docs/prisc/SIMULATION_PROTOCOL.md` (to be created)
 *"The system must be unstoppable once triggered, yet pausable by trusted parties during legitimate circumstances."*
 
 **This Constitution is the authoritative specification for PriSC. All implementations MUST conform to this document.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

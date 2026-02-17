@@ -374,3 +374,10 @@ The deployment infrastructure automatically resolved the volume attachment confl
 **Report Generated**: 2026-01-18 21:40 UTC
 **Authored By**: DevOps Infrastructure Analysis
 **Reviewed By**: Deployment Commander Agent
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

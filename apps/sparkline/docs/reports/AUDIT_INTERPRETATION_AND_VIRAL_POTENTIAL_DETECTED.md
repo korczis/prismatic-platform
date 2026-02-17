@@ -198,3 +198,10 @@ Users are being told their content doesn't have viral potential when it actually
 ## VALIDATION
 
 All evidence provided with exact file:line references. No speculation or placeholders used. Bug identified with precise location and minimal fix proposed within formatter scope only.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

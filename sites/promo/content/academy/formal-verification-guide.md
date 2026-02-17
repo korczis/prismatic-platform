@@ -403,3 +403,10 @@ QEVE provides three levels of verification: property-based testing for statistic
 - [Self-Evolving Agent Ecosystems](@/academy/evolution-patterns.md) -- formal verification of evolutionary fitness functions
 - [Color Team Security Operations](@/academy/color-team-security.md) -- White Team verification methods
 - [The AIAD Standard Explained](@/academy/aiad-standard.md) -- how verification requirements are specified in agent definitions
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

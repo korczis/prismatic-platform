@@ -338,3 +338,10 @@ quality_gates = %{
 **Classification**: SPECIALIST | **Authority**: BLOCKING | **Domain**: Quality Enforcement + Zero-Regression
 
 *Comprehensive quality gate enforcement providing zero-tolerance validation and automatic rollback across all AIAD ecosystem evolution activities.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

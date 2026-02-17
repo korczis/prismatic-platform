@@ -53,3 +53,10 @@ Pokud máte problém, kontaktujte:
 ## 📅 POSLEDNÍ AKTUALIZACE
 Záloha vytvořena: $(date '+%Y-%m-%d %H:%M:%S')
 Verze aplikace: $(git describe --tags --always 2>/dev/null || echo "latest")
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

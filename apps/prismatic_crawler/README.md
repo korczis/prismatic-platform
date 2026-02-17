@@ -1,35 +1,127 @@
-# Prismatic Crawler
+# Prismatic Crawler (`prismatic_crawler`) - Specialized Web Crawling & OSINT Data Acquisition
 
-[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
-[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
+[![Status](https://img.shields.io/badge/Status-production-green.svg)]()
+[![Domain](https://img.shields.io/badge/Domain-OSINT-blue.svg)]()
 
-**Specialized web crawling and data acquisition for Czech business registries and intelligence gathering.**
+## Abstract
 
-## Navigation
-
-- **[Apps Overview](../README.md)** - All applications
-- **[Platform Root](../../README.md)** - Main documentation
-- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
-- **[Crawler Core](../prismatic_crawler_core/README.md)** - Foundation components
+`prismatic_crawler` is a sophisticated, ethical web crawling and data acquisition system within the Prismatic Platform, specifically designed for extracting high-fidelity business intelligence from dynamic web sources. Emphasizing its specialization in Czech government registries and business databases, it features a robust, resumable architecture with intelligent rate limiting, adaptive crawling strategies, and comprehensive error handling. This module is crucial for Open-Source Intelligence (OSINT) operations, providing legally compliant, forensically sound, and structured data collection from publicly accessible web assets, thereby significantly extending the platform's investigative and analytical capabilities.
 
 ---
 
-## Overview
+## 1. Theoretical Foundation
 
-Prismatic Crawler is a sophisticated, ethical web scraping system specifically designed for acquiring business intelligence from Czech government registries and business databases. Built with Elixir/OTP, it provides robust, resumable crawling with intelligent rate limiting and comprehensive error handling.
+### 1.1 Problem Space
 
-### Key Capabilities
+The internet represents the largest repository of publicly available information, yet extracting structured intelligence from it remains a complex endeavor. Dynamic web content, evolving site structures, and sophisticated anti-bot measures pose significant challenges to automated data acquisition. `prismatic_crawler` addresses these by integrating principles from information retrieval, ethical web scraping, and distributed systems:
 
-- **Czech Registry Expertise**: Specialized crawlers for ARES, Justice.cz, ČÚZK (Property Registry), ISIR (Insolvency)
-- **Podnikatel.cz Integration**: Business directory scraping with semantic data extraction
-- **Intelligent Search**: Multi-strategy query analysis with fuzzy matching and Czech-specific handling
-- **Resumable Sessions**: Persistent state management for long-running investigations
-- **Ethical Scraping**: Built-in rate limiting, robots.txt compliance, respectful request patterns
-- **Production Ready**: Finch HTTP client with connection pooling, circuit breakers, retry logic
+-   **Web Crawling & Information Retrieval:** At its core, this module is an advanced web crawler, systematically browsing the World Wide Web for information retrieval. It tackles challenges such as managing crawl frontiers, handling politeness (rate limiting, `robots.txt` compliance), and processing vast, heterogeneous data. The focus is on targeted, deep crawls of specific domains rather than broad internet indexing.
+-   **Ethical Web Scraping & Legal Compliance:** Operates under strict ethical and legal guidelines. Key considerations include:
+    -   **`robots.txt` Compliance:** Adhering to site-specific crawling policies.
+    -   **Rate Limiting:** Implementing polite, domain-specific rate limits to avoid overwhelming target servers.
+    -   **Identification:** Clearly identifying the crawler via `User-Agent` strings.
+    -   **Data Usage:** Strictly adhering to the collection of publicly available data only, respecting copyright, and complying with data protection regulations like GDPR.
+    These principles ensure responsible and sustainable data acquisition.
+-   **Distributed Crawling Architectures:** Built upon Elixir/OTP's inherent concurrency, `prismatic_crawler` employs principles of distributed crawling. This allows for scalable and resilient operations, managing multiple parallel crawling sessions, state persistence for long-running tasks, and automatic recovery from transient network or target site errors.
+-   **Open-Source Intelligence (OSINT) Methodologies:** Positioned as a critical tool for automated OSINT collection, particularly for "closed-world" scenarios (e.g., specific government databases without public APIs). It blends technical automation with investigative methodologies to extract, verify, and structure data relevant to business intelligence and legal due diligence.
+-   **Data Lineage & Provenance:** Every piece of extracted data is accompanied by comprehensive metadata, including source URL, timestamp, and the specific crawler/agent responsible. This focus on provenance ensures data auditability and maintains a clear chain of custody, crucial for forensic integrity in OSINT investigations.
+-   **Adaptive Strategies & Machine Learning in Crawling:** Incorporates "intelligent search" and "multi-strategy query analysis" (e.g., fuzzy matching, diacritic handling, variations) to effectively navigate and extract information from complex forms and search interfaces, potentially leveraging machine learning for adaptive form filling or content classification.
 
-## Quick Start
+---
 
-### Installation
+## 2. Architecture & Design
+
+`prismatic_crawler` functions as a specialized, ethical web crawling engine, orchestrating data acquisition from target web sources and providing structured intelligence.
+
+### 2.1 System Composition
+
+```mermaid
+graph TD
+    subgraph External Web Sources
+        A[Czech Business Registries (ARES, OR)] --> B{HTTP Request Layer};
+        C[Czech Legal Registries (Justice.cz, InfoSoud)] --> B;
+        D[Czech Property Registers (ČÚZK)] --> B;
+        E[Business Directories (e.g., Podnikatel.cz)] --> B;
+    end
+
+    subgraph "Prismatic Crawler (prismatic_crawler)"
+        B -- Requests Data Via --> F[HTTP Client (Finch)];
+        F -- Leverages --> G[Browser Automation (prismatic_browser)];
+        G -- Handles Dynamic Content --> H[Web Scraping Engine];
+        H -- Applies --> I[Source Adapters (e.g., AresAdapter)];
+        H -- Utilizes --> J[Crawling Strategies];
+        J -- Managed By --> K[State Manager (ETS-backed)];
+        H -- Filters & Parses --> L[Data Extractor];
+        L -- Generates --> M[Structured Data & Evidence];
+        L -- Notifies --> N[Telemetry & Monitoring];
+    end
+
+    subgraph Prismatic Platform Services
+        M -- Ingests To --> O[Prismatic OSINT Core];
+        M -- Stored In --> P[Prismatic Storage];
+        M -- Audited By --> Q[Prismatic Audit];
+        M -- Exposed Via --> R[Prismatic API (/api)];
+        K -- Relies On --> S[Prismatic Core (Utilities)];
+        O -- Powers --> T[OSINT Agents (prismatic_agents)];
+        M -- Checked By --> U[Prismatic AI Alignment Core];
+        M -- Validated By --> V[App AI Safety];
+        M -- Traced By --> W[App AI Transparency];
+    end
+
+    style B fill:#fff,stroke:#333,stroke-width:2px
+    style F fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style G fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style H fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style I fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style J fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style K fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style L fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style M fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style N fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style O fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style P fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style Q fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style R fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style S fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style T fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style U fill:#fff,stroke:#333,stroke:#333,stroke:#333,stroke-width:2px
+    style V fill:#fff,stroke:#333,stroke:#333,stroke:#333,stroke-width:2px
+    style W fill:#fff,stroke:#333,stroke:#333,stroke:#333,stroke-width:2px
+```elixir
+
+### 2.2 Key Capabilities
+
+-   **Czech Registry Expertise**: Specialized crawlers for targeted data acquisition from ARES (Business Registry), Justice.cz (Commercial Register), ČÚZK (Property Registry), and ISIR (Insolvency Register).
+-   **Ethical & Resumable Scraping**: Built-in intelligent rate limiting, `robots.txt` compliance, and persistent state management for long-running, crash-resilient investigations.
+-   **Adaptive Crawling Strategies**: Multi-strategy query analysis with fuzzy matching, diacritic handling, and dynamic adaptation to evolving website structures.
+-   **Forensic Evidence Capture**: Meticulous capture of full-page screenshots, HTML snapshots, and network logs, ensuring a complete chain of custody for all extracted evidence.
+-   **Production Resilience**: Leverages Finch HTTP client with connection pooling, circuit breakers, and intelligent retry logic for robust operation in challenging web environments.
+-   **Structured Data Extraction**: Transforms raw HTML into structured, semantically rich data suitable for analysis and integration with other platform components.
+
+---
+
+## 3. Platform Integration & Usage
+
+`prismatic_crawler` is a fundamental enabler for the Prismatic Platform's OSINT capabilities, providing a robust and ethical foundation for web-based data acquisition.
+
+-   **[Prismatic API (`/api`)]**: Crawling tasks (e.g., "investigate company X", "search for legal proceedings of Y") can be submitted and results/evidence retrieved programmatically via the `prismatic_api`.
+-   **[Prismatic Academy (`/academy`)]**: The Academy offers specialized modules on ethical web scraping, OSINT methodologies, data extraction techniques, and the responsible use of automated crawlers, utilizing `prismatic_crawler` for practical exercises.
+-   **[Prismatic IDE (`/ide`)]**: Developers use the IDE to define new crawling strategies, refine extraction rules for specific web sources, and test data acquisition pipelines with real-time feedback.
+-   **[Prismatic Labs (`/labs`)]**: The Labs environment is utilized for simulating complex crawling scenarios, stress-testing rate limiters, benchmarking data acquisition performance, and validating anti-detection strategies under various network conditions.
+-   **[Prismatic Core (`prismatic_core`)]**: `prismatic_crawler` relies on `prismatic_core` for foundational utilities, ensuring consistent logging, telemetry integration, and adherence to platform-wide standards.
+-   **[Prismatic Agents (`prismatic_agents`)]**: Specialized `prismatic_agents` (e.g., `osint-crawler-agent`, `czech-registry-analyst`) orchestrate and execute crawling tasks, leveraging `prismatic_crawler`'s capabilities for automated data collection.
+-   **[Prismatic OSINT Core (`prismatic_osint_core`)]**: The structured data extracted and verified by `prismatic_crawler` feeds directly into `prismatic_osint_core`, significantly enhancing the platform's broader OSINT capabilities.
+-   **[Prismatic Browser (`prismatic_browser`)]**: `prismatic_crawler` integrates with `prismatic_browser` to handle dynamic web content and execute JavaScript-heavy scraping routines, providing robust headless browser automation.
+-   **[Prismatic Crawler Core (`prismatic_crawler_core`)]**: Provides the foundational behaviors and infrastructure upon which `prismatic_crawler` is built, ensuring modularity and extensibility.
+-   **[Prismatic Storage (`prismatic_storage`)]**: Raw and processed web data, along with forensic evidence, are securely stored and managed by `prismatic_storage`, ensuring data integrity and long-term accessibility.
+-   **[Prismatic Audit (`prismatic_audit`)]**: All crawling actions, data extraction events, and evidence captures are meticulously logged by `prismatic_audit`, providing a comprehensive and immutable audit trail for forensic purposes and compliance.
+-   **[Prismatic AI Alignment Core (`prismatic_ai_alignment_core`)]**: Ensures that web crawling and data acquisition activities adhere to ethical guidelines and human values, monitoring for potential biases or unintended consequences in data collection.
+-   **[App AI Safety (`app_ai_safety`)]**: Monitors crawling activities for compliance with predefined safety constraints, detecting and mitigating risks such as malicious content interaction or platform policy violations.
+-   **[App AI Transparency (`app_ai_transparency`)]**: Provides comprehensive audit trails for all automated crawling interactions and data provenance, ensuring accountability and traceability in OSINT collection.
+
+### 3.1 Installation
 
 Add to your `mix.exs` dependencies:
 
@@ -39,9 +131,9 @@ def deps do
     {:prismatic_crawler, in_umbrella: true}
   ]
 end
-```
+```text
 
-### Command-Line Usage
+### 3.2 Command-Line Usage
 
 **Investigate a Czech business entity:**
 
@@ -57,11 +149,11 @@ mix czech_registry.report czech_registry_a1b2c3d4_1640995200
 
 # List all investigations
 mix czech_registry.list
-```
+```elixir
 
-### Programmatic API
+### 3.3 Programmatic API
 
-**Czech Registry Investigation:**
+#### Czech Registry Investigation
 
 ```elixir
 # Start investigation
@@ -71,16 +163,10 @@ mix czech_registry.list
 # Check all registries for matches
 results = PrismaticCrawler.CzechRegistryCrawler.get_results(investigation_id)
 
-# Results include:
-# - ARES business registry matches
-# - Commercial register entries
-# - Property ownership records
-# - Insolvency proceedings
-# - Court records
-# - Cross-registry correlation analysis
-```
+# Results include structured data from ARES, Commercial Register, Property records, Insolvency proceedings, Court records, and cross-registry correlation analysis.
+```text
 
-**Podnikatel.cz Search:**
+#### Podnikatel.cz Search
 
 ```elixir
 # Search company database
@@ -97,276 +183,203 @@ progress = PrismaticCrawler.PodnikatelCrawler.get_progress("Company Name")
 
 # Retrieve discovered companies
 companies = PrismaticCrawler.PodnikatelCrawler.get_companies("Company Name")
-```
+```text
 
-**Intelligent Search Strategies:**
+#### Multi-Strategy Search
 
 ```elixir
-# Analyze complex query
+# Analyze complex natural language query for optimal search strategies
 analysis = PrismaticCrawler.SearchStrategy.analyze_query(
   "John Smith, Company ABC, Prague"
 )
 
-# Generates multiple search strategies:
+# Generates multiple search strategies, e.g.:
 # - Exact: "John Smith Company ABC Prague"
 # - Person + location: "John Smith Prague"
 # - Business + location: "Company ABC Prague"
 # - With diacritics: "Praha", "Praga"
 # - Individual components for maximum recall
-
 IO.inspect(analysis.strategies)
-```
+```text
 
-## Supported Data Sources
+---
 
-### Czech Government Registries
+## 4. Architecture
 
-| Registry | Description | Coverage | Update Frequency |
-|----------|-------------|----------|------------------|
-| **ARES** | Business Registry | All registered businesses | Real-time |
-| **Justice.cz (OR)** | Commercial Register | Corporations, board members | Daily |
-| **ČÚZK** | Property Registry | Land & building ownership | Real-time |
-| **ISIR** | Insolvency Registry | Bankruptcies, restructuring | Daily |
-| **Court System** | Court records | Civil, commercial, family cases | Weekly |
+### 4.1 High-Level Architecture
 
-### Business Directories
+```mermaid
+graph TD
+    subgraph Client Applications
+        A[Prismatic OSINT Core] --> B{Crawler Orchestrator};
+        C[OSINT Agents] --> B;
+    end
 
-| Source | Description | Data Quality | Rate Limit |
-|--------|-------------|--------------|------------|
-| **Podnikatel.cz** | Business directory | High | 1 req/sec |
-| **Firmy.cz** | Company profiles | Medium | 2 req/sec |
-| **CZSO** | Statistical Office | Authoritative | 1 req/2sec |
+    subgraph "Prismatic Crawler (prismatic_crawler)"
+        B -- Manages --> D[Crawling Session Supervisor];
+        D -- Spawns/Supervises --> E[Specialized Source Adapters];
+        E -- Uses --> F[HTTP Client Pool (Finch)];
+        E -- Uses --> G[Headless Browser (prismatic_browser)];
+        E -- Interacts With --> H[Target Web Sources];
+        E -- Captures --> I[Evidence Manager];
+        E -- Applies --> J[Rate Limiter & Compliance];
+        K[State Manager (ETS)] <--> D;
+        E -- Extracts & Transforms --> L[Data Extractor];
+        L -- Stores To --> M[Prismatic Storage];
+        I -- Stores To --> M;
+    end
 
-See [Czech OSINT Sources](../../../.claude/knowledge/06-osint/27k-sources/CZ/) for complete registry documentation.
+    subgraph External Services
+        H --> N[robots.txt];
+        H --> O[Website Content];
+    end
 
-## Architecture
+    style B fill:#fff,stroke:#333,stroke-width:2px
+    style D fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style E fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style F fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style G fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style H fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style I fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style J fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style K fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style L fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style M fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style N fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style O fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+```text
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                     Prismatic Crawler                            │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                  │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐          │
-│  │ Czech        │  │ Podnikatel   │  │ Search       │          │
-│  │ Registry     │  │ Crawler      │  │ Strategy     │          │
-│  │ Crawler      │  │              │  │ Analyzer     │          │
-│  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘          │
-│         │                 │                  │                   │
-│         └─────────────────┴──────────────────┘                   │
-│                           │                                      │
-│         ┌─────────────────┴─────────────────┐                   │
-│         │                                     │                   │
-│  ┌──────▼───────┐  ┌──────────────┐  ┌──────▼───────┐          │
-│  │ HTTP Client  │  │ State        │  │ Rate         │          │
-│  │ (Finch)      │  │ Manager      │  │ Limiter      │          │
-│  │              │  │ (ETS)        │  │ (ExRated)    │          │
-│  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘          │
-│         │                 │                  │                   │
-│         └─────────────────┴──────────────────┘                   │
-│                           │                                      │
-│                  ┌────────▼────────┐                             │
-│                  │  Supervision    │                             │
-│                  │  Tree           │                             │
-│                  └─────────────────┘                             │
-└─────────────────────────────────────────────────────────────────┘
-                           │
-        ┌──────────────────┼──────────────────┐
-        │                  │                   │
-┌───────▼────────┐ ┌──────▼──────┐  ┌────────▼────────┐
-│ Prismatic      │ │ Meilisearch │  │ Prismatic Web   │
-│ Storage (Ecto) │ │ (Search)    │  │ (Dashboards)    │
-└────────────────┘ └─────────────┘  └─────────────────┘
-```
+### 4.2 Crawling Strategies
 
-## Crawling Strategies
+`prismatic_crawler` employs diverse and adaptive strategies to effectively acquire data from various web sources.
 
-### 1. Comprehensive Investigation (Czech Registry)
+#### 4.2.1 Comprehensive Investigation (Czech Registry)
 
-**Use Case**: Deep due diligence on Czech business entities or individuals
+**Use Case**: Deep due diligence on Czech business entities or individuals.
 
 **Strategy**:
-- Parallel search across all major registries
-- Cross-registry correlation (e.g., link business ownership to property records)
-- Historical data tracking (board membership changes, address changes)
-- Relationship mapping (associated persons, related companies)
+-   Parallel search across all major Czech registries (ARES, Justice.cz, ČÚZK, ISIR).
+-   Cross-registry correlation to link business ownership to property records, insolvency, and court cases.
+-   Historical data tracking for changes in board membership, addresses, and financial statements.
+-   Relationship mapping to identify associated persons and related companies.
 
-**Configuration**:
-```elixir
-config :prismatic_crawler, :czech_registry,
-  registries: [:ares, :justice_or, :cuzk, :isir, :court_registry],
-  correlation_depth: 3,  # How deep to follow relationships
-  historical_lookback: 5_years,
-  confidence_threshold: 0.75
-```
+#### 4.2.2 Business Directory Mining (e.g., Podnikatel.cz)
 
-### 2. Business Directory Mining (Podnikatel.cz)
-
-**Use Case**: Market research, competitive intelligence, lead generation
+**Use Case**: Market research, competitive intelligence, lead generation.
 
 **Strategy**:
-- Pagination with state persistence
-- Semantic extraction for search indexing
-- Duplicate detection across sessions
-- Progressive enhancement (basic → detailed profiles)
+-   Pagination with persistent state management for long-running extractions.
+-   Semantic extraction for structured data suitable for search indexing (e.g., Meilisearch).
+-   Duplicate detection across sessions to ensure data integrity.
+-   Progressive enhancement: initially extract basic profiles, then follow links for detailed information.
 
-**Configuration**:
-```elixir
-config :prismatic_crawler, :podnikatel,
-  max_pages_per_session: 100,
-  extract_details: true,
-  semantic_fields: [:name, :industry, :location, :contacts],
-  meilisearch_index: "companies_cz"
-```
+#### 4.2.3 Multi-Strategy Search
 
-### 3. Multi-Strategy Search
-
-**Use Case**: Fuzzy queries with incomplete information
+**Use Case**: Handling fuzzy or incomplete natural language queries, maximizing recall.
 
 **Strategy**:
-- Component extraction (names, companies, locations)
-- Variation generation (with/without diacritics)
-- Parallel search with result aggregation
-- Confidence scoring and ranking
+-   Component extraction: Identifies key entities (names, companies, locations) from natural language input.
+-   Variation generation: Creates search permutations (e.g., with/without diacritics, common misspellings).
+-   Parallel execution: Launches searches across multiple strategies and aggregates results.
+-   Confidence scoring and ranking: Orders results based on relevance and match quality.
 
-**Example**:
-```elixir
-# Input: "John Smith, Company ABC, Praha"
-# Generates:
-strategies = [
-  %{type: :exact, query: "John Smith Company ABC Praha", weight: 1.0},
-  %{type: :person_location, query: "John Smith Praha", weight: 0.9},
-  %{type: :business_location, query: "Company ABC Praha", weight: 0.9},
-  %{type: :person_only, query: "John Smith", weight: 0.7},
-  %{type: :business_only, query: "Company ABC", weight: 0.7},
-  %{type: :diacritic_variants, query: "Praga", weight: 0.6}
-]
-```
+### 4.3 Rate Limiting & Ethical Scraping
 
-## Rate Limiting & Ethical Scraping
+Adheres to strict ethical guidelines and legal compliance for web scraping:
 
-**Core Principles**:
-1. **Respect robots.txt**: Always check and honor robots.txt directives
-2. **Identify yourself**: Clear User-Agent with contact information
-3. **Rate limiting**: Never exceed 1 request per second per domain
-4. **Backoff strategies**: Exponential backoff on errors
-5. **Legal compliance**: Only public data, respect copyright
+1.  **Respect `robots.txt`**: Always checks and honors directives, using `PrismaticCrawler.RobotsParser`.
+2.  **Identify Yourself**: Uses a clear `User-Agent` with contact information.
+3.  **Adaptive Rate Limiting**: Never exceeds 1 request per second per domain by default, configurable for specific registries (e.g., Justice.cz: 1 req/2sec, ČÚZK: 1 req/3sec).
+4.  **Exponential Backoff**: Implements exponential backoff on HTTP errors (e.g., 429 Too Many Requests, 503 Service Unavailable).
+5.  **Legal Compliance**: Strictly collects publicly accessible data, respects copyright, and adheres to Czech data protection regulations (e.g., GDPR).
 
-**Implementation**:
+### 4.4 State Management
 
-```elixir
-# Automatic rate limiting (30 requests per minute)
-ExRated.check_rate(:crawler_rate_limit, 60_000, 30)
-
-# Exponential backoff on retries
-delay = base_delay * :math.pow(2, retry_count)
-
-# Respectful User-Agent
-{"User-Agent", "PrismaticCrawler/1.0 Business Intelligence (+https://github.com/korczis/prismatic)"}
-```
-
-**Registry-Specific Rate Limits**:
-
-```elixir
-@czech_registries %{
-  ares: %{rate_limit: 1000},        # 1 request per second
-  justice_or: %{rate_limit: 2000},  # 1 request per 2 seconds
-  cuzk: %{rate_limit: 3000},        # 1 request per 3 seconds
-  isir: %{rate_limit: 2500}         # Conservative approach
-}
-```
-
-## State Management
-
-**Persistent Sessions** enable long-running investigations that survive crashes:
+**Persistent Sessions** enable long-running investigations that can survive crashes and network interruptions:
 
 ```elixir
 # Session state includes:
 %PrismaticCrawler.StateManager{
-  session_id: "czech_registry_abc123_1640995200",
+  session_id: "czech_registry_abc123_1640995200", # Unique identifier
   start_time: ~U[2024-01-01 10:00:00Z],
   last_update: ~U[2024-01-01 10:15:30Z],
   total_urls_discovered: 1234,
   total_urls_processed: 856,
   total_urls_failed: 12,
-  visited_urls: #MapSet<[...]>,
-  retry_queue: [...],
-  status: :in_progress
+  visited_urls: #MapSet<[...]>, # Track already processed URLs
+  retry_queue: [...], # URLs to retry
+  status: :in_progress # Current status
 }
 
 # Resume after crash
 {:ok, state} = StateManager.get_state(session_id)
-CzechRegistryCrawler.resume(session_id)
-```
+PrismaticCrawler.CzechRegistryCrawler.resume(session_id)
+```text
 
-## HTTP Client Configuration
+### 4.5 HTTP Client Configuration
 
-**Finch Connection Pooling**:
+**Finch Connection Pooling**: Leverages Finch, a high-performance HTTP client, with configurable connection pools for efficient and concurrent requests.
 
-```elixir
-# Application supervision tree
-{Finch,
-  name: PrismaticCrawler.Finch,
-  pools: %{
-    :default => [
-      size: 50,           # Connection pool size
-      count: 10,          # Number of pools
-      conn_opts: [
-        timeout: 30_000,
-        receive_timeout: 30_000
-      ]
-    ]
-  }
-}
-```
+**Intelligent Retry Logic**: Implements retry logic with exponential backoff and circuit breakers to handle transient network issues and API rate limits gracefully.
 
-**Retry Logic**:
+---
 
-```elixir
-# Intelligent retry with circuit breaker
-@max_retries 3
-@retry_delays [1000, 2000, 5000]  # Progressive backoff
+## 5. Supported Data Sources
 
-# Retry on transient errors
-retry_statuses = [429, 503, 502, 504]
+`prismatic_crawler` specializes in comprehensive data acquisition from key Czech data sources, primarily government registries and business directories.
 
-# Circuit breaker pattern
-# - 5 consecutive failures → open circuit
-# - 30 second recovery period
-# - Half-open state for testing recovery
-```
+### 5.1 Czech Government Registries
 
-## Testing
+| Registry | Description | Coverage | Update Frequency |
+|----------|-------------|----------|------------------|
+| **ARES** | Administativní registr ekonomických subjektů (Business Registry), providing company information, ownership, and financial data. | All registered businesses | Real-time |
+| **Justice.cz (OR)** | Obchodní rejstřík (Commercial Register), containing data on corporations, board members, and legal entities. | All corporations | Daily |
+| **ČÚZK** | Český úřad zeměměřický a katastrální (Czech Office for Surveying, Mapping and Cadastre), providing land and building ownership data. | All properties in CR | Real-time |
+| **ISIR** | Insolvenční rejstřík (Insolvency Register), tracking bankruptcy and restructuring proceedings. | All insolvency cases | Daily |
+| **Court System** | Judicial records from civil, commercial, and family courts (via InfoSoud.cz). | Wide range of court cases | Weekly |
+| **RŽP** | Registr živnostenského podnikání (Trade Register), for sole proprietorships and trade licenses. | All sole proprietors | Real-time |
 
-### Unit Tests
+### 5.2 Business Directories
+
+| Source | Description | Data Quality | Rate Limit |
+|--------|-------------|--------------|------------|
+| **Podnikatel.cz** | Large online business directory for Czech companies. | High | 1 req/sec (typical) |
+| **Firmy.cz** | Another prominent company profile and listing service. | Medium | 2 req/sec (typical) |
+| **CZSO** | Český statistický úřad (Czech Statistical Office), for authoritative statistical data. | Authoritative | 1 req/2sec (typical) |
+
+---
+
+## 6. Testing
+
+### 6.1 Test Suite Overview
+
+| Category | Description |
+|----------|-------------|
+| **Unit Tests** | Function-level correctness testing for all components (parsers, state managers, etc.). |
+| **Integration Tests** | Cross-module interaction testing, validating data flow between components. |
+| **End-to-End Tests** | Full crawling pipeline tests against mock or live (with `@tag :external`) web sources. |
+| **Property-Based Tests** | Testing robustness of parsers and data extractors against varied HTML structures. |
+| **Performance Tests** | Benchmarking crawling speed, resource usage, and rate limit adherence. |
+
+### 6.2 Running Tests
 
 ```bash
 # Run all tests
 mix test
 
-# Run specific crawler tests
+# Run specific crawler tests (e.g., Czech Registry Crawler)
 mix test test/prismatic_crawler/czech_registry_crawler_test.exs
 
 # Run with coverage
 mix test --cover
-```
 
-### Integration Tests
+# Run external API tests (requires API keys to be set)
+mix test --include external
+```text
 
-```elixir
-# Test with VCR-style recorded responses
-defmodule PrismaticCrawler.IntegrationTest do
-  use ExUnit.Case
+---
 
-  @tag :external
-  test "Czech registry search returns valid results" do
-    {:ok, results} = CzechRegistryCrawler.search_ares("Test Company")
-    assert length(results) > 0
-    assert %{ico: _, name: _, address: _} = hd(results)
-  end
-end
-```
-
-## Performance Characteristics
+## 7. Performance Characteristics
 
 | Operation | Latency (p50) | Latency (p99) | Throughput |
 |-----------|---------------|---------------|------------|
@@ -375,173 +388,98 @@ end
 | **Podnikatel.cz Page** | 650ms | 1.8s | 50 req/min |
 | **State Persistence** | 5ms | 15ms | 10k ops/sec |
 
-## Configuration
+---
 
-**Application Config** (`config/config.exs`):
+## 8. Configuration
+
+### Application Configuration (`config/config.exs`)
 
 ```elixir
 config :prismatic_crawler,
   # HTTP client settings
-  http_timeout: 30_000,
-  max_retries: 3,
+  http_timeout: 30_000,           # Global HTTP request timeout in milliseconds
+  max_retries: 3,                 # Maximum retries for transient HTTP errors
 
-  # Rate limiting (requests per minute)
-  rate_limit: 30,
+  # Global rate limiting (requests per minute)
+  rate_limit: 30,                 # Default rate limit for domains without specific config
 
   # State persistence
-  state_backup_enabled: true,
-  state_backup_file: "crawler_state.backup",
+  state_backup_enabled: true,     # Enable periodic state backup for resumable crawls
+  state_backup_file: "crawler_state.backup", # File to store backup state
 
-  # Czech registry specific
+  # Czech registry specific settings
   czech_registry: [
-    enabled_registries: [:ares, :justice_or, :cuzk, :isir],
-    correlation_enabled: true,
-    historical_data: true
+    enabled_registries: [:ares, :justice_or, :cuzk, :isir], # List of active registries
+    correlation_enabled: true,    # Enable cross-registry correlation analysis
+    historical_data: true         # Enable collection of historical data (if available)
   ],
 
-  # Storage integration
-  storage_adapter: :ecto,
-  meilisearch_enabled: true
-```
+  # Storage integration defaults
+  storage_adapter: :ecto,         # Default storage adapter for extracted data
+  meilisearch_enabled: true       # Enable indexing to Meilisearch for searchability
+```elixir
 
-## Production Deployment
+---
 
-### Supervision Tree
+## 9. Compliance & Legal
+
+### 9.1 Data Usage Policy
+
+-   **Public Data Only**: Strictly scrapes publicly accessible data.
+-   **No Authentication Bypass**: Never attempts to bypass login mechanisms, CAPTCHAs, or paywalls without explicit authorization.
+-   **Respect Copyright**: Does not republish copyrighted content without proper licensing.
+-   **Czech Law Compliance**: Adheres to all relevant Czech data protection regulations.
+-   **GDPR Compliance**: Handles any personal data according to the General Data Protection Regulation (GDPR), focusing on anonymization and purpose limitation.
+
+### 9.2 `robots.txt` Compliance
+
+All crawlers are designed to strictly adhere to the `robots.txt` directives of target websites, using `PrismaticCrawler.RobotsParser` to interpret and enforce access rules.
 
 ```elixir
-# Robust error handling with restart strategies
-children = [
-  # HTTP client pool
-  {Finch, name: PrismaticCrawler.Finch, pools: finch_pools()},
-
-  # State manager (permanent worker)
-  {PrismaticCrawler.StateManager, strategy: :one_for_one},
-
-  # Optional: Dynamic supervisor for crawler sessions
-  {DynamicSupervisor,
-    name: PrismaticCrawler.SessionSupervisor,
-    strategy: :one_for_one}
-]
-
-opts = [strategy: :one_for_one, name: PrismaticCrawler.Supervisor]
-Supervisor.start_link(children, opts)
-```
-
-### Monitoring
-
-**Telemetry Events**:
-
-```elixir
-# Crawler performance metrics
-[:prismatic_crawler, :request, :start]
-[:prismatic_crawler, :request, :stop]
-[:prismatic_crawler, :request, :exception]
-
-# State management
-[:prismatic_crawler, :state, :update]
-[:prismatic_crawler, :session, :start]
-[:prismatic_crawler, :session, :complete]
-
-# Registry-specific metrics
-[:prismatic_crawler, :czech_registry, :search]
-[:prismatic_crawler, :podnikatel, :page_processed]
-```
-
-**Health Checks**:
-
-```elixir
-# Check crawler health
-PrismaticCrawler.health_check()
-# => %{
-#   finch_pool: :healthy,
-#   state_manager: :healthy,
-#   active_sessions: 3,
-#   rate_limit_status: :ok
-# }
-```
-
-## Compliance & Legal
-
-### Data Usage Policy
-
-- **Public Data Only**: Only scrapes publicly accessible data
-- **No Authentication Bypass**: Never attempts to bypass login or paywalls
-- **Respect Copyright**: Does not republish copyrighted content
-- **Czech Law Compliance**: Adheres to Czech data protection regulations
-- **GDPR Compliance**: Handles personal data according to GDPR
-
-### Robots.txt Compliance
-
-```elixir
-# Always check robots.txt before crawling
+# Example of checking robots.txt before crawling
 defp check_robots_txt(base_url) do
   robots_url = URI.merge(base_url, "/robots.txt")
 
   case HttpClient.get(robots_url) do
     {:ok, %{body: body}} ->
-      parse_and_respect_robots_txt(body)
+      PrismaticCrawler.RobotsParser.parse_and_respect(body) # Logic to parse and apply rules
     _ ->
-      # Conservative: disallow if robots.txt unavailable
+      # Conservative approach: disallow if robots.txt is unavailable or unparseable
       {:error, :robots_txt_unavailable}
   end
 end
 ```
 
-## Documentation
+---
 
-- **[CLAUDE.md](./CLAUDE.md)** - Comprehensive API reference and architecture details
-- **[AGENTS.md](./AGENTS.md)** - AI agent deployment guide for crawler development
-- **[Czech OSINT Knowledge Base](../../../.claude/knowledge/06-osint/27k-sources/CZ/)** - Registry-specific documentation
-- **[Root CLAUDE.md](../../CLAUDE.md)** - Prismatic platform overview
+## 10. Dependencies
 
-## Contributing
-
-### Adding New Data Sources
-
-1. **Create Crawler Module**: Implement crawler-specific logic
-2. **Define Extraction Rules**: Specify data extraction patterns
-3. **Add Rate Limiting**: Configure respectful request rates
-4. **Add Tests**: Unit and integration tests
-5. **Update Documentation**: Add to supported sources list
-
-See [AGENTS.md](./AGENTS.md) for agent-assisted development workflow.
-
-### Code Quality Standards
-
-- **Dialyzer**: All public APIs must have `@spec` typespecs
-- **Credo**: Pass all Credo checks
-- **Test Coverage**: Minimum 80% coverage
-- **Documentation**: All modules need `@moduledoc`, all functions need `@doc`
-
-## AIAD Integration
-
-### Related Agents
-- **[crawler-development-specialist](.aiad/agents/)** - Crawler domain expertise
-- **[intel-osint-specialist](.aiad/agents/osint/)** - OSINT operations
-- **[backend-performance-engineer](.aiad/agents/)** - Performance optimization
-
-### Related Commands
-- **/investigate** - Entity investigation command
-- **/crawl** - Crawling operations command
-- **/osint** - OSINT operations
-
-### Doctrine Compliance
-- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
-- **Ethical Scraping** - Rate limiting, robots.txt compliance
-- **NABLA** - Epistemic uncertainty handling
-
-## License
-
-Part of the Prismatic Platform - see root LICENSE file.
-
-## Links
-
-- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture
-- **[Crawler Core](../prismatic_crawler_core/CLAUDE.md)** - Foundation components
-- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
-- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
+-   **[Prismatic Core (`prismatic_core`)](#prismatic_core)**: Platform core utilities and types.
+-   **[Prismatic Crawler Core (`prismatic_crawler_core`)](#prismatic_crawler_core)**: Foundational behaviors and infrastructure for crawling.
+-   `finch` - High-performance HTTP client.
+-   `floki` - HTML parsing library.
+-   `ex_rated` - Rate limiting library.
+-   `oban` - Background job processing for asynchronous tasks (e.g., large crawl campaigns).
+-   `chromic_pdf` - PDF generation (for report generation).
+-   `jason` - JSON encoding/decoding.
+-   `telemetry` - Metrics and observability.
 
 ---
 
-*Part of [Prismatic Platform](../../README.md) - Enterprise-grade OSINT Infrastructure*
-*Built with Elixir, Finch, Floki, ExRated, Broadway, GenStage*
+## 11. References
+
+-   [Web Crawling - Wikipedia](https://en.wikipedia.org/wiki/Web_crawler)
+-   [Open-Source Intelligence (OSINT) - Wikipedia](https://en.wikipedia.org/wiki/Open-source_intelligence)
+-   [GDPR - Official Website](https://gdpr-info.eu/)
+-   [NIS2 Directive - European Union](https://digital-strategy.ec.europa.eu/en/policies/nis2-directive)
+-   **[Back to Apps Overview](../README.md)**
+
+---
+---
+---
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

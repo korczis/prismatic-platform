@@ -420,3 +420,10 @@ git push  # BLOCKED if QDP increases
 **Authority**: SUPREME | **Domain**: Quality Enforcement
 **Zero Tolerance**: QDP must go DOWN, never UP
 **Created**: 2025-12-04 (Comprehensive Enforcement Expansion)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

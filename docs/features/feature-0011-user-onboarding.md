@@ -79,3 +79,10 @@ tooltips, and step-by-step guides.
 - **Compatibility**: Hybrid (supports both user interaction and automated onboarding support).
 - **Complexity**: Medium.
 - **Automation Potential**: Full (automated prompts and tracking of onboarding progress).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

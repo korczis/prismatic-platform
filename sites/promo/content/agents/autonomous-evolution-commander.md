@@ -99,3 +99,10 @@ The commander tracks six key performance indicators across every generation epoc
 ## Implementation Details
 
 The commander is implemented as a stateful [GenServer](@/glossary/genserver.md) process within the [OTP](@/glossary/otp.md) supervision tree, supervised under a rest-for-one strategy to ensure dependent subsystems restart in correct order following any process failure. Generation state persists to ETS with periodic disk snapshots for crash recovery. The SEADF integration layer communicates through structured [message passing](@/glossary/message-passing.md), with each evolution phase emitting telemetry events under the `[:prismatic, :evolution, :commander, *]` namespace. All subsystem interfaces conform to the [AIAD](@/glossary/aiad.md) standard specification, ensuring interoperability with the broader agent ecosystem. [Circuit breaker](@/glossary/circuit-breaker.md) patterns protect against cascading failures during large-scale population transitions, automatically halting evolution cycles if more than three consecutive agent spawns fail within a single generation epoch.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

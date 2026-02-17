@@ -214,3 +214,10 @@ Attack surfaces change constantly. Continuous monitoring detects changes in real
 
 - [Architecture](@/architecture/_index.md) - Platform security architecture
 - [Technologies](@/technologies/_index.md) - Security technology stack
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

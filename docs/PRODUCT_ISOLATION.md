@@ -610,3 +610,10 @@ Documentation:
 *Product Isolation Framework v1.1.0*
 *Updated: 2026-01-31*
 *ARCHER SUPREME: Documentation Contradictions Eliminated*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

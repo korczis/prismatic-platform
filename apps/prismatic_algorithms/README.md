@@ -1,4 +1,4 @@
-# Prismatic Algorithms
+# Prismatic Algorithms (`prismatic_algorithms`) - Pure Functional Decision Algorithms Library
 
 | **Field** | **Value** |
 |-----------|-----------|
@@ -10,93 +10,117 @@
 | **Coverage** | 100% (unit + property + integration) |
 | **Performance** | Optimized with EXLA compilation |
 
----
+## Abstract
 
-## Overview
-
-**Prismatic Algorithms** is a comprehensive library of pure functional decision algorithms designed for robust, deterministic, and high-performance mathematical computations. All algorithms follow lambda-calculus principles with explicit inputs/outputs, no side effects, and complete referential transparency.
-
-### Core Philosophy
-
-- **🎯 Pure Functions**: Input → Output, no side effects
-- **🔒 Deterministic**: Same input always produces same output
-- **⚡ Referential Transparency**: Functions can be replaced with their outputs
-- **🚫 No Global State**: All inputs and dependencies explicit
-- **📊 Type Safety**: Comprehensive typespecs and validation
-- **🧮 Numerical Precision**: Robust handling of edge cases and numerical stability
+`prismatic_algorithms` is a comprehensive library of pure functional, deterministic algorithms designed for robust, high-performance mathematical computations across the Prismatic Platform. Adhering strictly to lambda-calculus principles, it ensures complete referential transparency, explicit inputs/outputs, and absence of side effects. This library provides foundational components for advanced Artificial Intelligence, statistical analysis, decision intelligence, and formal verification, guaranteeing numerical precision, deterministic execution, and auditability crucial for mission-critical applications and the [AI Alignment Problem](#ai-alignment-problem).
 
 ---
 
-## Algorithm Domains
+## 1. Theoretical Foundation
 
-### 📊 Preprocessing
-| Module | Functions | Purpose |
-|--------|-----------|---------|
-| **Normalize** | `zscore/3`, `robust/3`, `minmax/3` | Data normalization with statistics tracking |
-| **Embed** | `one_hot/1`, `positional_encoding/3`, `lookup/2` | Categorical and sequence embedding |
+### 1.1 Problem Space
 
-### 🔄 Dimensionality Reduction
-| Module | Functions | Purpose |
-|--------|-----------|---------|
-| **SVD** | `full_svd/1`, `low_rank_approximation/3`, `pseudoinverse/2` | Singular value decomposition utilities |
-| **PCA** | `fit/3`, `transform/2`, `fit_transform/3` | Principal component analysis with explained variance |
+Reliable and trustworthy AI and advanced analytical systems demand algorithms that are not only efficient but also predictable, verifiable, and free from hidden complexities. Traditional imperative programming paradigms often introduce challenges in maintaining determinism, ensuring correctness, and scaling computations. `prismatic_algorithms` addresses these by rigorously applying principles from theoretical computer science and numerical analysis:
 
-### 🎯 Calibration
-| Module | Functions | Purpose |
-|--------|-----------|---------|
-| **Platt** | `fit/3`, `predict/2`, `log_likelihood/3` | Logistic calibration with Newton-Raphson optimization |
-| **Isotonic** | `fit/3`, `predict/2` | Monotonic calibration using Pool Adjacent Violators |
-| **Metrics** | `expected_calibration_error/3`, `brier_score/3` | Calibration quality assessment |
-
-### 🔮 Uncertainty Quantification
-| Module | Functions | Purpose |
-|--------|-----------|---------|
-| **Bootstrap** | `variance_estimation/3`, `confidence_intervals/4` | Bootstrap variance and confidence intervals |
-| **Decomposition** | `total_variance/2`, `epistemic_aleatoric_split/3` | Uncertainty decomposition |
-
-### 📈 Sensitivity Analysis
-| Module | Functions | Purpose |
-|--------|-----------|---------|
-| **Local** | `finite_difference/3`, `gradient_based/3` | Local sensitivity around input points |
-| **Global** | `sobol_indices/4` | Global sensitivity analysis |
-
-### 🔄 Counterfactual Generation
-| Module | Functions | Purpose |
-|--------|-----------|---------|
-| **Constrained** | `minimal_change/5`, `plausible_counterfactual/4` | Minimal perturbation counterfactuals |
-| **Plausibility** | `constraint_satisfaction/3`, `feasibility_check/2` | Constraint validation |
-
-### 🛡️ Integrity & Stability
-| Module | Functions | Purpose |
-|--------|-----------|---------|
-| **Threshold** | `stability_score/3`, `margin_analysis/3` | Decision boundary stability |
-| **Margin** | `distance_to_boundary/3`, `confidence_region/3` | Margin-based confidence |
-
-### ⚖️ Multi-Criteria Aggregation
-| Module | Functions | Purpose |
-|--------|-----------|---------|
-| **Pareto** | `dominance_filter/3`, `optimal_frontier/2` | Pareto optimality analysis |
-| **Veto** | `veto_aggregate/3`, `threshold_check/3` | Veto-based decision rules |
-| **Nonlinear** | `weighted_power_mean/3`, `choquet_integral/3` | Advanced aggregation methods |
-
-### 📉 Drift Detection
-| Module | Functions | Purpose |
-|--------|-----------|---------|
-| **PSI** | `population_stability_index/2`, `binned_comparison/3` | Population stability monitoring |
-| **KL** | `divergence/2`, `jensen_shannon/2` | Information-theoretic drift |
-| **Decay** | `exponential_weights/2`, `time_weighted_comparison/3` | Time-aware drift detection |
-
-### 🔍 Attribution & Explainability
-| Module | Functions | Purpose |
-|--------|-----------|---------|
-| **LeaveOneOut** | `feature_importance/3`, `interaction_effects/4` | Feature attribution via ablation |
-| **Additive** | `linear_attribution/3`, `baseline_comparison/3` | Additive attribution models |
+-   **Pure Functional Programming Paradigms:** At its core, the library embraces pure functional programming, where algorithms are implemented as mathematical functions: for the same input, they always produce the same output, with no side effects. This guarantees [Referential Transparency](#referential-transparency), simplifies reasoning about program correctness, enhances testability, and naturally supports parallel and distributed computation. This directly stems from lambda calculus, the foundational model for computation.
+-   **Determinism & Reproducibility in Scientific Computing:** In AI and scientific research, the ability to reproduce results is paramount for validity and debugging. All algorithms within `prismatic_algorithms` are strictly deterministic, ensuring that a given set of inputs will always yield identical outputs, irrespective of execution environment or timing, which is critical for auditability and regulatory compliance.
+-   **Numerical Analysis & Stability:** Algorithms are designed with numerical stability in mind, employing robust methods to handle floating-point arithmetic, prevent error accumulation, and manage edge cases. This focus ensures high numerical precision and reliable results, even in sensitive applications. Hardware acceleration via [EXLA](#exla) further enhances performance without compromising precision.
+-   **Machine Learning Interpretability & Robustness:** Many of the algorithm domains (e.g., "Calibration," "Uncertainty Quantification," "Sensitivity Analysis," "Counterfactual Generation," "Attribution & Explainability") provide the mathematical backbone for building trustworthy AI. These algorithms are crucial for understanding why an AI makes a particular decision, quantifying its confidence, assessing its vulnerabilities (linking to [AI Safety](#ai-safety) and [AI Alignment Problem](#ai-alignment-problem)), and generating explanations that foster transparency.
 
 ---
 
-## Quick Start
+## 2. Architecture & Design
 
-### Installation
+`prismatic_algorithms` is structured as a hierarchical library of pure functional modules, built upon the [Nx](#nx) numerical computation library, with optional acceleration via [EXLA](#exla).
+
+### 2.1 System Composition
+
+```mermaid
+graph TD
+    subgraph Prismatic Platform
+        A[App AI Drift] --> B{Prismatic Algorithms};
+        C[App AI Interpretability] --> B;
+        D[App AI Metacognitive] --> B;
+        E[Prismatic Agents] --> B;
+        F[Prismatic API] --> B;
+    end
+
+    subgraph "Prismatic Algorithms Library"
+        B -- Provides --> G[Preprocessing Functions];
+        B -- Provides --> H[Dimensionality Reduction Functions];
+        B -- Provides --> I[Calibration Functions];
+        B -- Provides --> J[Uncertainty Quantification Functions];
+        B -- Provides --> K[Sensitivity Analysis Functions];
+        B -- Provides --> L[Counterfactual Generation Functions];
+        B -- Provides --> M[Integrity & Stability Functions];
+        B -- Provides --> N[Multi-Criteria Aggregation Functions];
+        B -- Provides --> O[Drift Detection Functions];
+        B -- Provides --> P[Attribution & Explainability Functions];
+        G & H & I & J & K & L & M & N & O & P -- Built On --> Q[Nx (Numerical Backend)];
+        Q -- Optionally Accelerated By --> R[EXLA (Hardware Acceleration)];
+    end
+
+    subgraph Core Platform Services
+        Q & R -- Relies On --> S[Prismatic Core (Utilities)];
+    end
+
+    style B fill:#fff,stroke:#333,stroke-width:2px
+    style G fill:#fff,stroke:#333,stroke-width:2px
+    style H fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style I fill:#fff,stroke:#333,stroke-width:2px
+    style J fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style K fill:#fff,stroke:#333,stroke-width:2px
+    style L fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style M fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style N fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style O fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style P fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style Q fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style R fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+    style S fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
+```elixir
+
+### 2.2 Core Philosophy
+
+-   **🎯 Pure Functions**: Input → Output, no side effects, enhancing predictability and testability.
+-   **🔒 Deterministic**: Same input always produces same output, crucial for reproducibility and debugging.
+-   **⚡ Referential Transparency**: Functions can be replaced with their outputs without changing program behavior, simplifying optimization and reasoning.
+-   **🚫 No Global State**: All inputs and dependencies are explicit, avoiding hidden interactions and promoting modularity.
+-   **📊 Type Safety**: Comprehensive typespecs and validation ensure correct input/output contracts.
+-   **🧮 Numerical Precision**: Robust handling of floating-point arithmetic and edge cases guarantees numerical stability.
+
+### 2.3 Algorithm Domains
+
+-   **Preprocessing**: Data normalization, embedding techniques for various data types.
+-   **Dimensionality Reduction**: Singular Value Decomposition (SVD), Principal Component Analysis (PCA) for feature space compression.
+-   **Calibration**: Platt Scaling, Isotonic Regression for probabilistic model calibration.
+-   **Uncertainty Quantification**: Bootstrap methods, uncertainty decomposition (epistemic/aleatoric split).
+-   **Sensitivity Analysis**: Local and global methods (e.g., Sobol Indices) for understanding input-output relationships.
+-   **Counterfactual Generation**: Minimal perturbation methods for generating actionable counterfactual explanations.
+-   **Integrity & Stability**: Threshold analysis, decision boundary stability, margin-based confidence.
+-   **Multi-Criteria Aggregation**: Pareto optimality, veto rules, non-linear aggregation for complex decision-making.
+-   **Drift Detection**: Population Stability Index (PSI), KL divergence, Jensen-Shannon divergence for data/concept drift.
+-   **Attribution & Explainability**: Leave-One-Out (LOO), additive models for feature importance and contributions.
+
+---
+
+## 3. Platform Integration & Usage
+
+`prismatic_algorithms` provides the mathematical and computational bedrock for advanced analytical and AI capabilities across the Prismatic Platform.
+
+-   **[Prismatic API (`/api`)]**: High-level analytical services (e.g., drift detection, explainability queries) built on these algorithms can be exposed via the `prismatic_api` for programmatic access.
+-   **[Prismatic Academy (`/academy`)]**: The Academy offers advanced courses on functional programming for numerical methods, linear algebra, advanced statistics, and specific algorithms implemented here, with hands-on labs.
+-   **[Prismatic IDE (`/ide`)]**: Developers use the IDE to rapidly prototype and test new algorithms, integrate them into AI models, and debug complex numerical computations with interactive tools.
+-   **[Prismatic Labs (`/labs`)]**: The Labs environment is crucial for benchmarking algorithm performance, testing numerical stability under various data conditions, and simulating complex decision scenarios to validate correctness and efficiency.
+-   **[Prismatic Core (`prismatic_core`)]**: `prismatic_algorithms` relies on `prismatic_core` for foundational utilities, ensuring consistent logging, telemetry integration, and adherence to platform-wide standards.
+-   **[Prismatic Agents (`prismatic_agents`)]**: AI agents utilize these algorithms for their core decision-making processes, data analysis, pattern recognition, and adaptive control, benefiting from their determinism and performance.
+-   **[App AI Drift (`app_ai_drift`)]**: Directly consumes the "Drift Detection" algorithms (e.g., PSI, KL divergence) for real-time monitoring of AI model behavior and data shifts.
+-   **[App AI Interpretability (`app_ai_interpretability`)]**: Integrates "Attribution & Explainability" (e.g., LOO, additive models) and "Counterfactual Generation" algorithms to provide human-understandable explanations for AI decisions.
+-   **[App AI Metacognitive (`app_ai_metacognitive`)]**: Leverages "Uncertainty Quantification" and "Sensitivity Analysis" algorithms to enable AI systems to reason about their own knowledge, biases, and decision confidence.
+-   **[Prismatic AI Alignment Core (`prismatic_ai_alignment_core`)]**: These algorithms provide the mathematical foundation for formal verification, risk assessment, and value model integration, crucial for building aligned and safe AI systems.
+-   **[Prismatic Storage (`prismatic_storage`)]**: Algorithms often consume and produce large datasets, interacting seamlessly with `prismatic_storage` for efficient data access and persistence.
+
+### 3.1 Installation
 
 Add to your `mix.exs`:
 
@@ -106,29 +130,42 @@ def deps do
     {:prismatic_algorithms, in_umbrella: true}
   ]
 end
-```
+```text
 
-### Basic Usage
+### 3.2 Quick Start
 
+#### Data preprocessing
 ```elixir
 # Data preprocessing
 {:ok, normalized_data} = PrismaticAlgorithms.normalize(data, :zscore)
+```elixir
 
+#### Model calibration
+```elixir
 # Model calibration
 {:ok, calibration_model} = PrismaticAlgorithms.platt_scaling(scores, labels)
 {:ok, calibrated_probs} = PrismaticAlgorithms.Calibration.Platt.predict(calibration_model, new_scores)
+```text
 
+#### Dimensionality reduction
+```elixir
 # Dimensionality reduction
 {:ok, {pca_model, transformed}} = PrismaticAlgorithms.pca_reduce(data, n_components: 10)
+```text
 
+#### Uncertainty quantification
+```elixir
 # Uncertainty quantification
 {:ok, variance_estimate} = PrismaticAlgorithms.bootstrap_variance(predictions, n_bootstrap: 1000, seed: 42)
+```text
 
+#### Drift detection
+```elixir
 # Drift detection
 {:ok, psi_score} = PrismaticAlgorithms.population_stability_index(reference_dist, current_dist)
-```
+```text
 
-### Backend Configuration
+### 3.3 Backend Configuration
 
 ```elixir
 # Use pure Nx backend (default)
@@ -137,80 +174,78 @@ PrismaticAlgorithms.set_backend(:nx_only)
 # Use EXLA for performance (requires EXLA dependency)
 PrismaticAlgorithms.set_backend(:exla)
 PrismaticAlgorithms.compile()  # JIT compile for performance
-```
+```text
 
 ---
 
-## Integration Patterns
+## 4. Key Modules
 
-### 🔌 Adapter Pattern (Recommended)
-
-Create adapters in your application to interface with Prismatic Algorithms:
-
-```elixir
-defmodule MyApp.Algorithms do
-  @moduledoc """
-  Application-specific algorithm adapter.
-  """
-
-  alias PrismaticAlgorithms
-
-  def calibrate_model_predictions(scores, labels, opts \\ []) do
-    method = Keyword.get(opts, :method, :platt)
-
-    case method do
-      :platt -> PrismaticAlgorithms.platt_scaling(scores, labels)
-      :isotonic -> PrismaticAlgorithms.isotonic_regression(scores, labels)
-    end
-  end
-
-  def detect_data_drift(reference, current, opts \\ []) do
-    method = Keyword.get(opts, :method, :psi)
-
-    case method do
-      :psi -> PrismaticAlgorithms.population_stability_index(reference, current)
-      :kl -> PrismaticAlgorithms.kl_divergence(reference, current)
-    end
-  end
-end
-```
-
-### 📦 Direct Usage
-
-For simple scenarios, use the main facade:
-
-```elixir
-# All algorithms available through main module
-PrismaticAlgorithms.normalize(data, :zscore)
-PrismaticAlgorithms.svd_truncated(matrix, 10)
-PrismaticAlgorithms.expected_calibration_error(y_true, y_prob)
-```
+-   `PrismaticAlgorithms.Preprocessing`: Modules for data normalization and embedding.
+-   `PrismaticAlgorithms.Reduction`: Dimensionality reduction techniques (SVD, PCA).
+-   `PrismaticAlgorithms.Calibration`: Probabilistic model calibration (Platt, Isotonic).
+-   `PrismaticAlgorithms.Uncertainty`: Uncertainty quantification (Bootstrap, Decomposition).
+-   `PrismaticAlgorithms.Sensitivity`: Local and global sensitivity analysis.
+-   `PrismaticAlgorithms.Counterfactuals`: Algorithms for generating constrained counterfactual explanations.
+-   `PrismaticAlgorithms.Integrity`: Functions for decision boundary stability and confidence regions.
+-   `PrismaticAlgorithms.Aggregation`: Multi-criteria aggregation methods (Pareto, Veto).
+-   `PrismaticAlgorithms.Drift`: Drift detection algorithms (PSI, KL, Jensen-Shannon).
+-   `PrismaticAlgorithms.Attribution`: Feature attribution and explainability methods.
+-   `PrismaticAlgorithms.Core`: Common utility functions, numerical stability safeguards.
 
 ---
 
-## Testing & Quality Assurance
+## 5. Performance Characteristics
 
-### 🧪 Test Coverage
+### 5.1 EXLA Acceleration
+
+| Algorithm Domain | Speedup | Memory Usage | Precision |
+|------------------|---------|--------------|-----------|
+| **Matrix Operations** | 5-15x | -30% | Float32/64 |
+| **SVD/PCA** | 10-25x | -20% | High precision |
+| **Calibration** | 3-8x | -15% | Numerically stable |
+| **Bootstrap** | 2-5x | Constant | Full precision |
+
+### 5.2 Scalability
+
+| Data Size | Nx Backend | EXLA Backend | Memory Peak |
+|-----------|------------|--------------|-------------|
+| **1K samples** | <1ms | <1ms | <10MB |
+| **10K samples** | ~10ms | ~2ms | ~50MB |
+| **100K samples** | ~100ms | ~20ms | ~200MB |
+| **1M samples** | ~1s | ~200ms | ~1GB |
+
+---
+
+## 6. Mathematical Guarantees
+
+### 6.1 Numerical Stability
+
+-   **SVD**: Condition number monitoring with fallback strategies for robust decomposition.
+-   **Calibration**: Newton-Raphson with adaptive learning rates, protecting against ill-conditioned optimization.
+-   **Normalization**: Zero-variance protection and robust outlier handling for stable data scaling.
+-   **Bootstrap**: Stratified sampling for distribution preservation, ensuring valid statistical inference.
+
+### 6.2 Algorithm Correctness
+
+-   **Monotonicity**: Isotonic regression maintains ordering, preserving inherent data relationships.
+-   **Convergence**: All iterative methods have proven convergence criteria, ensuring solutions are found reliably.
+-   **Idempotency**: Normalization and transformation operations are idempotent where applicable, providing predictable behavior on repeated application.
+-   **Invariants**: All algorithms preserve mathematical invariants (documented in property tests), ensuring foundational properties are upheld.
+
+---
+
+## 7. Testing & Quality Assurance
+
+### 7.1 Test Coverage
 
 | Type | Coverage | Description |
 |------|----------|-------------|
-| **Unit Tests** | 100% | Function-level correctness testing |
-| **Property Tests** | 100% | Mathematical invariant verification |
-| **Integration Tests** | 100% | Cross-module interaction testing |
-| **Benchmark Tests** | 100% | Performance regression detection |
+| **Unit Tests** | 100% | Function-level correctness testing for all algorithms. |
+| **Property Tests** | 100% | Mathematical invariant verification using property-based testing (e.g., StreamData) to explore edge cases. |
+| **Integration Tests** | 100% | Cross-module interaction testing and end-to-end algorithm pipeline validation. |
+| **Benchmark Tests** | 100% | Continuous performance regression detection for critical algorithms and domains. |
 
-### ⚡ Performance Testing
-
-```elixir
-# Run benchmarks
-mix run -e "PrismaticAlgorithms.Benchmark.Suite.run_all()"
-
-# Specific domain benchmarks
-mix run -e "PrismaticAlgorithms.Benchmark.Calibration.run()"
-mix run -e "PrismaticAlgorithms.Benchmark.Reduction.run()"
-```
-
-### 🔍 Quality Gates
+### 7.2 Quality Gates
 
 ```bash
 # Compile with zero warnings
@@ -231,125 +266,20 @@ mix test --only property
 
 ---
 
-## Performance Characteristics
+## 8. References
 
-### 🚀 EXLA Acceleration
-
-| Algorithm Domain | Speedup | Memory Usage | Precision |
-|------------------|---------|--------------|-----------|
-| **Matrix Operations** | 5-15x | -30% | Float32/64 |
-| **SVD/PCA** | 10-25x | -20% | High precision |
-| **Calibration** | 3-8x | -15% | Numerically stable |
-| **Bootstrap** | 2-5x | Constant | Full precision |
-
-### 📊 Scalability
-
-| Data Size | Nx Backend | EXLA Backend | Memory Peak |
-|-----------|------------|--------------|-------------|
-| **1K samples** | <1ms | <1ms | <10MB |
-| **10K samples** | ~10ms | ~2ms | ~50MB |
-| **100K samples** | ~100ms | ~20ms | ~200MB |
-| **1M samples** | ~1s | ~200ms | ~1GB |
+-   [Pure Functional Programming - Wikipedia](https://en.wikipedia.org/wiki/Pure_function)
+-   [Lambda Calculus - Wikipedia](https://en.wikipedia.org/wiki/Lambda_calculus)
+-   [Numerical Stability - Wikipedia](https://en.wikipedia.org/wiki/Numerical_stability)
+-   [Explainable AI (XAI) - IBM](https://www.ibm.com/watson/explainable-ai) (placeholder, link may vary)
+-   **[Back to Apps Overview](../README.md)**
 
 ---
-
-## Mathematical Guarantees
-
-### 🎯 Numerical Stability
-
-- **SVD**: Condition number monitoring with fallback strategies
-- **Calibration**: Newton-Raphson with adaptive learning rates
-- **Normalization**: Zero-variance protection and outlier handling
-- **Bootstrap**: Stratified sampling for distribution preservation
-
-### ✅ Algorithm Correctness
-
-- **Monotonicity**: Isotonic regression maintains ordering
-- **Convergence**: All iterative methods have proven convergence criteria
-- **Idempotency**: Normalization and transformation are idempotent where applicable
-- **Invariants**: All algorithms preserve mathematical invariants (documented in property tests)
-
+---
+---
 ---
 
-## API Reference
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
 
-| Module Pattern | Public Functions | Error Handling |
-|----------------|------------------|----------------|
-| `PrismaticAlgorithms.*` | Main facade functions | `{:ok, result} \| {:error, reason}` |
-| `PrismaticAlgorithms.Domain.*` | Domain-specific APIs | Detailed error messages with context |
-| `PrismaticAlgorithms.Core.*` | Utility functions | Input validation with clear feedback |
-
----
-
-## Contributing
-
-### 🔨 Development Setup
-
-```bash
-# Get dependencies
-cd apps/prismatic_algorithms && mix deps.get
-
-# Run quality checks
-mix quality
-
-# Run full test suite
-mix test
-
-# Run property tests
-mix test --only property
-
-# Generate documentation
-mix docs
-```
-
-### 📝 Implementation Guidelines
-
-1. **Pure Functions Only**: No side effects, database access, or I/O operations
-2. **Explicit Dependencies**: All randomness requires explicit RNG state
-3. **Comprehensive Validation**: All inputs validated with meaningful error messages
-4. **Property Testing**: Mathematical invariants verified with StreamData
-5. **Documentation**: All public functions documented with examples
-6. **Benchmarking**: Performance tracked for regression detection
-
----
-
-## Examples & Tutorials
-
-### 📚 Complete Examples
-
-- [**Calibration Workflow**](examples/calibration_example.exs) - End-to-end model calibration
-- [**PCA Analysis**](examples/pca_example.exs) - Dimensionality reduction pipeline
-- [**Drift Detection**](examples/drift_detection_example.exs) - Production monitoring setup
-- [**Uncertainty Quantification**](examples/uncertainty_example.exs) - Bootstrap confidence intervals
-
-### 🎓 Learning Resources
-
-- [**Algorithm Theory**](docs/theory/) - Mathematical foundations
-- [**Performance Tuning**](docs/performance/) - EXLA optimization guide
-- [**Integration Patterns**](docs/integration/) - Application design patterns
-- [**Testing Guide**](docs/testing/) - Property testing methodology
-
----
-
-## Appendix
-
-### 🔗 Related Documentation
-
-| Document | Purpose | Location |
-|----------|---------|----------|
-| **[CLAUDE.md](./CLAUDE.md)** | Development guide | This directory |
-| **[CHANGELOG.md](./CHANGELOG.md)** | Version history | This directory |
-| **[Architecture](./docs/architecture/)** | System design | Documentation |
-| **[Performance](./docs/performance/)** | Optimization guide | Documentation |
-
-### 🏷️ Version History
-
-| Version | Date | Changes |
-|---------|------|---------|
-| **0.1.0** | 2026-01-27 | Initial release with core domains |
-
----
-
-**Built with precision. Designed for reliability. Ready for production.**
-
-*Prismatic Algorithms - Pure Functional Decision Intelligence*
+[GHL License](../../docs/ghl/README.md)

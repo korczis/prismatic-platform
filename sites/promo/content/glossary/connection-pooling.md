@@ -309,3 +309,10 @@ Connection pool health is a critical operational concern. The Prismatic Platform
 - [Architecture](@/architecture/_index.md) - Platform architecture and multi-backend storage topology
 - [Technologies](@/technologies/_index.md) - Technology stack details for database and caching backends
 - [Apps](@/apps/_index.md) - Umbrella applications with per-app pool configurations
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

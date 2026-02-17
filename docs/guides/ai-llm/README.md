@@ -324,3 +324,10 @@ Prismatic's LLM backend supports multiple providers with robust error handling a
 ---
 
 **🤖 AI Development Tip**: The most effective AI-assisted development combines human creativity and judgment with AI's pattern recognition and automation capabilities. Start with simple workflows, measure results, and gradually expand AI integration based on demonstrated value and team comfort.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

@@ -198,3 +198,10 @@ The dashboard enforces the NABLA axiom of Time Decay by displaying timestamps on
 - [/connect](@/commands/connect.md) - MCP server connection management across 14+ servers
 - [/code](@/commands/code.md) - Core coding implementation and feature development
 - [/evolve](@/commands/evolve.md) - Living AIAD ecosystem evolution with 5-phase cycle
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

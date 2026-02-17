@@ -165,3 +165,10 @@ This fix ensures:
 **CHARLIE SQUAD MISSION: COMPLETE**
 
 The counterfactual headline malformation issue has been successfully resolved with a minimal, elegant solution that maintains backward compatibility while ensuring grammatically correct output.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

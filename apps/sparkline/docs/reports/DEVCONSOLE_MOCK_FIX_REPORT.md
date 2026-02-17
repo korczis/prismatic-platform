@@ -113,3 +113,10 @@ The system now correctly handles:
 ## Summary
 
 The DevSparklineConsole mock mode crash has been completely resolved through implementation of a safe coercion utility module and systematic updates to all providers. The system now handles all numeric formats defensively, preventing ArgumentError crashes and enabling reliable development without API keys.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

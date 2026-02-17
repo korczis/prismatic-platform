@@ -381,3 +381,10 @@ Target: ≥ 10 connections per route
 **Generated**: 2025-10-25  
 **Maintained by**: alpine-mycologist  
 **Version**: 1.0.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

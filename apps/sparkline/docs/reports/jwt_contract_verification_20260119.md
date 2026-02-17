@@ -166,3 +166,10 @@ The fix is production-ready. The staging deployment shows:
 *Report Generated: 2026-01-19 17:07:00 CET*
 *Verified by: QA Testing Specialist*
 *Deployment: sparkline-staging v81*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

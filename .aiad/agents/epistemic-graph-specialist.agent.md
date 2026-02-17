@@ -429,3 +429,10 @@ end
 **ROC Score**: 9.5/10
 **Dependencies**: ETS storage, MCP bridges, Society coordination
 **Last Updated**: 2025-11-12
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

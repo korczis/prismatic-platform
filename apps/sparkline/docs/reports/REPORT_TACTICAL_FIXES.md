@@ -337,3 +337,10 @@ mix compile --warnings-as-errors  # Success (with unrelated warnings)
 ---
 
 **Mission Accomplished**: All three tactical fixes implemented with concrete evidence.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

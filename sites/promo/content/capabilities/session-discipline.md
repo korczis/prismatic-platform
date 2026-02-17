@@ -324,3 +324,10 @@ Session Discipline integrates with the broader platform infrastructure to ensure
 | `/commit` | Atomic commit with session tracking | Universal |
 | `/push` | Push all commits to remote | Universal |
 | `/session-status` | Display current session state | Universal |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -313,3 +313,10 @@ ISVS integration within the Prismatic Platform adheres to the NABLA epistemic fr
 - [Verejne Zakazky](@/osint/verejne-zakazky.md) -- Public procurement portal for government IT systems
 - [Nahlizeni do KN](@/osint/nahlizeni-kn.md) -- Public interface to the cadastral information system
 - [Justice.cz](@/osint/justice-cz.md) -- Commercial register system within the ISVS catalogue
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

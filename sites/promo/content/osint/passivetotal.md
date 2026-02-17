@@ -216,3 +216,10 @@ Time Decay is naturally supported by passive DNS temporal metadata (first_seen/l
 - [BuiltWith](@/osint/builtwith.md) - Technology profiling for component correlation
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - EASM with infrastructure intelligence
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

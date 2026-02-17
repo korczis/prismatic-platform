@@ -260,3 +260,10 @@ SECRET_KEY_BASE=very-long-secret-key
 **Last Updated**: 2025-11-13
 **Estimated Duration**: 4-6 hours (full integration)
 **Difficulty**: Intermediate to Advanced
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

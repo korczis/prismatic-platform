@@ -396,3 +396,10 @@ IR.Examples.E2EOSINT.workflow_graph() |> IO.puts()
 *Session Date*: 2025-11-14
 *Completion Time*: ~2 hours
 *Next Milestone*: Step 2 (3-4 hours estimated)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

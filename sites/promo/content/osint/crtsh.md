@@ -250,3 +250,10 @@ The Prismatic adapter caches subdomain enumeration results with 24-hour TTL and 
 - [Have I Been Pwned](/osint/haveibeenpwned/) - Breach data for discovered domains
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Certificate intelligence in EASM pipeline
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

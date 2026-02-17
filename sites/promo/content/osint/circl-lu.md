@@ -339,3 +339,10 @@ During file analysis workflows, the platform queries CIRCL's hashlookup service 
 - [crt.sh](@/osint/crtsh.md) - [Certificate transparency](@/glossary/certificate-transparency.md) log search
 - [Shodan](@/osint/shodan.md) - Internet-connected device and service discovery
 - [DomainTools](@/osint/domaintools.md) - Premium WHOIS and domain intelligence
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

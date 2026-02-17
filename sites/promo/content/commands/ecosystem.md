@@ -231,3 +231,10 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/git-trees](@/commands/git-trees.md) - Git tree-based codebase exploration at ~100x speed improvement
 - [/inject](@/commands/inject.md) - AIAD injection coordination for pattern and agent deployment
 - [/integrate](@/commands/integrate.md) - Cross-system integration design and implementation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

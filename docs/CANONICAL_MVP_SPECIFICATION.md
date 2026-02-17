@@ -428,3 +428,10 @@ MVP is complete when Swagger UI can demonstrate:
 ---
 
 **This specification is FINAL and IMPLEMENTATION-READY. No further clarification or design decisions are required.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

@@ -959,3 +959,10 @@ end
 ---
 
 **Configuration security is critical. Never commit sensitive values to version control. Use environment variables and secure secret management for all production deployments.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

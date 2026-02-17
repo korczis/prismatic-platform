@@ -215,3 +215,10 @@ All vision pipeline and UTF-8 sanitization fixes have been successfully deployed
 **Final Status**: ✅ **PRODUCTION READY**
 
 **Next Step**: Deploy v162 to production environment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

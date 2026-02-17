@@ -236,3 +236,10 @@ AbuseIPDB integration adheres to the NABLA infinity epistemic framework through 
 - [Censys](@/osint/censys.md) - Internet-wide scanning with certificate intelligence for infrastructure mapping
 - [URLScan](@/osint/urlscan.md) - URL analysis with screenshot and DOM capture for web threat verification
 - [BinaryEdge](@/osint/binaryedge.md) - Supplementary internet scanning with data leak detection capabilities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

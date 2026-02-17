@@ -80,3 +80,10 @@ mix test --max-failures 1                  # Stop on first failure
 ## Quality Gates Integration
 
 Tests must pass before any commit (enforced by `.githooks/pre-commit`). Coverage target: 80%+ on business logic.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

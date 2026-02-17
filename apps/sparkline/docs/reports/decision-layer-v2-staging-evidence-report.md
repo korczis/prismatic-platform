@@ -147,3 +147,10 @@ The contract enforcer is detecting 15 top-level keys when only 10 are allowed:
 - Full HTTP headers captured
 - Exact violation messages documented
 - Authentication token saved for retesting
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

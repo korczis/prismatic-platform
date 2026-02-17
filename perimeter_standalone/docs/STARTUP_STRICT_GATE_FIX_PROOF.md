@@ -254,3 +254,10 @@ rm lib/test.ex
 The Prismatic Perimeter standalone now maintains ABSOLUTE compile-time discipline with zero tolerance for warnings. Any introduction of warnings will cause immediate startup failure, ensuring code quality remains at maximum standard.
 
 **Tactical Assessment**: "Zero warnings, zero doubts, zero compromise. That's how we maintain excellence."
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

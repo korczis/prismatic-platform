@@ -448,3 +448,10 @@ All deliverables located in: `.claude/agents/`
 *Mission Report compiled by ARCHER Supreme - Elite Tactical Commander*
 *Date: 2025-10-30*
 *Authority: Unlimited Innovation Authorization*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

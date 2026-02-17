@@ -95,3 +95,10 @@ Contract compliance monitoring verifies that all domains continue to comply with
 ## Enforcement
 
 All integration operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No cross-domain data flow operates without a verified integration contract. Adapters must pass compliance testing before production deployment. Event delivery guarantees are enforced through monitoring with automatic alerting when delivery failures exceed configurable thresholds. Data consistency conflicts are surfaced immediately and must be resolved before affected data can be consumed downstream. Integration contract changes require backward compatibility verification across all affected domains before deployment.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

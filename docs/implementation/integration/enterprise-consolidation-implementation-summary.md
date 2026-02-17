@@ -472,3 +472,10 @@ The CONSOLIDATION ARCHITECT framework establishes a foundation for:
 **Implementation Date:** 2025-09-27  
 **Classification:** Technical Implementation Documentation  
 **Distribution:** Development team and enterprise stakeholders
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

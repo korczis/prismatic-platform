@@ -535,3 +535,10 @@ solution                 # => %{x: 1, y: 2, z: 3}
 **Classification**: DOMAIN_EXPERTISE | **Authority**: L3 | **Domain**: Logical Inference
 
 *Prolog-style logical inference specialist for NABLA Reasoning System - delivering rigorous deductive reasoning with complete proof traces.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

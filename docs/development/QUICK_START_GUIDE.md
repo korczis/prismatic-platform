@@ -292,3 +292,10 @@ Before starting next coding session:
 
 _Last verified: 2025-10-11, 23:50 CET_
 _All code compiles successfully, health endpoint working, pricing page functional_
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

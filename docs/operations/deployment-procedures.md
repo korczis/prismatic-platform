@@ -391,3 +391,10 @@ sudo systemctl stop prismatic
 - [Architecture Overview](../core/architecture-overview.md) - System design context
 - [Performance Optimization](../guides/performance-optimization.md) - Performance considerations
 - [Security Guidelines](../guides/security-guidelines.md) - Security deployment requirements
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

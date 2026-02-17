@@ -295,3 +295,10 @@ mix test --max-failures 1
 **Classification**: P0 MANDATORY | **Authority**: System Protocol - ABSOLUTE | **Enforcement**: Self-Executing
 
 *Ensures zero context loss, complete documentation awareness, and seamless session continuity across all Claude Code sessions.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -187,3 +187,10 @@ The Prismatic Platform's Dodo billing integration on STAGING is:
 **Mission Code**: DODO-BILLING-RESTORE-2026
 **Classification**: SUCCESS - LEGENDARY
 **Next Mission**: Awaiting orders
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

@@ -142,3 +142,10 @@ fly secrets set STAGING_EMAIL_ALLOWLIST_DOMAINS="futuretics.com,viral.expert" -a
 
 ---
 **Mission Status**: ✅ COMPLETE - Production Mailgun enabled with full safety controls
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -70,3 +70,10 @@ accounts, log in, and manage their authentication credentials.
 - **Compatibility**: Hybrid (supports both human and agent workflows).
 - **Complexity**: Medium.
 - **Automation Potential**: Full (automated user verification processes).
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

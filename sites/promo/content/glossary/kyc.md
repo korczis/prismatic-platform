@@ -28,3 +28,10 @@ The [entity resolution](@/glossary/entity-resolution.md) engine consolidates ide
 - [Sanctions Screening](@/glossary/sanctions-screening.md) - Regulatory list checking
 - [Entity Resolution](@/glossary/entity-resolution.md) - Identity consolidation across sources
 - [Risk Score](@/glossary/risk-score.md) - Quantified customer risk assessment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

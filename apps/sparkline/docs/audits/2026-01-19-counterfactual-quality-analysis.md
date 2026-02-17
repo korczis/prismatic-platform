@@ -602,3 +602,10 @@ Example:
 **Report Status**: COMPLETE
 **Recommendation**: Proceed with Phase 1 (Quick Wins) immediately, Phase 2 within sprint
 **Authority**: EVIDENCE-ONLY AUDIT (no implementation performed)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

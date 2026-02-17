@@ -156,3 +156,10 @@ When implementing features, check these resources in order:
 
 **This is the master index for AI pattern reuse.**
 **Start here, then follow links to specific resources.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

@@ -236,3 +236,10 @@ mix infrastructure.deploy                 # Infrastructure management
 **Decision Makers**: Tomas Korcak, Sig Development Team  
 **Consulted**: Project architecture, development workflow requirements  
 **Informed**: Development team, AI agent users
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

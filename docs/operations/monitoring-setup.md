@@ -1225,3 +1225,10 @@ filter {
 ---
 
 **Effective monitoring is essential for maintaining system reliability and performance. Regular review and updating of monitoring configurations ensures continued effectiveness as the system evolves.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

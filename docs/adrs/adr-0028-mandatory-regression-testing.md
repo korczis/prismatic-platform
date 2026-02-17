@@ -324,3 +324,10 @@ open cover/excoveralls.html
 **Compliance Level**: **MANDATORY**
 **Last Updated**: 2024-12-19
 **Next Review**: 2025-03-19
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

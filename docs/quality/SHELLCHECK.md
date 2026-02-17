@@ -253,3 +253,10 @@ For large codebases:
 - [Common Library](../scripts/lib/common.sh) - Shared functions
 - [Quality Gates](./QUALITY_GATES.md) - Full quality documentation
 - [Pre-commit Hooks](../.githooks/README.md) - Hook documentation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

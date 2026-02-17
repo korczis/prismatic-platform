@@ -249,3 +249,10 @@ retention with configurable levels for different use cases.
 **Metadata**: - **Created**: 2025-11-19 - **AIAD Version**: 1.0.0 - **Status**: Production Ready -
 **Self-Referential**: Yes (can compress this specification) - **Validation**: Passed (91.2%
 retention, 5.0:1 ratio)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

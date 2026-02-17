@@ -1144,3 +1144,10 @@ Platform Engineering Team
 **End of Observability Guide**
 
 For questions or updates, contact: platform-team@company.com
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

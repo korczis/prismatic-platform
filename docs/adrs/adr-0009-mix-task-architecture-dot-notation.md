@@ -288,3 +288,10 @@ This ADR MUST be referenced in:
 ---
 
 *This ADR ensures consistent, maintainable, and discoverable Mix task architecture across the entire Sig project ecosystem.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -90,3 +90,10 @@ If synchronization fails:
 - Configuration: `/.aiad/adapters/mycelial-bridge.yaml`
 - Coordinator Rule: `/.windsurf/rules/mycelial-coordinator.md`
 - Bridge Implementation: `/.aiad/lib/mycelial_bridge.ex`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

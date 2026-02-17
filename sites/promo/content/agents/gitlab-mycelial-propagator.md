@@ -96,3 +96,10 @@ The [SEADF](@/glossary/seadf.md) (Self-Evolving Autonomous Development Framework
 ## Enforcement
 
 The GitLab Mycelial Propagator operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Pattern propagation must be backed by measurable effectiveness evidence, not anecdotal improvement claims. Patterns that fail to demonstrate statistically significant improvement are deprecated rather than propagated. Adoption rollouts include mandatory monitoring periods with automatic rollback if metrics degrade. Every propagation decision carries full provenance including discovery context, evaluation results, adaptation rationale, and effectiveness measurements.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

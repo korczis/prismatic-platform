@@ -111,3 +111,10 @@ mix trinity.hooks --status
 ## Doctrine
 
 **NO MERCY, NO DOUBTS** - Zero tolerance for rigidity drops
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

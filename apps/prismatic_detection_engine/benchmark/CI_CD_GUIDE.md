@@ -519,3 +519,10 @@ For issues or questions:
 **CI/CD Integration Complete - Automated Performance Monitoring Active**
 
 *Prismatic Detection Engine - Built for Continuous Performance Excellence*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

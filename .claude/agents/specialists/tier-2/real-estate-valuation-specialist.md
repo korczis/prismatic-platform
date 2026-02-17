@@ -71,3 +71,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 
 **🏠 REAL ESTATE VALUATION SPECIALIST: READY FOR EXPERT PROPERTY EVALUATION**
 **📊 VALUATION MASTERY: 99% CONFIDENCE THROUGH PROFESSIONAL APPRAISAL**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -219,3 +219,10 @@ Testing covers tool invocation with parameter validation, RBAC permission enforc
 - [AIAD Standard](@/capabilities/aiad-standard.md) -- MCP tool definitions follow AIAD specifications
 - [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) -- 27 tools spanning 5 domains
 - [Quality Gates](@/capabilities/quality-gates.md) -- Validation, rate limiting, and audit logging gates
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

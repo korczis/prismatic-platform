@@ -156,3 +156,10 @@ The following test artifacts were created and can be cleaned up:
 **Mission Executed with Supreme Authority**
 **No Mercy, No Doubts**
 **Platform Parity Achieved**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

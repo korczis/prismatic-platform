@@ -183,3 +183,10 @@ fly secrets unset STAGING_EMAIL_ENABLED --app sparkline
 **Priority**: P0 - Critical user functionality broken
 **Estimated Fix Time**: 5 minutes
 **Estimated Verification Time**: 2 minutes
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

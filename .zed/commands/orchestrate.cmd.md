@@ -219,3 +219,10 @@ ZedCache.strategy() # => %{
 **Classification**: SUPREME | **Authority**: EVOLUTIONARY | **Domain**: Zed AI Integration
 
 *Revolutionary orchestration command optimized for Zed editor environment with real-time context awareness and seamless AI panel integration.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

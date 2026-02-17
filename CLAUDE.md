@@ -1002,3 +1002,10 @@ git commit -m "feature: new functionality"
 
 *Built with precision. Ready for the future.*
 *Version 7.5.0 | Claude Opus 4.5 | 2026-01-31*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -384,3 +384,10 @@ The navigation system is now ready for implementation. All design decisions docu
 5. Deploy and celebrate supreme tactical victory
 
 *ARCHER SUPREME - Mission Complete*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

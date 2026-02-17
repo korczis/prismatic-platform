@@ -125,3 +125,10 @@ All estimation operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/n
 - [**compressor**](@/agents/compressor.md) (L3) - Task compression and decomposition feeding estimation
 - [**explain-specialist**](@/agents/explain-specialist.md) (L3) - Technical complexity clarification for estimation inputs
 - [**evolution-analyzer-specialist**](@/agents/evolution-analyzer-specialist.md) (L3) - Ecosystem metrics providing estimation context
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

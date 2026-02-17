@@ -215,3 +215,10 @@ Pure functions dramatically simplify testing because they eliminate the need for
 - [Architecture](@/architecture/_index.md) - Functional core / imperative shell design principles
 - [Technologies](@/technologies/_index.md) - Elixir functional programming foundations
 - [Capabilities](@/capabilities/_index.md) - Platform capabilities built on pure function composition
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

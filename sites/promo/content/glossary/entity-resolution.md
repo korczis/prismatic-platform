@@ -202,3 +202,10 @@ The Prismatic Platform uses [Broadway](@/glossary/broadway.md) for [stream proce
 
 - [Agents](@/agents/_index.md) - Entity resolution agents in the AIAD ecosystem
 - [Architecture](@/architecture/_index.md) - Intelligence processing architecture
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

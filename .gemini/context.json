@@ -1,0 +1,23 @@
+{
+  "projectName": "Prismatic Platform",
+  "description": "Enterprise-Grade AI-Orchestrated Development & Intelligence Platform",
+  "lastUpdated": "2026-02-17T03:16:51Z",
+  "knowledgeSources": [
+    "README.md",
+    ".claude/KNOWLEDGE_INDEX.md",
+    "BUSINESS_VALUE_SUMMARY.md",
+    "INTENT.md",
+    "GLOSSARY.md",
+    "docs/architecture/README.md"
+  ],
+  "registries": {
+    "agents": ".claude/AGENT_REGISTRY.md",
+    "commands": ".claude/COMMAND_REGISTRY.md",
+    "aiad_manifest": ".aiad/manifest.toml"
+  },
+  "entrypoints": {
+    "task_runner": "justfile",
+    "main_api": "apps/prismatic/lib/prismatic/application.ex",
+    "web_ui": "apps/prismatic_web/lib/prismatic_web/application.ex"
+  }
+}

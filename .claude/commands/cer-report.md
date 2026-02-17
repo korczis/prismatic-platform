@@ -71,3 +71,10 @@ curl -X POST https://api.prismatic.cz/api/cer/reports \
 - [CER Compliance Commander](.aiad/agents/cer-compliance-commander.agent.md)
 - [mix cer.report](apps/prismatic_cer/lib/mix/tasks/cer.report.ex)
 - [CER Controller](apps/prismatic_web/lib/prismatic_web/controllers/api/cer_controller.ex)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

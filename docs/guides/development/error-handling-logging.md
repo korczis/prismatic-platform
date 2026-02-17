@@ -2033,3 +2033,10 @@ end
 ---
 
 **💡 Pro Tip**: Design your error handling strategy before you need it. Consistent error patterns, comprehensive logging, and proactive monitoring will save countless hours during debugging and incident response. Remember that good error handling is about more than just catching exceptions - it's about creating systems that fail gracefully and provide clear paths to resolution.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

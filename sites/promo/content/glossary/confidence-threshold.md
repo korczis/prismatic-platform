@@ -251,3 +251,10 @@ During an investigation into potential infrastructure sharing between two threat
 - [Technologies](@/technologies/_index.md) -- Technology stack supporting confidence computation and verification
 - [AIAD](@/glossary/aiad.md) -- Agent standard requiring threshold compliance in all agent specifications
 - [Quality DNA](@/glossary/quality-dna.md) -- Cross-session quality continuity system calibrated against confidence thresholds
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

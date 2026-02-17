@@ -175,3 +175,10 @@ If you still see "MOUNT SparklineWeb.App.HomeLive":
 ## MISSION COMPLETE 🎯
 
 The LiveView to Controller migration is complete with surgical precision. All acceptance criteria have been met and verified. The platform now uses pure controller-based routing for /app with proper one-shot session handling and comprehensive logging.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

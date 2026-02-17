@@ -128,3 +128,10 @@ The system **SHALL** provide real-time bidirectional communication between human
 **Validation Status**: ✅ Implemented and Tested  
 **Last Review**: 2024-12-19  
 **Next Review**: 2025-01-19
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -272,3 +272,10 @@ Old handles closed, new ones opened
 **Pending Fixes:**
 7. `/Users/korczis/dev/prismatic-platform/apps/prismatic_web/lib/prismatic_web/contexts/eu_osint_providers.ex`
 8. `/Users/korczis/dev/prismatic-platform/apps/prismatic_storage/lib/prismatic_storage/telemetry_coordinator.ex`
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

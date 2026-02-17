@@ -158,3 +158,10 @@ ARCHER SUPREME operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-d
 - [Architecture Overview](@/architecture/_index.md) -- Platform architecture including agent hierarchy
 - [Applications](@/apps/_index.md) -- 90+ umbrella applications under ARCHER SUPREME coordination
 - [Glossary](@/glossary/_index.md) -- Technical terminology and concepts
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

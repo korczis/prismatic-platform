@@ -184,3 +184,10 @@ The alternative approach of using [Docker](@/technologies/docker.md) for develop
 - All Prismatic Platform development uses asdf-managed runtimes for consistent builds
 - [prismatic_web](@/apps/prismatic-web.md) - Requires Node.js (via asdf) for TailwindCSS and asset compilation
 - [prismatic_perimeter](@/apps/prismatic-perimeter.md) - Benefits from exact Erlang/OTP version pinning for NIF compatibility
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

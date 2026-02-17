@@ -194,3 +194,10 @@ Signal Plurality is inherently supported by the aggregation model, but the platf
 - [RES](@/osint/res.md) - Statistical register data
 - [Datove Schranky](@/osint/datove-schranky.md) - Data box verification
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

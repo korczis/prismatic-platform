@@ -119,3 +119,10 @@ Step 5 is **COMPLETE**. The `/app/subscription` LiveView is fully functional wit
 - No new payment logic (uses existing backend)
 
 The implementation successfully connects the LiveView to the existing billing infrastructure without duplicating any payment logic, maintaining clean separation of concerns.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

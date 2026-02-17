@@ -94,3 +94,10 @@ Use the OSINT analyst pattern for deep profile analysis on specific platforms, c
 ---
 
 *Social Agents Agent Guide v1.0.0 | Prismatic Platform*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

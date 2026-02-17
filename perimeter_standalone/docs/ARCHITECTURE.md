@@ -383,3 +383,10 @@ Every assessment captures a replay snapshot:
 **M46 Milestone**: MVP Prismatic Perimeter (Competitive Baseline)
 **Due Date**: 2026-01-31
 **Status**: Implementation Complete
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

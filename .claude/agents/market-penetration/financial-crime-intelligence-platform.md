@@ -75,3 +75,10 @@ This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for s
 **⚡ AML ADVANTAGE: 90% FALSE POSITIVE REDUCTION + AUTOMATED COMPLIANCE**
 **🚀 MARKET DISRUPTION: $5.1B FINCRIME MARKET + $180B COMPLIANCE COST REDUCTION**
 **💡 CRITICAL INSIGHT: PALANTIR'S GENERIC APPROACH FAILS AT SPECIALIZED FINANCIAL COMPLIANCE**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

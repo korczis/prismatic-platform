@@ -241,3 +241,10 @@ This framework is part of the Prismatic project. See the main [LICENSE](../../LI
 ---
 
 *The Nabla-Infinity framework represents a fundamental advancement in artificial intelligence, moving beyond current AI systems toward truly introspective and potentially conscious artificial agents.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

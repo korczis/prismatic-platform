@@ -619,3 +619,10 @@ end
 ---
 
 **Performance optimization is an ongoing process. Regular monitoring, testing, and incremental improvements are key to maintaining optimal system performance.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

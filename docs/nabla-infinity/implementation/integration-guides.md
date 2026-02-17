@@ -765,3 +765,10 @@ end
 ---
 
 *This integration guide provides comprehensive instructions for successfully incorporating the Nabla-Infinity framework into existing Prismatic systems, ensuring smooth deployment and optimal performance.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

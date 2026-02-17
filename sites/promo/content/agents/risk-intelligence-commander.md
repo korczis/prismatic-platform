@@ -60,3 +60,10 @@ The strategic risk intelligence domain covers geopolitical risk monitoring, macr
 ## Enforcement
 
 Strategic intelligence products must pass [Trinity Gate](@/glossary/trinity-gate.md) validation before distribution. The [NO MERCY](@/glossary/no-mercy.md) doctrine requires complete source attribution on all intelligence claims. The [NABLA Infinity](@/glossary/nabla-infinity.md) [contradiction preservation](@/glossary/contradiction-preservation.md) axiom is strictly enforced -- conflicting strategic signals are preserved and surfaced, never resolved through editorial selection.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

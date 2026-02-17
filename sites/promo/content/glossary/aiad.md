@@ -337,3 +337,10 @@ end
 - [Agent Registry](@/agents/_index.md) -- Full agent catalog with AIAD definitions
 - [Commands](@/commands/_index.md) -- AIAD command definitions
 - [Technologies](@/technologies/_index.md) -- Technology stack supporting AIAD runtime
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

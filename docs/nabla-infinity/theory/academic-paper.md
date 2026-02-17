@@ -1445,3 +1445,10 @@ For access to simulation packs, scenario authoring guides, or to contribute rese
 ---
 
 *End of Document — Nabla Infinity Academic Framework v1.0*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

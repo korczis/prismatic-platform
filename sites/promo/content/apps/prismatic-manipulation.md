@@ -163,3 +163,10 @@ Detection results are treated as intelligence signals under the NABLA framework,
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Cross-domain intelligence fusion
 - [Color Teams](@/capabilities/color-teams.md) -- Adversarial simulation validating detection effectiveness
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous communication monitoring
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -385,3 +385,10 @@ apps/prismatic/lib/prismatic/session/
 **Classification**: CRITICAL INFRASTRUCTURE - Cannot Be Bypassed
 **Enforcement**: ABSOLUTE - No Optional Components
 **Status**: Production Ready - Zero Tolerance for Non-Compliance
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

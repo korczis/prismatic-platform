@@ -808,3 +808,10 @@ Generate comprehensive test report including:
 *Created by ARCHER SUPREME with COSMIC CLEARANCE authority*
 *Doctrine: NO MERCY, NO DOUBTS v2.0.0*
 *Classification: P0 - ABSOLUTE ENFORCEMENT VALIDATION*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

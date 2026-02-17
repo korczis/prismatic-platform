@@ -526,3 +526,10 @@ ENABLE_MULTI_LANGUAGE=true
 **Last Updated**: 2025-10-12  
 **Status**: Active Development  
 **Maintainer**: Kilo Code Team
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

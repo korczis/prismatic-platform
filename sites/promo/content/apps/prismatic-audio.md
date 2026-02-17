@@ -191,3 +191,10 @@ Audio processing is CPU-intensive and parallelizes across jobs via Task.[Supervi
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Combines audio transcription output with multi-source intelligence for comprehensive entity analysis
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Tracks transcription latency, queue depth, and processing accuracy metrics across the audio pipeline
 - [Quality Gates](@/capabilities/quality-gates.md) -- Validates transcription accuracy against annotated ground truth and enforces pipeline reliability standards
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

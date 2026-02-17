@@ -195,3 +195,10 @@ Fitness evaluation is the critical component that connects genetic operations to
 ## Enforcement
 
 The Mendelian Genetics Coordinator operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Evolved patterns must demonstrate measurable improvement over the current baseline before deployment. Fitness evaluations use real platform metrics, never synthetic benchmarks. Population diversity is maintained above minimum thresholds to prevent local optima traps. Every evolved genome includes complete lineage provenance for traceability. Mutations that reduce fitness below baseline are immediately eliminated from the population.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

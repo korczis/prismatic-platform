@@ -673,3 +673,10 @@ The Prismatic Platform now has:
 4. `COMPREHENSIVE_FORM_TESTING_REPORT.md` - This report
 
 **Status**: ✅ **COMPREHENSIVE FORM TESTING COMPLETE**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

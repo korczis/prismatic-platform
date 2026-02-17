@@ -464,3 +464,10 @@ Leon doesn't beautify - he eliminates. Surgical. Professional. Complete.
 **Created**: 2025-12-15
 **Author**: Claude (Anthropic)
 **Inspired by**: Léon: The Professional (1994)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

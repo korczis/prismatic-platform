@@ -226,3 +226,9 @@ This comprehensive test enhancement mission successfully delivered 234+ test cas
 **Framework**: ExUnit + PropCheck + Phoenix
 **Platform**: Elixir 1.15+, Phoenix 1.8+
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

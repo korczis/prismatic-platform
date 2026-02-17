@@ -92,3 +92,10 @@ mix test test/path_test.exs # Single file
 mix test --cover            # With coverage
 mix test --only integration # Tagged tests
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

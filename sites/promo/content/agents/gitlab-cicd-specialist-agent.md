@@ -95,3 +95,10 @@ Pipeline reliability targets: success rate above 98% for non-code-related failur
 ## Enforcement
 
 The GitLab CI/CD Specialist Agent operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No code reaches production without passing all pipeline quality gates. Pipeline configurations are treated as production code and undergo the same review rigor as application code. Manual pipeline overrides that skip quality gates are forbidden. Pipeline execution history is retained for audit compliance and trend analysis. Every pipeline failure is investigated to determine whether it represents a legitimate code issue or a CI/CD infrastructure problem requiring remediation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

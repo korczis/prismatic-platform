@@ -539,3 +539,10 @@ end
 **Test Coverage**: 100%
 **Total Validators**: 10
 **Documentation**: Complete
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

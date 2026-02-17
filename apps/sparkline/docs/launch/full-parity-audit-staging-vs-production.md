@@ -248,3 +248,10 @@ curl -s https://sparkline-staging.fly.dev/webhooks/health | jq .
 **Audit Complete**: 2026-01-21 16:45:00 UTC
 **Next Review Required After**: Fixes implemented
 **Estimated Time to GO**: 2-4 hours after fixes
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

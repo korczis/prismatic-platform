@@ -243,3 +243,10 @@ elixir test_openai_integration.exs
 **Zero breaking changes** ✅
 **All existing functionality preserved** ✅
 **AIAD now supports 4 LLM providers: Claude, OpenRouter, OpenAI, Local** ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

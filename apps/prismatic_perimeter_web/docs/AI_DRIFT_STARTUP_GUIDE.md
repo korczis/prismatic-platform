@@ -597,3 +597,10 @@ curl -s http://localhost:4001/api/perimeter/swaggerui | grep -q "html" && echo "
 
 **VERIFIED SCOPE: STANDALONE DEV STARTUP ONLY.
 PRODUCTION USE IS NOT VALIDATED BY THIS GUIDE.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

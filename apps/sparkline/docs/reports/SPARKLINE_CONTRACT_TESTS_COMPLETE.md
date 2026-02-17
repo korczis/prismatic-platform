@@ -155,3 +155,10 @@ curl -X POST localhost:4000/api/sparkline/v1/analyze \
 - 100% test passage
 
 The Sparkline API v1.0.0 is now protected by comprehensive contract tests that will catch any regression in the response structure, ensuring frontend stability and API reliability.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

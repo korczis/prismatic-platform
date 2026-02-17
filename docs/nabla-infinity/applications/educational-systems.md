@@ -739,3 +739,10 @@ defmodule EducationalSystems.DataProtection do
     
     if purpose in legitimate_purposes and has_appropriate_authorization?(context) do
       {:ok
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

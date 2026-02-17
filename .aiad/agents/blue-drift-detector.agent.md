@@ -267,3 +267,10 @@ This score is advisory only. The Blue Commander uses it as one input to posture 
 **Domain**: Epistemic Defense (Drift Detection)
 
 *Specialist agent providing drift evidence to the Blue Team Commander through continuous baseline comparison across behavioral, configuration, dependency, performance, and quality DNA dimensions.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

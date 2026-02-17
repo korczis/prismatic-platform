@@ -263,3 +263,10 @@ The coordinator preferentially schedules large verification campaigns during off
 ## Authority Level
 
 **L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority to schedule verification campaigns and enforce compliance remediation across all AIAD components.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

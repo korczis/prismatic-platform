@@ -420,3 +420,10 @@ The system appears to draw from diverse theoretical traditions including:
 - Ethics and moral philosophy
 - Cognitive science and neuroscience
 - Complex adaptive systems theory
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

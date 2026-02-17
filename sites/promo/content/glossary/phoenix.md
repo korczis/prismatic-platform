@@ -247,3 +247,10 @@ The Prismatic Platform packages Phoenix releases into [Docker](@/glossary/docker
 - [Architecture](@/architecture/_index.md) - Platform architecture
 - [REST API](@/glossary/rest-api.md) - API design pattern implemented with Phoenix
 - [Fault Tolerance](@/glossary/fault-tolerance.md) - Reliability through BEAM process isolation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -201,3 +201,10 @@ This decision was made early in the design phase and has proven robust throughou
 ---
 
 **Last Updated**: 2025-11-17
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

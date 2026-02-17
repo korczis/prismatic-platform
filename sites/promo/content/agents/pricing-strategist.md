@@ -150,3 +150,10 @@ end
 ## Enforcement
 
 Pricing recommendations comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: no recommendations are published without complete competitive context, confidence intervals, and revenue impact projections. The [NO DOUBTS](@/glossary/no-doubts.md) principle mandates that all pricing claims are backed by quantitative evidence from market data and analytical models. Every pricing recommendation must pass [Trinity Gate](@/glossary/trinity-gate.md) structural consistency validation, ensuring that recommended prices are coherent across tiers, segments, and product categories.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

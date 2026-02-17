@@ -197,3 +197,10 @@ After fixes:
 4. User can confirm account and access platform
 
 **PRIORITY**: HIGHEST - Production user cannot access platform!
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

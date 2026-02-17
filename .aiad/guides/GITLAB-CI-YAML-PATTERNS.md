@@ -250,3 +250,10 @@ triggers:
 
 *Part of AIAD - AI-Assisted Development Standard*
 *Enforced by NO MERCY, NO DOUBTS doctrine*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

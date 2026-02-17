@@ -86,3 +86,10 @@ The coordinator implements safety constraints that prevent evolution from produc
 ## Enforcement
 
 Evolutionary processes are governed by the [NO MERCY](@/glossary/no-mercy.md) doctrine: no evolutionary regression is tolerated, no generation deploys without demonstrated fitness improvement, and evolutionary shortcuts that sacrifice quality for speed are rejected. The [Trinity Gate](@/glossary/trinity-gate.md) validates that evolved configurations maintain structural, logical, and formal consistency with platform invariants. All evolutionary decisions carry [NABLA Infinity](@/glossary/nabla-infinity.md) provenance chains traceable to specific fitness measurements.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

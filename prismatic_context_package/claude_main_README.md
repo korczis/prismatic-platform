@@ -256,3 +256,10 @@ When contributing to the Claude tooling:
 **Built with ❤️ for the Prismatic Platform with Crystal Clear Analytica Intelligence**
 
 This Claude tooling ecosystem provides comprehensive support for developing, maintaining, and extending the unified Prismatic Platform with integrated storage abstraction, OSINT capabilities, reputation monitoring, and multi-agentic intelligence systems with expert AI assistance for every aspect of the development and intelligence lifecycle.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

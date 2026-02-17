@@ -636,3 +636,10 @@ end
 **Mycelial Intelligence**: Active
 
 **Ready for deployment and strategic coordination of unified LLM operations.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

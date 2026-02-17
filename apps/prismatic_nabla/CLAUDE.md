@@ -89,3 +89,10 @@ config :prismatic_nabla,
   safety_guards: true,
   max_beliefs_per_level: 1000
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

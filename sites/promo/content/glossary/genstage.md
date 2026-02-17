@@ -275,3 +275,10 @@ The `:rest_for_one` strategy ensures that if a producer crashes, all downstream 
 - [Technologies](@/technologies/_index.md) - Technology stack
 - [Fault Tolerance](@/glossary/fault-tolerance.md) - Reliability through supervised stages
 - [Process Isolation](@/glossary/process-isolation.md) - Per-stage crash containment
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

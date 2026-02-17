@@ -133,3 +133,10 @@ mix test test/sparkline_web/controllers/api/v1/analysis_json_placeholder_test.ex
 
 **Last Updated**: 2026-01-15
 **Maintained By**: ARCHER SUPREME Agent
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -1383,3 +1383,10 @@ Hooks trigger documentation updates:
 ---
 
 **Well-configured Git hooks ensure consistent code quality, security, and development standards across all team members and environments while enforcing the feature branch workflow with automatic semantic versioning.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

@@ -159,3 +159,10 @@ All modules include version tracking for hot-swap compatibility:
 - `config/hardcoded_extraction/application_values.exs` - Master configuration
 - `priv/docs/distributed/hardcode-extraction-guide.md` - Complete extraction guide
 - `.claude/reports/ARCHER-SUPREME-MISSION-ARCHIVE/` - Mission documentation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

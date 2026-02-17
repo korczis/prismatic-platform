@@ -195,3 +195,9 @@ AnalysisJSON view → JSON encode → HTTP Response
 
 Execute STEP_03 to build detailed divergence matrix comparing Golden requirements vs current behavior, with specific file:line evidence for each violation.
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -333,3 +333,10 @@ mix requirements.traceability
 **ADR Reference**: [ADR-0015](../adrs/adr-0015-reality-driven-development-flow.md)
 
 _The REQUIREMENTS system ensures that external constraints and mandates are systematically captured, properly analyzed, architecturally addressed, and successfully implemented while maintaining full traceability and stakeholder communication throughout the process._
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -43,3 +43,10 @@ trends - Capture best practices
 
 Maintains the legendary 100/100 quality score: - 13/13 PERFECT quality domains - Zero technical debt
 - Zero compilation warnings - Zero Credo violations - Zero Dialyzer errors
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

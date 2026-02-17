@@ -267,3 +267,10 @@ The fastest path to truth is:
 3. Add minimal ETS persistence for discovery state
 4. Configure API keys via environment variables
 5. Deploy with explicit failure semantics
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

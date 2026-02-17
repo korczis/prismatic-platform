@@ -626,3 +626,10 @@ The **M&A Due Diligence MVP** successfully demonstrates:
 **Last Updated:** 2025-10-04
 **Status:** ✅ Complete
 **Next Phase:** Database Persistence (optional)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

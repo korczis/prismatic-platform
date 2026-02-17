@@ -325,3 +325,10 @@ The framework is designed for use by authorized investigators with proper legal 
 **⚖️ LEGAL DISCLAIMER**: This framework is for educational and methodological purposes. Any actual investigation must be conducted by authorized personnel with proper legal authority and in compliance with all applicable laws and regulations.
 
 **🔒 SECURITY NOTE**: All investigation data should be handled according to appropriate security classifications and data protection requirements.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -672,3 +672,10 @@ POST /api/osint/batch/entities
 **Total Endpoints:** 50+
 **Provider Coverage:** 2,455+
 **Helper Services:** 1,000+
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

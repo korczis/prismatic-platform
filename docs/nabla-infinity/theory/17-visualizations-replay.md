@@ -823,3 +823,10 @@ end
 ---
 
 *The Visualizations and Replay Framework transforms complex recursive introspection data into intuitive, interactive experiences that enable deep understanding of consciousness emergence and cognitive dynamics.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

@@ -312,3 +312,10 @@ apps/prismatic_web/lib/prismatic_web/
 **🚀 PRISMATIC PLATFORM: ENHANCED WITH COMPREHENSIVE INTELLIGENCE CAPABILITIES**
 
 *Mission accomplished. All systems operational. Ready for full-scale European intelligence operations.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

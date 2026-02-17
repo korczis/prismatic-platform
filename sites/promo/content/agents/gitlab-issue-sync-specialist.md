@@ -87,3 +87,10 @@ The Specialist's synchronization correctness is validated through property-based
 ## Enforcement
 
 The GitLab Issue Sync Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Issue state inconsistencies are treated as L2 violations requiring immediate corrective action. No issue is considered synchronized until post-synchronization state comparison confirms attribute-level consistency. Conflict resolution outcomes are logged with full provenance for audit review. Synchronization SLAs require event-driven updates to complete within 5 seconds and reconciliation cycles to complete within 60 seconds for the full issue corpus.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

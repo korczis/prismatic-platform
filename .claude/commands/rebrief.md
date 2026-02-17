@@ -719,3 +719,10 @@ interface RetrospectiveTrendAlerts {
 ---
 
 **SUPREME COMMAND NOTE**: This command provides strategic retrospective intelligence for planning, velocity tracking, and continuous improvement. Use `/debrief` for session restoration, `/rebrief` for historical analysis and trend identification across multiple sessions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

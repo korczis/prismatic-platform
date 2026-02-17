@@ -266,3 +266,10 @@ Per V5 absolute rule #5: "If DB cannot be made ready locally, STOP and mark FAIL
 ---
 
 FINAL STATUS: FAIL (Phoenix returns HTML error pages instead of JSON after file changes)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -541,3 +541,10 @@ The foundation is now established for Step 2 to add the actual stratification lo
 **Test Results**: 6/6 passing, 0 failures, average 3.6ms per test
 
 **Ready for**: Staging deployment, A/B verification, and Step 2 implementation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

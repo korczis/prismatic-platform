@@ -267,3 +267,10 @@ For developers interested in contributing to the Prismatic framework:
 ---
 
 *This development plan is a living document, updated quarterly to reflect progress, changing priorities, and emerging opportunities in AI research and applications.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

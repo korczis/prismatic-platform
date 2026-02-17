@@ -152,3 +152,10 @@ The [No Mercy](@/glossary/no-mercy.md) enforcement doctrine applies to 3NL metri
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview showing 3NL's structural role
 - [Technologies](@/technologies/_index.md) -- Technology stack supporting 3NL implementation
 - [Agents](@/agents/_index.md) -- Agent catalog operating under 3NL Level 1 governance
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

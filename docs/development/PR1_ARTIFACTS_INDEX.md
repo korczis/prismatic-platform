@@ -257,3 +257,10 @@ cat PR1_GUARD_DETOX_SUMMARY.md
 **Status**: ✅ COMPLETE AND READY FOR REVIEW
 
 🏹 **END OF INDEX** 🏹
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -289,3 +289,10 @@ The Prismatic Platform uses both GraphQL (for flexible client queries) and REST 
 - [prismatic_api](@/apps/prismatic-api.md) - REST API gateway that complements the GraphQL interface
 - [prismatic_perimeter](@/apps/prismatic-perimeter.md) - Security data exposed through GraphQL queries
 - [prismatic_agents](@/apps/prismatic-agents.md) - Agent data and subscriptions available through GraphQL
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

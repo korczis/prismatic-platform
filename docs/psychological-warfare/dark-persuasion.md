@@ -197,3 +197,10 @@ The system provides:
 ---
 
 *The Dark Persuasion system provides comprehensive analysis and defense against manipulative influence techniques, empowering individuals and organizations to recognize and resist psychological manipulation.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

@@ -326,3 +326,10 @@ CUZK cadastral maps are integrated with the platform's geospatial analysis capab
 - [VR.cz](@/osint/vr-cz.md) - Czech public registers with beneficial owners
 - [Hlidac statu](@/osint/hlidac-statu.md) - Government watchdog for contract and subsidy analytics
 - [CNB](@/osint/cnb.md) - Czech National Bank for mortgage creditor verification
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

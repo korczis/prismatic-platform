@@ -98,3 +98,10 @@ Licensing status tracking monitors the registration and licensing status of cryp
 ## Enforcement
 
 All cryptocurrency compliance operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine and validated through the [Trinity Gate](@/glossary/trinity-gate.md). No compliance assessment is released without explicit confidence scoring and regulatory basis documentation. Sanctions screening must complete against all applicable sanctions lists before any entity clearance is issued. Compliance assessments that involve regulatory ambiguity are escalated for human review rather than auto-resolved. The [NABLA](@/glossary/nabla-infinity.md) Signal Plurality axiom requires that compliance risk assessments draw from both on-chain analytics and off-chain intelligence sources before reaching conclusions.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

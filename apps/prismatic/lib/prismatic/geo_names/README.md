@@ -631,3 +631,10 @@ Part of the Prismatic Platform - Internal use only.
 ## Support
 
 For issues or questions, contact the Prismatic development team.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../../docs/ghl/README.md)

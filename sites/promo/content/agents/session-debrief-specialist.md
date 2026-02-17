@@ -119,3 +119,10 @@ Session debriefing is P0 mandatory under the Session Discipline Protocol. The [N
 ## Related Agents
 
 Agents in the **P0-critical** domain ensure that the platform's most essential operational requirements are met without exception. The session-debrief-specialist guarantees that development knowledge persists across session boundaries, transforming ephemeral conversation context into durable institutional knowledge that compounds across the platform's entire development history.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

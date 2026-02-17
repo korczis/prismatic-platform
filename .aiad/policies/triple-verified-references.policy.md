@@ -113,3 +113,10 @@ All AIAD-compatible agents MUST:
 **Enforcement Date**: 2025-12-14
 **Reviewed By**: ARCHER SUPREME Authority
 **Classification**: COSMIC CLEARANCE - ABSOLUTE ENFORCEMENT
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

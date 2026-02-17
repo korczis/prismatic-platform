@@ -246,3 +246,10 @@ This guide explicitly does NOT address:
 Evidence Base: Alpine Mode Protocol Iterations 6-7
 Validation: Single endpoint start achieved, 180+ second stability confirmed
 Artifacts: See `tmp/alpine_iter6/` and `tmp/alpine_iter7/` directories
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -111,3 +111,10 @@ The agent's capacity forecasts are validated retrospectively by comparing predic
 ## Related Agents
 
 The System Metrics Specialist provides observability data that supports multiple other agents. The [system-architecture-specialist](@/agents/system-architecture-specialist.md) uses architectural health metrics for design decisions. The [tech-debt-analyst](@/agents/tech-debt-analyst.md) correlates performance metrics with technical debt indicators. The [test-specialist](@/agents/test-specialist.md) uses performance baselines for regression detection in test suites.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

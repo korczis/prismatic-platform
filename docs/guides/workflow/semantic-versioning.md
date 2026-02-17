@@ -801,3 +801,10 @@ end
 ---
 
 **Consistent semantic versioning practices ensure predictable releases, clear communication of changes, and smooth upgrade experiences for users and developers.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

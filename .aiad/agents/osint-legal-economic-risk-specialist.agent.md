@@ -309,3 +309,10 @@ Supplier due diligence support:
 **Classification**: DOMAIN EXPERTISE
 **Domain**: OSINT / Legal Intelligence / Economic Risk
 **Operation**: CZECH SHIELD - Legal/Economic Risk Enhancement
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

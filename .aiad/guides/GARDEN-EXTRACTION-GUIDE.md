@@ -440,3 +440,10 @@ Extract Sig.Blackboard → PrismaticAgents.Blackboard
 **Classification**: Extraction Guide v1.0
 **Purpose**: Step-by-step extraction instructions
 **Maintained By**: GARDENER SUPREME
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

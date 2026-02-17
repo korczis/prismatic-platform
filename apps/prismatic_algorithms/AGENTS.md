@@ -93,3 +93,10 @@ Use the EXLA backend pattern for JIT-compiled computation paths with the Nx fram
 ---
 
 *Prismatic Algorithms Agent Guide v1.0.0 | Prismatic Platform*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

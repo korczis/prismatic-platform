@@ -277,3 +277,10 @@ issue and replacement of mock API implementations with real HTTP clients.
 *OSINT Intelligence Operative - 2027-01-27*
 *"Intelligence through systematic collection, insight through advanced correlation,*
 *advantage through actionable analysis."*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

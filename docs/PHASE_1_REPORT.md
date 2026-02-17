@@ -251,3 +251,10 @@ The foundation is solid for implementing real discovery logic:
 - Health monitoring operational
 
 **Phase 1 Status: COMPLETE** ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

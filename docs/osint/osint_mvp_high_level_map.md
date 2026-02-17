@@ -666,3 +666,10 @@ Prismatic.Application
 **Datum**: 2025-11-17
 **Typ**: Read-Only Mapping (NO CODE CHANGES)
 **Verze**: 1.0
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

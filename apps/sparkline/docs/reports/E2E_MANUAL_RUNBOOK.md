@@ -312,3 +312,10 @@ After deploying to production, run this abbreviated test:
 **Time Estimate**: 10-15 minutes for complete manual test
 **Automation Priority**: HIGH - Convert to automated E2E test suite
 **Last Updated**: 2025-01-10
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

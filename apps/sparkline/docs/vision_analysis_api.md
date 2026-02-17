@@ -250,3 +250,10 @@ curl -X POST https://api.sparkline.com/api/v1/analyze \
 ## LiveView Interface
 
 A web interface is available at `/vision` for testing vision analysis with drag-and-drop upload support.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

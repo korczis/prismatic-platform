@@ -71,3 +71,10 @@ config :prismatic_crawler_core,
 cd apps/prismatic_crawler_core
 mix test
 ```
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

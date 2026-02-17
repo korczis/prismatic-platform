@@ -620,3 +620,10 @@ Plan → Quality Check → Security Check → Epistemic Check → Approval/Rejec
 **Status**: Production Ready
 **Architecture**: Complete AIAD Ecosystem Integration
 **Achievement**: First command with tight integration across EVERY AIAD feature
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

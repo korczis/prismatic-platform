@@ -8,3 +8,10 @@
 - **[Architecture Guide](../../../CLAUDE.md)** - System architecture
 
 Shared domain-specific models (personality, memory, behavior, schema, etc.)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

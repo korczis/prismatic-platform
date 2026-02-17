@@ -85,3 +85,10 @@ The specialist maintains a library of recognized phantom violation signatures. *
 ## Enforcement
 
 Cache invalidation follows the [NO MERCY](@/glossary/no-mercy.md) doctrine: phantom violations are never accepted as "known issues," every detected phantom triggers investigation and resolution, and invalidation scope is never restricted by rebuild cost considerations when quality integrity is at stake. The [NO DOUBTS](@/glossary/no-doubts.md) principle ensures that invalidation decisions are evidence-based, and post-invalidation verification confirms that resolution was achieved. The [Trinity Gate](@/glossary/trinity-gate.md) validates that invalidation operations maintain structural cache consistency across all layers.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -321,3 +321,10 @@ The Agent Registry integrates with and is referenced by numerous platform compon
 - **[ETS](@/technologies/ets.md)** -- The in-memory storage backend for the runtime registry
 - **[GenServer](@/technologies/genserver.md)** -- The OTP pattern used by the agent runtime system
 - **[Command Registry](@/registry/commands.md)** -- The companion catalog of slash commands that invoke agents
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

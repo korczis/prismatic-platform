@@ -276,3 +276,10 @@ Comment out lines 227-247 (Endpoint Start Count check).
 **Report Generated**: 2026-02-03T17:10:00Z
 **Author**: Claude Code (Tactical Analysis)
 **Classification**: MISSION CRITICAL
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

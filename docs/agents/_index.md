@@ -222,3 +222,10 @@ end
 ---
 
 *Agent documentation provides the foundation for building intelligent, autonomous entities that can perceive, reason, and act in complex environments.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

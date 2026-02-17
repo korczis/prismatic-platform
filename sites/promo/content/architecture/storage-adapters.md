@@ -743,3 +743,10 @@ end
 ## Summary
 
 The storage adapter architecture is the data access foundation of the Prismatic Platform. By implementing a unified [protocol](@/glossary/protocol.md) across four distinct backends -- [ETS](@/glossary/ets.md) for microsecond in-memory access, PostgreSQL for ACID persistence, [Redis](@/glossary/redis.md) for distributed caching, and [KuzuDB](@/glossary/kuzudb.md) for graph traversal -- the platform can assign each data access pattern to its optimal backend without polluting business logic with storage concerns. The composition patterns (read-through cache, write-behind, query routing) demonstrate that the protocol-based design is not merely an abstraction exercise but a practical architecture that delivers measurable performance improvements. The same protocol enables transparent test isolation using in-memory adapters, contract testing that verifies behavioral consistency across all backends, and runtime backend switching without redeployment. This architecture integrates naturally with the platform's [PubSub event system](@/architecture/pubsub.md) for cache invalidation, [LiveView dashboards](@/architecture/phoenix-liveview.md) for real-time data display, and [supervision trees](@/architecture/supervision-trees.md) for lifecycle management.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

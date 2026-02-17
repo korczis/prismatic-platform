@@ -57,3 +57,10 @@ Works with:
 - MCP servers (14+ active)
 - Quality gates (`mix quality.gates`)
 - Session context preservation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

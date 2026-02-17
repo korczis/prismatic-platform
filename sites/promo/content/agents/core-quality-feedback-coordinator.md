@@ -165,3 +165,10 @@ end
 ## Enforcement
 
 All quality feedback operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Every quality domain must report zero violations for a change to proceed. There is no mechanism for bypassing quality gates, and no manual override exists at any authority level for quality violations. The coordinator maintains the platform's current perfect quality score of 100/100 across all domains through continuous, automated enforcement. Quality regressions trigger immediate investigation and remediation without exception.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

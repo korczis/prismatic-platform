@@ -169,3 +169,10 @@ The payment system is fully enhanced, tested, and ready for production deploymen
 
 *Deployment authorized and ready for execution*
 *All systems green for production launch*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

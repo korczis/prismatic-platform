@@ -1,4 +1,9 @@
 # Prismatic OSINT Monitoring
+## Abstract
+
+[PROMPT: Describe this application.]
+
+
 
 **Production-Grade Monitoring Infrastructure for OSINT Operations**
 
@@ -43,7 +48,7 @@ docker-compose up -d
 
 # 5. Verify installation
 curl http://localhost:9568/metrics
-```
+```elixir
 
 ### Access Points
 
@@ -60,7 +65,7 @@ curl http://localhost:9568/metrics
 
 ## Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                    OSINT Application                         │
 │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐         │
@@ -95,13 +100,13 @@ curl http://localhost:9568/metrics
     │Dashboards│
     │  :3000   │
     └──────────┘
-```
+```elixir
 
 ## Metrics Catalog
 
 ### Investigation Metrics
 
-```
+```text
 # Total investigations started
 prismatic_osint_investigation_start_count{source="czech_ares",type="company"} 142
 
@@ -110,11 +115,11 @@ prismatic_osint_investigation_duration{source="czech_ares",quantile="0.95"} 1250
 
 # Active investigations gauge
 prismatic_osint_investigation_active 12
-```
+```text
 
 ### Health Metrics
 
-```
+```text
 # Healthy adapter count
 prismatic_osint_adapter_healthy_count 118
 
@@ -123,11 +128,11 @@ prismatic_osint_adapter_unhealthy_count 2
 
 # Health check duration
 prismatic_osint_adapter_health_check_duration{adapter="czech_ares",quantile="0.5"} 85.0
-```
+```text
 
 ### Performance Metrics
 
-```
+```text
 # Rate limiter utilization
 prismatic_osint_rate_limit_utilization 45.2
 
@@ -136,7 +141,7 @@ vm_scheduler_utilization 62.5
 
 # Memory usage
 vm_memory_total 4200000000
-```
+```text
 
 [See CLAUDE.md for complete metrics catalog](CLAUDE.md#metrics-catalog)
 
@@ -204,7 +209,7 @@ System performance tracking:
 
 ### Trace Hierarchy Example
 
-```
+```text
 Investigation: "Acme Corp" (2.5s total)
 ├─ Provider: czech_ares (0.8s)
 │  ├─ Rate Limit Check (0.002s)
@@ -213,7 +218,7 @@ Investigation: "Acme Corp" (2.5s total)
 │  ├─ Rate Limit Check (0.001s)
 │  └─ API Call (1.15s)
 └─ Result Aggregation (0.05s)
-```
+```text
 
 ### Span Attributes
 
@@ -242,7 +247,7 @@ export OTEL_RESOURCE_ATTRIBUTES="deployment.environment=production"
 export PROMETHEUS_PORT=9568
 export HEALTH_CHECK_INTERVAL=30000
 export ALERT_COOLDOWN_SECONDS=300
-```
+```text
 
 ### Application Config
 
@@ -257,7 +262,7 @@ config :prismatic_osint_monitoring,
   opentelemetry_endpoint: System.get_env("OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4318"),
   service_name: System.get_env("OTEL_SERVICE_NAME", "prismatic-osint"),
   trace_sample_rate: System.get_env("OTEL_TRACE_SAMPLE_RATE", "1.0") |> String.to_float()
-```
+```text
 
 ## Deployment
 
@@ -275,7 +280,7 @@ docker-compose down
 
 # Reset (WARNING: destroys data)
 docker-compose down -v
-```
+```elixir
 
 ### Kubernetes (Production)
 
@@ -298,7 +303,19 @@ kubectl get svc -n prismatic-production
 
 # Access Grafana (port-forward)
 kubectl port-forward svc/grafana 3000:3000 -n prismatic-production
-```
+```text
+
+
+---
+
+## 5. Platform Integration
+
+This application is deeply integrated into the Prismatic Platform ecosystem:
+
+- **[Glossary (docs/PLATFORM_GLOSSARY.md)]**: Technical terminology used in this application is defined in the centralized platform glossary.
+- **[Prismatic Academy (/academy)]**: Interactive learning paths and tutorials for this component are available in the Academy.
+- **[Prismatic Labs (/labs)]**: Experimental configurations and stress-testing scenarios for this application can be launched in the Labs.
+- **[Prismatic IDE (/ide)]**: Open this application's source code in the integrated development environment for live modification.
 
 ## Testing
 
@@ -315,7 +332,7 @@ mix test --cover
 
 # Specific test file
 mix test test/health_check/scheduler_test.exs
-```
+```text
 
 ## Troubleshooting
 
@@ -331,7 +348,7 @@ curl http://localhost:9090/api/v1/targets | jq '.data.activeTargets[] | select(.
 # 3. Verify metrics are registered
 iex> PrismaticOsintMonitoring.Telemetry.MetricsRegistry.metrics() |> length()
 40
-```
+```text
 
 ### PagerDuty Alerts Not Sending
 
@@ -346,7 +363,7 @@ docker-compose logs prismatic-osint | grep PagerDuty
 # 3. Test alert manually
 iex> PrismaticOsintMonitoring.AlertManager.send_alert(:info, "Test", %{})
 {:ok, :sent}
-```
+```text
 
 ### Health Checks Failing
 
@@ -395,3 +412,14 @@ Proprietary - Prismatic Platform © 2026
 **Built with textbook tactical excellence by ARCHER SUPREME**
 
 *Version 1.0.0 | Production-Ready | 2026-01-26*
+
+---
+---
+---
+---
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

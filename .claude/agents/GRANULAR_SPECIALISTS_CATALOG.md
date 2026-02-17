@@ -1304,3 +1304,10 @@ Now that 20+ granular specialists are cataloged, proceed to:
 
 *Document maintained by ARCHER Supreme - Elite Tactical Commander*
 *Classification: Production-Ready | Status: Active Deployment*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -199,3 +199,10 @@ pkill -f beam.smp                    # Kill all BEAM processes
 
 ---
 **Philosophy**: Script-first, team-friendly, repo-versioned workflows
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

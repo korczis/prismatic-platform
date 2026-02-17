@@ -146,3 +146,10 @@ If issues arise, revert these files:
 3. `lib/sparkline_web/controllers/api/v1/analysis_json.ex`
 
 The changes are purely behavioral - no contract changes, so rollback is safe.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

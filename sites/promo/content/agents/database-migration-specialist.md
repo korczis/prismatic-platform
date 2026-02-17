@@ -104,3 +104,10 @@ Migration history tracking maintains a complete record of all migrations applied
 ## Enforcement
 
 The Database Migration Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No migration reaches production without safety review and staging validation. Migrations that acquire exclusive locks on large tables are rejected and must be redesigned for concurrency safety. Every migration must have a tested rollback path. Migration execution in production is monitored in real time with automatic rollback if execution time exceeds projections by more than 2x. Cross-application migrations require documented impact assessment and explicit acknowledgment from all affected application teams.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

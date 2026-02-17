@@ -320,3 +320,10 @@ env PRISMATIC_PRODUCT=perimeter PRISMATIC_MCP_DISABLED=1 PORT=4001 MIX_ENV=dev m
 **Testing:** OpenAPI JSON validated, server running
 **Status:** READY FOR BROWSER VALIDATION
 **Mission:** TACTICAL COMMAND - OPENAPI COMPATIBILITY FIX
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

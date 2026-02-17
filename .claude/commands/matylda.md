@@ -172,3 +172,10 @@ Always generate appropriate output files in `.matylda/` directory.
 
 Mode: "$1" (default: observe)
 Target: "${2:-.}" (default: current directory)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -176,3 +176,10 @@ The JWT endpoint is missing critical features available in CORE:
 These gaps prevent JWT users from accessing the full power of Sparkline CORE analysis.
 
 **Recommendation**: Implement Phase 1-3 immediately for feature parity.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

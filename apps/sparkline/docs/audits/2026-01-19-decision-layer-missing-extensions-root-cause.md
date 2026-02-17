@@ -447,3 +447,10 @@ The missing `extensions.decision_layer` issue was caused by complete orphaning o
 **Report Generated**: 2026-01-19 17:00:00 UTC
 **Authority**: SUPREME COMMAND FORENSIC ENGINEERING
 **Classification**: MISSION ACCOMPLISHED
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

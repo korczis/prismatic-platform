@@ -156,3 +156,10 @@ Using local providers eliminates API costs:
 | GPT-4 (via OpenRouter) | $0.01-0.03 |
 
 Run `/local-llm costs --period month` to see accumulated savings.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

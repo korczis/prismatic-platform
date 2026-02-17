@@ -214,3 +214,10 @@ Coordination patterns become genetic material.
 ---
 
 **Built for recursive self-improvement. Designed for exponential growth.**
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

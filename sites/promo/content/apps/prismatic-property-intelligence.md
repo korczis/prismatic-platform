@@ -245,3 +245,10 @@ Integration tests exercise the full pipeline from CUZK data fetching through nor
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-source property data fusion for comprehensive ownership analysis
 - [Trinity Gate](@/capabilities/trinity-gate.md) -- Property ownership claims validated through structural, logical, and formal verification
 - [Nabla Axioms](@/capabilities/nabla-axioms.md) -- Signal plurality enforcement on property intelligence assertions
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

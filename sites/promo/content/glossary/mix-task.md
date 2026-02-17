@@ -335,3 +335,10 @@ end
 - [Technologies](@/technologies/_index.md) - Build tooling and development workflow technology
 - [Architecture](@/architecture/_index.md) - Platform operations architecture
 - [Commands](@/commands/_index.md) - Full command registry including Mix task-based commands
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

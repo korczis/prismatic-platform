@@ -414,3 +414,10 @@ This documentation is proprietary and confidential. Not for distribution outside
 **Version**: 1.0.0
 **Next Review**: 2025-11-26
 **Status**: Production-Ready ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

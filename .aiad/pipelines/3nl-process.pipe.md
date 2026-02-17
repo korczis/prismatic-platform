@@ -61,3 +61,10 @@ with reason |
 
 | Metric | Target | SLA | |--------|--------|-----| | Total latency | < 100ms | P95 | | Layer
 execution | < 30ms each | P99 | | Fusion | < 15ms | P99 | | Throughput | > 100 req/s | Sustained |
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

@@ -123,3 +123,10 @@ Extracts cross-modal motifs and archetypes; links micro-events with macro-narrat
 ## 🖥 UI
 
 - Pattern gallery; evidence drill-down; hypothesis toggles.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

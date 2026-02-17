@@ -84,3 +84,10 @@ When the specialist detects a network security incident, it activates a structur
 ## Enforcement
 
 Security controls are enforced under the [NO MERCY](@/glossary/no-mercy.md) doctrine: no security vulnerability is deferred, no firewall rule exception is granted without documented justification and expiration, and security incidents trigger mandatory response regardless of operational impact. The [Trinity Gate](@/glossary/trinity-gate.md) validates that security architecture maintains structural consistency with the platform's [supervision tree](@/glossary/supervision-tree.md), logical consistency with the zero-trust model, and formal consistency with NIST framework requirements.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

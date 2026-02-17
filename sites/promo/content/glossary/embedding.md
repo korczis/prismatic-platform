@@ -268,3 +268,10 @@ end
 - [Entity Resolution](@/glossary/entity-resolution.md) - Identity matching using embedding similarity
 - [OSINT](@/glossary/osint.md) - Intelligence operations leveraging embedding-based correlation
 - [KuzuDB](@/glossary/kuzudb.md) - Graph database with node embedding integration
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

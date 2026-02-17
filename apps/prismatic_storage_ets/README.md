@@ -1,7 +1,12 @@
 # Prismatic Storage ETS - High-Performance In-Memory Adapter
+## Abstract
 
-[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
-[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+[PROMPT: Describe this application.]
+
+
+
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 
 ## 📑 Navigation
 
@@ -40,7 +45,7 @@ def deps do
     {:prismatic_storage_ets, "~> 0.1.0"}
   ]
 end
-```
+```elixir
 
 ## Quick Start
 
@@ -65,7 +70,7 @@ PrismaticStorageEts.put(adapter, "session:abc", session_data, ttl: :timer.minute
 
 # Delete data
 PrismaticStorageEts.delete(adapter, "user:123")
-```
+```elixir
 
 ### Integration with Prismatic Storage
 
@@ -83,7 +88,7 @@ config :prismatic_storage,
 # Use through unified API
 PrismaticStorage.put(:cache, "key", "value")
 {:ok, "value"} = PrismaticStorage.get(:cache, "key")
-```
+```elixir
 
 ## Configuration
 
@@ -109,7 +114,7 @@ adapter = PrismaticStorageEts.new([
   read_concurrency: true,
   compressed: false
 ])
-```
+```text
 
 ### Production Configuration
 
@@ -132,7 +137,7 @@ config :prismatic_storage_ets, PrismaticStorageEts,
   # Monitoring
   telemetry_enabled: true,
   stats_interval: :timer.seconds(30)
-```
+```text
 
 ## Core Operations
 
@@ -151,7 +156,7 @@ config :prismatic_storage_ets, PrismaticStorageEts,
 
 # Delete data
 :ok = PrismaticStorageEts.delete(adapter, "key")
-```
+```elixir
 
 ### Batch Operations
 
@@ -164,7 +169,7 @@ items = [{"key1", "value1"}, {"key2", "value2"}, {"key3", "value3"}]
 keys = ["key1", "key2", "key3"]
 {:ok, values} = PrismaticStorageEts.get_batch(adapter, keys)
 # Returns: [{"key1", "value1"}, {"key2", "value2"}, {"key3", "value3"}]
-```
+```text
 
 ### Query Operations
 
@@ -179,7 +184,7 @@ match_spec = [{{:"$1", :"$2", :"$3"}, [{:>, :"$3", 100}], [:"$1"]}]
 # Count entries
 {:ok, count} = PrismaticStorageEts.count(adapter)
 {:ok, filtered_count} = PrismaticStorageEts.count(adapter, {:match, {"user:*", :_, :_}})
-```
+```text
 
 ### Streaming Operations
 
@@ -197,7 +202,7 @@ stream
 stream
 |> Stream.chunk_every(1000)
 |> Enum.each(&process_batch/1)
-```
+```text
 
 ## Performance
 
@@ -234,7 +239,7 @@ PrismaticStorageEts.put(adapter, "permanent:data", data, ttl: :infinity)
 
 # Manual cleanup of expired entries
 PrismaticStorageEts.cleanup_expired(adapter)
-```
+```text
 
 ### Memory Management
 
@@ -253,7 +258,7 @@ adapter = PrismaticStorageEts.new([
   memory_limit: 100 * 1024 * 1024,  # 100MB
   eviction_policy: :lru  # Least Recently Used
 ])
-```
+```text
 
 ### Pattern Matching and Queries
 
@@ -270,7 +275,7 @@ match_spec = [
 ]
 
 active_keys = PrismaticStorageEts.query(adapter, {:select, match_spec})
-```
+```text
 
 ## Use Cases
 
@@ -303,7 +308,7 @@ defmodule MyApp.SessionStore do
     PrismaticStorageEts.delete(@adapter, session_id)
   end
 end
-```
+```text
 
 ### Application Cache
 
@@ -335,7 +340,7 @@ defmodule MyApp.Cache do
     Enum.each(keys, &PrismaticStorageEts.delete(@cache, &1))
   end
 end
-```
+```elixir
 
 ### Rate Limiting
 
@@ -361,7 +366,19 @@ defmodule MyApp.RateLimiter do
     end
   end
 end
-```
+```elixir
+
+
+---
+
+## 5. Platform Integration
+
+This application is deeply integrated into the Prismatic Platform ecosystem:
+
+- **[Glossary (docs/PLATFORM_GLOSSARY.md)]**: Technical terminology used in this application is defined in the centralized platform glossary.
+- **[Prismatic Academy (/academy)]**: Interactive learning paths and tutorials for this component are available in the Academy.
+- **[Prismatic Labs (/labs)]**: Experimental configurations and stress-testing scenarios for this application can be launched in the Labs.
+- **[Prismatic IDE (/ide)]**: Open this application's source code in the integrated development environment for live modification.
 
 ## Testing
 
@@ -396,7 +413,7 @@ defmodule MyAppTest do
     assert {:error, :not_found} = PrismaticStorageEts.get(adapter, "key")
   end
 end
-```
+```elixir
 
 ### Integration Tests
 
@@ -411,7 +428,7 @@ defmodule PrismaticStorageEtsIntegrationTest do
       PrismaticStorageCore.Traits.Streamable
     ]
 end
-```
+```elixir
 
 ## Monitoring
 
@@ -430,7 +447,7 @@ end
 # Memory events
 [:prismatic_storage_ets, :memory, :limit_exceeded]
 [:prismatic_storage_ets, :memory, :eviction_completed]
-```
+```elixir
 
 ### Metrics Integration
 
@@ -529,3 +546,13 @@ This project is licensed under the MIT License - see the [LICENSE](../../LICENSE
 
 _Prismatic Storage ETS provides lightning-fast in-memory storage capabilities with the reliability and performance of Erlang's battle-tested ETS system._
 
+---
+---
+---
+---
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

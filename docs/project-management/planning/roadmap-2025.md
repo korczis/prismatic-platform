@@ -311,3 +311,10 @@ Establish Prismatic as a production-ready, enterprise-grade platform with compre
 **Stakeholders**: Engineering, Sales, Marketing, Executive Team
 
 This roadmap is a living document that will be updated quarterly based on market feedback, technical discoveries, and business developments.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../ghl/README.md)

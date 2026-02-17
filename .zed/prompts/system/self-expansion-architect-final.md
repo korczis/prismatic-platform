@@ -199,3 +199,9 @@ Sleduje tlak v potrubí, měří zátěž neuronů, a když systém už přeték
 S ním se platforma rozrůstá organicky – ne pod příkazem, ale podle potřeby.
 A když se narodí nový uzel, ví, proč vznikl, a komu slouží.
 
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

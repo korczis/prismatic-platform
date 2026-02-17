@@ -301,3 +301,10 @@ Within the [Prismatic Platform](@/apps/prismatic.md), SecurityTrails serves as t
 - [Censys](@/osint/censys.md) - Internet-wide scanning with certificate intelligence
 - [Shodan](@/osint/shodan.md) - Device and service discovery for discovered IPs
 - [crt.sh](@/osint/crtsh.md) - Certificate transparency for subdomain discovery
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

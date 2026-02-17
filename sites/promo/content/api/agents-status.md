@@ -306,3 +306,10 @@ Status data is derived from in-memory telemetry with minimal computation overhea
 - [Health Check](@/api/health.md) -- Platform-level health including agent runtime
 - [Webhooks](@/api/webhooks.md) -- Subscribe to agent health change notifications
 - [Error Handling](@/api/error-handling.md) -- Standard error response format
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -255,3 +255,10 @@ The authentication is working perfectly. The issue is a simple architectural gap
 **Estimated Implementation Time**: 15 minutes
 **Risk Level**: Low
 **Impact**: High - Fixes all JWT-authenticated billing endpoints
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -547,3 +547,10 @@ curl http://localhost:4000/metrics | grep auth_
 ---
 
 **Next Steps**: See `ops/runbooks/auth-security-monitoring.md` for operational procedures.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../docs/ghl/README.md)

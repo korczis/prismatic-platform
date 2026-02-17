@@ -170,3 +170,10 @@ The Prismatic Platform achieves deep observability through a multi-layered instr
 - [Architecture](@/architecture/_index.md) - Platform observability architecture
 - [Technologies](@/technologies/_index.md) - Telemetry and monitoring technology stack
 - [Capabilities](@/capabilities/_index.md) - Operational visibility and self-healing capabilities
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

@@ -326,3 +326,10 @@ AIAD Compliance is a foundational capability that connects to virtually every ot
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) powers the compliance dashboard for operational visibility
 - [AIAD Standard](@/capabilities/aiad-standard.md) defines the underlying specification format that compliance enforces
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) agents validated for NABLA axiom adherence
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

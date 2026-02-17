@@ -475,3 +475,10 @@ All outputs above are **VERBATIM** from actual command executions on **2026-02-0
 
 ---
 **ARCHER SUPREME CLEARANCE** | **COSMIC AUTHORITY** | **MISSION COMPLETE** ✅
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](ghl/README.md)

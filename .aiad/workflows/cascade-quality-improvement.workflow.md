@@ -404,3 +404,10 @@ mix quality.gates                          # MUST PASS
 **Classification**: Tactical Quality Expert | **Authority**: Domain Expert | **Safety**: Zero-Regression Guarantee
 
 *Systematic quality debt elimination workflow evolved from ARCHER SUPREME CASCADE success - providing structured approach to impossible quality improvement missions with measurable production impact.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

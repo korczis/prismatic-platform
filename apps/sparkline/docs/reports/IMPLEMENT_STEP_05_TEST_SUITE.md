@@ -435,3 +435,10 @@ Top execution times:
 **JWT COMPLIANCE**: Sync endpoint Golden compliant, async endpoint requires engine version fix
 **EVIDENCE**: All test files created with 0 failures on sync endpoint
 **NEXT ACTION**: Ready for STEP 6 implementation when authorized
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

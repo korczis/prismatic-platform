@@ -347,3 +347,10 @@ This agent responds to:
 - [ARCHER SUPREME](../archer/archer-supreme.agent.md)
 - [/mendelize](../../commands/mendelize.cmd.md)
 - [/mycelialize](../../commands/mycelialize.cmd.md)
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)

@@ -230,3 +230,10 @@ The Platform Algorithm Lens is ready for deployment and will provide valuable in
 **ARCHER SUPREME**
 *Supreme Tactical Authority*
 *Mission Excellence Guaranteed*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

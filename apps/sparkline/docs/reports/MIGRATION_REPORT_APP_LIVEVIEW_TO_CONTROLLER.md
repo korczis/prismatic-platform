@@ -170,3 +170,10 @@ The migration from LiveView to classic controller was successful and improves th
 - Preserving the UI design and layout
 
 The application is ready for testing and deployment with this new implementation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

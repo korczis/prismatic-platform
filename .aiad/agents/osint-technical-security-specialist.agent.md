@@ -350,3 +350,10 @@ Technical Security Profile (risk_score, risk_level, findings)
 **Classification**: DOMAIN EXPERTISE
 **Domain**: OSINT / Technical Security
 **Operation**: CZECH SHIELD - Technical Security Enhancement
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../docs/ghl/README.md)

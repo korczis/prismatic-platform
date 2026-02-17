@@ -371,3 +371,10 @@ This decision aligns perfectly with Prolog tradition and provides excellent perf
 ---
 
 **Last Updated**: 2025-11-17
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

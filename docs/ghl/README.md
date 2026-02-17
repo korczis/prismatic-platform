@@ -55,3 +55,10 @@ This license is **final** and **sovereign**. It supersedes platform terms, repos
 ---
 
 *For questions about licensing or to request a License Grant, contact the author directly.*
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](README.md)

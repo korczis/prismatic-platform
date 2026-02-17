@@ -116,3 +116,10 @@ The Doc Specialist enforces [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.
 - [**code-specialist**](@/agents/code-specialist.md) (L3) - Intelligent code generation with documentation as a mandatory output
 - [**database-specialist**](@/agents/database-specialist.md) (L3) - [PostgreSQL](@/glossary/postgresql.md) expertise with schema documentation requirements
 - [**explain-specialist**](@/agents/explain-specialist.md) (L3) - Code explanation that complements generated documentation
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../../docs/ghl/README.md)

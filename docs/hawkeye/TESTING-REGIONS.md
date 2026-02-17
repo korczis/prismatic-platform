@@ -384,3 +384,10 @@ When adding a new region, implement:
 ## Questions?
 
 See `region_provider.ex` for full behaviour documentation.
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../ghl/README.md)

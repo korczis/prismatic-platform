@@ -260,3 +260,10 @@ Update every Monday. Ship exec demo when `exec_demo_readiness >= 0.95`.
 **End of Mycelial Unlock Plan**
 
 > "The network awakens not through force, but through the patient unlocking of each pathway, each node a promise kept, until the organism breathes as one."
+
+---
+
+**CONFIDENTIAL AND PROPRIETARY**
+*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+
+[GHL License](../../../docs/ghl/README.md)
