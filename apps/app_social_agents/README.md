@@ -1,66 +1,58 @@
-# Social Agents
+#  सामाजिक Social Agents
 
-[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
-[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+> Specialized agents for social media monitoring, analysis, and automation across multiple platforms.
 
-**Specialized agents for social media monitoring, analysis, and automation across multiple platforms.**
-
-## Navigation
-
-- **[Apps Overview](../README.md)** - All applications
-- **[Platform Root](../../README.md)** - Main documentation
-- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
-- **[Social Core](../social_core/README.md)** - Core social utilities
-
----
-
-## Overview
+## 🎯 Purpose
 
 `social_agents` provides specialized agents for social media operations, including platform-specific monitoring, content analysis, sentiment tracking, and automation capabilities.
 
-## Supported Platforms
+## ✨ Key Features
 
-- Twitter/X
-- LinkedIn
-- Facebook
-- Instagram
-- Reddit
-- TikTok
+- **Platform Agents**: Specialized agents for each social network (Twitter/X, LinkedIn, Facebook, Instagram, Reddit, TikTok).
+- **Content Analysis**: Analyzes posts and engagement metrics.
+- **Sentiment Analysis**: Tracks sentiment trends for keywords and profiles.
+- **Influencer Tracking**: Monitors key accounts and their activities.
+- **Automation**: Enables scheduled social media actions.
 
-## Key Features
+## 🚀 Usage
 
-- **Platform Agents** - Specialized agents per social network
-- **Content Analysis** - Analyze posts and engagement
-- **Sentiment Analysis** - Track sentiment trends
-- **Influencer Tracking** - Monitor key accounts
-- **Automation** - Scheduled social actions
-
-## Quick Start
-
-### Installation
+### Starting a Monitoring Agent
 
 ```elixir
-# In mix.exs
-{:social_agents, in_umbrella: true}
-```
-
-### Basic Usage
-
-```elixir
-# Start monitoring agent
+# Start a monitoring agent for Twitter
 {:ok, agent} = SocialAgents.start_agent(:twitter, %{
   keywords: ["elixir", "phoenix"],
   callback: &handle_tweet/1
 })
+```
 
-# Analyze profile
+### Analyzing a Profile
+
+```elixir
+# Analyze a LinkedIn profile
 {:ok, profile} = SocialAgents.analyze_profile(:linkedin, "john-doe")
+```
 
-# Track sentiment
+### Tracking Sentiment
+
+```elixir
+# Track the sentiment for a brand on Twitter
 {:ok, sentiment} = SocialAgents.track_sentiment(:twitter, "brand_name")
 ```
 
-## Configuration
+## 🧪 Development
+
+### Running Tests
+
+To run the tests for `app_social_agents`, use the following command:
+
+```bash
+mix test apps/app_social_agents
+```
+
+### Configuration
+
+Configuration for `social_agents` is handled in the `config/config.exs` file:
 
 ```elixir
 config :social_agents,
@@ -69,36 +61,5 @@ config :social_agents,
   rate_limit: {100, :minute}
 ```
 
-## Testing
-
-```bash
-cd apps/social_agents
-mix test
-```
-
-## AIAD Integration
-
-### Related Agents
-- **[twitter-specialist](.aiad/agents/)** - Twitter/X operations
-- **[linkedin-specialist](.aiad/agents/)** - LinkedIn operations
-- **[facebook-specialist](.aiad/agents/)** - Facebook operations
-- **[social-sentiment-analyzer](.aiad/agents/)** - Sentiment analysis
-
-### Related Commands
-- **/investigate** - Investigation coordination
-- **/osint-engines** - OSINT engine management
-
-### Doctrine Compliance
-- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
-- **AIAD Standard** - Full compliance
-
-## Links
-
-- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture
-- **[Social Core](../social_core/README.md)** - Core utilities
-- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
-- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
-
 ---
-
-*Part of [Prismatic Platform](../../README.md) - Enterprise-grade AI Infrastructure*
+_This README was improved by Gemini._
