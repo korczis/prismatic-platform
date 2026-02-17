@@ -889,9 +889,6 @@ defmodule PrismaticWeb.Router do
     live "/agents/coordination", AgentCoordinationLive, :index
     live "/agents/performance", AgentPerformanceLive, :index
 
-    # OSINT Intelligence Hub routes
-    live "/osint", OsintLive, :index
-
     # ARCHER Supreme Investor Demo - Real OSINT Capabilities Showcase
     live "/osint/investor-demo", Osint.InvestorDemoLive, :index
 
@@ -903,8 +900,6 @@ defmodule PrismaticWeb.Router do
     live "/osint/link-analysis/:case_id", LinkAnalysisLive, :case
 
     # OSINT Investigation routes - AI-powered investigation orchestration
-    live "/osint/investigate", OsintInvestigateEnhancedLive, :index
-    live "/osint/investigate/:id", OsintInvestigateEnhancedLive, :show
     live "/osint/person/:id", OsintPersonProfileLive, :show
     live "/osint/relationships/:id", OsintRelationshipsLive, :show
     live "/osint/timeline/:id", OsintTimelineLive, :show
@@ -1032,6 +1027,9 @@ defmodule PrismaticWeb.Router do
     # Google Dorks - Advanced Google search queries for OSINT
     live "/osint/google-dorks", GoogleDorksLive, :index
     live "/osint/google-dorks/:slug", GoogleDorkLive, :show
+
+    # OSINT Toolbox - Unified access to 120+ OSINT adapters
+    live "/osint/toolbox", Osint.ToolboxLive, :index
 
     # EU OSINT Providers - Comprehensive 27k provider registry
     live "/osint/eu/providers", EuOsintProvidersLive, :index

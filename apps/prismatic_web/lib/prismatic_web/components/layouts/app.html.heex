@@ -69,6 +69,7 @@
                 :osint_email,
                 :osint_graph,
                 :osint_reports,
+                :osint_toolbox,
                 :osint_eu_providers,
                 :osint_google_dorks,
                 :osint_breach,
@@ -101,6 +102,7 @@
                 :osint_email,
                 :osint_graph,
                 :osint_reports,
+                :osint_toolbox,
                 :osint_eu_providers,
                 :osint_google_dorks,
                 :osint_breach,
@@ -170,6 +172,14 @@
                 class={sidebar_sublink_classes(assigns, "/osint/eu", [:osint_eu_providers])}
               >
                 EU Providers
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/osint/toolbox"
+                class={sidebar_sublink_classes(assigns, "/osint/toolbox", [:osint_toolbox])}
+              >
+                Toolbox
               </.link>
             </li>
             <li>
@@ -336,6 +346,16 @@
           >
             <.icon name="hero-beaker" class="w-5 h-5" />
             <span class="ms-3">Labs</span>
+          </.link>
+        </li>
+
+        <li>
+          <.link
+            navigate="/glossary"
+            class={sidebar_link_classes(assigns, "/glossary", [:glossary])}
+          >
+            <.icon name="hero-book-open" class="w-5 h-5" />
+            <span class="ms-3">Glossary</span>
           </.link>
         </li>
       </ul>
