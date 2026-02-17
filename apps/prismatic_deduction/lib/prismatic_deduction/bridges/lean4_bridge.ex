@@ -111,14 +111,21 @@ defmodule PrismaticDeduction.Bridges.Lean4Bridge do
         include_axioms: true
       )
 
-    # Validate generated code syntax
-    case TheoremGenerator.validate_syntax(lean4_code) do
-      {:ok, :valid} ->
-        if verify_immediately do
-          verify_generated_code(lean4_code, findings, opts)
-        else
-          {:ok, build_unverified_result(findings, lean4_code)}
-        end
+    # Validate generated code syntax and documentation
+    with {:ok, :valid} <- TheoremGenerator.validate_syntax(lean4_code),
+         {:ok, _doc_info} <- TheoremGenerator.validate_documentation(lean4_code) do
+      if verify_immediately do
+        verify_generated_code(lean4_code, findings, opts)
+      else
+        {:ok, build_unverified_result(findings, lean4_code)}
+      end
+    else
+      {:error, {:missing_documentation, missing}} ->
+        Logger.error(
+          "[Lean4Bridge] Generated code missing documentation: #{inspect(missing)}"
+        )
+
+        {:error, {:documentation_error, missing}}
 
       {:error, reason} ->
         Logger.error("[Lean4Bridge] Generated code syntax error: #{inspect(reason)}")

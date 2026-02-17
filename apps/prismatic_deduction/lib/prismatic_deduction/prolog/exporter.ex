@@ -265,6 +265,52 @@ defmodule PrismaticDeduction.Prolog.Exporter do
   end
 
   @doc """
+  Validates that generated Prolog code has required documentation elements.
+
+  Checks for:
+  - File-level header comment (`%%`)
+  - Generator attribution
+  - Generation timestamp
+  - Predicate signatures documentation
+  - Section structure with `%%` separators
+
+  ## Examples
+
+      iex> code = "%% Generator: Test\\n%% Generated: 2026-01-01\\n%% claim/7\\nclaim(c1, a, b, c, pos, 1.0, g)."
+      iex> {:ok, result} = PrismaticDeduction.Prolog.Exporter.validate_documentation(code)
+      iex> result.header
+      true
+  """
+  @spec validate_documentation(String.t()) ::
+          {:ok, map()} | {:error, atom() | {atom(), [atom()]}}
+  def validate_documentation(""), do: {:error, :empty_code}
+  def validate_documentation(nil), do: {:error, :nil_code}
+
+  def validate_documentation(code) when is_binary(code) do
+    checks = %{
+      header: String.contains?(code, "%%"),
+      generator: String.contains?(code, "Generator") or String.contains?(code, "Exporter"),
+      timestamp:
+        Regex.match?(~r/\d{4}-\d{2}-\d{2}/, code) or String.contains?(code, "Generated"),
+      predicates:
+        String.contains?(code, "claim/7") or String.contains?(code, "entity/1") or
+          String.contains?(code, "Predicate"),
+      sections:
+        length(Regex.scan(~r/^%%\s*={5,}/m, code)) >= 1 or String.contains?(code, "---")
+    }
+
+    missing =
+      [:header, :generator, :timestamp]
+      |> Enum.reject(fn key -> Map.get(checks, key) end)
+
+    if missing == [] do
+      {:ok, checks}
+    else
+      {:error, {:missing_documentation, missing}}
+    end
+  end
+
+  @doc """
   Validates that generated Prolog code is syntactically plausible.
 
   ## Examples
@@ -297,12 +343,45 @@ defmodule PrismaticDeduction.Prolog.Exporter do
   @spec generate_header(String.t() | nil) :: String.t()
   defp generate_header(nil) do
     """
-    %% ============================================================
-    %% PrismaticDeduction Prolog Export
-    %% Generated: #{DateTime.utc_now() |> DateTime.to_iso8601()}
-    %% ============================================================
+    %% ============================================================================
+    %% PrismaticDeduction Prolog Knowledge Base Export
+    %% ============================================================================
+    %%
+    %% Generator:  PrismaticDeduction.Prolog.Exporter
+    %% Generated:  #{DateTime.utc_now() |> DateTime.to_iso8601()}
+    %% Format:     ISO Prolog compatible
+    %%
+    %% --- Purpose ---
+    %% This file contains a Prolog knowledge base exported from the Prismatic
+    %% Deduction Engine. It encodes claims as facts and relations as inference
+    %% rules, enabling logical reasoning over the deduction graph.
+    %%
+    %% --- Predicate Signatures ---
+    %%   claim/7            - claim(Id, Subject, Predicate, Object, Polarity, Confidence, Scope)
+    %%   implies/3          - implies(FromId, ToId, Weight)
+    %%   contradicts/3      - contradicts(FromId, ToId, Weight)
+    %%   requires/3         - requires(FromId, ToId, Weight)
+    %%   supports/3         - supports(FromId, ToId, Weight)
+    %%   holds/1            - holds(ClaimId) - asserted for active claims
+    %%   contradiction/2    - contradiction(A, B) - derived from contradicts/3
+    %%   missing_requirement/2 - missing_requirement(A, B) - derived from requires/3
+    %%
+    %% --- Semantics ---
+    %%   Claims are ground facts representing knowledge assertions.
+    %%   Relations are rules connecting claims with typed relationships:
+    %%     - implies:     If source holds, target should hold (forward chaining)
+    %%     - contradicts: Source and target cannot both hold (consistency check)
+    %%     - requires:    Source holding requires target to exist (completeness check)
+    %%     - supports:    Source provides evidence for target (confidence boosting)
+    %%
+    %% --- Usage ---
+    %%   ?- claim(Id, Subject, age, _, pos, C, _), C >= 0.8.
+    %%   ?- holds(claim_id).
+    %%   ?- contradiction(A, B).
+    %%
+    %% ============================================================================
 
-    %% Dynamic predicates
+    %% Dynamic predicates (can be asserted/retracted at runtime)
     :- dynamic(claim/7).
     :- dynamic(implies/3).
     :- dynamic(contradicts/3).
@@ -314,11 +393,36 @@ defmodule PrismaticDeduction.Prolog.Exporter do
 
   defp generate_header(module_name) do
     """
-    %% ============================================================
-    %% PrismaticDeduction Prolog Export
-    %% Module: #{module_name}
-    %% Generated: #{DateTime.utc_now() |> DateTime.to_iso8601()}
-    %% ============================================================
+    %% ============================================================================
+    %% PrismaticDeduction Prolog Knowledge Base Export
+    %% ============================================================================
+    %%
+    %% Module:     #{module_name}
+    %% Generator:  PrismaticDeduction.Prolog.Exporter
+    %% Generated:  #{DateTime.utc_now() |> DateTime.to_iso8601()}
+    %% Format:     ISO Prolog compatible (module system)
+    %%
+    %% --- Purpose ---
+    %% This file contains a modular Prolog knowledge base exported from the
+    %% Prismatic Deduction Engine. The module encapsulates claims and relations
+    %% for isolated logical reasoning.
+    %%
+    %% --- Exported Predicates ---
+    %%   claim/7            - Ground facts: claim(Id, Subject, Pred, Obj, Pol, Conf, Scope)
+    %%   implies/3          - Implication relation: implies(From, To, Weight)
+    %%   contradicts/3      - Contradiction relation: contradicts(From, To, Weight)
+    %%   requires/3         - Requirement relation: requires(From, To, Weight)
+    %%   supports/3         - Support relation: supports(From, To, Weight)
+    %%   holds/1            - Active claim assertion: holds(ClaimId)
+    %%   contradiction/2    - Derived: two claims that cannot coexist
+    %%   missing_requirement/2 - Derived: required claim that is absent
+    %%
+    %% --- Usage ---
+    %%   ?- use_module('#{module_name}').
+    %%   ?- claim(Id, _, age, _, pos, C, _), C >= 0.8.
+    %%   ?- contradiction(A, B).
+    %%
+    %% ============================================================================
 
     :- module(#{prolog_atom(module_name)}, [
         claim/7,

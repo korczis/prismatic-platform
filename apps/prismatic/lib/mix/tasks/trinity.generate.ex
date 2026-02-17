@@ -211,6 +211,9 @@ defmodule Mix.Tasks.Trinity.Generate do
     if should_generate?(path, force) do
       content = lean4_template(entity_type, entity_id)
 
+      # Enforce documentation standards
+      validate_lean4_documentation!(content, entity_id)
+
       unless dry_run do
         File.mkdir_p!(@lean4_dir)
         File.write!(path, content)
@@ -232,6 +235,9 @@ defmodule Mix.Tasks.Trinity.Generate do
 
     if should_generate?(path, force) do
       content = prolog_template(entity_type, entity_id)
+
+      # Enforce documentation standards
+      validate_prolog_documentation!(content, entity_id)
 
       unless dry_run do
         File.mkdir_p!(@prolog_dir)
@@ -294,16 +300,47 @@ defmodule Mix.Tasks.Trinity.Generate do
 
   defp lean4_template(entity_type, entity_id) do
     module_name = entity_id |> String.replace("-", "_") |> Macro.camelize()
+    level = determine_verification_level(entity_type, entity_id, [])
 
     """
     /-
+    ============================================================================
     Trinity Bridge Lean4 Formal Verification
-    Entity: #{entity_id}
-    Type: #{entity_type}
-    Generated: #{DateTime.utc_now() |> DateTime.to_iso8601()}
+    ============================================================================
 
+    Entity:             #{entity_id}
+    Type:               #{entity_type}
+    Verification Level: #{level}
+    Generator:          Mix.Tasks.Trinity.Generate
+    Generated:          #{DateTime.utc_now() |> DateTime.to_iso8601()}
+
+    --- Purpose ---
     This file contains formal proofs for the #{entity_id} #{String.downcase(entity_type)}.
-    Part of AIAD Holy Trinity verification framework.
+    Part of the AIAD Holy Trinity verification framework, which ensures
+    structural, logical, and formal consistency across all platform entities.
+
+    --- Trinity Bridge Architecture ---
+    The Holy Trinity verification system validates entities across three axes:
+      1. Structural Consistency (Graph Theory) - KuzuDB schema validation
+      2. Logical Consistency (Rule-Based)     - Prolog inference rules
+      3. Formal Necessity (Modal Logic)       - Lean4 proofs (this file)
+
+    --- Theorems in this File ---
+      - entity_id_nonempty:          Entity ID must be non-empty string
+      - version_valid:               Version follows semantic versioning (≥5 chars)
+      - authority_bounded:           Authority level ∈ [0, 10]
+      - verification_complete:       Verification level is a valid enum value
+      - trinity_bridge_consistency:  Conjunction of all structural invariants
+
+    --- Cross-References ---
+      - Prolog rules:  apps/prismatic_logic_prolog/priv/trinity_bridge/#{entity_id}.pl
+      - KuzuDB schema: apps/prismatic_storage_kuzudb/priv/trinity_bridge/#{entity_id}.kz
+      - Monte Carlo:   test/trinity_bridge/monte_carlo/#{entity_id}_property_test.exs
+
+    --- Verification Instructions ---
+    To verify these proofs, replace `sorry` stubs with valid Lean4 proof terms
+    and run `lake build` in the prismatic_lean4 project root.
+    ============================================================================
     -/
 
     import Mathlib.Data.Set.Basic
@@ -311,16 +348,33 @@ defmodule Mix.Tasks.Trinity.Generate do
 
     namespace TrinityBridge.#{entity_type}.#{module_name}
 
-    /-- Entity identifier type -/
+    /-- Entity identifier type. Wraps String for type safety in entity references. -/
     def EntityId := String
 
-    /-- Verification status -/
+    /--
+    Verification status for Trinity Bridge entities.
+    - `verified`: All proofs completed and validated
+    - `pending`:  Proofs generated but contain `sorry` stubs
+    - `failed`:   One or more proofs could not be established
+    -/
     inductive VerificationStatus
     | verified : VerificationStatus
     | pending : VerificationStatus
     | failed : VerificationStatus
 
-    /-- #{entity_type} specification -/
+    /--
+    #{entity_type} specification structure.
+
+    Captures the essential properties of the #{entity_id} entity that must
+    be formally verified for Trinity Bridge compliance.
+
+    Fields:
+    - `id`:                 Unique entity identifier (must be non-empty)
+    - `version`:            Semantic version string (e.g., "1.0.0")
+    - `capabilities`:       List of capability identifiers granted to this entity
+    - `authority_level`:    Numeric authority (0 = none, 10 = supreme)
+    - `verification_level`: One of "critical", "high", "medium", "basic"
+    -/
     structure #{module_name}Spec where
       id : EntityId
       version : String
@@ -328,27 +382,55 @@ defmodule Mix.Tasks.Trinity.Generate do
       authority_level : Nat
       verification_level : String
 
-    /-- Theorem: Entity ID is non-empty -/
+    /--
+    Theorem: Entity ID is non-empty.
+
+    Every valid entity must have a non-empty identifier string.
+    This is a fundamental invariant enforced across the entire AIAD platform.
+    -/
     theorem entity_id_nonempty (spec : #{module_name}Spec) :
       spec.id.length > 0 := by
       sorry -- TODO: Provide proof
 
-    /-- Theorem: Version follows semantic versioning pattern -/
+    /--
+    Theorem: Version follows semantic versioning pattern.
+
+    Version strings must be at least 5 characters (e.g., "1.0.0").
+    This ensures all entities carry meaningful version metadata.
+    -/
     theorem version_valid (spec : #{module_name}Spec) :
       spec.version.length ≥ 5 := by
       sorry -- TODO: Provide proof
 
-    /-- Theorem: Authority level is bounded -/
+    /--
+    Theorem: Authority level is bounded.
+
+    Authority levels must be in the range [0, 10] where:
+    - 0  = No authority (read-only)
+    - 5  = Standard operational authority
+    - 10 = Supreme authority (ARCHER SUPREME level)
+    -/
     theorem authority_bounded (spec : #{module_name}Spec) :
       spec.authority_level ≤ 10 := by
       sorry -- TODO: Provide proof
 
-    /-- Verification completeness theorem -/
+    /--
+    Theorem: Verification level completeness.
+
+    The verification_level field must be one of the four valid levels.
+    This ensures the entity is correctly classified in the verification hierarchy.
+    -/
     theorem verification_complete (spec : #{module_name}Spec) :
       spec.verification_level ∈ ["critical", "high", "medium", "basic"] := by
       sorry -- TODO: Provide proof
 
-    /-- Cross-system consistency theorem -/
+    /--
+    Theorem: Cross-system consistency (Trinity Bridge invariant).
+
+    The conjunction of all structural invariants that must hold for an entity
+    to pass Trinity Bridge formal verification. This is the master theorem
+    that ties together all individual property proofs.
+    -/
     theorem trinity_bridge_consistency (spec : #{module_name}Spec) :
       spec.id.length > 0 ∧
       spec.version.length ≥ 5 ∧
@@ -360,16 +442,58 @@ defmodule Mix.Tasks.Trinity.Generate do
   end
 
   defp prolog_template(entity_type, entity_id) do
-    """
-    % Trinity Bridge Prolog Logic Rules
-    % Entity: #{entity_id}
-    % Type: #{entity_type}
-    % Generated: #{DateTime.utc_now() |> DateTime.to_iso8601()}
-    %
-    % This file contains logic inference rules for the #{entity_id} #{String.downcase(entity_type)}.
-    % Part of AIAD Holy Trinity verification framework.
+    module_name = entity_id |> String.replace("-", "_")
+    level = determine_verification_level(entity_type, entity_id, [])
 
-    :- module(#{entity_id |> String.replace("-", "_")}, [
+    """
+    % ============================================================================
+    % Trinity Bridge Prolog Logic Rules
+    % ============================================================================
+    %
+    % Entity:             #{entity_id}
+    % Type:               #{entity_type}
+    % Verification Level: #{level}
+    % Generator:          Mix.Tasks.Trinity.Generate
+    % Generated:          #{DateTime.utc_now() |> DateTime.to_iso8601()}
+    %
+    % --- Purpose ---
+    % This file contains logic inference rules for the #{entity_id} #{String.downcase(entity_type)}.
+    % Part of the AIAD Holy Trinity verification framework, providing rule-based
+    % logical consistency checks complementing Lean4 formal proofs and KuzuDB
+    % graph validation.
+    %
+    % --- Exported Predicates ---
+    %   entity/1              - Declares the entity existence
+    %   has_capability/2      - Entity has a named capability
+    %   authority_level/2     - Entity's authority level (0-10)
+    %   verification_level/2  - Entity's verification classification
+    %   is_verified/1         - True if entity has non-none verification level
+    %   can_execute/2         - True if entity can perform a given action
+    %   trinity_bridge_valid/1 - True if entity passes all Trinity Bridge checks
+    %
+    % --- Internal Predicates ---
+    %   entity_type/2         - Maps entity to its type classification
+    %   action_requires/2     - Maps actions to required capabilities
+    %   cross_reference_valid/2 - Validates cross-entity references
+    %
+    % --- Cross-References ---
+    %   Lean4 proofs:  apps/prismatic_lean4/priv/trinity_bridge/#{entity_id}.lean
+    %   KuzuDB schema: apps/prismatic_storage_kuzudb/priv/trinity_bridge/#{entity_id}.kz
+    %   Monte Carlo:   test/trinity_bridge/monte_carlo/#{entity_id}_property_test.exs
+    %
+    % --- Usage ---
+    %   ?- entity('#{entity_id}').
+    %   true.
+    %
+    %   ?- trinity_bridge_valid('#{entity_id}').
+    %   true.
+    %
+    %   ?- can_execute('#{entity_id}', verify).
+    %   true.
+    %
+    % ============================================================================
+
+    :- module(#{module_name}, [
         entity/1,
         has_capability/2,
         authority_level/2,
@@ -379,41 +503,78 @@ defmodule Mix.Tasks.Trinity.Generate do
         trinity_bridge_valid/1
     ]).
 
-    % Entity definition
+    % ============================================================================
+    % SECTION 1: Entity Facts
+    % Declares the entity and its static properties.
+    % ============================================================================
+
+    % entity/1 - Entity existence declaration
     entity('#{entity_id}').
 
-    % Entity type
+    % entity_type/2 - Entity type classification
     entity_type('#{entity_id}', '#{String.downcase(entity_type)}').
 
-    % Capabilities (to be populated based on spec)
+    % ============================================================================
+    % SECTION 2: Capabilities
+    % Lists capabilities granted to this entity. Capabilities are matched
+    % against action requirements to determine execution permissions.
+    % ============================================================================
+
+    % has_capability/2 - Capability assertions
     has_capability('#{entity_id}', 'formal_verification').
     has_capability('#{entity_id}', 'logic_inference').
     has_capability('#{entity_id}', 'graph_validation').
 
-    % Authority level (0-10 scale)
+    % ============================================================================
+    % SECTION 3: Authority & Verification
+    % Authority level (0=none, 5=standard, 10=supreme) and verification
+    % classification (critical/high/medium/basic/none).
+    % ============================================================================
+
+    % authority_level/2 - Authority on scale 0-10
     authority_level('#{entity_id}', 5).
 
-    % Verification level
-    verification_level('#{entity_id}', 'high').
+    % verification_level/2 - Verification classification
+    verification_level('#{entity_id}', '#{level}').
 
-    % Verification status
+    % ============================================================================
+    % SECTION 4: Inference Rules
+    % Derived predicates computed from entity facts.
+    % ============================================================================
+
+    % is_verified/1 - True if entity has a non-none verification level.
+    % An entity is considered verified when it has been assigned any
+    % verification level other than 'none'.
     is_verified(Entity) :-
         entity(Entity),
         verification_level(Entity, Level),
         Level \\= 'none'.
 
-    % Execution permission
+    % can_execute/2 - True if entity can perform Action.
+    % Checks that the entity exists and has the capability required
+    % by the given action (via action_requires/2 mapping).
     can_execute(Entity, Action) :-
         entity(Entity),
         has_capability(Entity, Capability),
         action_requires(Action, Capability).
 
-    % Action requirements (extensible)
+    % action_requires/2 - Maps actions to required capabilities.
+    % Extensible: add new clauses to grant new action types.
     action_requires(verify, formal_verification).
     action_requires(infer, logic_inference).
     action_requires(validate, graph_validation).
 
-    % Trinity Bridge validation
+    % ============================================================================
+    % SECTION 5: Trinity Bridge Validation
+    % Master validation predicate that checks all Trinity Bridge invariants.
+    % ============================================================================
+
+    % trinity_bridge_valid/1 - Master validation predicate.
+    % An entity is Trinity Bridge valid when ALL of the following hold:
+    %   1. Entity exists in the knowledge base
+    %   2. Entity has a non-empty type
+    %   3. Entity has a non-none verification level
+    %   4. Authority level is in valid range [0, 10]
     trinity_bridge_valid(Entity) :-
         entity(Entity),
         entity_type(Entity, Type),
@@ -424,7 +585,8 @@ defmodule Mix.Tasks.Trinity.Generate do
         Auth >= 0,
         Auth =< 10.
 
-    % Cross-reference validation
+    % cross_reference_valid/2 - Validates that two distinct entities
+    % both pass Trinity Bridge validation independently.
     cross_reference_valid(Entity1, Entity2) :-
         entity(Entity1),
         entity(Entity2),
@@ -711,6 +873,61 @@ defmodule Mix.Tasks.Trinity.Generate do
 
   defp should_generate?(path, force) do
     force or not File.exists?(path)
+  end
+
+  # Documentation enforcement for generated Lean4 files.
+  # Raises Mix.Error if required documentation elements are missing.
+  @lean4_required_docs [
+    {"file header", ~r/\/-\s*\n.*============/s},
+    {"entity identifier", ~r/Entity:\s+\S+/},
+    {"generator attribution", ~r/Generator:\s+\S+/},
+    {"generation timestamp", ~r/Generated:\s+\d{4}-\d{2}-\d{2}/},
+    {"namespace declaration", ~r/namespace\s+\S+/},
+    {"theorem doc strings", ~r/\/--/},
+    {"cross-references", ~r/Cross-References|cross.?ref/i}
+  ]
+
+  defp validate_lean4_documentation!(content, entity_id) do
+    missing =
+      @lean4_required_docs
+      |> Enum.reject(fn {_name, pattern} -> Regex.match?(pattern, content) end)
+      |> Enum.map(fn {name, _} -> name end)
+
+    if missing != [] do
+      Mix.raise(
+        "Documentation enforcement failed for Lean4 file '#{entity_id}.lean'. " <>
+          "Missing: #{Enum.join(missing, ", ")}. " <>
+          "All generated Lean4 files MUST include comprehensive documentation."
+      )
+    end
+  end
+
+  # Documentation enforcement for generated Prolog files.
+  # Raises Mix.Error if required documentation elements are missing.
+  @prolog_required_docs [
+    {"file header", ~r/%\s*={5,}/},
+    {"entity identifier", ~r/Entity:\s+\S+/},
+    {"generator attribution", ~r/Generator:\s+\S+/},
+    {"generation timestamp", ~r/Generated:\s+\d{4}-\d{2}-\d{2}/},
+    {"exported predicates", ~r/Exported Predicates|module\(/},
+    {"section markers", ~r/SECTION\s+\d+/},
+    {"predicate documentation", ~r/%\s+\w+\/\d+\s+-/},
+    {"cross-references", ~r/Cross-References|cross.?ref/i}
+  ]
+
+  defp validate_prolog_documentation!(content, entity_id) do
+    missing =
+      @prolog_required_docs
+      |> Enum.reject(fn {_name, pattern} -> Regex.match?(pattern, content) end)
+      |> Enum.map(fn {name, _} -> name end)
+
+    if missing != [] do
+      Mix.raise(
+        "Documentation enforcement failed for Prolog file '#{entity_id}.pl'. " <>
+          "Missing: #{Enum.join(missing, ", ")}. " <>
+          "All generated Prolog files MUST include comprehensive documentation."
+      )
+    end
   end
 
   defp display_results(result, duration, dry_run, _force) do

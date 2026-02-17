@@ -10,7 +10,7 @@ defmodule PrismaticDeduction.Prolog.ExporterTest do
       prolog = Exporter.export(graph)
 
       assert is_binary(prolog)
-      assert String.contains?(prolog, "PrismaticDeduction Prolog Export")
+      assert String.contains?(prolog, "PrismaticDeduction Prolog Knowledge Base Export")
       assert String.contains?(prolog, ":- dynamic")
     end
 
@@ -18,7 +18,7 @@ defmodule PrismaticDeduction.Prolog.ExporterTest do
       graph = Graph.new()
       prolog = Exporter.export(graph, module_name: "my_knowledge_base")
 
-      assert String.contains?(prolog, "Module: my_knowledge_base")
+      assert String.contains?(prolog, "my_knowledge_base")
       assert String.contains?(prolog, ":- module(my_knowledge_base")
     end
 
@@ -33,7 +33,7 @@ defmodule PrismaticDeduction.Prolog.ExporterTest do
       graph = Graph.new()
       prolog = Exporter.export(graph, include_header: false)
 
-      refute String.contains?(prolog, "PrismaticDeduction Prolog Export")
+      refute String.contains?(prolog, "PrismaticDeduction Prolog Knowledge Base Export")
     end
 
     test "includes query predicates by default" do
