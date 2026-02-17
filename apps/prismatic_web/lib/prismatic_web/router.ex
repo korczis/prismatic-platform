@@ -1370,6 +1370,21 @@ defmodule PrismaticWeb.Router do
     get "/entitlements", EnrichmentController, :check_entitlements
   end
 
+  # Living Intelligence API - Mycelial living system monitoring and control
+  scope "/api/mycelial/living", PrismaticWeb.API do
+    pipe_through :api
+
+    # Status and monitoring
+    get "/status", LivingIntelligenceController, :status
+    get "/consciousness", LivingIntelligenceController, :consciousness
+    get "/subsystems", LivingIntelligenceController, :subsystems
+
+    # Action execution
+    post "/execute", LivingIntelligenceController, :execute
+    post "/cycle", LivingIntelligenceController, :cycle
+    post "/continuous", LivingIntelligenceController, :continuous
+  end
+
   # Public API routes (no authentication required)
   scope "/api", PrismaticWeb do
     pipe_through :secure_api
