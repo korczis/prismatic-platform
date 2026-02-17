@@ -94,55 +94,70 @@ defmodule PrismaticWeb.DashboardLive do
      |> assign(:connection_status, :connected)
      |> assign(:active_filters, %{})
      |> assign(:widget_states, %{})
-     |> load_initial_data()}
+     |> then(fn socket ->
+       try do
+         load_initial_data(socket)
+       rescue
+         e ->
+           Logger.error("Dashboard mount data loading failed: #{inspect(e)}")
+           socket
+       end
+     end)}
   end
 
   @impl true
   def handle_info(:update_metrics, socket) do
     Process.send_after(self(), :update_metrics, 2000)
 
-    # Load current metrics from adapters (real data, not mocked)
-    stats = Adapters.get_dashboard_stats()
-    current_ops = stats.current_ops_per_second
-    current_latency = stats.average_latency
+    try do
+      # Load current metrics from adapters (real data, not mocked)
+      stats = Adapters.get_dashboard_stats()
+      current_ops = stats.current_ops_per_second
+      current_latency = stats.average_latency
 
-    # Update peak/best tracking in DashboardMetrics GenServer
-    {:ok, _ops_result} = DashboardMetrics.update_ops(current_ops)
-    {:ok, _latency_result} = DashboardMetrics.update_latency(current_latency)
+      # Update peak/best tracking in DashboardMetrics GenServer
+      {:ok, _ops_result} = DashboardMetrics.update_ops(current_ops)
+      {:ok, _latency_result} = DashboardMetrics.update_latency(current_latency)
 
-    # Emit telemetry for metrics update
-    :telemetry.execute(
-      [:prismatic_web, :dashboard, :metrics_updated],
-      %{operations: current_ops, latency: current_latency},
-      %{
-        user_id: get_user_id(socket),
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
-      }
-    )
+      # Emit telemetry for metrics update
+      :telemetry.execute(
+        [:prismatic_web, :dashboard, :metrics_updated],
+        %{operations: current_ops, latency: current_latency},
+        %{
+          user_id: get_user_id(socket),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        }
+      )
 
-    # Update Blackboard with current metrics
-    session_id = get_session_id(socket)
+      # Update Blackboard with current metrics
+      session_id = get_session_id(socket)
 
-    Blackboard.post_frame(%{
-      id: "dashboard:metrics:#{session_id}",
-      type: "metrics_update",
-      source: "dashboard_live",
-      content: %{
-        operations_per_sec: current_ops,
-        avg_latency: current_latency,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
-      }
-    })
+      Blackboard.post_frame(%{
+        id: "dashboard:metrics:#{session_id}",
+        type: "metrics_update",
+        source: "dashboard_live",
+        content: %{
+          operations_per_sec: current_ops,
+          avg_latency: current_latency,
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        }
+      })
 
-    # Push data to JavaScript charts
-    push_event(socket, "update_operations", %{operations: current_ops})
-    push_event(socket, "update_latency", %{latency: current_latency})
+      # Push data to JavaScript charts
+      push_event(socket, "update_operations", %{operations: current_ops})
+      push_event(socket, "update_latency", %{latency: current_latency})
 
-    {:noreply,
-     socket
-     |> load_adapter_data()
-     |> load_system_metrics()
-     |> update_real_time_metrics(current_ops, current_latency)}
+      {:noreply,
+       socket
+       |> load_adapter_data()
+       |> load_system_metrics()
+       |> update_real_time_metrics(current_ops, current_latency)}
+    rescue
+      error ->
+        Logger.error("Dashboard metrics update failed: #{inspect(error)}")
+        # Don't crash, just keep old state
+        {:noreply, socket}
+    end
   end
 
   @impl true
