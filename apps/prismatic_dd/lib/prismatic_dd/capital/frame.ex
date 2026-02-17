@@ -20,6 +20,9 @@ defmodule PrismaticDd.Capital.Frame do
   - `recommendation` - Enum: proceed | proceed_with_conditions | halt
   - `insufficiency` - Whether intake data was insufficient for full assessment
   - `insufficiency_reasons` - List of reasons if insufficient
+  - `osint_enhanced` - Whether OSINT findings were incorporated
+  - `findings_hash` - SHA-256 of normalized OSINT findings (nil if not enhanced)
+  - `osint_findings_summary` - Structured summary of OSINT findings used (nil if not enhanced)
   """
 
   @type recommendation :: :proceed | :proceed_with_conditions | :halt
@@ -57,7 +60,10 @@ defmodule PrismaticDd.Capital.Frame do
           red_flags: [red_flag()],
           recommendation: recommendation(),
           insufficiency: boolean(),
-          insufficiency_reasons: [String.t()]
+          insufficiency_reasons: [String.t()],
+          osint_enhanced: boolean(),
+          findings_hash: String.t() | nil,
+          osint_findings_summary: map() | nil
         }
 
   @enforce_keys [
@@ -87,7 +93,10 @@ defmodule PrismaticDd.Capital.Frame do
     red_flags: [],
     recommendation: :halt,
     insufficiency: false,
-    insufficiency_reasons: []
+    insufficiency_reasons: [],
+    osint_enhanced: false,
+    findings_hash: nil,
+    osint_findings_summary: nil
   ]
 
   @recommendations ~w(proceed proceed_with_conditions halt)a
@@ -97,7 +106,7 @@ defmodule PrismaticDd.Capital.Frame do
   """
   @spec to_map(t()) :: map()
   def to_map(%__MODULE__{} = frame) do
-    %{
+    base = %{
       case_id: frame.case_id,
       generated_at: DateTime.to_iso8601(frame.generated_at),
       inputs_hash: frame.inputs_hash,
@@ -109,8 +118,22 @@ defmodule PrismaticDd.Capital.Frame do
       red_flags: frame.red_flags,
       recommendation: to_string(frame.recommendation),
       insufficiency: frame.insufficiency,
-      insufficiency_reasons: frame.insufficiency_reasons
+      insufficiency_reasons: frame.insufficiency_reasons,
+      osint_enhanced: frame.osint_enhanced
     }
+
+    base =
+      if frame.findings_hash do
+        Map.put(base, :findings_hash, frame.findings_hash)
+      else
+        base
+      end
+
+    if frame.osint_findings_summary do
+      Map.put(base, :osint_findings_summary, frame.osint_findings_summary)
+    else
+      base
+    end
   end
 
   @doc """
@@ -130,7 +153,10 @@ defmodule PrismaticDd.Capital.Frame do
       red_flags: get_val(data, :red_flags) || [],
       recommendation: parse_recommendation(get_val(data, :recommendation)),
       insufficiency: get_val(data, :insufficiency) || false,
-      insufficiency_reasons: get_val(data, :insufficiency_reasons) || []
+      insufficiency_reasons: get_val(data, :insufficiency_reasons) || [],
+      osint_enhanced: get_val(data, :osint_enhanced) || false,
+      findings_hash: get_val(data, :findings_hash),
+      osint_findings_summary: get_val(data, :osint_findings_summary)
     }
   end
 

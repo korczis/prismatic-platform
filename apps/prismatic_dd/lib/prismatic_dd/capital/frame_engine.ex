@@ -28,6 +28,22 @@ defmodule PrismaticDd.Capital.FrameEngine do
   - structural + reputational avg <= 40: :proceed
   - structural + reputational avg <= 65: :proceed_with_conditions
   - avg > 65: :halt
+
+  ## OSINT Enhancement
+
+  When OSINT findings are provided via `generate/3`, scores are adjusted
+  deterministically based on finding categories, severity, and confidence.
+
+  ### OSINT Structural Adjustments (capped at +40)
+  - Legal findings: up to +24 (severity * confidence, capped)
+  - Financial findings: up to +20
+  - Relationships findings: up to +16
+  - Activity findings: up to +12
+
+  ### OSINT Reputational Adjustments (capped at +35)
+  - Reputation findings: up to +30
+  - Legal findings: up to +16
+  - Critical severity bonus: up to +12
   """
 
   alias PrismaticDd.Capital.Frame
@@ -36,23 +52,76 @@ defmodule PrismaticDd.Capital.FrameEngine do
 
   @reputational_keywords ~w(fraud scandal lawsuit criminal indictment embezzlement corruption)
 
+  @min_confidence_threshold 0.3
+  @max_osint_structural_adjustment 40
+  @max_osint_reputational_adjustment 35
+
   @doc """
   Generates a deterministic capital frame from intake parameters.
 
   Returns a `%Frame{}` struct with all fields populated.
   If intake data is insufficient, sets `insufficiency: true` with reasons.
+  Delegates to `generate/3` with an empty findings list.
   """
   @spec generate(String.t(), map()) :: Frame.t()
   def generate(case_id, intake) when is_map(intake) do
+    generate(case_id, intake, [])
+  end
+
+  @doc """
+  Generates a deterministic capital frame from intake parameters and OSINT findings.
+
+  When `findings` is a non-empty list, OSINT-derived adjustments are applied
+  to structural and reputational scores. The frame is marked as `osint_enhanced: true`
+  and includes a `findings_hash` for audit trail.
+
+  Findings below `@min_confidence_threshold` (0.3) are filtered out.
+  """
+  @spec generate(String.t(), map(), list()) :: Frame.t()
+  def generate(case_id, intake, findings) when is_map(intake) and is_list(findings) do
     normalized = normalize(intake)
     hash = compute_inputs_hash(normalized)
     now = DateTime.truncate(DateTime.utc_now(), :second)
 
     {insufficient, reasons} = check_insufficiency(normalized)
 
-    structural = compute_structural_fragility(normalized)
-    reputational = compute_reputational_instability(normalized)
+    norm_findings = normalize_findings(findings)
+    has_findings = norm_findings != []
+
+    base_structural = compute_structural_fragility(normalized)
+    base_reputational = compute_reputational_instability(normalized)
+
+    {osint_structural, osint_reputational} =
+      if has_findings do
+        compute_osint_adjustments(norm_findings)
+      else
+        {0, 0}
+      end
+
+    structural = clamp(base_structural + osint_structural, 0, 100)
+    reputational = clamp(base_reputational + osint_reputational, 0, 100)
     recommendation = derive_recommendation(structural, reputational)
+
+    base_red_flags = build_red_flags(normalized)
+    base_vectors = build_conflict_vectors(normalized)
+    base_scenarios = build_scenarios(normalized)
+
+    {red_flags, vectors, scenarios, summary} =
+      if has_findings do
+        osint_flags = build_osint_red_flags(norm_findings)
+        osint_vectors = build_osint_conflict_vectors(norm_findings)
+        osint_scenarios = build_osint_scenarios(normalized, norm_findings)
+        osint_summary = build_osint_summary(norm_findings, osint_structural, osint_reputational)
+
+        {base_red_flags ++ osint_flags,
+         base_vectors ++ osint_vectors,
+         base_scenarios ++ osint_scenarios,
+         osint_summary}
+      else
+        {base_red_flags, base_vectors, base_scenarios, nil}
+      end
+
+    f_hash = if has_findings, do: compute_findings_hash(norm_findings), else: nil
 
     frame = %Frame{
       case_id: case_id,
@@ -61,12 +130,15 @@ defmodule PrismaticDd.Capital.FrameEngine do
       structural_fragility_score: structural,
       reputational_instability_score: reputational,
       capital_exposure_summary: build_capital_exposure_summary(normalized, structural, reputational),
-      conflict_vector_map: build_conflict_vectors(normalized),
-      scenarios: build_scenarios(normalized),
-      red_flags: build_red_flags(normalized),
+      conflict_vector_map: vectors,
+      scenarios: scenarios,
+      red_flags: red_flags,
       recommendation: recommendation,
       insufficiency: insufficient,
-      insufficiency_reasons: reasons
+      insufficiency_reasons: reasons,
+      osint_enhanced: has_findings,
+      findings_hash: f_hash,
+      osint_findings_summary: summary
     }
 
     :telemetry.execute(
@@ -80,7 +152,9 @@ defmodule PrismaticDd.Capital.FrameEngine do
         case_id: case_id,
         inputs_hash: hash,
         recommendation: recommendation,
-        insufficiency: insufficient
+        insufficiency: insufficient,
+        osint_enhanced: has_findings,
+        findings_hash: f_hash
       }
     )
 
@@ -158,6 +232,265 @@ defmodule PrismaticDd.Capital.FrameEngine do
 
     clamp(base + Enum.sum(adjustments), 0, 100)
   end
+
+  # OSINT Enhancement Functions
+
+  @doc """
+  Normalizes OSINT findings for deterministic processing.
+
+  Filters out findings below confidence threshold, sorts by category then title
+  for stable ordering. Each finding is expected to be a map with at least
+  `:title`, `:category`, `:confidence`, and optionally `:risk_level`, `:snippet`.
+  """
+  @spec normalize_findings(list() | any()) :: list()
+  def normalize_findings(findings) when not is_list(findings), do: []
+
+  def normalize_findings(findings) when is_list(findings) do
+    findings
+    |> Enum.filter(fn f ->
+      conf = get_finding_field(f, :confidence, 0.0)
+      is_number(conf) and conf >= @min_confidence_threshold
+    end)
+    |> Enum.sort_by(fn f ->
+      {to_string(get_finding_field(f, :category, "")),
+       to_string(get_finding_field(f, :title, ""))}
+    end)
+  end
+
+  @doc """
+  Computes a stable SHA-256 hex digest of normalized findings.
+  Used as audit trail for OSINT-enhanced frames.
+  """
+  @spec compute_findings_hash(list()) :: String.t()
+  def compute_findings_hash(findings) when is_list(findings) do
+    findings
+    |> normalize_findings()
+    |> Enum.map_join("|", fn f ->
+      cat = to_string(get_finding_field(f, :category, ""))
+      title = to_string(get_finding_field(f, :title, ""))
+      conf = to_string(get_finding_field(f, :confidence, 0.0))
+      risk = to_string(get_finding_field(f, :risk_level, ""))
+      "#{cat}:#{title}:#{conf}:#{risk}"
+    end)
+    |> then(&:crypto.hash(:sha256, &1))
+    |> Base.hex_encode32(case: :lower, padding: false)
+  end
+
+  @doc """
+  Computes deterministic OSINT score adjustments from findings.
+
+  Returns `{structural_adjustment, reputational_adjustment}` tuple.
+  Both values are non-negative integers, capped at module-level maximums.
+  """
+  @spec compute_osint_adjustments(list()) :: {non_neg_integer(), non_neg_integer()}
+  def compute_osint_adjustments(findings) when is_list(findings) do
+    norm = normalize_findings(findings)
+    structural = compute_osint_structural(norm)
+    reputational = compute_osint_reputational(norm)
+    {structural, reputational}
+  end
+
+  defp compute_osint_structural(findings) do
+    legal = findings |> filter_by_category(:legal) |> score_findings(8, 24)
+    financial = findings |> filter_by_category(:financial) |> score_findings(7, 20)
+    relationships = findings |> filter_by_category(:relationships) |> score_findings(6, 16)
+    activity = findings |> filter_by_category(:activity) |> score_findings(5, 12)
+
+    min(legal + financial + relationships + activity, @max_osint_structural_adjustment)
+  end
+
+  defp compute_osint_reputational(findings) do
+    reputation = findings |> filter_by_category(:reputation) |> score_findings(10, 30)
+    legal = findings |> filter_by_category(:legal) |> score_findings(6, 16)
+
+    critical_bonus =
+      findings
+      |> Enum.filter(fn f -> get_finding_field(f, :risk_level, :low) == :critical end)
+      |> length()
+      |> then(&min(&1 * 4, 12))
+
+    min(reputation + legal + critical_bonus, @max_osint_reputational_adjustment)
+  end
+
+  defp filter_by_category(findings, category) do
+    Enum.filter(findings, fn f ->
+      get_finding_field(f, :category, nil) == category
+    end)
+  end
+
+  defp score_findings(findings, per_finding_weight, cap) do
+    findings
+    |> Enum.map(fn f ->
+      conf = get_finding_field(f, :confidence, 0.5)
+      sev = severity_multiplier(get_finding_field(f, :risk_level, :low))
+      round(per_finding_weight * conf * sev)
+    end)
+    |> Enum.sum()
+    |> min(cap)
+  end
+
+  defp severity_multiplier(:critical), do: 1.0
+  defp severity_multiplier(:high), do: 0.8
+  defp severity_multiplier(:medium), do: 0.5
+  defp severity_multiplier(:low), do: 0.3
+  defp severity_multiplier(_), do: 0.3
+
+  defp build_osint_red_flags(findings) do
+    findings
+    |> Enum.filter(fn f ->
+      risk = get_finding_field(f, :risk_level, :low)
+      risk in [:high, :critical]
+    end)
+    |> Enum.map(fn f ->
+      title = to_string(get_finding_field(f, :title, "Unknown OSINT Finding"))
+      category = to_string(get_finding_field(f, :category, "unknown"))
+      risk = get_finding_field(f, :risk_level, :high)
+      conf = get_finding_field(f, :confidence, 0.0)
+      snippet = to_string(get_finding_field(f, :snippet, ""))
+
+      evidence =
+        ["OSINT finding: #{title}", "category: #{category}", "confidence: #{conf}"] ++
+          if(snippet != "", do: ["snippet: #{snippet}"], else: [])
+
+      %{
+        name: "OSINT: #{title}",
+        severity: risk,
+        evidence_refs: evidence
+      }
+    end)
+  end
+
+  defp build_osint_conflict_vectors(findings) do
+    categories_present =
+      findings
+      |> Enum.map(&get_finding_field(&1, :category, nil))
+      |> Enum.reject(&is_nil/1)
+      |> Enum.uniq()
+
+    vectors = []
+
+    vectors =
+      if :legal in categories_present do
+        [
+          %{
+            source: "osint_legal",
+            target: "regulatory_compliance",
+            type: "osint_risk_signal",
+            severity: max_severity_for_category(findings, :legal)
+          }
+          | vectors
+        ]
+      else
+        vectors
+      end
+
+    vectors =
+      if :financial in categories_present do
+        [
+          %{
+            source: "osint_financial",
+            target: "valuation_integrity",
+            type: "osint_risk_signal",
+            severity: max_severity_for_category(findings, :financial)
+          }
+          | vectors
+        ]
+      else
+        vectors
+      end
+
+    vectors =
+      if :reputation in categories_present do
+        [
+          %{
+            source: "osint_reputation",
+            target: "brand_stability",
+            type: "osint_risk_signal",
+            severity: max_severity_for_category(findings, :reputation)
+          }
+          | vectors
+        ]
+      else
+        vectors
+      end
+
+    Enum.reverse(vectors)
+  end
+
+  defp max_severity_for_category(findings, category) do
+    findings
+    |> filter_by_category(category)
+    |> Enum.map(&get_finding_field(&1, :risk_level, :low))
+    |> Enum.max_by(&severity_rank/1, fn -> :low end)
+  end
+
+  defp severity_rank(:critical), do: 4
+  defp severity_rank(:high), do: 3
+  defp severity_rank(:medium), do: 2
+  defp severity_rank(:low), do: 1
+  defp severity_rank(_), do: 0
+
+  defp build_osint_scenarios(normalized, findings) do
+    target = if normalized.target_entity == "", do: "target entity", else: normalized.target_entity
+    finding_count = length(findings)
+
+    high_critical_count =
+      Enum.count(findings, fn f ->
+        get_finding_field(f, :risk_level, :low) in [:high, :critical]
+      end)
+
+    [
+      %{
+        type: :osint_assessment,
+        title: "OSINT Intelligence Assessment",
+        probability_hint: "Based on #{finding_count} verified OSINT findings",
+        bullets: [
+          "#{finding_count} OSINT findings analyzed for #{target}.",
+          "#{high_critical_count} high/critical severity findings identified.",
+          "OSINT intelligence integrated into structural and reputational scoring.",
+          "Evidence-based risk adjustments applied to executive frame."
+        ]
+      }
+    ]
+  end
+
+  defp build_osint_summary(findings, structural_adj, reputational_adj) do
+    by_category =
+      findings
+      |> Enum.group_by(&get_finding_field(&1, :category, :unknown))
+      |> Enum.map(fn {cat, items} -> {cat, length(items)} end)
+      |> Enum.into(%{})
+
+    by_risk =
+      findings
+      |> Enum.group_by(&get_finding_field(&1, :risk_level, :low))
+      |> Enum.map(fn {risk, items} -> {risk, length(items)} end)
+      |> Enum.into(%{})
+
+    %{
+      total_findings: length(findings),
+      by_category: by_category,
+      by_risk_level: by_risk,
+      structural_adjustment: structural_adj,
+      reputational_adjustment: reputational_adj,
+      avg_confidence:
+        if findings == [] do
+          0.0
+        else
+          findings
+          |> Enum.map(&get_finding_field(&1, :confidence, 0.0))
+          |> Enum.sum()
+          |> Kernel./(length(findings))
+          |> Float.round(3)
+        end
+    }
+  end
+
+  defp get_finding_field(finding, key, default) when is_map(finding) do
+    Map.get(finding, key) || Map.get(finding, to_string(key)) || default
+  end
+
+  defp get_finding_field(_finding, _key, default), do: default
 
   # Private
 
