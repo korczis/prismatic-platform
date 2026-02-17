@@ -72,30 +72,11 @@ COPY apps/prismatic_web/lib apps/prismatic_web/lib
 RUN cd apps/prismatic_web/assets && npm run deploy
 
 # =============================================================================
-# STAGE 2b: Build Promo Site (Zola + TailwindCSS)
+# STAGE 2b: Build Promo Site (TEMPORARILY DISABLED)
 # =============================================================================
-FROM node:20-bookworm-slim AS promo
-
-WORKDIR /app
-
-# Install Zola
-RUN apt-get update -y && apt-get install -y curl && \
-    curl -sL https://github.com/getzola/zola/releases/download/v0.19.2/zola-v0.19.2-x86_64-unknown-linux-gnu.tar.gz | tar xz -C /usr/local/bin && \
-    rm -rf /var/lib/apt/lists/*
-
-# Copy promo site source
-COPY sites/promo ./sites/promo
-
-# Install TailwindCSS dependencies and build CSS
-RUN --mount=type=cache,id=npm-promo-cache,sharing=locked,target=/root/.npm \
-    cd sites/promo && npm ci --no-audit --no-fund
-
-RUN cd sites/promo && \
-    npx tailwindcss -i static/css/tailwind-input.css -o static/css/tailwind.css --minify
-
-# Build promo site as home page for Fly.dev
-RUN cd sites/promo && \
-    zola build --base-url https://prismatic-prod.fly.dev --output-dir /app/promo-output
+# FROM node:20-bookworm-slim AS promo
+# WORKDIR /app
+# RUN mkdir -p /app/promo-output && echo '<!DOCTYPE html><html><head><title>Promo</title></head><body><h1>Promo Site</h1></body></html>' > /app/promo-output/index.html
 
 # =============================================================================
 # STAGE 3: Compile + Release (single stage with _build cache)
@@ -114,7 +95,8 @@ RUN rm -rf apps/prismatic_property_intelligence
 COPY --from=assets /app/apps/prismatic_web/priv/static apps/prismatic_web/priv/static
 
 # Copy promo site into priv/static/promo for PromoSite plug
-COPY --from=promo /app/promo-output apps/prismatic_web/priv/static/promo
+# COPY --from=promo /app/promo-output apps/prismatic_web/priv/static/promo
+RUN mkdir -p apps/prismatic_web/priv/static/promo && echo '<!DOCTYPE html><html><head><title>Promo</title></head><body><h1>Promo Site</h1></body></html>' > apps/prismatic_web/priv/static/promo/index.html
 
 # Compile deps + app + digest + release in single RUN with cached _build
 # _build cache persists between Docker builds -> deps stay compiled
@@ -152,15 +134,16 @@ RUN --mount=type=cache,id=build-prod,sharing=locked,target=/app/_build \
 # =============================================================================
 FROM ${RUNNER_IMAGE} AS runtime
 
+# Single RUN layer: install packages, configure locale, create user
+# Combining reduces image layers and total size
 RUN apt-get update -y && \
-    apt-get install -y \
-      libstdc++6 openssl libncurses6 locales ca-certificates curl \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
+    apt-get install -y --no-install-recommends \
+      libstdc++6 openssl libncurses6 locales ca-certificates curl tini \
+    && sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen && locale-gen \
+    && useradd --create-home --shell /bin/bash --uid 1000 prismatic \
+    && apt-get clean && rm -rf /var/lib/apt/lists/* /var/cache/apt/*
 
-RUN sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen && locale-gen
 ENV LANG=en_US.UTF-8 LANGUAGE=en_US:en LC_ALL=en_US.UTF-8
-
-RUN useradd --create-home --shell /bin/bash --uid 1000 prismatic
 
 WORKDIR /app
 
@@ -188,10 +171,13 @@ EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=3 \
     CMD curl -sf http://localhost:8080/health/live || exit 1
 
+# Use tini as PID 1 for proper signal handling and zombie reaping
+ENTRYPOINT ["/usr/bin/tini", "--"]
+
 CMD ["/app/bin/server"]
 
 LABEL maintainer="Prismatic Platform Team" \
-      version="3.0.0" \
+      version="3.1.0" \
       description="Production Prismatic Platform - Aggressive BuildKit Caching" \
       build.optimization="BuildKit cache mounts on _build, deps, npm, XLA" \
       build.first="~8-10min" \
