@@ -348,8 +348,12 @@ mix quality.enforce_standard --fix --json
 
 ## See Also
 
+- [prismatic_safety](../../../apps/prismatic_safety/README.md) -- Quality Floor Guardian and quality gate enforcement
+- [prismatic_credo](../../../apps/prismatic_credo/README.md) -- Credo static analysis integration
+- [prismatic_quality_intelligence](../../../apps/prismatic_quality_intelligence/README.md) -- Quality intelligence and trend analysis
+- [prismatic_tooling](../../../apps/prismatic_tooling/README.md) -- Developer tooling for quality automation
+- [prismatic](../../../apps/prismatic/README.md) -- Mix tasks: quality.gates, quality.enforce_standard
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
-- [Technologies](@/technologies/_index.md) -- Technology stack details
 - [Commands](@/commands/_index.md) -- Quality-related command catalog
 
 ---

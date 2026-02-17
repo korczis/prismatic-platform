@@ -376,9 +376,13 @@ end
 
 ## See Also
 
-- [Architecture](@/architecture/_index.md) - Platform architecture overview
-- [Technologies](@/technologies/_index.md) - Technology stack details
-- [Apps](@/apps/_index.md) - Application catalog
+- [prismatic_ollama](../../../apps/prismatic_ollama/README.md) -- Local AI runtime powering RAG generation
+- [prismatic_storage_meilisearch](../../../apps/prismatic_storage_meilisearch/README.md) -- Hybrid search engine for RAG retrieval
+- [prismatic_storage_kuzudb](../../../apps/prismatic_storage_kuzudb/README.md) -- Graph-based knowledge retrieval for RAG
+- [prismatic_claude](../../../apps/prismatic_claude/README.md) -- Session context retrieval for RAG continuity
+- [prismatic_agents](../../../apps/prismatic_agents/README.md) -- Agent system using RAG for grounded responses
+- [Architecture](@/architecture/_index.md) -- Platform architecture overview
+- [Apps](@/apps/_index.md) -- Application catalog
 
 ---
 

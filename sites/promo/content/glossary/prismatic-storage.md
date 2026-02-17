@@ -384,8 +384,15 @@ Within the 90-app umbrella, the storage layer serves as the foundation for data 
 
 ## See Also
 
+- [prismatic_storage_core](../../../apps/prismatic_storage_core/README.md) -- Core traits, protocols, and contract test macros
+- [prismatic_storage_ets](../../../apps/prismatic_storage_ets/README.md) -- ETS adapter for in-memory key-value storage
+- [prismatic_storage_ecto](../../../apps/prismatic_storage_ecto/README.md) -- Ecto/PostgreSQL adapter for persistent storage
+- [prismatic_storage_meilisearch](../../../apps/prismatic_storage_meilisearch/README.md) -- Meilisearch adapter for full-text and vector search
+- [prismatic_storage_kuzudb](../../../apps/prismatic_storage_kuzudb/README.md) -- KuzuDB adapter for graph queries
+- [prismatic_storage_redis](../../../apps/prismatic_storage_redis/README.md) -- Redis adapter for distributed caching
+- [prismatic_storage_duckdb](../../../apps/prismatic_storage_duckdb/README.md) -- DuckDB adapter for analytical queries
+- [prismatic_storage](../../../apps/prismatic_storage/README.md) -- Storage coordination and backend selection
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
-- [Technologies](@/technologies/_index.md) -- Technology stack details
 - [Apps](@/apps/_index.md) -- Umbrella applications using the storage layer
 
 ---

@@ -418,7 +418,11 @@ end
 
 ## See Also
 
-- [Technologies](@/technologies/_index.md) -- Technology stack details
+- [prismatic_telemetry](../../../apps/prismatic_telemetry/README.md) -- Platform telemetry infrastructure
+- [prismatic_safety](../../../apps/prismatic_safety/README.md) -- Quality Floor Guardian consuming telemetry events
+- [prismatic_agents](../../../apps/prismatic_agents/README.md) -- Agent lifecycle telemetry events
+- [prismatic_web](../../../apps/prismatic_web/README.md) -- LiveView performance telemetry
+- [prismatic_api](../../../apps/prismatic_api/README.md) -- API dispatch latency telemetry
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
 - [Apps](@/apps/_index.md) -- Application directory with per-app Telemetry instrumentation
 

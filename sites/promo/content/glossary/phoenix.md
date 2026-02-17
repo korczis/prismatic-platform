@@ -243,10 +243,13 @@ The Prismatic Platform packages Phoenix releases into [Docker](@/glossary/docker
 
 ## See Also
 
-- [Technologies](@/technologies/_index.md) - Full technology stack
-- [Architecture](@/architecture/_index.md) - Platform architecture
-- [REST API](@/glossary/rest-api.md) - API design pattern implemented with Phoenix
-- [Fault Tolerance](@/glossary/fault-tolerance.md) - Reliability through BEAM process isolation
+- [prismatic_web](../../../apps/prismatic_web/README.md) -- Phoenix web application on port 4000
+- [prismatic_api](../../../apps/prismatic_api/README.md) -- Phoenix API application on port 4004
+- [prismatic_perimeter_web](../../../apps/prismatic_perimeter_web/README.md) -- Perimeter Phoenix LiveView
+- [prismatic_hawkeye_web](../../../apps/prismatic_hawkeye_web/README.md) -- HAWKEYE Phoenix LiveView
+- [Architecture](@/architecture/_index.md) -- Platform architecture
+- [REST API](@/glossary/rest-api.md) -- API design pattern implemented with Phoenix
+- [Fault Tolerance](@/glossary/fault-tolerance.md) -- Reliability through BEAM process isolation
 
 ---
 

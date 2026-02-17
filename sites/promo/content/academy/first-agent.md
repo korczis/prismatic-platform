@@ -466,6 +466,65 @@ Key takeaways:
 - Use telemetry for observability rather than direct logging
 - Bound all state growth (history lists, caches) to prevent memory leaks
 
+## Practical Implementation
+
+### In Prismatic Platform
+
+The agent patterns taught here are implemented across these applications:
+
+- **prismatic_agents** (`apps/prismatic_agents/`) -- The runtime for 400+ agents. Contains `PrismaticAgents.Registry` for process discovery via `{:via, Registry, ...}` tuples, `PrismaticAgents.Orchestrator` for cross-domain coordination, and `PrismaticAgents.HealthMonitor` for agent lifecycle tracking
+- **prismatic_safety** (`apps/prismatic_safety/`) -- Houses the Quality Floor Guardian (`PrismaticSafety.QualityFloorGuardian`), an L3 agent that monitors all 13 quality domains autonomously
+- **prismatic_claude** (`apps/prismatic_claude/`) -- Session lifecycle management with `PrismaticClaude.SessionLifecycle` GenServer (905 lines) that tracks session hooks and events
+- **prismatic_telemetry** (`apps/prismatic_telemetry/`) -- The `:telemetry` event infrastructure all agents use for observability, following the `[:app_name, :agent_name, :event]` naming convention
+
+### Code Examples from the Codebase
+
+Agent specifications are stored in `.aiad/agents/` and indexed via:
+
+```bash
+# Rebuild the AIAD agent index
+./.aiad/bin/aiad index
+
+# View the agent registry
+cat .claude/AGENT_REGISTRY.md
+```
+
+The `PrismaticClaude.SessionLifecycle` is a real-world example of the GenServer agent pattern with circuit breaker:
+
+```elixir
+# 905-line GenServer with priority-based hooks, enable/disable per hook,
+# and automatic circuit breaker (opens after 3 failures, resets after 60s)
+PrismaticClaude.SessionLifecycle.trigger(:session_start)
+PrismaticClaude.SessionLifecycle.trigger(:pre_command)
+```
+
+## See Also
+
+### Related Applications
+- [prismatic_agents](@/apps/prismatic-agents.md) -- Agent runtime hosting 400+ agents
+- [prismatic_safety](@/apps/prismatic-safety.md) -- Quality Floor Guardian agent implementation
+- [prismatic_dark](@/apps/prismatic-dark.md) -- Color team adversarial agents (Gray, Red, Blue, Purple, White, Black)
+
+### Glossary
+- [AIAD](@/glossary/aiad.md) -- The standard governing all agent specifications
+- [Agent](@/glossary/agent.md) -- Fundamental autonomous unit in the platform
+- [Agent Tier](@/glossary/agent-tier.md) -- L1-L4 classification hierarchy
+- [Agent Registry](@/glossary/agent-registry.md) -- Process discovery for agents
+- [GenServer](@/glossary/behaviour.md) -- OTP behaviour underlying all agents
+- [Quality DNA](@/glossary/quality-dna.md) -- Cross-session evolutionary state
+- [Telemetry](@/glossary/telemetry.md) -- Event infrastructure for agent observability
+
+### Architecture
+- [Supervision Trees](@/architecture/supervision-trees.md) -- How agents are supervised for fault tolerance
+- [Telemetry](@/architecture/telemetry.md) -- Event naming conventions and handler patterns
+- [PubSub](@/architecture/pubsub.md) -- Broadcast communication between agents
+
+### Related Academy Topics
+- [Multi-Agent Orchestration](@/academy/agent-orchestration.md) -- Coordinating multiple agents into teams
+- [The AIAD Standard](@/academy/aiad-standard.md) -- Formal specification format for agents
+- [OTP Design Patterns](@/academy/otp-fundamentals.md) -- GenServer and Supervisor patterns
+- [Self-Evolving Agent Ecosystems](@/academy/evolution-patterns.md) -- Darwinian evolution of agents
+
 ## Next Steps
 
 - [Multi-Agent Orchestration Patterns](@/academy/agent-orchestration.md) -- coordinate multiple agents

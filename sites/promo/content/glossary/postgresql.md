@@ -242,9 +242,13 @@ The platform follows the principle that PostgreSQL is the source of truth for al
 
 ## See Also
 
-- [Architecture](@/architecture/_index.md) - Platform data architecture and storage patterns
-- [Technologies](@/technologies/_index.md) - Full technology stack overview
-- [Apps](@/apps/_index.md) - Applications using PostgreSQL storage
+- [prismatic_storage_ecto](../../../apps/prismatic_storage_ecto/README.md) -- Ecto/PostgreSQL storage adapter
+- [prismatic_storage_core](../../../apps/prismatic_storage_core/README.md) -- Storage behaviour definitions
+- [prismatic_perimeter](../../../apps/prismatic_perimeter/README.md) -- EASM data persisted in PostgreSQL
+- [prismatic_osint_core](../../../apps/prismatic_osint_core/README.md) -- OSINT records stored in PostgreSQL
+- [prismatic_audit](../../../apps/prismatic_audit/README.md) -- Audit trail stored in PostgreSQL
+- [Architecture](@/architecture/_index.md) -- Platform data architecture and storage patterns
+- [Apps](@/apps/_index.md) -- Applications using PostgreSQL storage
 
 ---
 

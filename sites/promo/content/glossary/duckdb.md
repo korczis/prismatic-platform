@@ -228,6 +228,13 @@ end
 - [Broadway](@/glossary/broadway.md) - Data pipeline feeding analytical data into DuckDB
 - [Connection Pooling](@/glossary/connection-pooling.md) - Resource management pattern for database connections
 
+## See Also
+
+- [prismatic_storage_duckdb](../../../apps/prismatic_storage_duckdb/README.md) -- DuckDB storage adapter for analytical queries
+- [prismatic_storage_core](../../../apps/prismatic_storage_core/README.md) -- Core storage behaviour definitions
+- [prismatic_dd](../../../apps/prismatic_dd/README.md) -- Due diligence analytics using DuckDB
+- [prismatic_storage_ecto](../../../apps/prismatic_storage_ecto/README.md) -- PostgreSQL adapter for OLTP workloads
+
 ---
 
 **CONFIDENTIAL AND PROPRIETARY**

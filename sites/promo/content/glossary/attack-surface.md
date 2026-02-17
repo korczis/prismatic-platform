@@ -212,8 +212,11 @@ Attack surfaces change constantly. Continuous monitoring detects changes in real
 
 ## See Also
 
-- [Architecture](@/architecture/_index.md) - Platform security architecture
-- [Technologies](@/technologies/_index.md) - Security technology stack
+- [prismatic_perimeter](../../../apps/prismatic_perimeter/README.md) -- EASM application mapping external attack surfaces
+- [prismatic_perimeter_core](../../../apps/prismatic_perimeter_core/README.md) -- Attack surface discovery and classification logic
+- [prismatic_osint_network](../../../apps/prismatic_osint_network/README.md) -- Network reconnaissance for surface enumeration
+- [prismatic_detection_engine](../../../apps/prismatic_detection_engine/README.md) -- Detection engine for attack surface anomalies
+- [Architecture](@/architecture/_index.md) -- Platform security architecture
 
 ---
 

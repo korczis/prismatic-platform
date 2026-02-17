@@ -456,6 +456,70 @@ end
 
 The 6 color teams provide continuous epistemic security through adversarial-defensive synthesis. Gray discovers boundaries, Red attacks them, Blue defends, Purple synthesizes, White verifies, and Black models theoretical worst cases. All operations are simulation-only with strict safety protocols. The Purple Team has sole authority for loop closure, ensuring that every attack finding has a corresponding tested defense.
 
+## Practical Implementation
+
+### In Prismatic Platform
+
+Color team security operations are implemented across these applications:
+
+- **prismatic_dark** (`apps/prismatic_dark/`) -- Core color team runtime housing all 20 agents across 6 teams. Contains `PrismaticDark.Sandbox` for isolated execution, the Gray/Red/Blue/Purple/White/Black team implementations, and safety protocols including the ethics check system (every 10-15 seconds)
+- **prismatic_safety** (`apps/prismatic_safety/`) -- Houses the Quality Floor Guardian that integrates with Blue Team defense posture, plus self-healing systems that consume Purple Team closure recommendations
+- **prismatic_nabla** (`apps/prismatic_nabla/`) -- NABLA Infinity axiom enforcement used by Blue Team's `DriftDetector` for signal aggregation with plurality enforcement (Axiom 1) and contradiction preservation (Axiom 2)
+- **prismatic_lean4** (`apps/prismatic_lean4/`) -- Lean4 formal proof infrastructure used by White Team's `InvariantProver` for mathematical verification of defense correctness
+- **prismatic_deduction** (`apps/prismatic_deduction/`) -- Deduction verification used by White Team for constructive proof campaigns
+
+### Code Examples from the Codebase
+
+Agent specifications for color teams live in `.aiad/agents/`:
+
+```bash
+# Color team agent specifications
+ls .aiad/agents/ | grep -E "(gray|red|blue|purple|white|black)-"
+# gray-explorer-commander.agent.md
+# red-commander.agent.md
+# blue-commander.agent.md
+# purple-coordinator.agent.md
+# white-verifier-commander.agent.md
+# black-theorist-commander.agent.md
+```
+
+The signal flow uses PubSub topic conventions:
+
+```elixir
+# Color team PubSub topics follow a strict convention:
+"color_team:gray:findings"    # Gray boundary discoveries
+"color_team:red:findings"     # Red adversarial attack results
+"color_team:blue:alerts"      # Blue defense drift alerts
+"color_team:purple:closure"   # Purple loop closure decisions
+"color_team:white:proofs"     # White verification results
+```
+
+## See Also
+
+### Related Applications
+- [prismatic_dark](@/apps/prismatic-dark.md) -- Color team runtime with sandbox isolation
+- [prismatic_safety](@/apps/prismatic-safety.md) -- Quality systems consuming color team outputs
+- [prismatic_nabla](@/apps/prismatic-nabla.md) -- Epistemic axioms used by Blue Team
+- [prismatic_lean4](@/apps/prismatic-lean4.md) -- Formal proofs used by White Team
+- [prismatic_deduction](@/apps/prismatic-deduction.md) -- Deduction engine for White Team verification
+
+### Glossary
+- [Color Teams](@/glossary/color-teams.md) -- Overview of the 6-team security architecture
+- [Red Team](@/glossary/red-team.md) -- Adversarial simulation agents
+- [Blue Team](@/glossary/blue-team.md) -- Epistemic defense agents
+- [Purple Team](@/glossary/purple-team.md) -- Synthesis and loop closure agents
+- [White Team](@/glossary/white-team.md) -- Constructive verification agents
+- [Black Team](@/glossary/black-team.md) -- Theoretical threat modeling (maximum isolation)
+- [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework underlying color team operations
+- [Trinity Gate](@/glossary/trinity-gate.md) -- 3-layer validation gate for claims
+- [Penetration Testing](@/glossary/penetration-testing.md) -- Traditional security testing context
+
+### Related Academy Topics
+- [Formal Verification with Lean4](@/academy/formal-verification-guide.md) -- White Team's formal proof methods
+- [Self-Evolving Ecosystems](@/academy/evolution-patterns.md) -- How color team findings drive evolution
+- [Building EASM Features](@/academy/easm-development.md) -- Security concepts applied to attack surfaces
+- [NABLA Infinity Axioms](@/academy/nabla-infinity-guide.md) -- Epistemic framework used by Blue Team
+
 ## Next Steps
 
 - [Formal Verification with Lean4](@/academy/formal-verification-guide.md) -- White Team's formal proof methods

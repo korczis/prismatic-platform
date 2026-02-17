@@ -208,8 +208,14 @@ This dual-phase approach prevents both failure modes: acting too soon on unverif
 
 ## See Also
 
+- [prismatic_nabla](../../../apps/prismatic_nabla/README.md) -- NABLA Infinity framework runtime implementation
+- [prismatic_deduction](../../../apps/prismatic_deduction/README.md) -- Formal deduction engine for Trinity Gate
+- [prismatic_lean4](../../../apps/prismatic_lean4/README.md) -- Lean4 formal verification for NABLA proofs
+- [prismatic_monte_carlo](../../../apps/prismatic_monte_carlo/README.md) -- Monte Carlo verification for QEVE
+- [prismatic_3nl](../../../apps/prismatic_3nl/README.md) -- 3NL framework with Level 3 NABLA integration
+- [prismatic_trinity_nexus](../../../apps/prismatic_trinity_nexus/README.md) -- Trinity Gate implementation
+- [prismatic_agents](../../../apps/prismatic_agents/README.md) -- Agent runtime enforcing NABLA axiom compliance
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
-- [Technologies](@/technologies/_index.md) -- Technology stack details
 
 ---
 

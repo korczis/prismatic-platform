@@ -377,8 +377,11 @@ Agent prompts are version-controlled as AIAD agent specification files (`.aiad/a
 
 ## See Also
 
+- [prismatic_ollama](../../../apps/prismatic_ollama/README.md) -- Local model runtime where prompt engineering drives behavior
+- [prismatic_agents](../../../apps/prismatic_agents/README.md) -- 434 AIAD agents with engineered prompt templates
+- [prismatic_claude](../../../apps/prismatic_claude/README.md) -- CLAUDE.md prompt hierarchy and session lifecycle
+- [prismatic_nabla](../../../apps/prismatic_nabla/README.md) -- NABLA framework enforcing confidence-calibrated prompts
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
-- [Technologies](@/technologies/_index.md) -- Technology stack details
 - [Agents](@/agents/_index.md) -- AIAD agents with engineered prompt templates
 
 ---

@@ -189,9 +189,14 @@ The platform's hybrid approach leverages both: Ollama handles routine code gener
 
 ## See Also
 
-- [Architecture](@/architecture/_index.md) - Platform AI integration architecture
-- [Technologies](@/technologies/_index.md) - Full technology stack including AI components
-- [Agents](@/agents/_index.md) - Agent catalog consuming Ollama inference
+- [prismatic_ollama](../../../apps/prismatic_ollama/README.md) -- Ollama integration layer for local AI model management
+- [prismatic_agents](../../../apps/prismatic_agents/README.md) -- Agent runtime consuming Ollama inference
+- [prismatic_ai_alignment_core](../../../apps/prismatic_ai_alignment_core/README.md) -- AI alignment validation for model outputs
+- [app_ai_safety](../../../apps/app_ai_safety/README.md) -- AI safety monitoring for local model operations
+- [app_ai_interpretability](../../../apps/app_ai_interpretability/README.md) -- Interpretability tools for Ollama model outputs
+- [prismatic_claude](../../../apps/prismatic_claude/README.md) -- Claude integration with Ollama fallback support
+- [Architecture](@/architecture/_index.md) -- Platform AI integration architecture
+- [Agents](@/agents/_index.md) -- Agent catalog consuming Ollama inference
 
 ---
 

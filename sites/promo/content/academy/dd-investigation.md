@@ -211,14 +211,79 @@ end
 - [NABLA Infinity Guide](@/academy/nabla-infinity-guide.md) -- Epistemic framework underpinning triple-check validation
 - [Storage Architecture & Adapters](@/academy/storage-patterns.md) -- KuzuDB graph storage patterns
 
+## Practical Implementation
+
+### In Prismatic Platform
+
+Due diligence is implemented across these OSINT and data applications:
+
+- **prismatic_dd** (`apps/prismatic_dd/`) -- Core DD engine with `PrismaticDd` facade for case management, entity creation, and investigation orchestration. Contains schemas for entities (Person, Company, Domain, Email, Phone, IP, Cryptocurrency, Document), cases, and risk assessments
+- **prismatic_osint_core** (`apps/prismatic_osint_core/`) -- OSINT source adapter framework defining the interface all 122 source adapters implement. Contains source reliability scoring and parallel collection orchestration
+- **prismatic_osint_czech_legal** (`apps/prismatic_osint_czech_legal/`) -- Czech registry adapters: ARES (business registry), Justice.cz (court registry), ISIR (insolvency registry), RZP (trade licenses)
+- **prismatic_osint_business_financial** (`apps/prismatic_osint_business_financial/`) -- Business and financial OSINT adapters for corporate intelligence and financial due diligence
+- **prismatic_osint_sources** (`apps/prismatic_osint_sources/`) -- Complete catalog of 122 OSINT source adapters organized by domain
+- **prismatic_storage_kuzudb** (`apps/prismatic_storage_kuzudb/`) -- Graph database for ownership chain traversal, shared director network analysis, and address clustering via Cypher queries
+- **prismatic_storage_meilisearch** (`apps/prismatic_storage_meilisearch/`) -- Full-text search for entity resolution across multiple OSINT sources
+- **prismatic_czech_autocrawler** (`apps/prismatic_czech_autocrawler/`) -- Automated crawler for Czech public registries
+
+### Code Examples from the Codebase
+
+DD investigation routes in `prismatic_web/lib/prismatic_web/router.ex`:
+
+```elixir
+scope "/dd", PrismaticWeb.DD do
+  live "/", OverviewLive, :index
+  live "/investigate", InvestigateLive, :index
+  live "/cases", CasesLive, :index
+  live "/cases/new", CasesLiveNew, :new
+  live "/entities", EntitiesLive, :index
+  live "/graph", GraphLive, :index
+end
+```
+
+Entity data is persisted as JSON in `apps/prismatic_dd/priv/data/entities/`:
+
+```bash
+# Entity files organized by type
+apps/prismatic_dd/priv/data/entities/company/company-*.json
+apps/prismatic_dd/priv/data/entities/person/person-*.json
+apps/prismatic_dd/priv/data/entities/asset/asset-*.json
+```
+
 ## See Also
 
-- [Glossary: Due Diligence](@/glossary/due-diligence.md)
-- [Glossary: KYC](@/glossary/kyc.md)
-- [Glossary: AML](@/glossary/aml.md)
-- [Glossary: Beneficial Ownership](@/glossary/beneficial-ownership.md)
-- [Glossary: Sanctions Screening](@/glossary/sanctions-screening.md)
-- [Glossary: Triple-Check](@/glossary/triple-check.md)
+### Related Applications
+- [prismatic_dd](@/apps/prismatic-dd.md) -- Core DD engine and investigation orchestrator
+- [prismatic_osint_core](@/apps/prismatic-osint-core.md) -- OSINT source adapter framework
+- [prismatic_osint_czech_legal](@/apps/prismatic-osint-czech-legal.md) -- Czech registry adapters (ARES, Justice.cz, ISIR, RZP)
+- [prismatic_osint_business_financial](@/apps/prismatic-osint-business-financial.md) -- Business and financial intelligence adapters
+- [prismatic_osint_sources](@/apps/prismatic-osint-sources.md) -- Full catalog of 122 OSINT source adapters
+- [prismatic_osint_monitoring](@/apps/prismatic-osint-monitoring.md) -- Continuous OSINT monitoring and alerting
+- [prismatic_storage_kuzudb](@/apps/prismatic-storage-kuzudb.md) -- Graph database for ownership chains
+- [prismatic_storage_meilisearch](@/apps/prismatic-storage-meilisearch.md) -- Full-text search for entity resolution
+- [prismatic_czech_autocrawler](@/apps/prismatic-czech-autocrawler.md) -- Czech registry automated crawler
+
+### Glossary
+- [Due Diligence](@/glossary/due-diligence.md) -- Investigation methodology
+- [KYC](@/glossary/kyc.md) -- Know Your Customer compliance
+- [AML](@/glossary/aml.md) -- Anti-Money Laundering compliance
+- [Entity Resolution](@/glossary/entity-resolution.md) -- Linking records to real-world entities
+- [Beneficial Ownership](@/glossary/beneficial-ownership.md) -- Ultimate beneficial owner identification
+- [Sanctions Screening](@/glossary/sanctions-screening.md) -- Checking against sanctions lists
+- [Triple-Check](@/glossary/triple-check.md) -- Three-source validation methodology
+- [Risk Score](@/glossary/risk-score.md) -- Multi-dimensional risk assessment
+- [OSINT](@/glossary/osint.md) -- Open Source Intelligence methodology
+
+### Architecture
+- [PostgreSQL & KuzuDB](@/architecture/postgresql-kuzudb.md) -- Relational and graph storage for DD
+- [Meilisearch](@/architecture/meilisearch.md) -- Search infrastructure for entity discovery
+- [Storage Adapters](@/architecture/storage-adapters.md) -- Multi-backend storage architecture
+
+### Related Academy Topics
+- [Storage Architecture](@/academy/storage-patterns.md) -- KuzuDB and Meilisearch adapter patterns
+- [Building EASM Features](@/academy/easm-development.md) -- Related security assessment capabilities
+- [NABLA Infinity Axioms](@/academy/nabla-infinity-guide.md) -- Epistemic framework for triple-check validation
+- [Multi-Agent Orchestration](@/academy/agent-orchestration.md) -- OSINT source coordination patterns
 
 ---
 

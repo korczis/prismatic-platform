@@ -268,9 +268,12 @@ end
 
 ## See Also
 
-- [Architecture](@/architecture/_index.md) - Search architecture and storage layer integration
-- [Technologies](@/technologies/_index.md) - Search technology stack
-- [Capabilities](@/capabilities/_index.md) - Search and content discovery capabilities
+- [prismatic_storage_meilisearch](../../../apps/prismatic_storage_meilisearch/README.md) -- Meilisearch storage adapter
+- [prismatic_storage_core](../../../apps/prismatic_storage_core/README.md) -- Searchable behaviour definition
+- [prismatic_osint_core](../../../apps/prismatic_osint_core/README.md) -- OSINT data indexed for full-text search
+- [prismatic_web](../../../apps/prismatic_web/README.md) -- Web interface with search-powered dashboards
+- [Architecture](@/architecture/_index.md) -- Search architecture and storage layer integration
+- [Capabilities](@/capabilities/_index.md) -- Search and content discovery capabilities
 
 ---
 

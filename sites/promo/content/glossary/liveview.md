@@ -257,10 +257,13 @@ end
 
 ## See Also
 
-- [Technologies](@/technologies/_index.md) - Full technology stack
-- [Architecture](@/architecture/_index.md) - Platform architecture
-- [Fault Tolerance](@/glossary/fault-tolerance.md) - System reliability through process isolation
-- [Observability](@/glossary/observability.md) - Monitoring LiveView performance via telemetry
+- [prismatic_web](../../../apps/prismatic_web/README.md) -- Main LiveView application serving platform dashboards
+- [prismatic_perimeter_web](../../../apps/prismatic_perimeter_web/README.md) -- Perimeter EASM LiveView dashboards
+- [prismatic_hawkeye_web](../../../apps/prismatic_hawkeye_web/README.md) -- HAWKEYE visitor intelligence LiveView
+- [prismatic_ir_pvm_web](../../../apps/prismatic_ir_pvm_web/README.md) -- PVM incident response LiveView
+- [Architecture](@/architecture/_index.md) -- Platform architecture
+- [Fault Tolerance](@/glossary/fault-tolerance.md) -- System reliability through process isolation
+- [Observability](@/glossary/observability.md) -- Monitoring LiveView performance via telemetry
 
 ---
 

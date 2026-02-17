@@ -1,7 +1,8 @@
 {
   "projectName": "Prismatic Platform",
   "description": "Enterprise-Grade AI-Orchestrated Development & Intelligence Platform",
-  "lastUpdated": "2026-02-17T03:16:51Z",
+  "lastUpdated": "2026-02-17T08:52:03Z",
+  "syncedFor": "gemini",
   "knowledgeSources": [
     "README.md",
     ".claude/KNOWLEDGE_INDEX.md",

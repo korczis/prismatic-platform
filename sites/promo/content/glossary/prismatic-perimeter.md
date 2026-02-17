@@ -427,8 +427,15 @@ PrismaticPerimeter.schedule_monitoring("example.com", interval: :daily)
 
 ## See Also
 
+- [prismatic_perimeter](../../../apps/prismatic_perimeter/README.md) -- Main EASM application facade
+- [prismatic_perimeter_core](../../../apps/prismatic_perimeter_core/README.md) -- Core domain logic for discovery, rating, compliance
+- [prismatic_perimeter_web](../../../apps/prismatic_perimeter_web/README.md) -- LiveView dashboards for Perimeter visualization
+- [prismatic_osint_core](../../../apps/prismatic_osint_core/README.md) -- OSINT engine powering asset discovery
+- [prismatic_osint_network](../../../apps/prismatic_osint_network/README.md) -- Network reconnaissance adapters
+- [prismatic_compliance](../../../apps/prismatic_compliance/README.md) -- NIS2/ZKB compliance assessment
+- [prismatic_web](../../../apps/prismatic_web/README.md) -- Main web interface hosting /perimeter routes
+- [prismatic_api](../../../apps/prismatic_api/README.md) -- REST API exposing Perimeter endpoints
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
-- [Technologies](@/technologies/_index.md) -- Technology stack details
 - [Apps](@/apps/_index.md) -- Umbrella applications including Prismatic Perimeter
 
 ---

@@ -276,8 +276,13 @@ Prismatic Agents' primary differentiator is its foundation on OTP, which provide
 
 ## See Also
 
-- [Architecture](@/architecture/_index.md) - Platform architecture overview
-- [Technologies](@/technologies/_index.md) - Technology stack details
+- [prismatic_agents](../../../apps/prismatic_agents/README.md) -- Agent runtime engine application
+- [prismatic_ollama](../../../apps/prismatic_ollama/README.md) -- Local AI inference for agent decision-making
+- [prismatic_safety](../../../apps/prismatic_safety/README.md) -- Quality Floor Guardian monitoring agent telemetry
+- [prismatic_storage_ets](../../../apps/prismatic_storage_ets/README.md) -- ETS backing the agent registry
+- [prismatic_dark](../../../apps/prismatic_dark/README.md) -- Sandbox for Red/Black team agent operations
+- [prismatic_supervisor](../../../apps/prismatic_supervisor/README.md) -- Compositional supervision for agent processes
+- [Architecture](@/architecture/_index.md) -- Platform architecture overview
 
 ---
 

@@ -334,8 +334,11 @@ end
 
 ## See Also
 
+- [prismatic_perimeter](../../../apps/prismatic_perimeter/README.md) -- EASM application producing A-F security ratings
+- [prismatic_perimeter_core](../../../apps/prismatic_perimeter_core/README.md) -- Rating engine core logic
+- [prismatic_compliance](../../../apps/prismatic_compliance/README.md) -- Compliance assessment linked to security ratings
+- [prismatic_osint_core](../../../apps/prismatic_osint_core/README.md) -- OSINT data feeding rating calculations
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
-- [Technologies](@/technologies/_index.md) -- Technology stack details
 - [Apps](@/apps/_index.md) -- Application directory including Prismatic Perimeter
 
 ---

@@ -217,9 +217,14 @@ HAWKEYE's primary differentiator is its integration with the Prismatic Platform'
 
 ## See Also
 
-- [Architecture](@/architecture/_index.md) - Platform security architecture and visitor intelligence integration
-- [Technologies](@/technologies/_index.md) - Technology stack powering behavioral analysis
-- [Capabilities](@/capabilities/_index.md) - Security and intelligence capabilities overview
+- [prismatic_visitor_intelligence](../../../apps/prismatic_visitor_intelligence/README.md) -- HAWKEYE visitor intelligence application
+- [prismatic_hawkeye](../../../apps/prismatic_hawkeye/README.md) -- HAWKEYE core engine
+- [prismatic_hawkeye_web](../../../apps/prismatic_hawkeye_web/README.md) -- HAWKEYE web dashboard
+- [prismatic_perimeter](../../../apps/prismatic_perimeter/README.md) -- Complementary EASM for external posture
+- [prismatic_osint_core](../../../apps/prismatic_osint_core/README.md) -- OSINT enrichment for visitor profiles
+- [prismatic_tracking](../../../apps/prismatic_tracking/README.md) -- Behavioral tracking infrastructure
+- [Architecture](@/architecture/_index.md) -- Platform security architecture
+- [Capabilities](@/capabilities/_index.md) -- Security and intelligence capabilities overview
 
 ---
 

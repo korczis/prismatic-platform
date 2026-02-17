@@ -353,8 +353,11 @@ Process.alive?(GenServer.whereis(PrismaticPerimeter.Rating.Engine))
 
 ## See Also
 
+- [prismatic_supervisor](../../../apps/prismatic_supervisor/README.md) -- Compositional supervision with dependency-aware startup
+- [prismatic_agents](../../../apps/prismatic_agents/README.md) -- Domain supervisor hierarchy for 434 agents
+- [prismatic_core](../../../apps/prismatic_core/README.md) -- Core platform supervision tree
+- [prismatic_safety](../../../apps/prismatic_safety/README.md) -- Quality Floor Guardian supervised process
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
-- [Technologies](@/technologies/_index.md) -- Technology stack details
 - [Apps](@/apps/_index.md) -- Application directory with per-app supervision trees
 
 ---

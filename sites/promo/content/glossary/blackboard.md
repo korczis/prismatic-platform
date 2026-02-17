@@ -202,9 +202,12 @@ ETS provides the performance-critical hot path, with write-through replication t
 
 ## See Also
 
-- [Architecture](@/architecture/_index.md) - Platform architecture overview and multi-agent coordination patterns
-- [Technologies](@/technologies/_index.md) - Technology stack details for blackboard backends
-- [Agents](@/agents/_index.md) - Agent specifications and knowledge source definitions
+- [prismatic_blackboard](../../../apps/prismatic_blackboard/README.md) -- Blackboard shared knowledge store application
+- [prismatic_storage_kuzudb](../../../apps/prismatic_storage_kuzudb/README.md) -- Graph backend for relationship-rich knowledge
+- [prismatic_storage_ets](../../../apps/prismatic_storage_ets/README.md) -- In-memory backend for fast blackboard access
+- [prismatic_agents](../../../apps/prismatic_agents/README.md) -- Agent runtime reading/writing the blackboard
+- [Architecture](@/architecture/_index.md) -- Platform architecture and multi-agent coordination patterns
+- [Agents](@/agents/_index.md) -- Agent specifications and knowledge source definitions
 
 ---
 

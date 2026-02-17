@@ -269,6 +269,14 @@ end
 - [OSINT](@/glossary/osint.md) - Intelligence operations leveraging embedding-based correlation
 - [KuzuDB](@/glossary/kuzudb.md) - Graph database with node embedding integration
 
+## See Also
+
+- [prismatic_ollama](../../../apps/prismatic_ollama/README.md) -- Local embedding generation via Ollama models
+- [prismatic_storage_meilisearch](../../../apps/prismatic_storage_meilisearch/README.md) -- Hybrid keyword-vector search using embeddings
+- [prismatic_storage_kuzudb](../../../apps/prismatic_storage_kuzudb/README.md) -- Graph node embeddings for relationship prediction
+- [prismatic_osint_core](../../../apps/prismatic_osint_core/README.md) -- OSINT entity resolution using embedding similarity
+- [prismatic_mycelial_nx](../../../apps/prismatic_mycelial_nx/README.md) -- Nx-based tensor operations for embedding computation
+
 ---
 
 **CONFIDENTIAL AND PROPRIETARY**

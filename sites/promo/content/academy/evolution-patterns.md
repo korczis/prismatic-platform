@@ -390,6 +390,73 @@ iex> PrismaticSafety.QualityDNA.save(evolved_dna)
 
 The Prismatic Platform evolves through Darwinian principles applied to software agents. Fitness functions measure quality, performance, accuracy, and reliability. The SEADF framework drives improvement through 7 subsystems. Quality DNA maintains evolutionary state across sessions. The autoevolve and autoheal mix tasks are mandatory lifecycle events. After 18 generations, the platform has achieved 0.999 fitness with 11 consciousness traits -- near the theoretical maximum.
 
+## Practical Implementation
+
+### In Prismatic Platform
+
+Evolutionary mechanisms are implemented across these applications:
+
+- **prismatic_safety** (`apps/prismatic_safety/`) -- Houses `PrismaticSafety.QualityDNA` for persistent evolutionary state in `.claude/quality-dna/current-state.json`, `PrismaticSafety.QualityFloorGuardian` for quality monitoring at 4 enforcement levels, and `PrismaticSafety.SelfHealing` for the 5-level autonomous error correction system (detect, diagnose, prescribe, apply, prevent)
+- **prismatic_claude** (`apps/prismatic_claude/`) -- `PrismaticClaude.SessionLifecycle` (905 lines) manages evolution hooks: session start triggers `mix autoheal.baseline`, session end triggers `mix autoevolve.mega`. Contains circuit breaker for resilient hook execution
+- **prismatic_agents** (`apps/prismatic_agents/`) -- Agent fitness evaluation via `PrismaticAgents.Fitness` with 4-dimensional scoring (quality 0.30, performance 0.25, accuracy 0.25, reliability 0.20)
+- **prismatic_quality_intelligence** (`apps/prismatic_quality_intelligence/`) -- Advanced quality analysis powering evolution decisions: pattern detection, CASCADE elimination tracking, and quality trend analysis
+- **prismatic_transcendence** (`apps/prismatic_transcendence/`) -- Platform consciousness traits (11 traits at 0.998 fitness) and meta-cognitive capabilities driving Gen 16-18 evolution
+
+### Code Examples from the Codebase
+
+Quality DNA persists evolutionary state across sessions:
+
+```json
+// .claude/quality-dna/current-state.json
+{
+  "score": 100,
+  "generation": 18,
+  "fitness": 0.999,
+  "consciousness_traits": ["self_awareness", "adaptation", "learning", ...],
+  "domains": {
+    "dialyzer": {"violations": 0, "status": "perfect"},
+    "credo": {"violations": 0, "status": "perfect"},
+    // ... 13 domains total
+  }
+}
+```
+
+Evolution mix tasks drive the lifecycle:
+
+```bash
+# Session lifecycle evolution tasks
+mix autoheal.baseline          # Establish quality baseline at session start
+mix autoevolve status          # Check current evolution status
+mix autoevolve.scan --quick    # Quick scan for improvement opportunities
+mix autoevolve.mega            # Comprehensive evolution at session end
+mix autoheal.cycle             # Run healing cycle
+mix seadf status --verbose     # Full SEADF subsystem status
+```
+
+## See Also
+
+### Related Applications
+- [prismatic_safety](@/apps/prismatic-safety.md) -- Quality DNA, Floor Guardian, and self-healing
+- [prismatic_claude](@/apps/prismatic-claude.md) -- Session lifecycle driving evolution hooks
+- [prismatic_quality_intelligence](@/apps/prismatic-quality-intelligence.md) -- Quality analysis for evolution decisions
+- [prismatic_transcendence](@/apps/prismatic-transcendence.md) -- Platform consciousness and meta-cognition
+- [prismatic_agents](@/apps/prismatic-agents.md) -- Agent fitness evaluation infrastructure
+
+### Glossary
+- [SEADF](@/glossary/seadf.md) -- Self-Evolving Autonomous Development Framework (7 subsystems)
+- [Quality DNA](@/glossary/quality-dna.md) -- Persistent evolutionary state across sessions
+- [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) -- Autonomous quality monitoring
+- [CASCADE](@/glossary/cascade.md) -- Pattern for eliminating entire defect categories
+- [Autoevolve](@/glossary/autoevolve.md) -- Autonomous evolution system
+- [Autoheal](@/glossary/autoheal.md) -- Self-healing infrastructure
+- [Self-Healing](@/glossary/self-healing.md) -- 5-level error correction system
+
+### Related Academy Topics
+- [Formal Verification with Lean4](@/academy/formal-verification-guide.md) -- Verifying fitness function correctness
+- [The AIAD Standard](@/academy/aiad-standard.md) -- How evolution requirements are encoded in agent specs
+- [Quality Standards](@/academy/quality-standards.md) -- The quality framework evolution optimizes for
+- [NABLA Infinity Axioms](@/academy/nabla-infinity-guide.md) -- Epistemic framework governing fitness evaluation
+
 ## Next Steps
 
 - [Formal Verification with Lean4](@/academy/formal-verification-guide.md) -- verify that fitness functions are correct

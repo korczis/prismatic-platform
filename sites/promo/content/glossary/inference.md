@@ -263,9 +263,13 @@ end
 
 ## See Also
 
-- [Architecture](@/architecture/_index.md) - AI inference architecture and integration patterns
-- [Technologies](@/technologies/_index.md) - Inference runtime technology stack
-- [Capabilities](@/capabilities/_index.md) - AI and machine learning capabilities
+- [prismatic_ollama](../../../apps/prismatic_ollama/README.md) -- Local AI inference runtime via Ollama
+- [prismatic_agents](../../../apps/prismatic_agents/README.md) -- Agent system consuming inference for decision-making
+- [app_ai_safety](../../../apps/app_ai_safety/README.md) -- Safety monitoring for inference outputs
+- [app_ai_interpretability](../../../apps/app_ai_interpretability/README.md) -- Interpretability analysis of inference results
+- [prismatic_telemetry](../../../apps/prismatic_telemetry/README.md) -- Telemetry tracking inference performance metrics
+- [Architecture](@/architecture/_index.md) -- AI inference architecture and integration patterns
+- [Capabilities](@/capabilities/_index.md) -- AI and machine learning capabilities
 
 ---
 

@@ -242,8 +242,11 @@ GET /api/v1/assets?type=domain&sort=-risk_score&limit=20&after=abc123
 
 ## See Also
 
-- [Architecture](@/architecture/_index.md) - API architecture design
-- [Applications](@/apps/_index.md) - Prismatic API application details
+- [prismatic_api](../../../apps/prismatic_api/README.md) -- Auto-introspecting REST gateway on port 4004
+- [prismatic_web](../../../apps/prismatic_web/README.md) -- Web application with REST controller endpoints
+- [prismatic_auth](../../../apps/prismatic_auth/README.md) -- JWT authentication for API access
+- [Architecture](@/architecture/_index.md) -- API architecture design
+- [Applications](@/apps/_index.md) -- Prismatic API application details
 
 ---
 

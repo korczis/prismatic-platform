@@ -1,139 +1,187 @@
-# AI Value Alignment (`app_ai_value_align`) - Value Elicitation and Integration Engine
+# AI Value Alignment (`app_ai_value_align`)
 
-[![Status](https://img.shields.io/badge/status-Development-orange.svg)]()
+[![Status](https://img.shields.io/badge/status-MVP-yellow.svg)]()
 [![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)]()
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 
-## Abstract
+**Value elicitation, assessment, and integration engine for AI systems within the Prismatic Platform.**
 
-`app_ai_value_align` is the core engine for operationalizing human values and ethical principles within the Prismatic Platform's Artificial Intelligence systems. It provides robust capabilities for value elicitation, formal representation, and seamless integration into AI decision-making processes. By systematically translating complex human intentions and societal norms into computable value models, this module directly addresses the [AI Alignment Problem](#ai-alignment-problem), fostering AI behavior that is inherently congruent with human intentions, ethical guidelines, and societal values, thereby ensuring beneficial and trustworthy AI deployments.
+## Navigation
 
----
-
-## 1. Theoretical Foundation
-
-### 1.1 Problem Space
-
-Ensuring that Artificial Intelligence systems operate in a manner consistent with human values and ethical principles is a paramount challenge for the safe and beneficial deployment of advanced AI. Directly programming these values is often infeasible due to their complexity, subjectivity, and context-dependence. `app_ai_value_align` tackles this by integrating principles from moral philosophy, cognitive science, and machine learning:
-
--   **Value Elicitation & Formalization:** Explores methodologies for translating complex, often implicit, human values into explicit, computable representations. This includes techniques from social science (surveys, interviews), cognitive science (e.g., hierarchical value maps, preference rankings), and formal logic to construct robust value models.
--   **Value Learning & Inverse Reinforcement Learning (IRL):** Enables AI systems to infer human values and preferences by observing human behavior, feedback signals, or demonstrations. Inverse Reinforcement Learning (IRL) is a key technique for recovering the reward function (representing human values) that best explains observed expert behavior.
--   **Multi-Objective Optimization with Values:** Frames AI decision-making as a multi-objective optimization problem, where traditional performance metrics are balanced against adherence to ethical values. This involves techniques for Pareto optimization and constraint satisfaction to find solutions that are both effective and aligned.
--   **Moral Philosophy & AI Ethics:** Draws upon concepts from moral philosophy (e.g., deontology, consequentialism, virtue ethics, rights-based approaches) to inform the design and evaluation of value models. It translates abstract ethical principles into concrete, enforceable guidelines for AI behavior.
--   **AI Alignment Problem:** This module directly confronts the [AI Alignment Problem](#ai-alignment-problem) by providing the practical tools and frameworks to ensure AI systems' goals are aligned with human values, thereby reducing the risk of unintended and harmful consequences arising from misaligned objectives.
+| Link | Description |
+|------|-------------|
+| [Apps Overview](../README.md) | All applications |
+| [Platform Root](../../README.md) | Main documentation |
+| [CLAUDE.md](./CLAUDE.md) | Architecture and development guide |
+| [AGENTS.md](./AGENTS.md) | Agent deployment patterns |
+| [AIAD Standard](../../.aiad/README.md) | AI-Assisted Development |
 
 ---
 
-## 2. Architecture & Design
+## Overview
 
-`app_ai_value_align` acts as a specialized processing unit that transforms abstract human values into actionable, computable models for AI systems.
+`app_ai_value_align` is the core engine for operationalizing human values and ethical principles within the Prismatic Platform's AI systems. It provides multi-dimensional value system definition, weighted assessment, violation detection, system reconciliation, and mycelial knowledge propagation.
 
-### 2.1 System Composition
+### Key Features
 
-```mermaid
-graph TD
-    subgraph Human Input
-        A[Value Elicitation (e.g., Survey UI)] --> B{Value Formalization};
-        C[Human Feedback (e.g., Preferences)] --> B;
-    end
+| Feature | Description | Status |
+|---------|-------------|--------|
+| Value System Management | Define multi-dimensional value systems with weighted dimensions, ideals, and tolerances | Implemented |
+| Subject Assessment | Evaluate subjects producing dimensional scores, weighted overall scores, and confidence levels | Implemented |
+| Violation Detection | Identify dimensions where assessed values exceed tolerance thresholds | Implemented |
+| System Reconciliation | Merge value systems using weighted average or priority strategies | Implemented |
+| Mycelial Propagation | Distribute assessment results through CRDT-based knowledge network | Implemented |
+| NABLA Axiom Enforcement | Signal plurality, contradiction preservation, provenance validation | Implemented |
 
-    subgraph "AI Value Alignment (app_ai_value_align)"
-        B -- Translates To --> D[Value Model Repository];
-        D -- Integrates Via --> E[Value Integration Hooks];
-        E -- Influences --> F[AI Decision-Making (e.g., Reward Function)];
-    end
+## Architecture
 
-    subgraph Prismatic Platform Services
-        F -- Behavior Of --> G[AI Agent (prismatic_agents)];
-        F -- Evaluated By --> H[Prismatic AI Alignment Core];
-        G -- Monitored By --> H;
-        B -- Guided By --> I[Prismatic Academy];
-        D -- Accessible Via --> J[Prismatic API (/api)];
-        E -- Tested In --> K[Prismatic Labs (/labs)];
-        G -- Adheres To --> L[App AI Safety];
-        G -- Logs Decisions To --> M[App AI Transparency];
-        G -- Self-Introspects Via --> N[App AI Metacognitive];
-        H -- Relies On --> O[Prismatic Core];
-        F -- Complies With --> P[Nabla Axioms];
-    end
+```
+lib/ai_value_align/
+├── application.ex        # OTP Application
+├── assessor.ex           # Assessment engine with dimensional scoring
+├── axiom_enforcer.ex     # NABLA axiom compliance
+├── dimensions.ex         # Value dimension definitions and validation
+├── mycelial_bridge.ex    # Mycelial network integration
+├── reconciliation.ex     # Value system reconciliation strategies
+├── trinity_validator.ex  # Trinity Gate formal verification
+├── value_system.ex       # Value system CRUD with ETS storage
+└── violations.ex         # Violation detection from assessment results
+```
 
-    style B fill:#fff,stroke:#333,stroke-width:2px
-    style D fill:#fff,stroke:#333,stroke-width:2px
-    style E fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
-    style F fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
-    style G fill:#fff,stroke:#333,stroke-width:2px
-    style H fill:#fff,stroke:#333,stroke-width:2px
-    style I fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
-    style J fill:#fff,stroke:#333,stroke-width:2px
-    style K fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
-    style L fill:#fff,stroke:#333,stroke-width:2px
-    style M fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
-    style N fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
-    style O fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
-    style P fill:#fff,stroke:#333,stroke-width:2px
+### Supervision Tree
+
+```
+AppAiValueAlign.Application
+└── Supervisor (:one_for_one)
+    └── ETS tables for value system storage
+```
+
+## Quick Start
+
+### Installation
+
 ```elixir
+# In mix.exs
+{:app_ai_value_align, in_umbrella: true}
+```
 
-### 2.2 Key Features
+### Define a Value System
 
--   **Value Elicitation Engine**: Tools and methodologies for collecting and formalizing human values, preferences, and ethical constraints from various stakeholders.
--   **Value Model Repository**: Stores and manages diverse value models, allowing for context-dependent application and version control.
--   **Value Learning Algorithms**: Implements techniques such as Inverse Reinforcement Learning (IRL) to infer human values from observed behavior and feedback.
--   **Multi-Objective Optimization Integration**: Provides hooks to integrate value models into AI decision-making frameworks as additional objectives or constraints.
--   **Ethical Constraint Formalization**: Translates abstract ethical principles into computable rules and thresholds that AI systems can understand and adhere to.
--   **Nabla Axiom Compliance**: Ensures all value models and their integration methods adhere to the 7 foundational [NABLA axioms](#nabla-infinity), providing a robust ethical baseline.
+```elixir
+{:ok, system} = AiValueAlign.define_system(%{
+  name: "Organizational Values",
+  dimensions: [
+    %{name: "safety", weight: 0.5, ideal: 1.0, tolerance: 0.1},
+    %{name: "fairness", weight: 0.3, ideal: 0.9, tolerance: 0.15},
+    %{name: "transparency", weight: 0.2, ideal: 0.85, tolerance: 0.2}
+  ]
+})
+```
 
----
+### Assess a Subject
 
-## 3. Platform Integration & Usage
+```elixir
+{:ok, assessment} = AiValueAlign.assess(subject, system.id)
+# => %{
+#   dimensions: [%{name: "safety", score: 0.95, deviation: 0.05}, ...],
+#   overall_score: 0.92,
+#   confidence: 0.87,
+#   violations: [],
+#   timestamp: ~U[2026-02-07 12:00:00Z]
+# }
+```
 
-`app_ai_value_align` is fundamental to creating AI systems that are inherently beneficial, ethical, and trustworthy across the Prismatic Platform.
+### Detect Violations
 
--   **[Prismatic API (`/api`)]**: Computable value models and mechanisms for value elicitation are exposed via the `prismatic_api`, enabling programmatic management and integration into AI service endpoints.
--   **[Prismatic Academy (`/academy`)]**: The Academy offers advanced modules on AI ethics, value learning, human-centered AI design, and the practical application of `app_ai_value_align` for building aligned AI.
--   **[Prismatic IDE (`/ide`)]**: Developers use the IDE to define, visualize, and test new value models, integrating them into AI agent designs and simulating their impact on decision-making processes.
--   **[Prismatic Labs (`/labs`)]**: The Labs environment is crucial for simulating AI behavior under different value models, evaluating the effectiveness of alignment strategies, and stress-testing the robustness of value-driven decision-making.
--   **[Prismatic Core (`prismatic_core`)]**: `app_ai_value_align` relies on `prismatic_core` for foundational utilities, ensuring consistent logging, telemetry integration, and adherence to platform-wide standards.
--   **[Prismatic Agents (`prismatic_agents`)]**: AI agents managed by `prismatic_agents` integrate value models from `app_ai_value_align` to guide their decision-making processes, ensuring their actions are congruent with human values and intentions.
--   **[Prismatic AI Alignment Core (`prismatic_ai_alignment_core`)]**: `app_ai_value_align` provides the specific value models and learning mechanisms that `prismatic_ai_alignment_core` uses to detect and resolve [AI Alignment Problem](#ai-alignment-problem) issues, forming a crucial part of the overall alignment framework.
--   **[App AI Safety (`app_ai_safety`)]**: Value models formalized by this module are translated into concrete safety constraints and thresholds that `app_ai_safety` enforces in real-time.
--   **[App AI Transparency (`app_ai_transparency`)]**: Transparency into value-driven decisions is crucial, with `app_ai_transparency` providing audit trails for how value models influenced AI behavior.
--   **[App AI Metacognitive (`app_ai_metacognitive`)]**: AI systems can use metacognitive introspection to evaluate their own adherence to value models, leading to self-correction and improved alignment.
+```elixir
+{:ok, violations} = AiValueAlign.check_violations(assessment)
+# => [%{dimension: "safety", deviation: 0.15, tolerance: 0.1, severity: :high}]
+```
 
-### 3.1 Quick Start
+### Reconcile Value Systems
+
+```elixir
+{:ok, reconciled} = AiValueAlign.reconcile(system_a, system_b, strategy: :weighted_average)
+```
+
+## Key Modules
+
+| Module | Purpose |
+|--------|---------|
+| `AiValueAlign` | Main API facade |
+| `AiValueAlign.ValueSystem` | Value system creation, storage, retrieval, listing |
+| `AiValueAlign.Assessor` | Assessment engine producing dimensional and weighted scores |
+| `AiValueAlign.Violations` | Violation detection when values exceed tolerance |
+| `AiValueAlign.Reconciliation` | Multi-system reconciliation (weighted_average, priority) |
+| `AiValueAlign.Dimensions` | Dimension validation and normalization |
+| `AiValueAlign.TrinityValidator` | Trinity Gate formal verification |
+| `AiValueAlign.AxiomEnforcer` | NABLA axiom enforcement |
+| `AiValueAlign.MycelialBridge` | Knowledge propagation via mycelial network |
+
+## Configuration
+
+```elixir
+config :app_ai_value_align,
+  # ETS storage options
+  storage_backend: :ets,
+  # NABLA axiom enforcement level
+  axiom_enforcement: :hard,
+  # Trinity Gate requirements
+  trinity_gate: :mandatory
+```
+
+## Dependencies
+
+| Package | Purpose |
+|---------|---------|
+| `prismatic_ai_alignment_core` | Trait definitions and adapter framework (umbrella) |
+| `jason` ~> 1.4 | JSON serialization |
+| `telemetry` ~> 1.2 | Telemetry events |
+| `stream_data` ~> 1.1 | Property-based testing (dev/test) |
+
+## Testing
 
 ```bash
-# Run tests
-mix test --app ai_value_align
+# Run all tests
+mix test apps/app_ai_value_align
+
+# Run with coverage
+mix test apps/app_ai_value_align --cover
 
 # Quality checks
 mix compile --warnings-as-errors --force
 mix credo --strict
 ```
 
----
+## Platform Integration
 
-## 4. Key Modules
+This application is integrated into the Prismatic Platform ecosystem:
 
--   `AppAiValueAlign.ElicitationEngine`: Manages processes for collecting and structuring human values.
--   `AppAiValueAlign.ValueModelRepository`: Stores, versions, and retrieves computable value models.
--   `AppAiValueAlign.ValueLearning`: Implements algorithms (e.g., Inverse Reinforcement Learning) for learning values from data.
--   `AppAiValueAlign.IntegrationHooks`: Provides interfaces for injecting value models into AI decision-making.
--   `AppAiValueAlign.EthicalFormalization`: Translates abstract ethical principles into concrete constraints.
--   `AppAiValueAlign.NablaAxiomEnforcer`: Ensures adherence to NABLA axioms in value model design and application.
+- **[Full Documentation](CLAUDE.md)** -- Architecture, implementation details, and development guide
+- **[AI Alignment Core](../prismatic_ai_alignment_core/README.md)** -- Trait system providing Alignable, ValueAssessable, Mycelializable behaviors
+- **[AI Safety](../app_ai_safety/README.md)** -- Safety constraints that reference value system scores
+- **[AI Transparency](../app_ai_transparency/README.md)** -- Audit trail for value assessments
 
----
+## Doctrine Compliance
 
-## 5. References
-
--   [AI Value Alignment - Future of Life Institute](https://futureoflife.org/ai-alignment/) (placeholder, link may vary)
--   [Inverse Reinforcement Learning - Wikipedia](https://en.wikipedia.org/wiki/Inverse_reinforcement_learning)
--   [Value Elicitation - Wikipedia](https://en.wikipedia.org/wiki/Value_elicitation)
--   [AI Alignment Problem - 80,000 Hours](https://80000hours.org/problem-profiles/ai-alignment/)
--   **[Back to Apps Overview](../README.md)**
+- **NO MERCY, NO DOUBTS** -- Universal execution doctrine enforced
+- **NABLA Axiom Enforcement** -- Signal plurality, contradiction preservation, provenance mandatory
+- **Trinity Gate** -- Structural, logical, and formal consistency validation
 
 ---
+
+| Navigation | Link |
+|------------|------|
+| Platform Documentation | [../../CLAUDE.md](../../CLAUDE.md) |
+| Agent Registry | [../../.claude/AGENT_REGISTRY.md](../../.claude/AGENT_REGISTRY.md) |
+| Command Registry | [../../.claude/COMMAND_REGISTRY.md](../../.claude/COMMAND_REGISTRY.md) |
+| AIAD Standard | [../../.aiad/README.md](../../.aiad/README.md) |
+
 ---
----
+
+**Built with Elixir/OTP** | **AI Alignment at Scale** | **NABLA Compliant**
+
 ---
 
 **CONFIDENTIAL AND PROPRIETARY**

@@ -259,6 +259,16 @@ end
 - [Censys](@/glossary/censys.md) - Certificate and host scanner enriching discovery results
 - [GDPR](@/glossary/gdpr.md) - Data protection regulation assessed through EASM compliance
 
+## See Also
+
+- [prismatic_perimeter](../../../apps/prismatic_perimeter/README.md) -- Primary EASM application with discovery, rating, and compliance
+- [prismatic_perimeter_core](../../../apps/prismatic_perimeter_core/README.md) -- Core EASM logic and domain models
+- [prismatic_perimeter_web](../../../apps/prismatic_perimeter_web/README.md) -- LiveView dashboards for EASM visualization
+- [prismatic_osint_core](../../../apps/prismatic_osint_core/README.md) -- OSINT engine powering asset discovery
+- [prismatic_osint_network](../../../apps/prismatic_osint_network/README.md) -- Network reconnaissance for attack surface mapping
+- [prismatic_compliance](../../../apps/prismatic_compliance/README.md) -- Compliance assessment engine for NIS2 and ZKB
+- [prismatic_web](../../../apps/prismatic_web/README.md) -- Main web interface hosting Perimeter dashboards
+
 ---
 
 **CONFIDENTIAL AND PROPRIETARY**

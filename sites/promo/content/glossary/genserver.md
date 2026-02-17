@@ -357,8 +357,12 @@ end
 
 ## See Also
 
+- [prismatic_agents](../../../apps/prismatic_agents/README.md) -- Each agent runs as a supervised GenServer
+- [prismatic_claude](../../../apps/prismatic_claude/README.md) -- StackConversation and SessionLifecycle GenServers
+- [prismatic_supervisor](../../../apps/prismatic_supervisor/README.md) -- Compositional supervision of GenServer processes
+- [prismatic_storage_ets](../../../apps/prismatic_storage_ets/README.md) -- ETS adapter backed by GenServer state
+- [prismatic_ollama](../../../apps/prismatic_ollama/README.md) -- Ollama coordinator GenServer
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
-- [Technologies](@/technologies/_index.md) -- Technology stack details
 - [Apps](@/apps/_index.md) -- Umbrella applications built on GenServer processes
 
 ---

@@ -348,6 +348,67 @@ end
 
 Multi-agent orchestration in Prismatic follows a strict hierarchy: L1 specialists perform narrow tasks, L2 tacticians coordinate teams, L3 commanders manage domains, and L4 supremes orchestrate the entire platform. Communication uses direct calls for commands, PubSub for events, and telemetry for metrics. Orchestrators delegate work, aggregate results, and make decisions -- they never perform specialist work themselves.
 
+## Practical Implementation
+
+### In Prismatic Platform
+
+Multi-agent orchestration is implemented across these applications:
+
+- **prismatic_agents** (`apps/prismatic_agents/`) -- The orchestration runtime. `PrismaticAgents.Orchestrator` coordinates cross-domain agent communication. `PrismaticAgents.Registry` provides process discovery via `{:via, Registry, ...}` tuples. `PrismaticAgents.HealthMonitor` tracks agent lifecycle and health across all tiers
+- **prismatic_perimeter** (`apps/prismatic_perimeter/`) -- Real-world example of L2 orchestration: the security assessment orchestrator coordinates discovery, enumeration, and rating agents to produce unified security grades (A-F, 300-900)
+- **prismatic_dark** (`apps/prismatic_dark/`) -- The 6 color teams (20 agents) demonstrate complex multi-tier orchestration: L4 Supreme coordinators manage L3 strategic commanders, who coordinate L2 tactical specialists and L1 individual workers
+- **prismatic_dd** (`apps/prismatic_dd/`) -- Due diligence investigation orchestrator coordinates 122 OSINT source adapters in parallel, aggregating results through the triple-check validation pipeline
+
+### Code Examples from the Codebase
+
+The Perimeter orchestrator uses `Task.Supervisor` for concurrent specialist coordination:
+
+```elixir
+# Real pattern from PrismaticPerimeter security assessment
+tasks = %{
+  ports: Task.Supervisor.async(task_sup, fn -> PortScanner.scan(domain) end),
+  certificate: Task.Supervisor.async(task_sup, fn -> CertificateChecker.check(domain) end),
+  dns: Task.Supervisor.async(task_sup, fn -> DnsAnalyzer.analyze(domain) end)
+}
+# Collect with timeout, aggregate into unified rating
+```
+
+PubSub-based event coordination between color teams:
+
+```elixir
+# Color team signal flow uses Phoenix PubSub topics
+Phoenix.PubSub.broadcast(Prismatic.PubSub, "color_team:gray:findings", {:gray_finding, finding})
+Phoenix.PubSub.subscribe(Prismatic.PubSub, "color_team:red:findings")
+```
+
+## See Also
+
+### Related Applications
+- [prismatic_agents](@/apps/prismatic-agents.md) -- Agent runtime with orchestration infrastructure
+- [prismatic_perimeter](@/apps/prismatic-perimeter.md) -- EASM orchestrator coordinating security assessment agents
+- [prismatic_dd](@/apps/prismatic-dd.md) -- DD investigation orchestrator with 122 OSINT source adapters
+- [prismatic_dark](@/apps/prismatic-dark.md) -- 20 agents across 6 color teams demonstrating complex orchestration
+
+### Glossary
+- [Agent Tier](@/glossary/agent-tier.md) -- L1-L4 classification hierarchy for agent authority
+- [Agent Registry](@/glossary/agent-registry.md) -- Process discovery infrastructure
+- [AIAD](@/glossary/aiad.md) -- Standard governing agent specifications and interactions
+- [PubSub](@/glossary/pubsub.md) -- Broadcast communication pattern for agent events
+- [Strategic Command](@/glossary/strategic-command.md) -- L3 agent authority level
+- [Supreme Commander](@/glossary/supreme-commander.md) -- L4 platform-wide orchestration
+- [Tactical Execution](@/glossary/tactical-execution.md) -- L2 agent coordination role
+
+### Architecture
+- [PubSub](@/architecture/pubsub.md) -- Phoenix PubSub architecture for agent communication
+- [Supervision Trees](@/architecture/supervision-trees.md) -- Process topology for orchestrated agents
+- [Telemetry](@/architecture/telemetry.md) -- Observability events from orchestrator operations
+
+### Related Academy Topics
+- [The AIAD Standard](@/academy/aiad-standard.md) -- Formal agent interaction specifications
+- [Color Team Security](@/academy/color-team-security.md) -- Orchestration applied to adversarial-defensive teams
+- [Self-Evolving Ecosystems](@/academy/evolution-patterns.md) -- How agent teams improve autonomously
+- [OTP Design Patterns](@/academy/otp-fundamentals.md) -- GenServer and Supervisor patterns underlying orchestration
+
 ## Next Steps
 
 - [The AIAD Standard Explained](@/academy/aiad-standard.md) -- formal specification for agent interactions

@@ -386,6 +386,72 @@ Key takeaways:
 - Let processes crash -- supervisors handle recovery
 - `@impl true` and `@spec` on all callbacks and public functions
 
+## Practical Implementation
+
+### In Prismatic Platform
+
+OTP patterns are the foundation of every application in the platform:
+
+- **prismatic_supervisor** (`apps/prismatic_supervisor/`) -- Compositional supervision framework with `PrismaticSupervisor.DependencyResolver` for dependency-aware startup, `PrismaticSupervisor.DomainSupervisor` for domain-based process grouping, and pluggable backends (`Registry.ETS` for dev, `Registry.Horde` for distributed prod). Contains `PrismaticSupervisor.AutoDiscovery` that scans all umbrella apps and classifies them into domains
+- **prismatic_agents** (`apps/prismatic_agents/`) -- Every agent is a GenServer. `PrismaticAgents.Registry` uses the OTP Registry with `{:via, Registry, ...}` tuples. Dynamic agents are managed through `DynamicSupervisor`. Process topology is documented before implementation
+- **prismatic_storage_ets** (`apps/prismatic_storage_ets/`) -- ETS adapter demonstrating GenServer-owned ETS tables with proper lifecycle management. Tables are created in `init/1` and destroyed on process termination
+- **prismatic_claude** (`apps/prismatic_claude/`) -- `PrismaticClaude.StackConversation` (1,128 lines) is a GenServer with ETS-backed frame storage and disk persistence, demonstrating complex OTP state management with telemetry integration
+
+### Code Examples from the Codebase
+
+PrismaticSupervisor provides dependency-aware startup:
+
+```elixir
+# From prismatic_supervisor - dependency-aware startup
+PrismaticSupervisor.DependencyResolver.resolve(apps)
+# Builds dependency graph, detects cycles, returns startup order
+
+# Domain supervisors group related apps
+PrismaticSupervisor.DomainSupervisor.start_domain(:storage, children)
+# Uses configurable restart strategies per domain
+```
+
+The Stack Conversation GenServer demonstrates advanced OTP patterns:
+
+```elixir
+# From prismatic_claude - 1,128-line GenServer
+# ETS-backed with disk persistence to .claude/stack-conversation/
+# Telemetry events: [:prismatic_claude, :stack_conversation, *]
+PrismaticClaude.StackConversation.get_stack()
+PrismaticClaude.StackConversation.push(frame)
+PrismaticClaude.StackConversation.checkpoint("milestone-1")
+```
+
+## See Also
+
+### Related Applications
+- **prismatic_supervisor** (`apps/prismatic_supervisor/`) -- Compositional supervision with dependency-aware startup
+- [prismatic_agents](@/apps/prismatic-agents.md) -- Agent runtime demonstrating GenServer and Registry patterns
+- [prismatic_storage_ets](@/apps/prismatic-storage-ets.md) -- ETS adapter with GenServer lifecycle management
+- [prismatic_claude](@/apps/prismatic-claude.md) -- Complex GenServer with ETS backing and telemetry
+- [prismatic_core](@/apps/prismatic-core.md) -- Core protocols and shared OTP patterns
+
+### Glossary
+- [OTP](@/glossary/otp.md) -- Open Telecom Platform runtime
+- [BEAM](@/glossary/beam.md) -- The virtual machine running Elixir/Erlang
+- [Supervisor](@/glossary/supervisor.md) -- Process monitoring and restart
+- [Supervision Tree](@/glossary/supervision-tree.md) -- Hierarchical process topology
+- [Behaviour](@/glossary/behaviour.md) -- Interface definition mechanism (GenServer, Supervisor)
+- [Registry (OTP)](@/glossary/registry-otp.md) -- Process discovery infrastructure
+- [Application](@/glossary/application.md) -- OTP Application structure
+- [Process Isolation](@/glossary/process-isolation.md) -- Independent process execution
+- [Task Module](@/glossary/task-module.md) -- Supervised short-lived tasks
+
+### Architecture
+- [Supervision Trees](@/architecture/supervision-trees.md) -- Process topology design patterns
+- [Umbrella Apps](@/architecture/umbrella-apps.md) -- How OTP Applications compose in the umbrella
+
+### Related Academy Topics
+- [Building Your First Agent](@/academy/first-agent.md) -- Apply OTP patterns to build a real agent
+- [Multi-Agent Orchestration](@/academy/agent-orchestration.md) -- Coordinate multiple OTP processes
+- [Storage Architecture](@/academy/storage-patterns.md) -- OTP patterns in storage implementations
+- [Getting Started](@/academy/getting-started.md) -- Platform introduction with OTP foundations
+
 ## Next Steps
 
 - [Building Your First Autonomous Agent](@/academy/first-agent.md) -- apply OTP patterns to build a real agent

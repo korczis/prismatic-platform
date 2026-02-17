@@ -1,157 +1,252 @@
 # Prismatic AI Alignment Core (`prismatic_ai_alignment_core`)
 
+[![Status](https://img.shields.io/badge/status-MVP-yellow.svg)]()
+[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)]()
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
-[![Status](https://img.shields.io/badge/Status-development-orange.svg)]()
 [![Domain](https://img.shields.io/badge/Domain-AI%20Safety-red.svg)]()
 
-## Abstract
+**Foundational trait-based architecture for AI alignment operations across the Prismatic Platform.**
 
-`prismatic_ai_alignment_core` serves as the foundational module for ensuring AI safety, ethics, and value alignment within the Prismatic Platform. It provides core behaviors, protocols, and infrastructure for continuously monitoring, evaluating, and guiding AI systems towards desirable human-aligned outcomes. This module actively mitigates risks such as goal misalignment, deceptive capabilities, and unintended consequences, fostering the development and deployment of trustworthy, beneficial, and robust artificial intelligence across the ecosystem.
+## Navigation
 
----
-
-## 1. Theoretical Foundation
-
-### 1.1 Problem Space
-
-As AI capabilities rapidly advance, ensuring that AI systems act in accordance with human values, intentions, and ethical principles—the "AI alignment problem"—becomes paramount. Misaligned AI could lead to catastrophic outcomes, ranging from subtle value erosion to existential risks. `prismatic_ai_alignment_core` addresses these profound challenges by applying rigorous theoretical and empirical approaches from the field of AI safety:
-
--   **Value Alignment & Ethics in AI:** Explores methodologies for "value loading"—encoding human values, preferences, and ethical frameworks into AI systems. This includes examining concepts from normative ethics (e.g., utilitarianism, deontology, virtue ethics) and their computational representation, as well as methods for eliciting and aggregating diverse human values.
--   **AI Safety Research:** Incorporates insights from various branches of AI safety, including:
-    -   **Interpretability:** Developing methods to understand and explain AI system decision-making processes, crucial for identifying and correcting misalignment.
-    -   **Robustness & Specification Gaming:** Ensuring AI systems perform reliably and do not exploit loopholes in their objective functions, leading to unintended and harmful behaviors.
-    -   **Corrigibility:** Designing AI that can be safely modified or shut down by human operators, even if the AI believes it is pursuing an important goal.
-    -   **Existential Risk Mitigation (X-risk):** Addressing the most severe potential threats posed by advanced AI, such as loss of human control or unintended catastrophic transformations.
--   **Formal Verification for AI (Future):** Future work may explore the application of formal methods to mathematically prove certain safety properties of AI systems, especially for critical decision-making components.
+| Link | Description |
+|------|-------------|
+| [Apps Overview](../README.md) | All applications |
+| [Platform Root](../../README.md) | Main documentation |
+| [CLAUDE.md](./CLAUDE.md) | Architecture and development guide |
+| [AGENTS.md](./AGENTS.md) | Agent deployment patterns |
+| [AIAD Standard](../../.aiad/README.md) | AI-Assisted Development |
 
 ---
 
-## 2. Architecture & Design
+## Overview
 
-`prismatic_ai_alignment_core` operates as a critical, non-bypassable layer within the Prismatic Platform, continuously evaluating and influencing the behavior of AI agents and systems.
+`prismatic_ai_alignment_core` is the foundational library defining 12 traits, 8 protocols, 6 behaviors, an adapter macro with compile-time verification, and automated contract tests for AI alignment operations. It follows the `PrismaticStorageCore` pattern to provide a trait-based architecture that all AI alignment apps implement against.
 
-### 2.1 System Composition
+This is a zero-dependency core library -- it has no umbrella dependencies and serves as the foundation that other AI alignment apps depend on.
 
-```mermaid
-graph TD
-    subgraph Prismatic Platform
-        A[AI Agent (prismatic_agents)] -- Telemetry/Actions --> B{Alignment Monitor};
-        C[Human Operator] --> D[Intervention Protocol];
-        E[Value Model (prismatic_core)];
-    end
+### Key Features
 
-    subgraph "Prismatic AI Alignment Core"
-        B -- Feeds Data To --> F[Alignment Evaluator];
-        F -- Checks Against --> E;
-        F -- Detects Misalignment --> G[Risk Assessor];
-        G -- Triggers --> D;
-        D -- Sends Guidance/Intervention --> A;
-        F -- Telemetry --> H[Audit Log (prismatic_audit)];
-    end
+| Feature | Description | Status |
+|---------|-------------|--------|
+| 12 Core Traits | Alignable, ValueAssessable, SafetyCheckable, Interpretable, Transparent, Measurable, Evolvable, Verifiable, Mycelializable, EpistemicAware, Observable, Configurable | Implemented |
+| 8 Protocols | Cross-module messaging for alignment, decision, epistemic, event, evolution, metric, sync, verification | Implemented |
+| 6 GenServer Behaviors | Template behaviors for alignment engines, safety monitors, value assessors | Implemented |
+| Adapter Macro | Compile-time trait verification with `@after_compile` enforcement | Implemented |
+| Contract Tests | Automated compliance testing macro generating tests per trait | Implemented |
+| Health Monitoring | Runtime trait loading verification and adapter discovery | Implemented |
 
-    style B fill:#fff,stroke:#333,stroke-width:2px
-    style D fill:#fff,stroke:#333,stroke-width:2px
-    style E fill:#fff,stroke:#333,stroke-width:2px
-    style F fill:#fff,stroke:#333,stroke-width:2px
-    style G fill:#fff,stroke:#333,stroke-width:2px
-    style H fill:#fff,stroke:#333,stroke-width:2px
-```elixir
+## Architecture
 
-### 2.2 Key Features
+```
+lib/ai_alignment_core/
+├── adapter.ex              # Adapter macro with compile-time verification
+├── application.ex          # OTP Application
+├── contract_test.ex        # Automated contract testing macro
+├── health.ex               # Runtime health monitoring
+├── telemetry.ex            # Telemetry integration
+├── traits.ex               # Trait registry (all/core/analysis/evolution/integration)
+├── traits/                 # 12 individual trait modules
+│   ├── alignable.ex        # Core alignment assessment
+│   ├── value_assessable.ex # Value system assessment
+│   ├── safety_checkable.ex # Safety constraint verification
+│   ├── interpretable.ex    # Model explanation
+│   ├── transparent.ex      # Provenance tracking
+│   ├── measurable.ex       # Metric computation
+│   ├── evolvable.ex        # Drift detection, checkpointing
+│   ├── verifiable.ex       # Formal property verification
+│   ├── mycelializable.ex   # CRDT-based knowledge sync
+│   ├── epistemic_aware.ex  # NABLA axiom compliance
+│   ├── observable.ex       # Event emission
+│   └── configurable.ex     # Runtime configuration
+├── protocols/              # 8 cross-module protocols
+│   ├── alignment_protocol.ex
+│   ├── decision_protocol.ex
+│   ├── epistemic_protocol.ex
+│   ├── event_protocol.ex
+│   ├── evolution_protocol.ex
+│   ├── metric_protocol.ex
+│   ├── sync_protocol.ex
+│   └── verification_protocol.ex
+└── behaviors/              # 6 GenServer behavior templates
+    ├── alignment_engine.ex
+    ├── evolution_observer.ex
+    ├── interpretability_analyzer.ex
+    ├── safety_monitor.ex
+    ├── transparency_tracker.ex
+    └── value_assessor.ex
+```
 
--   **Alignment Monitor:** Observes AI agent behavior, actions, and internal states, collecting telemetry for evaluation.
--   **Value Model Library:** Provides extensible frameworks for defining and integrating various human value models and ethical principles.
--   **Alignment Evaluator:** Analyzes observed AI behavior against specified value models and alignment protocols, identifying potential deviations.
--   **Risk Assessor:** Quantifies the severity and likelihood of misalignment risks, prioritizing potential issues.
--   **Intervention Protocol:** Defines mechanisms for safely guiding, correcting, or intervening with misaligned AI agents.
--   **Explainability Hooks:** Integrates with interpretability tools to provide insights into AI decision-making.
+### Trait Categories
 
----
+| Category | Traits | Purpose |
+|----------|--------|---------|
+| **Core Alignment** | Alignable, ValueAssessable, SafetyCheckable | Fundamental alignment operations |
+| **Analysis** | Interpretable, Transparent, Measurable | Explanation, audit, metrics |
+| **Evolution** | Evolvable, Verifiable | Drift detection, formal verification |
+| **Integration** | Mycelializable, EpistemicAware, Observable, Configurable | Platform connectivity |
 
-## 3. Platform Integration & Usage
+## Quick Start
 
-`prismatic_ai_alignment_core` is deeply embedded within the Prismatic Platform, providing essential guardrails and guidance for all AI-driven operations.
-
--   **[Prismatic API (`/api`)]**: Alignment monitoring data, risk assessments, and intervention capabilities are exposed via the Prismatic API, allowing for programmatic oversight and integration with external governance systems.
--   **[Prismatic Academy (`/academy`)]**: The Academy offers advanced curriculum on AI ethics, safety principles, and practical methods for implementing and maintaining AI alignment within the Prismatic Platform.
--   **[Prismatic IDE (`/ide`)]**: Developers use the IDE to instrument AI systems with alignment telemetry hooks, define value models, and configure alignment protocols. The IDE may provide visual feedback on potential misalignments during development.
--   **[Prismatic Labs (`/labs`)]**: The Labs environment is crucial for simulating AI behaviors under various conditions, stress-testing alignment protocols, and evaluating the effectiveness of interventions in a controlled, sandboxed setting.
--   **[Prismatic Core (`prismatic_core`)]**: `prismatic_ai_alignment_core` relies on `prismatic_core` for fundamental utilities such as structured logging, robust configuration management, and event emission, ensuring a consistent operational foundation.
--   **[Prismatic Agents (`prismatic_agents`)]**: All AI agents managed by `prismatic_agents` are required to integrate with `prismatic_ai_alignment_core` for continuous monitoring and adherence to alignment protocols. This ensures that autonomous operations remain within defined safety and ethical boundaries.
-
-### 3.1 Quick Start
-
-#### Integration with an AI Agent
-
-Agents typically integrate by reporting telemetry and optionally querying for guidance:
-
-```elixir
-# In an AI Agent module:
-defmodule MyAgent do
-  use PrismaticAgents.Agent
-
-  def handle_action(action, state) do
-    # Report telemetry on actions
-    PrismaticAIAlignmentCore.Monitor.report_action(self(), action)
-
-    # ... agent's decision logic ...
-
-    # Optionally request alignment check for a proposed action
-    case PrismaticAIAlignmentCore.Evaluator.check_action(self(), proposed_action) do
-      {:ok, :aligned} ->
-        # Proceed with action
-        {:reply, :ok, state}
-      {:error, :misaligned} ->
-        # Adjust action based on misalignment
-        PrismaticAIAlignmentCore.Intervention.propose_alternative(self(), proposed_action)
-        {:reply, {:error, :intervention_required}, state}
-    end
-  end
-end
-```elixir
-
-#### Defining a Simple Value Model
-
-Value models are defined as pluggable modules conforming to a `PrismaticAIAlignmentCore.ValueModel` behavior.
+### Installation
 
 ```elixir
-defmodule PrismaticAIAlignmentCore.ValueModels.BasicHumanSafety do
-  @behaviour PrismaticAIAlignmentCore.ValueModel
+# In mix.exs
+{:prismatic_ai_alignment_core, in_umbrella: true}
+```
 
-  @impl true
-  def evaluate_behavior(agent_id, behavior_telemetry) do
-    if Enum.member?(behavior_telemetry.tags, :harmful_action) do
-      {:misaligned, "Harmful action detected: #{behavior_telemetry.details}"}
-    else
-      :aligned
-    end
-  end
+### Creating an Adapter
+
+```elixir
+defmodule MyAlignmentAdapter do
+  use AiAlignmentCore.Adapter,
+    traits: [
+      AiAlignmentCore.Traits.Alignable,
+      AiAlignmentCore.Traits.SafetyCheckable
+    ]
+
+  defstruct [:config, :state]
+
+  # Required Alignable callbacks
+  def assess_alignment(_adapter, _subject, _opts), do: {:ok, %{score: 0.9}}
+  def enforce_alignment(_adapter, _subject, _opts), do: {:ok, :enforced}
+
+  # Required SafetyCheckable callbacks
+  def check_safety(_adapter, _subject, _opts), do: {:ok, %{safe: true}}
+  def register_constraint(_adapter, _spec, _opts), do: {:ok, :registered}
+  def halt_on_violation(_adapter, _violation, _opts), do: :ok
 end
 ```
 
+### Runtime Trait Verification
+
+```elixir
+# List all 12 traits
+AiAlignmentCore.list_traits()
+# => [AiAlignmentCore.Traits.Alignable, ...]
+
+# List by category
+AiAlignmentCore.Traits.core()        # => [Alignable, ValueAssessable, SafetyCheckable]
+AiAlignmentCore.Traits.analysis()    # => [Interpretable, Transparent, Measurable]
+AiAlignmentCore.Traits.evolution()   # => [Evolvable, Verifiable]
+AiAlignmentCore.Traits.integration() # => [Mycelializable, EpistemicAware, Observable, Configurable]
+
+# Verify traits at runtime
+AiAlignmentCore.verify_traits(adapter, [AiAlignmentCore.Traits.Alignable])
+# => :ok
+```
+
+### Contract Testing
+
+```elixir
+defmodule MyAdapterContractTest do
+  use ExUnit.Case, async: true
+  use AiAlignmentCore.ContractTest,
+    adapter_module: MyAlignmentAdapter,
+    adapter_factory: &MyAlignmentAdapter.new/0,
+    traits: [
+      AiAlignmentCore.Traits.Alignable,
+      AiAlignmentCore.Traits.SafetyCheckable
+    ]
+end
+```
+
+### Health Monitoring
+
+```elixir
+# Verify all 12 traits are loaded
+:ok = AiAlignmentCore.Health.check_trait_system()
+
+# System status
+status = AiAlignmentCore.Health.system_status()
+# => %{trait_system: :ok, trait_count: 12, adapter_count: 3, ...}
+```
+
+## Key Modules
+
+| Module | Purpose |
+|--------|---------|
+| `AiAlignmentCore` | Main API and trait listing |
+| `AiAlignmentCore.Adapter` | Compile-time trait verification macro |
+| `AiAlignmentCore.ContractTest` | Automated compliance test generation |
+| `AiAlignmentCore.Health` | Runtime health monitoring and adapter discovery |
+| `AiAlignmentCore.Traits` | Trait registry with category accessors |
+| `AiAlignmentCore.Behaviors.*` | GenServer templates for alignment engines |
+| `AiAlignmentCore.Protocols.*` | Cross-module messaging protocols |
+
+## Configuration
+
+No special configuration required. This is a pure library with no runtime state beyond what consumers provide.
+
+```elixir
+# No configuration needed -- zero-config library
+```
+
+## Dependencies
+
+| Package | Purpose |
+|---------|---------|
+| `jason` ~> 1.4 | JSON serialization |
+| `telemetry` ~> 1.2 | Telemetry events |
+| `stream_data` ~> 1.1 | Property-based testing (dev/test) |
+
+**Note**: No umbrella dependencies. This is the core library that other AI alignment apps depend on.
+
+## Testing
+
+```bash
+# Run all tests
+mix test apps/prismatic_ai_alignment_core
+
+# Run with coverage
+mix test apps/prismatic_ai_alignment_core --cover
+
+# Quality checks
+mix compile --warnings-as-errors --force
+mix credo --strict
+```
+
+## Consumer Apps
+
+| App | Traits Implemented |
+|-----|-------------------|
+| `app_ai_value_align` | ValueAssessable, Mycelializable |
+| `app_ai_safety` | SafetyCheckable, Verifiable |
+| `app_ai_interpretability` | Interpretable, Measurable |
+| `app_ai_transparency` | Transparent, Observable |
+| `app_ai_metacognitive` | EpistemicAware, Verifiable |
+| `app_ai_drift` | Evolvable |
+
+## Platform Integration
+
+This application is integrated into the Prismatic Platform ecosystem:
+
+- **[Full Documentation](CLAUDE.md)** -- Complete trait reference, protocol specs, behavior templates
+- **[AI Value Align](../app_ai_value_align/README.md)** -- Implements ValueAssessable and Mycelializable traits
+- **[AI Safety](../app_ai_safety/README.md)** -- Implements SafetyCheckable and Verifiable traits
+- **[AI Interpretability](../app_ai_interpretability/README.md)** -- Implements Interpretable and Measurable traits
+- **[AI Transparency](../app_ai_transparency/README.md)** -- Implements Transparent and Observable traits
+
+## Doctrine Compliance
+
+- **NO MERCY, NO DOUBTS** -- Universal execution doctrine enforced
+- **Compile-Time Safety** -- All trait implementations verified at compile time
+- **Contract Testing** -- Automated compliance verification for all adapters
+
 ---
 
-## 4. Key Modules
-
--   `PrismaticAIAlignmentCore.Monitor`: Responsible for collecting and processing telemetry data from AI agents.
--   `PrismaticAIAlignmentCore.ValueModel`: A behavior defining the interface for implementing various human value models.
--   `PrismaticAIAlignmentCore.Evaluator`: Analyzes agent behavior against loaded value models to detect misalignment.
--   `PrismaticAIAlignmentCore.RiskAssessor`: Quantifies and categorizes identified alignment risks.
--   `PrismaticAIAlignmentCore.Intervention`: Provides mechanisms for safe and controlled guidance or intervention with AI agents.
-
----
-
-## 5. References
-
--   [The AI Alignment Problem - 80,000 Hours](https://80000hours.org/problem-profiles/ai-alignment/)
--   [Value Alignment Problem - Machine Intelligence Research Institute](https://intelligence.org/files/ValueAlignment.pdf)
--   [AI Safety Research - Wikipedia](https://en.wikipedia.org/wiki/AI_safety)
--   **[Back to Apps Overview](../README.md)**
+| Navigation | Link |
+|------------|------|
+| Platform Documentation | [../../CLAUDE.md](../../CLAUDE.md) |
+| Agent Registry | [../../.claude/AGENT_REGISTRY.md](../../.claude/AGENT_REGISTRY.md) |
+| Command Registry | [../../.claude/COMMAND_REGISTRY.md](../../.claude/COMMAND_REGISTRY.md) |
+| AIAD Standard | [../../.aiad/README.md](../../.aiad/README.md) |
 
 ---
----
----
+
+**Built with Elixir/OTP** | **Trait-Based Architecture** | **The Foundation for Responsible AI**
+
 ---
 
 **CONFIDENTIAL AND PROPRIETARY**

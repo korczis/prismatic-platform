@@ -348,6 +348,74 @@ end
 
 LiveView provides real-time dashboards with server-rendered HTML, WebSocket-based updates, and zero custom JavaScript. The platform enforces TailwindCSS-first styling with Flowbite components, dark mode by default, and strict navigation protection. PubSub integration enables instant UI updates when backend state changes. Always rebuild TailwindCSS after template modifications.
 
+## Practical Implementation
+
+### In Prismatic Platform
+
+LiveView dashboards are implemented primarily in these applications:
+
+- **prismatic_web** (`apps/prismatic_web/`) -- The primary Phoenix LiveView application serving dashboards at `http://localhost:4000`. Contains LiveView modules for the main dashboard (`/`), EASM (`/perimeter`), DD investigations (`/dd`), Labs (`/labs`), and agent monitoring. Routes are defined in `lib/prismatic_web/router.ex`
+- **prismatic_perimeter_web** (`apps/prismatic_perimeter_web/`) -- Perimeter-specific LiveView components for EASM dashboards including asset inventory, compliance assessment, and security rating displays
+- **prismatic_hawkeye_web** (`apps/prismatic_hawkeye_web/`) -- Visitor intelligence (HAWKEYE) dashboard components for real-time visitor monitoring
+- **prismatic_ir_pvm_web** (`apps/prismatic_ir_pvm_web/`) -- Incident response and PVM (Process Virtual Machine) visualization dashboards
+
+### Code Examples from the Codebase
+
+The DD investigation dashboard demonstrates multi-route LiveView patterns:
+
+```elixir
+# From prismatic_web/lib/prismatic_web/router.ex
+scope "/dd", PrismaticWeb.DD do
+  live "/", OverviewLive, :index
+  live "/investigate", InvestigateLive, :index
+  live "/cases", CasesLive, :index
+  live "/cases/new", CasesLiveNew, :new
+  live "/entities", EntitiesLive, :index
+  live "/graph", GraphLive, :index
+end
+
+scope "/perimeter", PrismaticWeb.Perimeter do
+  live "/", DashboardLive, :index
+  live "/assets", AssetsLive, :index
+  live "/compliance", ComplianceLive, :index
+  live "/easm", EasmLive, :index
+end
+```
+
+Real-time updates via PubSub follow the platform-standard pattern:
+
+```elixir
+# Subscribe in mount/3 only when WebSocket is connected
+if connected?(socket) do
+  Phoenix.PubSub.subscribe(Prismatic.PubSub, "agents:status")
+  :timer.send_interval(5_000, self(), :refresh)
+end
+```
+
+## See Also
+
+### Related Applications
+- [prismatic_web](@/apps/prismatic-web.md) -- Main Phoenix LiveView application
+- [prismatic_perimeter_web](@/apps/prismatic-perimeter-web.md) -- EASM-specific dashboard components
+- [prismatic_hawkeye_web](@/apps/prismatic-hawkeye-web.md) -- Visitor intelligence dashboards
+
+### Glossary
+- [Phoenix LiveView](@/glossary/phoenix-liveview.md) -- Real-time server-rendered UI framework
+- [TailwindCSS](@/glossary/tailwindcss.md) -- Utility-first CSS framework (mandatory)
+- [PubSub](@/glossary/pubsub.md) -- Broadcast communication for live updates
+- [EASM](@/glossary/easm.md) -- External Attack Surface Management dashboards
+- [Phoenix](@/glossary/phoenix.md) -- Elixir web framework
+
+### Architecture
+- [Phoenix LiveView](@/architecture/phoenix-liveview.md) -- LiveView architecture and patterns
+- [PubSub](@/architecture/pubsub.md) -- Real-time event distribution architecture
+
+### Related Academy Topics
+- [Building EASM Features](@/academy/easm-development.md) -- The Perimeter dashboard as production LiveView
+- [Storage Architecture](@/academy/storage-patterns.md) -- Data sources powering dashboard displays
+- [API Integration](@/academy/api-integration.md) -- REST API as alternative to LiveView
+- [DD Investigation Techniques](@/academy/dd-investigation.md) -- DD dashboard and case management
+
 ## Next Steps
 
 - [Building EASM Features](@/academy/easm-development.md) -- the Perimeter dashboard is a production LiveView example

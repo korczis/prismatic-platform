@@ -261,6 +261,72 @@ Key takeaways:
 - The NO MERCY doctrine enforces zero warnings, zero stubs, and 100% test coverage
 - Every function returns `{:ok, value}` or `{:error, reason}` -- never bare raises
 
+## Practical Implementation
+
+### In Prismatic Platform
+
+The concepts introduced here are implemented across these core applications:
+
+- **prismatic** (`apps/prismatic/`) -- Main coordination app, central API facade, and mix tasks including `mix git_trees` for codebase navigation
+- **prismatic_core** (`apps/prismatic_core/`) -- Shared types, protocols, and foundational modules used by all other apps
+- **prismatic_web** (`apps/prismatic_web/`) -- Phoenix LiveView dashboards served at `http://localhost:4000`, the primary user interface
+- **prismatic_api** (`apps/prismatic_api/`) -- Auto-introspecting REST API at `http://localhost:4004` with OpenAPI/SwaggerUI
+- **prismatic_agents** (`apps/prismatic_agents/`) -- Runtime for 400+ autonomous agents, including the `PrismaticAgents.Registry` for process discovery
+- **prismatic_safety** (`apps/prismatic_safety/`) -- Quality Floor Guardian (`PrismaticSafety.QualityFloorGuardian`) that monitors all 13 quality domains
+- **prismatic_supervisor** (`apps/prismatic_supervisor/`) -- Compositional supervision with dependency-aware startup, domain supervisors, and pluggable backends (ETS/Horde)
+
+### Code Examples from the Codebase
+
+The umbrella architecture is defined in the root `mix.exs`:
+
+```elixir
+# Root mix.exs declares all umbrella apps
+def project do
+  [
+    apps_path: "apps",
+    # ... 90+ apps discovered automatically
+  ]
+end
+```
+
+Quality gates are invoked through mix tasks in `apps/prismatic/lib/mix/tasks/`:
+
+```elixir
+# Run the full quality gate suite
+mix quality.gates
+
+# Use Git Trees for fast navigation (80ms vs 500ms+)
+mix git_trees apps          # List all 90+ apps with file counts
+mix git_trees find "agent"  # Find files matching pattern
+```
+
+## See Also
+
+### Related Applications
+- [prismatic_claude](@/apps/prismatic-claude.md) -- Claude integration and session lifecycle management
+- [prismatic_storage_core](@/apps/prismatic-storage-core.md) -- Storage traits and protocols forming the data layer foundation
+- [prismatic_telemetry](@/apps/prismatic-telemetry.md) -- Observability infrastructure with structured telemetry events
+
+### Glossary
+- [AIAD](@/glossary/aiad.md) -- AI Agent Directive standard governing all platform components
+- [NO MERCY](@/glossary/no-mercy.md) -- Execution quality enforcement doctrine
+- [NO DOUBTS](@/glossary/no-doubts.md) -- Decision quality enforcement doctrine
+- [Quality DNA](@/glossary/quality-dna.md) -- Persistent quality state tracked across sessions
+- [SEADF](@/glossary/seadf.md) -- Self-Evolving Autonomous Development Framework
+- [Umbrella Application](@/glossary/umbrella-application.md) -- Elixir project structure used by Prismatic
+- [OTP](@/glossary/otp.md) -- Open Telecom Platform foundational runtime
+- [Supervision Tree](@/glossary/supervision-tree.md) -- Fault tolerance through process hierarchies
+
+### Architecture
+- [Umbrella Apps](@/architecture/umbrella-apps.md) -- Deep dive into the umbrella architecture design
+- [Supervision Trees](@/architecture/supervision-trees.md) -- Process topology and fault tolerance patterns
+- [Telemetry](@/architecture/telemetry.md) -- Observability and metrics infrastructure
+
+### Related Academy Topics
+- [OTP Design Patterns](@/academy/otp-fundamentals.md) -- GenServer, Supervisor, and process topology
+- [Storage Architecture](@/academy/storage-patterns.md) -- Trait-based storage layer with pluggable adapters
+- [Development Workflow](@/academy/development-workflow.md) -- CI/CD pipeline and Git hooks
+
 ## Next Steps
 
 - [Building Your First Autonomous Agent](@/academy/first-agent.md) -- create an AIAD-compliant agent from scratch

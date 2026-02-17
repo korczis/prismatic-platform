@@ -331,12 +331,15 @@ end
 - [Supreme Commander](@/glossary/supreme-commander.md) -- L5 strategic coordination agent
 - [3NL Framework](@/glossary/three-nl.md) -- Epistemic integration framework connected through AIAD
 
-## Further Reading
+## See Also
 
-- [AIAD Standard Documentation](@/architecture/_index.md) -- Complete specification reference
+- [prismatic_agents](../../../apps/prismatic_agents/README.md) -- Runtime engine managing 434 AIAD-compliant agents
+- [prismatic_claude](../../../apps/prismatic_claude/README.md) -- Claude integration with AIAD session lifecycle
+- [prismatic_safety](../../../apps/prismatic_safety/README.md) -- Quality enforcement consuming AIAD agent telemetry
+- [prismatic_core](../../../apps/prismatic_core/README.md) -- Core platform infrastructure supporting AIAD runtime
+- [AIAD Standard](@/architecture/_index.md) -- Complete specification reference
 - [Agent Registry](@/agents/_index.md) -- Full agent catalog with AIAD definitions
 - [Commands](@/commands/_index.md) -- AIAD command definitions
-- [Technologies](@/technologies/_index.md) -- Technology stack supporting AIAD runtime
 
 ---
 

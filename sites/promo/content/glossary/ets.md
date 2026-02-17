@@ -273,9 +273,13 @@ end
 
 ## See Also
 
-- [Technologies](@/technologies/_index.md) - Technology stack details
-- [Architecture](@/architecture/_index.md) - Platform architecture overview
-- [Apps](@/apps/_index.md) - Umbrella applications using ETS across the platform
+- [prismatic_storage_ets](../../../apps/prismatic_storage_ets/README.md) -- ETS storage adapter implementation
+- [prismatic_storage_core](../../../apps/prismatic_storage_core/README.md) -- KeyValue behaviour implemented by ETS adapter
+- [prismatic_agents](../../../apps/prismatic_agents/README.md) -- Agent registry backed by ETS
+- [prismatic_api](../../../apps/prismatic_api/README.md) -- API endpoint registry stored in ETS
+- [prismatic_claude](../../../apps/prismatic_claude/README.md) -- Stack conversation frames stored in ETS
+- [Architecture](@/architecture/_index.md) -- Platform architecture overview
+- [Apps](@/apps/_index.md) -- Umbrella applications using ETS across the platform
 
 ---
 

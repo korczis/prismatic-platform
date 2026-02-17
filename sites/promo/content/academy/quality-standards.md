@@ -279,6 +279,70 @@ Key takeaways:
 - CASCADE patterns eliminate entire categories of defects simultaneously
 - The `--no-verify` flag is absolutely forbidden
 
+## Practical Implementation
+
+### In Prismatic Platform
+
+The NO MERCY, NO DOUBTS doctrine is enforced through these applications:
+
+- **prismatic_safety** (`apps/prismatic_safety/`) -- Contains `PrismaticSafety.QualityFloorGuardian` which monitors all 13 quality domains in real time. Also contains `PrismaticSafety.QualityDNA` for persistent quality state and `PrismaticSafety.SelfHealing` for 5-level autonomous error correction
+- **prismatic_credo** (`apps/prismatic_credo/`) -- Custom Credo checks specific to Prismatic patterns, extending standard Credo with platform-specific anti-pattern detection
+- **prismatic_quality_intelligence** (`apps/prismatic_quality_intelligence/`) -- Advanced quality analysis with pattern detection, CASCADE elimination tracking, and quality trend analysis
+- **prismatic** (`apps/prismatic/`) -- Houses mix tasks in `lib/mix/tasks/quality/` including `mix quality.gates`, `mix quality.enforce_standard`, and `mix quality.standardize_mix`
+
+### Code Examples from the Codebase
+
+The Quality Floor Guardian operates at four enforcement levels:
+
+```elixir
+# Quality Floor Guardian enforcement levels
+# 100-99%: OPTIMAL (monitor only)
+# 98-99%: WARNING (alert + investigation)
+# 95-98%: CRITICAL (auto-evolution trigger)
+# <95%:   EMERGENCY (block commits + escalate)
+
+# Check current quality state
+{:ok, status} = PrismaticSafety.QualityFloorGuardian.status()
+# => %{score: 100, domains: 13, violations: 0, level: :optimal}
+```
+
+Pre-commit hooks live in `.githooks/pre-commit` and enforce quality in ordered phases:
+
+```bash
+# Phase 1: Compilation (fast) - mix compile --warnings-as-errors --force
+# Phase 2: Pattern scanning (instant) - TODO, Process.sleep, length() > 0
+# Phase 3: Test execution (moderate) - mix test --only changed
+# Phase 4: Credo (moderate) - mix credo --strict --only-changed
+```
+
+## See Also
+
+### Related Applications
+- [prismatic_safety](@/apps/prismatic-safety.md) -- Quality Floor Guardian and self-healing system
+- [prismatic_credo](@/apps/prismatic-credo.md) -- Custom Credo checks for platform-specific patterns
+- [prismatic_quality_intelligence](@/apps/prismatic-quality-intelligence.md) -- CASCADE pattern detection and quality trending
+
+### Glossary
+- [NO MERCY](@/glossary/no-mercy.md) -- Execution quality enforcement pillar
+- [NO DOUBTS](@/glossary/no-doubts.md) -- Decision quality enforcement pillar
+- [Quality DNA](@/glossary/quality-dna.md) -- Persistent quality metrics across sessions
+- [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) -- Autonomous quality monitoring agent
+- [Quality Gates](@/glossary/quality-gates.md) -- Automated compliance checks blocking non-compliant code
+- [CASCADE](@/glossary/cascade.md) -- Pattern for eliminating entire defect categories
+- [Clean Run](@/glossary/clean-run.md) -- Zero warnings, zero debug logs in production
+- [Zero Warning Policy](@/glossary/zero-warning-policy.md) -- Compilation with --warnings-as-errors
+- [Regression Test](@/glossary/regression-test.md) -- Mandatory test for every bug fix
+- [Violation Protocol](@/glossary/violation-protocol.md) -- L1-L4 escalation for quality violations
+
+### Architecture
+- [Telemetry](@/architecture/telemetry.md) -- Quality metrics emitted via telemetry events
+
+### Related Academy Topics
+- [NABLA Infinity Axioms](@/academy/nabla-infinity-guide.md) -- Epistemic framework behind NO DOUBTS
+- [Development Workflow](@/academy/development-workflow.md) -- How quality gates integrate into CI/CD
+- [The AIAD Standard](@/academy/aiad-standard.md) -- Policy specifications for quality enforcement
+- [Self-Evolving Ecosystems](@/academy/evolution-patterns.md) -- How quality drives evolutionary fitness
+
 ## Next Steps
 
 - [Applying NABLA Infinity Axioms](@/academy/nabla-infinity-guide.md) -- understand the epistemic framework behind NO DOUBTS

@@ -473,6 +473,76 @@ end
 
 EASM development in Prismatic follows the pipeline pattern: discover assets, enumerate their properties, assess security findings, and calculate ratings. The security rating model produces both letter grades and numeric scores from evidence-based findings. Compliance assessment maps findings against NIS2 and ZKB regulatory frameworks. The LiveView dashboard provides real-time visibility into an organization's external attack surface.
 
+## Practical Implementation
+
+### In Prismatic Platform
+
+EASM is implemented across these applications:
+
+- **prismatic_perimeter** (`apps/prismatic_perimeter/`) -- Core EASM engine with `PrismaticPerimeter.Discovery` (asset discovery), `PrismaticPerimeter.Rating` (A-F security ratings, 300-900 numeric scores), and `PrismaticPerimeter.Compliance` (NIS2 and ZKB compliance assessment). The public facade `PrismaticPerimeter` exposes `discover/1`, `security_rating/1`, and `assess_compliance/2`
+- **prismatic_perimeter_core** (`apps/prismatic_perimeter_core/`) -- Shared types, schemas, and protocols for the perimeter subsystem. Contains `PrismaticPerimeter.Schema.Asset` and `PrismaticPerimeter.Schema.Finding` Ecto schemas
+- **prismatic_perimeter_web** (`apps/prismatic_perimeter_web/`) -- LiveView dashboard components for the Perimeter UI at `/perimeter`, `/perimeter/assets`, `/perimeter/compliance`, and `/perimeter/easm`
+- **prismatic_web** (`apps/prismatic_web/`) -- Routes EASM traffic through `scope "/perimeter"` to the appropriate LiveView modules
+- **prismatic_compliance** (`apps/prismatic_compliance/`) -- Compliance framework engine supporting NIS2 Directive (EU 2022/2555) and ZKB 264/2025 Sb. (Czech cybersecurity regulation) control mapping
+
+### Code Examples from the Codebase
+
+The Perimeter facade exposes auto-discoverable API endpoints:
+
+```elixir
+# PrismaticPerimeter facade functions become REST API endpoints automatically
+# GET /api/v1/perimeter/security_rating?domain=example.com
+{:ok, rating} = PrismaticPerimeter.security_rating("example.com")
+# => %{grade: :B, score: 780, industry_percentile: 72}
+
+# POST /api/v1/perimeter/discover
+{:ok, surface} = PrismaticPerimeter.discover("example.com")
+# => %{assets: [...], duration_ms: 1500, discovered_at: ~U[...]}
+
+# POST /api/v1/perimeter/assess_compliance
+{:ok, assessment} = PrismaticPerimeter.assess_compliance("example.com", [:nis2, :zkb])
+```
+
+The Perimeter dashboard routes in `prismatic_web/lib/prismatic_web/router.ex`:
+
+```elixir
+scope "/perimeter", PrismaticWeb.Perimeter do
+  live "/", DashboardLive, :index
+  live "/assets", AssetsLive, :index
+  live "/compliance", ComplianceLive, :index
+  live "/easm", EasmLive, :index
+end
+```
+
+## See Also
+
+### Related Applications
+- [prismatic_perimeter](@/apps/prismatic-perimeter.md) -- Core EASM engine
+- [prismatic_perimeter_core](@/apps/prismatic-perimeter-core.md) -- Shared EASM types and schemas
+- [prismatic_perimeter_web](@/apps/prismatic-perimeter-web.md) -- EASM LiveView dashboards
+- [prismatic_compliance](@/apps/prismatic-compliance.md) -- NIS2 and ZKB compliance engine
+- [prismatic_api](@/apps/prismatic-api.md) -- Auto-introspecting REST API exposing EASM endpoints
+
+### Glossary
+- [EASM](@/glossary/easm.md) -- External Attack Surface Management
+- [Security Rating](@/glossary/security-rating.md) -- A-F grade with 300-900 numeric score
+- [Attack Surface](@/glossary/attack-surface.md) -- Internet-facing assets of an organization
+- [Certificate Transparency](@/glossary/certificate-transparency.md) -- CT log monitoring for certificate discovery
+- [TLS](@/glossary/tls.md) -- Transport Layer Security assessment
+- [Risk Score](@/glossary/risk-score.md) -- Evidence-based scoring with confidence levels
+- [ZKB](@/glossary/zkb.md) -- Czech cybersecurity regulation 264/2025 Sb.
+- [Vulnerability Assessment](@/glossary/vulnerability-assessment.md) -- Security finding evaluation
+
+### Architecture
+- [Storage Adapters](@/architecture/storage-adapters.md) -- PostgreSQL storage for findings and ratings
+- [Phoenix LiveView](@/architecture/phoenix-liveview.md) -- Dashboard architecture for Perimeter UI
+
+### Related Academy Topics
+- [Color Team Security](@/academy/color-team-security.md) -- Adversarial testing of EASM features
+- [API Integration](@/academy/api-integration.md) -- Exposing EASM features through REST API
+- [Formal Verification](@/academy/formal-verification-guide.md) -- Proving rating calculations are correct
+- [DD Investigation Techniques](@/academy/dd-investigation.md) -- Complementary due diligence capabilities
+
 ## Next Steps
 
 - [Color Team Security Operations](@/academy/color-team-security.md) -- adversarial testing of EASM features

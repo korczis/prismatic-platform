@@ -1,120 +1,253 @@
 # Prismatic API (`prismatic_api`)
 
-## Abstract
+[![Status](https://img.shields.io/badge/status-Development-orange.svg)]()
+[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)]()
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
+[![Port](https://img.shields.io/badge/Port-4004-green.svg)]()
 
-Prismatic API is the central, unified GraphQL API for the entire Prismatic Platform. It serves as the primary public-facing contract, providing a consistent, strongly-typed, and discoverable interface for all platform capabilities. By leveraging GraphQL, the API empowers clients to request exactly the data they need, reducing over-fetching and providing a flexible and efficient gateway to the platform's distributed services.
+**Auto-introspecting REST API gateway -- discovers all Prismatic facade modules and exposes them as OpenAPI 3.0 endpoints with zero manual configuration.**
 
----
+## Navigation
 
-## 1. Theoretical Foundation
-
-### 1.1 Problem Space
-
-In a distributed, microservice-based architecture, providing a coherent and easy-to-use API is challenging. Multiple REST endpoints can lead to a fragmented developer experience, documentation drift, and inefficient data fetching patterns (either too much data, or too many round-trips). Prismatic API solves this by adopting modern API design principles:
-
-- **GraphQL as a Query Language:** Clients can specify the exact shape of the data they require, allowing the API to evolve without breaking existing clients. It provides a single, self-documenting endpoint.
-- **Schema-First Development:** The GraphQL schema is the contract. By defining the schema first, frontend and backend teams can work in parallel, and tooling can be used to generate documentation and validation logic automatically.
-- **API Gateway Pattern:** Prismatic API acts as a single, intelligent entry point. It receives all client requests and delegates them to the appropriate downstream services (`prismatic_core`, `prismatic_storage`, etc.), abstracting the internal complexity of the system from the client.
-
-### 1.2 Algorithmic Approach
-
-- **Schema Stitching:** The master GraphQL schema is composed by "stitching" together smaller, domain-specific schema fragments provided by other applications within the umbrella project. This allows each application to define its own API surface area, which is then unified at the gateway.
-- **Dataloader Pattern:** To solve the N+1 query problem common in graph-based APIs, the API uses the Dataloader pattern to batch and cache requests to downstream services within the scope of a single GraphQL query.
+| Link | Description |
+|------|-------------|
+| [Apps Overview](../README.md) | All applications |
+| [Platform Root](../../README.md) | Main documentation |
+| [CLAUDE.md](./CLAUDE.md) | Architecture and development guide |
+| [Prismatic Web](../prismatic_web/README.md) | Web interface (port 4000) |
+| [AIAD Agent](../../.aiad/agents/prismatic-api-introspector.agent.md) | Introspector agent |
+| [AIAD Command](../../.aiad/commands/prismatic-api.cmd.md) | `/prismatic-api` command |
 
 ---
 
-## 2. Architecture & Design
+## Overview
 
-### 2.1 System Composition
+`prismatic_api` is a standalone Phoenix application that automatically discovers all public functions across every `Prismatic*` facade module via Elixir runtime introspection (`Code.fetch_docs/1`, `Code.Typespec.fetch_specs/1`, `Module.__info__/1`) and exposes them as a fully documented OpenAPI 3.0 REST API. Zero manual configuration per module.
 
-Prismatic API is a Phoenix application that uses the Absinthe library to implement the GraphQL server. It resolves queries by communicating with other Prismatic applications.
+### Design Principles
 
-```mermaid
-graph TD
-    subgraph Clients
-        A[Web UI / CLI / External] -- GraphQL Query --> B[Phoenix Endpoint];
-    end
-    subgraph "Prismatic API"
-        B -- Resolves --> C{Absinthe Schema};
-        C -- Batches via --> D[Dataloader];
-    end
-    subgraph "Downstream Services"
-        D -- Calls --> E[prismatic_core];
-        D -- Calls --> F[prismatic_agents];
-        D -- Calls --> G[prismatic_storage_*];
-    end
-```elixir
+| Principle | Description |
+|-----------|-------------|
+| Zero Configuration | No manual endpoint registration. Add a public function with `@spec` and it appears. |
+| Code Is The Spec | `@spec`, `@doc`, and `@moduledoc` are the single source of truth for OpenAPI. |
+| Generic Dispatch | One controller dispatches all requests. No per-module boilerplate. |
+| Type Safety | Every parameter and response validated against typespec-derived OpenAPI schema. |
+| Standalone Port | Runs on port 4004 independent of `prismatic_web` (port 4000). |
 
-### 2.2 Schema Composition
+### Key Features
 
-The final schema is built at compile time, allowing for validation and optimization.
+| Feature | Description | Status |
+|---------|-------------|--------|
+| Auto-Discovery | Scans all loaded `prismatic_*` OTP applications at startup | Implemented |
+| Full Introspection | Uses Code.fetch_docs, Code.Typespec.fetch_specs, Module.__info__ | Implemented |
+| OpenAPI 3.0 | Valid spec with schemas, tags, examples, security definitions | Implemented |
+| Hot Rescan | Registry refreshed at runtime without restart | Implemented |
+| Swagger UI | Built-in interactive API explorer at `/api/v1/swagger` | Implemented |
+| Type Mapping | Elixir @spec AST to OpenAPI JSON Schema conversion | Implemented |
+| Generic Dispatch | Single controller resolves {app, action} to module.function(args) | Implemented |
 
-```elixir
-/prismatic_api/lib/schema.ex
-  - import_schema(PrismaticCore.Schema)
-  - import_schema(PrismaticAgents.Schema)
-  - import_schema(PrismaticStorage.Schema)
-```text
+## Architecture
 
----
-
-## 3. Platform Integration
-
-This application is deeply integrated into the Prismatic Platform ecosystem:
-
-- **[Glossary (docs/PLATFORM_GLOSSARY.md)]**: Technical terminology used in this application is defined in the centralized platform glossary.
-- **[Prismatic Academy (/academy)]**: Interactive learning paths and tutorials for this component are available in the Academy.
-- **[Prismatic Labs (/labs)]**: Experimental configurations and stress-testing scenarios for this application can be launched in the Labs.
-- **[Prismatic IDE (/ide)]**: Open this application's source code in the integrated development environment for live modification.
-
----
-
-## 4. Implementation & Usage
-
-### 4.1 Key Modules
-
-- `PrismaticApi.Web.Router`: The Phoenix router, which defines the `/api` and `/graphiql` endpoints.
-- `PrismaticApi.Schema`: The master Absinthe schema. It defines the top-level `query`, `mutation`, and `subscription` types and imports schema fragments from other apps.
-- `PrismaticApi.Resolvers.*`: A set of resolver modules, organized by domain, that contain the logic for fetching data from downstream services.
-- `PrismaticApi.Dataloader`: The implementation of the Dataloader pattern, which provides sources for batching requests to agents, storage, etc.
-
-### 4.2 Example Queries
-
-```graphql
-# Fetch a specific agent and its recent activity
-query getAgent($agentId: ID!) {
-  agent(id: $agentId) {
-    id
-    name
-    status
-    activity(last: 10) {
-      timestamp
-      type
-      details
-    }
-  }
-}
-```text
-
-### 4.3 Configuration
-
-```elixir
-# config/config.exs
-config :prismatic_api, PrismaticApi.Web.Endpoint,
-  # The path for the main GraphQL endpoint
-  graphql_path: "/api",
-  # The path for the interactive GraphiQL UI
-  graphiql_path: "/graphiql"
+```
+lib/prismatic_api/
+├── application.ex            # OTP Application with supervision tree
+├── router.ex                 # Route definitions
+├── endpoint.ex               # Phoenix Endpoint (port 4004)
+├── telemetry.ex              # Telemetry event definitions
+├── implementation_status.ex  # Feature status tracking
+├── ai/                       # AI-powered doc generation
+│   ├── changelog_generator.ex
+│   ├── doc_generator.ex
+│   ├── example_generator.ex
+│   └── tutorial_builder.ex
+├── asset_discovery/          # Asset discovery endpoints
+├── controllers/              # Phoenix controllers
+├── discovery/                # Module discovery engine
+├── enterprise/               # Enterprise features
+├── graphql/                  # GraphQL support
+├── monitoring/               # Health and monitoring
+├── plugins/                  # Plugin system
+├── plugs/                    # Auth, validation, telemetry plugs
+├── realtime/                 # Real-time features
+├── sdk/                      # SDK generation
+├── security/                 # Security middleware
+├── spec/                     # OpenAPI spec builder
+├── types/                    # Type mapping system
+└── versioning/               # API versioning
 ```
 
+### Supervision Tree
+
+```
+PrismaticApi.Application
+├── PrismaticApi.Registry           # GenServer: endpoint lookup table (ETS-backed)
+├── PrismaticApi.Telemetry          # Telemetry event attachment
+└── PrismaticApiWeb.Endpoint        # Phoenix Endpoint (port 4004)
+```
+
+### Request Flow
+
+```
+HTTP Request -> Phoenix Endpoint -> Auth Plug -> Router
+    -> DispatchController -> Registry.lookup(app, action)
+    -> extract_params -> coerce_params -> apply(mod, fun, args)
+    -> render_success/render_error
+```
+
+## Quick Start
+
+### Routes
+
+| Route | Method | Description |
+|-------|--------|-------------|
+| `/api/v1/health` | GET | Health check with registry stats |
+| `/api/v1/endpoints` | GET | List all discovered endpoints |
+| `/api/v1/:app/:action` | GET/POST | Generic dispatch (method inferred from function name) |
+| `/api/v1/openapi.json` | GET | OpenAPI 3.0 spec (JSON) |
+| `/api/v1/swagger` | GET | Swagger UI interactive explorer |
+| `/api/v1/admin/rescan` | POST | Force registry rescan (admin only) |
+
+### Usage Examples
+
+```bash
+# Health check
+curl http://localhost:4004/api/v1/health
+
+# List all discovered endpoints
+curl http://localhost:4004/api/v1/endpoints
+
+# Call any Prismatic facade function
+curl -X POST http://localhost:4004/api/v1/prismatic_dd/start_investigation \
+  -H "Content-Type: application/json" \
+  -d '{"target_type": "company", "identifier": "06853919"}'
+
+# Get OpenAPI spec
+curl http://localhost:4004/api/v1/openapi.json
+```
+
+### HTTP Method Inference
+
+| Function Name Prefix | HTTP Method | Example |
+|----------------------|-------------|---------|
+| `get_*`, `fetch_*`, `list_*`, `find_*` | GET | `list_active_sessions/0` |
+| `create_*`, `add_*`, `insert_*` | POST | `create_session/1` |
+| `update_*`, `set_*`, `modify_*` | PUT | `update_session_state/2` |
+| `delete_*`, `remove_*`, `drop_*` | DELETE | `terminate_session/2` |
+| _(default)_ | POST | `execute_in_session/2` |
+
+## Configuration
+
+### Environment Variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `API_PORT` | `4004` | HTTP listen port |
+| `API_HOST` | `localhost` | Public hostname |
+| `API_SECRET_KEY_BASE` | _(required in prod)_ | Phoenix secret key |
+| `SWAGGER_UI` | `false` | Enable Swagger UI in production |
+| `API_CORS_ORIGINS` | `*` | Allowed CORS origins |
+| `API_RATE_LIMIT` | `100` | Requests per minute per client |
+
+### Elixir Config
+
+```elixir
+config :prismatic_api, PrismaticApiWeb.Endpoint,
+  http: [port: 4004],
+  secret_key_base: "..."
+
+config :prismatic_api,
+  auto_scan_on_start: true,
+  rescan_interval_ms: :disabled,
+  swagger_ui_enabled: true
+```
+
+## Dependencies
+
+| Package | Purpose |
+|---------|---------|
+| `phoenix` ~> 1.7 | Web framework |
+| `bandit` ~> 1.0 | HTTP server |
+| `open_api_spex` ~> 3.18 | OpenAPI spec generation |
+| `jason` ~> 1.4 | JSON encoding |
+| `ecto_sql` ~> 3.11 | Database access (Phase 2) |
+| `req` ~> 0.4 | HTTP client |
+| `prismatic_web` | Auth plugs (umbrella) |
+| `prismatic` | Repo access (umbrella) |
+| `prismatic_dd` | Auto-discovered API target (umbrella) |
+| `prismatic_labs` | Auto-discovered API target (umbrella) |
+| `prismatic_academy` | Auto-discovered API target (umbrella) |
+
+## Testing
+
+```bash
+# All tests
+mix test apps/prismatic_api
+
+# Unit tests
+mix test apps/prismatic_api/test/unit/
+
+# Integration tests
+mix test apps/prismatic_api/test/integration/
+
+# Property-based tests
+mix test apps/prismatic_api/test/property/
+
+# With coverage
+mix test apps/prismatic_api --cover
+
+# Quality checks
+mix compile --warnings-as-errors --force
+mix credo --strict
+```
+
+### Test Strategy
+
+| Layer | Focus | Tools |
+|-------|-------|-------|
+| Unit | Individual component logic | ExUnit, Mox |
+| Integration | Full scan-to-dispatch flow | ExUnit, Phoenix.ConnTest |
+| Property | Type mapping correctness | StreamData |
+| Contract | OpenAPI spec conformance | OpenApiSpex.TestAssertions |
+
+## Performance Targets
+
+| Operation | Target |
+|-----------|--------|
+| Full Module Scan | <2s |
+| Registry Lookup | <1ms (ETS concurrent read) |
+| Dispatch Overhead | <5ms |
+| Spec Generation | <500ms |
+| Health Check | <50ms |
+
+## Platform Integration
+
+This application is integrated into the Prismatic Platform ecosystem:
+
+- **[Full Documentation](CLAUDE.md)** -- Complete architecture, type mapping, troubleshooting
+- **[Prismatic Web](../prismatic_web/README.md)** -- Web interface (port 4000)
+- **[Prismatic Labs](../prismatic_labs/README.md)** -- Primary integration target for API discovery
+- **[Prismatic DD](../prismatic_dd/README.md)** -- Due diligence endpoints exposed via auto-discovery
+- **[Prismatic Auth](../prismatic_auth/README.md)** -- Authentication layer
+
+## Doctrine Compliance
+
+- **NO MERCY, NO DOUBTS** -- Universal execution doctrine enforced
+- **Zero Configuration** -- Code declares itself; no manual registration
+- **Quality Gates** -- 100/100 quality score maintained
+
 ---
 
-## 5. References
+| Navigation | Link |
+|------------|------|
+| Platform Documentation | [../../CLAUDE.md](../../CLAUDE.md) |
+| Agent Registry | [../../.claude/AGENT_REGISTRY.md](../../.claude/AGENT_REGISTRY.md) |
+| Command Registry | [../../.claude/COMMAND_REGISTRY.md](../../.claude/COMMAND_REGISTRY.md) |
+| AIAD Standard | [../../.aiad/README.md](../../.aiad/README.md) |
 
-- [GraphQL Official Website](https://graphql.org/)
-- [Absinthe: The GraphQL Toolkit for Elixir](https://hexdocs.pm/absinthe/overview.html)
-- [Dataloader for Elixir](https://hexdocs.pm/dataloader/Dataloader.html)
-- **[Back to Apps Overview](../README.md)**
+---
+
+**Built with Elixir/OTP** | **Zero Configuration** | **Code Declares Itself**
 
 ---
 

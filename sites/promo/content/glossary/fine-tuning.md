@@ -315,9 +315,12 @@ end
 
 ## See Also
 
-- [Architecture](@/architecture/_index.md) - Platform architecture overview
-- [Technologies](@/technologies/_index.md) - Technology stack details
-- [Agents](@/agents/_index.md) - AIAD agents using fine-tuned models
+- [prismatic_ollama](../../../apps/prismatic_ollama/README.md) -- Local model hosting for fine-tuned variants via Modelfile
+- [prismatic_agents](../../../apps/prismatic_agents/README.md) -- Agent runtime consuming fine-tuned model outputs
+- [prismatic_safety](../../../apps/prismatic_safety/README.md) -- Quality gates filtering training data by score
+- [prismatic_quality_intelligence](../../../apps/prismatic_quality_intelligence/README.md) -- Quality intelligence for training data curation
+- [Architecture](@/architecture/_index.md) -- Platform architecture overview
+- [Agents](@/agents/_index.md) -- AIAD agents using fine-tuned models
 
 ---
 

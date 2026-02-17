@@ -103,9 +103,9 @@ The Labs are controlled via a programmatic API for defining and launching experi
 
 Prismatic Labs is where theory meets practice. It is the designated space for rigorous, evidence-based validation of new components.
 
-- **[Prismatic IDE (`/ide`)]**: The code for agents and systems to be tested in the Labs is written and refined in the `/ide`. The IDE may feature a "Send to Labs" button for seamless integration.
-- **[Prismatic Academy (`/academy`)]**: The `/academy` provides courses on advanced topics like performance tuning and resilient system design, with practical exercises that must be completed and verified within the Labs.
-- **[Prismatic API (`/api`)]**: The systems running inside a Labs sandbox interact with a mirrored version of the `/api`, ensuring that they are being tested against a realistic dependency environment.
+- **[Prismatic IDE (`/ide`)](../app_ide/README.md)**: The code for agents and systems to be tested in the Labs is written and refined in the IDE. The IDE may feature a "Send to Labs" button for seamless integration.
+- **[Prismatic Academy (`/academy`)](../prismatic_academy/README.md)**: The Academy provides courses on advanced topics like performance tuning and resilient system design, with practical exercises that must be completed and verified within the Labs.
+- **[Prismatic API (`/api`)](../prismatic_api/README.md)**: The systems running inside a Labs sandbox interact with a mirrored version of the API, ensuring that they are being tested against a realistic dependency environment.
 
 ### 5.1 Installation
 
@@ -118,7 +118,7 @@ def deps do
     ...
   ]
 end
-```text
+```
 
 And mount the Labs routes in your main `router.ex`:
 
@@ -140,8 +140,66 @@ end
 - **[Back to Apps Overview](../README.md)**
 
 ---
----
----
+
+## Cross-References
+
+### Related Applications
+
+| App | Relationship | Link |
+|-----|-------------|------|
+| **Prismatic IDE** | Development source -- code written in the IDE is deployed to Labs for testing and validation | [app_ide](../app_ide/README.md) |
+| **Prismatic Academy** | Learning integration -- Academy exercises and katas execute within Labs sandboxes; Labs provides the execution layer for all interactive case content | [prismatic_academy](../prismatic_academy/README.md) |
+| **Prismatic API** | REST gateway -- Labs session and execution APIs are auto-discovered and exposed via REST on port 4004 | [prismatic_api](../prismatic_api/README.md) |
+| **Prismatic Auth** | Authorization -- Labs sessions enforce role-based quotas and access control via platform RBAC | [prismatic_auth](../prismatic_auth/README.md) |
+| **Prismatic Safety** | Safety infrastructure -- circuit breakers, rate limiting, and quality floor enforcement protect sandbox operations | [prismatic_safety](../prismatic_safety/README.md) |
+| **Prismatic Web** | Host application -- Labs UI is mounted as LiveView routes within the web interface on port 4000 | [prismatic_web](../prismatic_web/README.md) |
+| **Prismatic Telemetry** | Observability -- Labs operations emit telemetry events for resource monitoring and performance tracking | [prismatic_telemetry](../prismatic_telemetry/README.md) |
+| **Prismatic Lean4** | Formal verification -- Lean4 Labs provide theorem proving and type checking capabilities via the Lean4 executor | [prismatic_lean4](../prismatic_lean4/README.md) |
+| **Prismatic Blackboard** | Shared memory -- Blackboard Labs leverage the blackboard architecture for multi-agent coordination experiments | [prismatic_blackboard](../prismatic_blackboard/README.md) |
+| **Prismatic Core** | Core traits -- provides fundamental traits, protocols, and utilities shared across Labs modules | [prismatic_core](../prismatic_core/README.md) |
+| **Prismatic Kernel** | ProductGate -- application gating and feature flag support for Labs feature rollout | [prismatic_kernel](../prismatic_kernel/README.md) |
+
+### Architecture Documentation
+
+| Document | Description | Link |
+|----------|-------------|------|
+| Labs Architecture Summary | High-level architecture of the Labs sandbox system | [docs/architecture/LABS-ARCHITECTURE-SUMMARY.md](../../docs/architecture/LABS-ARCHITECTURE-SUMMARY.md) |
+| Labs Framework Architecture | Detailed framework design for sandboxed execution | [docs/architecture/LABS-FRAMEWORK-ARCHITECTURE.md](../../docs/architecture/LABS-FRAMEWORK-ARCHITECTURE.md) |
+| Labs Implementation Roadmap | Phased implementation plan for Labs features | [docs/architecture/LABS-IMPLEMENTATION-ROADMAP.md](../../docs/architecture/LABS-IMPLEMENTATION-ROADMAP.md) |
+| Labs Technical Specifications | Technical specs for execution environments and resource limits | [docs/architecture/LABS-TECHNICAL-SPECIFICATIONS.md](../../docs/architecture/LABS-TECHNICAL-SPECIFICATIONS.md) |
+| Cross-Component Integration | Integration patterns across platform components | [docs/architecture/cross-component-integration.md](../../docs/architecture/cross-component-integration.md) |
+| IDE LiveView Architecture | IDE architecture that integrates with Labs for code execution | [docs/architecture/prompt-ide-liveview.md](../../docs/architecture/prompt-ide-liveview.md) |
+
+### Glossary Terms
+
+| Term | Definition Link |
+|------|----------------|
+| Process Isolation | [sites/promo/content/glossary/process-isolation.md](../../sites/promo/content/glossary/process-isolation.md) |
+| Supervision Tree | [sites/promo/content/glossary/supervision-tree.md](../../sites/promo/content/glossary/supervision-tree.md) |
+| Dynamic Supervisor | [sites/promo/content/glossary/dynamic-supervisor.md](../../sites/promo/content/glossary/dynamic-supervisor.md) |
+| GenServer | [sites/promo/content/glossary/genserver.md](../../sites/promo/content/glossary/genserver.md) |
+| OTP | [sites/promo/content/glossary/otp.md](../../sites/promo/content/glossary/otp.md) |
+| LiveView | [sites/promo/content/glossary/liveview.md](../../sites/promo/content/glossary/liveview.md) |
+| Audit Trail | [sites/promo/content/glossary/audit-trail.md](../../sites/promo/content/glossary/audit-trail.md) |
+| ETS | [sites/promo/content/glossary/ets.md](../../sites/promo/content/glossary/ets.md) |
+| Ecto | [sites/promo/content/glossary/ecto.md](../../sites/promo/content/glossary/ecto.md) |
+| Telemetry | [sites/promo/content/glossary/telemetry.md](../../sites/promo/content/glossary/telemetry.md) |
+| Chaos Engineering | [sites/promo/content/glossary/chaos-engineering.md](../../sites/promo/content/glossary/chaos-engineering.md) |
+| Registry (OTP) | [sites/promo/content/glossary/registry-otp.md](../../sites/promo/content/glossary/registry-otp.md) |
+| Platform Glossary | [docs/PLATFORM_GLOSSARY.md](../../docs/PLATFORM_GLOSSARY.md) |
+
+### Platform Resources
+
+| Resource | Link |
+|----------|------|
+| Platform Documentation | [CLAUDE.md](../../CLAUDE.md) |
+| Apps Overview | [apps/README.md](../README.md) |
+| Agent Registry | [.claude/AGENT_REGISTRY.md](../../.claude/AGENT_REGISTRY.md) |
+| Command Registry | [.claude/COMMAND_REGISTRY.md](../../.claude/COMMAND_REGISTRY.md) |
+| AIAD Standard | [.aiad/README.md](../../.aiad/README.md) |
+| Quality DNA | [.claude/quality-dna/](../../.claude/quality-dna/) |
+| Knowledge Index | [.claude/KNOWLEDGE_INDEX.md](../../.claude/KNOWLEDGE_INDEX.md) |
+
 ---
 
 **CONFIDENTIAL AND PROPRIETARY**

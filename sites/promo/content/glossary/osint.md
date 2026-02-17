@@ -430,8 +430,17 @@ The GARDEN knowledge base contributes 250+ OSINT provider integrations from the 
 
 ## See Also
 
+- [prismatic_osint_core](../../../apps/prismatic_osint_core/README.md) -- Core OSINT engine with multi-adapter collection architecture
+- [prismatic_osint_network](../../../apps/prismatic_osint_network/README.md) -- Network intelligence: DNS, IP, port scanning, service fingerprinting
+- [prismatic_osint_czech_legal](../../../apps/prismatic_osint_czech_legal/README.md) -- Czech legal intelligence: ARES, Commercial Register, Insolvency Register
+- [prismatic_osint_business_financial](../../../apps/prismatic_osint_business_financial/README.md) -- Business and financial intelligence gathering
+- [prismatic_osint_social_media](../../../apps/prismatic_osint_social_media/README.md) -- Social media OSINT collection and analysis
+- [prismatic_osint_eu_institutions](../../../apps/prismatic_osint_eu_institutions/README.md) -- EU institutional data sources
+- [prismatic_osint_monitoring](../../../apps/prismatic_osint_monitoring/README.md) -- Continuous OSINT monitoring and alerting
+- [prismatic_osint_sources](../../../apps/prismatic_osint_sources/README.md) -- OSINT source registry and management
+- [prismatic_perimeter](../../../apps/prismatic_perimeter/README.md) -- EASM consuming OSINT for attack surface discovery
+- [prismatic_hawkeye](../../../apps/prismatic_visitor_intelligence/README.md) -- Visitor intelligence enriched by OSINT data
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
-- [Technologies](@/technologies/_index.md) -- Technology stack details
 - [Agents](@/agents/_index.md) -- OSINT-specialized AIAD agents
 
 ---

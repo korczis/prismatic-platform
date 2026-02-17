@@ -323,6 +323,61 @@ Key takeaways:
 - GitLab CI uses simple command lists, not multiline YAML scalars
 - Multi-stage Docker builds keep production images minimal
 
+## Practical Implementation
+
+### In Prismatic Platform
+
+The development workflow infrastructure spans these applications:
+
+- **prismatic** (`apps/prismatic/`) -- Central mix tasks including `mix quality.gates`, `mix git_trees`, `mix autoevolve`, and `mix autoheal` that drive the session lifecycle
+- **prismatic_claude** (`apps/prismatic_claude/`) -- `PrismaticClaude.SessionLifecycle` (905 lines) manages session hooks and events; `PrismaticClaude.SessionHooks` (522 lines) implements default hook behaviors for session start, pre-command, post-command, and session end phases
+- **prismatic_safety** (`apps/prismatic_safety/`) -- Quality DNA persistence in `.claude/quality-dna/current-state.json` tracks metrics across sessions; Quality Floor Guardian monitors enforcement levels
+- **prismatic_tooling** (`apps/prismatic_tooling/`) -- Developer tooling including Git Trees (`./scripts/git-trees.sh` and `mix git_trees`) for fast codebase navigation at ~80ms
+
+### Code Examples from the Codebase
+
+Session lifecycle hooks are implemented as OTP GenServer calls:
+
+```elixir
+# Session lifecycle triggers (from PrismaticClaude.SessionLifecycle)
+SessionLifecycle.trigger(:session_start)   # mix autoheal.baseline && mix autoevolve status
+SessionLifecycle.trigger(:pre_command)     # mix quality.gates.check --fast
+SessionLifecycle.trigger(:post_command)    # mix autoevolve.scan --quick
+SessionLifecycle.trigger(:session_end)     # mix autoheal.cycle && mix autoevolve.mega
+```
+
+Git hooks are stored in `.githooks/` and activated via:
+
+```bash
+git config core.hooksPath .githooks
+# This enables pre-commit, commit-msg, and pre-push hooks
+```
+
+## See Also
+
+### Related Applications
+- [prismatic_claude](@/apps/prismatic-claude.md) -- Session lifecycle and hook management
+- [prismatic_tooling](@/apps/prismatic-tooling.md) -- Git Trees and developer productivity tools
+- [prismatic_safety](@/apps/prismatic-safety.md) -- Quality gates and floor guardian
+
+### Glossary
+- [Quality DNA](@/glossary/quality-dna.md) -- Persistent quality state tracked across development sessions
+- [Quality Gates](@/glossary/quality-gates.md) -- Automated gates that block non-compliant code
+- [Clean Run](@/glossary/clean-run.md) -- Zero warnings, zero debug logs
+- [Pre-Commit Hooks](@/glossary/pre-commit-hooks.md) -- Local quality enforcement before commits
+- [Session Discipline](@/glossary/session-discipline.md) -- Mandatory protocol for all development sessions
+- [CASCADE](@/glossary/cascade.md) -- Systematic defect category elimination
+- [Autoevolve](@/glossary/autoevolve.md) -- Autonomous platform evolution system
+- [Autoheal](@/glossary/autoheal.md) -- Self-healing infrastructure
+
+### Architecture
+- [Telemetry](@/architecture/telemetry.md) -- Session and quality telemetry events
+
+### Related Academy Topics
+- [Quality Standards](@/academy/quality-standards.md) -- What the quality gates enforce
+- [Self-Evolving Ecosystems](@/academy/evolution-patterns.md) -- How autoevolve and autoheal work
+- [The AIAD Standard](@/academy/aiad-standard.md) -- Specifications that CI validates
+
 ## Next Steps
 
 - [Building Your First Autonomous Agent](@/academy/first-agent.md) -- put the workflow into practice by building a real component

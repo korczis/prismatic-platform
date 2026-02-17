@@ -398,6 +398,77 @@ end
 
 QEVE provides three levels of verification: property-based testing for statistical confidence, Monte Carlo simulation for probabilistic verification, and Lean4 formal proofs for mathematical certainty. Property-based tests generate thousands of random inputs to verify that invariants hold. Monte Carlo simulations test system behavior under realistic random conditions. Lean4 proofs provide mathematical guarantees for critical properties. The Trinity Gate requires formal proofs for critical claims, property tests for all code, and Monte Carlo for stateful systems.
 
+## Practical Implementation
+
+### In Prismatic Platform
+
+Formal verification is implemented across these applications:
+
+- **prismatic_lean4** (`apps/prismatic_lean4/`) -- Lean4 formal proof integration for QEVE Level 3 verification. Contains deduction verification proofs in `priv/deduction_verification/` (hundreds of `.lean` proof files). Bridges Elixir property claims to Lean4 mathematical proofs
+- **prismatic_deduction** (`apps/prismatic_deduction/`) -- Deduction engine for constructing and verifying logical reasoning chains. Supports the structural and logical consistency layers of the Trinity Gate
+- **prismatic_monte_carlo** (`apps/prismatic_monte_carlo/`) -- Monte Carlo simulation engine for QEVE Level 2 probabilistic verification. Runs thousands of random scenarios to test system behavior under varied conditions
+- **prismatic_nabla** (`apps/prismatic_nabla/`) -- NABLA axiom enforcement integrated with QEVE: properties like signal plurality (Axiom 1) and confidence bounds are verified through property-based tests
+- **prismatic_trinity_nexus** (`apps/prismatic_trinity_nexus/`) -- Trinity Gate implementation that delegates to Lean4 for formal necessity checks on critical claims. Houses 629 trinity entities
+
+### Code Examples from the Codebase
+
+Lean4 proof files live in `apps/prismatic_lean4/priv/deduction_verification/`:
+
+```bash
+# Hundreds of formal verification proofs
+ls apps/prismatic_lean4/priv/deduction_verification/ | wc -l
+# => 400+ .lean proof files
+
+# Example proof file structure
+cat apps/prismatic_lean4/priv/deduction_verification/verify_845.lean
+# Contains theorem statements and proofs for system invariants
+```
+
+The QEVE verification pipeline combines all three levels:
+
+```elixir
+# QEVE Level 1: Property-based tests (StreamData)
+# Run with: mix test --only property
+property "score is always between 300 and 900" do
+  check all findings <- list_of(finding_generator()) do
+    {:ok, rating} = Rating.calculate("test.com", findings)
+    assert rating.score >= 300 and rating.score <= 900
+  end
+end
+
+# QEVE Level 2: Monte Carlo simulation
+# Run with: mix test --only monte_carlo
+# 10,000 random scenarios per test
+
+# QEVE Level 3: Lean4 formal proofs
+# Built with: cd apps/prismatic_lean4 && lake build
+```
+
+## See Also
+
+### Related Applications
+- [prismatic_lean4](@/apps/prismatic-lean4.md) -- Lean4 proof infrastructure and deduction verification
+- [prismatic_deduction](@/apps/prismatic-deduction.md) -- Logical deduction engine
+- [prismatic_monte_carlo](@/apps/prismatic-monte-carlo.md) -- Monte Carlo simulation for probabilistic verification
+- [prismatic_nabla](@/apps/prismatic-nabla.md) -- NABLA axiom enforcement integrated with QEVE
+- **prismatic_trinity_nexus** (`apps/prismatic_trinity_nexus/`) -- Trinity Gate formal necessity delegation
+
+### Glossary
+- [Trinity Gate](@/glossary/trinity-gate.md) -- 3-layer validation requiring formal proofs for critical claims
+- [QEVE](@/glossary/qeve.md) -- Quality Evidence Verification Engine
+- [Property-Based Testing](@/glossary/property-based-testing.md) -- Statistical confidence through random input generation
+- [Theorem Proving](@/glossary/theorem-proving.md) -- Mathematical verification of system properties
+- [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework requiring formal verification
+
+### Architecture
+- [NABLA Framework](@/architecture/nabla-framework.md) -- Epistemic framework architecture including QEVE
+
+### Related Academy Topics
+- [Self-Evolving Ecosystems](@/academy/evolution-patterns.md) -- Formal verification of fitness functions
+- [Color Team Security](@/academy/color-team-security.md) -- White Team verification methods
+- [The AIAD Standard](@/academy/aiad-standard.md) -- How verification requirements are specified in agent definitions
+- [NABLA Infinity Axioms](@/academy/nabla-infinity-guide.md) -- Axioms that formal verification proves
+
 ## Next Steps
 
 - [Self-Evolving Agent Ecosystems](@/academy/evolution-patterns.md) -- formal verification of evolutionary fitness functions

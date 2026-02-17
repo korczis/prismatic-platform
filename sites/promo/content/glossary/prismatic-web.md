@@ -316,8 +316,13 @@ export default Hooks;
 
 ## See Also
 
+- [prismatic_web](../../../apps/prismatic_web/README.md) -- Main web application serving LiveView dashboards
+- [prismatic_perimeter](../../../apps/prismatic_perimeter/README.md) -- Backend for security rating dashboards
+- [prismatic_perimeter_web](../../../apps/prismatic_perimeter_web/README.md) -- Perimeter-specific LiveView components
+- [prismatic_hawkeye_web](../../../apps/prismatic_hawkeye_web/README.md) -- Visitor intelligence web interface
+- [prismatic_api](../../../apps/prismatic_api/README.md) -- Companion REST API on port 4004
+- [prismatic_auth](../../../apps/prismatic_auth/README.md) -- Authentication and RBAC for web routes
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
-- [Technologies](@/technologies/_index.md) -- Technology stack details
 - [Apps](@/apps/_index.md) -- Umbrella applications including prismatic_web
 
 ---

@@ -131,10 +131,12 @@ const {
 } = LLMHooks;
 
 import { MonacoEditor } from './hooks/monaco_editor.js';
+import { IdeWorkspace } from './ide/workspace';
 
 const Hooks = {
   DDChart,
   MonacoEditor,
+  IdeWorkspace,
   ContextMenuTrigger: {
     mounted() {
       this.el.addEventListener("contextmenu", (e) => {

@@ -333,6 +333,77 @@ end
 
 NABLA Infinity provides the epistemic foundation that ensures the platform's knowledge quality matches its code quality. The 7 axioms prevent common reasoning failures: single-source bias, contradiction burial, stale evidence, and opaque reasoning. The Trinity Gate adds structural, logical, and formal validation. Together, they ensure that when the platform transitions from exploration to execution, the decision is justified by evidence, not assumption.
 
+## Practical Implementation
+
+### In Prismatic Platform
+
+NABLA Infinity axioms are enforced through these applications:
+
+- **prismatic_nabla** (`apps/prismatic_nabla/`) -- Core implementation of the 7 axioms, belief engine, confidence calculation, and time decay functions. Contains the `PrismaticNabla` facade module for axiom validation and belief formation
+- **prismatic_trinity_nexus** (`apps/prismatic_trinity_nexus/`) -- Trinity Gate implementation with structural consistency (DAG validation), logical consistency (proposition verification), and formal necessity (Lean4 delegation). Houses 629 trinity entities
+- **prismatic_deduction** (`apps/prismatic_deduction/`) -- Formal deduction engine supporting logical reasoning chains with provenance tracking (Axiom 7)
+- **prismatic_lean4** (`apps/prismatic_lean4/`) -- Lean4 formal proof integration for QEVE Level 3 verification, the mathematical certainty layer of the Trinity Gate
+- **prismatic_signals** (`apps/prismatic_signals/`) -- Signal processing infrastructure for plurality enforcement (Axiom 1), source independence weighting (Axiom 6), and contradiction detection (Axiom 2)
+
+### Code Examples from the Codebase
+
+The Addiction Preservation doctrine is implemented as a policy:
+
+```elixir
+# From .aiad/doctrine/addiction-preservation.doctrine.md
+# Contradictions are NEVER silently discarded
+# Both sides preserved until resolution by additional evidence
+
+# Practical pattern in agent code:
+case evaluate_signals(claim, signals) do
+  %{status: :contested, contradictions: contras} ->
+    # Preserve both sides, request additional evidence
+    {:hold, %{contradictions: contras, requires_additional_evidence: true}}
+  %{status: :established, confidence: conf} when conf >= 0.95 ->
+    {:execute, %{confidence: conf}}  # Transition to NO MERCY execution
+end
+```
+
+Confidence thresholds govern the NABLA-to-NM/ND transition:
+
+```elixir
+# Transition protocol
+# EXPLORATION (NABLA: maps uncertainty, preserves contradictions)
+#     |
+# confidence >= 0.95 AND trinity_gate.passed AND axioms_compliant
+#     |
+# EXECUTION (decisive action, complete delivery, NO MERCY enforcement)
+```
+
+## See Also
+
+### Related Applications
+- [prismatic_nabla](@/apps/prismatic-nabla.md) -- Core NABLA Infinity axiom implementation
+- **prismatic_trinity_nexus** (`apps/prismatic_trinity_nexus/`) -- Trinity Gate 3-layer validation
+- [prismatic_deduction](@/apps/prismatic-deduction.md) -- Formal deduction and reasoning chains
+- [prismatic_lean4](@/apps/prismatic-lean4.md) -- Lean4 formal proof verification
+- [prismatic_signals](@/apps/prismatic-signals.md) -- Signal processing for axiom enforcement
+
+### Glossary
+- [NABLA Infinity](@/glossary/nabla-infinity.md) -- The epistemic framework itself
+- [Trinity Gate](@/glossary/trinity-gate.md) -- 3-layer claim validation gate
+- [Signal Plurality](@/glossary/signal-plurality.md) -- Axiom 1: minimum 2 independent signals
+- [Time Decay](@/glossary/time-decay.md) -- Axiom 4: belief freshness enforcement
+- [Provenance Mandatory](@/glossary/provenance-mandatory.md) -- Axiom 7: all beliefs traceable
+- [Confidence Threshold](@/glossary/confidence-threshold.md) -- Context-dependent certainty levels
+- [Cherry Picking](@/glossary/cherry-picking.md) -- Anti-pattern: selecting only supporting evidence
+- [Belief Graph](@/glossary/belief-graph.md) -- DAG structure for structural consistency checking
+- [Theorem Proving](@/glossary/theorem-proving.md) -- Formal verification underlying Trinity Gate
+
+### Architecture
+- [NABLA Framework](@/architecture/nabla-framework.md) -- Architectural overview of the epistemic framework
+
+### Related Academy Topics
+- [Formal Verification with Lean4](@/academy/formal-verification-guide.md) -- The formal proof layer of the Trinity Gate
+- [Color Team Security](@/academy/color-team-security.md) -- NABLA axioms applied to adversarial analysis
+- [Self-Evolving Ecosystems](@/academy/evolution-patterns.md) -- How NABLA governs evolutionary fitness
+- [Quality Standards](@/academy/quality-standards.md) -- NO MERCY execution phase that NABLA transitions into
+
 ## Next Steps
 
 - [Formal Verification with Lean4](@/academy/formal-verification-guide.md) -- the formal proof layer of the Trinity Gate

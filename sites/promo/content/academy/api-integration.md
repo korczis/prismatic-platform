@@ -462,6 +462,76 @@ Key takeaways:
 - Swagger UI available at `/api/swaggerui`
 - Add endpoints by adding public functions to facade modules
 
+## Practical Implementation
+
+### In Prismatic Platform
+
+The auto-introspecting API is built on these applications:
+
+- **prismatic_api** (`apps/prismatic_api/`) -- The standalone Phoenix app running on port 4004. Contains `PrismaticApi.Scanner` for boot-time module introspection, `PrismaticApi.Registry` (ETS-backed) for endpoint storage, `PrismaticApi.DispatchController` for generic routing, and `PrismaticApi.TypeMapper` for Elixir `@spec` to OpenAPI schema conversion. Swagger UI at `/api/swaggerui`
+- **prismatic_perimeter** (`apps/prismatic_perimeter/`) -- Primary facade module whose public functions (`discover/1`, `security_rating/1`, `assess_compliance/2`) are automatically discovered and exposed as REST endpoints
+- **prismatic_dd** (`apps/prismatic_dd/`) -- DD facade module providing `create_case/1`, `add_entity/2`, `investigate/1` exposed automatically via the API
+- **prismatic_auth** (`apps/prismatic_auth/`) -- Authentication infrastructure supporting Bearer token validation, RBAC permissions, and API key management used by `PrismaticApi.Plugs.Auth`
+- **prismatic_web** (`apps/prismatic_web/`) -- Main web app at port 4000, separate from the API. Shares authentication infrastructure with `prismatic_api`
+
+### Code Examples from the Codebase
+
+The auto-introspection architecture:
+
+```elixir
+# At boot, Scanner examines all Prismatic* modules:
+# 1. Module.__info__(:functions)  -> discover public functions
+# 2. Code.fetch_docs/1            -> extract @doc annotations
+# 3. Code.Typespec.fetch_specs/1  -> extract @spec types
+
+# Results stored in ETS and mapped to routes:
+# GET  /api/v1/perimeter/security_rating  (arity 1 -> GET)
+# POST /api/v1/perimeter/discover         (arity 1 -> POST for discovery)
+# POST /api/v1/perimeter/assess_compliance (arity 2 -> POST)
+```
+
+API routes and health check:
+
+```bash
+# Health check (no auth required)
+curl http://localhost:4004/api/v1/health
+
+# List all discovered endpoints
+curl http://localhost:4004/api/v1/endpoints
+
+# OpenAPI 3.0 specification
+curl http://localhost:4004/api/openapi
+
+# Interactive Swagger UI
+open http://localhost:4004/api/swaggerui
+```
+
+## See Also
+
+### Related Applications
+- [prismatic_api](@/apps/prismatic-api.md) -- Auto-introspecting REST gateway
+- [prismatic_perimeter](@/apps/prismatic-perimeter.md) -- EASM facade exposed through API
+- [prismatic_dd](@/apps/prismatic-dd.md) -- DD facade exposed through API
+- [prismatic_auth](@/apps/prismatic-auth.md) -- Authentication and RBAC for API access
+- [prismatic_web](@/apps/prismatic-web.md) -- Main web application (separate from API)
+
+### Glossary
+- [API Gateway](@/glossary/api-gateway.md) -- API routing and management pattern
+- [OpenAPI](@/glossary/openapi.md) -- REST API specification standard
+- [REST API](@/glossary/rest-api.md) -- Representational State Transfer API design
+- [RBAC](@/glossary/rbac.md) -- Role-Based Access Control for API authorization
+- [Rate Limiting](@/glossary/rate-limiting.md) -- Request throttling for API protection
+
+### Architecture
+- [Storage Adapters](@/architecture/storage-adapters.md) -- Data layer behind API responses
+- [Phoenix LiveView](@/architecture/phoenix-liveview.md) -- Alternative to API for real-time interfaces
+
+### Related Academy Topics
+- [Building EASM Features](@/academy/easm-development.md) -- Build features the API exposes
+- [Storage Architecture](@/academy/storage-patterns.md) -- Data layer behind API responses
+- [The AIAD Standard](@/academy/aiad-standard.md) -- How API endpoints map to AIAD commands
+- [LiveView Dashboards](@/academy/liveview-dashboards.md) -- Alternative UI approach to REST API
+
 ## Next Steps
 
 - [Building EASM Features](@/academy/easm-development.md) -- build features that the API exposes

@@ -430,6 +430,69 @@ Key takeaways:
 - Re-index after changes with `./.aiad/bin/aiad index`
 - Keep specifications synchronized with implementations
 
+## Practical Implementation
+
+### In Prismatic Platform
+
+The AIAD standard is implemented through these applications and infrastructure:
+
+- **prismatic_agents** (`apps/prismatic_agents/`) -- Runtime agent registry (`PrismaticAgents.Registry`) that indexes all AIAD agent specifications at startup and provides runtime lookup via `PrismaticAgents.Registry.get_spec/1` and `PrismaticAgents.Registry.list_by_domain/1`
+- **prismatic** (`apps/prismatic/`) -- Houses the `mix git_trees` task and quality mix tasks that validate AIAD compliance. The root coordination app ensures all AIAD specifications are consistent with their implementations
+- **prismatic_api** (`apps/prismatic_api/`) -- AIAD commands map to REST API endpoints through the auto-introspection scanner. `PrismaticApi.Registry` (ETS-backed) links discovered functions to AIAD command specifications
+- **prismatic_safety** (`apps/prismatic_safety/`) -- Enforces the `enforcement` block that every AIAD component must include, connecting each component to the NO MERCY, NO DOUBTS doctrine
+
+### Code Examples from the Codebase
+
+AIAD specifications live in `.aiad/` with strict directory conventions:
+
+```bash
+# AIAD component directories
+.aiad/agents/*.agent.md     # 400+ agent specifications
+.aiad/commands/*.cmd.md      # 210+ command specifications
+.aiad/pipelines/*.pipeline.md # 50+ pipeline specifications
+.aiad/policies/*.policy.md   # 30+ policy specifications
+
+# Rebuild the index after any specification change
+./.aiad/bin/aiad index
+
+# Registries are auto-generated
+.claude/AGENT_REGISTRY.md    # Full agent listing
+.claude/COMMAND_REGISTRY.md  # Full command listing
+```
+
+The enforcement block is mandatory in every specification:
+
+```yaml
+# Required in ALL AIAD components - NO EXCEPTIONS
+enforcement:
+  doctrine: "no-mercy-no-doubts"
+  version: "2.0.0"
+  compliance: mandatory
+```
+
+## See Also
+
+### Related Applications
+- [prismatic_agents](@/apps/prismatic-agents.md) -- Runtime AIAD agent registry and execution
+- [prismatic_api](@/apps/prismatic-api.md) -- AIAD commands exposed as REST endpoints
+- [prismatic_safety](@/apps/prismatic-safety.md) -- AIAD enforcement block validation
+
+### Glossary
+- [AIAD](@/glossary/aiad.md) -- AI Agent Directive standard
+- [Agent](@/glossary/agent.md) -- Autonomous entity performing work
+- [Agent Registry](@/glossary/agent-registry.md) -- Runtime specification lookup
+- [Agent Tier](@/glossary/agent-tier.md) -- L1-L4 authority classification
+- [NO MERCY](@/glossary/no-mercy.md) -- Execution quality doctrine referenced in enforcement blocks
+- [NO DOUBTS](@/glossary/no-doubts.md) -- Decision quality doctrine referenced in enforcement blocks
+- [Quality DNA](@/glossary/quality-dna.md) -- Evolutionary state tracking AIAD compliance
+
+### Related Academy Topics
+- [Multi-Agent Orchestration](@/academy/agent-orchestration.md) -- Coordinating agents defined by AIAD specs
+- [Self-Evolving Ecosystems](@/academy/evolution-patterns.md) -- How AIAD specs evolve over generations
+- [API Integration](@/academy/api-integration.md) -- Exposing AIAD components through REST API
+- [Building Your First Agent](@/academy/first-agent.md) -- Creating an AIAD-compliant agent from scratch
+- [Quality Standards](@/academy/quality-standards.md) -- The enforcement doctrine AIAD references
+
 ## Next Steps
 
 - [Multi-Agent Orchestration Patterns](@/academy/agent-orchestration.md) -- coordinate agents defined by AIAD specs

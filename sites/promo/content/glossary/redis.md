@@ -210,9 +210,11 @@ The platform uses ETS for high-frequency, node-local lookups (agent registries, 
 
 ## See Also
 
-- [Architecture](@/architecture/_index.md) - Platform architecture and data flow patterns
-- [Technologies](@/technologies/_index.md) - Complete technology stack overview
-- [Apps](@/apps/_index.md) - Applications consuming Redis services
+- [prismatic_storage_redis](../../../apps/prismatic_storage_redis/README.md) -- Redis storage adapter
+- [prismatic_storage_core](../../../apps/prismatic_storage_core/README.md) -- Storage behaviour definitions including caching
+- [prismatic_storage_ets](../../../apps/prismatic_storage_ets/README.md) -- In-memory alternative for development
+- [Architecture](@/architecture/_index.md) -- Platform architecture and data flow patterns
+- [Apps](@/apps/_index.md) -- Applications consuming Redis services
 
 ---
 

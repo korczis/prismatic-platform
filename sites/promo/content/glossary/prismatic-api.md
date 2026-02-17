@@ -434,8 +434,13 @@ open http://localhost:4004/api/swaggerui
 
 ## See Also
 
+- [prismatic_api](../../../apps/prismatic_api/README.md) -- Auto-introspecting REST gateway application
+- [prismatic_auth](../../../apps/prismatic_auth/README.md) -- Authentication and authorization for API access
+- [prismatic_web](../../../apps/prismatic_web/README.md) -- Companion web application on port 4000
+- [prismatic_perimeter](../../../apps/prismatic_perimeter/README.md) -- EASM facade exposed through the API
+- [prismatic_storage_ets](../../../apps/prismatic_storage_ets/README.md) -- ETS backing the endpoint registry
+- [prismatic_telemetry](../../../apps/prismatic_telemetry/README.md) -- Telemetry for dispatch latency tracking
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
-- [Technologies](@/technologies/_index.md) -- Technology stack details
 - [Apps](@/apps/_index.md) -- Umbrella applications exposed through the API
 
 ---

@@ -334,6 +334,77 @@ end
 
 The Prismatic storage architecture separates storage concerns into behaviors (traits) and implementations (adapters). Business logic depends only on behaviors, making backend changes a configuration concern. Four production adapters cover relational, key-value, search, and graph storage needs. Contract tests ensure all adapters provide identical behavioral guarantees. The domain router pattern enables using multiple backends simultaneously, routing operations based on data characteristics.
 
+## Practical Implementation
+
+### In Prismatic Platform
+
+The storage architecture spans seven dedicated applications:
+
+- **prismatic_storage_core** (`apps/prismatic_storage_core/`) -- Defines `StorageBehaviour` callbacks (traits), protocols, and contract test macros. All adapters depend on this. Example: `use PrismaticStorage.AdapterContractTest, adapter_module: MyAdapter`
+- **prismatic_storage_ets** (`apps/prismatic_storage_ets/`) -- In-memory ETS adapter for development, caching, and volatile data. Fast (sub-microsecond) but not persistent across restarts
+- **prismatic_storage_ecto** (`apps/prismatic_storage_ecto/`) -- PostgreSQL adapter via Ecto for production-grade persistent storage with ACID transactions, migrations, and query composition
+- **prismatic_storage_meilisearch** (`apps/prismatic_storage_meilisearch/`) -- Full-text search adapter for faceted filtering and instant search. Used by the DD platform for entity search across 122 OSINT sources
+- **prismatic_storage_kuzudb** (`apps/prismatic_storage_kuzudb/`) -- Graph database adapter for relationship traversal, ownership chain analysis, and shared director network queries in due diligence investigations
+- **prismatic_storage_duckdb** (`apps/prismatic_storage_duckdb/`) -- Analytical database adapter for columnar data processing and OLAP queries
+- **prismatic_storage_redis** (`apps/prismatic_storage_redis/`) -- Redis adapter for persistent caching, session storage, and pub/sub message brokering
+- **prismatic_storage** (`apps/prismatic_storage/`) -- Unified storage facade providing domain routing across multiple backends
+
+### Code Examples from the Codebase
+
+The DD platform uses multiple storage backends simultaneously:
+
+```elixir
+# prismatic_dd uses multi-backend storage routing:
+# - PostgreSQL (Ecto) for entity and case persistence
+# - KuzuDB for ownership chains and director networks
+# - Meilisearch for full-text entity search
+# - ETS for hot caches during investigation sessions
+
+# Example: graph traversal for UBO identification
+{:ok, chain} = PrismaticDd.ownership_chain(entity_id, max_depth: 10)
+# Backed by KuzuDB Cypher queries through prismatic_storage_kuzudb
+```
+
+The adapter contract test ensures behavioral equivalence:
+
+```elixir
+# Every adapter MUST pass this contract test
+defmodule MyAdapter.ContractTest do
+  use PrismaticStorage.AdapterContractTest,
+    adapter_module: MyAdapter,
+    init_opts: [name: :test_adapter]
+  # Generates tests for all StorageBehaviour callbacks automatically
+end
+```
+
+## See Also
+
+### Related Applications
+- [prismatic_storage_core](@/apps/prismatic-storage-core.md) -- Core traits and contract test infrastructure
+- [prismatic_storage_ets](@/apps/prismatic-storage-ets.md) -- ETS adapter for volatile data
+- [prismatic_storage_ecto](@/apps/prismatic-storage-ecto.md) -- PostgreSQL adapter for persistent data
+- [prismatic_storage_meilisearch](@/apps/prismatic-storage-meilisearch.md) -- Full-text search adapter
+- [prismatic_storage_kuzudb](@/apps/prismatic-storage-kuzudb.md) -- Graph database adapter
+- [prismatic_storage_duckdb](@/apps/prismatic-storage-duckdb.md) -- Analytical/columnar database adapter
+- [prismatic_storage_redis](@/apps/prismatic-storage-redis.md) -- Redis caching adapter
+
+### Glossary
+- [Adapter Pattern](@/glossary/adapter-pattern.md) -- Design pattern for pluggable implementations
+- [PostgreSQL](@/glossary/postgresql.md) -- Primary relational database
+- [Redis](@/glossary/redis.md) -- In-memory data structure store
+- [KuzuDB](@/glossary/kuzudb.md) -- Embedded graph database
+
+### Architecture
+- [Storage Adapters](@/architecture/storage-adapters.md) -- Architectural overview of the storage layer
+- [PostgreSQL & KuzuDB](@/architecture/postgresql-kuzudb.md) -- Relational and graph storage design
+- [Meilisearch](@/architecture/meilisearch.md) -- Search infrastructure architecture
+
+### Related Academy Topics
+- [DD Investigation Techniques](@/academy/dd-investigation.md) -- Multi-backend storage in due diligence
+- [Building EASM Features](@/academy/easm-development.md) -- Storage patterns for security assessments
+- [OTP Design Patterns](@/academy/otp-fundamentals.md) -- Process patterns behind storage adapters
+- [API Integration](@/academy/api-integration.md) -- Exposing storage operations via REST
+
 ## Next Steps
 
 - [Building LiveView Dashboards](@/academy/liveview-dashboards.md) -- display storage data in real-time interfaces

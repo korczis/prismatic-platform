@@ -147,8 +147,61 @@ config :prismatic_academy,
 - **[Back to Apps Overview](../README.md)**
 
 ---
----
----
+
+## Cross-References
+
+### Related Applications
+
+| App | Relationship | Link |
+|-----|-------------|------|
+| **Prismatic IDE** | Development interface -- Academy katas and coding exercises launch in the IDE; primary development environment for case completion | [app_ide](../app_ide/README.md) |
+| **Prismatic Labs** | Execution environment -- Academy cases execute within Labs sandboxes; Labs provides process isolation, resource monitoring, and audit trails for all interactive content | [prismatic_labs](../prismatic_labs/README.md) |
+| **Prismatic API** | REST gateway -- Academy endpoints are auto-discovered and exposed as REST API on port 4004; API is the interactive documentation source | [prismatic_api](../prismatic_api/README.md) |
+| **Prismatic Auth** | Authorization -- Academy sessions use platform authentication, RBAC, and user identity for progress tracking | [prismatic_auth](../prismatic_auth/README.md) |
+| **Prismatic Safety** | Safety guardrails -- circuit breakers, rate limiting, and quality floor enforcement protect Academy operations | [prismatic_safety](../prismatic_safety/README.md) |
+| **Prismatic Web** | Host application -- Academy UI is mounted as LiveView routes within the web interface on port 4000 | [prismatic_web](../prismatic_web/README.md) |
+| **Prismatic Telemetry** | Observability -- Academy operations emit telemetry events for learning analytics and performance monitoring | [prismatic_telemetry](../prismatic_telemetry/README.md) |
+| **Prismatic Core** | Core traits -- provides fundamental traits, protocols, and utilities used across Academy modules | [prismatic_core](../prismatic_core/README.md) |
+| **Prismatic Lean4** | Formal verification -- Lean4 Labs cases in the Academy use theorem proving and type checking | [prismatic_lean4](../prismatic_lean4/README.md) |
+| **Prismatic Blackboard** | Shared memory -- Blackboard Labs cases leverage the blackboard architecture for multi-agent coordination exercises | [prismatic_blackboard](../prismatic_blackboard/README.md) |
+
+### Architecture Documentation
+
+| Document | Description | Link |
+|----------|-------------|------|
+| Labs Architecture Summary | Architecture of the Labs sandbox system used by Academy cases | [docs/architecture/LABS-ARCHITECTURE-SUMMARY.md](../../docs/architecture/LABS-ARCHITECTURE-SUMMARY.md) |
+| Labs Technical Specifications | Technical specs for execution environments and resource limits | [docs/architecture/LABS-TECHNICAL-SPECIFICATIONS.md](../../docs/architecture/LABS-TECHNICAL-SPECIFICATIONS.md) |
+| Labs Framework Architecture | Detailed framework design for sandboxed execution | [docs/architecture/LABS-FRAMEWORK-ARCHITECTURE.md](../../docs/architecture/LABS-FRAMEWORK-ARCHITECTURE.md) |
+| Cross-Component Integration | Integration patterns across IDE, Labs, Academy, and API | [docs/architecture/cross-component-integration.md](../../docs/architecture/cross-component-integration.md) |
+| IDE LiveView Architecture | IDE LiveView design that Academy katas launch into | [docs/architecture/prompt-ide-liveview.md](../../docs/architecture/prompt-ide-liveview.md) |
+
+### Glossary Terms
+
+| Term | Definition Link |
+|------|----------------|
+| LiveView | [sites/promo/content/glossary/liveview.md](../../sites/promo/content/glossary/liveview.md) |
+| Phoenix | [sites/promo/content/glossary/phoenix.md](../../sites/promo/content/glossary/phoenix.md) |
+| OTP | [sites/promo/content/glossary/otp.md](../../sites/promo/content/glossary/otp.md) |
+| GenServer | [sites/promo/content/glossary/genserver.md](../../sites/promo/content/glossary/genserver.md) |
+| Process Isolation | [sites/promo/content/glossary/process-isolation.md](../../sites/promo/content/glossary/process-isolation.md) |
+| Supervision Tree | [sites/promo/content/glossary/supervision-tree.md](../../sites/promo/content/glossary/supervision-tree.md) |
+| ETS | [sites/promo/content/glossary/ets.md](../../sites/promo/content/glossary/ets.md) |
+| Ecto | [sites/promo/content/glossary/ecto.md](../../sites/promo/content/glossary/ecto.md) |
+| Telemetry | [sites/promo/content/glossary/telemetry.md](../../sites/promo/content/glossary/telemetry.md) |
+| Platform Glossary | [docs/PLATFORM_GLOSSARY.md](../../docs/PLATFORM_GLOSSARY.md) |
+
+### Platform Resources
+
+| Resource | Link |
+|----------|------|
+| Platform Documentation | [CLAUDE.md](../../CLAUDE.md) |
+| Apps Overview | [apps/README.md](../README.md) |
+| Agent Registry | [.claude/AGENT_REGISTRY.md](../../.claude/AGENT_REGISTRY.md) |
+| Command Registry | [.claude/COMMAND_REGISTRY.md](../../.claude/COMMAND_REGISTRY.md) |
+| AIAD Standard | [.aiad/README.md](../../.aiad/README.md) |
+| Quality DNA | [.claude/quality-dna/](../../.claude/quality-dna/) |
+| Knowledge Index | [.claude/KNOWLEDGE_INDEX.md](../../.claude/KNOWLEDGE_INDEX.md) |
+
 ---
 
 **CONFIDENTIAL AND PROPRIETARY**

@@ -294,9 +294,13 @@ end
 
 ## See Also
 
-- [Architecture](@/architecture/_index.md) - Storage architecture and graph database integration
-- [Technologies](@/technologies/_index.md) - Graph database technology stack
-- [Capabilities](@/capabilities/_index.md) - Intelligence and graph analytics capabilities
+- [prismatic_storage_kuzudb](../../../apps/prismatic_storage_kuzudb/README.md) -- KuzuDB storage adapter implementing the graph behaviour
+- [prismatic_storage_core](../../../apps/prismatic_storage_core/README.md) -- Core storage traits and behaviours including Graph
+- [prismatic_power_graph](../../../apps/prismatic_power_graph/README.md) -- Graph analytics and power graph computations
+- [prismatic_perimeter](../../../apps/prismatic_perimeter/README.md) -- Attack surface graph built on KuzuDB
+- [prismatic_osint_core](../../../apps/prismatic_osint_core/README.md) -- OSINT knowledge graph ingestion
+- [Architecture](@/architecture/_index.md) -- Storage architecture and graph database integration
+- [Capabilities](@/capabilities/_index.md) -- Intelligence and graph analytics capabilities
 
 ---
 

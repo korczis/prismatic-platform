@@ -272,8 +272,11 @@ Each layer handles a different failure class. Circuit breakers specifically addr
 
 ## See Also
 
+- [prismatic_ollama](../../../apps/prismatic_ollama/README.md) -- Circuit breaker for Ollama connection failures
+- [prismatic_claude](../../../apps/prismatic_claude/README.md) -- Circuit breaker in SessionLifecycle GenServer
+- [prismatic_supervisor](../../../apps/prismatic_supervisor/README.md) -- Supervision with circuit breaker integration
+- [prismatic_crawler](../../../apps/prismatic_crawler/README.md) -- Web crawler with circuit breaker for target sites
 - [Architecture](@/architecture/_index.md) -- Platform resilience architecture
-- [Technologies](@/technologies/_index.md) -- OTP and BEAM technology details
 - [Capabilities](@/capabilities/_index.md) -- Platform fault tolerance capabilities
 
 ---
