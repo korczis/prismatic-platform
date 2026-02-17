@@ -4,6 +4,12 @@ defmodule PrismaticDd.PersistenceTest do
   alias PrismaticDd.Persistence
   alias PrismaticOsintCore.Schemas.Finding
 
+  setup do
+    # Configure Ecto sandbox for test isolation
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Prismatic.Repo)
+    :ok
+  end
+
   @test_session_state %{
     id: nil,
     status: :completed,
