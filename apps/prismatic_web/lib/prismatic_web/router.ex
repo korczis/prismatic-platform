@@ -334,10 +334,10 @@ defmodule PrismaticWeb.Router do
     live "/auth/mfa/verify", Auth.MfaVerifyLive, :index
     get "/auth/mfa/complete", AuthController, :mfa_complete
 
-    # HAWKEYE HEADLESS MODE - All UI routes removed per HEADLESS_ARCHITECTURE.md
-    # API-only backend service - no UI components
+    # HAWKEYE HEADLESS MODE - Redirects to Visitor Intelligence dashboard
+    # API-only backend service - no dedicated UI components
     # See /api/v1/visitor-intelligence/* for API endpoints
-    # NOTE: Root "/" route handled by LandingController above (UI_PREVIEW mode)
+    get "/hawkeye", PageController, :hawkeye_redirect
 
     get "/visitors", PageController, :visitors_redirect
 

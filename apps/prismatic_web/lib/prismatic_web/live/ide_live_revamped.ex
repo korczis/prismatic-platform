@@ -55,6 +55,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   alias PrismaticClaude.Bridges.McpConnector
   alias PrismaticWeb.Components.DashboardCards
   alias PrismaticWeb.Contexts.AgentRegistry
+  alias PrismaticWeb.Contexts.PowerGraph
 
   require Logger
 
@@ -136,6 +137,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
 
      # Theme
      |> assign(:theme, "dark")
+     |> assign(:graph_stats, PowerGraph.get_statistics())
      |> assign(:loading, false)}
   end
 
@@ -1244,6 +1246,19 @@ defmodule PrismaticWeb.IdeLiveRevamped do
     <div class="space-y-4">
       <h3 class="text-lg font-semibold text-white mb-4">Relations Graph</h3>
 
+      <div class="grid grid-cols-2 gap-4 mb-6">
+        <div class="bg-indigo-500/10 border border-indigo-500/20 rounded-lg p-4">
+          <div class="text-sm text-indigo-400 mb-1">Total Nodes</div>
+          <div class="text-2xl font-bold text-white">{@graph_stats.node_count}</div>
+          <div class="text-xs text-gray-500 mt-1">Entities in Graph</div>
+        </div>
+        <div class="bg-purple-500/10 border border-purple-500/20 rounded-lg p-4">
+          <div class="text-sm text-purple-400 mb-1">Total Edges</div>
+          <div class="text-2xl font-bold text-white">{@graph_stats.edge_count}</div>
+          <div class="text-xs text-gray-500 mt-1">Relationships</div>
+        </div>
+      </div>
+
       <div class="bg-white/[0.03] rounded-lg p-8 text-center">
         <canvas
           id="relations-graph"
@@ -1253,7 +1268,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
         >
         </canvas>
         <p class="mt-4 text-sm text-gray-400">
-          Graph visualization will appear here
+          Last Updated: {@graph_stats.last_updated || "Never"}
         </p>
       </div>
     </div>

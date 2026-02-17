@@ -17,6 +17,7 @@ defmodule PrismaticWeb.Components.DataTables do
   """
 
   use PrismaticWeb, :html
+  alias Phoenix.LiveView.JS
 
   @doc """
   Renders an advanced data table with full functionality.
@@ -209,7 +210,7 @@ defmodule PrismaticWeb.Components.DataTables do
                 
     <!-- Row actions -->
                 <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                  <.row_actions_dropdown row={row} index={index} />
+                  <.row_actions_dropdown row={row} index={index} table_id={@id} />
                 </td>
               </tr>
             <% end %>
@@ -463,7 +464,7 @@ defmodule PrismaticWeb.Components.DataTables do
     <div class="relative">
       <button
         id={"#{@table_id}-export-dropdown"}
-        data-dropdown-toggle={"#{@table_id}-export-menu"}
+        phx-click={toggle_dropdown("#{@table_id}-export-menu")}
         class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-gray-200 bg-white/[0.03] text-gray-400 border-white/5 hover:bg-white/5 hover:text-white focus:ring-white/10 transition-colors duration-200"
         type="button"
       >
@@ -530,7 +531,7 @@ defmodule PrismaticWeb.Components.DataTables do
     <div class="relative">
       <button
         id={"#{@table_id}-bulk-actions"}
-        data-dropdown-toggle={"#{@table_id}-bulk-menu"}
+        phx-click={toggle_dropdown("#{@table_id}-bulk-menu")}
         class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-gray-200 bg-white/[0.03] text-gray-400 border-white/5 hover:bg-white/5 hover:text-white focus:ring-white/10 transition-colors duration-200"
         type="button"
       >
@@ -568,8 +569,8 @@ defmodule PrismaticWeb.Components.DataTables do
     ~H"""
     <div class="relative">
       <button
-        id={"row-actions-#{@index}"}
-        data-dropdown-toggle={"row-menu-#{@index}"}
+        id={"#{@table_id}-row-actions-#{@index}"}
+        phx-click={toggle_dropdown("#{@table_id}-row-menu-#{@index}")}
         class="inline-flex items-center p-1 text-sm font-medium text-center text-gray-500 hover:text-gray-200 rounded-lg focus:outline-none text-gray-400 hover:text-gray-100"
         type="button"
       >
@@ -579,7 +580,7 @@ defmodule PrismaticWeb.Components.DataTables do
       </button>
 
       <div
-        id={"row-menu-#{@index}"}
+        id={"#{@table_id}-row-menu-#{@index}"}
         class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 bg-white/5"
       >
         <ul class="py-2 text-sm text-gray-200">
@@ -692,4 +693,13 @@ defmodule PrismaticWeb.Components.DataTables do
 
   defp format_percentage(value) when is_binary(value), do: value
   defp format_percentage(_), do: "N/A"
+
+  defp toggle_dropdown(id) do
+    JS.toggle(
+      to: "##{id}",
+      in: {"ease-out duration-100", "opacity-0 scale-95", "opacity-100 scale-100"},
+      out: {"ease-in duration-75", "opacity-100 scale-100", "opacity-0 scale-95"}
+    )
+  end
 end
+

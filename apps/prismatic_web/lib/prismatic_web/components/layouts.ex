@@ -166,7 +166,8 @@ defmodule PrismaticWeb.Layouts do
 
   # Determines if a sidebar link is active by checking the current_page assign
   # against a list of matching page atoms, or by checking the current URI against
-  # a path prefix.
+  # a path prefix. Falls back to current_route (from SocialMetaHook) and
+  # conn.request_path for initial page renders.
   @spec sidebar_active?(map(), String.t(), list(atom())) :: boolean()
   defp sidebar_active?(assigns, href_prefix, page_atoms) do
     current_page = assigns[:current_page]
@@ -174,10 +175,10 @@ defmodule PrismaticWeb.Layouts do
     if current_page && current_page in page_atoms do
       true
     else
-      current_uri = assigns[:current_uri] || ""
+      uri = resolve_current_uri(assigns)
 
-      is_binary(current_uri) && current_uri != "" &&
-        String.starts_with?(current_uri, href_prefix)
+      is_binary(uri) && uri != "" &&
+        String.starts_with?(uri, href_prefix)
     end
   end
 
@@ -190,10 +191,26 @@ defmodule PrismaticWeb.Layouts do
     if current_page && current_page in page_atoms do
       true
     else
-      current_uri = assigns[:current_uri] || ""
+      uri = resolve_current_uri(assigns)
 
-      is_binary(current_uri) && current_uri != "" &&
-        Enum.any?(href_prefixes, &String.starts_with?(current_uri, &1))
+      is_binary(uri) && uri != "" &&
+        Enum.any?(href_prefixes, &String.starts_with?(uri, &1))
     end
   end
+
+  # Resolves the current URI from multiple possible sources in priority order:
+  # 1. current_uri (set by SocialMetaHook or LiveView mount)
+  # 2. current_route (set by SocialMetaHook)
+  # 3. conn.request_path (available during initial dead render)
+  @spec resolve_current_uri(map()) :: String.t()
+  defp resolve_current_uri(assigns) do
+    assigns[:current_uri] ||
+      assigns[:current_route] ||
+      extract_conn_path(assigns) ||
+      ""
+  end
+
+  @spec extract_conn_path(map()) :: String.t() | nil
+  defp extract_conn_path(%{conn: %{request_path: path}}) when is_binary(path), do: path
+  defp extract_conn_path(_assigns), do: nil
 end

@@ -28,6 +28,15 @@ defmodule PrismaticWeb.PageController do
   end
 
   @doc """
+  Redirect /hawkeye to visitor intelligence dashboard.
+  Hawkeye is now headless - this provides a friendly redirect.
+  """
+  @spec hawkeye_redirect(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def hawkeye_redirect(conn, _params) do
+    redirect(conn, to: "/visitor-intelligence")
+  end
+
+  @doc """
   Redirect /visitors to the actual dashboard location.
   Convenience route for HAWKEYE mode.
   """

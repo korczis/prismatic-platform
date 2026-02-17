@@ -8,7 +8,7 @@ defmodule PrismaticWeb.SidebarNavigationTest do
   3. Does not produce redirect loops
   4. Returns valid HTML content
 
-  Coverage: ALL 33 sidebar links across 8 sections.
+  Coverage: ALL 36 sidebar links across 8 sections.
   Policy: page-load-performance.policy.md
   """
 
@@ -68,6 +68,7 @@ defmodule PrismaticWeb.SidebarNavigationTest do
 
   @main_links [
     {"/dashboard", "Dashboard"},
+    {"/intelligence", "Intelligence Command Center"},
     {"/home", "Home"}
   ]
 
@@ -98,7 +99,8 @@ defmodule PrismaticWeb.SidebarNavigationTest do
   @learning_links [
     {"/academy", "Academy Overview"},
     {"/academy/cases", "Academy Cases"},
-    {"/labs", "Labs"}
+    {"/labs", "Labs"},
+    {"/glossary", "Glossary"}
   ]
 
   @security_links [
@@ -114,7 +116,8 @@ defmodule PrismaticWeb.SidebarNavigationTest do
     {"/mcp", "MCP"},
     {"/blackboard", "Blackboard"},
     {"/analytics/dashboard", "Analytics Dashboard"},
-    {"/commits", "Commits"}
+    {"/commits", "Commits"},
+    {"/api", "API"}
   ]
 
   @tools_links [
@@ -164,6 +167,7 @@ defmodule PrismaticWeb.SidebarNavigationTest do
   describe "MAIN section - HTTP accessibility" do
     for {path, label} <- [
           {"/dashboard", "Dashboard"},
+          {"/intelligence", "Intelligence Command Center"},
           {"/home", "Home"}
         ] do
       @tag :sidebar
@@ -220,7 +224,8 @@ defmodule PrismaticWeb.SidebarNavigationTest do
     for {path, label} <- [
           {"/academy", "Academy Overview"},
           {"/academy/cases", "Academy Cases"},
-          {"/labs", "Labs"}
+          {"/labs", "Labs"},
+          {"/glossary", "Glossary"}
         ] do
       @tag :sidebar
       test "#{label} (#{path}) renders or redirects", %{conn: conn} do
@@ -255,7 +260,8 @@ defmodule PrismaticWeb.SidebarNavigationTest do
           {"/kernel", "Kernel"},
           {"/mcp", "MCP"},
           {"/blackboard", "Blackboard"},
-          {"/commits", "Commits"}
+          {"/commits", "Commits"},
+          {"/api", "API"}
         ] do
       @tag :sidebar
       test "#{label} (#{path}) renders or redirects", %{conn: conn} do
@@ -384,8 +390,8 @@ defmodule PrismaticWeb.SidebarNavigationTest do
 
       total = length(@all_sidebar_links)
 
-      assert total == 33,
-             "Expected 33 sidebar links, found #{total}. " <>
+      assert total == 36,
+             "Expected 36 sidebar links, found #{total}. " <>
                "Sidebar may have changed - update @all_sidebar_links."
     end
 

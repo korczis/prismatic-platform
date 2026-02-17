@@ -19,14 +19,34 @@ defmodule PrismaticWeb.OsintLive do
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
+    if connected?(socket), do: send(self(), :load_data)
+
     socket =
       socket
       |> assign(:page_title, "OSINT Intelligence Hub")
+      |> assign(:recent_reports, [])
+      |> assign(:active_analyses, [])
+      |> assign(:system_stats, %{total_reports: 0, active_analyses: 0, data_sources: 0})
+      |> assign(:investigations_count, 0)
+      |> assign(:active_agents_count, 0)
+      |> assign(:loading, true)
+
+    {:ok, socket}
+  end
+
+  @impl true
+  @spec handle_info(term(), term()) :: term()
+  def handle_info(:load_data, socket) do
+    socket =
+      socket
       |> assign(:recent_reports, get_recent_reports())
       |> assign(:active_analyses, get_active_analyses())
       |> assign(:system_stats, get_system_stats())
+      |> assign(:investigations_count, get_investigations_count())
+      |> assign(:active_agents_count, get_active_agents_count())
+      |> assign(:loading, false)
 
-    {:ok, socket}
+    {:noreply, socket}
   end
 
   @impl true
@@ -74,14 +94,14 @@ defmodule PrismaticWeb.OsintLive do
                 class="inline-flex items-center text-xs text-amber-400 hover:text-amber-300"
               >
                 <.icon name="hero-document-magnifying-glass" class="w-3 h-3 mr-1" />
-                {get_investigations_count()} Active Cases
+                {@investigations_count} Active Cases
               </.link>
               <.link
                 navigate="/agents"
                 class="inline-flex items-center text-xs text-purple-400 hover:text-purple-300"
               >
                 <.icon name="hero-user-group" class="w-3 h-3 mr-1" />
-                {get_active_agents_count()} Agents Ready
+                {@active_agents_count} Agents Ready
               </.link>
               <.link
                 navigate="/osint/eu/providers"
