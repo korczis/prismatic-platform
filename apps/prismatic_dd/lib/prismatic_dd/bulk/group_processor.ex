@@ -425,13 +425,30 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
         ico -> Map.put(pg_data, :ico, to_string(ico))
       end
 
-    case type do
-      :person ->
-        PrismaticPowerGraph.create_czech_person(name, pg_data)
+    try do
+      case type do
+        :person ->
+          person_data =
+            pg_data
+            |> Map.put(:jmeno, name)
+            |> Map.put(:prijmeni, Map.get(seed_entity, :surname, ""))
 
-      :company ->
-        ico = Map.get(seed_entity, :ico, name)
-        PrismaticPowerGraph.create_czech_company(to_string(ico), pg_data)
+          PrismaticPowerGraph.create_czech_person(name, person_data)
+
+        :company ->
+          ico = Map.get(seed_entity, :ico, name)
+
+          company_data =
+            pg_data
+            |> Map.put(:nazev, name)
+            |> Map.put(:dic, Map.get(seed_entity, :dic, ""))
+
+          PrismaticPowerGraph.create_czech_company(to_string(ico), company_data)
+      end
+    catch
+      :exit, reason ->
+        Logger.warning("[GroupProcessor] PowerGraph unavailable for #{name}: #{inspect(reason)}")
+        {:ok, :power_graph_unavailable}
     end
   end
 
@@ -610,8 +627,8 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
 
   @spec entity_checkpoint_key(map()) :: String.t()
   defp entity_checkpoint_key(seed_entity) do
-    name = Map.fetch!(seed_entity, :name)
-    type = Map.fetch!(seed_entity, :type)
+    name = Map.get(seed_entity, :name, "unknown")
+    type = Map.get(seed_entity, :type, :unknown)
 
     key_base =
       case Map.get(seed_entity, :ico) do

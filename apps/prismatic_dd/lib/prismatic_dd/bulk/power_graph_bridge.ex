@@ -609,11 +609,11 @@ defmodule PrismaticDd.Bulk.PowerGraphBridge do
     position_lower = String.downcase(position)
 
     cond do
-      String.contains?(position_lower, ["ceo", "ředitel", "director", "předseda"]) ->
-        :director_of
-
-      String.contains?(position_lower, ["board", "rada", "správní", "dozorčí"]) ->
+      String.contains?(position_lower, ["board", "rada", "správní", "spravni", "dozorčí", "dozorci"]) ->
         :board_of
+
+      String.contains?(position_lower, ["ceo", "ředitel", "reditel", "director", "předseda", "predseda"]) ->
+        :director_of
 
       true ->
         :board_of

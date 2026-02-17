@@ -158,9 +158,9 @@ jobs:
         run: |
           echo "🚀 Promoting to full production..."
           flyctl scale count 2 --region fra
+          echo "✅ Production deployment complete"
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-          echo "✅ Production deployment complete"
 
   # ===========================================================================
   # Rollback (on failure)
@@ -179,9 +179,9 @@ jobs:
           echo "🚨 Rolling back..."
           PREV=$(flyctl releases --json | jq -r '.[1].version')
           flyctl releases rollback $PREV --yes
+          sleep 60
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-          sleep 60
 
           for i in $(seq 1 30); do
             if curl -f --max-time 30 https://prismatic.fly.dev/health; then

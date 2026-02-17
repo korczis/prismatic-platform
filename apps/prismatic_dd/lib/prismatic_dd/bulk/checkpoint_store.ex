@@ -177,9 +177,7 @@ defmodule PrismaticDd.Bulk.CheckpointStore do
   @spec pending_entities(group_name()) :: {:ok, [String.t()]} | {:error, :invalid_group}
   def pending_entities(group) when is_atom(group) do
     with :ok <- validate_group(group) do
-      entities =
-        match_spec_for_group_status(group, :pending)
-        |> :ets.select(@ets_table)
+      entities = :ets.select(@ets_table, match_spec_for_group_status(group, :pending))
 
       {:ok, entities}
     end
