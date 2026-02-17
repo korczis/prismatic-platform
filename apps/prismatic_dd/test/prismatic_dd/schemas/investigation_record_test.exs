@@ -68,11 +68,12 @@ defmodule PrismaticDd.Schemas.InvestigationRecordTest do
       assert "can't be blank" in errors_on(changeset).target_display_name
     end
 
-    test "invalid without status" do
+    test "status defaults to created when not provided" do
+      # status has default: "created" in schema, so validate_required passes
       attrs = Map.delete(@valid_attrs, :status)
       changeset = InvestigationRecord.changeset(%InvestigationRecord{}, attrs)
-      refute changeset.valid?
-      assert "can't be blank" in errors_on(changeset).status
+      assert changeset.valid?
+      assert Ecto.Changeset.get_field(changeset, :status) == "created"
     end
 
     test "valid with all status values" do

@@ -4,11 +4,9 @@ defmodule PrismaticDd.IntakeCaseTest do
   alias PrismaticDd.IntakeCase
 
   setup do
-    # Clean up ETS table before each test
-    if :ets.whereis(:prismatic_dd_intake_cases) != :undefined do
-      :ets.delete_all_objects(:prismatic_dd_intake_cases)
-    end
-
+    # Ensure ETS table exists and is clean before each test
+    IntakeCase.init()
+    :ets.delete_all_objects(:prismatic_dd_intake_cases)
     :ok
   end
 
@@ -183,11 +181,11 @@ defmodule PrismaticDd.IntakeCaseTest do
     end
 
     test "returns all cases in most recent first order" do
-      # Create cases with slight delay to ensure different timestamps
+      # Create cases with 1.1s delay to ensure different second-precision timestamps
       {:ok, case1} = IntakeCase.create(%{"deal_name" => "Deal 1"})
-      Process.sleep(10)
+      Process.sleep(1100)
       {:ok, case2} = IntakeCase.create(%{"deal_name" => "Deal 2"})
-      Process.sleep(10)
+      Process.sleep(1100)
       {:ok, case3} = IntakeCase.create(%{"deal_name" => "Deal 3"})
 
       cases = IntakeCase.list()
@@ -293,6 +291,9 @@ defmodule PrismaticDd.IntakeCaseTest do
 
   describe "edge cases and robustness" do
     test "handles concurrent access to ETS table" do
+      # Ensure table exists before spawning concurrent tasks
+      IntakeCase.init()
+
       tasks =
         for i <- 1..20 do
           Task.async(fn ->
