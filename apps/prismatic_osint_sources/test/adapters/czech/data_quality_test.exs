@@ -34,7 +34,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.DataQualityTest do
     end
 
     test "rejects non-string input" do
-      assert {:error, :invalid_format} = DataQuality.validate_ico(12345678)
+      assert {:error, :invalid_format} = DataQuality.validate_ico(12_345_678)
     end
   end
 
