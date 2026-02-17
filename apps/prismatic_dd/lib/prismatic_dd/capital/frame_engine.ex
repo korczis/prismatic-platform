@@ -54,7 +54,7 @@ defmodule PrismaticDd.Capital.FrameEngine do
     reputational = compute_reputational_instability(normalized)
     recommendation = derive_recommendation(structural, reputational)
 
-    %Frame{
+    frame = %Frame{
       case_id: case_id,
       generated_at: now,
       inputs_hash: hash,
@@ -68,6 +68,23 @@ defmodule PrismaticDd.Capital.FrameEngine do
       insufficiency: insufficient,
       insufficiency_reasons: reasons
     }
+
+    :telemetry.execute(
+      [:prismatic, :dd, :capital, :frame_generated],
+      %{
+        structural_fragility_score: structural,
+        reputational_instability_score: reputational,
+        red_flag_count: length(frame.red_flags)
+      },
+      %{
+        case_id: case_id,
+        inputs_hash: hash,
+        recommendation: recommendation,
+        insufficiency: insufficient
+      }
+    )
+
+    frame
   end
 
   @doc """

@@ -220,11 +220,35 @@ defmodule Prismatic.Supervisors.InfrastructureSupervisor do
   defp req_finch_pools do
     %{
       :default => [
-        size: 32,
+        # 50 connections per pool for production throughput
+        size: 50,
+        # 8 pools for parallel workloads
         count: 8,
+        # HTTP/2 for multiplexing on external APIs
+        protocol: :http2,
         conn_opts: [
           timeout: 30_000,
           receive_timeout: 30_000
+        ]
+      ],
+      # Dedicated pool for Ollama (local, high-timeout)
+      "http://localhost:11434" => [
+        size: 10,
+        count: 4,
+        protocol: :http1,
+        conn_opts: [
+          timeout: 120_000,
+          receive_timeout: 120_000
+        ]
+      ],
+      # Dedicated pool for Meilisearch (local, fast)
+      "http://localhost:7700" => [
+        size: 20,
+        count: 4,
+        protocol: :http1,
+        conn_opts: [
+          timeout: 10_000,
+          receive_timeout: 10_000
         ]
       ]
     }
