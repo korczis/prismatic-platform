@@ -27,7 +27,6 @@ defmodule PrismaticStorageKuzudb.Seeds.CzechSeedLoader do
   }
 
   @default_batch_size 100
-  @max_retries 1
 
   # Entity type to KuzuDB table mapping
   @entity_table_mapping %{
@@ -283,9 +282,6 @@ defmodule PrismaticStorageKuzudb.Seeds.CzechSeedLoader do
           {:error, reason} ->
             {:error, [{:cypher_execution_error, inspect(reason), transaction_cypher}]}
         end
-
-      {:error, errors} ->
-        {:error, errors}
     end
   end
 

@@ -235,7 +235,7 @@ defmodule PrismaticStorageKuzudb.Seeds do
   Returns entity/edge counts, loaded datasets, and metadata.
   """
   @spec status(adapter(), keyword()) :: {:ok, status_result()} | {:error, term()}
-  def status(adapter, opts \\ []) do
+  def status(_adapter, _opts \\ []) do
     # Implementation will query KuzuDB for current state
     # TODO: Implement status checking logic
     {:ok, %{
@@ -257,7 +257,7 @@ defmodule PrismaticStorageKuzudb.Seeds do
   - `:force` - Skip confirmation prompt (default: false)
   """
   @spec reset(adapter(), keyword()) :: :ok | {:error, term()}
-  def reset(adapter, opts \\ []) do
+  def reset(_adapter, _opts \\ []) do
     # Implementation will drop tables or truncate data
     # TODO: Implement reset logic
     :ok
@@ -295,7 +295,7 @@ defmodule PrismaticStorageKuzudb.Seeds do
     end
   end
 
-  defp maybe_update_metadata(adapter, dataset, version, dry_run) do
+  defp maybe_update_metadata(_adapter, _dataset, _version, dry_run) do
     if dry_run do
       :ok
     else

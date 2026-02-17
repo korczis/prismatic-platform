@@ -216,9 +216,6 @@ defmodule PrismaticPowerGraph.VersionedStore.Coordinator do
     case discover_all_entities() do
       {:ok, discovery_results} ->
         {:reply, {:ok, discovery_results}, state}
-
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
     end
   end
 

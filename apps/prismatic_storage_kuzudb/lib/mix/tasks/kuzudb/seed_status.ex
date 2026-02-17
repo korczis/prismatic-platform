@@ -175,7 +175,7 @@ defmodule Mix.Tasks.Kuzudb.Seed.Status do
 
   defp get_seed_metadata(adapter) do
     case PrismaticStorageKuzudb.query(adapter, "MATCH (m:SeedMetadata) RETURN m;") do
-      {:ok, result} ->
+      {:ok, _result} ->
         # Parse metadata from result
         %{
           last_loaded: DateTime.utc_now(),

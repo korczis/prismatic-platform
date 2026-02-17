@@ -212,14 +212,6 @@ defmodule PrismaticPowerGraph.KuzuSync do
         }
 
         {:reply, {:ok, sync_stats}, updated_state}
-
-      {:error, reason} ->
-        updated_state = %{new_state |
-          sync_status: :error,
-          error_count: new_state.error_count + 1
-        }
-
-        {:reply, {:error, reason}, updated_state}
     end
   end
 
@@ -265,9 +257,6 @@ defmodule PrismaticPowerGraph.KuzuSync do
           case perform_incremental_sync(state.adapter, state.last_sync, state.batch_size) do
             {:ok, sync_stats} ->
               Logger.debug("Background incremental sync completed: #{inspect(sync_stats)}")
-
-            {:error, reason} ->
-              Logger.warning("Background incremental sync failed: #{inspect(reason)}")
           end
         end)
 
