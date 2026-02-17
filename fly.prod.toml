@@ -1,6 +1,17 @@
+# =============================================================================
 # Production Environment Configuration for Prismatic Platform
+# =============================================================================
 # Deploy with: fly deploy --config fly.prod.toml
-# App: prismatic-prod (NEW deployment)
+# App: prismatic-prod
+#
+# Atomic Deployment Strategy:
+#   - Rolling deployment for zero-downtime updates
+#   - Dual health checks (liveness + readiness) for atomic validation
+#   - Graceful shutdown with 30s drain period
+#   - Release command runs migrations before traffic switch
+#   - min_machines_running=1 for canary, scaled to 2 after health gate
+# =============================================================================
+
 app = 'prismatic-prod'
 primary_region = 'fra'
 
@@ -11,10 +22,14 @@ primary_region = 'fra'
     NODE_ENV = "production"
 
 [deploy]
+  # Rolling deployment for zero-downtime updates
+  # New machines start and pass health checks before old ones are drained
   strategy = 'rolling'
   kill_signal = 'SIGTERM'
   kill_timeout = '30s'
   wait_timeout = '5m'
+  # Release command runs migrations atomically before traffic switch
+  # If migration fails, deployment is aborted (no traffic to new version)
   release_command = '/app/bin/migrate'
 
 [env]
@@ -27,6 +42,8 @@ primary_region = 'fra'
   # Database Connection Pool
   POOL_SIZE = '20'
   DB_POOL_SIZE = '20'
+  DB_QUEUE_TARGET = '5000'
+  DB_TIMEOUT = '30000'
 
   # Phoenix
   PHOENIX_SERVE_ENDPOINTS = 'true'
@@ -38,19 +55,21 @@ primary_region = 'fra'
   DNS_CLUSTER_QUERY = 'prismatic-prod.internal'
   LIBCLUSTER_DEBUG = 'false'
 
-  # External Services (using new app names)
+  # External Services
   MEILISEARCH_URL = 'http://prismatic-meili-prod.internal:7700'
 
   # Security
   SECRET_KEY_BASE_REQUIRED = 'true'
+  FORCE_SSL = 'true'
 
-  # Monitoring
+  # Monitoring & Observability
   TELEMETRY_ENABLED = 'true'
   METRICS_ENABLED = 'true'
   ERROR_TRACKER_ENABLED = 'true'
   LOG_LEVEL = 'info'
+  APM_ENABLED = 'true'
 
-  # Stripe disabled for now
+  # Feature Flags
   STRIPE_ENABLED = 'false'
 
 # Persistent Volume
@@ -58,14 +77,18 @@ primary_region = 'fra'
   source = 'prismatic_prod_data'
   destination = '/app/data'
   initial_size = '5gb'
+  snapshot_retention = 7
 
-# HTTP Service
+# =============================================================================
+# HTTP Service Configuration
+# =============================================================================
 [http_service]
   internal_port = 8080
   force_https = true
   auto_stop_machines = false
   auto_start_machines = true
-  min_machines_running = 1  # Start with 1 for cost savings, scale up later
+  # Start with 1 for canary phase; atomic-deploy scales to 2 after health gate
+  min_machines_running = 1
   processes = ['app']
 
   [http_service.concurrency]
@@ -73,15 +96,41 @@ primary_region = 'fra'
     hard_limit = 1000
     soft_limit = 750
 
+  # ---------------------------------------------------------------------------
+  # Health Checks (Dual-Check Strategy for Atomic Deployment)
+  # ---------------------------------------------------------------------------
+
+  # Liveness Check - Fast, minimal check for basic responsiveness
+  # Used by: Fly.io proxy for machine replacement, Phase 1 health gate
+  # Checks: Application process running and responding to HTTP
   [[http_service.checks]]
     interval = '15s'
     timeout = '5s'
-    grace_period = '180s'  # Longer grace for initial deploy and startup
+    grace_period = '180s'
     method = 'GET'
     path = '/health/live'
     protocol = 'http'
 
-# VM Configuration (start smaller, scale up as needed)
+  # Readiness Check - Thorough check including database and dependencies
+  # Used by: Load balancer routing decisions, Phase 2 health gate
+  # Checks: Database connectivity, memory usage, dependency health
+  [[http_service.checks]]
+    interval = '30s'
+    timeout = '10s'
+    grace_period = '120s'
+    method = 'GET'
+    path = '/health/ready'
+    protocol = 'http'
+
+# =============================================================================
+# Process Groups
+# =============================================================================
+[processes]
+  app = '/app/bin/prismatic start'
+
+# =============================================================================
+# VM Configuration
+# =============================================================================
 [[vm]]
   memory = '2gb'
   cpu_kind = 'shared'
