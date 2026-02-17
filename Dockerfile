@@ -72,11 +72,13 @@ COPY apps/prismatic_web/lib apps/prismatic_web/lib
 RUN cd apps/prismatic_web/assets && npm run deploy
 
 # =============================================================================
-# STAGE 2b: Build Promo Site (TEMPORARILY DISABLED)
+# STAGE 2b: Build Promo Site with Zola
 # =============================================================================
-# FROM node:20-bookworm-slim AS promo
-# WORKDIR /app
-# RUN mkdir -p /app/promo-output && echo '<!DOCTYPE html><html><head><title>Promo</title></head><body><h1>Promo Site</h1></body></html>' > /app/promo-output/index.html
+FROM ghcr.io/getzola/zola:v0.19.2 AS promo
+
+WORKDIR /app
+COPY sites/promo /app
+RUN zola build --output-dir /app/promo-output
 
 # =============================================================================
 # STAGE 3: Compile + Release (single stage with _build cache)
@@ -95,8 +97,7 @@ RUN rm -rf apps/prismatic_property_intelligence
 COPY --from=assets /app/apps/prismatic_web/priv/static apps/prismatic_web/priv/static
 
 # Copy promo site into priv/static/promo for PromoSite plug
-# COPY --from=promo /app/promo-output apps/prismatic_web/priv/static/promo
-RUN mkdir -p apps/prismatic_web/priv/static/promo && echo '<!DOCTYPE html><html><head><title>Promo</title></head><body><h1>Promo Site</h1></body></html>' > apps/prismatic_web/priv/static/promo/index.html
+COPY --from=promo /app/promo-output apps/prismatic_web/priv/static/promo
 
 # Compile deps + app + digest + release in single RUN with cached _build
 # _build cache persists between Docker builds -> deps stay compiled
