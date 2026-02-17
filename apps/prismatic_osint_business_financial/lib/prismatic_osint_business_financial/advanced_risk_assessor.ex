@@ -778,8 +778,7 @@ defmodule PrismaticOsintBusinessFinancial.AdvancedRiskAssessor do
              name: :reputation_findings,
              category: :adverse_media,
              score: max_risk,
-             description:
-               "#{length(reputation_findings)} high/critical reputation findings",
+             description: "#{length(reputation_findings)} high/critical reputation findings",
              evidence: nil,
              confidence: 0.65
            }
@@ -995,7 +994,8 @@ defmodule PrismaticOsintBusinessFinancial.AdvancedRiskAssessor do
             severity: :blocker,
             code: "FATF_BLACK_LIST",
             description: "Entity in FATF black-listed jurisdiction",
-            action_required: "Enhanced due diligence mandatory. Senior management approval required."
+            action_required:
+              "Enhanced due diligence mandatory. Senior management approval required."
           }
           | flags
         ]
@@ -1027,7 +1027,8 @@ defmodule PrismaticOsintBusinessFinancial.AdvancedRiskAssessor do
             severity: :warning,
             code: "NO_UBO_DATA",
             description: "Ultimate beneficial ownership information unavailable",
-            action_required: "Request UBO declaration from entity. Cannot complete EDD without ownership data."
+            action_required:
+              "Request UBO declaration from entity. Cannot complete EDD without ownership data."
           }
           | flags
         ]
@@ -1134,7 +1135,7 @@ defmodule PrismaticOsintBusinessFinancial.AdvancedRiskAssessor do
     confidences = Enum.map(dimensions, fn {_key, dim} -> dim.confidence end)
 
     if confidences != [] do
-      Enum.sum(confidences) / length(confidences)
+      (Enum.sum(confidences) / length(confidences))
       |> Float.round(3)
     else
       0.5
@@ -1152,8 +1153,7 @@ defmodule PrismaticOsintBusinessFinancial.AdvancedRiskAssessor do
       jurisdiction: get_first_value(all_metadata, :jurisdiction, "unknown"),
       status: get_first_value(all_metadata, :status, "unknown"),
       filings: Map.get(all_metadata, :filings, []) |> List.flatten(),
-      persons_with_significant_control:
-        Map.get(all_metadata, :psc, []) |> List.flatten(),
+      persons_with_significant_control: Map.get(all_metadata, :psc, []) |> List.flatten(),
       officers: Map.get(all_metadata, :officers, []) |> List.flatten(),
       sanctions_screening: %{match: false}
     }
