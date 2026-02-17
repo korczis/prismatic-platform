@@ -518,8 +518,6 @@ defmodule PrismaticWeb.Router do
     live "/ide", IdeLive, :index
     live "/ide/:pane", IdeLive, :pane
 
-
-
     live "/adapters", AdapterLive, :index
     live "/adapters/new", AdapterCreationLive, :new
     live "/adapters/status", AdapterLive, :status

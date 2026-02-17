@@ -255,9 +255,14 @@ defmodule PrismaticApi.Discovery.Inspector do
 
   defp has_moduledoc?(module) do
     case Code.fetch_docs(module) do
-      {:docs_v1, _, _, _, %{"en" => doc}, _, _} when is_binary(doc) and doc != "" -> true
-      {:docs_v1, _, _, _, moduledoc, _, _} when moduledoc != :hidden and moduledoc != :none -> true
-      _ -> false
+      {:docs_v1, _, _, _, %{"en" => doc}, _, _} when is_binary(doc) and doc != "" ->
+        true
+
+      {:docs_v1, _, _, _, moduledoc, _, _} when moduledoc != :hidden and moduledoc != :none ->
+        true
+
+      _ ->
+        false
     end
   rescue
     _ -> false

@@ -49,7 +49,8 @@ defmodule PrismaticPowerGraph.VersionedStore.Coordinator do
   @doc """
   Updates an entity with changes, creating a new version.
   """
-  @spec update_entity(Entity.entity_id(), keyword()) :: {:ok, {String.t(), Entity.entity()}} | {:error, term()}
+  @spec update_entity(Entity.entity_id(), keyword()) ::
+          {:ok, {String.t(), Entity.entity()}} | {:error, term()}
   def update_entity(entity_id, updates) do
     GenServer.call(__MODULE__, {:update_entity, entity_id, updates})
   end
@@ -57,7 +58,8 @@ defmodule PrismaticPowerGraph.VersionedStore.Coordinator do
   @doc """
   Lists all entities of a specific type.
   """
-  @spec list_entities_by_type(Entity.entity_type()) :: {:ok, [Entity.entity_id()]} | {:error, term()}
+  @spec list_entities_by_type(Entity.entity_type()) ::
+          {:ok, [Entity.entity_id()]} | {:error, term()}
   def list_entities_by_type(entity_type) do
     GenServer.call(__MODULE__, {:list_entities_by_type, entity_type})
   end
@@ -89,7 +91,8 @@ defmodule PrismaticPowerGraph.VersionedStore.Coordinator do
   @doc """
   Batch operation: puts multiple entities in parallel.
   """
-  @spec batch_put_entities(%{Entity.entity_id() => Entity.entity()}) :: {:ok, map()} | {:error, term()}
+  @spec batch_put_entities(%{Entity.entity_id() => Entity.entity()}) ::
+          {:ok, map()} | {:error, term()}
   def batch_put_entities(entities_map) do
     GenServer.call(__MODULE__, {:batch_put_entities, entities_map}, 60_000)
   end
@@ -235,9 +238,10 @@ defmodule PrismaticPowerGraph.VersionedStore.Coordinator do
   # Private helper functions
 
   defp track_store_access(state, entity_id) do
-    %{state |
-      active_stores: MapSet.put(state.active_stores, entity_id),
-      store_stats: update_store_access_stats(state.store_stats, entity_id)
+    %{
+      state
+      | active_stores: MapSet.put(state.active_stores, entity_id),
+        store_stats: update_store_access_stats(state.store_stats, entity_id)
     }
   end
 
@@ -369,8 +373,18 @@ defmodule PrismaticPowerGraph.VersionedStore.Coordinator do
   end
 
   defp discover_all_entities do
-    entity_types = [:jurisdiction, :person, :company, :organization, :political_party,
-                    :government_body, :eu_institution, :parliament_member, :senator, :minister]
+    entity_types = [
+      :jurisdiction,
+      :person,
+      :company,
+      :organization,
+      :political_party,
+      :government_body,
+      :eu_institution,
+      :parliament_member,
+      :senator,
+      :minister
+    ]
 
     discovery_results =
       entity_types
@@ -392,11 +406,12 @@ defmodule PrismaticPowerGraph.VersionedStore.Coordinator do
         {_type, {:error, _}}, acc -> acc
       end)
 
-    {:ok, %{
-      by_type: discovery_results,
-      total_entities: total_entities,
-      discovered_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       by_type: discovery_results,
+       total_entities: total_entities,
+       discovered_at: DateTime.utc_now()
+     }}
   end
 
   defp calculate_comprehensive_statistics(state) do
@@ -423,7 +438,8 @@ defmodule PrismaticPowerGraph.VersionedStore.Coordinator do
 
   defp perform_cleanup(state) do
     # Get list of all currently running stores
-    _active_pids = Registry.select(PrismaticPowerGraph.Registry, [{{:"$1", :"$2", :"$3"}, [], [:"$2"]}])
+    _active_pids =
+      Registry.select(PrismaticPowerGraph.Registry, [{{:"$1", :"$2", :"$3"}, [], [:"$2"]}])
 
     # Check which stores are idle and can be cleaned up
     idle_threshold = Application.get_env(:prismatic_power_graph, :idle_threshold_minutes, 30)
@@ -460,19 +476,21 @@ defmodule PrismaticPowerGraph.VersionedStore.Coordinator do
       state.active_stores
       |> MapSet.difference(MapSet.new(idle_stores))
 
-    %{state |
-      store_stats: new_store_stats,
-      active_stores: new_active_stores,
-      last_cleanup: DateTime.utc_now()
+    %{
+      state
+      | store_stats: new_store_stats,
+        active_stores: new_active_stores,
+        last_cleanup: DateTime.utc_now()
     }
   end
 
   defp update_statistics(state) do
     case FileLayout.get_statistics() do
       {:ok, stats} ->
-        %{state |
-          total_entities: stats.entities.total_entities,
-          total_versions: stats.entities.total_versions
+        %{
+          state
+          | total_entities: stats.entities.total_entities,
+            total_versions: stats.entities.total_versions
         }
 
       {:error, _reason} ->
@@ -492,12 +510,16 @@ defmodule PrismaticPowerGraph.VersionedStore.Coordinator do
   end
 
   defp schedule_statistics_update do
-    interval_ms = Application.get_env(:prismatic_power_graph, :statistics_update_interval_ms, 60_000) # 1 minute
+    # 1 minute
+    interval_ms =
+      Application.get_env(:prismatic_power_graph, :statistics_update_interval_ms, 60_000)
+
     Process.send_after(self(), :update_statistics, interval_ms)
   end
 
   defp schedule_cleanup_check do
-    interval_ms = Application.get_env(:prismatic_power_graph, :cleanup_check_interval_ms, 300_000) # 5 minutes
+    # 5 minutes
+    interval_ms = Application.get_env(:prismatic_power_graph, :cleanup_check_interval_ms, 300_000)
     Process.send_after(self(), :cleanup_check, interval_ms)
   end
 end

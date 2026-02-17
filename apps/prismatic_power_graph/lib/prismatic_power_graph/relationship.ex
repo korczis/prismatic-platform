@@ -109,10 +109,14 @@ defmodule PrismaticPowerGraph.Relationship do
   @spec new_ownership(Entity.entity_id(), Entity.entity_id(), ownership_relationship(), keyword()) ::
           {:ok, relationship()} | {:error, term()}
   def new_ownership(owner_id, target_id, ownership_data, opts \\ []) do
-    properties = Map.merge(%{
-      "ownership_type" => "equity",
-      "verified" => false
-    }, ownership_data)
+    properties =
+      Map.merge(
+        %{
+          "ownership_type" => "equity",
+          "verified" => false
+        },
+        ownership_data
+      )
 
     confidence = calculate_ownership_confidence(ownership_data)
 
@@ -128,25 +132,38 @@ defmodule PrismaticPowerGraph.Relationship do
         confidence: confidence,
         ref: "ownership/#{owner_id}/#{target_id}"
       },
-      metadata: Map.merge(%{
-        "relationship_category" => "ownership",
-        "economic_impact" => "high"
-      }, Keyword.get(opts, :metadata, %{}))
+      metadata:
+        Map.merge(
+          %{
+            "relationship_category" => "ownership",
+            "economic_impact" => "high"
+          },
+          Keyword.get(opts, :metadata, %{})
+        )
     )
   end
 
   @doc """
   Creates an employment/board relationship.
   """
-  @spec new_employment(Entity.entity_id(), Entity.entity_id(), employment_relationship(), keyword()) ::
+  @spec new_employment(
+          Entity.entity_id(),
+          Entity.entity_id(),
+          employment_relationship(),
+          keyword()
+        ) ::
           {:ok, relationship()} | {:error, term()}
   def new_employment(person_id, organization_id, employment_data, opts \\ []) do
     relationship_type = determine_employment_type(employment_data.position)
 
-    properties = Map.merge(%{
-      "verified" => false,
-      "current" => employment_data[:end_date] == nil
-    }, employment_data)
+    properties =
+      Map.merge(
+        %{
+          "verified" => false,
+          "current" => employment_data[:end_date] == nil
+        },
+        employment_data
+      )
 
     strength = calculate_position_strength(employment_data.position)
 
@@ -166,10 +183,14 @@ defmodule PrismaticPowerGraph.Relationship do
         confidence: 0.85,
         ref: "employment/#{person_id}/#{organization_id}"
       },
-      metadata: Map.merge(%{
-        "relationship_category" => "employment",
-        "hierarchy_level" => classify_position_level(employment_data.position)
-      }, Keyword.get(opts, :metadata, %{}))
+      metadata:
+        Map.merge(
+          %{
+            "relationship_category" => "employment",
+            "hierarchy_level" => classify_position_level(employment_data.position)
+          },
+          Keyword.get(opts, :metadata, %{})
+        )
     )
   end
 
@@ -181,18 +202,24 @@ defmodule PrismaticPowerGraph.Relationship do
   def new_political(person_id, institution_id, political_data, opts \\ []) do
     relationship_type = determine_political_type(political_data.role)
 
-    properties = Map.merge(%{
-      "verified" => true,
-      "public_role" => true,
-      "current" => political_data[:term_end] == nil or
-                   Date.compare(political_data.term_end, Date.utc_today()) == :gt
-    }, political_data)
+    properties =
+      Map.merge(
+        %{
+          "verified" => true,
+          "public_role" => true,
+          "current" =>
+            political_data[:term_end] == nil or
+              Date.compare(political_data.term_end, Date.utc_today()) == :gt
+        },
+        political_data
+      )
 
     strength = calculate_political_strength(political_data.role)
 
     new(relationship_type, person_id, institution_id,
       properties: properties,
-      confidence: 0.95, # High confidence for official political roles
+      # High confidence for official political roles
+      confidence: 0.95,
       strength: strength,
       validity_period: %{
         start_date: political_data[:term_start],
@@ -207,11 +234,15 @@ defmodule PrismaticPowerGraph.Relationship do
         confidence: 0.95,
         ref: "political/#{political_data.role}/#{person_id}"
       },
-      metadata: Map.merge(%{
-        "relationship_category" => "political",
-        "power_level" => classify_political_power(political_data.role),
-        "public_visibility" => "high"
-      }, Keyword.get(opts, :metadata, %{}))
+      metadata:
+        Map.merge(
+          %{
+            "relationship_category" => "political",
+            "power_level" => classify_political_power(political_data.role),
+            "public_visibility" => "high"
+          },
+          Keyword.get(opts, :metadata, %{})
+        )
     )
   end
 
@@ -236,8 +267,16 @@ defmodule PrismaticPowerGraph.Relationship do
   """
   @spec validate_relationship(relationship()) :: :ok | {:error, term()}
   def validate_relationship(relationship) do
-    required_fields = [:id, :type, :from_entity_id, :to_entity_id,
-                       :confidence, :visibility_scope, :created_at, :evidence_ref]
+    required_fields = [
+      :id,
+      :type,
+      :from_entity_id,
+      :to_entity_id,
+      :confidence,
+      :visibility_scope,
+      :created_at,
+      :evidence_ref
+    ]
 
     with :ok <- validate_required_fields(relationship, required_fields),
          :ok <- validate_relationship_type(relationship.type),
@@ -263,9 +302,10 @@ defmodule PrismaticPowerGraph.Relationship do
   # Private helper functions
 
   defp generate_id(type, from_id, to_id) do
-    hash = :crypto.hash(:sha256, "#{type}:#{from_id}:#{to_id}")
-    |> Base.encode16(case: :lower)
-    |> String.slice(0, 12)
+    hash =
+      :crypto.hash(:sha256, "#{type}:#{from_id}:#{to_id}")
+      |> Base.encode16(case: :lower)
+      |> String.slice(0, 12)
 
     "rel-#{type}-#{hash}"
   end
@@ -281,7 +321,8 @@ defmodule PrismaticPowerGraph.Relationship do
     }
   end
 
-  defp calculate_ownership_confidence(%{ownership_percentage: percentage}) when is_number(percentage) do
+  defp calculate_ownership_confidence(%{ownership_percentage: percentage})
+       when is_number(percentage) do
     cond do
       percentage >= 50.0 -> 0.95
       percentage >= 25.0 -> 0.85
@@ -289,6 +330,7 @@ defmodule PrismaticPowerGraph.Relationship do
       true -> 0.65
     end
   end
+
   defp calculate_ownership_confidence(_), do: 0.7
 
   defp determine_employment_type(position) when is_binary(position) do
@@ -301,6 +343,7 @@ defmodule PrismaticPowerGraph.Relationship do
       true -> :works_at
     end
   end
+
   defp determine_employment_type(_), do: :works_at
 
   defp calculate_position_strength(position) when is_binary(position) do
@@ -314,6 +357,7 @@ defmodule PrismaticPowerGraph.Relationship do
       true -> 0.5
     end
   end
+
   defp calculate_position_strength(_), do: 0.5
 
   defp classify_position_level(position) when is_binary(position) do
@@ -327,6 +371,7 @@ defmodule PrismaticPowerGraph.Relationship do
       true -> "staff"
     end
   end
+
   defp classify_position_level(_), do: "unknown"
 
   defp determine_political_type(role) when is_binary(role) do
@@ -341,6 +386,7 @@ defmodule PrismaticPowerGraph.Relationship do
       true -> :member_of
     end
   end
+
   defp determine_political_type(_), do: :member_of
 
   defp calculate_political_strength(role) when is_binary(role) do
@@ -355,19 +401,30 @@ defmodule PrismaticPowerGraph.Relationship do
       true -> 0.6
     end
   end
+
   defp calculate_political_strength(_), do: 0.6
 
   defp classify_political_power(role) when is_binary(role) do
     role_lower = String.downcase(role)
 
     cond do
-      String.contains?(role_lower, ["president", "prezident", "prime minister", "premiér"]) -> "supreme"
-      String.contains?(role_lower, ["minister", "ministr"]) -> "high"
-      String.contains?(role_lower, ["senator", "mp", "poslanec"]) -> "medium"
-      String.contains?(role_lower, ["mayor", "starosta"]) -> "regional"
-      true -> "low"
+      String.contains?(role_lower, ["president", "prezident", "prime minister", "premiér"]) ->
+        "supreme"
+
+      String.contains?(role_lower, ["minister", "ministr"]) ->
+        "high"
+
+      String.contains?(role_lower, ["senator", "mp", "poslanec"]) ->
+        "medium"
+
+      String.contains?(role_lower, ["mayor", "starosta"]) ->
+        "regional"
+
+      true ->
+        "low"
     end
   end
+
   defp classify_political_power(_), do: "unknown"
 
   defp validate_required_fields(relationship, required_fields) do
@@ -380,9 +437,24 @@ defmodule PrismaticPowerGraph.Relationship do
   end
 
   defp validate_relationship_type(type) do
-    valid_types = [:advises, :associated_with, :board_of, :involved_in, :located_in,
-                   :owns, :works_at, :controls, :director_of, :member_of, :represents,
-                   :appointed_by, :reports_to, :successor_of, :contracted_with, :funded_by]
+    valid_types = [
+      :advises,
+      :associated_with,
+      :board_of,
+      :involved_in,
+      :located_in,
+      :owns,
+      :works_at,
+      :controls,
+      :director_of,
+      :member_of,
+      :represents,
+      :appointed_by,
+      :reports_to,
+      :successor_of,
+      :contracted_with,
+      :funded_by
+    ]
 
     if type in valid_types do
       :ok
@@ -398,6 +470,7 @@ defmodule PrismaticPowerGraph.Relationship do
       {:error, {:invalid_confidence_range, confidence}}
     end
   end
+
   defp validate_confidence(confidence), do: {:error, {:invalid_confidence_type, confidence}}
 
   defp validate_entity_ids(from_id, to_id) do
@@ -420,5 +493,6 @@ defmodule PrismaticPowerGraph.Relationship do
       fields -> {:error, {:invalid_evidence_ref, missing: fields}}
     end
   end
+
   defp validate_evidence_ref(_), do: {:error, {:invalid_evidence_ref, "must be a map"}}
 end

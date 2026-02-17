@@ -63,7 +63,8 @@ defmodule PrismaticPowerGraphTest do
       # Update entity
       assert {:ok, {new_version_id, updated_entity}} =
                PrismaticPowerGraph.update_entity(entity.id,
-                 metadata: %{"verified" => true, "updated_by" => "test"})
+                 metadata: %{"verified" => true, "updated_by" => "test"}
+               )
 
       assert new_version_id != entity.id
       assert updated_entity.metadata["verified"] == true

@@ -79,7 +79,8 @@ defmodule PrismaticPowerGraph.VersionedStore do
   @doc """
   Updates the current entity with changes, creating a new version.
   """
-  @spec update_entity(entity_id(), keyword()) :: {:ok, {version_id(), entity_data()}} | {:error, term()}
+  @spec update_entity(entity_id(), keyword()) ::
+          {:ok, {version_id(), entity_data()}} | {:error, term()}
   def update_entity(entity_id, updates) do
     case ensure_started(entity_id) do
       {:ok, pid} -> GenServer.call(pid, {:update_entity, updates})
@@ -112,7 +113,8 @@ defmodule PrismaticPowerGraph.VersionedStore do
   @doc """
   Compares two versions and returns the differences.
   """
-  @spec compare_versions(entity_id(), version_id(), version_id()) :: {:ok, map()} | {:error, term()}
+  @spec compare_versions(entity_id(), version_id(), version_id()) ::
+          {:ok, map()} | {:error, term()}
   def compare_versions(entity_id, version1, version2) do
     case ensure_started(entity_id) do
       {:ok, pid} -> GenServer.call(pid, {:compare_versions, version1, version2})
@@ -211,24 +213,29 @@ defmodule PrismaticPowerGraph.VersionedStore do
          version_id <- FileLayout.generate_version_id(),
          :ok <- persist_version_to_disk(state.entity_id, version_id, validated_data),
          :ok <- update_current_pointer(state.entity_id, version_id, validated_data) do
-
-      new_state = %{updated_state |
-        current_version: version_id,
-        current_data: validated_data,
-        version_cache: Map.put(updated_state.version_cache, version_id, validated_data),
-        metadata: update_metadata_for_new_version(updated_state.metadata, version_id, validated_data),
-        dirty: true
+      new_state = %{
+        updated_state
+        | current_version: version_id,
+          current_data: validated_data,
+          version_cache: Map.put(updated_state.version_cache, version_id, validated_data),
+          metadata:
+            update_metadata_for_new_version(updated_state.metadata, version_id, validated_data),
+          dirty: true
       }
 
       broadcast_version_created(state.entity_id, version_id, validated_data)
 
-      :telemetry.execute([:prismatic_power_graph, :version, :created], %{
-        version_count: map_size(new_state.version_cache)
-      }, %{
-        entity_id: state.entity_id,
-        entity_type: state.entity_type,
-        version_id: version_id
-      })
+      :telemetry.execute(
+        [:prismatic_power_graph, :version, :created],
+        %{
+          version_count: map_size(new_state.version_cache)
+        },
+        %{
+          entity_id: state.entity_id,
+          entity_type: state.entity_type,
+          version_id: version_id
+        }
+      )
 
       {:reply, {:ok, version_id}, new_state}
     else
@@ -284,7 +291,6 @@ defmodule PrismaticPowerGraph.VersionedStore do
 
     with {:ok, data1} <- get_version_from_cache_or_disk(version1, updated_state),
          {:ok, data2} <- get_version_from_cache_or_disk(version2, updated_state) do
-
       diff = calculate_version_diff(data1, data2)
       {:reply, {:ok, diff}, updated_state}
     else
@@ -360,7 +366,6 @@ defmodule PrismaticPowerGraph.VersionedStore do
          {:ok, metadata_path} <- FileLayout.entity_path(entity_id, :metadata),
          {:ok, current_data} <- AtomicWriter.read_json_file(current_path),
          {:ok, metadata} <- AtomicWriter.read_json_file(metadata_path) do
-
       current_version = metadata["current_version"]
 
       state = %{
@@ -452,7 +457,8 @@ defmodule PrismaticPowerGraph.VersionedStore do
       removed: find_removed_fields(data1, data2),
       changed: find_changed_fields(data1, data2),
       summary: %{
-        total_changes: 0, # Will be calculated
+        # Will be calculated
+        total_changes: 0,
         timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
       }
     }
@@ -480,9 +486,11 @@ defmodule PrismaticPowerGraph.VersionedStore do
   end
 
   defp find_changed_fields(old_data, new_data) do
-    common_keys = Map.keys(old_data) |> MapSet.new()
-                  |> MapSet.intersection(MapSet.new(Map.keys(new_data)))
-                  |> MapSet.to_list()
+    common_keys =
+      Map.keys(old_data)
+      |> MapSet.new()
+      |> MapSet.intersection(MapSet.new(Map.keys(new_data)))
+      |> MapSet.to_list()
 
     common_keys
     |> Enum.filter(fn key ->
@@ -526,7 +534,8 @@ defmodule PrismaticPowerGraph.VersionedStore do
   end
 
   defp schedule_cleanup do
-    cleanup_interval = Application.get_env(:prismatic_power_graph, :cleanup_interval_ms, 300_000) # 5 minutes
+    # 5 minutes
+    cleanup_interval = Application.get_env(:prismatic_power_graph, :cleanup_interval_ms, 300_000)
     Process.send_after(self(), :cleanup, cleanup_interval)
   end
 

@@ -81,29 +81,64 @@ defmodule PrismaticPowerGraph.FileLayout do
 
   @impl true
   def handle_call({:entity_path, entity_id, :current}, _from, state) do
-    path = Path.join([state.base_path, "entities", extract_type_from_id(entity_id), entity_id, "current.json"])
+    path =
+      Path.join([
+        state.base_path,
+        "entities",
+        extract_type_from_id(entity_id),
+        entity_id,
+        "current.json"
+      ])
+
     {:reply, {:ok, path}, state}
   end
 
   def handle_call({:entity_path, entity_id, :metadata}, _from, state) do
-    path = Path.join([state.base_path, "entities", extract_type_from_id(entity_id), entity_id, "metadata.json"])
+    path =
+      Path.join([
+        state.base_path,
+        "entities",
+        extract_type_from_id(entity_id),
+        entity_id,
+        "metadata.json"
+      ])
+
     {:reply, {:ok, path}, state}
   end
 
   def handle_call({:entity_path, entity_id, :versions_dir}, _from, state) do
-    path = Path.join([state.base_path, "entities", extract_type_from_id(entity_id), entity_id, "versions"])
+    path =
+      Path.join([
+        state.base_path,
+        "entities",
+        extract_type_from_id(entity_id),
+        entity_id,
+        "versions"
+      ])
+
     {:reply, {:ok, path}, state}
   end
 
   def handle_call({:entity_path, entity_id, {:version, version_id}}, _from, state) do
-    versions_dir = Path.join([state.base_path, "entities", extract_type_from_id(entity_id), entity_id, "versions"])
+    versions_dir =
+      Path.join([
+        state.base_path,
+        "entities",
+        extract_type_from_id(entity_id),
+        entity_id,
+        "versions"
+      ])
+
     path = Path.join([versions_dir, "#{version_id}.json"])
     {:reply, {:ok, path}, state}
   end
 
   def handle_call({:relationship_path, relationship_id, :current}, _from, state) do
     type_dir = extract_relationship_type_dir(relationship_id)
-    path = Path.join([state.base_path, "relationships", type_dir, relationship_id, "current.json"])
+
+    path =
+      Path.join([state.base_path, "relationships", type_dir, relationship_id, "current.json"])
+
     {:reply, {:ok, path}, state}
   end
 
@@ -145,10 +180,12 @@ defmodule PrismaticPowerGraph.FileLayout do
     case File.ls(entities_dir) do
       {:ok, files} ->
         # Filter out non-directories and system files
-        entity_ids = Enum.filter(files, fn file ->
-          path = Path.join([entities_dir, file])
-          File.dir?(path) and not String.starts_with?(file, ".")
-        end)
+        entity_ids =
+          Enum.filter(files, fn file ->
+            path = Path.join([entities_dir, file])
+            File.dir?(path) and not String.starts_with?(file, ".")
+          end)
+
         {:reply, {:ok, entity_ids}, state}
 
       {:error, :enoent} ->
@@ -169,6 +206,7 @@ defmodule PrismaticPowerGraph.FileLayout do
           |> Enum.filter(&String.ends_with?(&1, ".json"))
           |> Enum.map(&Path.rootname/1)
           |> Enum.sort()
+
         {:reply, {:ok, versions}, state}
 
       {:error, :enoent} ->
@@ -189,7 +227,10 @@ defmodule PrismaticPowerGraph.FileLayout do
   @doc """
   Gets the file path for an entity.
   """
-  @spec entity_path(Entity.entity_id(), :current | :metadata | :versions_dir | {:version, String.t()}) ::
+  @spec entity_path(
+          Entity.entity_id(),
+          :current | :metadata | :versions_dir | {:version, String.t()}
+        ) ::
           entity_path_result()
   def entity_path(entity_id, type) do
     GenServer.call(__MODULE__, {:entity_path, entity_id, type})
@@ -198,7 +239,10 @@ defmodule PrismaticPowerGraph.FileLayout do
   @doc """
   Gets the file path for a relationship.
   """
-  @spec relationship_path(Relationship.relationship_id(), :current | :versions_dir | {:version, String.t()}) ::
+  @spec relationship_path(
+          Relationship.relationship_id(),
+          :current | :versions_dir | {:version, String.t()}
+        ) ::
           relationship_path_result()
   def relationship_path(relationship_id, type) do
     GenServer.call(__MODULE__, {:relationship_path, relationship_id, type})
@@ -268,12 +312,23 @@ defmodule PrismaticPowerGraph.FileLayout do
     ]
 
     # Create entity type directories
-    entity_types = [:jurisdiction, :person, :company, :organization, :political_party,
-                    :government_body, :eu_institution, :parliament_member, :senator, :minister]
+    entity_types = [
+      :jurisdiction,
+      :person,
+      :company,
+      :organization,
+      :political_party,
+      :government_body,
+      :eu_institution,
+      :parliament_member,
+      :senator,
+      :minister
+    ]
 
-    entity_directories = Enum.map(entity_types, fn type ->
-      Path.join([base_path, "entities", Atom.to_string(type)])
-    end)
+    entity_directories =
+      Enum.map(entity_types, fn type ->
+        Path.join([base_path, "entities", Atom.to_string(type)])
+      end)
 
     all_directories = directories ++ entity_directories
 
@@ -315,6 +370,7 @@ defmodule PrismaticPowerGraph.FileLayout do
     case Jason.encode(data, pretty: true) do
       {:ok, json} ->
         File.write(path, json)
+
       {:error, reason} ->
         {:error, {:json_encode_failed, reason}}
     end
@@ -359,17 +415,20 @@ defmodule PrismaticPowerGraph.FileLayout do
           path = Path.join([entities_dir, dir])
           File.dir?(path) and dir != "index"
         end)
-        |> Enum.reduce(%{total_entities: 0, total_versions: 0, total_size_bytes: 0, by_type: %{}}, fn type_dir, acc ->
-          type_path = Path.join([entities_dir, type_dir])
-          type_stats = calculate_type_statistics(type_path)
+        |> Enum.reduce(
+          %{total_entities: 0, total_versions: 0, total_size_bytes: 0, by_type: %{}},
+          fn type_dir, acc ->
+            type_path = Path.join([entities_dir, type_dir])
+            type_stats = calculate_type_statistics(type_path)
 
-          %{
-            total_entities: acc.total_entities + type_stats.entity_count,
-            total_versions: acc.total_versions + type_stats.version_count,
-            total_size_bytes: acc.total_size_bytes + type_stats.size_bytes,
-            by_type: Map.put(acc.by_type, type_dir, type_stats)
-          }
-        end)
+            %{
+              total_entities: acc.total_entities + type_stats.entity_count,
+              total_versions: acc.total_versions + type_stats.version_count,
+              total_size_bytes: acc.total_size_bytes + type_stats.size_bytes,
+              by_type: Map.put(acc.by_type, type_dir, type_stats)
+            }
+          end
+        )
 
       {:error, _} ->
         %{total_entities: 0, total_versions: 0, total_size_bytes: 0, by_type: %{}}
@@ -384,7 +443,8 @@ defmodule PrismaticPowerGraph.FileLayout do
           path = Path.join([relationships_dir, dir])
           File.dir?(path)
         end)
-        |> Enum.reduce(%{total_relationships: 0, total_size_bytes: 0, by_type: %{}}, fn type_dir, acc ->
+        |> Enum.reduce(%{total_relationships: 0, total_size_bytes: 0, by_type: %{}}, fn type_dir,
+                                                                                        acc ->
           type_path = Path.join([relationships_dir, type_dir])
           {:ok, entities} = File.ls(type_path)
           count = length(entities)
@@ -412,6 +472,7 @@ defmodule PrismaticPowerGraph.FileLayout do
           entity_dirs
           |> Enum.reduce(0, fn entity_dir, acc ->
             versions_path = Path.join([type_path, entity_dir, "versions"])
+
             case File.ls(versions_path) do
               {:ok, versions} -> acc + length(versions)
               {:error, _} -> acc
@@ -433,6 +494,7 @@ defmodule PrismaticPowerGraph.FileLayout do
         files
         |> Enum.reduce(0, fn file, acc ->
           file_path = Path.join([dir_path, file])
+
           case File.stat(file_path) do
             {:ok, %File.Stat{size: size}} -> acc + size
             {:error, _} -> acc

@@ -421,7 +421,10 @@ defmodule PrismaticOsintCore.Intelligence.AnalysisPatterns do
           ["HIGH CONFIDENCE: Strong discrimination between hypotheses" | notes]
 
         c when c >= 0.6 ->
-          ["MODERATE CONFIDENCE: Some discrimination, but competing hypotheses remain viable" | notes]
+          [
+            "MODERATE CONFIDENCE: Some discrimination, but competing hypotheses remain viable"
+            | notes
+          ]
 
         _ ->
           [
@@ -440,7 +443,10 @@ defmodule PrismaticOsintCore.Intelligence.AnalysisPatterns do
           | notes
         ]
       else
-        ["WARNING: No discriminating evidence found. All evidence is equally consistent with multiple hypotheses." | notes]
+        [
+          "WARNING: No discriminating evidence found. All evidence is equally consistent with multiple hypotheses."
+          | notes
+        ]
       end
 
     # Note about close competitors
@@ -716,7 +722,8 @@ defmodule PrismaticOsintCore.Intelligence.AnalysisPatterns do
         %{
           start: cluster.start,
           finding_count: length(cluster.findings),
-          duration_hours: DateTime.diff(List.last(cluster.findings).inserted_at, cluster.start, :hour)
+          duration_hours:
+            DateTime.diff(List.last(cluster.findings).inserted_at, cluster.start, :hour)
         }
       end)
     end
@@ -731,7 +738,9 @@ defmodule PrismaticOsintCore.Intelligence.AnalysisPatterns do
          count: length(cat_findings),
          avg_confidence: cat_findings |> Enum.map(& &1.confidence) |> average(),
          risk_levels:
-           cat_findings |> Enum.group_by(& &1.risk_level) |> Map.new(fn {l, fs} -> {l, length(fs)} end)
+           cat_findings
+           |> Enum.group_by(& &1.risk_level)
+           |> Map.new(fn {l, fs} -> {l, length(fs)} end)
        }}
     end)
   end

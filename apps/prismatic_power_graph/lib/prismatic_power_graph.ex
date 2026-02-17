@@ -80,7 +80,8 @@ defmodule PrismaticPowerGraph do
   @doc """
   Updates an entity with changes, creating a new version.
   """
-  @spec update_entity(Entity.entity_id(), keyword()) :: {:ok, {String.t(), Entity.entity()}} | {:error, term()}
+  @spec update_entity(Entity.entity_id(), keyword()) ::
+          {:ok, {String.t(), Entity.entity()}} | {:error, term()}
   def update_entity(entity_id, updates) do
     PrismaticPowerGraph.VersionedStore.Coordinator.update_entity(entity_id, updates)
   end
@@ -88,7 +89,8 @@ defmodule PrismaticPowerGraph do
   @doc """
   Gets a specific version of an entity.
   """
-  @spec get_entity_version(Entity.entity_id(), String.t()) :: {:ok, Entity.entity()} | {:error, term()}
+  @spec get_entity_version(Entity.entity_id(), String.t()) ::
+          {:ok, Entity.entity()} | {:error, term()}
   def get_entity_version(entity_id, version_id) do
     VersionedStore.get_version(entity_id, version_id)
   end
@@ -104,7 +106,8 @@ defmodule PrismaticPowerGraph do
   @doc """
   Compares two versions of an entity.
   """
-  @spec compare_entity_versions(Entity.entity_id(), String.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  @spec compare_entity_versions(Entity.entity_id(), String.t(), String.t()) ::
+          {:ok, map()} | {:error, term()}
   def compare_entity_versions(entity_id, version1, version2) do
     VersionedStore.compare_versions(entity_id, version1, version2)
   end
@@ -114,7 +117,8 @@ defmodule PrismaticPowerGraph do
   @doc """
   Lists all entities of a specific type.
   """
-  @spec list_entities_by_type(Entity.entity_type()) :: {:ok, [Entity.entity_id()]} | {:error, term()}
+  @spec list_entities_by_type(Entity.entity_type()) ::
+          {:ok, [Entity.entity_id()]} | {:error, term()}
   def list_entities_by_type(entity_type) do
     PrismaticPowerGraph.VersionedStore.Coordinator.list_entities_by_type(entity_type)
   end
@@ -140,7 +144,8 @@ defmodule PrismaticPowerGraph do
   @doc """
   Stores multiple entities in parallel.
   """
-  @spec batch_put_entities(%{Entity.entity_id() => Entity.entity()}) :: {:ok, map()} | {:error, term()}
+  @spec batch_put_entities(%{Entity.entity_id() => Entity.entity()}) ::
+          {:ok, map()} | {:error, term()}
   def batch_put_entities(entities_map) when is_map(entities_map) do
     PrismaticPowerGraph.VersionedStore.Coordinator.batch_put_entities(entities_map)
   end
@@ -220,7 +225,8 @@ defmodule PrismaticPowerGraph do
   @doc """
   Creates a Czech company entity from ARES data.
   """
-  @spec create_czech_company(String.t(), map(), keyword()) :: {:ok, {String.t(), Entity.entity()}} | {:error, term()}
+  @spec create_czech_company(String.t(), map(), keyword()) ::
+          {:ok, {String.t(), Entity.entity()}} | {:error, term()}
   def create_czech_company(ico, company_data, opts \\ []) do
     with {:ok, entity} <- Entity.new_czech_company(ico, company_data, opts),
          {:ok, version_id} <- put_entity(entity.id, entity) do
@@ -231,7 +237,8 @@ defmodule PrismaticPowerGraph do
   @doc """
   Creates a Czech person entity.
   """
-  @spec create_czech_person(String.t(), map(), keyword()) :: {:ok, {String.t(), Entity.entity()}} | {:error, term()}
+  @spec create_czech_person(String.t(), map(), keyword()) ::
+          {:ok, {String.t(), Entity.entity()}} | {:error, term()}
   def create_czech_person(full_name, person_data, opts \\ []) do
     with {:ok, entity} <- Entity.new_czech_person(full_name, person_data, opts),
          {:ok, version_id} <- put_entity(entity.id, entity) do
@@ -242,7 +249,8 @@ defmodule PrismaticPowerGraph do
   @doc """
   Creates an EU institution entity.
   """
-  @spec create_eu_institution(String.t(), map(), keyword()) :: {:ok, {String.t(), Entity.entity()}} | {:error, term()}
+  @spec create_eu_institution(String.t(), map(), keyword()) ::
+          {:ok, {String.t(), Entity.entity()}} | {:error, term()}
   def create_eu_institution(name, institution_data, opts \\ []) do
     with {:ok, entity} <- Entity.new_eu_institution(name, institution_data, opts),
          {:ok, version_id} <- put_entity(entity.id, entity) do

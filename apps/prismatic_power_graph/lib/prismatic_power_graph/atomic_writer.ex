@@ -68,7 +68,8 @@ defmodule PrismaticPowerGraph.AtomicWriter do
         end)
   """
   @spec write_file(String.t(), String.t(), write_options()) :: write_result()
-  def write_file(file_path, content, opts \\ []) when is_binary(file_path) and is_binary(content) do
+  def write_file(file_path, content, opts \\ [])
+      when is_binary(file_path) and is_binary(content) do
     options = Keyword.merge(@default_options, opts)
 
     with :ok <- validate_file_path(file_path),
@@ -79,13 +80,16 @@ defmodule PrismaticPowerGraph.AtomicWriter do
          :ok <- write_to_temp_file(tmp_path, content, options),
          :ok <- validate_content_if_requested(tmp_path, content, options[:validate]),
          :ok <- atomic_rename(tmp_path, file_path) do
-
-      :telemetry.execute([:prismatic_power_graph, :atomic_write, :success], %{
-        file_size: byte_size(content)
-      }, %{
-        file_path: file_path,
-        backup_created: options[:backup]
-      })
+      :telemetry.execute(
+        [:prismatic_power_graph, :atomic_write, :success],
+        %{
+          file_size: byte_size(content)
+        },
+        %{
+          file_path: file_path,
+          backup_created: options[:backup]
+        }
+      )
 
       :ok
     else
@@ -169,7 +173,6 @@ defmodule PrismaticPowerGraph.AtomicWriter do
          true <- File.exists?(source_path),
          :ok <- ensure_parent_directory(dest_path),
          :ok <- create_backup_if_requested(dest_path, options[:backup]) do
-
       case File.rename(source_path, dest_path) do
         :ok ->
           :ok
@@ -200,9 +203,10 @@ defmodule PrismaticPowerGraph.AtomicWriter do
   @spec create_backup(String.t()) :: {:ok, String.t()} | {:error, term()}
   def create_backup(file_path) do
     if File.exists?(file_path) do
-      timestamp = DateTime.utc_now()
-                  |> DateTime.to_unix(:microsecond)
-                  |> to_string()
+      timestamp =
+        DateTime.utc_now()
+        |> DateTime.to_unix(:microsecond)
+        |> to_string()
 
       backup_path = "#{file_path}.backup.#{timestamp}"
 
@@ -260,9 +264,11 @@ defmodule PrismaticPowerGraph.AtomicWriter do
       :volumerelative -> {:error, :invalid_path_type}
     end
   end
+
   defp validate_file_path(_), do: {:error, :invalid_path}
 
   defp check_write_mode(_file_path, :overwrite), do: :ok
+
   defp check_write_mode(file_path, :create_only) do
     if File.exists?(file_path) do
       {:error, :file_already_exists}
@@ -293,6 +299,7 @@ defmodule PrismaticPowerGraph.AtomicWriter do
   end
 
   defp create_backup_if_requested(_file_path, false), do: :ok
+
   defp create_backup_if_requested(file_path, true) do
     if File.exists?(file_path) do
       case create_backup(file_path) do
@@ -323,6 +330,7 @@ defmodule PrismaticPowerGraph.AtomicWriter do
   end
 
   defp validate_content_if_requested(_tmp_path, _content, false), do: :ok
+
   defp validate_content_if_requested(tmp_path, _original_content, true) do
     # Default JSON validation
     with {:ok, content} <- File.read(tmp_path),
@@ -336,7 +344,9 @@ defmodule PrismaticPowerGraph.AtomicWriter do
         {:error, {:validation_read_failed, reason}}
     end
   end
-  defp validate_content_if_requested(tmp_path, _original_content, validator) when is_function(validator, 1) do
+
+  defp validate_content_if_requested(tmp_path, _original_content, validator)
+       when is_function(validator, 1) do
     case File.read(tmp_path) do
       {:ok, content} ->
         case validator.(content) do

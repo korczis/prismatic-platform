@@ -118,15 +118,20 @@ defmodule PrismaticPowerGraph.Entity do
       evidence_ref: %{
         source_kind: "official_registry",
         source_id: "ares",
-        source_url: "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/#{ico}",
+        source_url:
+          "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/#{ico}",
         retrieved_at: DateTime.utc_now(),
         confidence: 0.95,
         ref: "ares/ico/#{ico}"
       },
-      metadata: Map.merge(%{
-        "country" => "CZ",
-        "registry" => "ares"
-      }, Keyword.get(opts, :metadata, %{}))
+      metadata:
+        Map.merge(
+          %{
+            "country" => "CZ",
+            "registry" => "ares"
+          },
+          Keyword.get(opts, :metadata, %{})
+        )
     )
   end
 
@@ -150,9 +155,13 @@ defmodule PrismaticPowerGraph.Entity do
       identifiers: identifiers,
       external: external,
       evidence_ref: Keyword.get(opts, :evidence_ref) || default_evidence_ref(),
-      metadata: Map.merge(%{
-        "country" => "CZ"
-      }, Keyword.get(opts, :metadata, %{}))
+      metadata:
+        Map.merge(
+          %{
+            "country" => "CZ"
+          },
+          Keyword.get(opts, :metadata, %{})
+        )
     )
   end
 
@@ -182,10 +191,14 @@ defmodule PrismaticPowerGraph.Entity do
         confidence: 0.98,
         ref: "eu_transparency/#{institution_data.transparency_register_id}"
       },
-      metadata: Map.merge(%{
-        "country" => institution_data.country_code,
-        "registry" => "eu_transparency"
-      }, Keyword.get(opts, :metadata, %{}))
+      metadata:
+        Map.merge(
+          %{
+            "country" => institution_data.country_code,
+            "registry" => "eu_transparency"
+          },
+          Keyword.get(opts, :metadata, %{})
+        )
     )
   end
 
@@ -210,8 +223,15 @@ defmodule PrismaticPowerGraph.Entity do
   """
   @spec validate_entity(entity()) :: :ok | {:error, term()}
   def validate_entity(entity) do
-    required_fields = [:id, :type, :canonical_name, :normalized_name,
-                       :visibility_scope, :created_at, :evidence_ref]
+    required_fields = [
+      :id,
+      :type,
+      :canonical_name,
+      :normalized_name,
+      :visibility_scope,
+      :created_at,
+      :evidence_ref
+    ]
 
     with :ok <- validate_required_fields(entity, required_fields),
          :ok <- validate_entity_type(entity.type),
@@ -264,9 +284,18 @@ defmodule PrismaticPowerGraph.Entity do
   end
 
   defp validate_entity_type(type) do
-    valid_types = [:jurisdiction, :person, :company, :organization,
-                   :political_party, :government_body, :eu_institution,
-                   :parliament_member, :senator, :minister]
+    valid_types = [
+      :jurisdiction,
+      :person,
+      :company,
+      :organization,
+      :political_party,
+      :government_body,
+      :eu_institution,
+      :parliament_member,
+      :senator,
+      :minister
+    ]
 
     if type in valid_types do
       :ok

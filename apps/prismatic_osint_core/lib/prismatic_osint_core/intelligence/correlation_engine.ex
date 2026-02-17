@@ -627,7 +627,8 @@ defmodule PrismaticOsintCore.Intelligence.CorrelationEngine do
         %{
           action: :created,
           timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-          reason: "Correlated #{length(related_findings)} findings via #{length(identifier_group)} identifiers",
+          reason:
+            "Correlated #{length(related_findings)} findings via #{length(identifier_group)} identifiers",
           source_ids: finding_ids
         }
       ]

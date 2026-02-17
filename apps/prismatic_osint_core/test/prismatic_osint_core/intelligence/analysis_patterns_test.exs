@@ -7,8 +7,18 @@ defmodule PrismaticOsintCore.Intelligence.AnalysisPatternsTest do
   describe "competing_hypotheses/2" do
     test "ranks hypotheses by weighted score" do
       hypotheses = [
-        %{id: "h1", description: "Company is legitimate", category: :identity, prior_probability: 0.7},
-        %{id: "h2", description: "Company is shell entity", category: :identity, prior_probability: 0.3}
+        %{
+          id: "h1",
+          description: "Company is legitimate",
+          category: :identity,
+          prior_probability: 0.7
+        },
+        %{
+          id: "h2",
+          description: "Company is shell entity",
+          category: :identity,
+          prior_probability: 0.3
+        }
       ]
 
       evidence = [

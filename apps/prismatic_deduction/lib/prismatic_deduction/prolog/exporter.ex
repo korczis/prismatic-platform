@@ -290,13 +290,11 @@ defmodule PrismaticDeduction.Prolog.Exporter do
     checks = %{
       header: String.contains?(code, "%%"),
       generator: String.contains?(code, "Generator") or String.contains?(code, "Exporter"),
-      timestamp:
-        Regex.match?(~r/\d{4}-\d{2}-\d{2}/, code) or String.contains?(code, "Generated"),
+      timestamp: Regex.match?(~r/\d{4}-\d{2}-\d{2}/, code) or String.contains?(code, "Generated"),
       predicates:
         String.contains?(code, "claim/7") or String.contains?(code, "entity/1") or
           String.contains?(code, "Predicate"),
-      sections:
-        length(Regex.scan(~r/^%%\s*={5,}/m, code)) >= 1 or String.contains?(code, "---")
+      sections: length(Regex.scan(~r/^%%\s*={5,}/m, code)) >= 1 or String.contains?(code, "---")
     }
 
     missing =

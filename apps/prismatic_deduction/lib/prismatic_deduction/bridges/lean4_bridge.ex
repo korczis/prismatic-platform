@@ -121,9 +121,7 @@ defmodule PrismaticDeduction.Bridges.Lean4Bridge do
       end
     else
       {:error, {:missing_documentation, missing}} ->
-        Logger.error(
-          "[Lean4Bridge] Generated code missing documentation: #{inspect(missing)}"
-        )
+        Logger.error("[Lean4Bridge] Generated code missing documentation: #{inspect(missing)}")
 
         {:error, {:documentation_error, missing}}
 

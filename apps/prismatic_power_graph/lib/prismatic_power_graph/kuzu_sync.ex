@@ -68,7 +68,8 @@ defmodule PrismaticPowerGraph.KuzuSync do
   """
   @spec full_sync() :: sync_result()
   def full_sync do
-    GenServer.call(__MODULE__, :full_sync, 300_000) # 5 minutes timeout
+    # 5 minutes timeout
+    GenServer.call(__MODULE__, :full_sync, 300_000)
   end
 
   @doc """
@@ -115,7 +116,8 @@ defmodule PrismaticPowerGraph.KuzuSync do
 
     state = %{
       adapter: adapter,
-      last_sync: DateTime.from_unix!(0), # Never synced
+      # Never synced
+      last_sync: DateTime.from_unix!(0),
       sync_status: :idle,
       error_count: 0,
       total_synced: 0,
@@ -153,20 +155,19 @@ defmodule PrismaticPowerGraph.KuzuSync do
 
     result = sync_entities_batch(state.adapter, entity_ids, state.batch_size)
 
-    updated_state = case result do
-      {:ok, sync_stats} ->
-        %{new_state |
-          sync_status: :idle,
-          total_synced: new_state.total_synced + sync_stats.synced,
-          last_sync: DateTime.utc_now()
-        }
+    updated_state =
+      case result do
+        {:ok, sync_stats} ->
+          %{
+            new_state
+            | sync_status: :idle,
+              total_synced: new_state.total_synced + sync_stats.synced,
+              last_sync: DateTime.utc_now()
+          }
 
-      {:error, _reason} ->
-        %{new_state |
-          sync_status: :error,
-          error_count: new_state.error_count + 1
-        }
-    end
+        {:error, _reason} ->
+          %{new_state | sync_status: :error, error_count: new_state.error_count + 1}
+      end
 
     {:reply, result, updated_state}
   end
@@ -181,20 +182,18 @@ defmodule PrismaticPowerGraph.KuzuSync do
 
     case perform_full_sync(new_state.adapter, new_state.batch_size) do
       {:ok, sync_stats} ->
-        updated_state = %{new_state |
-          sync_status: :idle,
-          total_synced: sync_stats.total_synced,
-          last_sync: DateTime.utc_now(),
-          error_count: 0
+        updated_state = %{
+          new_state
+          | sync_status: :idle,
+            total_synced: sync_stats.total_synced,
+            last_sync: DateTime.utc_now(),
+            error_count: 0
         }
 
         {:reply, {:ok, sync_stats}, updated_state}
 
       {:error, reason} ->
-        updated_state = %{new_state |
-          sync_status: :error,
-          error_count: new_state.error_count + 1
-        }
+        updated_state = %{new_state | sync_status: :error, error_count: new_state.error_count + 1}
 
         {:reply, {:error, reason}, updated_state}
     end
@@ -205,10 +204,11 @@ defmodule PrismaticPowerGraph.KuzuSync do
 
     case perform_incremental_sync(new_state.adapter, state.last_sync, new_state.batch_size) do
       {:ok, sync_stats} ->
-        updated_state = %{new_state |
-          sync_status: :idle,
-          total_synced: new_state.total_synced + sync_stats.synced,
-          last_sync: DateTime.utc_now()
+        updated_state = %{
+          new_state
+          | sync_status: :idle,
+            total_synced: new_state.total_synced + sync_stats.synced,
+            last_sync: DateTime.utc_now()
         }
 
         {:reply, {:ok, sync_stats}, updated_state}
@@ -285,13 +285,18 @@ defmodule PrismaticPowerGraph.KuzuSync do
       entity_ids
       |> Enum.chunk_every(batch_size)
       |> Enum.with_index()
-      |> Enum.reduce(%{synced: 0, errors: [], batches_processed: 0}, fn {batch_ids, batch_idx}, acc ->
+      |> Enum.reduce(%{synced: 0, errors: [], batches_processed: 0}, fn {batch_ids, batch_idx},
+                                                                        acc ->
         case process_entity_batch(adapter, batch_ids, batch_idx) do
           {:ok, count} ->
             %{acc | synced: acc.synced + count, batches_processed: acc.batches_processed + 1}
 
           {:error, batch_errors} ->
-            %{acc | errors: acc.errors ++ batch_errors, batches_processed: acc.batches_processed + 1}
+            %{
+              acc
+              | errors: acc.errors ++ batch_errors,
+                batches_processed: acc.batches_processed + 1
+            }
         end
       end)
 
@@ -343,9 +348,11 @@ defmodule PrismaticPowerGraph.KuzuSync do
       end)
 
     if length(valid_entities) == 0 do
-      error_list = Enum.map(load_errors, fn {entity_id, {:error, reason}} ->
-        %{entity_id: entity_id, error: reason, stage: :load}
-      end)
+      error_list =
+        Enum.map(load_errors, fn {entity_id, {:error, reason}} ->
+          %{entity_id: entity_id, error: reason, stage: :load}
+        end)
+
       {:error, error_list}
     else
       # Generate Cypher statements for valid entities
@@ -386,8 +393,18 @@ defmodule PrismaticPowerGraph.KuzuSync do
   defp perform_full_sync(adapter, batch_size) do
     Logger.info("Starting full sync to KuzuDB")
 
-    entity_types = [:jurisdiction, :person, :company, :organization, :political_party,
-                    :government_body, :eu_institution, :parliament_member, :senator, :minister]
+    entity_types = [
+      :jurisdiction,
+      :person,
+      :company,
+      :organization,
+      :political_party,
+      :government_body,
+      :eu_institution,
+      :parliament_member,
+      :senator,
+      :minister
+    ]
 
     total_stats = %{total_synced: 0, total_errors: 0, by_type: %{}}
 
@@ -396,10 +413,12 @@ defmodule PrismaticPowerGraph.KuzuSync do
       |> Enum.reduce({:ok, total_stats}, fn entity_type, {:ok, acc_stats} ->
         case sync_entities_of_type(adapter, entity_type, batch_size) do
           {:ok, type_stats} ->
-            updated_stats = %{acc_stats |
-              total_synced: acc_stats.total_synced + type_stats.synced,
-              by_type: Map.put(acc_stats.by_type, entity_type, type_stats)
+            updated_stats = %{
+              acc_stats
+              | total_synced: acc_stats.total_synced + type_stats.synced,
+                by_type: Map.put(acc_stats.by_type, entity_type, type_stats)
             }
+
             {:ok, updated_stats}
 
           {:error, reason} ->
@@ -460,8 +479,18 @@ defmodule PrismaticPowerGraph.KuzuSync do
 
   defp ensure_kuzu_schema(adapter) do
     # Create node tables for each entity type
-    entity_types = ["JURISDICTION", "PERSON", "COMPANY", "ORGANIZATION", "POLITICAL_PARTY",
-                    "GOVERNMENT_BODY", "EU_INSTITUTION", "PARLIAMENT_MEMBER", "SENATOR", "MINISTER"]
+    entity_types = [
+      "JURISDICTION",
+      "PERSON",
+      "COMPANY",
+      "ORGANIZATION",
+      "POLITICAL_PARTY",
+      "GOVERNMENT_BODY",
+      "EU_INSTITUTION",
+      "PARLIAMENT_MEMBER",
+      "SENATOR",
+      "MINISTER"
+    ]
 
     node_creation_results =
       entity_types
@@ -486,10 +515,11 @@ defmodule PrismaticPowerGraph.KuzuSync do
       end)
 
     # Check if any node table creation failed
-    failed_creations = Enum.filter(node_creation_results, fn
-      {:ok, _} -> false
-      {:error, _} -> true
-    end)
+    failed_creations =
+      Enum.filter(node_creation_results, fn
+        {:ok, _} -> false
+        {:error, _} -> true
+      end)
 
     if length(failed_creations) > 0 do
       {:error, {:schema_creation_failed, failed_creations}}
@@ -525,6 +555,7 @@ defmodule PrismaticPowerGraph.KuzuSync do
     |> String.replace("\"", "\\\"")
     |> String.replace("\\", "\\\\")
   end
+
   defp escape_cypher_string(other), do: to_string(other)
 
   defp escape_json_for_cypher(data) do
@@ -536,7 +567,9 @@ defmodule PrismaticPowerGraph.KuzuSync do
 
   defp schedule_incremental_sync do
     # Default to every 10 minutes
-    interval_ms = Application.get_env(:prismatic_power_graph, :incremental_sync_interval_ms, 600_000)
+    interval_ms =
+      Application.get_env(:prismatic_power_graph, :incremental_sync_interval_ms, 600_000)
+
     Process.send_after(self(), :incremental_sync, interval_ms)
   end
 end
