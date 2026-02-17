@@ -43,7 +43,7 @@ defmodule Mix.Tasks.Dd.Seed.CourtParties do
     case PrismaticDd.Bulk.Orchestrator.run_group(group, opts) do
       {:ok, result} ->
         shell.info(
-          "Complete: #{result.processed} loaded, #{result.failed} failed (#{format_time(result.elapsed_ms)})"
+          "Complete: #{result.entities_processed} loaded, #{result.entities_failed} failed (#{format_time(result.duration_ms)})"
         )
 
       {:error, reason} ->
