@@ -293,9 +293,6 @@ defmodule PrismaticWeb.Router do
     # Universal Learn/Try System - Academy × Labs UI orchestration
     # Client-side routing with context preservation (NO new backend APIs)
     live "/learn/:type/:slug", LearnRouterLive, :show
-
-    # Not implemented placeholder for cleanup
-    live "/_todo/not-implemented", NotImplementedLive, :index
   end
 
   # PUBLIC OSINT Demo - No authentication required
@@ -677,6 +674,12 @@ defmodule PrismaticWeb.Router do
     live "/osint/reports/new", OsintReportsLiveEnhanced, :new
     live "/osint/reports/:id", OsintReportsLiveEnhanced, :show
     live "/osint/reports/:id/edit", OsintReportsLiveEnhanced, :edit
+
+    # OSINT Investigation Dashboard
+    live "/osint", OsintInvestigateLive, :index
+    live "/osint/investigate", OsintInvestigateLive, :index
+    live "/osint/investigate/:id", OsintInvestigateLive, :show
+    live "/osint/person/profile/:id", Osint.PersonProfileLive, :show
 
     # Legal Performance Analytics routes
     live "/legal/performance", LegalPerformanceAnalyticsLive, :index

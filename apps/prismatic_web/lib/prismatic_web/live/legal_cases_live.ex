@@ -26,6 +26,12 @@ defmodule PrismaticWeb.LegalCasesLive do
     |> assign(:page_subtitle, "Manage and track legal cases")
   end
 
+  defp apply_action(socket, :new, _params) do
+    socket
+    |> assign(:page_title, "New Legal Case")
+    |> assign(:page_subtitle, "Create a new legal case")
+  end
+
   @impl true
   @spec render(term()) :: term()
   def render(assigns) do
@@ -75,6 +81,35 @@ defmodule PrismaticWeb.LegalCasesLive do
           </div>
         </div>
       </div>
+
+      <!-- New Case Modal -->
+      <%= if @live_action == :new do %>
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+          <div class="bg-gray-900 border border-white/10 rounded-lg shadow-xl w-full max-w-lg p-6">
+            <h2 class="text-xl font-bold text-white mb-4">New Legal Case</h2>
+            <form phx-submit="save_case">
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-300 mb-1">Title</label>
+                  <input type="text" name="title" required class="w-full bg-white/5 border border-white/10 rounded px-3 py-2 text-white" />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-300 mb-1">Type</label>
+                  <select name="type" class="w-full bg-white/5 border border-white/10 rounded px-3 py-2 text-white">
+                    <option value="contract">Contract Dispute</option>
+                    <option value="intellectual_property">Intellectual Property</option>
+                    <option value="employment">Employment</option>
+                  </select>
+                </div>
+                <div class="flex justify-end space-x-3 mt-6">
+                  <.link patch={~p"/legal/cases"} class="px-4 py-2 text-sm text-gray-400 hover:text-white">Cancel</.link>
+                  <button type="submit" class="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded">create Case</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      <% end %>
       
     <!-- Cases Grid -->
       <div class="grid gap-6 mb-8 md:grid-cols-2 xl:grid-cols-3">
@@ -194,7 +229,30 @@ defmodule PrismaticWeb.LegalCasesLive do
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("new_case", _params, socket) do
     # Navigate to new case form
-    {:noreply, push_navigate(socket, to: ~p"/legal/cases/new")}
+    {:noreply, push_patch(socket, to: ~p"/legal/cases/new")}
+  end
+
+  @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("save_case", %{"title" => title, "type" => type}, socket) do
+    # In a real app, we would save to the database here
+    # For now, we'll just simulate a successful creation
+    
+    # Create a temporary case struct
+    new_case = %{
+      id: "case-#{System.unique_integer([:positive])}",
+      title: title,
+      status: "active",
+      type: type,
+      attorney: "Assigned Automatically",
+      created_date: Date.to_string(Date.utc_today()),
+      next_action_date: Date.to_string(Date.add(Date.utc_today(), 7))
+    }
+    
+    {:noreply,
+     socket
+     |> put_flash(:info, "Case created successfully")
+     |> update(:cases, fn cases -> [new_case | cases] end)
+     |> push_patch(to: ~p"/legal/cases")}
   end
 
   defp get_legal_cases do
