@@ -1,7 +1,1 @@
-namespace TestComplex
-
-theorem complex_theorem : forall x, x = x := by
-  intro x
-  rfl
-
-end TestComplex
+theorem test_theorem : True := trivial
