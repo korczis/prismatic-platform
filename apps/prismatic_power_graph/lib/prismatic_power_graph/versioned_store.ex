@@ -209,21 +209,21 @@ defmodule PrismaticPowerGraph.VersionedStore do
   def handle_call({:put_version, entity_data}, _from, state) do
     updated_state = update_access_time(state)
 
-    with {:ok, validated_data} <- Entity.validate_entity(entity_data),
+    with :ok <- Entity.validate_entity(entity_data),
          version_id <- FileLayout.generate_version_id(),
-         :ok <- persist_version_to_disk(state.entity_id, version_id, validated_data),
-         :ok <- update_current_pointer(state.entity_id, version_id, validated_data) do
+         :ok <- persist_version_to_disk(state.entity_id, version_id, entity_data),
+         :ok <- update_current_pointer(state.entity_id, version_id, entity_data) do
       new_state = %{
         updated_state
         | current_version: version_id,
-          current_data: validated_data,
-          version_cache: Map.put(updated_state.version_cache, version_id, validated_data),
+          current_data: entity_data,
+          version_cache: Map.put(updated_state.version_cache, version_id, entity_data),
           metadata:
-            update_metadata_for_new_version(updated_state.metadata, version_id, validated_data),
+            update_metadata_for_new_version(updated_state.metadata, version_id, entity_data),
           dirty: true
       }
 
-      broadcast_version_created(state.entity_id, version_id, validated_data)
+      broadcast_version_created(state.entity_id, version_id, entity_data)
 
       :telemetry.execute(
         [:prismatic_power_graph, :version, :created],
@@ -241,6 +241,10 @@ defmodule PrismaticPowerGraph.VersionedStore do
     else
       {:error, reason} ->
         {:reply, {:error, reason}, updated_state}
+
+      other ->
+        Logger.warning("VersionedStore put_version unexpected result: #{inspect(other)}")
+        {:reply, {:error, {:unexpected, other}}, updated_state}
     end
   end
 
@@ -551,5 +555,9 @@ defmodule PrismaticPowerGraph.VersionedStore do
       "power_graph_updates",
       {:entity_updated, entity_id, version_id}
     )
+  rescue
+    ArgumentError ->
+      # PubSub not started (e.g., in test environment)
+      :ok
   end
 end

@@ -104,14 +104,16 @@ defmodule PrismaticPowerGraph.Entity do
   def new_czech_company(ico, company_data, opts \\ []) do
     identifiers = %{
       "ico" => ico,
-      "dic" => company_data.dic
+      "dic" => Map.get(company_data, :dic) || Map.get(company_data, "dic")
     }
 
     external = %{
       "ares" => company_data
     }
 
-    new(:company, company_data.nazev,
+    nazev = Map.get(company_data, :nazev) || Map.get(company_data, "nazev") || "Company #{ico}"
+
+    new(:company, nazev,
       id: "cz-company-#{ico}",
       identifiers: identifiers,
       external: external,
@@ -142,8 +144,8 @@ defmodule PrismaticPowerGraph.Entity do
           {:ok, entity()} | {:error, term()}
   def new_czech_person(full_name, person_data, opts \\ []) do
     identifiers = %{
-      "jmeno" => person_data.jmeno,
-      "prijmeni" => person_data.prijmeni
+      "jmeno" => Map.get(person_data, :jmeno) || Map.get(person_data, "jmeno") || full_name,
+      "prijmeni" => Map.get(person_data, :prijmeni) || Map.get(person_data, "prijmeni") || ""
     }
 
     external = %{
@@ -171,8 +173,14 @@ defmodule PrismaticPowerGraph.Entity do
   @spec new_eu_institution(String.t(), eu_institution(), keyword()) ::
           {:ok, entity()} | {:error, term()}
   def new_eu_institution(name, institution_data, opts \\ []) do
+    register_id = Map.get(institution_data, :transparency_register_id) ||
+                  Map.get(institution_data, "transparency_register_id")
+    website = Map.get(institution_data, :website) || Map.get(institution_data, "website")
+    country_code = Map.get(institution_data, :country_code) ||
+                   Map.get(institution_data, "country_code") || "EU"
+
     identifiers = %{
-      "transparency_register_id" => institution_data.transparency_register_id
+      "transparency_register_id" => register_id
     }
 
     external = %{
@@ -186,15 +194,15 @@ defmodule PrismaticPowerGraph.Entity do
       evidence_ref: %{
         source_kind: "official_registry",
         source_id: "eu_transparency_register",
-        source_url: institution_data.website,
+        source_url: website,
         retrieved_at: DateTime.utc_now(),
         confidence: 0.98,
-        ref: "eu_transparency/#{institution_data.transparency_register_id}"
+        ref: "eu_transparency/#{register_id}"
       },
       metadata:
         Map.merge(
           %{
-            "country" => institution_data.country_code,
+            "country" => country_code,
             "registry" => "eu_transparency"
           },
           Keyword.get(opts, :metadata, %{})

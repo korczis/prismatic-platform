@@ -262,11 +262,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.Parliament do
   defp parse_mp_list_html(html) do
     case Floki.parse_document(html) do
       {:ok, document} ->
+        # PSP.cz uses multiple tables - find the one with MP links (detail.sqw)
         mps =
           document
           |> Floki.find("table tr")
           |> Enum.flat_map(&extract_mp_from_row/1)
           |> Enum.reject(&is_nil/1)
+          |> Enum.uniq_by(fn mp -> mp.source_id end)
 
         if Enum.empty?(mps) do
           {:error, :parse_failed}
@@ -284,14 +286,25 @@ defmodule PrismaticOsintSources.Adapters.Czech.Parliament do
 
     case cells do
       [name_cell | _rest] ->
-        case Floki.find(name_cell, "a") do
-          [link | _] ->
+        # Look for links pointing to MP detail pages (detail.sqw?id=NNN)
+        links = Floki.find(name_cell, "a")
+
+        mp_link =
+          Enum.find(links, fn link ->
+            href = Floki.attribute(link, "href") |> List.first() || ""
+            String.contains?(href, "detail.sqw")
+          end)
+
+        case mp_link do
+          nil ->
+            []
+
+          link ->
             name = Floki.text(link) |> String.trim()
             href = Floki.attribute(link, "href") |> List.first() || ""
-
             mp_id = extract_mp_id_from_href(href)
 
-            if String.length(name) > 0 and mp_id do
+            if mp_id && valid_person_name?(name) do
               [
                 %{
                   name: name,
@@ -309,15 +322,26 @@ defmodule PrismaticOsintSources.Adapters.Czech.Parliament do
             else
               []
             end
-
-          [] ->
-            []
         end
 
       _ ->
         []
     end
   end
+
+  # Validates that a string looks like a person's name (at least first + last name)
+  @spec valid_person_name?(String.t()) :: boolean()
+  defp valid_person_name?(name) when is_binary(name) do
+    trimmed = String.trim(name)
+    parts = String.split(trimmed, ~r/\s+/, trim: true)
+
+    # Must have at least 2 parts (first + last name), max 6 (titles + multi-part names)
+    length(parts) >= 2 and length(parts) <= 6 and
+      String.length(trimmed) >= 5 and String.length(trimmed) <= 80 and
+      not String.contains?(trimmed, ["kraj", "výbor", "komise", "sněmovna", "parlament"])
+  end
+
+  defp valid_person_name?(_), do: false
 
   defp extract_mp_id_from_href(href) do
     case Regex.run(~r/id=(\d+)/, href) do
