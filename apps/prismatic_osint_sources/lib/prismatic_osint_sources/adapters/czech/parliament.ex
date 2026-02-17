@@ -224,7 +224,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Parliament do
 
     case http_get(@mp_list_url) do
       {:ok, %{status: 200, body: body}} when is_binary(body) ->
-        parse_mp_list_html(body)
+        parse_mp_list_html(ensure_utf8(body))
 
       {:ok, %{status: status}} ->
         Logger.warning("Parliament: PSP.cz returned status #{status}")
@@ -242,7 +242,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Parliament do
 
     case http_get(url) do
       {:ok, %{status: 200, body: body}} when is_binary(body) ->
-        parse_mp_detail_html(body, mp_id)
+        parse_mp_detail_html(ensure_utf8(body), mp_id)
 
       {:ok, %{status: 404}} ->
         {:error, :not_found}
@@ -512,6 +512,20 @@ defmodule PrismaticOsintSources.Adapters.Czech.Parliament do
 
   defp cache_valid?(cached_at) do
     DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), cached_at) < @cache_ttl
+  end
+
+  # PSP.cz often serves pages in Windows-1250 or Latin-2 encoding.
+  # Convert to UTF-8 if the body is not valid UTF-8.
+  @spec ensure_utf8(binary()) :: String.t()
+  defp ensure_utf8(body) when is_binary(body) do
+    if String.valid?(body) do
+      body
+    else
+      case :unicode.characters_to_binary(body, :latin1) do
+        result when is_binary(result) -> result
+        _ -> body
+      end
+    end
   end
 
   # ============================================================================
