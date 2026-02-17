@@ -42,9 +42,6 @@ defmodule PrismaticWeb.SidebarNavigationTest do
           mission_statement: nil,
           success_metrics: [],
           reports_to: nil,
-          manages: [],
-          peers: [],
-          coordinates_with: nil
         }
       ]
     end)

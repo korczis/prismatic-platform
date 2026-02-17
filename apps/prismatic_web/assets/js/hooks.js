@@ -2,6 +2,7 @@ import Chart from 'chart.js/auto';
 import {
   QualityPredictionChart,
   DebtVelocityChart,
+  DebtTrendChart,
   IntegrationMapChart,
   LatencyHeatmapChart,
   HealingTimelineChart
@@ -3240,6 +3241,7 @@ Object.assign(Hooks, {
 Object.assign(Hooks, {
   QualityPredictionChart,
   DebtVelocityChart,
+  DebtTrendChart,
   IntegrationMapChart,
   LatencyHeatmapChart,
   HealingTimelineChart

@@ -465,3 +465,83 @@ export const HealingTimelineChart = {
     if (this.chart) this.chart.destroy();
   }
 };
+
+// ============================================================================
+// Debt Accumulation Trend Chart
+// ============================================================================
+
+export const DebtTrendChart = {
+  mounted() {
+    this.initChart();
+  },
+
+  initChart() {
+    const data = JSON.parse(this.el.dataset.chartData || '{}');
+    const ctx = this.el.getContext('2d');
+
+    this.chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: data.labels || [],
+        datasets: [
+          {
+            label: 'Total Debt',
+            data: data.total_debt || [],
+            borderColor: 'rgb(239, 68, 68)',
+            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 3,
+            borderWidth: 2
+          },
+          {
+            label: 'Resolved',
+            data: data.resolved || [],
+            borderColor: 'rgb(34, 197, 94)',
+            backgroundColor: 'rgba(34, 197, 94, 0.1)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 3,
+            borderWidth: 2,
+            yAxisID: 'y1'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { intersect: false, mode: 'index' },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: { usePointStyle: true, padding: 15 }
+          },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y} items`
+            }
+          }
+        },
+        scales: {
+          y: {
+            position: 'left',
+            title: { display: true, text: 'Total Debt Items' },
+            grid: { color: 'rgba(0, 0, 0, 0.05)' },
+            beginAtZero: true
+          },
+          y1: {
+            position: 'right',
+            title: { display: true, text: 'Resolved per Period' },
+            grid: { drawOnChartArea: false },
+            beginAtZero: true
+          },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  },
+
+  destroyed() {
+    if (this.chart) this.chart.destroy();
+  }
+};
