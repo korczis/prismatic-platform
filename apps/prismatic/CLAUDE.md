@@ -4,7 +4,7 @@
 
 `prismatic` is the core business logic application of the Prismatic Platform. It implements a sophisticated multi-domain system leveraging advanced Elixir/OTP patterns including:
 
-- **Domain-Driven Design** with 9+ major domains (LLM, OSINT, Investigations, Agents, Storage, Crawlers, Registries, Prompts, Property Intelligence)
+- **Domain-Driven Design** with 10+ major domains (LLM, OSINT, Investigations, Agents, Storage, Crawlers, Registries, Prompts, Property Intelligence, Mycelium/Living Intelligence)
 - **Advanced OTP Supervision Trees** with fault-tolerant hierarchical process supervision
 - **Behaviour-Based Architecture** for extensible protocol implementations
 - **Protocol Pattern** for polymorphic type-based dispatch
@@ -395,6 +395,9 @@ Prismatic.Application (Supervisor)
 ├── Crawler.Supervisor (Domain Supervisor)
 │   └── Web crawler processes with state management
 │
+├── Mycelium.Living.Supervisor (Domain Supervisor)
+│   └── Living Intelligence subsystems (self-evolution, introspection, agent swarm, formal layer)
+│
 └── PropertyIntelligence.Supervisor (Domain Supervisor)
     └── Property data crawlers with rate limiting
 ```
@@ -660,6 +663,25 @@ lib/prismatic/
 │
 ├── crawler/                    # Web Crawler Domain
 │   └── supervisor.ex
+│
+├── mycelium/                   # Mycelium Network Domain
+│   ├── supervisor.ex           # Network supervisor
+│   ├── coordinator.ex          # Network coordination
+│   ├── commander.ex            # Command dispatch
+│   ├── signals.ex              # Signal types and routing
+│   ├── emergence.ex            # Emergent behavior engine
+│   ├── living/                 # Living Intelligence subsystem
+│   │   ├── supervisor.ex       # Living Intelligence supervisor
+│   │   ├── living_intelligence.ex  # Core living system GenServer
+│   │   ├── self_evolution.ex   # Self-evolution engine
+│   │   ├── introspection.ex    # System introspection
+│   │   ├── agent_swarm.ex      # Agent swarm coordination
+│   │   ├── formal_layer.ex     # Formal verification layer
+│   │   ├── evidence_introspection.ex  # Evidence-based introspection
+│   │   ├── live_ast.ex         # Live AST analysis
+│   │   └── milestone_evolution.ex  # Milestone-driven evolution
+│   └── hypergraph/             # Hypergraph pattern engine
+│       └── engine.ex
 │
 ├── property_intelligence/      # Property Data Domain
 │   └── supervisor.ex
@@ -1604,6 +1626,42 @@ PrismaticStorage.migrate(
 # Enable detailed telemetry
 PrismaticStorage.enable_telemetry(:detailed)
 ```
+
+## Mycelium / Living Intelligence Domain
+
+### Overview
+
+The Mycelium domain implements the platform's **Living Intelligence** system -- a self-evolving, consciousness-aware subsystem that provides emergent behavior, pattern propagation, and autonomous evolution capabilities. The Living Intelligence layer sits atop the mycelial network and coordinates self-evolution, introspection, agent swarm operations, and formal verification.
+
+### Key Modules
+
+| Module | Location | Purpose |
+|--------|----------|---------|
+| `Prismatic.Mycelium` | `lib/prismatic/mycelium.ex` | Top-level mycelium network interface |
+| `Prismatic.Mycelium.Supervisor` | `lib/prismatic/mycelium/supervisor.ex` | Network supervision tree |
+| `Prismatic.Mycelium.Living.LivingIntelligence` | `lib/prismatic/mycelium/living/living_intelligence.ex` | Core living system GenServer |
+| `Prismatic.Mycelium.Living.Supervisor` | `lib/prismatic/mycelium/living/supervisor.ex` | Living Intelligence supervisor |
+| `Prismatic.Mycelium.Living.SelfEvolution` | `lib/prismatic/mycelium/living/self_evolution.ex` | Self-evolution engine |
+| `Prismatic.Mycelium.Living.Introspection` | `lib/prismatic/mycelium/living/introspection.ex` | System introspection |
+| `Prismatic.Mycelium.Living.AgentSwarm` | `lib/prismatic/mycelium/living/agent_swarm.ex` | Agent swarm coordination |
+| `Prismatic.Mycelium.Living.FormalLayer` | `lib/prismatic/mycelium/living/formal_layer.ex` | Formal verification layer |
+| `Prismatic.Mycelium.Living.EvidenceIntrospection` | `lib/prismatic/mycelium/living/evidence_introspection.ex` | Evidence-based introspection |
+| `Prismatic.Mycelium.Living.LiveAst` | `lib/prismatic/mycelium/living/live_ast.ex` | Live AST analysis |
+
+### UI Integration
+
+The Living Intelligence system is exposed through both LiveView and REST API:
+
+- **LiveView Dashboard**: `/mycelial/living` (`LivingIntelligenceLive`) -- real-time consciousness monitoring, subsystem status, and execution controls
+- **REST API**: `/api/mycelial/living/*` (`LivingIntelligenceController`) -- 6 endpoints for programmatic access (status, consciousness, subsystems, execute, cycle, continuous)
+- **Benchmarks**: `bench/mycelium/living_intelligence_bench.exs` (Benchee suite)
+- **Tests**: 47 tests (29 LiveView + 18 API controller)
+
+### Related Apps
+
+- `prismatic_mycelial_nx` -- Nx/Axon neural network integration for mycelial patterns
+
+---
 
 ## Investigations Domain (NEW - November 2025)
 

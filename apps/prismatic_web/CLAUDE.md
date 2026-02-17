@@ -101,6 +101,8 @@
 - **Chart.js Integration** - Real-time data visualization with JavaScript hooks
 - **Responsive Navigation** - Mobile-friendly design with proper breadcrumbs
 - **Landing Page** - Modern feature overview with integrated links
+- **Living Intelligence Dashboard** (`/mycelial/living`) with consciousness monitoring, subsystem control, and execution management
+- **Living Intelligence REST API** (`/api/mycelial/living/*`) - 6 endpoints for status, consciousness, subsystems, execute, cycle, continuous
 
 **🚧 In Development:**
 - Adapter detail pages with consistent BI patterns
@@ -269,6 +271,17 @@ DELETE /api/migrations/:id         # Cancel migration
 POST /api/migrations/:id/rollback  # Rollback migration
 ```
 
+### Living Intelligence API
+
+```http
+GET /api/mycelial/living/status          # System status and health
+GET /api/mycelial/living/consciousness   # Consciousness state and metrics
+GET /api/mycelial/living/subsystems      # List all subsystem statuses
+POST /api/mycelial/living/execute        # Execute a single intelligence cycle
+POST /api/mycelial/living/cycle          # Trigger evolution cycle
+POST /api/mycelial/living/continuous     # Start/stop continuous operation mode
+```
+
 ### Data Operations
 
 ```http
@@ -345,6 +358,11 @@ Prismatic Web Interface
 │   ├── Detail View - Full investigation report with sources
 │   ├── Filters - By type (legal/comprehensive/profile/email) and status
 │   └── Triple-Verification Status - Visual indicators (✅/⚠️)
+├── Living Intelligence (/mycelial/living) - Mycelial living intelligence system
+│   ├── Status Overview - System health, consciousness level, uptime
+│   ├── Consciousness Monitor - Real-time consciousness state and metrics
+│   ├── Subsystems Panel - Individual subsystem status and control
+│   └── Execution Controls - Execute cycles, continuous mode toggle
 └── Flowbite AI (/flowbite-ai) - AI assistant integration
 ```
 
