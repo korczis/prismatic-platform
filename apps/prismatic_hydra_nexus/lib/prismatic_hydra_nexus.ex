@@ -48,10 +48,34 @@ defmodule PrismaticHydraNexus do
   def status do
     %{
       version: version(),
-      hydra_status: PrismaticHydra.status(),
-      nexus_status: PrismaticNexus.status(),
-      conductor_metrics: PrismaticHydraNexus.Coordination.Conductor.metrics(),
+      hydra_status: safe_call(fn -> PrismaticHydra.status() end),
+      nexus_status: safe_call(fn -> PrismaticNexus.status() end),
+      conductor_metrics: safe_call(fn -> PrismaticHydraNexus.Coordination.Conductor.metrics() end),
+      dispatcher_metrics: safe_call(fn -> PrismaticHydraNexus.Resolution.Dispatcher.metrics() end),
       coordination_state: :active
     }
+  end
+
+  @doc """
+  Dispatches a Hydra change event for entity resolution.
+  """
+  @spec dispatch_for_resolution(map()) :: :ok | {:error, term()}
+  def dispatch_for_resolution(event) when is_map(event) do
+    PrismaticHydraNexus.Resolution.Dispatcher.dispatch(event)
+  end
+
+  @doc """
+  Dispatches a batch of events for resolution.
+  """
+  @spec dispatch_batch_for_resolution([map()]) :: {:ok, non_neg_integer()}
+  def dispatch_batch_for_resolution(events) when is_list(events) do
+    PrismaticHydraNexus.Resolution.Dispatcher.dispatch_batch(events)
+  end
+
+  @spec safe_call(function()) :: term()
+  defp safe_call(fun) do
+    fun.()
+  rescue
+    _ -> :unavailable
   end
 end

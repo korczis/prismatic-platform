@@ -12,7 +12,8 @@ defmodule PrismaticHydraNexus.Application do
   @spec start(Application.start_type(), term()) :: {:ok, pid()} | {:error, term()}
   def start(_type, _args) do
     children = [
-      {PrismaticHydraNexus.Supervision.CoordinationSupervisor, []}
+      {PrismaticHydraNexus.Supervision.CoordinationSupervisor, []},
+      {PrismaticHydraNexus.Supervision.ResolutionSupervisor, []}
     ]
 
     opts = [strategy: :one_for_one, name: PrismaticHydraNexus.Supervisor]

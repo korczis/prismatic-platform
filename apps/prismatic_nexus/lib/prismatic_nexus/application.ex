@@ -12,7 +12,8 @@ defmodule PrismaticNexus.Application do
   @spec start(Application.start_type(), term()) :: {:ok, pid()} | {:error, term()}
   def start(_type, _args) do
     children = [
-      {PrismaticNexus.Supervision.EntitySupervisor, []}
+      {PrismaticNexus.Supervision.EntitySupervisor, []},
+      {PrismaticNexus.Supervision.ResolutionSupervisor, []}
     ]
 
     opts = [strategy: :one_for_one, name: PrismaticNexus.Supervisor]

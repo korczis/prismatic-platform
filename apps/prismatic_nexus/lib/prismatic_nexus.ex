@@ -69,7 +69,61 @@ defmodule PrismaticNexus do
       version: version(),
       entity_types: PrismaticNexus.Entity.Canonical.supported_types(),
       evidence_sources: PrismaticNexus.Entity.Evidence.supported_categories(),
-      identity_algorithm: PrismaticNexus.Entity.Identity.algorithm()
+      identity_algorithm: PrismaticNexus.Entity.Identity.algorithm(),
+      resolution_engine: safe_call(fn -> PrismaticNexus.Resolution.Engine.stats() end),
+      canonical_store: safe_call(fn -> PrismaticNexus.Resolution.CanonicalStore.stats() end),
+      temporal_tracker: safe_call(fn -> PrismaticNexus.Resolution.Temporal.stats() end),
+      resolution_rules: PrismaticNexus.Resolution.Rules.rule_count()
     }
+  end
+
+  @doc """
+  Resolves an entity through the resolution engine.
+
+  Finds candidates, evaluates matches, resolves conflicts, and produces
+  a canonical entity.
+  """
+  @spec resolve(PrismaticNexus.Entity.Canonical.t()) :: {:ok, map()} | {:error, term()}
+  def resolve(entity) do
+    PrismaticNexus.Resolution.Engine.resolve(entity)
+  end
+
+  @doc """
+  Resolves a batch of entities.
+  """
+  @spec resolve_batch([PrismaticNexus.Entity.Canonical.t()]) :: {:ok, [map()]}
+  def resolve_batch(entities) do
+    PrismaticNexus.Resolution.Engine.resolve_batch(entities)
+  end
+
+  @doc """
+  Finds entities by identifier in the canonical store.
+  """
+  @spec find_by_identifier(atom(), term()) :: [PrismaticNexus.Entity.Canonical.t()]
+  def find_by_identifier(key, value) do
+    PrismaticNexus.Resolution.CanonicalStore.find_by_identifier(key, value)
+  end
+
+  @doc """
+  Finds entities by normalized name in the canonical store.
+  """
+  @spec find_by_name(String.t()) :: [PrismaticNexus.Entity.Canonical.t()]
+  def find_by_name(name) do
+    PrismaticNexus.Resolution.CanonicalStore.find_by_name(name)
+  end
+
+  @doc """
+  Returns the temporal timeline for an entity.
+  """
+  @spec entity_timeline(String.t()) :: [map()]
+  def entity_timeline(entity_id) do
+    PrismaticNexus.Resolution.Temporal.timeline(entity_id)
+  end
+
+  @spec safe_call(function()) :: term()
+  defp safe_call(fun) do
+    fun.()
+  rescue
+    _ -> :unavailable
   end
 end
