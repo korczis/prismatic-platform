@@ -11,7 +11,6 @@ defmodule PrismaticWeb.DD.BulkLive do
   use PrismaticWeb, :live_view
 
   alias PrismaticDd.Persistence.WriteThrough
-  alias PrismaticDd.Bulk.Orchestrator
   alias PrismaticDd.Bulk.CheckpointStore
 
   @refresh_interval_ms 5_000
@@ -241,8 +240,6 @@ defmodule PrismaticWeb.DD.BulkLive do
   end
 
   defp start_group_seeding(group_key) do
-    group_atom = String.to_existing_atom(group_key)
-
     # Start background task for seeding
     task = Task.async(fn ->
       case System.cmd("mix", ["dd.seed.#{group_key}", "--concurrency", "3"],
@@ -260,7 +257,7 @@ defmodule PrismaticWeb.DD.BulkLive do
     e -> {:error, "Failed to start seeding: #{Exception.message(e)}"}
   end
 
-  defp stop_group_seeding(group_key) do
+  defp stop_group_seeding(_group_key) do
     # For now, we can't easily stop a running mix task
     # In production, this would involve process management
     :ok
