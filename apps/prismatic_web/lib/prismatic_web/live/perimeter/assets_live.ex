@@ -13,6 +13,9 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
   """
   use PrismaticWeb, :live_view
 
+  alias PrismaticPerimeter
+  require Logger
+
   @update_interval 30_000
 
   @impl true
@@ -64,6 +67,50 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
   end
 
   @impl true
+  def handle_event("view_asset", %{"asset_id" => asset_id}, socket) do
+    # Find the asset in current list
+    case Enum.find(socket.assigns.assets, &(&1.id == asset_id)) do
+      nil ->
+        {:noreply, put_flash(socket, :error, "Asset not found")}
+
+      _asset ->
+        # Navigate to asset detail page with interconnected context
+        {:noreply, push_navigate(socket, to: ~p"/hub/perimeter/assets/#{asset_id}")}
+    end
+  end
+
+  @impl true
+  def handle_event("start_monitoring", %{"domain" => domain}, socket) do
+    tenant_id = socket.assigns.tenant_id
+
+    case PrismaticPerimeter.start_monitoring(domain, tenant_id: tenant_id) do
+      {:ok, _monitor_id} ->
+        socket =
+          socket
+          |> put_flash(:info, "Started monitoring #{domain}")
+          |> assign(:loading, true)
+          |> load_assets()
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to start monitoring: #{inspect(reason)}")}
+    end
+  end
+
+  @impl true
+  def handle_event("view_security_rating", %{"domain" => domain}, socket) do
+    # Navigate to security rating page for interconnected analysis
+    {:noreply, push_navigate(socket, to: ~p"/hub/perimeter/rating/#{domain}")}
+  end
+
+  @impl true
+  def handle_event("view_compliance", %{"domain" => domain}, socket) do
+    # Navigate to compliance assessment page
+    {:noreply, push_navigate(socket, to: ~p"/hub/perimeter/compliance?domain=#{domain}")}
+  end
+
+  @impl true
   def handle_info(:refresh_assets, socket) do
     {:noreply, load_assets(socket)}
   end
@@ -84,111 +131,137 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
     |> assign(:last_update, DateTime.utc_now())
   end
 
-  defp fetch_assets(_tenant_id, filter) do
-    # Mock assets for MVP
-    all_assets = [
-      %{
-        id: "a-001",
-        type: :domain,
-        value: "example.com",
-        risk_level: :low,
-        discovered_at: DateTime.add(DateTime.utc_now(), -86_400, :second),
-        status: :monitored
-      },
-      %{
-        id: "a-002",
-        type: :domain,
-        value: "api.example.com",
-        risk_level: :low,
-        discovered_at: DateTime.add(DateTime.utc_now(), -72_000, :second),
-        status: :monitored
-      },
-      %{
-        id: "a-003",
-        type: :subdomain,
-        value: "staging.example.com",
-        risk_level: :medium,
-        discovered_at: DateTime.add(DateTime.utc_now(), -36_000, :second),
-        status: :monitored
-      },
-      %{
-        id: "a-004",
-        type: :subdomain,
-        value: "dev.example.com",
-        risk_level: :high,
-        discovered_at: DateTime.add(DateTime.utc_now(), -18_000, :second),
-        status: :new
-      },
-      %{
-        id: "a-005",
-        type: :ip_address,
-        value: "192.168.1.100",
-        risk_level: :low,
-        discovered_at: DateTime.add(DateTime.utc_now(), -43_200, :second),
-        status: :monitored
-      },
-      %{
-        id: "a-006",
-        type: :ip_address,
-        value: "10.0.0.50",
-        risk_level: :medium,
-        discovered_at: DateTime.add(DateTime.utc_now(), -21_600, :second),
-        status: :monitored
-      },
-      %{
-        id: "a-007",
-        type: :certificate,
-        value: "*.example.com (expires in 30d)",
-        risk_level: :low,
-        discovered_at: DateTime.add(DateTime.utc_now(), -7200, :second),
-        status: :monitored
-      },
-      %{
-        id: "a-008",
-        type: :certificate,
-        value: "api.example.com (expires in 7d)",
-        risk_level: :high,
-        discovered_at: DateTime.add(DateTime.utc_now(), -3600, :second),
-        status: :alert
-      },
-      %{
-        id: "a-009",
-        type: :service,
-        value: "HTTPS on 443 - example.com",
-        risk_level: :low,
-        discovered_at: DateTime.add(DateTime.utc_now(), -14_400, :second),
-        status: :monitored
-      },
-      %{
-        id: "a-010",
-        type: :service,
-        value: "SSH on 22 - staging.example.com",
-        risk_level: :high,
-        discovered_at: DateTime.add(DateTime.utc_now(), -10_800, :second),
-        status: :alert
-      },
-      %{
-        id: "a-011",
-        type: :cloud_resource,
-        value: "s3://example-bucket",
-        risk_level: :medium,
-        discovered_at: DateTime.add(DateTime.utc_now(), -28_800, :second),
-        status: :monitored
-      },
-      %{
-        id: "a-012",
-        type: :cloud_resource,
-        value: "Azure Blob - storage-prod",
-        risk_level: :low,
-        discovered_at: DateTime.add(DateTime.utc_now(), -50_400, :second),
-        status: :monitored
-      }
-    ]
+  defp fetch_assets(tenant_id, filter) do
+    # Real backend integration with PrismaticPerimeter
+    case fetch_tenant_organizations(tenant_id) do
+      {:ok, organizations} ->
+        organizations
+        |> Enum.flat_map(&fetch_organization_assets/1)
+        |> filter_assets_by_type(filter)
+        |> normalize_assets()
 
-    case filter do
-      :all -> all_assets
-      type -> Enum.filter(all_assets, &(&1.type == type))
+      {:error, reason} ->
+        Logger.warning("Failed to fetch assets for tenant #{tenant_id}: #{inspect(reason)}")
+        # Return empty list on error - no fallback to mock data
+        []
     end
+  end
+
+  defp fetch_tenant_organizations(tenant_id) do
+    PrismaticPerimeter.list_organizations(tenant_id)
+  end
+
+  defp fetch_organization_assets(domain) do
+    case PrismaticPerimeter.get_attack_surface(domain) do
+      {:ok, surface} ->
+        convert_attack_surface_to_assets(surface, domain)
+
+      {:error, reason} ->
+        Logger.warning("Failed to fetch attack surface for #{domain}: #{inspect(reason)}")
+        []
+    end
+  end
+
+  defp convert_attack_surface_to_assets(surface, _domain) do
+    assets = Map.get(surface, :assets, %{})
+    discovered_at = Map.get(surface, :discovered_at, DateTime.utc_now())
+
+    []
+    |> add_domain_assets(Map.get(assets, :domains, []), discovered_at)
+    |> add_subdomain_assets(Map.get(assets, :subdomains, []), discovered_at)
+    |> add_ip_assets(Map.get(assets, :ips, []), discovered_at)
+    |> add_host_assets(Map.get(assets, :hosts, []), discovered_at)
+    |> add_certificate_assets(Map.get(assets, :certificates, []), discovered_at)
+  end
+
+  defp add_domain_assets(acc, domains, discovered_at) do
+    domain_assets =
+      domains
+      |> Enum.with_index()
+      |> Enum.map(fn {domain, _index} ->
+        %{
+          id: "domain-#{:crypto.hash(:sha256, domain) |> Base.encode16() |> String.slice(0, 8)}",
+          type: :domain,
+          value: domain,
+          risk_level: calculate_domain_risk(domain),
+          discovered_at: discovered_at,
+          status: :monitored
+        }
+      end)
+
+    acc ++ domain_assets
+  end
+
+  defp add_subdomain_assets(acc, subdomains, discovered_at) do
+    subdomain_assets =
+      subdomains
+      |> Enum.with_index()
+      |> Enum.map(fn {subdomain, _index} ->
+        %{
+          id: "subdomain-#{:crypto.hash(:sha256, subdomain) |> Base.encode16() |> String.slice(0, 8)}",
+          type: :subdomain,
+          value: subdomain,
+          risk_level: calculate_subdomain_risk(subdomain),
+          discovered_at: discovered_at,
+          status: :monitored
+        }
+      end)
+
+    acc ++ subdomain_assets
+  end
+
+  defp add_ip_assets(acc, ips, discovered_at) do
+    ip_assets =
+      ips
+      |> Enum.with_index()
+      |> Enum.map(fn {ip, _index} ->
+        %{
+          id: "ip-#{String.replace(ip, ".", "-")}",
+          type: :ip_address,
+          value: ip,
+          risk_level: calculate_ip_risk(ip),
+          discovered_at: discovered_at,
+          status: :monitored
+        }
+      end)
+
+    acc ++ ip_assets
+  end
+
+  defp add_host_assets(acc, hosts, discovered_at) do
+    host_assets =
+      hosts
+      |> Enum.with_index()
+      |> Enum.map(fn {host, _index} ->
+        %{
+          id: "host-#{:crypto.hash(:sha256, inspect(host)) |> Base.encode16() |> String.slice(0, 8)}",
+          type: :host,
+          value: format_host(host),
+          risk_level: calculate_host_risk(host),
+          discovered_at: discovered_at,
+          status: :monitored
+        }
+      end)
+
+    acc ++ host_assets
+  end
+
+  defp add_certificate_assets(acc, certificates, discovered_at) do
+    cert_assets =
+      certificates
+      |> Enum.with_index()
+      |> Enum.map(fn {cert, _index} ->
+        %{
+          id: "cert-#{:crypto.hash(:sha256, inspect(cert)) |> Base.encode16() |> String.slice(0, 8)}",
+          type: :certificate,
+          value: format_certificate(cert),
+          risk_level: calculate_certificate_risk(cert),
+          discovered_at: discovered_at,
+          status: :monitored
+        }
+      end)
+
+    acc ++ cert_assets
   end
 
   defp count_assets_by_type(assets) do
@@ -218,6 +291,109 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
   defp status_badge_class(:alert), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
   defp status_badge_class(:new), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
   defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+
+  # Backend integration helper functions
+  defp filter_assets_by_type(assets, :all), do: assets
+
+  defp filter_assets_by_type(assets, filter_type) when is_atom(filter_type) do
+    Enum.filter(assets, &(&1.type == filter_type))
+  end
+
+  defp normalize_assets(assets) do
+    # Ensure all required fields are present and valid
+    Enum.map(assets, &normalize_single_asset/1)
+  end
+
+  defp normalize_single_asset(asset) do
+    asset
+    |> Map.put_new(:risk_level, :low)
+    |> Map.put_new(:status, :monitored)
+    |> Map.update(:discovered_at, DateTime.utc_now(), &ensure_datetime/1)
+  end
+
+  defp ensure_datetime(%DateTime{} = dt), do: dt
+  defp ensure_datetime(_), do: DateTime.utc_now()
+
+  # Risk calculation functions
+  defp calculate_domain_risk(domain) do
+    cond do
+      # Development or staging environments
+      String.contains?(domain, ["dev", "staging", "test"]) -> :high
+      # Wildcard certificates
+      String.starts_with?(domain, "*.") -> :medium
+      # Production domains
+      true -> :low
+    end
+  end
+
+  defp calculate_subdomain_risk(subdomain) do
+    cond do
+      # Admin panels or management interfaces
+      String.contains?(subdomain, ["admin", "panel", "manage", "cpanel"]) -> :critical
+      # Development or internal services
+      String.contains?(subdomain, ["dev", "staging", "test", "internal", "vpn"]) -> :high
+      # API endpoints
+      String.contains?(subdomain, ["api", "service"]) -> :medium
+      # Standard subdomains
+      true -> :low
+    end
+  end
+
+  defp calculate_ip_risk(ip) do
+    cond do
+      # Private IP ranges that shouldn't be exposed
+      String.starts_with?(ip, ["192.168.", "10.", "172.16."]) -> :high
+      # Cloud provider IPs (simplified logic)
+      String.contains?(ip, [".amazonaws.com", ".azure.com", ".googleusercontent.com"]) -> :low
+      # Unknown public IPs
+      true -> :medium
+    end
+  end
+
+  defp calculate_host_risk(host) do
+    # Default risk assessment for hosts
+    case Map.get(host, :services, []) do
+      [] -> :low
+      services when length(services) > 10 -> :high
+      services when length(services) > 5 -> :medium
+      _ -> :low
+    end
+  end
+
+  defp calculate_certificate_risk(cert) do
+    # Simplified certificate risk assessment
+    case Map.get(cert, :expires_in_days, 365) do
+      days when days < 7 -> :critical
+      days when days < 30 -> :high
+      days when days < 90 -> :medium
+      _ -> :low
+    end
+  end
+
+  defp format_host(host) when is_map(host) do
+    # Extract meaningful host information
+    hostname = Map.get(host, :hostname, "Unknown Host")
+    services = Map.get(host, :services, [])
+    service_count = length(services)
+
+    if service_count > 0 do
+      "#{hostname} (#{service_count} services)"
+    else
+      hostname
+    end
+  end
+
+  defp format_host(host), do: to_string(host)
+
+  defp format_certificate(cert) when is_map(cert) do
+    # Extract certificate details
+    subject = Map.get(cert, :subject, "Unknown Certificate")
+    expires_in_days = Map.get(cert, :expires_in_days, 0)
+
+    "#{subject} (expires in #{expires_in_days}d)"
+  end
+
+  defp format_certificate(cert), do: to_string(cert)
 
   @impl true
   def render(assigns) do
@@ -323,11 +499,14 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
                 >
                   Discovered
                 </th>
+                <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-400 uppercase tracking-wider">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody class="bg-gray-800 divide-y divide-gray-700">
               <%= for asset <- @assets do %>
-                <tr class="hover:bg-gray-700/50">
+                <tr class="hover:bg-gray-700/50 cursor-pointer" phx-click="view_asset" phx-value-asset_id={asset.id}>
                   <td class="px-6 py-4 whitespace-nowrap">
                     <span class="text-gray-300 capitalize">
                       {asset.type |> Atom.to_string() |> String.replace("_", " ")}
@@ -348,6 +527,68 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-gray-400 text-sm">
                     {time_ago(asset.discovered_at)}
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <div class="flex items-center justify-end space-x-2" phx-click-away="">
+                      <!-- View Details Button -->
+                      <button
+                        phx-click="view_asset"
+                        phx-value-asset_id={asset.id}
+                        class="text-blue-400 hover:text-blue-300 p-1 rounded"
+                        title="View Details"
+                        onclick="event.stopPropagation();"
+                      >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                      </button>
+
+                      <!-- Security Rating Button (for domains) -->
+                      <%= if asset.type in [:domain, :subdomain] do %>
+                        <button
+                          phx-click="view_security_rating"
+                          phx-value-domain={asset.value}
+                          class="text-yellow-400 hover:text-yellow-300 p-1 rounded"
+                          title="Security Rating"
+                          onclick="event.stopPropagation();"
+                        >
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </button>
+                      <% end %>
+
+                      <!-- Compliance Button (for domains) -->
+                      <%= if asset.type in [:domain, :subdomain] do %>
+                        <button
+                          phx-click="view_compliance"
+                          phx-value-domain={asset.value}
+                          class="text-green-400 hover:text-green-300 p-1 rounded"
+                          title="Compliance Assessment"
+                          onclick="event.stopPropagation();"
+                        >
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                          </svg>
+                        </button>
+                      <% end %>
+
+                      <!-- Start Monitoring Button -->
+                      <%= if asset.status != :monitored and asset.type in [:domain, :subdomain] do %>
+                        <button
+                          phx-click="start_monitoring"
+                          phx-value-domain={asset.value}
+                          class="text-purple-400 hover:text-purple-300 p-1 rounded"
+                          title="Start Monitoring"
+                          onclick="event.stopPropagation();"
+                        >
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                          </svg>
+                        </button>
+                      <% end %>
+                    </div>
                   </td>
                 </tr>
               <% end %>
