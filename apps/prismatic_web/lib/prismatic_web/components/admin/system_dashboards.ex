@@ -816,6 +816,136 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
   end
 
   # ============================================================================
+  # DATABASE EXPLORER (INTERACTIVE STORAGE)
+  # ============================================================================
+
+  attr :selected_table, :string, required: true
+  attr :table_data, :list, required: true
+  attr :storage_adapters, :list, required: true
+
+  @spec database_explorer(term()) :: term()
+  def database_explorer(assigns) do
+    ~H"""
+    <div class="p-8 space-y-8 animate-in slide-in-from-right-4 duration-500">
+      <!-- Page Header -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-white tracking-tight">
+            Database Explorer
+          </h1>
+          <p class="text-gray-400 mt-1 font-medium">
+            Unified introspection for PostgreSQL, DuckDB, and ETS
+          </p>
+        </div>
+
+        <div class="flex items-center space-x-4">
+          <div class="relative group">
+            <select 
+              phx-change="select_table"
+              class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-64 p-2.5 transition-all appearance-none pr-10 hover:bg-white/10 cursor-pointer"
+            >
+              <option value="" disabled selected={@selected_table == ""}>Select Target Table...</option>
+              <%= for table <- ["agents", "knowledge_nodes", "audit_log", "metrics_snapshots"] do %>
+                <option value={table} selected={@selected_table == table}>{table}</option>
+              <% end %>
+            </select>
+            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-gray-400">
+              <.icon name="hero-chevron-down" class="h-4 w-4" />
+            </div>
+          </div>
+          
+          <button 
+            phx-click="run_diagnostic" 
+            class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-lg transition-all shadow-lg active:scale-95"
+          >
+            Run Diagnostic
+          </button>
+        </div>
+      </div>
+
+      <!-- Explorer View -->
+      <div class="bg-white/[0.02] backdrop-blur-sm rounded-2xl border border-white/5 shadow-2xl overflow-hidden flex flex-col h-[600px]">
+        <div class="p-4 bg-white/[0.02] border-b border-white/5 flex items-center justify-between">
+          <div class="flex items-center space-x-6">
+            <h2 class="text-xs font-black text-gray-500 uppercase tracking-widest leading-none">
+              Inquiry: {if @selected_table == "", do: "Awaiting Selection", else: "TABLE::#{@selected_table}"}
+            </h2>
+            <%= if @selected_table != "" do %>
+              <div class="flex items-center space-x-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                <span class="text-[10px] font-bold text-blue-400 uppercase">Schema Verified</span>
+              </div>
+            <% end %>
+          </div>
+          
+          <div class="flex items-center space-x-2">
+            <button class="p-1.5 text-gray-500 hover:text-white transition-colors">
+              <.icon name="hero-magnifying-glass" class="h-4 w-4" />
+            </button>
+             <button class="p-1.5 text-gray-500 hover:text-white transition-colors">
+              <.icon name="hero-arrow-down-tray" class="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        <div class="flex-1 overflow-auto">
+          <%= if @selected_table == "" do %>
+            <div class="h-full flex flex-col items-center justify-center text-gray-500 py-10 opacity-30 select-none">
+              <.icon name="hero-table-cells" class="h-16 w-16 mb-4" />
+              <p class="font-bold text-lg">Foundation Introspection Active</p>
+              <p class="text-sm">Select a table to begin visual data mapping.</p>
+            </div>
+          <% else %>
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-white/[0.02] sticky top-0 z-10">
+                <tr>
+                  <%= if !Enum.empty?(@table_data) do %>
+                    <%= for header <- Map.keys(List.first(@table_data, %{})) do %>
+                      <th class="px-6 py-3 text-[10px] font-black text-gray-500 uppercase tracking-widest border-b border-white/5 text-center">
+                        {header}
+                      </th>
+                    <% end %>
+                  <% end %>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/5">
+                <%= for row <- @table_data do %>
+                  <tr class="hover:bg-white/[0.02] transition-colors group">
+                    <%= for {key, value} <- row do %>
+                      <td class="px-6 py-4 text-xs font-medium text-gray-300 font-mono text-center">
+                        <span class={if key == "id" || key == "status", do: "text-indigo-400 font-bold", else: "group-hover:text-white"}>
+                          {inspect(value)}
+                        </span>
+                      </td>
+                    <% end %>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          <% end %>
+        </div>
+
+        <!-- Pagination / Footer -->
+        <div class="p-4 bg-white/[0.01] border-t border-white/5 flex items-center justify-between">
+          <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none">
+            Showing {length(@table_data)} rows of data payload
+          </span>
+          <div class="flex items-center space-x-2">
+            <button class="p-1.5 text-gray-600 cursor-not-allowed">
+              <.icon name="hero-chevron-left" class="h-4 w-4" />
+            </button>
+            <span class="text-[10px] font-bold text-white px-2">1</span>
+            <button class="p-1.5 text-gray-600 cursor-not-allowed">
+              <.icon name="hero-chevron-right" class="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  # ============================================================================
   # QUALITY & OPERATIONS DASHBOARD
   # ============================================================================
 

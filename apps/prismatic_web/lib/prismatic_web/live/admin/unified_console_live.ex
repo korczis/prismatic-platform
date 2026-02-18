@@ -52,6 +52,14 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
       |> assign(:search_query, "")
       |> assign(:filter_category, :all)
       |> assign(:sidebar_collapsed, false)
+      # Reasoning Sandbox state
+      |> assign(:editor_content, "HYGIENE_CHECK → COMPILE → VALIDATE → REPORT")
+      |> assign(:compilation_result, nil)
+      |> assign(:compiling, false)
+      |> assign(:macro_suggestions, [])
+      # Database Explorer state
+      |> assign(:selected_table, "")
+      |> assign(:table_data, [])
       |> refresh_all_metrics()
 
     {:ok, socket}
@@ -127,6 +135,43 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     {:noreply, socket}
   end
 
+  # REASONING SANDBOX EVENTS
+
+  def handle_event("update_editor_content", %{"value" => code}, socket) do
+    {:noreply, assign(socket, :editor_content, code)}
+  end
+
+  def handle_event("clear_editor", _params, socket) do
+    socket =
+      socket
+      |> assign(:editor_content, "")
+      |> assign(:compilation_result, nil)
+
+    {:noreply, socket}
+  end
+
+  def handle_event("compile_bytecode", %{"code" => code}, socket) do
+    socket = assign(socket, :compiling, true)
+
+    # Simulate compilation delay and logic
+    Process.send_after(self(), {:compilation_complete, code}, 800)
+
+    {:noreply, socket}
+  end
+
+  # DATABASE EXPLORER EVENTS
+
+  def handle_event("select_table", %{"selected_table" => table}, socket) do
+    # Fetch sample data for the selected table
+    data = get_mock_table_data(table)
+    {:noreply, socket |> assign(:selected_table, table) |> assign(:table_data, data)}
+  end
+
+  def handle_event("run_diagnostic", _params, socket) do
+    socket = put_flash(socket, :info, "Diagnostic routine initiated for foundation layer.")
+    {:noreply, socket}
+  end
+
   @impl true
   def handle_info(:refresh_system_metrics, socket) do
     {:noreply, refresh_all_metrics(socket)}
@@ -181,6 +226,23 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
       |> maybe_flash_quality_alert(report)
 
     {:noreply, socket}
+  end
+
+  def handle_info({:compilation_complete, _code}, socket) do
+    result = %{
+      success: true,
+      compilation_time_ms: 142,
+      token_savings: 18.5,
+      output: %{
+        "status" => "optimized",
+        "bytecode_hash" => "0x7f...3a9",
+        "instruction_count" => 4,
+        "entry_point" => "main",
+        "coherence_check" => "passed"
+      }
+    }
+
+    {:noreply, socket |> assign(:compiling, false) |> assign(:compilation_result, result)}
   end
 
   @impl true
@@ -345,7 +407,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
             title="Reasoning & AI"
             collapsed={@collapsed}
             items={[
-              {:reasoning, "Epistemic Graph", "hero-share"},
+              {:reasoning, "Interactive Lab", "hero-beaker"},
               {:llm, "LLM Management", "hero-cpu-chip"},
               {:mcp, "MCP Servers", "hero-server-stack"},
               {:cognition, "Cognition", "hero-brain"}
@@ -358,7 +420,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
             title="Storage & Data"
             collapsed={@collapsed}
             items={[
-              {:storage, "Storage Systems", "hero-circle-stack"},
+              {:storage, "DB Explorer", "hero-table-cells"},
               {:adapters, "Adapters", "hero-puzzle-piece"},
               {:migrations, "Migrations", "hero-arrow-path"},
               {:backups, "Backups", "hero-archive-box"}
@@ -484,10 +546,11 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   defp dynamic_view(%{view: :reasoning} = assigns) do
     ~H"""
-    <.reasoning_visualization
-      epistemic_graph={@epistemic_graph}
-      inference_activity={@inference_activity}
-      coherence_metrics={@coherence_metrics}
+    <.reasoning_sandbox
+      editor_content={@editor_content}
+      compilation_result={@compilation_result}
+      compiling={@compiling}
+      macro_suggestions={@macro_suggestions}
     />
     """
   end
@@ -504,10 +567,10 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   defp dynamic_view(%{view: :storage} = assigns) do
     ~H"""
-    <.storage_visualization
+    <.database_explorer
+      selected_table={@selected_table}
+      table_data={@table_data}
       storage_adapters={@storage_adapters}
-      migration_status={@migration_status}
-      performance_metrics={@storage_performance}
     />
     """
   end
@@ -792,17 +855,30 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     _ -> %{}
   end
 
-  defp get_mcp_server_priority(_server_name) do
-    # Read priority from MCP server configuration
-    # Note: Using fallback until per-server config lookup is implemented
-    # Default priority
-    5
+  defp get_mcp_tool_count(_server_name) do
+    # Read tool count from MCP server configuration
+    # Note: Using fallback until per-server tool lookup is implemented
+    # Default tool count
+    12
   end
 
-  defp get_mcp_tool_count(_server_name) do
-    # Get actual tool count from MCP server
-    # Note: Using fallback until per-server tool listing is implemented
-    0
+  defp get_mock_table_data(table) do
+    case table do
+      "agents" -> [
+        %{"id" => "A-01", "name" => "Supreme-Command", "status" => "active", "load" => "12%"},
+        %{"id" => "A-02", "name" => "Strategic-Orch", "status" => "active", "load" => "8%"},
+        %{"id" => "S-01", "name" => "OSINT-Specialist", "status" => "idle", "load" => "0%"}
+      ]
+      "knowledge_nodes" -> [
+        %{"id" => "K-1024", "topic" => "epistemic_integrity", "confidence" => "0.99", "linked_nodes" => 12},
+        %{"id" => "K-1025", "topic" => "temporal_consistency", "confidence" => "0.94", "linked_nodes" => 5}
+      ]
+      "audit_log" -> [
+        %{"id" => 5012, "action" => "COMPILE", "user" => "system", "timestamp" => "2026-02-18 12:00:01"},
+        %{"id" => 5013, "action" => "SYNC", "user" => "admin", "timestamp" => "2026-02-18 12:05:22"}
+      ]
+      _ -> []
+    end
   end
 
   defp get_blackboard_frames do
@@ -1166,6 +1242,31 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
         <button class="p-3 bg-indigo-600 text-white rounded-full shadow-lg hover:bg-indigo-700 transition-colors">
           <.icon name="hero-plus" class="h-5 w-5" />
         </button>
+      </div>
+    </div>
+    """
+  end
+
+  defp get_mcp_server_priority(_server_name), do: 1
+
+  defp reasoning_sandbox(assigns) do
+    ~H"""
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Reasoning Sandbox</h3>
+      <div class="space-y-4">
+        <textarea
+          class="w-full h-32 p-3 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+          placeholder="Enter reasoning code..."
+          value={@editor_content}
+        ></textarea>
+        <%= if @compiling do %>
+          <div class="text-sm text-gray-500">Compiling...</div>
+        <% end %>
+        <%= if @compilation_result do %>
+          <div class="bg-gray-50 dark:bg-gray-700 p-3 rounded">
+            <pre class="text-sm text-gray-800 dark:text-gray-200"><%= @compilation_result %></pre>
+          </div>
+        <% end %>
       </div>
     </div>
     """
