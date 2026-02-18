@@ -641,7 +641,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
       </div>
       
     <!-- Right Sidebar - Online Users -->
-      <div class="w-64 bg-gray-800 border-l border-gray-700 p-4">
+      <div class="w-64 bg-gray-800 border-l border-gray-700 p-4 sticky top-0 h-screen overflow-y-auto self-start">
         <h2 class="text-sm font-semibold text-gray-300 uppercase tracking-wide mb-4">
           Online - {length(@online_users)}
         </h2>

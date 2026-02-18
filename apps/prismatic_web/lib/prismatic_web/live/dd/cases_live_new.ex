@@ -778,9 +778,9 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   @impl true
   def render(%{view: :detail} = assigns) do
     ~H"""
-    <div class="p-6 bg-gray-950 min-h-screen">
+    <div class="px-3 py-4 sm:px-4 md:p-6 bg-gray-950 min-h-screen">
       <!-- Breadcrumb -->
-      <nav class="mb-6">
+      <nav class="mb-4 sm:mb-6">
         <ol class="flex items-center space-x-2 text-sm">
           <li>
             <.link navigate={~p"/dd"} class="text-blue-400 hover:underline hover:text-blue-300">DD</.link>
@@ -795,11 +795,11 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       </nav>
       
     <!-- Enhanced Header -->
-      <div class="mb-6">
+      <div class="mb-4 sm:mb-6">
         <!-- Title and Description Row -->
-        <div class="flex items-start justify-between mb-4">
-          <div class="flex-1 min-w-0 pr-6">
-            <h1 class="text-3xl font-bold text-white">{@case_data.name}</h1>
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-0 mb-4">
+          <div class="flex-1 min-w-0 sm:pr-6">
+            <h1 class="text-2xl sm:text-3xl font-bold text-white break-words">{@case_data.name}</h1>
             <%= if @editing_description do %>
               <form phx-submit="save_description" class="mt-2">
                 <textarea
@@ -861,7 +861,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           </div>
           
     <!-- Primary Action Buttons -->
-          <div class="flex gap-3 flex-shrink-0">
+          <div class="flex flex-wrap gap-2 sm:gap-3 sm:flex-shrink-0">
             <button
               phx-click="investigate_in_labs"
               phx-value-case_id={@case_data.id}
@@ -910,7 +910,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         </div>
         
     <!-- Status, Risk, Tags and Controls Row -->
-        <div class="flex items-center justify-between gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
           <%= if @editing_tags do %>
             <form phx-submit="save_tags" class="flex-1">
               <input
@@ -954,7 +954,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <% end %>
           
     <!-- Control Buttons - Grouped Toolbar -->
-          <div class="flex items-center gap-1 flex-shrink-0 bg-white/[0.02] rounded-lg border border-white/5 p-1">
+          <div class="flex items-center gap-1 sm:flex-shrink-0 bg-white/[0.02] rounded-lg border border-white/5 p-1 overflow-x-auto">
             <button
               phx-click="export_case_json"
               class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-300 rounded-md hover:bg-white/10 transition-colors"
@@ -1020,8 +1020,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       </div>
       
     <!-- Tabs - Flowbite Underline Style -->
-      <div class="mb-6 border-b border-white/10">
-        <nav class="flex gap-1 -mb-px overflow-x-auto" role="tablist">
+      <div class="mb-4 sm:mb-6 border-b border-white/10 -mx-3 px-3 sm:mx-0 sm:px-0">
+        <nav class="flex gap-0.5 sm:gap-1 -mb-px overflow-x-auto scrollbar-thin pb-px" role="tablist">
           <button
             phx-click="switch_tab"
             phx-value-tab="overview"

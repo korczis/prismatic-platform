@@ -369,7 +369,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     <!-- Main Content Area -->
       <div class="relative grid grid-cols-[280px_1fr_360px] gap-0 border-t border-white/5">
         <!-- Left Panel: Facets & Filters -->
-        <aside class="border-r border-white/5 bg-white bg-slate-800 overflow-auto">
+        <aside class="border-r border-white/5 bg-white bg-slate-800 overflow-auto sticky top-0 self-start">
           <.facets_panel
             filters={@facet_filters}
             timeline_enabled={@timeline_enabled}
@@ -435,7 +435,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
         </div>
         
     <!-- Right Panel: Details & Notes -->
-        <aside class="border-l border-white/5 bg-white bg-slate-800 overflow-auto">
+        <aside class="border-l border-white/5 bg-white bg-slate-800 overflow-auto sticky top-0 self-start">
           <.details_panel
             selected_entity={@selected_entity}
             tab={@side_panel_tab}

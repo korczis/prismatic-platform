@@ -673,7 +673,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
       </main>
       
     <!-- 🎛️ Right Inspector Panel -->
-      <aside class="hidden xl:flex w-80 bg-gray-950 border-l border-white/5 flex-col">
+      <aside class="hidden xl:flex w-80 bg-gray-950 border-l border-white/5 flex-col sticky top-0 self-start">
         <div class="p-6 text-center text-gray-400">
           <div class="max-w-sm mx-auto">
             <div class="w-16 h-16 bg-gradient-to-br from-purple-100 to-pink-100 from-purple-900/30 to-pink-900/30 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">

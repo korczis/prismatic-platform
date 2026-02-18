@@ -333,7 +333,7 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
 
               <div class="space-y-3">
                 <.link
-                  navigate="/dd/capital/intake"
+                  navigate="/dd/capital"
                   class="w-full flex items-center justify-between px-4 py-3 bg-indigo-600 rounded-lg text-white hover:bg-indigo-700 transition-colors"
                 >
                   <div class="flex items-center">

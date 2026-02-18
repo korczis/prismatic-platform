@@ -1062,7 +1062,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   defp context_panel(assigns) do
     ~H"""
-    <aside class="w-80 bg-white/[0.03] border-l border-white/5 h-[calc(100vh-4rem)] overflow-y-auto">
+    <aside class="w-80 bg-white/[0.03] border-l border-white/5 h-[calc(100vh-4rem)] overflow-y-auto sticky top-16 self-start">
       <div class="p-4">
         <h2 class="text-lg font-semibold text-white mb-4">
           Context & Insights

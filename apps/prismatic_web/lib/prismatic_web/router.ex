@@ -946,9 +946,9 @@ defmodule PrismaticWeb.Router do
     live "/dd", DD.DashboardLive, :index
 
     # DD Capital - M&A and High-Stakes Due Diligence with structured intake
-    live "/dd/capital", DD.CapitalLive, :index
-    live "/dd/capital/intake", DD.CapitalIntakeLive, :wizard
-    live "/dd/capital/cases/:id", DD.CapitalCaseLive, :show
+    # Uses PrismaticDd.Capital.* canonical engine (consolidated from web-level duplicate)
+    live "/dd/capital", DD.Capital.IntakeLive, :index
+    live "/dd/capital/:id", DD.Capital.FrameLive, :show
 
     # DD Quick Investigate - Generic investigation entry point (any target)
     live "/dd/investigate", DD.QuickInvestigateLive, :index

@@ -105,16 +105,16 @@ defmodule PrismaticWeb.DD.DashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-950 min-h-screen">
+    <div class="px-3 py-4 sm:px-4 md:p-6 bg-gray-950 min-h-screen">
       <!-- Breadcrumb -->
-      <nav class="flex mb-4" aria-label="Breadcrumb">
+      <nav class="flex mb-3 sm:mb-4" aria-label="Breadcrumb">
         <ol class="inline-flex items-center space-x-1 md:space-x-3">
           <li class="inline-flex items-center">
             <.link
               navigate={~p"/"}
-              class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-blue-600 text-gray-400 hover:text-blue-400"
+              class="inline-flex items-center text-sm font-medium text-gray-400 hover:text-blue-400"
             >
-              <svg class="w-3 h-3 mr-2.5" fill="currentColor" viewBox="0 0 20 20">
+              <svg class="w-3 h-3 mr-2" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
               </svg>
               Home
@@ -131,17 +131,17 @@ defmodule PrismaticWeb.DD.DashboardLive do
         </ol>
       </nav>
       <!-- Header with navigation tabs -->
-      <div class="mb-6">
-        <h1 class="text-3xl font-bold text-white">
+      <div class="mb-4 sm:mb-6">
+        <h1 class="text-2xl sm:text-3xl font-bold text-white">
           Due Diligence Platform
         </h1>
-        <p class="mt-2 text-gray-400">
+        <p class="mt-1 sm:mt-2 text-sm sm:text-base text-gray-400">
           Entity-centric investigations with relationship graph exploration
         </p>
       </div>
       <!-- Section Navigation Tabs -->
-      <div class="mb-6 border-b border-white/5">
-        <nav class="flex space-x-1 overflow-x-auto" aria-label="DD Navigation">
+      <div class="mb-4 sm:mb-6 border-b border-white/5 -mx-3 px-3 sm:mx-0 sm:px-0">
+        <nav class="flex space-x-1 overflow-x-auto scrollbar-thin pb-px" aria-label="DD Navigation">
           <.link
             navigate={~p"/dd"}
             class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-blue-600 border-b-2 border-blue-600 text-blue-400 border-blue-400 whitespace-nowrap"
@@ -230,10 +230,10 @@ defmodule PrismaticWeb.DD.DashboardLive do
       </div>
       
     <!-- Stats Grid -->
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4 mb-6 sm:mb-8">
         <.link
           navigate={~p"/dd/cases"}
-          class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
+          class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-4 hover:shadow-lg transition-shadow cursor-pointer group block active:scale-[0.98]"
         >
           <div class="flex items-center justify-between">
             <div class="text-sm text-gray-400">Cases</div>
@@ -246,11 +246,11 @@ defmodule PrismaticWeb.DD.DashboardLive do
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
           </div>
-          <div class="text-2xl font-bold text-white">{@stats.total_cases}</div>
+          <div class="text-xl sm:text-2xl font-bold text-white">{@stats.total_cases}</div>
         </.link>
         <.link
           navigate={~p"/dd/cases?status=active"}
-          class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
+          class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-4 hover:shadow-lg transition-shadow cursor-pointer group block active:scale-[0.98]"
         >
           <div class="flex items-center justify-between">
             <div class="text-sm text-gray-400">Active</div>
@@ -263,11 +263,11 @@ defmodule PrismaticWeb.DD.DashboardLive do
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
           </div>
-          <div class="text-2xl font-bold text-green-600">{@stats.active_cases}</div>
+          <div class="text-xl sm:text-2xl font-bold text-green-600">{@stats.active_cases}</div>
         </.link>
         <.link
           navigate={~p"/dd/entities"}
-          class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
+          class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-4 hover:shadow-lg transition-shadow cursor-pointer group block active:scale-[0.98]"
         >
           <div class="flex items-center justify-between">
             <div class="text-sm text-gray-400">Entities</div>
@@ -280,11 +280,11 @@ defmodule PrismaticWeb.DD.DashboardLive do
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
           </div>
-          <div class="text-2xl font-bold text-blue-600">{@stats.total_entities}</div>
+          <div class="text-xl sm:text-2xl font-bold text-blue-600">{@stats.total_entities}</div>
         </.link>
         <.link
           navigate={~p"/dd/entities?type=person"}
-          class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
+          class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-4 hover:shadow-lg transition-shadow cursor-pointer group block active:scale-[0.98]"
         >
           <div class="flex items-center justify-between">
             <div class="text-sm text-gray-400">Persons</div>
@@ -297,11 +297,11 @@ defmodule PrismaticWeb.DD.DashboardLive do
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
           </div>
-          <div class="text-2xl font-bold text-purple-600">{@stats.persons}</div>
+          <div class="text-xl sm:text-2xl font-bold text-purple-600">{@stats.persons}</div>
         </.link>
         <.link
           navigate={~p"/dd/entities?type=company"}
-          class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
+          class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-4 hover:shadow-lg transition-shadow cursor-pointer group block active:scale-[0.98]"
         >
           <div class="flex items-center justify-between">
             <div class="text-sm text-gray-400">Companies</div>
@@ -314,11 +314,11 @@ defmodule PrismaticWeb.DD.DashboardLive do
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
           </div>
-          <div class="text-2xl font-bold text-orange-600">{@stats.companies}</div>
+          <div class="text-xl sm:text-2xl font-bold text-orange-600">{@stats.companies}</div>
         </.link>
         <.link
           navigate={~p"/dd/graph"}
-          class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
+          class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-4 hover:shadow-lg transition-shadow cursor-pointer group block active:scale-[0.98]"
         >
           <div class="flex items-center justify-between">
             <div class="text-sm text-gray-400">Relationships</div>
@@ -331,12 +331,12 @@ defmodule PrismaticWeb.DD.DashboardLive do
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
           </div>
-          <div class="text-2xl font-bold text-cyan-600">{@stats.total_relationships}</div>
+          <div class="text-xl sm:text-2xl font-bold text-cyan-600">{@stats.total_relationships}</div>
         </.link>
       </div>
       
     <!-- Quick Create -->
-      <div class="flex items-center gap-3 mb-6">
+      <div class="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
         <.link
           navigate={~p"/dd/cases/new"}
           class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-blue-400 border border-blue-600 border-blue-400 rounded-lg hover:bg-blue-50 hover:bg-blue-900/30 transition-colors"
@@ -358,7 +358,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
       </div>
       
     <!-- Charts Row -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
         <!-- Entity Type Distribution -->
         <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="flex items-center justify-between mb-3">
@@ -522,7 +522,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
       </div>
       
     <!-- Quick Actions -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6 mb-6 sm:mb-8">
         <.link
           navigate={~p"/dd/cases"}
           class="bg-white/[0.03] rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
@@ -596,7 +596,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
       </div>
       
     <!-- Platform Navigation -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 mb-6 sm:mb-8">
         <.link
           navigate={~p"/dashboard"}
           class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-blue-500/50 transition-all group block"
