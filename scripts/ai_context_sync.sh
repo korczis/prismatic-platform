@@ -93,7 +93,7 @@ if [ "$MCP_WEBHOOK_URL" != "MCP_WEBHOOK_URL_PLACEHOLDER" ] && [ -n "$MCP_WEBHOOK
       
     echo "✅ MCP notification sent."
 else
-    echo "⚠️  MCP webhook URL not configured. Skipping notification."
+    : # MCP webhook URL not configured - silently skip notification
 fi
 
 echo "---"
