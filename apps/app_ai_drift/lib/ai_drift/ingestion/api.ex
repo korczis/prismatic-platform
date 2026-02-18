@@ -271,31 +271,109 @@ defmodule AppAiDrift.Ingestion.Validator do
 end
 
 defmodule AppAiDrift.Ingestion.RateLimiter do
-  @moduledoc false
+  @moduledoc """
+  ETS-based sliding window rate limiter for tenant event ingestion.
+
+  Uses a fixed window counter per tenant with automatic expiry.
+  Default: 10,000 events per minute per tenant.
+  """
+
+  @rate_limit_table :ai_drift_rate_limits
+  @default_limit 10_000
+  @window_ms 60_000
 
   @doc """
-  Checks rate limits for a tenant.
+  Checks rate limits for a tenant. Returns `{:ok, :allowed}` if within limits,
+  `{:error, :rate_limited}` if the tenant has exceeded the configured threshold.
   """
-  def check_rate(_tenant_id) do
-    # TODO: Implement actual rate limiting with ETS or Redis
-    {:ok, :allowed}
+  @spec check_rate(String.t()) :: {:ok, :allowed} | {:error, :rate_limited}
+  def check_rate(tenant_id) do
+    ensure_table()
+    now = System.monotonic_time(:millisecond)
+    limit = Application.get_env(:ai_drift, :rate_limit, @default_limit)
+
+    case :ets.lookup(@rate_limit_table, tenant_id) do
+      [{^tenant_id, count, window_start}] when now - window_start < @window_ms ->
+        if count >= limit do
+          {:error, :rate_limited}
+        else
+          :ets.update_counter(@rate_limit_table, tenant_id, {2, 1})
+          {:ok, :allowed}
+        end
+
+      _ ->
+        # Window expired or first request -- start new window
+        :ets.insert(@rate_limit_table, {tenant_id, 1, now})
+        {:ok, :allowed}
+    end
+  end
+
+  defp ensure_table do
+    case :ets.whereis(@rate_limit_table) do
+      :undefined ->
+        :ets.new(@rate_limit_table, [
+          :set, :public, :named_table,
+          read_concurrency: true, write_concurrency: true
+        ])
+      _ref ->
+        :ok
+    end
   end
 end
 
 defmodule AppAiDrift.Ingestion.BatchProcessor do
-  @moduledoc false
+  @moduledoc """
+  Processes batches of AI drift events by broadcasting to the detection pipeline
+  via PubSub and persisting to telemetry.
+  """
+
+  require Logger
 
   @doc """
-  Processes a batch of events.
-  """
-  def process_batch(events) do
-    # TODO: Implement actual batch processing with Ecto.Repo
-    # Use receive-based timeout instead of Process.sleep for OTP compliance
-    receive do
-    after
-      10 -> :ok
-    end
+  Processes a batch of validated events. Broadcasts each event to the drift
+  detection pipeline via PubSub and emits telemetry for monitoring.
 
-    {:ok, length(events)}
+  Returns `{:ok, count}` with the number of successfully processed events.
+  """
+  @spec process_batch(list(map())) :: {:ok, non_neg_integer()}
+  def process_batch([]), do: {:ok, 0}
+
+  def process_batch(events) when is_list(events) do
+    start_time = System.monotonic_time(:millisecond)
+
+    processed_count =
+      events
+      |> Enum.reduce(0, fn event, acc ->
+        case process_single_event(event) do
+          :ok -> acc + 1
+          {:error, reason} ->
+            Logger.warning("Failed to process event: #{inspect(reason)}")
+            acc
+        end
+      end)
+
+    duration_ms = System.monotonic_time(:millisecond) - start_time
+
+    :telemetry.execute(
+      [:ai_drift, :batch, :processed],
+      %{count: processed_count, duration_ms: duration_ms, batch_size: length(events)},
+      %{}
+    )
+
+    {:ok, processed_count}
+  end
+
+  defp process_single_event(event) do
+    # Broadcast to drift detection pipeline
+    topic = "ai_drift:events:#{Map.get(event, :tenant_id, "default")}"
+
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      topic,
+      {:ai_drift_event, event}
+    )
+  rescue
+    error ->
+      {:error, error}
   end
 end
