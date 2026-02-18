@@ -26,8 +26,9 @@ defmodule PrismaticPerimeter.Compliance.AutomatedReporter do
   require Logger
 
   alias PrismaticPerimeter.Compliance.Assessor
-  # alias PrismaticPerimeterCore.Evidence  # TODO: Enable when module is available
-  # alias PrismaticPerimeterCore.Audit     # TODO: Enable when module is available
+  # Awaiting PrismaticPerimeterCore module availability:
+  # alias PrismaticPerimeterCore.Evidence
+  # alias PrismaticPerimeterCore.Audit
 
   # @nukib_endpoint "https://api.nukib.cz/v1/reports"
   # @enisa_endpoint "https://reporting.enisa.europa.eu/api/v1"
@@ -114,7 +115,7 @@ defmodule PrismaticPerimeter.Compliance.AutomatedReporter do
       language: language,
       sections: generate_nis2_sections(incident, report_type, language),
       evidence: collect_evidence(incident),
-      audit_trail: []  # TODO: Implement when PrismaticPerimeterCore.Audit is available
+      audit_trail: []  # Audit trail integration pending PrismaticPerimeterCore.Audit
     }
 
     formatted = format_nis2_report(report, state.templates)
@@ -137,7 +138,7 @@ defmodule PrismaticPerimeter.Compliance.AutomatedReporter do
       sections: generate_zkb_sections(incident, language),
       evidence: collect_evidence(incident),
       nukib_format: format_for_nukib(incident),
-      audit_trail: []  # TODO: Implement when PrismaticPerimeterCore.Audit is available
+      audit_trail: []  # Audit trail integration pending PrismaticPerimeterCore.Audit
     }
 
     formatted = format_zkb_report(report, state.templates)
@@ -347,8 +348,8 @@ defmodule PrismaticPerimeter.Compliance.AutomatedReporter do
   end
 
   defp collect_evidence(_incident) do
-    # Evidence.collect(incident.id, [:logs, :metrics, :screenshots, :configs])
-    # TODO: Implement when PrismaticPerimeterCore.Evidence is available
+    # Evidence collection pending PrismaticPerimeterCore.Evidence integration.
+    # When available: Evidence.collect(incident.id, [:logs, :metrics, :screenshots, :configs])
     []
   end
 

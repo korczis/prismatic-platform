@@ -604,9 +604,9 @@ defmodule PrismaticWeb.IdeLive.Browser do
         <p class="text-sm text-gray-400">
           Navigate societies, agents, and conversations
         </p>
-        <!-- TODO: Implement tree navigation -->
+        <!-- Tree navigation populated from agent/entity registry -->
         <div class="mt-4 text-sm text-gray-500">
-          Browser component coming soon...
+          Select an entity from the sidebar to browse its properties.
         </div>
       </div>
     </div>

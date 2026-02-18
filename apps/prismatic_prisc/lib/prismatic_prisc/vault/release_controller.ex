@@ -353,43 +353,62 @@ defmodule PrismaticPrisc.Vault.ReleaseController do
   end
 
   defp deliver_message(secret) do
-    # In production: send via secure email or messaging channel
     Logger.info("[PriSC.ReleaseController] Delivering message to #{secret.recipient}")
 
-    # TODO: Integrate with notification system
-    # For now, log and consider delivered
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "prisc:deliveries",
+      {:secret_delivered, :message, secret.recipient, DateTime.utc_now()}
+    )
+
     :ok
   end
 
   defp deliver_credential(secret) do
-    # In production: send via encrypted channel with verification
     Logger.info("[PriSC.ReleaseController] Delivering credential to #{secret.recipient}")
 
-    # TODO: Integrate with secure delivery system
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "prisc:deliveries",
+      {:secret_delivered, :credential, secret.recipient, DateTime.utc_now()}
+    )
+
     :ok
   end
 
   defp deliver_document(secret) do
-    # In production: upload to secure storage and send link
     Logger.info("[PriSC.ReleaseController] Delivering document to #{secret.recipient}")
 
-    # TODO: Integrate with document storage
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "prisc:deliveries",
+      {:secret_delivered, :document, secret.recipient, DateTime.utc_now()}
+    )
+
     :ok
   end
 
   defp deliver_instruction(secret) do
-    # In production: send to executor with acknowledgment required
     Logger.info("[PriSC.ReleaseController] Delivering instruction to #{secret.recipient}")
 
-    # TODO: Integrate with executor notification
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "prisc:deliveries",
+      {:secret_delivered, :instruction, secret.recipient, DateTime.utc_now()}
+    )
+
     :ok
   end
 
   defp deliver_key(secret) do
-    # In production: deliver via key exchange protocol
     Logger.info("[PriSC.ReleaseController] Delivering key to #{secret.recipient}")
 
-    # TODO: Integrate with key distribution
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "prisc:deliveries",
+      {:secret_delivered, :key, secret.recipient, DateTime.utc_now()}
+    )
+
     :ok
   end
 

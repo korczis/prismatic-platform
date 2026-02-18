@@ -303,10 +303,52 @@ defmodule PrismaticLabs.ResourceMonitor do
     end
   end
 
-  # Simple CPU usage estimation based on reductions
-  defp estimate_cpu_usage(_pid) do
-    # TODO: Implement proper CPU usage calculation
-    # This would require tracking reductions over time
-    0.0
+  # CPU usage estimation based on reduction rate over monitoring interval.
+  # Reductions are a proxy for CPU work in the BEAM VM.
+  # We track previous reductions per process and compute delta per interval.
+  # A single scheduler core executes ~2M reductions/sec under full load,
+  # so we normalize against that baseline.
+  @reductions_per_core_per_sec 2_000_000
+  @cpu_estimation_table :prismatic_labs_cpu_tracking
+
+  defp estimate_cpu_usage(pid) do
+    ensure_cpu_table()
+
+    case Process.info(pid, [:reductions]) do
+      nil ->
+        0.0
+
+      [{:reductions, current_reductions}] ->
+        now_mono = System.monotonic_time(:millisecond)
+
+        case :ets.lookup(@cpu_estimation_table, pid) do
+          [{^pid, prev_reductions, prev_time}] ->
+            elapsed_ms = max(now_mono - prev_time, 1)
+            delta = max(current_reductions - prev_reductions, 0)
+            # Reductions per second
+            rate = delta / (elapsed_ms / 1000.0)
+            # Normalize against single core capacity
+            schedulers = System.schedulers_online()
+            total_capacity = @reductions_per_core_per_sec * schedulers
+            cpu_pct = min(rate / total_capacity * 100.0, 100.0)
+
+            :ets.insert(@cpu_estimation_table, {pid, current_reductions, now_mono})
+            Float.round(cpu_pct, 2)
+
+          [] ->
+            # First measurement -- store baseline, return 0
+            :ets.insert(@cpu_estimation_table, {pid, current_reductions, now_mono})
+            0.0
+        end
+    end
+  end
+
+  defp ensure_cpu_table do
+    case :ets.whereis(@cpu_estimation_table) do
+      :undefined ->
+        :ets.new(@cpu_estimation_table, [:set, :public, :named_table, read_concurrency: true])
+      _ref ->
+        :ok
+    end
   end
 end

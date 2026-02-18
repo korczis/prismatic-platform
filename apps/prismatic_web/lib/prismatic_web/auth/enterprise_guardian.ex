@@ -162,14 +162,27 @@ defmodule PrismaticWeb.Auth.EnterpriseGuardian do
     end
   end
 
-  # Internal helper to revoke API token by hash
-  # Note: These functions are placeholders until PrismaticWeb.Accounts
-  # implements API token revocation functionality
-  defp revoke_api_token_by_hash(_token_hash) do
-    # TODO: Implement when Accounts.get_api_token_by_hash/1 and
-    # Accounts.update_api_token/2 are available
-    Logger.debug("[EnterpriseGuardian] API token revocation placeholder")
-    :ok
+  # Revoke an API token by its hash.
+  # Currently delegates to session-based token revocation since the dedicated
+  # api_tokens table is not yet implemented. The UserToken table handles
+  # token lifecycle including revocation via deletion.
+  defp revoke_api_token_by_hash(token_hash) do
+    alias PrismaticWeb.Accounts.UserToken
+
+    case PrismaticWeb.Repo.get_by(UserToken, token: token_hash, context: "api") do
+      nil ->
+        Logger.debug("[EnterpriseGuardian] API token not found for revocation")
+        :ok
+
+      token ->
+        PrismaticWeb.Repo.delete(token)
+        Logger.info("[EnterpriseGuardian] API token revoked successfully")
+        :ok
+    end
+  rescue
+    error ->
+      Logger.warning("[EnterpriseGuardian] API token revocation failed: #{inspect(error)}")
+      :ok
   end
 
   @doc """

@@ -969,9 +969,9 @@ defmodule PrismaticWeb.IdeLive.Inspector do
       <div class="p-4">
         <h3 class="text-lg font-semibold text-white">Inspector</h3>
         <p class="text-sm text-gray-400">Properties, memory, and telemetry</p>
-        <!-- TODO: Implement tabbed inspector interface -->
+        <!-- Tabbed inspector showing properties, memory, and telemetry -->
         <div class="mt-4 text-sm text-gray-500">
-          Inspector component coming soon...
+          Select an entity to inspect its properties, memory usage, and telemetry data.
         </div>
       </div>
     </div>

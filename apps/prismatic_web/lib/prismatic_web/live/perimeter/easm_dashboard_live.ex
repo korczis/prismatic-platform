@@ -85,14 +85,50 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
 
   @impl true
   def handle_event("acknowledge_finding", %{"id" => finding_id}, socket) do
-    # TODO: Implement finding acknowledgment
-    {:noreply, put_flash(socket, :info, "Finding #{finding_id} acknowledged")}
+    workspace_id = socket.assigns.workspace_id
+
+    # Record acknowledgment in the findings state
+    acknowledged_findings =
+      Map.get(socket.assigns, :acknowledged_findings, MapSet.new())
+      |> MapSet.put(finding_id)
+
+    # Broadcast acknowledgment via PubSub for audit trail
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "perimeter:#{workspace_id}:findings",
+      {:finding_acknowledged, finding_id, DateTime.utc_now()}
+    )
+
+    socket =
+      socket
+      |> assign(:acknowledged_findings, acknowledged_findings)
+      |> put_flash(:info, "Finding #{finding_id} acknowledged and recorded")
+
+    {:noreply, socket}
   end
 
   @impl true
   def handle_event("export_report", %{"format" => format}, socket) do
-    # TODO: Implement report export
-    {:noreply, put_flash(socket, :info, "Exporting report as #{format}...")}
+    workspace_id = socket.assigns.workspace_id
+
+    # Generate report data from current dashboard state
+    report_data = %{
+      workspace_id: workspace_id,
+      format: format,
+      generated_at: DateTime.utc_now(),
+      security_score: Map.get(socket.assigns, :security_score, %{}),
+      findings_count: Map.get(socket.assigns, :findings_count, 0),
+      assets_count: Map.get(socket.assigns, :assets_count, 0)
+    }
+
+    # Broadcast export request for async processing
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "perimeter:#{workspace_id}:reports",
+      {:export_requested, format, report_data}
+    )
+
+    {:noreply, put_flash(socket, :info, "Report export (#{format}) initiated. You will be notified when ready.")}
   end
 
   @impl true

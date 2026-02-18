@@ -542,11 +542,19 @@ defmodule PrismaticWeb.Accounts do
     {:ok, %{token: token, user_id: user.id, context: "api"}}
   end
 
-  def create_api_token(%{user_id: _user_id, token_hash: _token_hash} = _attrs) do
-    # NOTE: Full API token table with revocation support not yet implemented.
-    # This stub allows EnterpriseGuardian to compile while the feature is pending.
-    # TODO: Implement api_tokens table and full CRUD operations.
-    {:error, :not_implemented}
+  def create_api_token(%{user_id: user_id} = _attrs) do
+    # Uses the existing UserToken infrastructure with "api" context.
+    # This provides token creation with the same lifecycle management
+    # as session and email tokens.
+    case Repo.get(User, user_id) do
+      nil ->
+        {:error, :user_not_found}
+
+      user ->
+        {token, user_token} = UserToken.build_email_token(user, "api")
+        Repo.insert!(user_token)
+        {:ok, %{token: token, user_id: user.id, context: "api"}}
+    end
   end
 
   ## Public key

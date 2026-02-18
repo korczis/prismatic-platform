@@ -290,10 +290,28 @@ defmodule PrismaticApi.Realtime.ApiChannel do
     end)
   end
 
-  defp filter_endpoints_for_user(endpoints, _socket) do
-    # TODO: Implement role-based endpoint filtering
-    endpoints
+  defp filter_endpoints_for_user(endpoints, socket) do
+    user_roles = get_in(socket.assigns, [:current_user, :roles]) || ["viewer"]
+
+    Enum.filter(endpoints, fn endpoint ->
+      endpoint_access_level = endpoint_access_level(endpoint)
+      has_sufficient_role?(user_roles, endpoint_access_level)
+    end)
   end
+
+  defp endpoint_access_level(endpoint) do
+    method = Map.get(endpoint, :http_method, "GET") |> to_string() |> String.upcase()
+
+    cond do
+      method in ["DELETE"] -> :admin
+      method in ["PUT", "PATCH", "POST"] -> :operator
+      true -> :viewer
+    end
+  end
+
+  defp has_sufficient_role?(roles, :viewer), do: Enum.any?(roles, &(&1 in ["viewer", "operator", "admin"]))
+  defp has_sufficient_role?(roles, :operator), do: Enum.any?(roles, &(&1 in ["operator", "admin"]))
+  defp has_sufficient_role?(roles, :admin), do: Enum.any?(roles, &(&1 in ["admin"]))
 
   defp validate_pattern(pattern) when is_binary(pattern) do
     cond do

@@ -106,6 +106,6 @@ defmodule PrismaticHawkeyeWeb do
     apply(__MODULE__, which, [])
   end
 
-  # TODO: Define static paths for assets when implemented
+  @doc "Returns the list of static asset paths served by the endpoint."
   def static_paths, do: ~w(assets fonts images favicon.ico robots.txt)
 end

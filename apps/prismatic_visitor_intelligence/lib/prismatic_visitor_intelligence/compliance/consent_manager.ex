@@ -10,6 +10,7 @@ defmodule PrismaticVisitorIntelligence.Compliance.ConsentManager do
   alias PrismaticVisitorIntelligence.Cache
 
   @consent_table :visitor_consent
+  @revocation_table :visitor_consent_revocations
 
   @doc """
   Get consent record for a fingerprint.
@@ -51,10 +52,35 @@ defmodule PrismaticVisitorIntelligence.Compliance.ConsentManager do
 
   @doc """
   Revoke consent for a fingerprint.
+
+  Records the revocation in a separate tracking table for audit compliance,
+  then removes the active consent record.
   """
   @spec revoke_consent(String.t()) :: :ok
   def revoke_consent(fingerprint) when is_binary(fingerprint) do
+    # Record revocation timestamp for audit trail and future checks
+    Cache.put(@revocation_table, fingerprint, %{
+      fingerprint: fingerprint,
+      revoked_at: DateTime.utc_now(),
+      reason: :explicit_revocation
+    }, ttl: :timer.hours(8760))
+
+    # Remove active consent
     Cache.delete(@consent_table, fingerprint)
     :ok
+  end
+
+  @doc """
+  Check if consent was explicitly revoked for a fingerprint.
+
+  Returns true if the visitor previously had consent that was actively revoked,
+  distinguishing from visitors who never provided consent.
+  """
+  @spec consent_revoked?(String.t()) :: boolean()
+  def consent_revoked?(fingerprint) when is_binary(fingerprint) do
+    case Cache.get(@revocation_table, fingerprint) do
+      {:ok, _revocation} -> true
+      {:error, :not_found} -> false
+    end
   end
 end

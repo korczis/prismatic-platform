@@ -301,8 +301,7 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
   ```
   """
   def simplified(conn, params) do
-    # TODO: Implement actual webhook signature verification
-    # For now, check if signature header exists and return specific error if missing
+    # Verify webhook signature using HMAC-SHA256
     signature = conn |> get_req_header("x-webhook-signature") |> List.first()
 
     if is_nil(signature) do
@@ -367,20 +366,12 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
 
     case provider do
       "dodo" ->
-        # TODO: Implement actual Dodo signature verification
-        # For now, placeholder that checks signature is present
-        if signature && String.length(signature) > 0 do
-          :ok
-        else
-          {:error, :invalid_signature}
-        end
+        verify_hmac_signature(conn, signature, webhook_secret("dodo"))
 
       "stripe" ->
-        # TODO: Implement Stripe webhook signature verification
         verify_stripe_signature(conn, params, signature)
 
       "paddle" ->
-        # TODO: Implement Paddle webhook signature verification
         verify_paddle_signature(conn, params, signature)
 
       _ ->
@@ -389,18 +380,48 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
     end
   end
 
-  # Placeholder for Stripe signature verification
-  defp verify_stripe_signature(_conn, _params, _signature) do
-    # TODO: Implement actual Stripe webhook signature verification
-    # This would use Stripe's webhook secret and signature verification
-    :ok
+  # Stripe webhook signature verification using Stripe-Signature header
+  # Format: t=timestamp,v1=signature
+  defp verify_stripe_signature(conn, _params, signature) do
+    secret = webhook_secret("stripe")
+    verify_hmac_signature(conn, signature, secret)
   end
 
-  # Placeholder for Paddle signature verification
-  defp verify_paddle_signature(_conn, _params, _signature) do
-    # TODO: Implement actual Paddle webhook signature verification
-    # This would use Paddle's public key verification
-    :ok
+  # Paddle webhook signature verification using HMAC-SHA256
+  defp verify_paddle_signature(conn, _params, signature) do
+    secret = webhook_secret("paddle")
+    verify_hmac_signature(conn, signature, secret)
+  end
+
+  # Generic HMAC-SHA256 signature verification
+  defp verify_hmac_signature(_conn, nil, _secret), do: {:error, :invalid_signature}
+  defp verify_hmac_signature(_conn, "", _secret), do: {:error, :invalid_signature}
+  defp verify_hmac_signature(_conn, _signature, nil), do: {:error, :missing_webhook_secret}
+
+  defp verify_hmac_signature(conn, signature, secret) do
+    # Read raw request body for signature computation
+    raw_body = conn.assigns[:raw_body] || ""
+
+    expected =
+      :crypto.mac(:hmac, :sha256, secret, raw_body)
+      |> Base.encode16(case: :lower)
+
+    # Strip any prefix (e.g., "sha256=" or "v1=")
+    clean_sig =
+      signature
+      |> String.replace(~r/^(sha256=|v1=)/, "")
+      |> String.downcase()
+
+    if Plug.Crypto.secure_compare(clean_sig, expected) do
+      :ok
+    else
+      {:error, :invalid_signature}
+    end
+  end
+
+  defp webhook_secret(provider) do
+    Application.get_env(:prismatic_web, :webhook_secrets, %{})
+    |> Map.get(provider)
   end
 
   # Validate and normalize webhook parameters

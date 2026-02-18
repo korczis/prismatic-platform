@@ -639,8 +639,61 @@ defmodule PrismaticApi.GraphQL.SchemaGenerator do
     end
   end
 
-  defp validate_type_references(errors, _schema) do
-    # TODO: Validate that all referenced types exist
-    errors
+  defp validate_type_references(errors, schema) do
+    # Collect all defined type names from the schema
+    defined_types =
+      MapSet.new(
+        Enum.map(Map.get(schema, :types, []), & &1.name) ++
+        Enum.map(Map.get(schema, :inputs, []), & &1.name) ++
+        # Built-in scalar types are always available
+        ["String", "Integer", "Float", "Boolean", "ID", "Json", "DateTime", "UUID"]
+      )
+
+    # Collect all referenced type names from queries, mutations, and fields
+    referenced_types =
+      collect_referenced_types(Map.get(schema, :queries, [])) ++
+      collect_referenced_types(Map.get(schema, :mutations, [])) ++
+      collect_field_types(Map.get(schema, :types, []))
+
+    # Find undefined references
+    undefined =
+      referenced_types
+      |> Enum.uniq()
+      |> Enum.reject(&MapSet.member?(defined_types, &1))
+
+    if Enum.empty?(undefined) do
+      errors
+    else
+      ["Undefined type references: #{inspect(undefined)}" | errors]
+    end
   end
+
+  defp collect_referenced_types(operations) do
+    Enum.flat_map(operations, fn op ->
+      type_names = [extract_type_name(op.type)]
+
+      arg_types =
+        Map.get(op, :args, [])
+        |> Enum.map(fn arg -> extract_type_name(arg.type) end)
+
+      type_names ++ arg_types
+    end)
+    |> Enum.reject(&is_nil/1)
+  end
+
+  defp collect_field_types(types) do
+    Enum.flat_map(types, fn type ->
+      Map.get(type, :fields, [])
+      |> Enum.map(fn field -> extract_type_name(field.type) end)
+    end)
+    |> Enum.reject(&is_nil/1)
+  end
+
+  defp extract_type_name({:non_null, inner}), do: extract_type_name(inner)
+  defp extract_type_name({:list, inner}), do: extract_type_name(inner)
+  defp extract_type_name({:object, name}), do: name
+  defp extract_type_name({:input, name}), do: name
+  defp extract_type_name(scalar) when scalar in [:string, :integer, :float, :boolean, :id, :json, :datetime, :uuid], do: nil
+  defp extract_type_name(name) when is_binary(name), do: name
+  defp extract_type_name(_), do: nil
 end

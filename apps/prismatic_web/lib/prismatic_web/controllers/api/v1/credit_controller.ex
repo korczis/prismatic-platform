@@ -233,33 +233,65 @@ defmodule PrismaticWeb.Api.V1.CreditController do
   )
 
   @doc """
-  Placeholder for credit purchase.
+  Initiates a credit purchase via the LedgerIntegration billing flow.
 
   Supports both 'package_id' (canonical) and 'package' (legacy) field names.
-  TODO: Implement actual purchase flow with Dodo integration.
+  Validates the package, resolves the internal plan, and delegates to
+  LedgerIntegration for the actual purchase processing.
   """
   def purchase(conn, params) do
     # Support both 'package_id' (canonical) and 'package' (legacy) field names
     package_id = params["package_id"] || params["package"]
 
-    if package_id do
-      # TODO: Implement actual purchase with Dodo
-      # For now, return a placeholder response
+    with {:package, id} when is_binary(id) <- {:package, package_id},
+         {:plan, plan_atom} when plan_atom in [:basic, :standard] <- {:plan, map_package_to_plan(id)},
+         workspace <- conn.assigns.workspace,
+         {:ok, result} <- LedgerIntegration.purchase_credits(workspace.id, plan_atom) do
       json(conn, %{
-        status: "pending",
-        message: "Purchase of #{package_id} package is pending. TODO: Integrate with Dodo for actual processing."
+        status: "success",
+        message: "Purchase of #{id} package completed successfully.",
+        credits_added: result[:credits_added] || 0,
+        transaction_id: result[:transaction_id]
       })
     else
-      conn
-      |> put_status(:bad_request)
-      |> json(%{
-        error: %{
-          code: "invalid_package",
-          message: "Package identifier is required. Use 'package_id' (preferred) or 'package' field."
-        }
-      })
+      {:package, nil} ->
+        conn
+        |> put_status(:bad_request)
+        |> json(%{
+          error: %{
+            code: "invalid_package",
+            message: "Package identifier is required. Use 'package_id' (preferred) or 'package' field."
+          }
+        })
+
+      {:plan, nil} ->
+        conn
+        |> put_status(:bad_request)
+        |> json(%{
+          error: %{
+            code: "unknown_package",
+            message: "Unknown package identifier. Valid values: 'starter', 'pro'."
+          }
+        })
+
+      {:error, :insufficient_funds} ->
+        conn
+        |> put_status(:payment_required)
+        |> json(%{error: %{code: "payment_failed", message: "Payment processing failed."}})
+
+      {:error, reason} ->
+        require Logger
+        Logger.error("Credit purchase failed: #{inspect(reason)}")
+
+        conn
+        |> put_status(:internal_server_error)
+        |> json(%{error: %{code: "purchase_failed", message: "Purchase processing failed."}})
     end
   end
+
+  defp map_package_to_plan("starter"), do: :basic
+  defp map_package_to_plan("pro"), do: :standard
+  defp map_package_to_plan(_), do: nil
 
   operation(:balance,
     summary: "Get credit balance",

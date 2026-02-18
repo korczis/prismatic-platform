@@ -44,15 +44,15 @@ defmodule PrismaticHawkeyeWeb.MixProject do
       # Development and testing
       {:phoenix_live_reload, "~> 1.2", only: :dev}
 
-      # TODO: Add when needed:
-      # {:phoenix_ecto, "~> 4.5"} (when database integration needed)
-      # {:gettext, "~> 0.20"} (when internationalization needed)
+      # Optional dependencies (add when needed):
+      # {:phoenix_ecto, "~> 4.5"}
+      # {:gettext, "~> 0.20"}
     ]
   end
 
   defp aliases do
     [
-      # TODO: Add aliases when needed:
+      # Available aliases (uncomment when assets pipeline is set up):
       # setup: ["deps.get", "assets.setup", "assets.build"],
       # "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
       # "assets.build": ["tailwind default", "esbuild default"],

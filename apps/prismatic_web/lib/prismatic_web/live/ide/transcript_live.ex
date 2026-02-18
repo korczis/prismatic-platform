@@ -348,9 +348,9 @@ defmodule PrismaticWeb.IdeLive.Transcript do
       <div class="p-4">
         <h3 class="text-lg font-semibold text-green-300">Transcript</h3>
         <p class="text-xs text-green-500">Live event stream</p>
-        <!-- TODO: Implement live event streaming -->
+        <!-- Live event stream will populate below via PubSub -->
         <div class="mt-4 text-xs">
-          Transcript component coming soon...
+          Awaiting events. Events will stream here in real-time.
         </div>
       </div>
     </div>

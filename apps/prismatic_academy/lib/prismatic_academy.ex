@@ -30,7 +30,8 @@ defmodule PrismaticAcademy do
   endpoints at `/api/v1/prismatic_academy/:function_name`.
   """
 
-  alias PrismaticAcademy.{Case, Progress, Session}
+  alias PrismaticAcademy.{Badges, Case, Progress, Session}
+  alias PrismaticAcademy.Exercises.{Catalog, Exercise}
 
   @type case_summary :: %{
           slug: String.t(),
@@ -293,5 +294,121 @@ defmodule PrismaticAcademy do
   @spec health_check() :: {:ok, map()} | {:error, atom()}
   def health_check do
     Session.system_health()
+  end
+
+  # Exercise Management
+
+  @doc """
+  List all exercises for a given Academy case.
+
+  Returns exercises sorted by their order field for sequential completion.
+
+  ## Parameters
+
+  - `case_slug` - Case identifier (e.g., "osint-signal-synthesis")
+
+  ## Examples
+
+      iex> {:ok, exercises} = PrismaticAcademy.list_exercises("osint-signal-synthesis")
+      iex> length(exercises) > 0
+      true
+  """
+  @spec list_exercises(String.t()) :: {:ok, [Exercise.t()]} | {:error, atom()}
+  def list_exercises(case_slug) when is_binary(case_slug) do
+    exercises = Catalog.list_for_case(case_slug)
+    {:ok, exercises}
+  end
+
+  @doc """
+  Get a specific exercise by ID.
+
+  ## Parameters
+
+  - `exercise_id` - Exercise identifier (e.g., "osint-ex-1-whois")
+
+  ## Examples
+
+      iex> {:ok, exercise} = PrismaticAcademy.get_exercise("osint-ex-1-whois")
+      iex> exercise.title
+      "WHOIS Domain Analysis"
+  """
+  @spec get_exercise(String.t()) :: {:ok, Exercise.t()} | {:error, :not_found}
+  def get_exercise(exercise_id) when is_binary(exercise_id) do
+    Catalog.get(exercise_id)
+  end
+
+  @doc """
+  Get total points available for a case.
+
+  ## Parameters
+
+  - `case_slug` - Case identifier
+
+  ## Examples
+
+      iex> {:ok, points} = PrismaticAcademy.total_points("osint-signal-synthesis")
+      iex> points > 0
+      true
+  """
+  @spec total_points(String.t()) :: {:ok, non_neg_integer()} | {:error, atom()}
+  def total_points(case_slug) when is_binary(case_slug) do
+    {:ok, Catalog.total_points(case_slug)}
+  end
+
+  # Badge and Certification Management
+
+  @doc """
+  List all available badges.
+
+  Returns the complete badge catalog with tier, category, and criteria information.
+
+  ## Examples
+
+      iex> {:ok, badges} = PrismaticAcademy.list_badges()
+      iex> length(badges) > 0
+      true
+  """
+  @spec list_badges() :: {:ok, [map()]} | {:error, atom()}
+  def list_badges do
+    {:ok, Badges.list_badges()}
+  end
+
+  @doc """
+  List all badges earned by a user.
+
+  ## Parameters
+
+  - `user_id` - User identifier
+
+  ## Examples
+
+      iex> {:ok, badges} = PrismaticAcademy.user_badges("user-1")
+      iex> is_list(badges)
+      true
+  """
+  @spec user_badges(String.t()) :: {:ok, [map()]} | {:error, atom()}
+  def user_badges(user_id) when is_binary(user_id) do
+    {:ok, Badges.user_badges(user_id)}
+  end
+
+  @doc """
+  Check which badges a user is eligible for.
+
+  ## Parameters
+
+  - `user_id` - User identifier
+  - `progress` - Map with completed_cases, exercise_scores, total_points
+
+  ## Examples
+
+      iex> progress = %{completed_cases: [], exercise_scores: %{}, total_points: 0}
+      iex> {:ok, eligible} = PrismaticAcademy.check_badge_eligibility("user-1", progress)
+      iex> is_list(eligible)
+      true
+  """
+  @spec check_badge_eligibility(String.t(), map()) :: {:ok, [map()]} | {:error, atom()}
+  def check_badge_eligibility(user_id, progress)
+      when is_binary(user_id) and is_map(progress) do
+    {:ok, Badges.check_eligibility(user_id, progress)}
   end
 end

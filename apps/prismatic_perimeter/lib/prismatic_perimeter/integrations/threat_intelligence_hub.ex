@@ -25,7 +25,7 @@ defmodule PrismaticPerimeter.Integrations.ThreatIntelligenceHub do
 
   use GenServer
   require Logger
-  # alias PrismaticOsintSources.Client  # TODO: Enable when module is available
+  # OSINT client integration pending PrismaticOsintSources.Client availability
 
   @refresh_interval :timer.minutes(30)
   @correlation_threshold 0.7
@@ -229,7 +229,7 @@ defmodule PrismaticPerimeter.Integrations.ThreatIntelligenceHub do
   defp query_source(source, _indicator, _state) do
     try do
       # case Client.search(source.adapter, indicator) do
-      case {:ok, []} do  # TODO: Implement when PrismaticOsintSources.Client is available
+      case {:ok, []} do  # Awaiting PrismaticOsintSources.Client module availability
         {:ok, result} -> %{source: source.name, data: result, status: :success}
         {:error, reason} -> %{source: source.name, error: reason, status: :failed}
       end

@@ -523,10 +523,11 @@ defmodule PrismaticVisitorIntelligence.Ingestion.Endpoint do
 
   @spec consent_explicitly_revoked?(String.t()) :: boolean()
   defp consent_explicitly_revoked?(fingerprint) do
-    # Check if visitor is on suppression list (indicates erasure was requested)
-    # For now, suppression list serves as revocation indicator
-    # TODO: Implement separate revocation tracking in ConsentManager
-    SuppressionList.suppressed?(fingerprint)
+    # Check both suppression list (erasure requested) and explicit consent revocation.
+    # Suppression list is the definitive indicator -- if a visitor requested data erasure,
+    # they are always considered revoked regardless of any subsequent consent signals.
+    SuppressionList.suppressed?(fingerprint) or
+      ConsentManager.consent_revoked?(fingerprint)
   end
 
   @spec has_valid_consent?(String.t()) :: boolean()
