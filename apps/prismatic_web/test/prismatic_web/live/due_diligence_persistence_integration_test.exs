@@ -75,7 +75,7 @@ defmodule PrismaticWeb.DueDiligencePersistenceIntegrationTest do
         })
 
       # Visit investigation detail page
-      {:ok, _view, html} = live(conn, ~p"/dd/#{investigation.investigation_id}")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/legacy/#{investigation.investigation_id}")
 
       # Verify investigation data is loaded from database
       assert html =~ "M&A Quick Scan"
@@ -117,7 +117,7 @@ defmodule PrismaticWeb.DueDiligencePersistenceIntegrationTest do
           "status" => "running"
         })
 
-      {:ok, view, _html} = live(conn, ~p"/dd/#{investigation.investigation_id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/legacy/#{investigation.investigation_id}")
 
       # Simulate progress update
       send(view.pid, {:investigation_progress, investigation.investigation_id, 75, "Analyzing data..."})
@@ -142,7 +142,7 @@ defmodule PrismaticWeb.DueDiligencePersistenceIntegrationTest do
           "status" => "running"
         })
 
-      {:ok, view, _html} = live(conn, ~p"/dd/#{investigation.investigation_id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/legacy/#{investigation.investigation_id}")
 
       # Simulate investigation completion
       completion_results = %{
@@ -177,7 +177,7 @@ defmodule PrismaticWeb.DueDiligencePersistenceIntegrationTest do
 
   describe "error handling in LiveView" do
     test "handles investigation not found gracefully", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd/nonexistent_investigation_id")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/legacy/nonexistent_investigation_id")
 
       # Should load with mock data or handle gracefully
       assert html =~ "M&A Quick Scan" or html =~ "Investigation"
@@ -203,7 +203,7 @@ defmodule PrismaticWeb.DueDiligencePersistenceIntegrationTest do
           "status" => "running"
         })
 
-      {:ok, view, _html} = live(conn, ~p"/dd/#{investigation.investigation_id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/legacy/#{investigation.investigation_id}")
 
       # Simulate finding arrival
       finding = %{
@@ -236,7 +236,7 @@ defmodule PrismaticWeb.DueDiligencePersistenceIntegrationTest do
           }
         })
 
-      {:ok, view, _html} = live(conn, ~p"/dd/#{investigation.investigation_id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/legacy/#{investigation.investigation_id}")
 
       # Test tab switching
       html =

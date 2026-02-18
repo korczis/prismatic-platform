@@ -31,8 +31,8 @@
       <ul class="mt-2 space-y-1">
         <li>
           <.link
-            navigate="/dashboard"
-            class={sidebar_link_classes(assigns, "/dashboard", [:dashboard])}
+            navigate="/hub/dashboard"
+            class={sidebar_link_classes(assigns, "/hub/dashboard", [:dashboard])}
           >
             <.icon name="hero-chart-bar-square" class="w-5 h-5" />
             <span class="ms-3">Dashboard</span>
@@ -61,7 +61,7 @@
           <button
             type="button"
             class={
-              sidebar_collapse_button_classes(assigns, ["/osint"], [
+              sidebar_collapse_button_classes(assigns, ["/hub/osint"], [
                 :osint,
                 :osint_analyze,
                 :osint_cases,
@@ -94,7 +94,7 @@
           <ul
             id="sidebar-osint-submenu"
             class={
-              sidebar_submenu_classes(assigns, ["/osint"], [
+              sidebar_submenu_classes(assigns, ["/hub/osint"], [
                 :osint,
                 :osint_analyze,
                 :osint_cases,
@@ -112,80 +112,80 @@
           >
             <li>
               <.link
-                navigate="/osint"
-                class={sidebar_sublink_classes(assigns, "/osint", [:osint])}
+                navigate="/hub/osint"
+                class={sidebar_sublink_classes(assigns, "/hub/osint", [:osint])}
               >
                 Hub
               </.link>
             </li>
             <li>
               <.link
-                navigate="/osint/analyze"
-                class={sidebar_sublink_classes(assigns, "/osint/analyze", [:osint_analyze])}
+                navigate="/hub/osint/analyze"
+                class={sidebar_sublink_classes(assigns, "/hub/osint/analyze", [:osint_analyze])}
               >
                 Analyze
               </.link>
             </li>
             <li>
               <.link
-                navigate="/osint/cases"
-                class={sidebar_sublink_classes(assigns, "/osint/cases", [:osint_cases])}
+                navigate="/hub/osint/cases"
+                class={sidebar_sublink_classes(assigns, "/hub/osint/cases", [:osint_cases])}
               >
                 Cases
               </.link>
             </li>
             <li>
               <.link
-                navigate="/osint/investigations"
-                class={sidebar_sublink_classes(assigns, "/osint/investigations", [:osint_investigations])}
+                navigate="/hub/osint/investigations"
+                class={sidebar_sublink_classes(assigns, "/hub/osint/investigations", [:osint_investigations])}
               >
                 Investigations
               </.link>
             </li>
             <li>
               <.link
-                navigate="/osint/email"
-                class={sidebar_sublink_classes(assigns, "/osint/email", [:osint_email])}
+                navigate="/hub/osint/email"
+                class={sidebar_sublink_classes(assigns, "/hub/osint/email", [:osint_email])}
               >
                 Email
               </.link>
             </li>
             <li>
               <.link
-                navigate="/osint/reports"
-                class={sidebar_sublink_classes(assigns, "/osint/reports", [:osint_reports])}
+                navigate="/hub/osint/reports"
+                class={sidebar_sublink_classes(assigns, "/hub/osint/reports", [:osint_reports])}
               >
                 Reports
               </.link>
             </li>
             <li>
               <.link
-                navigate="/osint/graph"
-                class={sidebar_sublink_classes(assigns, "/osint/graph", [:osint_graph])}
+                navigate="/hub/osint/graph"
+                class={sidebar_sublink_classes(assigns, "/hub/osint/graph", [:osint_graph])}
               >
                 Graph
               </.link>
             </li>
             <li>
               <.link
-                navigate="/osint/eu/providers"
-                class={sidebar_sublink_classes(assigns, "/osint/eu", [:osint_eu_providers])}
+                navigate="/hub/osint/eu/providers"
+                class={sidebar_sublink_classes(assigns, "/hub/osint/eu", [:osint_eu_providers])}
               >
                 EU Providers
               </.link>
             </li>
             <li>
               <.link
-                navigate="/osint/toolbox"
-                class={sidebar_sublink_classes(assigns, "/osint/toolbox", [:osint_toolbox])}
+                navigate="/hub/osint/toolbox"
+                class={sidebar_sublink_classes(assigns, "/hub/osint/toolbox", [:osint_toolbox])}
               >
                 Toolbox
               </.link>
             </li>
             <li>
               <.link
-                navigate="/osint/google-dorks"
-                class={sidebar_sublink_classes(assigns, "/osint/google-dorks", [:osint_google_dorks])}
+                navigate="/hub/osint/google-dorks"
+                class={sidebar_sublink_classes(assigns, "/hub/osint/google-dorks", [:osint_google_dorks])}
               >
                 Google Dorks
               </.link>
@@ -198,7 +198,7 @@
           <button
             type="button"
             class={
-              sidebar_collapse_button_classes(assigns, ["/dd"], [
+              sidebar_collapse_button_classes(assigns, ["/hub/dd"], [
                 :dd,
                 :due_diligence,
                 :dd_cases,
@@ -226,7 +226,7 @@
           <ul
             id="sidebar-dd-submenu"
             class={
-              sidebar_submenu_classes(assigns, ["/dd"], [
+              sidebar_submenu_classes(assigns, ["/hub/dd"], [
                 :dd,
                 :due_diligence,
                 :dd_cases,
@@ -239,48 +239,48 @@
           >
             <li>
               <.link
-                navigate="/dd"
-                class={sidebar_sublink_classes(assigns, "/dd", [:dd, :due_diligence])}
+                navigate="/hub/dd"
+                class={sidebar_sublink_classes(assigns, "/hub/dd", [:dd, :due_diligence])}
               >
                 Overview
               </.link>
             </li>
             <li>
               <.link
-                navigate="/dd/investigate"
-                class={sidebar_sublink_classes(assigns, "/dd/investigate", [:dd_investigate])}
+                navigate="/hub/dd/investigate"
+                class={sidebar_sublink_classes(assigns, "/hub/dd/investigate", [:dd_investigate])}
               >
                 Investigate
               </.link>
             </li>
             <li>
               <.link
-                navigate="/dd/cases"
-                class={sidebar_sublink_classes(assigns, "/dd/cases", [:dd_cases])}
+                navigate="/hub/dd/cases"
+                class={sidebar_sublink_classes(assigns, "/hub/dd/cases", [:dd_cases])}
               >
                 Cases
               </.link>
             </li>
             <li>
               <.link
-                navigate="/dd/entities"
-                class={sidebar_sublink_classes(assigns, "/dd/entities", [:dd_entities])}
+                navigate="/hub/dd/entities"
+                class={sidebar_sublink_classes(assigns, "/hub/dd/entities", [:dd_entities])}
               >
                 Entities
               </.link>
             </li>
             <li>
               <.link
-                navigate="/dd/graph"
-                class={sidebar_sublink_classes(assigns, "/dd/graph", [:dd_graph])}
+                navigate="/hub/dd/graph"
+                class={sidebar_sublink_classes(assigns, "/hub/dd/graph", [:dd_graph])}
               >
                 Graph
               </.link>
             </li>
             <li>
               <.link
-                navigate="/dd/bulk"
-                class={sidebar_sublink_classes(assigns, "/dd/bulk", [:dd_bulk])}
+                navigate="/hub/dd/bulk"
+                class={sidebar_sublink_classes(assigns, "/hub/dd/bulk", [:dd_bulk])}
               >
                 Bulk Seeding
               </.link>
@@ -290,8 +290,8 @@
 
         <li>
           <.link
-            navigate="/investigations"
-            class={sidebar_link_classes(assigns, "/investigations", [:investigations])}
+            navigate="/hub/investigations"
+            class={sidebar_link_classes(assigns, "/hub/investigations", [:investigations])}
           >
             <.icon name="hero-document-magnifying-glass" class="w-5 h-5" />
             <span class="ms-3">Investigations</span>
@@ -310,7 +310,7 @@
         <li>
           <button
             type="button"
-            class={sidebar_collapse_button_classes(assigns, ["/academy"], [:academy, :academy_cases])}
+            class={sidebar_collapse_button_classes(assigns, ["/hub/academy"], [:academy, :academy_cases])}
             aria-controls="sidebar-academy-submenu"
             data-collapse-toggle="sidebar-academy-submenu"
           >
@@ -328,20 +328,20 @@
           </button>
           <ul
             id="sidebar-academy-submenu"
-            class={sidebar_submenu_classes(assigns, ["/academy"], [:academy, :academy_cases])}
+            class={sidebar_submenu_classes(assigns, ["/hub/academy"], [:academy, :academy_cases])}
           >
             <li>
               <.link
-                navigate="/academy"
-                class={sidebar_sublink_classes(assigns, "/academy", [:academy])}
+                navigate="/hub/academy"
+                class={sidebar_sublink_classes(assigns, "/hub/academy", [:academy])}
               >
                 Overview
               </.link>
             </li>
             <li>
               <.link
-                navigate="/academy/cases"
-                class={sidebar_sublink_classes(assigns, "/academy/cases", [:academy_cases])}
+                navigate="/hub/academy/cases"
+                class={sidebar_sublink_classes(assigns, "/hub/academy/cases", [:academy_cases])}
               >
                 Cases
               </.link>
@@ -361,8 +361,8 @@
 
         <li>
           <.link
-            navigate="/glossary"
-            class={sidebar_link_classes(assigns, "/glossary", [:glossary])}
+            navigate="/hub/glossary"
+            class={sidebar_link_classes(assigns, "/hub/glossary", [:glossary])}
           >
             <.icon name="hero-book-open" class="w-5 h-5" />
             <span class="ms-3">Glossary</span>
@@ -382,7 +382,7 @@
           <button
             type="button"
             class={
-              sidebar_collapse_button_classes(assigns, ["/perimeter"], [
+              sidebar_collapse_button_classes(assigns, ["/hub/perimeter"], [
                 :perimeter,
                 :perimeter_assets,
                 :perimeter_compliance,
@@ -407,7 +407,7 @@
           <ul
             id="sidebar-perimeter-submenu"
             class={
-              sidebar_submenu_classes(assigns, ["/perimeter"], [
+              sidebar_submenu_classes(assigns, ["/hub/perimeter"], [
                 :perimeter,
                 :perimeter_assets,
                 :perimeter_compliance,
@@ -417,32 +417,32 @@
           >
             <li>
               <.link
-                navigate="/perimeter"
-                class={sidebar_sublink_classes(assigns, "/perimeter", [:perimeter])}
+                navigate="/hub/perimeter"
+                class={sidebar_sublink_classes(assigns, "/hub/perimeter", [:perimeter])}
               >
                 Dashboard
               </.link>
             </li>
             <li>
               <.link
-                navigate="/perimeter/assets"
-                class={sidebar_sublink_classes(assigns, "/perimeter/assets", [:perimeter_assets])}
+                navigate="/hub/perimeter/assets"
+                class={sidebar_sublink_classes(assigns, "/hub/perimeter/assets", [:perimeter_assets])}
               >
                 Assets
               </.link>
             </li>
             <li>
               <.link
-                navigate="/perimeter/compliance"
-                class={sidebar_sublink_classes(assigns, "/perimeter/compliance", [:perimeter_compliance])}
+                navigate="/hub/perimeter/compliance"
+                class={sidebar_sublink_classes(assigns, "/hub/perimeter/compliance", [:perimeter_compliance])}
               >
                 Compliance
               </.link>
             </li>
             <li>
               <.link
-                navigate="/perimeter/easm"
-                class={sidebar_sublink_classes(assigns, "/perimeter/easm", [:perimeter_easm])}
+                navigate="/hub/perimeter/easm"
+                class={sidebar_sublink_classes(assigns, "/hub/perimeter/easm", [:perimeter_easm])}
               >
                 EASM Dashboard
               </.link>
@@ -460,8 +460,8 @@
       <ul class="mt-2 space-y-1">
         <li>
           <.link
-            navigate="/agents"
-            class={sidebar_link_classes(assigns, "/agents", [:agents])}
+            navigate="/hub/agents"
+            class={sidebar_link_classes(assigns, "/hub/agents", [:agents])}
           >
             <.icon name="hero-user-group" class="w-5 h-5" />
             <span class="ms-3">Agents</span>
@@ -469,8 +469,8 @@
         </li>
         <li>
           <.link
-            navigate="/kernel"
-            class={sidebar_link_classes(assigns, "/kernel", [:kernel])}
+            navigate="/hub/kernel"
+            class={sidebar_link_classes(assigns, "/hub/kernel", [:kernel])}
           >
             <.icon name="hero-cpu-chip" class="w-5 h-5" />
             <span class="ms-3">Kernel</span>
@@ -478,8 +478,8 @@
         </li>
         <li>
           <.link
-            navigate="/mcp"
-            class={sidebar_link_classes(assigns, "/mcp", [:mcp])}
+            navigate="/hub/mcp"
+            class={sidebar_link_classes(assigns, "/hub/mcp", [:mcp])}
           >
             <.icon name="hero-server-stack" class="w-5 h-5" />
             <span class="ms-3">MCP</span>
@@ -487,8 +487,8 @@
         </li>
         <li>
           <.link
-            navigate="/blackboard"
-            class={sidebar_link_classes(assigns, "/blackboard", [:blackboard])}
+            navigate="/hub/blackboard"
+            class={sidebar_link_classes(assigns, "/hub/blackboard", [:blackboard])}
           >
             <.icon name="hero-clipboard-document-list" class="w-5 h-5" />
             <span class="ms-3">Blackboard</span>
@@ -496,8 +496,8 @@
         </li>
         <li>
           <.link
-            navigate="/analytics/dashboard"
-            class={sidebar_link_classes(assigns, "/analytics", [:analytics])}
+            navigate="/hub/analytics/dashboard"
+            class={sidebar_link_classes(assigns, "/hub/analytics", [:analytics])}
           >
             <.icon name="hero-chart-pie" class="w-5 h-5" />
             <span class="ms-3">Analytics</span>
@@ -505,8 +505,8 @@
         </li>
         <li>
           <.link
-            navigate="/commits"
-            class={sidebar_link_classes(assigns, "/commits", [:commits])}
+            navigate="/hub/commits"
+            class={sidebar_link_classes(assigns, "/hub/commits", [:commits])}
           >
             <.icon name="hero-code-bracket" class="w-5 h-5" />
             <span class="ms-3">Commits</span>
@@ -514,8 +514,8 @@
         </li>
         <li>
           <.link
-            navigate="/api"
-            class={sidebar_link_classes(assigns, "/api", [:api])}
+            navigate="/hub/api"
+            class={sidebar_link_classes(assigns, "/hub/api", [:api])}
           >
             <.icon name="hero-server" class="w-5 h-5" />
             <span class="ms-3">API</span>
@@ -532,8 +532,8 @@
       <ul class="mt-2 space-y-1">
         <li>
           <.link
-            navigate="/llm"
-            class={sidebar_link_classes(assigns, "/llm", [:llm])}
+            navigate="/hub/llm"
+            class={sidebar_link_classes(assigns, "/hub/llm", [:llm])}
           >
             <.icon name="hero-chat-bubble-left-right" class="w-5 h-5" />
             <span class="ms-3">LLM Hub</span>
@@ -541,8 +541,8 @@
         </li>
         <li>
           <.link
-            navigate="/prompts"
-            class={sidebar_link_classes(assigns, "/prompts", [:prompts])}
+            navigate="/hub/prompts"
+            class={sidebar_link_classes(assigns, "/hub/prompts", [:prompts])}
           >
             <.icon name="hero-command-line" class="w-5 h-5" />
             <span class="ms-3">Prompts</span>
@@ -550,8 +550,8 @@
         </li>
         <li>
           <.link
-            navigate="/ide-revamped"
-            class={sidebar_link_classes(assigns, "/ide", [:ide, :prompt_ide])}
+            navigate="/hub/ide-revamped"
+            class={sidebar_link_classes(assigns, "/hub/ide", [:ide, :prompt_ide])}
           >
             <.icon name="hero-code-bracket-square" class="w-5 h-5" />
             <span class="ms-3">IDE</span>

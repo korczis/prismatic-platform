@@ -11,8 +11,8 @@ defmodule PrismaticWeb.DD.InvestigateLiveTest do
 
   describe "mount and handle_params" do
     test "redirects to cases list when case not found", %{conn: conn} do
-      assert {:error, {:live_redirect, %{to: "/dd/cases"}}} =
-               live(conn, ~p"/dd/cases/nonexistent-case-id/investigate")
+      assert {:error, {:live_redirect, %{to: "/hub/dd/cases"}}} =
+               live(conn, ~p"/hub/dd/cases/nonexistent-case-id/investigate")
     end
 
     test "renders investigation page for valid case", %{conn: conn} do
@@ -20,7 +20,7 @@ defmodule PrismaticWeb.DD.InvestigateLiveTest do
       {:ok, entity} = PrismaticDd.create_company("Test Corp s.r.o.")
       {:ok, _} = PrismaticDd.add_entity_to_case(case_data.id, entity.id)
 
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{case_data.id}/investigate")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}/investigate")
 
       assert html =~ "Test Investigation Case"
       assert html =~ "Test Corp s.r.o."
@@ -35,7 +35,7 @@ defmodule PrismaticWeb.DD.InvestigateLiveTest do
       {:ok, _} = PrismaticDd.add_entity_to_case(case_data.id, entity1.id)
       {:ok, _} = PrismaticDd.add_entity_to_case(case_data.id, entity2.id)
 
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{case_data.id}/investigate")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}/investigate")
 
       # Both entities should appear as checked checkboxes
       assert html =~ "Company A"
@@ -45,7 +45,7 @@ defmodule PrismaticWeb.DD.InvestigateLiveTest do
     test "shows empty state when no entities in case", %{conn: conn} do
       {:ok, case_data} = PrismaticDd.create_case("Empty Case")
 
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{case_data.id}/investigate")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}/investigate")
 
       assert html =~ "No entities in this case"
     end
@@ -53,7 +53,7 @@ defmodule PrismaticWeb.DD.InvestigateLiveTest do
     test "displays all OSINT sources grouped by category", %{conn: conn} do
       {:ok, case_data} = PrismaticDd.create_case("Source Display Test")
 
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{case_data.id}/investigate")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}/investigate")
 
       # Check source categories are displayed
       assert html =~ "Business Registry"
@@ -64,7 +64,7 @@ defmodule PrismaticWeb.DD.InvestigateLiveTest do
     test "shows back to case link", %{conn: conn} do
       {:ok, case_data} = PrismaticDd.create_case("Nav Test")
 
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{case_data.id}/investigate")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}/investigate")
 
       assert html =~ "Back to Case"
     end
@@ -76,7 +76,7 @@ defmodule PrismaticWeb.DD.InvestigateLiveTest do
       {:ok, entity} = PrismaticDd.create_company("Toggle Corp")
       {:ok, _} = PrismaticDd.add_entity_to_case(case_data.id, entity.id)
 
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}/investigate")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}/investigate")
 
       %{view: view, entity: entity, case_data: case_data}
     end
@@ -108,7 +108,7 @@ defmodule PrismaticWeb.DD.InvestigateLiveTest do
       {:ok, entity} = PrismaticDd.create_company("Source Corp")
       {:ok, _} = PrismaticDd.add_entity_to_case(case_data.id, entity.id)
 
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}/investigate")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}/investigate")
 
       %{view: view, case_data: case_data}
     end
@@ -133,7 +133,7 @@ defmodule PrismaticWeb.DD.InvestigateLiveTest do
     test "shows empty state message when no investigation run", %{conn: conn} do
       {:ok, case_data} = PrismaticDd.create_case("Empty State Test")
 
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{case_data.id}/investigate")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}/investigate")
 
       assert html =~ "No investigation run yet"
       assert html =~ "Select entities and sources"
@@ -145,7 +145,7 @@ defmodule PrismaticWeb.DD.InvestigateLiveTest do
       {:ok, case_data} = PrismaticDd.create_case("Risk Badge Test")
       PrismaticDd.set_case_risk(case_data.id, :high)
 
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{case_data.id}/investigate")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}/investigate")
 
       assert html =~ "Risk:"
       assert html =~ "High"
@@ -154,7 +154,7 @@ defmodule PrismaticWeb.DD.InvestigateLiveTest do
     test "displays case status badge", %{conn: conn} do
       {:ok, case_data} = PrismaticDd.create_case("Status Badge Test")
 
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{case_data.id}/investigate")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}/investigate")
 
       assert html =~ "Draft"
     end

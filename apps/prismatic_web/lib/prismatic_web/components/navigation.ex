@@ -78,11 +78,53 @@ defmodule PrismaticWeb.Components.Navigation do
           <%!-- Primary Navigation Links --%>
           <div class="hidden md:flex items-center space-x-1">
             <.link
-              navigate="/hub/ide"
-              class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-400 hover:text-white rounded-md hover:bg-white/5 transition-colors"
+              navigate="/dd"
+              class="flex items-center gap-1.5 px-2.5 py-2 text-sm font-medium text-gray-400 hover:text-white rounded-md hover:bg-white/5 transition-colors"
             >
-              <.icon name="hero-code-bracket-square" class="w-5 h-5" />
-              <span>IDE</span>
+              <.icon name="hero-document-magnifying-glass" class="w-4 h-4" />
+              <span>DD</span>
+            </.link>
+            <.link
+              navigate="/osint"
+              class="flex items-center gap-1.5 px-2.5 py-2 text-sm font-medium text-gray-400 hover:text-white rounded-md hover:bg-white/5 transition-colors"
+            >
+              <.icon name="hero-eye" class="w-4 h-4" />
+              <span>OSINT</span>
+            </.link>
+            <.link
+              navigate="/labs"
+              class="flex items-center gap-1.5 px-2.5 py-2 text-sm font-medium text-gray-400 hover:text-white rounded-md hover:bg-white/5 transition-colors"
+            >
+              <.icon name="hero-beaker" class="w-4 h-4" />
+              <span>Labs</span>
+            </.link>
+            <.link
+              navigate="/academy"
+              class="flex items-center gap-1.5 px-2.5 py-2 text-sm font-medium text-gray-400 hover:text-white rounded-md hover:bg-white/5 transition-colors"
+            >
+              <.icon name="hero-academic-cap" class="w-4 h-4" />
+              <span>Academy</span>
+            </.link>
+            <.link
+              navigate="/api"
+              class="flex items-center gap-1.5 px-2.5 py-2 text-sm font-medium text-gray-400 hover:text-white rounded-md hover:bg-white/5 transition-colors"
+            >
+              <.icon name="hero-cube-transparent" class="w-4 h-4" />
+              <span>API</span>
+            </.link>
+            <.link
+              navigate="/llm/dashboard"
+              class="flex items-center gap-1.5 px-2.5 py-2 text-sm font-medium text-gray-400 hover:text-white rounded-md hover:bg-white/5 transition-colors"
+            >
+              <.icon name="hero-cpu-chip" class="w-4 h-4" />
+              <span>Agents</span>
+            </.link>
+            <.link
+              navigate="/dashboard"
+              class="flex items-center gap-1.5 px-2.5 py-2 text-sm font-medium text-gray-400 hover:text-white rounded-md hover:bg-white/5 transition-colors"
+            >
+              <.icon name="hero-squares-2x2" class="w-4 h-4" />
+              <span>Apps</span>
             </.link>
           </div>
         </div>

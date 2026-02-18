@@ -20,7 +20,7 @@ defmodule PrismaticWeb.DD.CasesLiveNewDropdownTest do
 
     test "status dropdown persists after tab change", %{conn: conn, case_id: case_id} do
       # Mount the LiveView on overview tab
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_id}?tab=overview")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_id}?tab=overview")
 
       # Change status dropdown to "review" using phx-change event
       view
@@ -31,10 +31,10 @@ defmodule PrismaticWeb.DD.CasesLiveNewDropdownTest do
       Process.sleep(100)
 
       # Navigate to entities tab via URL (simulating tab click)
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_id}?tab=entities")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_id}?tab=entities")
 
       # Navigate back to overview tab
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_id}?tab=overview")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_id}?tab=overview")
 
       # Verify dropdown shows "review" as selected in HTML
       html = render(view)
@@ -42,7 +42,7 @@ defmodule PrismaticWeb.DD.CasesLiveNewDropdownTest do
     end
 
     test "risk dropdown persists after tab change", %{conn: conn, case_id: case_id} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_id}?tab=overview")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_id}?tab=overview")
 
       # Change risk dropdown to "high"
       view
@@ -52,8 +52,8 @@ defmodule PrismaticWeb.DD.CasesLiveNewDropdownTest do
       Process.sleep(100)
 
       # Switch tabs via URL
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_id}?tab=entities")
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_id}?tab=overview")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_id}?tab=entities")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_id}?tab=overview")
 
       # Assert risk shows as "high"
       html = render(view)
@@ -61,7 +61,7 @@ defmodule PrismaticWeb.DD.CasesLiveNewDropdownTest do
     end
 
     test "both dropdowns persist simultaneously", %{conn: conn, case_id: case_id} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_id}")
 
       # Change both dropdowns
       view |> element("select[name='status']") |> render_change(%{"status" => "active"})
@@ -70,10 +70,10 @@ defmodule PrismaticWeb.DD.CasesLiveNewDropdownTest do
       Process.sleep(100)
 
       # Switch through multiple tabs via URL
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_id}?tab=graph")
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_id}?tab=readme")
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_id}?tab=timeline")
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_id}?tab=overview")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_id}?tab=graph")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_id}?tab=readme")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_id}?tab=timeline")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_id}?tab=overview")
 
       # Both should persist
       html = render(view)

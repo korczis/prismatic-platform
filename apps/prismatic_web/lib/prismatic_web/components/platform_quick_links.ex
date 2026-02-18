@@ -14,14 +14,14 @@ defmodule PrismaticWeb.Components.PlatformQuickLinks do
 
   @sections [
     %{key: :labs, label: "Labs", path: "/labs", icon: :beaker},
-    %{key: :academy, label: "Academy", path: "/academy", icon: :academic_cap},
-    %{key: :ide, label: "IDE", path: "/ide-revamped", icon: :code},
-    %{key: :dd, label: "DD", path: "/dd/cases", icon: :magnifying_glass},
-    %{key: :llm, label: "LLM", path: "/llm", icon: :cpu_chip},
-    %{key: :prompts, label: "Prompts", path: "/prompts", icon: :document},
-    %{key: :agents, label: "Agents", path: "/agents", icon: :users},
-    %{key: :analytics, label: "Analytics", path: "/analytics/dashboard", icon: :chart},
-    %{key: :blackboard, label: "Blackboard", path: "/blackboard", icon: :clipboard},
+    %{key: :academy, label: "Academy", path: "/hub/academy", icon: :academic_cap},
+    %{key: :ide, label: "IDE", path: "/hub/ide-revamped", icon: :code},
+    %{key: :dd, label: "DD", path: "/hub/dd/cases", icon: :magnifying_glass},
+    %{key: :llm, label: "LLM", path: "/hub/llm", icon: :cpu_chip},
+    %{key: :prompts, label: "Prompts", path: "/hub/prompts", icon: :document},
+    %{key: :agents, label: "Agents", path: "/hub/agents", icon: :users},
+    %{key: :analytics, label: "Analytics", path: "/hub/analytics/dashboard", icon: :chart},
+    %{key: :blackboard, label: "Blackboard", path: "/hub/blackboard", icon: :clipboard},
     %{key: :api, label: "API", path: "/swaggerui", icon: :server}
   ]
 

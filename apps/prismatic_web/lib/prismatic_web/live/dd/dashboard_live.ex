@@ -232,7 +232,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
     <!-- Stats Grid -->
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4 mb-6 sm:mb-8">
         <.link
-          navigate={~p"/dd/cases"}
+          navigate={~p"/hub/dd/cases"}
           class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-4 hover:shadow-lg transition-shadow cursor-pointer group block active:scale-[0.98]"
         >
           <div class="flex items-center justify-between">
@@ -249,7 +249,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
           <div class="text-xl sm:text-2xl font-bold text-white">{@stats.total_cases}</div>
         </.link>
         <.link
-          navigate={~p"/dd/cases?status=active"}
+          navigate={~p"/hub/dd/cases?status=active"}
           class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-4 hover:shadow-lg transition-shadow cursor-pointer group block active:scale-[0.98]"
         >
           <div class="flex items-center justify-between">
@@ -266,7 +266,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
           <div class="text-xl sm:text-2xl font-bold text-green-600">{@stats.active_cases}</div>
         </.link>
         <.link
-          navigate={~p"/dd/entities"}
+          navigate={~p"/hub/dd/entities"}
           class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-4 hover:shadow-lg transition-shadow cursor-pointer group block active:scale-[0.98]"
         >
           <div class="flex items-center justify-between">
@@ -283,7 +283,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
           <div class="text-xl sm:text-2xl font-bold text-blue-600">{@stats.total_entities}</div>
         </.link>
         <.link
-          navigate={~p"/dd/entities?type=person"}
+          navigate={~p"/hub/dd/entities?type=person"}
           class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-4 hover:shadow-lg transition-shadow cursor-pointer group block active:scale-[0.98]"
         >
           <div class="flex items-center justify-between">
@@ -300,7 +300,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
           <div class="text-xl sm:text-2xl font-bold text-purple-600">{@stats.persons}</div>
         </.link>
         <.link
-          navigate={~p"/dd/entities?type=company"}
+          navigate={~p"/hub/dd/entities?type=company"}
           class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-4 hover:shadow-lg transition-shadow cursor-pointer group block active:scale-[0.98]"
         >
           <div class="flex items-center justify-between">
@@ -317,7 +317,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
           <div class="text-xl sm:text-2xl font-bold text-orange-600">{@stats.companies}</div>
         </.link>
         <.link
-          navigate={~p"/dd/graph"}
+          navigate={~p"/hub/dd/graph"}
           class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-4 hover:shadow-lg transition-shadow cursor-pointer group block active:scale-[0.98]"
         >
           <div class="flex items-center justify-between">
@@ -363,7 +363,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
         <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-sm font-medium text-gray-400">Entity Types</h3>
-            <.link navigate={~p"/dd/entities"} class="text-xs text-blue-600 hover:underline text-blue-400">View All</.link>
+            <.link navigate={~p"/hub/dd/entities"} class="text-xs text-blue-600 hover:underline text-blue-400">View All</.link>
           </div>
           <div style="height: 200px;">
             <canvas
@@ -419,7 +419,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
         <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-sm font-medium text-gray-400">Risk Levels</h3>
-            <.link navigate={~p"/dd/cases"} class="text-xs text-blue-600 hover:underline text-blue-400">View Cases</.link>
+            <.link navigate={~p"/hub/dd/cases"} class="text-xs text-blue-600 hover:underline text-blue-400">View Cases</.link>
           </div>
           <div style="height: 200px;">
             <canvas
@@ -471,7 +471,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
         <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-sm font-medium text-gray-400">Case Status</h3>
-            <.link navigate={~p"/dd/cases"} class="text-xs text-blue-600 hover:underline text-blue-400">View Cases</.link>
+            <.link navigate={~p"/hub/dd/cases"} class="text-xs text-blue-600 hover:underline text-blue-400">View Cases</.link>
           </div>
           <div style="height: 200px;">
             <canvas
@@ -524,7 +524,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
     <!-- Quick Actions -->
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6 mb-6 sm:mb-8">
         <.link
-          navigate={~p"/dd/cases"}
+          navigate={~p"/hub/dd/cases"}
           class="bg-white/[0.03] rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
         >
           <div class="flex items-center gap-4">
@@ -546,7 +546,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
         </.link>
 
         <.link
-          navigate={~p"/dd/entities"}
+          navigate={~p"/hub/dd/entities"}
           class="bg-white/[0.03] rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
         >
           <div class="flex items-center gap-4">
@@ -573,7 +573,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
         </.link>
 
         <.link
-          navigate={~p"/dd/graph"}
+          navigate={~p"/hub/dd/graph"}
           class="bg-white/[0.03] rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
         >
           <div class="flex items-center gap-4">
@@ -750,10 +750,10 @@ defmodule PrismaticWeb.DD.DashboardLive do
         <div class="p-4 border-b border-white/5 flex justify-between items-center">
           <h2 class="text-lg font-semibold text-white">Recent Cases</h2>
           <div class="flex items-center gap-3">
-            <.link navigate={~p"/dd/cases"} class="text-sm text-gray-500 hover:text-gray-400 hover:text-gray-200">
+            <.link navigate={~p"/hub/dd/cases"} class="text-sm text-gray-500 hover:text-gray-400 hover:text-gray-200">
               View All
             </.link>
-            <.link navigate={~p"/dd/cases/new"} class="text-sm text-blue-600 hover:underline text-blue-400">
+            <.link navigate={~p"/hub/dd/cases/new"} class="text-sm text-blue-600 hover:underline text-blue-400">
               + New Case
             </.link>
           </div>
@@ -773,7 +773,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
               Start your first due diligence investigation by creating a case. Cases help you organize entities, relationships, and evidence.
             </p>
             <.link
-              navigate={~p"/dd/cases/new"}
+              navigate={~p"/hub/dd/cases/new"}
               class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm"
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

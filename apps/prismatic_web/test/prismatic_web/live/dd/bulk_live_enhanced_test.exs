@@ -10,7 +10,7 @@ defmodule PrismaticWeb.DD.BulkLiveEnhancedTest do
 
   describe "Enhanced BulkLive Dashboard" do
     test "mounts successfully and displays initial state", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Basic page structure
       assert html =~ "Bulk Seeding Dashboard"
@@ -39,7 +39,7 @@ defmodule PrismaticWeb.DD.BulkLiveEnhancedTest do
     end
 
     test "displays group cards with correct status colors", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Groups with no entities should show pending status
       assert html =~ "bg-gray-500/20"
@@ -52,15 +52,15 @@ defmodule PrismaticWeb.DD.BulkLiveEnhancedTest do
     end
 
     test "seed all button is enabled when no seeding is active", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Seed All button should be present and enabled
       assert html =~ "Seed All Groups"
-      assert has_element?(live(conn, ~p"/dd/bulk") |> elem(1), "button[phx-click='seed_all']")
+      assert has_element?(live(conn, ~p"/hub/dd/bulk") |> elem(1), "button[phx-click='seed_all']")
     end
 
     test "individual group seed buttons exist for all groups", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Each group should have a seed button
       for group <- ~w(forbes parliament senate local_gov sanctions pep top_firms ares_sweep isir court_parties) do
@@ -69,14 +69,14 @@ defmodule PrismaticWeb.DD.BulkLiveEnhancedTest do
     end
 
     test "no active seeding operations initially", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Initially no active seeding operations
       refute html =~ "Active Seeding Operations"
     end
 
     test "data source indicator shows current backend", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Should show one of the two data source indicators
       has_postgres = String.contains?(html, "PostgreSQL")
@@ -85,7 +85,7 @@ defmodule PrismaticWeb.DD.BulkLiveEnhancedTest do
     end
 
     test "auto-refreshes data at regular intervals", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Capture initial timestamp
       initial_time = extract_update_time(html)
@@ -105,7 +105,7 @@ defmodule PrismaticWeb.DD.BulkLiveEnhancedTest do
     end
 
     test "handles navigation to entity view correctly", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Should have links to entity views with group filters
       assert html =~ "/dd/entities?group=forbes"
@@ -114,7 +114,7 @@ defmodule PrismaticWeb.DD.BulkLiveEnhancedTest do
     end
 
     test "displays entity counts and type distribution", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Should show summary statistics
       assert html =~ "Total Entities"
@@ -122,7 +122,7 @@ defmodule PrismaticWeb.DD.BulkLiveEnhancedTest do
     end
 
     test "shows correct icons for each group", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Verify group-specific icons are used
       assert html =~ "hero-currency-dollar"
@@ -138,7 +138,7 @@ defmodule PrismaticWeb.DD.BulkLiveEnhancedTest do
     end
 
     test "breadcrumb navigation works correctly", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Should show correct breadcrumb trail
       assert html =~ "Home"
@@ -149,7 +149,7 @@ defmodule PrismaticWeb.DD.BulkLiveEnhancedTest do
 
   describe "Error Handling" do
     test "handles empty data gracefully", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Should show 0 counts when no data
       assert html =~ "0"
@@ -160,14 +160,14 @@ defmodule PrismaticWeb.DD.BulkLiveEnhancedTest do
 
     test "page renders without crashing regardless of backend state", %{conn: conn} do
       # The page should always render even if WriteThrough raises
-      {:ok, _view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/bulk")
       assert html =~ "Bulk Seeding Dashboard"
     end
   end
 
   describe "Accessibility" do
     test "includes proper ARIA labels and semantic HTML", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Should have proper breadcrumb ARIA
       assert html =~ "aria-label=\"Breadcrumb\""
@@ -183,7 +183,7 @@ defmodule PrismaticWeb.DD.BulkLiveEnhancedTest do
     end
 
     test "provides visual feedback for user interactions", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Should have hover states
       assert html =~ "hover:bg-blue-700"

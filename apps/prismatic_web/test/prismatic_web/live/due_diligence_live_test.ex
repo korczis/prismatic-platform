@@ -67,7 +67,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
       # Create a mock investigation ID
       investigation_id = Ecto.UUID.generate()
 
-      {:ok, view, html} = live(conn, ~p"/dd/#{investigation_id}")
+      {:ok, view, html} = live(conn, ~p"/hub/dd/legacy/#{investigation_id}")
 
       # Verify investigation detail page loads
       assert html =~ "M&A Quick Scan"
@@ -87,7 +87,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     test "displays tabbed interface with findings", %{conn: conn} do
       investigation_id = Ecto.UUID.generate()
 
-      {:ok, view, html} = live(conn, ~p"/dd/#{investigation_id}")
+      {:ok, view, html} = live(conn, ~p"/hub/dd/legacy/#{investigation_id}")
 
       # Verify tabs are present with icons and counts
       assert html =~ "📊 Overview"
@@ -107,7 +107,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     test "tab switching works correctly", %{conn: conn} do
       investigation_id = Ecto.UUID.generate()
 
-      {:ok, view, _html} = live(conn, ~p"/dd/#{investigation_id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/legacy/#{investigation_id}")
 
       # Switch to Financial Health tab
       html = render_click(view, "switch_tab", %{"tab" => "financial"})
@@ -126,7 +126,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     test "export functionality triggers correctly", %{conn: conn} do
       investigation_id = Ecto.UUID.generate()
 
-      {:ok, view, _html} = live(conn, ~p"/dd/#{investigation_id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/legacy/#{investigation_id}")
 
       # Test PDF export
       _html = render_click(view, "download_report", %{"format" => "pdf"})
@@ -173,7 +173,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     test "investigation progress updates work", %{conn: conn} do
       investigation_id = Ecto.UUID.generate()
 
-      {:ok, view, _html} = live(conn, ~p"/dd/#{investigation_id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/legacy/#{investigation_id}")
 
       # Simulate progress update
       send(view.pid, {:investigation_progress, investigation_id, 50, "Analyzing financial data..."})
@@ -189,7 +189,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     test "investigation completion updates display", %{conn: conn} do
       investigation_id = Ecto.UUID.generate()
 
-      {:ok, view, _html} = live(conn, ~p"/dd/#{investigation_id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/legacy/#{investigation_id}")
 
       # Create mock results
       mock_results = %{
@@ -223,7 +223,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
 
   describe "Error Handling and Edge Cases" do
     test "handles invalid investigation ID gracefully", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/dd/invalid_id")
+      {:ok, view, html} = live(conn, ~p"/hub/dd/legacy/invalid_id")
 
       # Should still render without crashing
       assert html =~ "M&A Quick Scan"
@@ -232,7 +232,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     test "handles investigation errors gracefully", %{conn: conn} do
       investigation_id = Ecto.UUID.generate()
 
-      {:ok, view, _html} = live(conn, ~p"/dd/#{investigation_id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/legacy/#{investigation_id}")
 
       # Simulate investigation error
       send(view.pid, {:investigation_error, investigation_id, "Network timeout"})
@@ -261,7 +261,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     test "handles malformed investigation data", %{conn: conn} do
       investigation_id = Ecto.UUID.generate()
 
-      {:ok, view, _html} = live(conn, ~p"/dd/#{investigation_id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/legacy/#{investigation_id}")
 
       # Send malformed data
       malformed_results = %{invalid: "data"}
@@ -294,7 +294,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     test "displays proper loading states", %{conn: conn} do
       investigation_id = Ecto.UUID.generate()
 
-      {:ok, _view, html} = live(conn, ~p"/dd/#{investigation_id}")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/legacy/#{investigation_id}")
 
       # Should have loading or status indicators
       assert html =~ "Investigation" or html =~ "Summary"
@@ -308,7 +308,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
 
       views =
         for id <- investigation_ids do
-          {:ok, view, _html} = live(conn, ~p"/dd/#{id}")
+          {:ok, view, _html} = live(conn, ~p"/hub/dd/legacy/#{id}")
           view
         end
 
@@ -359,7 +359,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     test "investigation results have consistent structure", %{conn: conn} do
       investigation_id = Ecto.UUID.generate()
 
-      {:ok, view, _html} = live(conn, ~p"/dd/#{investigation_id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/legacy/#{investigation_id}")
 
       # Mock complete investigation results
       results = %{
@@ -407,7 +407,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     test "investigation detail page displays all required elements", %{conn: conn} do
       investigation_id = Ecto.UUID.generate()
 
-      {:ok, view, html} = live(conn, ~p"/dd/#{investigation_id}")
+      {:ok, view, html} = live(conn, ~p"/hub/dd/legacy/#{investigation_id}")
 
       # Verify all required UI elements
       assert html =~ "M&A Quick Scan"
@@ -429,7 +429,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     test "tab switching maintains investigation state", %{conn: conn} do
       investigation_id = Ecto.UUID.generate()
 
-      {:ok, view, _html} = live(conn, ~p"/dd/#{investigation_id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/legacy/#{investigation_id}")
 
       # Switch between tabs
       tabs = ["overview", "identity", "financial", "reputation"]
@@ -447,7 +447,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     test "handles investigation progress updates", %{conn: conn} do
       investigation_id = Ecto.UUID.generate()
 
-      {:ok, view, _html} = live(conn, ~p"/dd/#{investigation_id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/legacy/#{investigation_id}")
 
       # Send progress updates
       progress_updates = [
@@ -471,7 +471,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     test "handles real-time finding updates", %{conn: conn} do
       investigation_id = Ecto.UUID.generate()
 
-      {:ok, view, _html} = live(conn, ~p"/dd/#{investigation_id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/legacy/#{investigation_id}")
 
       # Create mock finding
       finding = %{
@@ -498,7 +498,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     test "PDF export triggers correctly", %{conn: conn} do
       investigation_id = Ecto.UUID.generate()
 
-      {:ok, view, _html} = live(conn, ~p"/dd/#{investigation_id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/legacy/#{investigation_id}")
 
       # Trigger PDF export
       _html = render_click(view, "download_report", %{"format" => "pdf"})
@@ -511,7 +511,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     test "JSON export triggers correctly", %{conn: conn} do
       investigation_id = Ecto.UUID.generate()
 
-      {:ok, view, _html} = live(conn, ~p"/dd/#{investigation_id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/legacy/#{investigation_id}")
 
       # Trigger JSON export
       _html = render_click(view, "download_report", %{"format" => "json"})
@@ -524,7 +524,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     test "category-specific export works", %{conn: conn} do
       investigation_id = Ecto.UUID.generate()
 
-      {:ok, view, _html} = live(conn, ~p"/dd/#{investigation_id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/legacy/#{investigation_id}")
 
       # Switch to financial tab
       render_click(view, "switch_tab", %{"tab" => "financial"})
@@ -541,7 +541,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     test "strategic recommendation contains required elements", %{conn: conn} do
       investigation_id = Ecto.UUID.generate()
 
-      {:ok, view, _html} = live(conn, ~p"/dd/#{investigation_id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/legacy/#{investigation_id}")
 
       # Mock strategic results
       strategic_results = %{
@@ -578,7 +578,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     test "risk assessment categorization works correctly", %{conn: conn} do
       investigation_id = Ecto.UUID.generate()
 
-      {:ok, view, _html} = live(conn, ~p"/dd/#{investigation_id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/legacy/#{investigation_id}")
 
       # Test different risk levels
       risk_levels = ["Low", "Medium", "High", "Critical"]
@@ -611,7 +611,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     test "investigation cleanup works properly", %{conn: conn} do
       investigation_id = Ecto.UUID.generate()
 
-      {:ok, view, _html} = live(conn, ~p"/dd/#{investigation_id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/legacy/#{investigation_id}")
 
       # Store test data
       test_data = %{test: "data"}

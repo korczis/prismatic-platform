@@ -321,13 +321,13 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
         %{key: :labs, label: "Labs", path: "/labs"},
         %{key: :academy, label: "Academy", path: "/academy"},
         %{key: :ide, label: "IDE", path: "/ide-revamped"},
-        %{key: :dd, label: "DD", path: "/dd/cases"},
+        %{key: :dd, label: "DD", path: "/hub/dd/cases"},
         %{key: :api, label: "API", path: "/swaggerui"}
       ]
 
       dd_section = Enum.find(sections, &(&1.key == :dd))
       assert dd_section
-      assert dd_section.path == "/dd/cases"
+      assert dd_section.path == "/hub/dd/cases"
       assert dd_section.label == "DD"
     end
 

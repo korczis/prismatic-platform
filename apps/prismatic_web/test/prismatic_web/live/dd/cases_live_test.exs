@@ -29,7 +29,7 @@ defmodule PrismaticWeb.DD.CasesLiveTest do
 
   describe "index view" do
     test "renders empty state when no cases exist", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/dd/cases")
+      {:ok, view, html} = live(conn, ~p"/hub/dd/cases")
 
       assert html =~ "Due Diligence Cases"
       assert html =~ "No cases yet"
@@ -39,14 +39,14 @@ defmodule PrismaticWeb.DD.CasesLiveTest do
     test "renders cases list when cases exist", %{conn: conn} do
       {:ok, _} = CaseStore.create_case(%{name: "Test Investigation", subject: "Test Corp"})
 
-      {:ok, view, html} = live(conn, ~p"/dd/cases")
+      {:ok, view, html} = live(conn, ~p"/hub/dd/cases")
 
       assert html =~ "Test Investigation"
       assert html =~ "Test Corp"
     end
 
     test "opens create modal when clicking New Case button", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases")
 
       html = view |> element("button", "+ New Case") |> render_click()
 
@@ -56,7 +56,7 @@ defmodule PrismaticWeb.DD.CasesLiveTest do
     end
 
     test "creates new case via modal form", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases")
 
       # Open modal
       view |> element("button", "+ New Case") |> render_click()
@@ -80,7 +80,7 @@ defmodule PrismaticWeb.DD.CasesLiveTest do
       {:ok, metadata} = CaseStore.create_case(%{name: "Completed Case", subject: "Done"})
       {:ok, _} = CaseStore.update_case(metadata.id, %{status: "completed"})
 
-      {:ok, _view, html} = live(conn, ~p"/dd/cases")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases")
 
       assert html =~ "Total Cases"
       # Should show 2 total
@@ -96,7 +96,7 @@ defmodule PrismaticWeb.DD.CasesLiveTest do
           subject: "Test Subject"
         })
 
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{metadata.id}")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{metadata.id}")
 
       assert html =~ "Test Case Detail"
       assert html =~ "Test Subject"
@@ -108,7 +108,7 @@ defmodule PrismaticWeb.DD.CasesLiveTest do
     test "switches between tabs", %{conn: conn} do
       {:ok, metadata} = CaseStore.create_case(%{name: "Tab Test", subject: "Subject"})
 
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{metadata.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{metadata.id}")
 
       # Switch to AGENTS tab
       html = view |> element("button", "AGENTS.md") |> render_click()
@@ -122,23 +122,23 @@ defmodule PrismaticWeb.DD.CasesLiveTest do
     test "displays breadcrumb navigation", %{conn: conn} do
       {:ok, metadata} = CaseStore.create_case(%{name: "Breadcrumb Test", subject: "Subject"})
 
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{metadata.id}")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{metadata.id}")
 
       assert html =~ "DD Cases"
       assert html =~ "Breadcrumb Test"
     end
 
     test "redirects to list when case not found", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/non-existent-case-id")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/non-existent-case-id")
 
-      assert_redirected(view, ~p"/dd/cases")
+      assert_redirected(view, ~p"/hub/dd/cases")
     end
 
     test "displays status and risk badges", %{conn: conn} do
       {:ok, metadata} = CaseStore.create_case(%{name: "Badge Test", subject: "Subject"})
       {:ok, _} = CaseStore.update_case(metadata.id, %{status: "completed", risk_level: "low"})
 
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{metadata.id}")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{metadata.id}")
 
       assert html =~ "completed"
       assert html =~ "low"
@@ -152,7 +152,7 @@ defmodule PrismaticWeb.DD.CasesLiveTest do
           tags: ["fintech", "czech"]
         })
 
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{metadata.id}")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{metadata.id}")
 
       assert html =~ "fintech"
       assert html =~ "czech"
@@ -167,7 +167,7 @@ defmodule PrismaticWeb.DD.CasesLiveTest do
       PrismaticDd.add_entity_to_case(case_data.id, company.id)
       PrismaticDd.create_relationship(person.id, company.id, :director_of)
 
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       assert html =~ "Test Person"
       assert html =~ "Test Company"
@@ -197,7 +197,7 @@ defmodule PrismaticWeb.DD.CasesLiveTest do
 
     test "loads and displays REDACTED test case", %{conn: conn, case_exists: case_exists} do
       if case_exists do
-        {:ok, _view, html} = live(conn, ~p"/dd/cases/2026-02-05-REDACTED-network")
+        {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/2026-02-05-REDACTED-network")
 
         assert html =~ "REDACTED Network Analysis"
         assert html =~ "ONE BOND"
@@ -209,7 +209,7 @@ defmodule PrismaticWeb.DD.CasesLiveTest do
 
     test "displays REDACTED case in list", %{conn: conn, case_exists: case_exists} do
       if case_exists do
-        {:ok, _view, html} = live(conn, ~p"/dd/cases")
+        {:ok, _view, html} = live(conn, ~p"/hub/dd/cases")
 
         assert html =~ "REDACTED Network Analysis"
         assert html =~ "ONE BOND"
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.DD.CasesLiveTest do
     test "deletes case from list", %{conn: conn} do
       {:ok, metadata} = CaseStore.create_case(%{name: "To Delete", subject: "Subject"})
 
-      {:ok, view, html} = live(conn, ~p"/dd/cases")
+      {:ok, view, html} = live(conn, ~p"/hub/dd/cases")
       assert html =~ "To Delete"
 
       # Click delete (with confirmation bypassed in test)

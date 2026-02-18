@@ -724,7 +724,7 @@ defmodule PrismaticWeb.DashboardLive do
                 <h3 class="text-sm font-semibold text-white">Quick Actions</h3>
                 <div class="flex items-center space-x-2">
                   <.link
-                    navigate="/osint/analyze"
+                    navigate="/hub/osint/analyze"
                     class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-100 rounded-full hover:bg-emerald-200 transition-colors"
                   >
                     <.icon name="hero-magnifying-glass" class="w-3 h-3 mr-1" /> Start OSINT Analysis

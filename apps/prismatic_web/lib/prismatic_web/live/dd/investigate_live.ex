@@ -86,7 +86,7 @@ defmodule PrismaticWeb.DD.InvestigateLive do
         socket =
           socket
           |> put_flash(:error, "Case not found")
-          |> push_navigate(to: ~p"/dd/cases")
+          |> push_navigate(to: ~p"/hub/dd/cases")
 
         {:noreply, socket}
     end
@@ -253,7 +253,7 @@ defmodule PrismaticWeb.DD.InvestigateLive do
     <div class="min-h-screen bg-gray-950 px-3 py-4 sm:px-4 md:p-6">
       <!-- Back link -->
       <.link
-        navigate={~p"/dd/cases/#{@case_data.id}"}
+        navigate={~p"/hub/dd/cases/#{@case_data.id}"}
         class="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-white mb-3 sm:mb-4"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

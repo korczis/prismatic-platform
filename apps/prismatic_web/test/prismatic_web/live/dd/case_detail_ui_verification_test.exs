@@ -142,7 +142,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
       conn: conn,
       case_data: case_data
     } do
-      {:ok, view, html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Validation: Page title includes case name
       assert page_title(view) =~ "Case: Acme Czech Due Diligence"
@@ -155,7 +155,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "renders breadcrumb navigation correctly", %{conn: conn, case_data: case_data} do
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Validation: Breadcrumb shows DD > Cases > Case Name path
       assert html =~ "DD"
@@ -163,7 +163,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "renders status and risk level badges", %{conn: conn, case_data: case_data} do
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Validation: Status badge shows "Active"
       assert html =~ "Active"
@@ -173,7 +173,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "renders case tags correctly", %{conn: conn, case_data: case_data} do
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Validation: All 3 tags are displayed
       assert html =~ "fintech"
@@ -182,7 +182,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "renders all 6 tabs in the detail view", %{conn: conn, case_data: case_data} do
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Validation: All 6 tabs are present
       assert html =~ "Overview"
@@ -197,7 +197,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
       conn: conn,
       case_data: case_data
     } do
-      {:ok, view, html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Validation: Investigate link is present
       assert html =~ "Investigate"
@@ -213,7 +213,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
       conn: conn,
       case_data: case_data
     } do
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Validation: Status dropdown with all options
       assert html =~ "Draft"
@@ -230,7 +230,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "default tab is overview", %{conn: conn, case_data: case_data} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Validation: Overview tab is selected by default
       # The overview tab should have an active style class
@@ -238,10 +238,10 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "handles non-existent case with redirect", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/nonexistent-case-id-12345")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/nonexistent-case-id-12345")
 
       # Validation: Redirects to cases list with error flash
-      assert_redirect(view, ~p"/dd/cases")
+      assert_redirect(view, ~p"/hub/dd/cases")
     end
   end
 
@@ -251,7 +251,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
 
   describe "2. Entity Tab Validation" do
     test "entities tab shows correct entity count", %{conn: conn, case_data: case_data} do
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Validation: Tab label shows entity count
       assert html =~ "Entities (4)"
@@ -265,7 +265,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
       parent_company: parent_company,
       domain: domain
     } do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Switch to entities tab
       html = render_click(view, "switch_tab", %{"tab" => "entities"})
@@ -278,7 +278,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "entity tab displays entity types correctly", %{conn: conn, case_data: case_data} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       html = render_click(view, "switch_tab", %{"tab" => "entities"})
 
@@ -294,7 +294,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "entity tab has add entity control", %{conn: conn, case_data: case_data} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       render_click(view, "switch_tab", %{"tab" => "entities"})
 
@@ -308,7 +308,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
       case_data: case_data,
       domain: domain
     } do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       render_click(view, "switch_tab", %{"tab" => "entities"})
 
@@ -318,7 +318,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "entity identifiers are displayed", %{conn: conn, case_data: case_data} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       html = render_click(view, "switch_tab", %{"tab" => "entities"})
 
@@ -327,7 +327,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "entity links navigate to entity detail page", %{conn: conn, case_data: case_data} do
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Validation: Entity detail links exist
       assert html =~ "/dd/entities/" or html =~ "navigate_entity"
@@ -340,7 +340,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
 
   describe "3. Relationship Graph Display" do
     test "graph tab shows relationship count", %{conn: conn, case_data: case_data} do
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Validation: Graph tab label includes relationship count
       # There should be 4 relationships
@@ -348,7 +348,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "switching to graph tab renders graph container", %{conn: conn, case_data: case_data} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       html = render_click(view, "switch_tab", %{"tab" => "graph"})
 
@@ -357,7 +357,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "graph tab displays relationship types", %{conn: conn, case_data: case_data} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       html = render_click(view, "switch_tab", %{"tab" => "graph"})
 
@@ -374,7 +374,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
       person: person,
       company: company
     } do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       html = render_click(view, "switch_tab", %{"tab" => "graph"})
 
@@ -383,21 +383,21 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "graph explorer page renders independently", %{conn: conn, company: company} do
-      {:ok, _view, html} = live(conn, ~p"/dd/graph?entity=#{company.id}")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/graph?entity=#{company.id}")
 
       # Validation: Graph explorer loads with selected entity
       assert html =~ "Graph Explorer"
     end
 
     test "graph explorer handles missing entity gracefully", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd/graph?entity=nonexistent-entity-id")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/graph?entity=nonexistent-entity-id")
 
       # Validation: No crash, error message displayed
       assert html =~ "Graph Explorer"
     end
 
     test "graph supports layout change events", %{conn: conn, case_data: case_data} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       render_click(view, "switch_tab", %{"tab" => "graph"})
 
@@ -415,7 +415,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
       conn: conn,
       case_data: case_data
     } do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       html = render_click(view, "switch_tab", %{"tab" => "readme"})
 
@@ -427,7 +427,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
       conn: conn,
       case_data: case_data
     } do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       html = render_click(view, "switch_tab", %{"tab" => "agents"})
 
@@ -436,7 +436,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "README tab has export functionality", %{conn: conn, case_data: case_data} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       render_click(view, "switch_tab", %{"tab" => "readme"})
 
@@ -447,7 +447,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "AGENTS tab has export functionality", %{conn: conn, case_data: case_data} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       render_click(view, "switch_tab", %{"tab" => "agents"})
 
@@ -457,7 +457,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "README content is case-specific", %{conn: conn, case_data: case_data} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       html = render_click(view, "switch_tab", %{"tab" => "readme"})
 
@@ -470,7 +470,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
       conn: conn,
       case_data: case_data
     } do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Switch to README
       render_click(view, "switch_tab", %{"tab" => "readme"})
@@ -497,14 +497,14 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     } do
       # Note: Current setup uses ConnCase without auth requirement
       # This test documents the current access level
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Validation: Page loads (current: no auth required for DD routes)
       assert html =~ "Acme Czech Due Diligence"
     end
 
     test "case deletion requires confirmation dialog", %{conn: conn, case_data: case_data} do
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Validation: Delete button has data-confirm attribute
       assert html =~ "data-confirm"
@@ -516,7 +516,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
       conn: conn,
       case_data: case_data
     } do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Validation: Valid status change succeeds
       html = render_change(view, "set_status", %{"status" => "review"})
@@ -527,7 +527,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
       conn: conn,
       case_data: case_data
     } do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Validation: Valid risk change succeeds
       html = render_change(view, "set_risk", %{"risk" => "high"})
@@ -539,7 +539,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
       case_data: case_data,
       domain: domain
     } do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       render_click(view, "switch_tab", %{"tab" => "entities"})
 
@@ -555,7 +555,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "export JSON does not leak sensitive data", %{conn: conn, case_data: case_data} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Trigger JSON export - should not crash and should contain case data
       result = render_click(view, "export_case_json", %{})
@@ -571,7 +571,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
           description: "<img src=x onerror=alert(1)>"
         })
 
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{xss_case.id}")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{xss_case.id}")
 
       # Validation: Script tags are escaped in HTML output
       refute html =~ "<script>alert"
@@ -590,7 +590,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
       conn: conn,
       case_data: case_data
     } do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Validation: Entity count in tab matches actual count
       html = render(view)
@@ -598,7 +598,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "tab switching maintains data consistency", %{conn: conn, case_data: case_data} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Switch through all tabs
       tabs = ["overview", "entities", "graph", "readme", "agents", "timeline"]
@@ -619,10 +619,10 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
       case_data: case_data
     } do
       # Check list view
-      {:ok, _list_view, list_html} = live(conn, ~p"/dd/cases")
+      {:ok, _list_view, list_html} = live(conn, ~p"/hub/dd/cases")
 
       # Check detail view
-      {:ok, _detail_view, detail_html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, _detail_view, detail_html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Validation: Case name appears in both views
       assert list_html =~ "Acme Czech Due Diligence"
@@ -636,7 +636,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
       # Create a new entity to add
       {:ok, new_entity} = PrismaticDd.create_entity(:asset, "Test Asset")
 
-      {:ok, view, html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Initial count should be 4
       assert html =~ "Entities (4)"
@@ -654,7 +654,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "status change persists and reflects in UI", %{conn: conn, case_data: case_data} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Change status to review
       render_change(view, "set_status", %{"status" => "review"})
@@ -672,7 +672,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "risk level change persists and reflects in UI", %{conn: conn, case_data: case_data} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Change risk to high
       render_change(view, "set_risk", %{"risk" => "high"})
@@ -690,7 +690,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "description editing round-trips correctly", %{conn: conn, case_data: case_data} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Enable description editing
       render_click(view, "edit_description", %{})
@@ -709,7 +709,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "notes editing round-trips correctly", %{conn: conn, case_data: case_data} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Enable notes editing (only on overview tab)
       render_click(view, "edit_notes", %{})
@@ -724,7 +724,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "tags editing round-trips correctly", %{conn: conn, case_data: case_data} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Enable tags editing
       render_click(view, "edit_tags", %{})
@@ -784,7 +784,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
       person: person,
       company: company
     } do
-      {:ok, _view, html} = live(conn, ~p"/dd/entities")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/entities")
 
       # Validation: Entity names appear in list
       assert html =~ person.name
@@ -792,7 +792,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "entities list supports type filtering", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/dd/entities")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/entities")
 
       # Filter to persons only
       html = render_click(view, "filter_type", %{"type" => "person"})
@@ -802,7 +802,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "entities list supports search", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/dd/entities")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/entities")
 
       # Search for specific entity
       html = render_click(view, "search_entities", %{"query" => "Acme"})
@@ -812,7 +812,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "entity detail page shows relationships", %{conn: conn, person: person} do
-      {:ok, _view, html} = live(conn, ~p"/dd/entities/#{person.id}")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/entities/#{person.id}")
 
       # Validation: Entity detail loads with person data
       assert html =~ person.name
@@ -828,7 +828,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
 
   describe "9. Timeline Tab" do
     test "timeline tab renders without error", %{conn: conn, case_data: case_data} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       html = render_click(view, "switch_tab", %{"tab" => "timeline"})
 
@@ -837,7 +837,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "timeline tab shows case creation entry", %{conn: conn, case_data: case_data} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       html = render_click(view, "switch_tab", %{"tab" => "timeline"})
 
@@ -853,7 +853,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
   describe "10. Performance Validation" do
     test "case detail page loads within acceptable time", %{conn: conn, case_data: case_data} do
       start_time = System.monotonic_time(:millisecond)
-      {:ok, _view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, _view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
       elapsed = System.monotonic_time(:millisecond) - start_time
 
       # Validation: Page loads in under 500ms
@@ -862,7 +862,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "tab switching completes within acceptable time", %{conn: conn, case_data: case_data} do
-      {:ok, view, _html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       tabs = ["entities", "graph", "readme", "agents", "timeline", "overview"]
 
@@ -881,7 +881,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
       tasks =
         for _i <- 1..3 do
           Task.async(fn ->
-            {:ok, view, html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+            {:ok, view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
             {view, html}
           end)
         end
@@ -901,7 +901,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
 
   describe "11. Quick Investigate Page" do
     test "quick investigate page renders", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd/investigate")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/investigate")
 
       # Validation: Quick investigation page loads
       assert html =~ "Investigate" or html =~ "Investigation" or html =~ "OSINT"
@@ -914,7 +914,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
 
   describe "12. Investigation Integration" do
     test "investigate page loads for case with entities", %{conn: conn, case_data: case_data} do
-      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{case_data.id}/investigate")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}/investigate")
 
       # Validation: Investigation page shows case name
       assert html =~ case_data.name
@@ -931,7 +931,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
 
     test "investigate page redirects for nonexistent case", %{conn: conn} do
       assert {:error, {:live_redirect, %{to: "/dd/cases"}}} =
-               live(conn, ~p"/dd/cases/nonexistent-case/investigate")
+               live(conn, ~p"/hub/dd/cases/nonexistent-case/investigate")
     end
   end
 

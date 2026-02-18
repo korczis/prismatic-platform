@@ -542,9 +542,13 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     field_atom = String.to_existing_atom(field)
 
     dir =
-      if socket.assigns.sort_by == field_atom and socket.assigns.sort_dir == :asc,
-        do: :desc,
-        else: :asc
+      if socket.assigns.sort_by == field_atom do
+        # Toggle direction when clicking the same column
+        if socket.assigns.sort_dir == :asc, do: :desc, else: :asc
+      else
+        # Sensible default: date fields start descending, others ascending
+        if field_atom == :updated_at, do: :desc, else: :asc
+      end
 
     socket =
       socket
@@ -831,10 +835,20 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               </form>
             <% else %>
               <p
-                class="mt-2 text-gray-400 cursor-pointer hover:text-gray-200 group"
+                class={[
+                  "mt-2 cursor-pointer hover:text-gray-200 group",
+                  if((@case_data.description || "") == "",
+                    do: "text-gray-600 italic",
+                    else: "text-gray-400"
+                  )
+                ]}
                 phx-click="edit_description"
               >
-                {@case_data.description}
+                <%= if (@case_data.description || "") == "" do %>
+                  Click to add a description...
+                <% else %>
+                  {@case_data.description}
+                <% end %>
                 <svg
                   class="w-3.5 h-3.5 inline ml-1 text-gray-400 group-hover:text-blue-500"
                   fill="none"
@@ -1224,7 +1238,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <h1 class="text-3xl font-bold text-white">Cases</h1>
         </div>
         <.link
-          navigate={~p"/dd/cases/new"}
+          navigate={~p"/hub/dd/cases/new"}
           class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow"
         >
           + New Case
@@ -1272,7 +1286,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             Create your first investigation case to organize entities, relationships, and evidence.
           </p>
           <.link
-            navigate={~p"/dd/cases/new"}
+            navigate={~p"/hub/dd/cases/new"}
             class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1286,7 +1300,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         <div class="space-y-2 sm:hidden">
           <%= for c <- @cases do %>
             <.link
-              navigate={~p"/dd/cases/#{c.id}"}
+              navigate={~p"/hub/dd/cases/#{c.id}"}
               class="block bg-white/[0.03] rounded-lg p-4 hover:bg-white/[0.05] active:scale-[0.99] transition-all"
             >
               <div class="flex items-start justify-between gap-2 mb-2">
@@ -1309,7 +1323,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   </svg>
                 </button>
               </div>
-              <%= if c.description != "" do %>
+              <%= if (c.description || "") != "" do %>
                 <p class="text-xs text-gray-500 mb-2 line-clamp-2">{c.description}</p>
               <% end %>
               <div class="flex items-center gap-2 flex-wrap">
@@ -1407,14 +1421,16 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 <tr class="hover:bg-white/5">
                   <td class="px-4 md:px-6 py-4">
                     <.link
-                      navigate={~p"/dd/cases/#{c.id}"}
+                      navigate={~p"/hub/dd/cases/#{c.id}"}
                       class="font-medium text-blue-400 hover:underline hover:text-blue-300"
                     >
                       {c.name}
                     </.link>
-                    <div class="text-xs text-gray-400 mt-1">
-                      {c.description |> String.slice(0, 50)}...
-                    </div>
+                    <%= if (c.description || "") != "" do %>
+                      <div class="text-xs text-gray-400 mt-1 line-clamp-1 max-w-xs" title={c.description}>
+                        {c.description}
+                      </div>
+                    <% end %>
                   </td>
                   <td class="px-4 md:px-6 py-4 text-white">
                     {length(c.entity_ids)}
@@ -1757,8 +1773,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   defp graph_payload(assigns) do
-    entities = assigns.case_entities || assigns[:entities] || []
-    graph = assigns.case_graph || assigns[:graph] || []
+    entities = Map.get(assigns, :case_entities) || Map.get(assigns, :entities) || []
+    graph = Map.get(assigns, :case_graph) || Map.get(assigns, :graph) || []
 
     nodes =
       Enum.map(entities, fn entity ->
@@ -1770,7 +1786,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           name: entity.name,
           type: to_string(entity.type),
           identifiers: identifiers_str,
-          url: "/dd/entities/#{entity.id}"
+          url: "/hub/dd/entities/#{entity.id}"
         }
       end)
 
@@ -2078,7 +2094,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <div class="text-center py-6">
               <p class="text-sm text-gray-500">No entities in this case yet.</p>
               <.link
-                navigate={~p"/dd/entities"}
+                navigate={~p"/hub/dd/entities"}
                 class="mt-2 inline-block text-sm text-blue-400 hover:underline"
               >
                 Add entities to get started
@@ -2104,7 +2120,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               <%= for entity <- Enum.take(@entities, 6) do %>
                 <div class="flex items-center justify-between p-2 sm:p-3 rounded-lg hover:bg-white/5 active:bg-white/5 transition-colors group">
                   <.link
-                    navigate={~p"/dd/entities/#{entity.id}"}
+                    navigate={~p"/hub/dd/entities/#{entity.id}"}
                     class="flex items-center gap-3 min-w-0 flex-1"
                   >
                     <span class={entity_icon_class(entity.type) <> " !p-1.5 !text-sm flex-shrink-0"}>
@@ -2162,7 +2178,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                       </svg>
                     </button>
                     <.link
-                      navigate={~p"/dd/entities/#{entity.id}"}
+                      navigate={~p"/hub/dd/entities/#{entity.id}"}
                       class="p-1.5 rounded text-gray-500 hover:text-blue-400 hover:bg-blue-500/10"
                     >
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2761,7 +2777,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           </div>
           <div class="p-2 space-y-0.5">
             <.link
-              navigate={~p"/dd/cases/#{@case_data.id}/investigate"}
+              navigate={~p"/hub/dd/cases/#{@case_data.id}/investigate"}
               class="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-left rounded-md bg-indigo-600/5 text-indigo-400 hover:bg-indigo-600/10 transition-colors font-medium"
             >
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2961,7 +2977,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             Add persons, companies, or other entities to this investigation to start building a relationship graph.
           </p>
           <.link
-            navigate={~p"/dd/entities"}
+            navigate={~p"/hub/dd/entities"}
             class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2996,7 +3012,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 <span class={entity_icon_class(entity.type)}>{entity_icon(entity.type)}</span>
                 <div>
                   <.link
-                    navigate={~p"/dd/entities/#{entity.id}"}
+                    navigate={~p"/hub/dd/entities/#{entity.id}"}
                     class="font-medium text-white hover:text-blue-400"
                   >
                     {entity.name}
@@ -3114,7 +3130,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               </div>
               <div class="flex items-center gap-1">
                 <.link
-                  navigate={~p"/dd/entities/#{entity.id}"}
+                  navigate={~p"/hub/dd/entities/#{entity.id}"}
                   class="px-2 py-1 text-[10px] text-blue-400 hover:bg-blue-500/10 rounded"
                 >
                   Details
@@ -3685,6 +3701,15 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     Calendar.strftime(dt, "%Y-%m-%d %H:%M")
   end
 
+  defp format_date(date_string) when is_binary(date_string) do
+    case DateTime.from_iso8601(date_string) do
+      {:ok, dt, _offset} -> Calendar.strftime(dt, "%Y-%m-%d %H:%M")
+      _ -> date_string
+    end
+  end
+
+  defp format_date(_other), do: "N/A"
+
   defp social_icon_class(platform) do
     case String.downcase(to_string(platform)) do
       "github" -> "bg-gray-700 text-white"
@@ -4034,6 +4059,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     |> Map.put_new(:metadata, Map.get(entity, "metadata", %{}))
     |> Map.put_new(:created_at, Map.get(entity, "created_at"))
     |> Map.put_new(:updated_at, Map.get(entity, "updated_at"))
+    |> normalize_entity_type()
     |> ensure_map_field(:identifiers)
     |> ensure_list_field(:documents)
     |> ensure_map_field(:analysis)
@@ -4054,6 +4080,27 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       created_at: nil,
       updated_at: nil
     }
+
+  @known_entity_types ~w(person company domain asset unknown)a
+  defp normalize_entity_type(entity) do
+    type = Map.get(entity, :type, :unknown)
+
+    normalized =
+      case type do
+        t when is_atom(t) -> t
+        t when is_binary(t) -> safe_to_entity_atom(t)
+        _ -> :unknown
+      end
+
+    Map.put(entity, :type, normalized)
+  end
+
+  defp safe_to_entity_atom(type_string) do
+    atom = String.to_existing_atom(type_string)
+    if atom in @known_entity_types, do: atom, else: :unknown
+  rescue
+    ArgumentError -> :unknown
+  end
 
   defp ensure_map_field(entity, field) do
     case Map.get(entity, field) do

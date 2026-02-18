@@ -954,7 +954,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             Create persons, companies, or other entities to start your investigations.
           </p>
           <.link
-            navigate={~p"/dd/entities/new"}
+            navigate={~p"/hub/dd/entities/new"}
             class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium text-sm"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1056,7 +1056,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                     <div class="flex items-center gap-3">
                       <span class={entity_icon_class(entity.type) <> " !p-1.5 !text-sm"}>{entity_icon(entity.type)}</span>
                       <.link
-                        navigate={~p"/dd/entities/#{entity.id}"}
+                        navigate={~p"/hub/dd/entities/#{entity.id}"}
                         class="font-medium text-blue-600 hover:underline text-blue-400"
                       >
                         {entity.name}
@@ -1520,7 +1520,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                 <div class="space-y-1.5">
                   <%= for {_id, related} <- Enum.take(@related_entity_map, 5) do %>
                     <.link
-                      navigate={~p"/dd/entities/#{related.id}"}
+                      navigate={~p"/hub/dd/entities/#{related.id}"}
                       class="flex items-center gap-2 p-1.5 rounded hover:bg-white/5 transition-colors"
                     >
                       <span class={entity_icon_class(related.type) <> " !p-1 !text-xs"}>{entity_icon(related.type)}</span>
@@ -1722,7 +1722,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
               <span class={entity_icon_class(other && other.type)}>{entity_icon(other && other.type)}</span>
               <%= if other do %>
                 <.link
-                  navigate={~p"/dd/entities/#{other.id}"}
+                  navigate={~p"/hub/dd/entities/#{other.id}"}
                   class="font-medium text-white hover:text-blue-600"
                 >
                   {other.name}
@@ -1766,7 +1766,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           Build the entity network by adding relationships. The graph will visualize all connections from this entity.
         </p>
         <.link
-          navigate={~p"/dd/graph"}
+          navigate={~p"/hub/dd/graph"}
           class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 font-medium text-sm"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1841,7 +1841,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                   <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
                     <%= for %{entity: entity} <- level_entities do %>
                       <.link
-                        navigate={~p"/dd/entities/#{entity.id}"}
+                        navigate={~p"/hub/dd/entities/#{entity.id}"}
                         class="flex items-center gap-2 p-2 bg-gray-950 rounded-lg hover:bg-white/5"
                       >
                         <span class={entity_icon_class(entity.type)}>{entity_icon(entity.type)}</span>

@@ -555,7 +555,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
     end)
 
     # Navigate to investigation detail page
-    {:noreply, push_navigate(socket, to: ~p"/dd/#{investigation_id}")}
+    {:noreply, push_navigate(socket, to: ~p"/hub/dd/legacy/#{investigation_id}")}
   end
 
   @impl true
@@ -866,7 +866,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
             <div class="divide-y divide-white/5">
               <%= for investigation <- @recent_investigations do %>
                 <.link
-                  navigate={~p"/dd/#{investigation.investigation_id}"}
+                  navigate={~p"/hub/dd/legacy/#{investigation.investigation_id}"}
                   class="block hover:bg-white/5 transition-colors"
                 >
                   <div class="p-6">

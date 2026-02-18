@@ -30,7 +30,7 @@ defmodule PrismaticWeb.DD.IntakeCaseShowLive do
         {:ok,
          socket
          |> put_flash(:error, "Case not found.")
-         |> push_navigate(to: ~p"/dd/intake")}
+         |> push_navigate(to: ~p"/hub/dd/intake")}
     end
   end
 

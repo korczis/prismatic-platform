@@ -103,7 +103,7 @@ defmodule PrismaticWeb.HomeLive do
             </.link>
 
             <.link
-              navigate="/osint"
+              navigate="/hub/osint"
               data-test="cta-osint"
               class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white border border-white/20 rounded-lg hover:bg-white/5 transition-all duration-200"
             >
@@ -154,7 +154,7 @@ defmodule PrismaticWeb.HomeLive do
           <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
             <%!-- Feature 1: OSINT --%>
             <.link
-              navigate="/osint"
+              navigate="/hub/osint"
               data-test="feature-osint"
               class="group bg-white/[0.03] rounded-xl p-8 border border-white/5 hover:bg-white/[0.06] hover:border-indigo-500/30 transition-all duration-300"
             >
@@ -506,7 +506,7 @@ defmodule PrismaticWeb.HomeLive do
               <.link navigate="/dashboard" class="text-gray-500 hover:text-white transition-colors">
                 Dashboard
               </.link>
-              <.link navigate="/osint" class="text-gray-500 hover:text-white transition-colors">
+              <.link navigate="/hub/osint" class="text-gray-500 hover:text-white transition-colors">
                 OSINT
               </.link>
               <.link navigate="/dd" class="text-gray-500 hover:text-white transition-colors">

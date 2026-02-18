@@ -62,7 +62,7 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
         socket =
           socket
           |> put_flash(:info, "Investigation started for #{target}")
-          |> push_navigate(to: ~p"/dd/investigate")
+          |> push_navigate(to: ~p"/hub/dd/investigate")
 
         {:noreply, socket}
 
@@ -215,7 +215,7 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
               <div class="flex items-center justify-between mb-6">
                 <h2 class="text-xl font-semibold text-white">Active DD Cases</h2>
                 <.link
-                  navigate="/dd/cases"
+                  navigate="/hub/dd/cases"
                   class="text-blue-400 hover:text-blue-300 text-sm font-medium"
                 >
                   View All →
@@ -227,7 +227,7 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
                   <div
                     class="bg-gray-700 rounded-lg p-4 hover:bg-gray-600 transition-colors cursor-pointer"
                     phx-click="navigate_to"
-                    phx-value-path={"/dd/cases/#{case_item.id}"}
+                    phx-value-path={"/hub/dd/cases/#{case_item.id}"}
                   >
                     <div class="flex items-center justify-between">
                       <div>
@@ -254,7 +254,7 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
               <div class="flex items-center justify-between mb-6">
                 <h2 class="text-xl font-semibold text-white">OSINT Source Categories</h2>
                 <.link
-                  navigate="/osint/toolbox"
+                  navigate="/hub/osint/toolbox"
                   class="text-green-400 hover:text-green-300 text-sm font-medium"
                 >
                   Open Toolbox →
@@ -333,7 +333,7 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
 
               <div class="space-y-3">
                 <.link
-                  navigate="/dd/capital"
+                  navigate="/hub/dd/capital"
                   class="w-full flex items-center justify-between px-4 py-3 bg-indigo-600 rounded-lg text-white hover:bg-indigo-700 transition-colors"
                 >
                   <div class="flex items-center">
@@ -344,7 +344,7 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
                 </.link>
 
                 <.link
-                  navigate="/dd/investigate"
+                  navigate="/hub/dd/investigate"
                   class="w-full flex items-center justify-between px-4 py-3 bg-green-600 rounded-lg text-white hover:bg-green-700 transition-colors"
                 >
                   <div class="flex items-center">
@@ -355,7 +355,7 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
                 </.link>
 
                 <.link
-                  navigate="/osint/toolbox"
+                  navigate="/hub/osint/toolbox"
                   class="w-full flex items-center justify-between px-4 py-3 bg-purple-600 rounded-lg text-white hover:bg-purple-700 transition-colors"
                 >
                   <div class="flex items-center">

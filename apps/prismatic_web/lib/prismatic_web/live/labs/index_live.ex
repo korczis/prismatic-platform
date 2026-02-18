@@ -866,7 +866,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
                 </p>
               </div>
               <.link
-                navigate={~p"/dd/cases/#{@dd_case.id}"}
+                navigate={~p"/hub/dd/cases/#{@dd_case.id}"}
                 class="text-sm text-gray-400 hover:text-white flex items-center gap-1 transition-colors"
               >
                 <.icon name="hero-arrow-left" class="w-4 h-4" /> Back to Case

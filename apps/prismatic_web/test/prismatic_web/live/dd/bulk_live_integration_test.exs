@@ -10,7 +10,7 @@ defmodule PrismaticWeb.DD.BulkLiveIntegrationTest do
 
   describe "Production-Ready BulkLive Integration" do
     test "dashboard loads with all interactive elements", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Core dashboard structure
       assert html =~ "Bulk Seeding Dashboard"
@@ -41,7 +41,7 @@ defmodule PrismaticWeb.DD.BulkLiveIntegrationTest do
     end
 
     test "seeding controls are functional and accessible", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Seed buttons exist for each group
       for group <- ~w(forbes parliament senate local_gov sanctions pep top_firms ares_sweep isir court_parties) do
@@ -60,7 +60,7 @@ defmodule PrismaticWeb.DD.BulkLiveIntegrationTest do
     end
 
     test "real-time updates work", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Auto-refresh mechanism is active
       initial_time = extract_updated_time(html)
@@ -78,7 +78,7 @@ defmodule PrismaticWeb.DD.BulkLiveIntegrationTest do
     end
 
     test "progress tracking infrastructure is in place", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # No active seeding operations initially
       refute html =~ "Active Seeding Operations"
@@ -86,7 +86,7 @@ defmodule PrismaticWeb.DD.BulkLiveIntegrationTest do
 
     test "error handling is robust", %{conn: conn} do
       # Page should load even if backend services have issues
-      {:ok, _view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Should still render basic structure
       assert html =~ "Bulk Seeding Dashboard"
@@ -94,7 +94,7 @@ defmodule PrismaticWeb.DD.BulkLiveIntegrationTest do
     end
 
     test "navigation integration works properly", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Entity view links are properly formatted
       assert html =~ "/dd/entities?group=forbes"
@@ -105,7 +105,7 @@ defmodule PrismaticWeb.DD.BulkLiveIntegrationTest do
     end
 
     test "responsive design and accessibility", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Responsive grid classes
       assert html =~ "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
@@ -123,7 +123,7 @@ defmodule PrismaticWeb.DD.BulkLiveIntegrationTest do
     end
 
     test "production data integration", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd/bulk")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Should handle both data sources
       has_postgres = String.contains?(html, "PostgreSQL")
@@ -137,7 +137,7 @@ defmodule PrismaticWeb.DD.BulkLiveIntegrationTest do
     end
 
     test "progress update handler processes correctly", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/dd/bulk")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd/bulk")
 
       # Send progress update event
       send(view.pid, :update_progress)
