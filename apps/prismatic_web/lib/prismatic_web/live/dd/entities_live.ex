@@ -749,41 +749,41 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                   </button>
                 </form>
               <% else %>
-                <h1 class="text-3xl font-bold text-white">{@entity.name}</h1>
+                <h1 class="text-xl sm:text-3xl font-bold text-white">{@entity.name}</h1>
               <% end %>
-              <div class="mt-2 flex items-center gap-3 flex-wrap">
+              <div class="mt-1.5 sm:mt-2 flex items-center gap-2 sm:gap-3 flex-wrap">
                 <span class={type_badge_class(@entity.type)}>
                   {String.capitalize(to_string(@entity.type))}
                 </span>
-                <span class="text-sm text-gray-400">
-                  {length(@relationships)} relationships
+                <span class="text-xs sm:text-sm text-gray-400">
+                  {length(@relationships)} <span class="hidden sm:inline">relationships</span><span class="sm:hidden">rels</span>
                 </span>
-                <span class="text-sm text-gray-400">
-                  {map_size(@entity.identifiers)} identifiers
+                <span class="text-xs sm:text-sm text-gray-400">
+                  {map_size(@entity.identifiers)} IDs
                 </span>
-                <span class="text-sm text-gray-400">
-                  {length(@entity.documents)} documents
+                <span class="text-xs sm:text-sm text-gray-400">
+                  {length(@entity.documents)} docs
                 </span>
               </div>
             </div>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <button
               phx-click="start_edit"
-              class="px-4 py-2 text-sm text-gray-300 border border-white/10 rounded-lg hover:bg-white/5"
+              class="px-3 sm:px-4 py-2 text-xs sm:text-sm text-gray-300 border border-white/10 rounded-lg hover:bg-white/5"
             >
               Edit
             </button>
             <.link
               navigate={~p"/dd/graph?entity=#{@entity.id}"}
-              class="px-4 py-2 text-sm bg-cyan-600 text-white rounded-lg hover:bg-cyan-700"
+              class="px-3 sm:px-4 py-2 text-xs sm:text-sm bg-cyan-600 text-white rounded-lg hover:bg-cyan-700"
             >
-              Explore Graph
+              <span class="hidden sm:inline">Explore</span> Graph
             </.link>
             <button
               phx-click="delete_entity_detail"
               data-confirm={"Delete entity '#{@entity.name}'? This cannot be undone."}
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-red-400 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg hover:bg-red-100 hover:bg-red-900/40"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-red-400 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg hover:bg-red-100 hover:bg-red-900/40"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -799,50 +799,50 @@ defmodule PrismaticWeb.DD.EntitiesLive do
         </div>
         
     <!-- Stats Row -->
-        <div class="mt-5 grid grid-cols-2 md:grid-cols-5 gap-4 pt-5 border-t border-white/5">
+        <div class="mt-3 sm:mt-5 grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-4 pt-3 sm:pt-5 border-t border-white/5">
           <div class="text-center">
-            <div class="text-2xl font-bold text-white">{map_size(@entity.identifiers)}</div>
-            <div class="text-xs text-gray-400">Identifiers</div>
+            <div class="text-lg sm:text-2xl font-bold text-white">{map_size(@entity.identifiers)}</div>
+            <div class="text-[10px] sm:text-xs text-gray-400">IDs</div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold text-white">{map_size(@entity.attributes)}</div>
-            <div class="text-xs text-gray-400">Attributes</div>
+            <div class="text-lg sm:text-2xl font-bold text-white">{map_size(@entity.attributes)}</div>
+            <div class="text-[10px] sm:text-xs text-gray-400">Attrs</div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold text-white">{length(@relationships)}</div>
-            <div class="text-xs text-gray-400">Relationships</div>
+            <div class="text-lg sm:text-2xl font-bold text-white">{length(@relationships)}</div>
+            <div class="text-[10px] sm:text-xs text-gray-400">Rels</div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold text-white">{length(@entity.documents)}</div>
-            <div class="text-xs text-gray-400">Documents</div>
+            <div class="text-lg sm:text-2xl font-bold text-white">{length(@entity.documents)}</div>
+            <div class="text-[10px] sm:text-xs text-gray-400">Docs</div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold text-white">{map_size(@entity.analysis)}</div>
-            <div class="text-xs text-gray-400">Analyses</div>
+            <div class="text-lg sm:text-2xl font-bold text-white">{map_size(@entity.analysis)}</div>
+            <div class="text-[10px] sm:text-xs text-gray-400">Analyses</div>
           </div>
         </div>
       </div>
       
     <!-- Tabs -->
-      <div class="mb-6 border-b border-white/5">
-        <nav class="flex space-x-8">
+      <div class="mb-4 sm:mb-6 border-b border-white/5 -mx-3 sm:mx-0 px-3 sm:px-0">
+        <nav class="flex space-x-4 sm:space-x-8 overflow-x-auto scrollbar-thin">
           <button phx-click="switch_tab" phx-value-tab="overview" class={tab_class(@active_tab, :overview)}>
             Overview
           </button>
           <button phx-click="switch_tab" phx-value-tab="relationships" class={tab_class(@active_tab, :relationships)}>
-            Relationships ({length(@relationships)})
+            <span class="hidden sm:inline">Relationships</span><span class="sm:hidden">Rels</span> ({length(@relationships)})
           </button>
           <button phx-click="switch_tab" phx-value-tab="network" class={tab_class(@active_tab, :network)}>
             Network ({length(@exploration.related)})
           </button>
           <button phx-click="switch_tab" phx-value-tab="documents" class={tab_class(@active_tab, :documents)}>
-            Documents ({length(@entity.documents)})
+            Docs ({length(@entity.documents)})
           </button>
         </nav>
       </div>
-      
+
     <!-- Tab Content -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-6">
         <%= case @active_tab do %>
           <% :overview -> %>
             <.entity_overview
@@ -2021,7 +2021,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
   # Helpers
 
   defp tab_class(active, tab) do
-    base = "py-4 px-1 border-b-2 font-medium text-sm"
+    base = "py-3 sm:py-4 px-1 border-b-2 font-medium text-xs sm:text-sm whitespace-nowrap"
 
     if active == tab do
       "#{base} border-blue-500 text-blue-400"
