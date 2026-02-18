@@ -507,6 +507,7 @@ defmodule PrismaticWeb.Router do
     # IDE - Smalltalk-like IDE workspace
     live "/ide", IdeLive, :index
     live "/ide/:pane", IdeLive, :pane
+    live "/ide-revamped", IdeLiveRevamped, :index
 
     live "/adapters", AdapterLive, :index
     live "/adapters/new", AdapterCreationLive, :new
