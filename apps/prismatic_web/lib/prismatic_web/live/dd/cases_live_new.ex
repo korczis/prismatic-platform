@@ -2873,37 +2873,39 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               name="query"
               value={@entity_search_query}
               placeholder="Search entities by name..."
-              class="w-full pl-10 pr-4 py-2 text-sm rounded-lg border-white/10 bg-white/5 text-white placeholder-gray-400"
+              class="w-full pl-10 pr-4 py-2 text-base sm:text-sm rounded-lg border-white/10 bg-white/5 text-white placeholder-gray-400"
               phx-debounce="300"
             />
           </div>
         </form>
         
     <!-- Filter Dropdown -->
-        <div class="relative">
-          <select
-            phx-change="filter_entities"
-            name="filter"
-            class="text-sm rounded-lg border-white/10 bg-white/5 text-white pr-8 appearance-none"
-          >
-            <option value="all" selected={@entity_filter == :all}>All Types</option>
-            <option value="person" selected={@entity_filter == :person}>Persons</option>
-            <option value="company" selected={@entity_filter == :company}>Companies</option>
-            <option value="domain" selected={@entity_filter == :domain}>Domains</option>
-            <option value="asset" selected={@entity_filter == :asset}>Assets</option>
-          </select>
-        </div>
-        
+        <div class="flex items-center gap-2 sm:gap-4">
+          <div class="relative">
+            <select
+              phx-change="filter_entities"
+              name="filter"
+              class="text-base sm:text-sm rounded-lg border-white/10 bg-white/5 text-white pr-8 appearance-none"
+            >
+              <option value="all" selected={@entity_filter == :all}>All Types</option>
+              <option value="person" selected={@entity_filter == :person}>Persons</option>
+              <option value="company" selected={@entity_filter == :company}>Companies</option>
+              <option value="domain" selected={@entity_filter == :domain}>Domains</option>
+              <option value="asset" selected={@entity_filter == :asset}>Assets</option>
+            </select>
+          </div>
+
     <!-- Results Count -->
-        <div class="text-sm text-gray-400">
-          {length(@filtered_entities)} of {length(@entities)} entities
+          <div class="text-xs sm:text-sm text-gray-400 whitespace-nowrap">
+            {length(@filtered_entities)} of {length(@entities)}
+          </div>
         </div>
       </div>
-      
+
     <!-- Add Entity Button -->
       <button
         phx-click="toggle_add_entity"
-        class="inline-flex items-center gap-2 px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 w-full sm:w-auto"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -2973,9 +2975,9 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         </div>
       <% end %>
     <% else %>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
         <%= for entity <- @filtered_entities do %>
-          <div class="border border-white/5 rounded-lg p-4 hover:border-white/10 transition-all">
+          <div class="border border-white/5 rounded-lg p-3 sm:p-4 hover:border-white/10 active:border-white/10 transition-all">
             <!-- Entity Header -->
             <div class="flex items-start justify-between mb-3">
               <div class="flex items-center gap-3">
@@ -3156,51 +3158,57 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     <% else %>
       <div id="dd-entity-graph" phx-hook="DDEntityGraph" data-graph-data={@graph_json} phx-update="ignore">
         <!-- Layout controls -->
-        <div class="flex items-center gap-2 mb-3">
-          <span class="text-xs font-medium text-gray-400">Layout:</span>
-          <button
-            phx-click="change_layout"
-            phx-value-layout="fcose"
-            class="px-2 py-1 text-xs rounded bg-blue-600 text-white hover:bg-blue-700"
-          >
-            Force
-          </button>
-          <button
-            phx-click="change_layout"
-            phx-value-layout="dagre"
-            class="px-2 py-1 text-xs rounded bg-white/10 text-gray-300 hover:bg-white/[0.15]"
-          >
-            Hierarchy
-          </button>
-          <button
-            phx-click="change_layout"
-            phx-value-layout="cola"
-            class="px-2 py-1 text-xs rounded bg-white/10 text-gray-300 hover:bg-white/[0.15]"
-          >
-            Cola
-          </button>
-          <button
-            phx-click="change_layout"
-            phx-value-layout="circle"
-            class="px-2 py-1 text-xs rounded bg-white/10 text-gray-300 hover:bg-white/[0.15]"
-          >
-            Circle
-          </button>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-3">
+          <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-thin">
+            <span class="text-xs font-medium text-gray-400 whitespace-nowrap">Layout:</span>
+            <button
+              phx-click="change_layout"
+              phx-value-layout="fcose"
+              class="px-2 py-1.5 sm:py-1 text-xs rounded bg-blue-600 text-white hover:bg-blue-700 whitespace-nowrap"
+            >
+              Force
+            </button>
+            <button
+              phx-click="change_layout"
+              phx-value-layout="dagre"
+              class="px-2 py-1.5 sm:py-1 text-xs rounded bg-white/10 text-gray-300 hover:bg-white/[0.15] whitespace-nowrap"
+            >
+              Hierarchy
+            </button>
+            <button
+              phx-click="change_layout"
+              phx-value-layout="cola"
+              class="px-2 py-1.5 sm:py-1 text-xs rounded bg-white/10 text-gray-300 hover:bg-white/[0.15] whitespace-nowrap"
+            >
+              Cola
+            </button>
+            <button
+              phx-click="change_layout"
+              phx-value-layout="circle"
+              class="px-2 py-1.5 sm:py-1 text-xs rounded bg-white/10 text-gray-300 hover:bg-white/[0.15] whitespace-nowrap"
+            >
+              Circle
+            </button>
+          </div>
           <div class="flex-1"></div>
-          <div class="flex items-center gap-3 text-xs text-gray-400">
+          <div class="flex items-center gap-2 sm:gap-3 text-[10px] sm:text-xs text-gray-400">
             <span class="flex items-center gap-1">
-              <span class="w-3 h-3 rounded-full bg-purple-500 inline-block"></span> Person
+              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-purple-500 inline-block"></span> Person
             </span>
             <span class="flex items-center gap-1">
-              <span class="w-3 h-3 rounded bg-blue-500 inline-block"></span> Company
+              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded bg-blue-500 inline-block"></span> Company
             </span>
             <span class="flex items-center gap-1">
-              <span class="w-3 h-3 rotate-45 bg-emerald-500 inline-block" style="transform:rotate(45deg)"></span> Domain
+              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rotate-45 bg-emerald-500 inline-block" style="transform:rotate(45deg)"></span> Domain
             </span>
           </div>
         </div>
         <!-- Graph container -->
-        <div data-graph-container class="w-full rounded-lg border border-white/10 bg-gray-950" style="height: 500px;"></div>
+        <div data-graph-container class="w-full rounded-lg border border-white/10 bg-gray-950" style="height: 350px; min-height: 300px;">
+        </div>
+        <style>
+          @media (min-width: 640px) { [data-graph-container] { height: 500px !important; } }
+        </style>
         <!-- Relationship list (fallback/detail) -->
         <details class="mt-4">
           <summary class="text-sm font-medium text-gray-400 cursor-pointer hover:text-gray-300">
@@ -3246,10 +3254,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
     ~H"""
     <div>
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-3">
-          <div class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg bg-blue-500/10">
-            <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div class="flex items-center justify-between mb-3 sm:mb-4">
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="flex-shrink-0 w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg bg-blue-500/10">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -3259,8 +3267,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </svg>
           </div>
           <div>
-            <h2 class="text-lg font-semibold text-white">{@title}</h2>
-            <p class="text-xs text-gray-500">{@word_count} words</p>
+            <h2 class="text-base sm:text-lg font-semibold text-white">{@title}</h2>
+            <p class="text-[10px] sm:text-xs text-gray-500">{@word_count} words</p>
           </div>
         </div>
       </div>
@@ -3269,11 +3277,11 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           id={"dd-markdown-#{@tab}"}
           phx-hook="DDMarkdownContent"
           phx-update="ignore"
-          class="prose prose-invert prose-base max-w-none prose-markdown
+          class="prose prose-invert prose-sm sm:prose-base max-w-none prose-markdown
                     prose-headings:text-white prose-headings:font-semibold prose-headings:tracking-tight
-                    prose-h1:text-2xl prose-h1:border-b prose-h1:border-white/10 prose-h1:pb-3 prose-h1:mb-6
-                    prose-h2:text-xl prose-h2:mt-8 prose-h2:mb-4 prose-h2:border-b prose-h2:border-white/5 prose-h2:pb-2
-                    prose-h3:text-lg prose-h3:mt-6 prose-h3:mb-3
+                    prose-h1:text-xl prose-h1:sm:text-2xl prose-h1:border-b prose-h1:border-white/10 prose-h1:pb-2 prose-h1:sm:pb-3 prose-h1:mb-4 prose-h1:sm:mb-6
+                    prose-h2:text-lg prose-h2:sm:text-xl prose-h2:mt-6 prose-h2:sm:mt-8 prose-h2:mb-3 prose-h2:sm:mb-4 prose-h2:border-b prose-h2:border-white/5 prose-h2:pb-2
+                    prose-h3:text-base prose-h3:sm:text-lg prose-h3:mt-4 prose-h3:sm:mt-6 prose-h3:mb-2 prose-h3:sm:mb-3
                     prose-p:text-gray-300 prose-p:leading-relaxed
                     prose-a:text-blue-400 prose-a:no-underline hover:prose-a:underline hover:prose-a:text-blue-300
                     prose-strong:text-white prose-strong:font-semibold
@@ -3281,8 +3289,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                     prose-pre:bg-gray-950 prose-pre:border prose-pre:border-white/10 prose-pre:rounded-lg prose-pre:relative prose-pre:group
                     prose-table:border-collapse prose-table:w-full prose-table:rounded-lg prose-table:overflow-hidden
                     prose-thead:bg-white/5
-                    prose-th:border prose-th:border-white/10 prose-th:px-4 prose-th:py-3 prose-th:text-left prose-th:text-white prose-th:font-semibold prose-th:text-sm
-                    prose-td:border prose-td:border-white/10 prose-td:px-4 prose-td:py-3 prose-td:text-gray-300 prose-td:text-sm
+                    prose-th:border prose-th:border-white/10 prose-th:px-2 prose-th:sm:px-4 prose-th:py-2 prose-th:sm:py-3 prose-th:text-left prose-th:text-white prose-th:font-semibold prose-th:text-xs prose-th:sm:text-sm
+                    prose-td:border prose-td:border-white/10 prose-td:px-2 prose-td:sm:px-4 prose-td:py-2 prose-td:sm:py-3 prose-td:text-gray-300 prose-td:text-xs prose-td:sm:text-sm
                     prose-li:text-gray-300 prose-li:marker:text-gray-500
                     prose-ul:space-y-1 prose-ol:space-y-1
                     prose-blockquote:border-l-4 prose-blockquote:border-blue-500/50 prose-blockquote:text-gray-400
@@ -3328,27 +3336,27 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         </p>
       </div>
     <% else %>
-      <ol class="relative border-l border-white/5 ml-3">
+      <ol class="relative border-l border-white/5 ml-2 sm:ml-3">
         <%= for entry <- @entries do %>
-          <li class="mb-8 ml-6">
+          <li class="mb-6 sm:mb-8 ml-4 sm:ml-6">
             <span class={[
-              "absolute flex items-center justify-center w-6 h-6 rounded-full -left-3 ring-4 ring-gray-950",
+              "absolute flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full -left-2.5 sm:-left-3 ring-4 ring-gray-950",
               timeline_dot_class(entry.type)
             ]}>
-              <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+              <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
                 <path d={timeline_icon_path(entry.type)} />
               </svg>
             </span>
-            <div class="p-4 bg-gray-950 rounded-lg border border-white/5">
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-sm font-medium text-white">
+            <div class="p-3 sm:p-4 bg-gray-950 rounded-lg border border-white/5">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-1 gap-0.5">
+                <span class="text-xs sm:text-sm font-medium text-white">
                   {entry.label}
                 </span>
-                <time class="text-xs font-normal text-gray-400">
+                <time class="text-[10px] sm:text-xs font-normal text-gray-400">
                   {entry.timestamp}
                 </time>
               </div>
-              <p class="text-sm text-gray-400">{entry.description}</p>
+              <p class="text-xs sm:text-sm text-gray-400">{entry.description}</p>
             </div>
           </li>
         <% end %>
