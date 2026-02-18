@@ -108,9 +108,9 @@ defmodule PrismaticWeb.DD.BulkLiveEnhancedTest do
       {:ok, _view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Should have links to entity views with group filters
-      assert html =~ "/dd/entities?group=forbes"
-      assert html =~ "/dd/entities?group=parliament"
-      assert html =~ "/dd/entities?group=senate"
+      assert html =~ "/hub/dd/entities?group=forbes"
+      assert html =~ "/hub/dd/entities?group=parliament"
+      assert html =~ "/hub/dd/entities?group=senate"
     end
 
     test "displays entity counts and type distribution", %{conn: conn} do

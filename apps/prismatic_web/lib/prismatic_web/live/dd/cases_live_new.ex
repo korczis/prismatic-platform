@@ -1244,7 +1244,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           + New Case
         </.link>
       </div>
-      
+
     <!-- Filter + Search -->
       <div class="mb-4 flex flex-col sm:flex-row gap-2 sm:gap-4 sm:items-center">
         <select
@@ -1269,7 +1269,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           />
         </form>
       </div>
-      
+
     <!-- Cases List -->
       <%= if Enum.empty?(@cases) do %>
         <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
@@ -4101,7 +4101,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   rescue
     ArgumentError -> :unknown
   end
-
   defp ensure_map_field(entity, field) do
     case Map.get(entity, field) do
       val when is_map(val) -> entity

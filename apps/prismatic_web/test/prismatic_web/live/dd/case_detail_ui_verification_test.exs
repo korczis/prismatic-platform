@@ -330,7 +330,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
       {:ok, _view, html} = live(conn, ~p"/hub/dd/cases/#{case_data.id}")
 
       # Validation: Entity detail links exist
-      assert html =~ "/dd/entities/" or html =~ "navigate_entity"
+      assert html =~ "/hub/dd/entities/" or html =~ "navigate_entity"
     end
   end
 
@@ -748,7 +748,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
 
   describe "7. Dashboard Integration" do
     test "dashboard shows case in stats", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd")
 
       # Validation: Dashboard renders with stats
       assert html =~ "Due Diligence Platform"
@@ -756,16 +756,16 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "dashboard navigation tabs lead to correct pages", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd")
 
       # Validation: All navigation links are present
-      assert html =~ "/dd/cases"
-      assert html =~ "/dd/entities"
-      assert html =~ "/dd/graph"
+      assert html =~ "/hub/dd/cases"
+      assert html =~ "/hub/dd/entities"
+      assert html =~ "/hub/dd/graph"
     end
 
     test "dashboard shows correct entity type breakdown", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd")
 
       # Validation: Entity types are categorized
       # Person, company, domain categories should be visible in stats
@@ -930,7 +930,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
     end
 
     test "investigate page redirects for nonexistent case", %{conn: conn} do
-      assert {:error, {:live_redirect, %{to: "/dd/cases"}}} =
+      assert {:error, {:live_redirect, %{to: "/hub/dd/cases"}}} =
                live(conn, ~p"/hub/dd/cases/nonexistent-case/investigate")
     end
   end

@@ -97,11 +97,11 @@ defmodule PrismaticWeb.DD.BulkLiveIntegrationTest do
       {:ok, _view, html} = live(conn, ~p"/hub/dd/bulk")
 
       # Entity view links are properly formatted
-      assert html =~ "/dd/entities?group=forbes"
-      assert html =~ "/dd/entities?group=parliament"
-      assert html =~ "/dd/entities?group=senate"
-      assert html =~ "/dd/entities?group=local_gov"
-      assert html =~ "/dd/entities?group=sanctions"
+      assert html =~ "/hub/dd/entities?group=forbes"
+      assert html =~ "/hub/dd/entities?group=parliament"
+      assert html =~ "/hub/dd/entities?group=senate"
+      assert html =~ "/hub/dd/entities?group=local_gov"
+      assert html =~ "/hub/dd/entities?group=sanctions"
     end
 
     test "responsive design and accessibility", %{conn: conn} do

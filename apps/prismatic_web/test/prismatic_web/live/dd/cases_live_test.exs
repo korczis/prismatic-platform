@@ -72,7 +72,7 @@ defmodule PrismaticWeb.DD.CasesLiveTest do
       |> render_submit()
 
       # Should redirect to the new case detail page
-      assert_redirected(view, ~r"/dd/cases/\d{4}-\d{2}-\d{2}-new-due-diligence")
+      assert_redirected(view, ~r"/hub/dd/cases/\d{4}-\d{2}-\d{2}-new-due-diligence")
     end
 
     test "displays statistics correctly", %{conn: conn} do
