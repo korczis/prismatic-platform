@@ -1157,10 +1157,11 @@ defmodule PrismaticWeb.Router do
     live "/autocrawler/evidence", AutoCrawlerDashboardLive, :evidence
   end
 
-  # Redirects for backward compatibility (optional but helpful)
+  # Redirects for backward compatibility after /hub prefix migration
   scope "/", PrismaticWeb do
     pipe_through :browser
-    get "/dd", RedirectController, :dd_hub_redirect
+    get "/dd", API.RedirectController, :dd_hub_redirect
+    get "/dd/*path", API.RedirectController, :dd_sub_redirect
   end
 
   # Admin routes for deployment management

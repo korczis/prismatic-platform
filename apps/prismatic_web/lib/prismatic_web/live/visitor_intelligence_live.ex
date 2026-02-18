@@ -523,7 +523,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
           </div>
           
     <!-- Right Sidebar -->
-          <div class="space-y-6 sticky top-6 self-start">
+          <div class="space-y-6 sticky top-16 self-start">
             <!-- Inferred Roles Panel (NEW) -->
             <%= if @selected_session do %>
               <InferredRolesPanel.inferred_roles_panel

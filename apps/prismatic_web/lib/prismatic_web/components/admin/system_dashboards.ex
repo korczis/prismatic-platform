@@ -272,7 +272,6 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           count={Enum.count(@agents, & &1[:type] == :supreme_command)}
           description="High-level orchestration and policy enforcement"
           color="red"
-          icon="hero-shield-check"
         />
 
         <.agent_category_card
@@ -280,7 +279,6 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           count={Enum.count(@agents, & &1[:type] == :strategic_command)}
           description="Multi-domain coordination and planning"
           color="orange"
-          icon="hero-globe-alt"
         />
 
         <.agent_category_card
@@ -288,7 +286,6 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           count={Enum.count(@agents, & &1[:type] == :specialist)}
           description="Task-specific workers and focus groups"
           color="blue"
-          icon="hero-bolt"
         />
       </div>
       
@@ -1422,14 +1419,10 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
   end
 
 
-  attr :activity, :map, required: true
-
-
   attr :title, :string, required: true
   attr :count, :string, required: true
   attr :description, :string, required: true
   attr :color, :string, required: true
-  attr :agents, :list, required: true
 
   defp agent_category_card(assigns) do
     icon_class =
@@ -1714,6 +1707,165 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
         <p class="text-xs text-gray-400">
           violations
         </p>
+      </div>
+    </div>
+    """
+  end
+
+  # ============================================================================
+  # REASONING SANDBOX COMPONENT
+  # ============================================================================
+
+  attr :editor_content, :string, required: true
+  attr :compiling, :boolean, default: false
+  attr :compilation_result, :string, default: nil
+  attr :macro_suggestions, :list, default: []
+
+  def reasoning_sandbox(assigns) do
+    ~H"""
+    <div class="p-8 space-y-8 animate-in fade-in zoom-in-95 duration-700">
+      <!-- Header -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-white tracking-tight flex items-center">
+            <.icon name="hero-beaker" class="h-8 w-8 mr-3 text-indigo-400" />
+            Reasoning Sandbox
+          </h1>
+          <p class="text-gray-400 mt-1 font-medium">
+            PVM Bytecode REPL for agent optimization & logic synthesis
+          </p>
+        </div>
+
+        <div class="flex items-center space-x-3">
+          <div class="flex items-center space-x-2 bg-indigo-500/10 px-3 py-1.5 rounded-full border border-indigo-500/20">
+            <div class={[
+              "h-2 w-2 rounded-full",
+              if(@compiling, do: "bg-orange-400 animate-pulse", else: "bg-indigo-400")
+            ]}>
+            </div>
+            <span class="text-[10px] font-black text-indigo-400 uppercase tracking-widest">
+              {if @compiling, do: "Compiling Artifacts...", else: "Engine Ready"}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 h-[600px]">
+        <!-- Code Editor -->
+        <div class="bg-black/40 backdrop-blur-md rounded-2xl border border-white/10 shadow-2xl overflow-hidden flex flex-col group transition-all hover:border-indigo-500/30">
+          <div class="px-6 py-4 bg-white/5 border-b border-white/10 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <div class="flex space-x-1.5">
+                <div class="w-3 h-3 rounded-full bg-red-500/50"></div>
+                <div class="w-3 h-3 rounded-full bg-yellow-500/50"></div>
+                <div class="w-3 h-3 rounded-full bg-green-500/50"></div>
+              </div>
+              <span class="ml-4 text-[10px] font-black text-gray-500 uppercase tracking-widest">pvm_editor.ex</span>
+            </div>
+            <button
+              phx-click="compile_bytecode"
+              class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-black rounded border border-indigo-400/20 transition-all active:scale-95 disabled:opacity-50"
+              disabled={@compiling}
+            >
+              EXECUTE BYTECODE
+            </button>
+          </div>
+          <div class="flex-1 relative">
+            <textarea
+              id="pvm-editor"
+              name="code"
+              phx-blur="update_editor"
+              class="absolute inset-0 w-full h-full bg-transparent p-6 font-mono text-sm text-indigo-300 placeholder-indigo-900/50 focus:ring-0 border-none resize-none leading-relaxed"
+              placeholder={";; PVM (Prismatic Virtual Machine) Assembly Entry\n(defmodule AgentLogic\n  (export execute [state inputs])\n\n  (defun execute (state inputs)\n    ;; Logic synthesis here\n    (let ([result (process inputs)])\n      (emit :coherence result))))"}
+            >{@editor_content}</textarea>
+            
+            <div class="absolute bottom-4 right-4 text-[10px] font-mono text-indigo-500/30 select-none">
+              UTF-8 | PVM-ASSEMBLY | LN 1, COL 1
+            </div>
+          </div>
+        </div>
+
+        <!-- Output Terminal -->
+        <div class="bg-gray-950 rounded-2xl border border-white/10 shadow-2xl overflow-hidden flex flex-col border-l-4 border-l-indigo-500/50">
+          <div class="px-6 py-4 bg-white/5 border-b border-white/10 flex items-center justify-between">
+            <h2 class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Execution Stream</h2>
+            <div class="flex items-center space-x-2">
+              <span class="h-1.5 w-1.5 bg-indigo-500 rounded-full animate-ping"></span>
+              <span class="text-[10px] font-bold text-indigo-400">LIVE</span>
+            </div>
+          </div>
+          <div class="flex-1 p-6 font-mono text-xs overflow-auto bg-[radial-gradient(circle_at_50%_50%,rgba(30,30,60,0.2)_0%,rgba(0,0,0,1)_100%)]">
+            <%= if @compiling do %>
+              <div class="space-y-1">
+                <p class="text-white opacity-50"># Initializing PVM v4.2.0...</p>
+                <p class="text-indigo-400"># Compiling AST to bytecode signals...</p>
+                <p class="text-indigo-400 animate-pulse"># Optimizing token pathways...</p>
+              </div>
+            <% else %>
+              <%= if @compilation_result do %>
+                <div class="space-y-2">
+                  <div class="flex items-center text-green-400">
+                    <.icon name="hero-check-circle" class="h-4 w-4 mr-2" />
+                    <span>Compilation Successful</span>
+                  </div>
+                  <div class="p-3 bg-white/5 rounded border border-white/5 text-gray-300 leading-relaxed overflow-x-auto">
+                    <pre>{@compilation_result}</pre>
+                  </div>
+                  <div class="grid grid-cols-2 gap-4 mt-4">
+                    <div class="p-3 bg-white/5 rounded border border-white/5">
+                      <p class="text-[10px] text-gray-500 uppercase font-black mb-1">Instruction Set</p>
+                      <p class="text-lg text-white font-bold">128 ops</p>
+                    </div>
+                    <div class="p-3 bg-white/5 rounded border border-white/5">
+                      <p class="text-[10px] text-gray-500 uppercase font-black mb-1">Entropy Cost</p>
+                      <p class="text-lg text-white font-bold">0.024τ</p>
+                    </div>
+                  </div>
+                </div>
+              <% else %>
+                <div class="h-full flex flex-col items-center justify-center text-gray-700 opacity-20 select-none">
+                  <.icon name="hero-command-line" class="h-16 w-16 mb-4" />
+                  <p class="font-bold text-sm tracking-widest">AWAITING PVM INPUT</p>
+                </div>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Quick Reference -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <.reference_card 
+          title="Emitted Events" 
+          description="Register global events triggered by successful logic execution." 
+          icon="hero-signal"
+        />
+        <.reference_card 
+          title="Engine Constraints" 
+          description="Verify PVM safety boundaries and execution depth limits." 
+          icon="hero-shield-exclamation"
+        />
+        <.reference_card 
+          title="Agent Affinity" 
+          description="Link bytecode artifacts to specific agent personas via ID." 
+          icon="hero-finger-print"
+        />
+      </div>
+    </div>
+    """
+  end
+
+  defp reference_card(assigns) do
+    ~H"""
+    <div class="p-4 bg-white/[0.02] border border-white/5 rounded-xl hover:bg-white/[0.05] transition-colors cursor-pointer group">
+      <div class="flex items-start space-x-3">
+        <div class="p-2 bg-indigo-500/10 rounded-lg text-indigo-400 group-hover:scale-110 transition-transform">
+          <.icon name={@icon} class="h-5 w-5" />
+        </div>
+        <div>
+          <h4 class="text-sm font-bold text-white mb-1">{@title}</h4>
+          <p class="text-xs text-gray-500 leading-relaxed">{@description}</p>
+        </div>
       </div>
     </div>
     """

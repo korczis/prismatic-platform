@@ -137,7 +137,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   # REASONING SANDBOX EVENTS
 
-  def handle_event("update_editor_content", %{"value" => code}, socket) do
+  def handle_event("update_editor", %{"value" => code}, socket) do
     {:noreply, assign(socket, :editor_content, code)}
   end
 
@@ -150,7 +150,8 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     {:noreply, socket}
   end
 
-  def handle_event("compile_bytecode", %{"code" => code}, socket) do
+  def handle_event("compile_bytecode", _params, socket) do
+    code = socket.assigns.editor_content
     socket = assign(socket, :compiling, true)
 
     # Simulate compilation delay and logic
@@ -1204,26 +1205,4 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   defp get_mcp_server_priority(_server_name), do: 1
 
-  defp reasoning_sandbox(assigns) do
-    ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-      <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Reasoning Sandbox</h3>
-      <div class="space-y-4">
-        <textarea
-          class="w-full h-32 p-3 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-          placeholder="Enter reasoning code..."
-          value={@editor_content}
-        ></textarea>
-        <%= if @compiling do %>
-          <div class="text-sm text-gray-500">Compiling...</div>
-        <% end %>
-        <%= if @compilation_result do %>
-          <div class="bg-gray-50 dark:bg-gray-700 p-3 rounded">
-            <pre class="text-sm text-gray-800 dark:text-gray-200"><%= @compilation_result %></pre>
-          </div>
-        <% end %>
-      </div>
-    </div>
-    """
-  end
 end
