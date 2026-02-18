@@ -105,6 +105,10 @@ kill_timeout = '30s'
     path = '/health/ready'
     protocol = 'http'
 
+[metrics]
+  port = 8080
+  path = "/metrics"
+
 [processes]
   app = '/app/bin/prismatic start'
 
