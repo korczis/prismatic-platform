@@ -312,9 +312,13 @@ defmodule AppAiDrift.Ingestion.RateLimiter do
     case :ets.whereis(@rate_limit_table) do
       :undefined ->
         :ets.new(@rate_limit_table, [
-          :set, :public, :named_table,
-          read_concurrency: true, write_concurrency: true
+          :set,
+          :public,
+          :named_table,
+          read_concurrency: true,
+          write_concurrency: true
         ])
+
       _ref ->
         :ok
     end
@@ -345,7 +349,9 @@ defmodule AppAiDrift.Ingestion.BatchProcessor do
       events
       |> Enum.reduce(0, fn event, acc ->
         case process_single_event(event) do
-          :ok -> acc + 1
+          :ok ->
+            acc + 1
+
           {:error, reason} ->
             Logger.warning("Failed to process event: #{inspect(reason)}")
             acc

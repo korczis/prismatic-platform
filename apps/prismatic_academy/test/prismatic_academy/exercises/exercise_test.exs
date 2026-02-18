@@ -184,7 +184,8 @@ defmodule PrismaticAcademy.Exercises.ExerciseTest do
 
       {:ok, result_ok} =
         Exercise.validate_submission(exercise, %{
-          "conclusion" => "This is a sufficiently long conclusion that meets the minimum character requirement."
+          "conclusion" =>
+            "This is a sufficiently long conclusion that meets the minimum character requirement."
         })
 
       assert result_ok.passed == true

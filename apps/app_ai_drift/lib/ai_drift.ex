@@ -54,7 +54,9 @@ defmodule AppAiDrift do
   Provides drift assessment for a DD entity investigation.
   """
   @spec drift_assessment(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
-  defdelegate drift_assessment(system_id, opts \\ []), to: Facade, as: :drift_assessment_for_entity
+  defdelegate drift_assessment(system_id, opts \\ []),
+    to: Facade,
+    as: :drift_assessment_for_entity
 
   @doc """
   Provides drift-aware risk context for capital scoring.

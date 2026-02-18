@@ -515,64 +515,407 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatu do
   @spec static_top_contractors() :: [map()]
   def static_top_contractors do
     [
-      %{ico: "45274649", name: "Skanska a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/45274649"},
-      %{ico: "00014915", name: "Metrostav a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/00014915"},
-      %{ico: "45309655", name: "EUROVIA CS, a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/45309655"},
-      %{ico: "26177005", name: "Strabag a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/26177005"},
-      %{ico: "60193531", name: "OHL ZS, a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/60193531"},
-      %{ico: "25788001", name: "Hochtief CZ a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/25788001"},
-      %{ico: "49241567", name: "SMP CZ, a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/49241567"},
-      %{ico: "60193689", name: "IMOS Brno, a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/60193689"},
-      %{ico: "18631460", name: "Swietelsky stavebni s.r.o.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/18631460"},
-      %{ico: "03592880", name: "COLAS CZ, a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/03592880"},
+      %{
+        ico: "45274649",
+        name: "Skanska a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/45274649"
+      },
+      %{
+        ico: "00014915",
+        name: "Metrostav a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/00014915"
+      },
+      %{
+        ico: "45309655",
+        name: "EUROVIA CS, a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/45309655"
+      },
+      %{
+        ico: "26177005",
+        name: "Strabag a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/26177005"
+      },
+      %{
+        ico: "60193531",
+        name: "OHL ZS, a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/60193531"
+      },
+      %{
+        ico: "25788001",
+        name: "Hochtief CZ a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/25788001"
+      },
+      %{
+        ico: "49241567",
+        name: "SMP CZ, a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/49241567"
+      },
+      %{
+        ico: "60193689",
+        name: "IMOS Brno, a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/60193689"
+      },
+      %{
+        ico: "18631460",
+        name: "Swietelsky stavebni s.r.o.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/18631460"
+      },
+      %{
+        ico: "03592880",
+        name: "COLAS CZ, a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/03592880"
+      },
       # IT and consulting
-      %{ico: "60193336", name: "Asseco Central Europe, a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/60193336"},
-      %{ico: "63078236", name: "NESS Czech s.r.o.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/63078236"},
-      %{ico: "25649329", name: "O2 Czech Republic a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/25649329"},
-      %{ico: "60469013", name: "T-Mobile Czech Republic a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/60469013"},
-      %{ico: "04084063", name: "Vodafone Czech Republic a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/04084063"},
-      %{ico: "00027006", name: "Ceska posta, s.p.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/00027006"},
-      %{ico: "70994226", name: "Reditelstvi silnic a dalnic CR", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/70994226"},
-      %{ico: "00023825", name: "Sprava zeleznic, statni organizace", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/00023825"},
+      %{
+        ico: "60193336",
+        name: "Asseco Central Europe, a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/60193336"
+      },
+      %{
+        ico: "63078236",
+        name: "NESS Czech s.r.o.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/63078236"
+      },
+      %{
+        ico: "25649329",
+        name: "O2 Czech Republic a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/25649329"
+      },
+      %{
+        ico: "60469013",
+        name: "T-Mobile Czech Republic a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/60469013"
+      },
+      %{
+        ico: "04084063",
+        name: "Vodafone Czech Republic a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/04084063"
+      },
+      %{
+        ico: "00027006",
+        name: "Ceska posta, s.p.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/00027006"
+      },
+      %{
+        ico: "70994226",
+        name: "Reditelstvi silnic a dalnic CR",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/70994226"
+      },
+      %{
+        ico: "00023825",
+        name: "Sprava zeleznic, statni organizace",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/00023825"
+      },
       # Healthcare
-      %{ico: "00023884", name: "Fakultni nemocnice v Motole", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/00023884"},
-      %{ico: "65269705", name: "Vseobecna fakultni nemocnice v Praze", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/65269705"},
-      %{ico: "00064203", name: "Fakultni nemocnice Brno", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/00064203"},
-      %{ico: "00098892", name: "Fakultni nemocnice Olomouc", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/00098892"},
-      %{ico: "00179906", name: "Fakultni nemocnice Hradec Kralove", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/00179906"},
+      %{
+        ico: "00023884",
+        name: "Fakultni nemocnice v Motole",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/00023884"
+      },
+      %{
+        ico: "65269705",
+        name: "Vseobecna fakultni nemocnice v Praze",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/65269705"
+      },
+      %{
+        ico: "00064203",
+        name: "Fakultni nemocnice Brno",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/00064203"
+      },
+      %{
+        ico: "00098892",
+        name: "Fakultni nemocnice Olomouc",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/00098892"
+      },
+      %{
+        ico: "00179906",
+        name: "Fakultni nemocnice Hradec Kralove",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/00179906"
+      },
       # Defense and security
-      %{ico: "60162694", name: "LOM Praha s.p.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/60162694"},
-      %{ico: "25357352", name: "Aero Vodochody AEROSPACE a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/25357352"},
-      %{ico: "00000493", name: "Vojensky technicky ustav, s.p.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/00000493"},
+      %{
+        ico: "60162694",
+        name: "LOM Praha s.p.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/60162694"
+      },
+      %{
+        ico: "25357352",
+        name: "Aero Vodochody AEROSPACE a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/25357352"
+      },
+      %{
+        ico: "00000493",
+        name: "Vojensky technicky ustav, s.p.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/00000493"
+      },
       # Energy
-      %{ico: "70889953", name: "CEZ, a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/70889953"},
-      %{ico: "49710482", name: "Prazska energetika, a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/49710482"},
-      %{ico: "60108789", name: "Prazska plynarenska, a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/60108789"},
-      %{ico: "49903209", name: "E.ON Energie, a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/49903209"},
+      %{
+        ico: "70889953",
+        name: "CEZ, a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/70889953"
+      },
+      %{
+        ico: "49710482",
+        name: "Prazska energetika, a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/49710482"
+      },
+      %{
+        ico: "60108789",
+        name: "Prazska plynarenska, a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/60108789"
+      },
+      %{
+        ico: "49903209",
+        name: "E.ON Energie, a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/49903209"
+      },
       # Transport
-      %{ico: "70994234", name: "Ceske drahy, a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/70994234"},
-      %{ico: "25085689", name: "Dopravni podnik hlavniho mesta Prahy, a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/25085689"},
-      %{ico: "60193913", name: "Student Agency k.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/60193913"},
+      %{
+        ico: "70994234",
+        name: "Ceske drahy, a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/70994234"
+      },
+      %{
+        ico: "25085689",
+        name: "Dopravni podnik hlavniho mesta Prahy, a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/25085689"
+      },
+      %{
+        ico: "60193913",
+        name: "Student Agency k.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/60193913"
+      },
       # Water and environment
-      %{ico: "26496998", name: "Vodovody a kanalizace Havlickuv Brod, a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/26496998"},
-      %{ico: "47549793", name: "Prazske vodovody a kanalizace, a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/47549793"},
+      %{
+        ico: "26496998",
+        name: "Vodovody a kanalizace Havlickuv Brod, a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/26496998"
+      },
+      %{
+        ico: "47549793",
+        name: "Prazske vodovody a kanalizace, a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/47549793"
+      },
       # Major IT vendors
-      %{ico: "25788116", name: "IBM Ceska republika, spol. s r.o.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/25788116"},
-      %{ico: "02780011", name: "Microsoft Czech Republic s.r.o.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/02780011"},
-      %{ico: "47123737", name: "SAP CR, spol. s r.o.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/47123737"},
-      %{ico: "61860476", name: "Oracle Czech s.r.o.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/61860476"},
+      %{
+        ico: "25788116",
+        name: "IBM Ceska republika, spol. s r.o.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/25788116"
+      },
+      %{
+        ico: "02780011",
+        name: "Microsoft Czech Republic s.r.o.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/02780011"
+      },
+      %{
+        ico: "47123737",
+        name: "SAP CR, spol. s r.o.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/47123737"
+      },
+      %{
+        ico: "61860476",
+        name: "Oracle Czech s.r.o.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/61860476"
+      },
       # Pharma
-      %{ico: "15527301", name: "Phoenix lekárenský velkoobchod, a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/15527301"},
-      %{ico: "46356002", name: "Alliance Healthcare s.r.o.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/46356002"},
+      %{
+        ico: "15527301",
+        name: "Phoenix lekárenský velkoobchod, a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/15527301"
+      },
+      %{
+        ico: "46356002",
+        name: "Alliance Healthcare s.r.o.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/46356002"
+      },
       # Additional large companies
-      %{ico: "60196696", name: "Agrofert, a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/60196696"},
-      %{ico: "26174634", name: "REDACTED a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/26174634"},
-      %{ico: "28993619", name: "KKCG a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/28993619"},
-      %{ico: "29130549", name: "Sev.en Energy a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/29130549"},
-      %{ico: "25672720", name: "Penta Investments, s.r.o.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/25672720"},
-      %{ico: "40764656", name: "VINCI Construction CS, a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/40764656"},
-      %{ico: "14500582", name: "Porr a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/14500582"},
-      %{ico: "45279314", name: "Subterra a.s.", type: :company, group: :top_firms, source: :hlidac_statu, source_url: "https://www.hlidacstatu.cz/subjekt/45279314"}
+      %{
+        ico: "60196696",
+        name: "Agrofert, a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/60196696"
+      },
+      %{
+        ico: "26174634",
+        name: "REDACTED a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/26174634"
+      },
+      %{
+        ico: "28993619",
+        name: "KKCG a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/28993619"
+      },
+      %{
+        ico: "29130549",
+        name: "Sev.en Energy a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/29130549"
+      },
+      %{
+        ico: "25672720",
+        name: "Penta Investments, s.r.o.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/25672720"
+      },
+      %{
+        ico: "40764656",
+        name: "VINCI Construction CS, a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/40764656"
+      },
+      %{
+        ico: "14500582",
+        name: "Porr a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/14500582"
+      },
+      %{
+        ico: "45279314",
+        name: "Subterra a.s.",
+        type: :company,
+        group: :top_firms,
+        source: :hlidac_statu,
+        source_url: "https://www.hlidacstatu.cz/subjekt/45279314"
+      }
     ]
   end
 

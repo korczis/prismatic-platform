@@ -118,6 +118,8 @@ defmodule PrismaticDd.Entity.Store do
       :ok ->
         # Write-through to PostgreSQL if enabled
         write_through_entity(entity)
+        # Sync to KuzuDB graph database
+        sync_to_kuzu(entity)
         {:reply, {:ok, entity}, state}
 
       {:error, reason} ->
@@ -208,6 +210,16 @@ defmodule PrismaticDd.Entity.Store do
 
       {:error, reason} ->
         Logger.warning("[EntityStore] Failed to read #{path}: #{inspect(reason)}")
+    end
+  end
+
+  defp sync_to_kuzu(entity) do
+    if Code.ensure_loaded?(PrismaticDd.KuzuSync) do
+      try do
+        PrismaticDd.KuzuSync.sync_entity(entity)
+      rescue
+        _ -> :ok
+      end
     end
   end
 

@@ -403,7 +403,8 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
     raw_body = conn.assigns[:raw_body] || ""
 
     expected =
-      :crypto.mac(:hmac, :sha256, secret, raw_body)
+      :hmac
+      |> :crypto.mac(:sha256, secret, raw_body)
       |> Base.encode16(case: :lower)
 
     # Strip any prefix (e.g., "sha256=" or "v1=")
@@ -420,7 +421,8 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
   end
 
   defp webhook_secret(provider) do
-    Application.get_env(:prismatic_web, :webhook_secrets, %{})
+    :prismatic_web
+    |> Application.get_env(:webhook_secrets, %{})
     |> Map.get(provider)
   end
 

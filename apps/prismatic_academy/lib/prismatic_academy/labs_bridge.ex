@@ -305,7 +305,8 @@ defmodule PrismaticAcademy.LabsBridge do
   end
 
   defp safe_create_session(attrs) do
-    if Code.ensure_loaded?(PrismaticLabs) and function_exported?(PrismaticLabs, :create_session, 1) do
+    if Code.ensure_loaded?(PrismaticLabs) and
+         function_exported?(PrismaticLabs, :create_session, 1) do
       PrismaticLabs.create_session(attrs)
     else
       {:error, :labs_not_available}

@@ -34,7 +34,11 @@ defmodule PrismaticAcademy.Exercises.CatalogTest do
 
     test "all exercises have Exercise struct type" do
       exercises = Catalog.list_for_case("osint-signal-synthesis")
-      assert Enum.all?(exercises, fn ex -> %Exercise{} = ex; true end)
+
+      assert Enum.all?(exercises, fn ex ->
+               %Exercise{} = ex
+               true
+             end)
     end
   end
 

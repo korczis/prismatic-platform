@@ -26,7 +26,9 @@ defmodule AppAiDriftWeb.ProductController do
     endpoints. This is the authoritative reference for API integrations.
     """,
     responses: %{
-      200 => {"API Contract", "application/json", AppAiDriftWeb.Schemas.ProductSchemas.ContractResponse}
+      200 =>
+        {"API Contract", "application/json",
+         AppAiDriftWeb.Schemas.ProductSchemas.ContractResponse}
     }
   )
 

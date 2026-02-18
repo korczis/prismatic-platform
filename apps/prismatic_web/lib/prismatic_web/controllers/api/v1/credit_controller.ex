@@ -245,7 +245,7 @@ defmodule PrismaticWeb.Api.V1.CreditController do
 
     with {:package, id} when is_binary(id) <- {:package, package_id},
          {:plan, plan_atom} when plan_atom in [:basic, :standard] <- {:plan, map_package_to_plan(id)},
-         workspace <- conn.assigns.workspace,
+         workspace = conn.assigns.workspace,
          {:ok, result} <- LedgerIntegration.purchase_credits(workspace.id, plan_atom) do
       json(conn, %{
         status: "success",
@@ -281,6 +281,7 @@ defmodule PrismaticWeb.Api.V1.CreditController do
 
       {:error, reason} ->
         require Logger
+
         Logger.error("Credit purchase failed: #{inspect(reason)}")
 
         conn

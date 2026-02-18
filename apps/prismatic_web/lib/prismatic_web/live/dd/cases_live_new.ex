@@ -765,7 +765,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             >
               Cancel
             </.link>
-            <button type="submit" class="px-4 py-2.5 sm:py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
+            <button
+              type="submit"
+              class="px-4 py-2.5 sm:py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
+            >
               Create Case
             </button>
           </div>
@@ -1293,7 +1296,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   class="text-red-400 hover:text-red-300 text-xs flex-shrink-0 p-1"
                 >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                    />
                   </svg>
                 </button>
               </div>
@@ -2894,14 +2902,14 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               <option value="asset" selected={@entity_filter == :asset}>Assets</option>
             </select>
           </div>
-
+          
     <!-- Results Count -->
           <div class="text-xs sm:text-sm text-gray-400 whitespace-nowrap">
             {length(@filtered_entities)} of {length(@entities)}
           </div>
         </div>
       </div>
-
+      
     <!-- Add Entity Button -->
       <button
         phx-click="toggle_add_entity"
@@ -3199,12 +3207,18 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded bg-blue-500 inline-block"></span> Company
             </span>
             <span class="flex items-center gap-1">
-              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rotate-45 bg-emerald-500 inline-block" style="transform:rotate(45deg)"></span> Domain
+              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rotate-45 bg-emerald-500 inline-block" style="transform:rotate(45deg)">
+              </span>
+              Domain
             </span>
           </div>
         </div>
         <!-- Graph container -->
-        <div data-graph-container class="w-full rounded-lg border border-white/10 bg-gray-950" style="height: 350px; min-height: 300px;">
+        <div
+          data-graph-container
+          class="w-full rounded-lg border border-white/10 bg-gray-950"
+          style="height: 350px; min-height: 300px;"
+        >
         </div>
         <style>
           @media (min-width: 640px) { [data-graph-container] { height: 500px !important; } }

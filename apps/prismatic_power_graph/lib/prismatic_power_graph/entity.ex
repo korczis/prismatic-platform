@@ -173,11 +173,15 @@ defmodule PrismaticPowerGraph.Entity do
   @spec new_eu_institution(String.t(), eu_institution(), keyword()) ::
           {:ok, entity()} | {:error, term()}
   def new_eu_institution(name, institution_data, opts \\ []) do
-    register_id = Map.get(institution_data, :transparency_register_id) ||
-                  Map.get(institution_data, "transparency_register_id")
+    register_id =
+      Map.get(institution_data, :transparency_register_id) ||
+        Map.get(institution_data, "transparency_register_id")
+
     website = Map.get(institution_data, :website) || Map.get(institution_data, "website")
-    country_code = Map.get(institution_data, :country_code) ||
-                   Map.get(institution_data, "country_code") || "EU"
+
+    country_code =
+      Map.get(institution_data, :country_code) ||
+        Map.get(institution_data, "country_code") || "EU"
 
     identifiers = %{
       "transparency_register_id" => register_id

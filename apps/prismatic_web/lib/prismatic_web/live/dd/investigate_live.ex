@@ -261,7 +261,7 @@ defmodule PrismaticWeb.DD.InvestigateLive do
         </svg>
         Back to Case
       </.link>
-
+      
     <!-- Case Header -->
       <div class="mb-4 sm:mb-6">
         <h1 class="text-xl sm:text-2xl font-bold text-white break-words">{@case_data.name}</h1>

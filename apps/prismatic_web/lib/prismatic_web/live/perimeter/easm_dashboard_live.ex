@@ -89,7 +89,8 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
 
     # Record acknowledgment in the findings state
     acknowledged_findings =
-      Map.get(socket.assigns, :acknowledged_findings, MapSet.new())
+      socket.assigns
+      |> Map.get(:acknowledged_findings, MapSet.new())
       |> MapSet.put(finding_id)
 
     # Broadcast acknowledgment via PubSub for audit trail

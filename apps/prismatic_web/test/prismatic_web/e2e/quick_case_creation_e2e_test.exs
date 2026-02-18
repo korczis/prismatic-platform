@@ -7,8 +7,9 @@ defmodule PrismaticWeb.E2E.QuickCaseCreationTest do
 
   use PrismaticWeb.FeatureCase, async: false
 
-  alias Wallaby.Element
   import Wallaby.Query
+
+  alias Wallaby.Element
 
   @moduletag :e2e
   @moduletag :wallaby

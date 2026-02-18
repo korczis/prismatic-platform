@@ -274,7 +274,7 @@ defmodule AppAiDrift.Product.Contract do
           sample_data: %{
             event_type: :inference,
             batch_size: 100,
-            confidence_range: {0.65, 0.98}
+            confidence_range: [0.65, 0.98]
           }
         },
         %{
@@ -459,7 +459,8 @@ defmodule AppAiDrift.Product.Contract do
        types: %{
          system_id: :string,
          tenant_id: :string,
-         algorithms: {:list, {:enum, [:ks_test, :psi, :jensen_shannon, :wasserstein, :anderson_darling]}},
+         algorithms:
+           {:list, {:enum, [:ks_test, :psi, :jensen_shannon, :wasserstein, :anderson_darling]}},
          time_range: :map,
          baseline_id: :string
        }

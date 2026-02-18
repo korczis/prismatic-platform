@@ -112,9 +112,7 @@ defmodule PrismaticWeb.Academy.LabLive do
 
     # Check for badge eligibility
     exercise_scores =
-      exercise_results
-      |> Enum.map(fn {id, v} -> {id, Map.get(v, :earned_points, 0)} end)
-      |> Map.new()
+      Map.new(exercise_results, fn {id, v} -> {id, Map.get(v, :earned_points, 0)} end)
 
     progress = %{
       completed_cases: if(all_exercises_passed?(exercise_results, socket.assigns.exercises), do: [case_slug], else: []),
@@ -192,7 +190,12 @@ defmodule PrismaticWeb.Academy.LabLive do
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-3">
                 <svg class="w-8 h-8 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"
+                  />
                 </svg>
                 <div>
                   <h3 class="text-lg font-semibold text-yellow-300">Badge Earned!</h3>
@@ -211,14 +214,15 @@ defmodule PrismaticWeb.Academy.LabLive do
             </div>
           </div>
         <% end %>
-
-        <!-- Progress Header -->
+        
+    <!-- Progress Header -->
         <div class="flex items-center justify-between mb-6">
           <div>
             <h1 class="text-2xl font-bold text-white">Interactive Lab</h1>
             <p class="text-sm text-gray-400 mt-1">
-              Exercise {@current_exercise_index + 1} of {length(@exercises)}
-              | Points: {@total_earned} / {Catalog.total_points(@case_slug)}
+              Exercise {@current_exercise_index + 1} of {length(@exercises)} | Points: {@total_earned} / {Catalog.total_points(
+                @case_slug
+              )}
             </p>
           </div>
           <div class="flex items-center gap-2">
@@ -230,8 +234,8 @@ defmodule PrismaticWeb.Academy.LabLive do
             </.link>
           </div>
         </div>
-
-        <!-- Progress Bar -->
+        
+    <!-- Progress Bar -->
         <div class="mb-6">
           <div class="flex items-center gap-2 mb-2">
             <%= for {exercise, idx} <- Enum.with_index(@exercises) do %>
@@ -270,28 +274,33 @@ defmodule PrismaticWeb.Academy.LabLive do
                     <div class="text-xs text-gray-500">points</div>
                   </div>
                 </div>
-
-                <!-- Instructions -->
+                
+    <!-- Instructions -->
                 <div class="bg-gray-950 rounded-lg p-4 mb-4">
                   <h3 class="text-sm font-semibold text-gray-300 mb-2">Instructions</h3>
                   <pre class="whitespace-pre-wrap text-sm text-gray-400 font-sans leading-relaxed"><%= @current_exercise.instructions %></pre>
                 </div>
-
-                <!-- Initial Data -->
+                
+    <!-- Initial Data -->
                 <%= if @current_exercise.initial_data != %{} do %>
                   <div class="bg-gray-950 rounded-lg p-4 mb-4">
                     <h3 class="text-sm font-semibold text-gray-300 mb-2">Initial Data</h3>
                     <pre class="text-xs text-green-400 font-mono overflow-x-auto"><%= Jason.encode!(@current_exercise.initial_data, pretty: true) %></pre>
                   </div>
                 <% end %>
-
-                <!-- Hints -->
+                
+    <!-- Hints -->
                 <div class="mb-4">
                   <button
                     phx-click="toggle_hints"
                     class="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1"
                   >
-                    <svg class={"w-4 h-4 transition-transform " <> if(@show_hints, do: "rotate-90", else: "")} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg
+                      class={"w-4 h-4 transition-transform " <> if(@show_hints, do: "rotate-90", else: "")}
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                     </svg>
                     {if @show_hints, do: "Hide Hints", else: "Show Hints"} ({length(@current_exercise.hints)})
@@ -307,8 +316,8 @@ defmodule PrismaticWeb.Academy.LabLive do
                     </div>
                   <% end %>
                 </div>
-
-                <!-- Submission Form -->
+                
+    <!-- Submission Form -->
                 <div class="border-t border-gray-800 pt-4">
                   <h3 class="text-sm font-semibold text-gray-300 mb-3">Your Submission</h3>
                   <.exercise_form
@@ -319,8 +328,8 @@ defmodule PrismaticWeb.Academy.LabLive do
                   />
                 </div>
               </div>
-
-              <!-- Result -->
+              
+    <!-- Result -->
               <%= if @result do %>
                 <div class={result_card_class(@result)}>
                   <div class="flex items-center justify-between mb-3">
@@ -332,18 +341,26 @@ defmodule PrismaticWeb.Academy.LabLive do
                     </div>
                   </div>
                   <p class="text-sm mb-3">{@result.feedback}</p>
-
-                  <!-- Validation checks -->
+                  
+    <!-- Validation checks -->
                   <div class="space-y-1">
                     <%= for {check_name, passed} <- @result.checks do %>
                       <div class="flex items-center gap-2 text-sm">
                         <%= if passed do %>
                           <svg class="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                            <path
+                              fill-rule="evenodd"
+                              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                              clip-rule="evenodd"
+                            />
                           </svg>
                         <% else %>
                           <svg class="w-4 h-4 text-red-400" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                            <path
+                              fill-rule="evenodd"
+                              d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                              clip-rule="evenodd"
+                            />
                           </svg>
                         <% end %>
                         <span class={if passed, do: "text-green-300", else: "text-red-300"}>
@@ -352,8 +369,8 @@ defmodule PrismaticWeb.Academy.LabLive do
                       </div>
                     <% end %>
                   </div>
-
-                  <!-- Next button -->
+                  
+    <!-- Next button -->
                   <%= if @result.passed and @current_exercise_index < length(@exercises) - 1 do %>
                     <button
                       phx-click="next_exercise"
@@ -370,8 +387,8 @@ defmodule PrismaticWeb.Academy.LabLive do
               </div>
             <% end %>
           </div>
-
-          <!-- Sidebar -->
+          
+    <!-- Sidebar -->
           <div class="space-y-6">
             <!-- Exercise List -->
             <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
@@ -401,8 +418,8 @@ defmodule PrismaticWeb.Academy.LabLive do
                 <% end %>
               </div>
             </div>
-
-            <!-- Tools Available -->
+            
+    <!-- Tools Available -->
             <%= if @current_exercise && @current_exercise.tools != [] do %>
               <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
                 <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
@@ -412,8 +429,18 @@ defmodule PrismaticWeb.Academy.LabLive do
                   <%= for tool <- @current_exercise.tools do %>
                     <div class="flex items-center gap-2 p-2 bg-gray-800 rounded text-sm">
                       <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                        />
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                        />
                       </svg>
                       <span class="text-gray-300">{format_tool_name(tool)}</span>
                     </div>
@@ -421,8 +448,8 @@ defmodule PrismaticWeb.Academy.LabLive do
                 </div>
               </div>
             <% end %>
-
-            <!-- Scoring Summary -->
+            
+    <!-- Scoring Summary -->
             <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
               <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
                 Score
@@ -486,7 +513,7 @@ defmodule PrismaticWeb.Academy.LabLive do
 
       <button
         phx-click="submit_exercise"
-        disabled={@submitting || @result != nil && @result.passed}
+        disabled={@submitting || (@result != nil && @result.passed)}
         class="w-full px-4 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium text-sm"
       >
         <%= if @submitting do %>
@@ -571,11 +598,19 @@ defmodule PrismaticWeb.Academy.LabLive do
     <%= if Map.has_key?(@results, @exercise_id) do %>
       <%= if @results[@exercise_id].passed do %>
         <svg class="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+          <path
+            fill-rule="evenodd"
+            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+            clip-rule="evenodd"
+          />
         </svg>
       <% else %>
         <svg class="w-4 h-4 text-red-400" fill="currentColor" viewBox="0 0 20 20">
-          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+          <path
+            fill-rule="evenodd"
+            d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+            clip-rule="evenodd"
+          />
         </svg>
       <% end %>
     <% end %>
@@ -628,13 +663,12 @@ defmodule PrismaticWeb.Academy.LabLive do
   defp completion_pct(_earned, _total), do: 0
 
   defp all_exercises_passed?(results, exercises) do
-    exercise_ids = Enum.map(exercises, & &1.id) |> MapSet.new()
+    exercise_ids = MapSet.new(exercises, & &1.id)
 
     passed_ids =
       results
       |> Enum.filter(fn {_id, v} -> v.passed end)
-      |> Enum.map(fn {id, _v} -> id end)
-      |> MapSet.new()
+      |> MapSet.new(fn {id, _v} -> id end)
 
     MapSet.subset?(exercise_ids, passed_ids)
   end

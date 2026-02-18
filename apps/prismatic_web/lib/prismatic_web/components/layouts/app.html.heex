@@ -204,7 +204,8 @@
                 :dd_cases,
                 :dd_investigate,
                 :dd_entities,
-                :dd_graph
+                :dd_graph,
+                :dd_bulk
               ])
             }
             aria-controls="sidebar-dd-submenu"
@@ -231,7 +232,8 @@
                 :dd_cases,
                 :dd_investigate,
                 :dd_entities,
-                :dd_graph
+                :dd_graph,
+                :dd_bulk
               ])
             }
           >
@@ -273,6 +275,14 @@
                 class={sidebar_sublink_classes(assigns, "/dd/graph", [:dd_graph])}
               >
                 Graph
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/dd/bulk"
+                class={sidebar_sublink_classes(assigns, "/dd/bulk", [:dd_bulk])}
+              >
+                Bulk Seeding
               </.link>
             </li>
           </ul>

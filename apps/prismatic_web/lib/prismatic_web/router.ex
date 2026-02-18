@@ -967,6 +967,9 @@ defmodule PrismaticWeb.Router do
     # DD Graph - Interactive relationship explorer
     live "/dd/graph", DD.GraphLive, :index
 
+    # DD Bulk Seeding Dashboard - Entity group status overview
+    live "/dd/bulk", DD.BulkLive, :index
+
     # Due Diligence Legacy - Original file-based case management
     # Preserved for backwards compatibility
     live "/dd/legacy/cases", DD.CasesLive, :index

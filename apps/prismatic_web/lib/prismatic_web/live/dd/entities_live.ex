@@ -756,7 +756,8 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                   {String.capitalize(to_string(@entity.type))}
                 </span>
                 <span class="text-xs sm:text-sm text-gray-400">
-                  {length(@relationships)} <span class="hidden sm:inline">relationships</span><span class="sm:hidden">rels</span>
+                  {length(@relationships)}
+                  <span class="hidden sm:inline">relationships</span><span class="sm:hidden">rels</span>
                 </span>
                 <span class="text-xs sm:text-sm text-gray-400">
                   {map_size(@entity.identifiers)} IDs
@@ -830,7 +831,8 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             Overview
           </button>
           <button phx-click="switch_tab" phx-value-tab="relationships" class={tab_class(@active_tab, :relationships)}>
-            <span class="hidden sm:inline">Relationships</span><span class="sm:hidden">Rels</span> ({length(@relationships)})
+            <span class="hidden sm:inline">Relationships</span><span class="sm:hidden">Rels</span>
+            ({length(@relationships)})
           </button>
           <button phx-click="switch_tab" phx-value-tab="network" class={tab_class(@active_tab, :network)}>
             Network ({length(@exploration.related)})
@@ -840,7 +842,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           </button>
         </nav>
       </div>
-
+      
     <!-- Tab Content -->
       <div class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-6">
         <%= case @active_tab do %>

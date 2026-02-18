@@ -192,7 +192,8 @@ defmodule AppAiDriftWeb.ApiSpec do
         },
         %{
           name: "Product",
-          description: "Product information, enterprise contract, capabilities, and compliance frameworks"
+          description:
+            "Product information, enterprise contract, capabilities, and compliance frameworks"
         }
       ]
     }

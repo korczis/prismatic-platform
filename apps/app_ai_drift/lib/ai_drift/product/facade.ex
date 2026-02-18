@@ -68,28 +68,32 @@ defmodule AppAiDrift.Product.Facade do
       %{
         id: :drift_detection,
         name: "Statistical Drift Detection",
-        description: "Multi-algorithm drift detection with KS, PSI, Jensen-Shannon, Wasserstein, Anderson-Darling",
+        description:
+          "Multi-algorithm drift detection with KS, PSI, Jensen-Shannon, Wasserstein, Anderson-Darling",
         status: :operational,
         confidence: :very_high
       },
       %{
         id: :risk_scoring,
         name: "Multi-dimensional Risk Scoring",
-        description: "Weighted risk assessment across drift magnitude, confidence impact, temporal risk, business impact, data quality",
+        description:
+          "Weighted risk assessment across drift magnitude, confidence impact, temporal risk, business impact, data quality",
         status: :operational,
         confidence: :high
       },
       %{
         id: :governance_pipeline,
         name: "HRAiME Governance Pipeline",
-        description: "Complete governance workflow: intent classification, risk accumulation, narrative generation, alert routing",
+        description:
+          "Complete governance workflow: intent classification, risk accumulation, narrative generation, alert routing",
         status: :operational,
         confidence: :high
       },
       %{
         id: :compliance_reporting,
         name: "Regulatory Compliance Reporting",
-        description: "EU AI Act, ISO 42001, NIST AI RMF, SOC 2 compliance documentation with evidence chains",
+        description:
+          "EU AI Act, ISO 42001, NIST AI RMF, SOC 2 compliance documentation with evidence chains",
         status: :operational,
         confidence: :high
       },
@@ -103,7 +107,8 @@ defmodule AppAiDrift.Product.Facade do
       %{
         id: :epistemic_engine,
         name: "Epistemic Engine",
-        description: "Bayesian evidence aggregation with bifurcation detection and persistence windows",
+        description:
+          "Bayesian evidence aggregation with bifurcation detection and persistence windows",
         status: :operational,
         confidence: :high
       },

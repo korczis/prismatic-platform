@@ -179,6 +179,9 @@ defmodule PrismaticDd.Graph.Store do
     # Write-through to PostgreSQL if enabled
     write_through_relationship(rel)
 
+    # Sync to KuzuDB graph database
+    sync_relationship_to_kuzu(rel)
+
     {:reply, {:ok, rel}, state}
   end
 
@@ -279,6 +282,16 @@ defmodule PrismaticDd.Graph.Store do
 
       [] ->
         :ok
+    end
+  end
+
+  defp sync_relationship_to_kuzu(rel) do
+    if Code.ensure_loaded?(PrismaticDd.KuzuSync) do
+      try do
+        PrismaticDd.KuzuSync.sync_relationship(rel)
+      rescue
+        _ -> :ok
+      end
     end
   end
 

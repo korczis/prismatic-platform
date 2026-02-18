@@ -88,8 +88,7 @@ defmodule PrismaticAcademy.Exercises.Catalog do
         id: "osint-ex-1-whois",
         case_slug: "osint-signal-synthesis",
         title: "WHOIS Domain Analysis",
-        description:
-          "Query WHOIS data for the target domain and extract registration signals.",
+        description: "Query WHOIS data for the target domain and extract registration signals.",
         instructions: """
         Analyze the WHOIS registration data for 'suspicious-domain.example'.
 
@@ -283,7 +282,8 @@ defmodule PrismaticAcademy.Exercises.Catalog do
         id: "osint-ex-4-synthesis",
         case_slug: "osint-signal-synthesis",
         title: "Final Signal Synthesis",
-        description: "Synthesize all signals into a final risk assessment with confidence tracking.",
+        description:
+          "Synthesize all signals into a final risk assessment with confidence tracking.",
         instructions: """
         Combine your WHOIS, social, and technical analyses into
         a final comprehensive risk assessment.

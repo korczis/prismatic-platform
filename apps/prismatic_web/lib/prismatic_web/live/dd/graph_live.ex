@@ -192,7 +192,7 @@ defmodule PrismaticWeb.DD.GraphLive do
           Explore entity relationships interactively
         </p>
       </div>
-
+      
     <!-- Controls -->
       <div class="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-4 sm:items-center">
         <!-- Entity Search -->

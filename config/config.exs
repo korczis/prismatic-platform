@@ -30,6 +30,14 @@ import_config "oban.exs"
 # Import HAWKEYE circuit breaker configuration
 import_config "hawkeye_circuit_breakers.exs"
 
+# ============================================================================
+# AI DRIFT BASE CONFIGURATION
+# ============================================================================
+# Base ecto_repos declaration ensures repo is discoverable in all environments.
+# Environment-specific database connection details are in dev.exs/test.exs/runtime.exs.
+config :app_ai_drift,
+  ecto_repos: [AppAiDrift.Repo]
+
 # Import MCP coordination configuration
 # import_config "mcp_coordination.exs"  # TEMPORARILY DISABLED - causing recursive import
 
@@ -38,14 +46,6 @@ config :error_tracker,
   repo: Prismatic.Repo,
   otp_app: :prismatic_web,
   store: ErrorTracker.Integrations.Ecto
-
-# ============================================================================
-# AI DRIFT BASE CONFIGURATION
-# ============================================================================
-# Base ecto_repos declaration ensures repo is discoverable in all environments.
-# Environment-specific database connection details are in dev.exs/test.exs/runtime.exs.
-config :app_ai_drift,
-  ecto_repos: [AppAiDrift.Repo]
 
 # Configure esbuild (the version is required)
 # Output to assets/ (not assets/js/) to match template references: ~p"/assets/app.js"
@@ -967,6 +967,9 @@ config :ueberauth, Ueberauth.Strategy.Github.OAuth,
 # Configure OAuth provider credentials (environment variables in runtime.exs)
 config :ueberauth, Ueberauth.Strategy.Google.OAuth,
   client_id: System.get_env("GOOGLE_CLIENT_ID"),
+  # ============================================================================
+  # APP IDE CONFIGURATION - Browser-based Claude Code IDE
+  # ============================================================================
   client_secret: System.get_env("GOOGLE_CLIENT_SECRET")
 
 config :ueberauth, Ueberauth.Strategy.Microsoft.OAuth,
@@ -988,9 +991,6 @@ config :app_ide, AppIdeWeb.Endpoint,
   pubsub_server: AppIde.PubSub,
   live_view: [signing_salt: "kJ9xH2mP"]
 
-# ============================================================================
-# APP IDE CONFIGURATION - Browser-based Claude Code IDE
-# ============================================================================
 config :app_ide,
   workspace_allowlist: [],
   max_sessions: 10,

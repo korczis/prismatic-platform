@@ -28,7 +28,15 @@ defmodule PrismaticAcademy.BadgesTest do
         assert is_binary(badge.name)
         assert is_binary(badge.description)
         assert badge.tier in [:bronze, :silver, :gold, :platinum]
-        assert badge.category in [:case_completion, :exercise_mastery, :skill_domain, :streak, :speed]
+
+        assert badge.category in [
+                 :case_completion,
+                 :exercise_mastery,
+                 :skill_domain,
+                 :streak,
+                 :speed
+               ]
+
         assert is_binary(badge.icon)
         assert is_map(badge.criteria)
         assert is_integer(badge.points) and badge.points > 0

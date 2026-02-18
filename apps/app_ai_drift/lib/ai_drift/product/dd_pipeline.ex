@@ -148,8 +148,7 @@ defmodule AppAiDrift.Product.DDPipeline do
       metadata: %{
         content_size_bytes: byte_size(canonical_content),
         enrichment_count: count_enrichments(enriched_data),
-        confidence_summary:
-          get_in(enriched_data, [:drift_governance, :confidence_summary]) || %{}
+        confidence_summary: get_in(enriched_data, [:drift_governance, :confidence_summary]) || %{}
       }
     }
 
@@ -235,7 +234,10 @@ defmodule AppAiDrift.Product.DDPipeline do
 
     level = if match, do: :info, else: :warning
 
-    Logger.log(level, "[DDPipeline] Replay result: #{result.verdict} for #{result.original_artifact_id}")
+    Logger.log(
+      level,
+      "[DDPipeline] Replay result: #{result.verdict} for #{result.original_artifact_id}"
+    )
 
     {:ok, result}
   end
@@ -332,8 +334,13 @@ defmodule AppAiDrift.Product.DDPipeline do
 
   defp sanitize_for_json(%DateTime{} = dt), do: DateTime.to_iso8601(dt)
   defp sanitize_for_json(%Date{} = d), do: Date.to_iso8601(d)
-  defp sanitize_for_json(data) when is_atom(data) and not is_nil(data) and not is_boolean(data), do: Atom.to_string(data)
-  defp sanitize_for_json(%{__struct__: _} = struct), do: sanitize_for_json(Map.from_struct(struct))
+
+  defp sanitize_for_json(data) when is_atom(data) and not is_nil(data) and not is_boolean(data),
+    do: Atom.to_string(data)
+
+  defp sanitize_for_json(%{__struct__: _} = struct),
+    do: sanitize_for_json(Map.from_struct(struct))
+
   defp sanitize_for_json(data) when is_tuple(data), do: sanitize_for_json(Tuple.to_list(data))
   defp sanitize_for_json(data), do: data
 
@@ -381,5 +388,6 @@ defmodule AppAiDrift.Product.DDPipeline do
     end
   end
 
-  defp summarize_confidence(_), do: %{mean: 0.0, min: 0.0, max: 0.0, count: 0, level: :insufficient}
+  defp summarize_confidence(_),
+    do: %{mean: 0.0, min: 0.0, max: 0.0, count: 0, level: :insufficient}
 end

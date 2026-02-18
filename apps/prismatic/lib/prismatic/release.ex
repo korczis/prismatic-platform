@@ -39,9 +39,7 @@ defmodule Prismatic.Release do
           end
         rescue
           e ->
-            Logger.error(
-              "Migration exception for #{inspect(repo)}: #{Exception.message(e)}"
-            )
+            Logger.error("Migration exception for #{inspect(repo)}: #{Exception.message(e)}")
 
             {:error, repo, e}
         end
@@ -74,7 +72,7 @@ defmodule Prismatic.Release do
     # In a release, the root is usually where the executable is
     # In local dev, it's the project root.
     # We'll try to find it relative to prismatic app's priv dir
-    seed_file = 
+    seed_file =
       case :code.priv_dir(:prismatic) do
         {:error, _} -> "priv/repo/seeds.exs"
         path -> Path.join([path, "../../priv/repo/seeds.exs"]) |> Path.expand()
@@ -86,6 +84,7 @@ defmodule Prismatic.Release do
     else
       # Try root-relative for release
       release_seed = "/app/priv/repo/seeds.exs"
+
       if File.exists?(release_seed) do
         Logger.info("Running seeds from #{release_seed}...")
         Code.eval_file(release_seed)
@@ -178,7 +177,9 @@ defmodule Prismatic.Release do
 
       {username, password} =
         case uri.userinfo do
-          nil -> {"postgres", nil}
+          nil ->
+            {"postgres", nil}
+
           userinfo ->
             case String.split(userinfo, ":") do
               [user, pass] -> {user, pass}
@@ -199,25 +200,30 @@ defmodule Prismatic.Release do
           case Postgrex.query(conn, "SELECT 1 FROM pg_database WHERE datname = $1", [target_db]) do
             {:ok, %{num_rows: 0}} ->
               Logger.info("Database '#{target_db}' does not exist, creating...")
+
               case Postgrex.query(conn, "CREATE DATABASE #{target_db}", []) do
                 {:ok, _} ->
                   Logger.info("Database '#{target_db}' created successfully")
                   GenServer.stop(conn)
                   :ok
+
                 {:error, error} ->
                   Logger.error("Failed to create database '#{target_db}': #{inspect(error)}")
                   GenServer.stop(conn)
                   {:error, error}
               end
+
             {:ok, _} ->
               Logger.info("Database '#{target_db}' already exists")
               GenServer.stop(conn)
               :ok
+
             {:error, error} ->
               Logger.error("Failed to check database existence: #{inspect(error)}")
               GenServer.stop(conn)
               {:error, error}
           end
+
         {:error, error} ->
           Logger.error("Failed to connect to postgres database: #{inspect(error)}")
           {:error, error}
