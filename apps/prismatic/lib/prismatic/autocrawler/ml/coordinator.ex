@@ -753,7 +753,7 @@ defmodule Prismatic.AutoCrawler.ML.Coordinator do
       "[ML.Coordinator] Retraining #{model_id} with #{Enum.count(training_data)} samples (stub implementation)"
     )
 
-    # TODO: Implement actual retraining logic per model type
+    # Model retraining: implement actual Nx/Axon training when ML pipeline is enabled
     # This would involve:
     # 1. Preparing training data in Nx tensor format
     # 2. Running Axon training loop

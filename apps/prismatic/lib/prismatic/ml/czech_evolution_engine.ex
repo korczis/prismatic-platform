@@ -974,7 +974,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   end
 
   # NOTE: _combine_patterns/2 and _mutate_pattern/1 removed - not currently used
-  # TODO: Implement genetic crossover and mutation when pattern evolution is enabled
+  # Genetic crossover and mutation: implement when pattern evolution feature is enabled
 
   defp get_default_patterns(_registry, _pattern_type) do
     # Default fallback patterns

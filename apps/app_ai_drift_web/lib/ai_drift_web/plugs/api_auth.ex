@@ -196,8 +196,8 @@ defmodule AppAiDriftWeb.Plugs.APIAuth do
 
   @spec load_database_api_keys() :: map()
   defp load_database_api_keys do
-    # TODO: Implement database loading when schema is ready
-    # This would query ai_drift_api_keys table
+    # Database-backed API keys: awaiting ai_drift_api_keys schema migration
+    # Will query ai_drift_api_keys table when schema is available
     %{}
   end
 

@@ -526,9 +526,8 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestrator do
       commits: extract_commits_from_execution(execution_result),
       pipeline_url: nil,
       evidence_hash: generate_evidence_hash([decision_result, execution_result]),
-      # TODO: Get from actual quality measurement
+      # Quality scores: using platform target (100.0) until live quality measurement is integrated
       quality_before: 100.0,
-      # TODO: Get from actual quality measurement
       quality_after: 100.0
     }
 

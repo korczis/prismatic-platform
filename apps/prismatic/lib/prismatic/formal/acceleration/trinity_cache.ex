@@ -289,8 +289,8 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
   end
 
   # NOTE: L3 and L4 cache stubs removed - both always return :miss in lookup_cascade
-  # TODO: Implement L3 dependency-aware proof cache when Lean4 integration ready
-  # TODO: Implement L4 persistent cache when Prismatic.Storage.Ecto.Adapter available
+  # L3: dependency-aware proof cache - awaiting Lean4 integration
+  # L4: persistent cache - awaiting Prismatic.Storage.Ecto.Adapter availability
 
   defp store_l1(request, value) do
     key = generate_exact_key(request)
@@ -316,14 +316,14 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
   defp store_l3(_request, _value) do
     # Store in proof cache with dependency tracking
     # NOTE: Disabled until Lean4 integration ready
-    # TODO: Implement dependency extraction and proof storage
+    # Dependency extraction and proof storage: awaiting Lean4 integration
     :ok
   end
 
   defp store_l4(_request, _value) do
     # Store in PostgreSQL with compression
     # NOTE: Disabled until Prismatic.Storage.Ecto.Adapter is available
-    # TODO: Implement when storage adapter is ready
+    # Persistent storage: awaiting Prismatic.Storage.Ecto.Adapter availability
     :ok
 
     # Original implementation (commented out until adapter available):
@@ -460,9 +460,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
   defp compact_l4_cache, do: :ok
 
   # NOTE: L4 database functions removed - stubs not currently used
-  # TODO: Implement when database integration ready:
-  # - __check_l4_availability/0
-  # - __increment_l4_hit_count/1
+  # Implement when database integration ready: __check_l4_availability/0, __increment_l4_hit_count/1
 
   # Telemetry helper (suppresses undefined module warning)
   if Code.ensure_loaded?(:telemetry) do

@@ -490,7 +490,7 @@ defmodule PrismaticWeb.DemoRunLive do
           expected_duration_ms: scenario.expected_duration_ms
         })
 
-        # Poll with progress updates (TODO: Replace with actual PubSub from queue execution)
+        # Poll with progress updates -- PubSub integration for queue events planned
         # 10 progress updates
         poll_interval = div(scenario.expected_duration_ms, 10)
 

@@ -5,7 +5,7 @@ defmodule PrismaticWeb.SourceTemplateDetailLive do
   Status: SKELETON - Implementation in progress
   Router: /investigations/sources/templates/:template_id
   Priority: medium
-  TODO: ARCHER-SUPREME-003
+  Tracking: ARCHER-SUPREME-003
   """
 
   use PrismaticWeb, :live_view

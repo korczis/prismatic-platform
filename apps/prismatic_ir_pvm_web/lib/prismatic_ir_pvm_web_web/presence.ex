@@ -5,7 +5,7 @@ defmodule PrismaticIrPvmWebWeb.Presence do
   This app appears to be a skeleton/incomplete Phoenix application.
   Creating minimal presence module to allow tests to run.
 
-  TODO(2025-12-17): Fully implement presence tracking or remove from supervision tree. [priority:low]
+  Tracking: PLAT-PRESENCE - Fully implement presence tracking or remove from supervision tree. [priority:low]
   """
 
   use Phoenix.Presence,

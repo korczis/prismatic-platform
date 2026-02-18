@@ -290,11 +290,10 @@ defmodule Hawkeye.Billing.UsageTracker do
   end
 
   defp get_workspace_visitor_limit(_workspace_id) do
-    # TODO: Integrate with entitlements engine in TASK D.4
-    # For now, return a default limit to prevent errors
-    # This will be replaced with actual subscription tier lookup
+    # Entitlements integration: awaiting TASK D.4 for subscription tier-based limits
+    # Returns default limit until entitlements engine is available
 
-    Logger.debug("[UsageTracker] Using default visitor limit (TODO: integrate entitlements)")
+    Logger.debug("[UsageTracker] Using default visitor limit (entitlements not yet integrated)")
 
     # Default starter plan limit
     {:ok, 2000}

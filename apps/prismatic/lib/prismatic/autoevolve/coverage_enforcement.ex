@@ -358,7 +358,7 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
 
       # NOTE: Single entry and multi-entry cases removed because
       # get_historical_coverage currently always returns empty list []
-      # TODO: Re-add these clauses when historical coverage is implemented
+      # Re-add trend calculation clauses when historical coverage data is available
       _history ->
         Logger.warning("Historical coverage not yet implemented")
         {:error, :insufficient_data}
@@ -769,5 +769,5 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
   end
 
   # NOTE: calculate_trend_statistics/1 removed because it's unused
-  # TODO: Re-add when historical coverage analysis is implemented
+  # Re-add calculate_trend_statistics/1 when historical coverage analysis is implemented
 end

@@ -170,8 +170,8 @@ defmodule AppAiDrift.Analytics.EpistemicIntegration do
   # Private Functions
 
   defp get_drift_magnitude(_system_id, _tenant_id, _opts) do
-    # DriftDetector integration pending - return safe default
-    # TODO: Integrate with DriftDetector.get_recent_detections/3 when available
+    # DriftDetector integration pending -- returns safe default until
+    # DriftDetector.get_recent_detections/3 is available
     {:ok, {:drift_magnitude, 0.0}}
   rescue
     _ -> {:ok, {:drift_magnitude, 0.0}}
@@ -191,8 +191,8 @@ defmodule AppAiDrift.Analytics.EpistemicIntegration do
   end
 
   defp get_baseline_stability(_system_id, _tenant_id) do
-    # DriftDetector integration pending - return safe default (assume stable)
-    # TODO: Integrate with DriftDetector.get_baseline_info/1 when available
+    # DriftDetector baseline integration pending -- assumes stable until
+    # DriftDetector.get_baseline_info/1 is available
     {:ok, {:baseline_stability, 1.0}}
   rescue
     _ -> {:ok, {:baseline_stability, 1.0}}

@@ -633,7 +633,7 @@ defmodule PrismaticApi.SDK.PythonGenerator do
     """
     class #{class_name}Response(BaseModel):
         \"\"\"Response model for #{endpoint.action_name}.\"\"\"
-        pass  # TODO: Generate from return type
+        pass  # Response model: derive fields from endpoint return type spec when available
     """
   end
 

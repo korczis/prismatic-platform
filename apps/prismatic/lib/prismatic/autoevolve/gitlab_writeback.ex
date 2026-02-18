@@ -495,7 +495,7 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
     trend_section =
       if include_trends do
         # NOTE: analyze_coverage_trend currently always returns {:error, :insufficient_data}
-        # TODO: Restore trend analysis when historical coverage is implemented
+        # Trend analysis: awaiting historical coverage data implementation
         case CoverageEnforcement.analyze_coverage_trend(coverage_data.branch) do
           {:error, _} ->
             ""

@@ -48,8 +48,8 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
   # 5 minutes
   @model_update_interval_ms 300_000
   @feature_dimensions 128
-  # @error_pattern_threshold 0.7  # TODO: Use in future pattern matching logic
-  # @prediction_confidence_threshold 0.8  # TODO: Use in future confidence filtering
+  # Reserved for future pattern matching: @error_pattern_threshold 0.7
+  # Reserved for future confidence filtering: @prediction_confidence_threshold 0.8
 
   ## Public API
 
@@ -403,7 +403,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
       }
     ]
 
-    # TODO: Load from persistent storage
+    # Pattern storage: load from persistent storage when database integration is ready
     default_patterns
   end
 

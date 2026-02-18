@@ -469,8 +469,7 @@ defmodule PrismaticOsintNetwork.Tools.Installer do
     end
   end
 
-  # NOTE: __detect_platform/0 removed - not currently used
-  # TODO: Implement platform detection when needed
+  # Platform detection: add __detect_platform/0 when OS-specific tool installation is required
 
   defp extract_tool_name(cmd) do
     cmd

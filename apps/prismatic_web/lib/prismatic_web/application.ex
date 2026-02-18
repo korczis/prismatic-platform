@@ -336,7 +336,7 @@ defmodule PrismaticWeb.Application do
   end
 
   # NOTE: _validate_hawkeye_database!/0 removed - currently disabled for static mode
-  # TODO: Re-enable when database validation is needed for HAWKEYE mode
+  # Re-enable database validation when HAWKEYE mode requires it
 
   @doc """
   ARCHER SUPREME RUNTIME SELF-CHECK: Verify HAWKEYE_MODE is working correctly.

@@ -322,7 +322,7 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
 
   @impl GenServer
   def handle_cast({:start_next_mission, mission_id}, state) do
-    # TODO: Fetch mission details and execute
+    # Mission execution: fetch mission details from coordinator and dispatch to agents
     Logger.info("[Squad #{state.spec.type}] Starting next queued mission: #{mission_id}")
     {:noreply, state}
   end

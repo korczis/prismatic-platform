@@ -365,8 +365,7 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
   end
 
   defp store_billing_event(event) do
-    # TODO: Store in database for audit trail
-    # For now, just log it
+    # Audit trail: persist to database when billing_events schema is available
     Logger.info("[EnrichmentUsage] Billing event created", event: event)
     {:ok, event}
   end

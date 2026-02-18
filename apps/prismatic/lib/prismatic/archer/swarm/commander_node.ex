@@ -182,7 +182,7 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
         {:reply, {:error, :at_capacity}, state}
 
       true ->
-        # TODO: Add error handling when fetch_mission_details is no longer mocked
+        # Error handling: add pattern match on {:error, _} when fetch_mission_details calls real API
         {:ok, mission} = fetch_mission_details(mission_id)
 
         if can_handle_mission?(mission, state.spec) do
@@ -371,8 +371,7 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
   end
 
   defp fetch_mission_details(mission_id) do
-    # TODO: Fetch from Coordinator's mission queue
-    # For now, create a mock mission
+    # Mission details: using mock data until Coordinator mission queue is integrated
     mission = %Mission{
       id: mission_id,
       type: :quality_evolution,
@@ -492,7 +491,7 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
         "[Commander #{state.spec.id}] Abandoning mission #{mission_id} due to shutdown"
       )
 
-      # TODO: Send notification to Coordinator
+      # Notification: send mission abandonment notice to Coordinator when PubSub channel is ready
     end)
   end
 

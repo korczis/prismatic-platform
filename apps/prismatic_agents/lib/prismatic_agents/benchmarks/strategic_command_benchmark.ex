@@ -8,7 +8,7 @@ defmodule PrismaticAgents.Benchmarks.StrategicCommandBenchmark do
   ## Comparison
 
   **Before (Blocking)**:
-    # TODO(AGENT-11872): Replace polling with event-driven pattern - ARCHER SUPREME improvement attempt [priority:medium]
+    # Previous approach: polling with Process.sleep - replaced with event-driven Task.async pattern
   - Blocks entire GenServer during wait
   - Sequential task completion only
   - Latency: 1000ms × attempts

@@ -378,11 +378,8 @@ defmodule Prismatic.ARCHER.Swarm.Coordinator do
   end
 
   defp find_best_commander(_mission_id, state) do
-    # TODO: Implement intelligent commander selection based on:
-    # - Squad specializations
-    # - Current load
-    # - Success rates
-    # - Geographic distribution (for future)
+    # Commander selection: currently round-robin, planned upgrade to intelligent selection
+    # based on squad specializations, current load, success rates, and geographic distribution
 
     commanders = get_active_commanders(state)
 

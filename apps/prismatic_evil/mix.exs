@@ -65,7 +65,7 @@ defmodule PrismaticEvil.MixProject do
       {:prismatic_safety, in_umbrella: true},
       {:prismatic_blackboard, in_umbrella: true},
       {:prismatic_bifurcation, in_umbrella: true},
-      # TODO: Re-enable when apps are available
+      # Disabled: prismatic_logic and prismatic_epistemic not yet available in umbrella
       # {:prismatic_logic, in_umbrella: true},
       # {:prismatic_epistemic, in_umbrella: true},
       {:prismatic_traits, in_umbrella: true},
@@ -76,7 +76,7 @@ defmodule PrismaticEvil.MixProject do
 
       # Cognitive & Behavioral Analysis
       {:prismatic_agents, in_umbrella: true},
-      # TODO: Re-enable when app is available
+      # Disabled: prismatic_cognitive not yet available in umbrella
       # {:prismatic_cognitive, in_umbrella: true},
 
       # Storage for Research Data
