@@ -146,6 +146,14 @@ defmodule PrismaticDd.Case.Store do
     GenServer.call(__MODULE__, {:put_claude_md, case_id, content})
   end
 
+  @doc """
+  Reloads all cases from disk into ETS table.
+  """
+  @spec reload() :: :ok
+  def reload() do
+    GenServer.call(__MODULE__, :reload)
+  end
+
   # Server callbacks
 
   @impl true
@@ -209,6 +217,17 @@ defmodule PrismaticDd.Case.Store do
   def handle_call({:put_claude_md, case_id, content}, _from, state) do
     result = write_case_file(case_id, "CLAUDE.md", content)
     {:reply, result, state}
+  end
+
+  @impl true
+  def handle_call(:reload, _from, state) do
+    # Clear existing ETS data
+    :ets.delete_all_objects(@ets_table)
+
+    # Reload from disk
+    load_all_from_disk()
+
+    {:reply, :ok, state}
   end
 
   # Private functions
