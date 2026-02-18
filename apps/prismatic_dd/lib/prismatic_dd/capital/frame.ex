@@ -78,13 +78,7 @@ defmodule PrismaticDd.Capital.Frame do
     :inputs_hash,
     :structural_fragility_score,
     :reputational_instability_score,
-    :capital_exposure_summary,
-    :conflict_vector_map,
-    :scenarios,
-    :red_flags,
-    :recommendation,
-    :insufficiency,
-    :insufficiency_reasons
+    :capital_exposure_summary
   ]
 
   defstruct [

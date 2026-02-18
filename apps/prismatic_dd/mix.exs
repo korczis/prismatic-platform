@@ -14,7 +14,26 @@ defmodule PrismaticDd.MixProject do
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       test_coverage: [
-        ignore_modules: [PrismaticDd.TestGenerators],
+        ignore_modules: [
+          PrismaticDd.TestGenerators,
+          # Ecto schemas require PostgreSQL (integration-tested separately)
+          PrismaticDd.Schemas.EntityRecord,
+          PrismaticDd.Schemas.RelationshipRecord,
+          PrismaticDd.Schemas.CaseRecord,
+          PrismaticDd.Schemas.InvestigationRecord,
+          PrismaticDd.Schemas.FindingRecord,
+          # PostgreSQL write-through (requires running DB)
+          PrismaticDd.Persistence,
+          PrismaticDd.Persistence.WriteThrough,
+          # Integration modules requiring external services (PrismaticPowerGraph,
+          # OsintCore Orchestrator, Prismatic.Repo, Phoenix.PubSub)
+          PrismaticDd.Investigation,
+          PrismaticDd.Session,
+          PrismaticDd.Bulk.InfluenceScorer,
+          PrismaticDd.Bulk.Orchestrator,
+          PrismaticDd.Bulk.PowerGraphBridge,
+          PrismaticDd.Bulk.GroupProcessor
+        ],
         threshold: 90
       ],
       docs: [
