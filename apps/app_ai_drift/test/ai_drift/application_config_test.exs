@@ -65,14 +65,11 @@ defmodule AppAiDrift.ApplicationConfigTest do
     end
   end
 
+  # Validates the three-layer identity system:
+  # 1. Directory structure: apps/app_ai_drift/
+  # 2. Module namespace: AppAiDrift.*
+  # 3. Configuration atoms: :app_ai_drift
   describe "three-layer identity alignment verification" do
-    @moduledoc """
-    Validates the three-layer identity system:
-    1. Directory structure: apps/app_ai_drift/
-    2. Module namespace: AppAiDrift.*
-    3. Configuration atoms: :app_ai_drift
-    """
-
     test "layer 1: directory structure (implicit via module loading)" do
       # If this module loads, the directory structure is correct
       assert Code.ensure_loaded?(AppAiDrift.Application),

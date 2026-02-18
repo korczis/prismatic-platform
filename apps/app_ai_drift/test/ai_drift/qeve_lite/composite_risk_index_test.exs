@@ -46,7 +46,8 @@ defmodule AppAiDrift.QeveLite.CompositeRiskIndexTest do
     end
 
     test "uam = 0 returns 0.0" do
-      assert {:ok, 0.0} = normalize_via_calculate(0.0)
+      {:ok, result} = normalize_via_calculate(0.0)
+      assert result == +0.0
     end
 
     test "uam = cap (2.0) returns 1.0" do

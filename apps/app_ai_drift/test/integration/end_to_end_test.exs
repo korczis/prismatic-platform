@@ -1,12 +1,12 @@
 defmodule AppAiDrift.Integration.EndToEndTest do
   use AppAiDrift.DataCase, async: false
-  use Plug.Test
 
+  import Plug.Conn
+  import Plug.Test
   import ExUnit.CaptureLog
   import Mox
 
   alias AppAiDrift.{
-    Core.Event,
     Core.EventIngestion,
     Detection.DriftDetector,
     Alerting.AlertManager,

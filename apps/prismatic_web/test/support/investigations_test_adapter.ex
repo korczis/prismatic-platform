@@ -6,8 +6,6 @@ defmodule PrismaticWeb.Contexts.Investigations.TestAdapter do
   that expect to use PrismaticWeb.Contexts.Investigations as a mock.
   """
 
-  @behaviour PrismaticWeb.Contexts.InvestigationsBehavior
-
   use Agent
 
   def start_link(opts \\ []) do
@@ -19,7 +17,6 @@ defmodule PrismaticWeb.Contexts.Investigations.TestAdapter do
   @doc """
   Lists investigations with optional filtering.
   """
-  @impl true
   def list_investigations(opts \\ []) do
     case get_expectation(:list_investigations, [opts]) do
       {:ok, result} ->
@@ -43,7 +40,6 @@ defmodule PrismaticWeb.Contexts.Investigations.TestAdapter do
   @doc """
   Gets a single investigation by ID, raising if not found.
   """
-  @impl true
   def get_investigation!(id) do
     case get_investigation(id) do
       {:ok, investigation} -> investigation
@@ -54,7 +50,6 @@ defmodule PrismaticWeb.Contexts.Investigations.TestAdapter do
   @doc """
   Gets a single investigation by ID.
   """
-  @impl true
   def get_investigation(id) do
     case get_expectation(:get_investigation, [id]) do
       {:ok, result} ->
@@ -76,7 +71,6 @@ defmodule PrismaticWeb.Contexts.Investigations.TestAdapter do
   @doc """
   Creates a new investigation.
   """
-  @impl true
   def create_investigation(attrs) do
     case get_expectation(:create_investigation, [attrs]) do
       {:ok, result} ->
@@ -104,7 +98,6 @@ defmodule PrismaticWeb.Contexts.Investigations.TestAdapter do
   @doc """
   Updates an existing investigation.
   """
-  @impl true
   def update_investigation(investigation, attrs) do
     case get_expectation(:update_investigation, [investigation, attrs]) do
       {:ok, result} ->
@@ -119,7 +112,6 @@ defmodule PrismaticWeb.Contexts.Investigations.TestAdapter do
   @doc """
   Deletes an investigation.
   """
-  @impl true
   def delete_investigation(investigation) do
     case get_expectation(:delete_investigation, [investigation]) do
       {:ok, result} -> result
@@ -130,7 +122,6 @@ defmodule PrismaticWeb.Contexts.Investigations.TestAdapter do
   @doc """
   Searches investigations by query.
   """
-  @impl true
   def search_investigations(query, opts \\ []) do
     case get_expectation(:search_investigations, [query, opts]) do
       {:ok, result} -> result

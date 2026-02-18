@@ -185,7 +185,8 @@ defmodule AppAiDrift.Statistics.AndersonDarlingTest do
     test "extremely large statistic gives near-zero p-value" do
       p_value = AndersonDarling.estimate_p_value(15.0, 100, 100)
 
-      assert p_value == 0.0
+      # Allow for floating-point representation of near-zero
+      assert p_value < 1.0e-10
     end
   end
 

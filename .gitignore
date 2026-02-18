@@ -504,3 +504,8 @@ benchmark_results/
 
 # Archive manifests
 prismatic-platform-*.tar.manifest.json
+
+# AI Drift test case data (regeneratable)
+artifacts/ai_drift_cases.jsonl
+artifacts/ai_drift_failures/
+artifacts/*_results.csv

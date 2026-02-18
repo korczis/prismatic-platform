@@ -169,18 +169,18 @@ validate_case() {
     # Convert to API payload
     local payload=$(convert_to_api_payload "${case_json}" "${PROFILE}")
 
-    # Call API
-    local start_ms=$(date +%s%3N 2>/dev/null || echo $(($(date +%s) * 1000)))
+    # Call API with portable millisecond timing
+    local start_ms=$(python3 -c 'import time; print(int(time.time() * 1000))')
     local response=$(curl -s --max-time 5 -X POST "${BASE_URL}/api/v1/drift/detect" \
         -H "Content-Type: application/json" \
         -d "${payload}" 2>/dev/null || echo '{"error": "timeout"}')
-    local end_ms=$(date +%s%3N 2>/dev/null || echo $(($(date +%s) * 1000)))
+    local end_ms=$(python3 -c 'import time; print(int(time.time() * 1000))')
     local latency=$((end_ms - start_ms))
 
     # Parse response
-    local drift_detected=$(echo "${response}" | jq -r '.drift_detected // false')
+    local drift_detected=$(echo "${response}" | jq -r '.detected // false')
     local confidence=$(echo "${response}" | jq -r '.confidence // 0')
-    local p_value=$(echo "${response}" | jq -r '.metrics.p_value // 1.0')
+    local p_value=$(echo "${response}" | jq -r '.details.metrics.ks_test.p_value // 1.0')
     local error=$(echo "${response}" | jq -r '.error // null')
 
     # Determine result
