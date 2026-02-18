@@ -68,10 +68,13 @@ defmodule PrismaticHydra.Change.Fingerprint do
 
   @spec canonicalize(term()) :: term()
   defp canonicalize(data) when is_map(data) do
-    data
-    |> Map.to_list()
-    |> Enum.sort_by(fn {key, _val} -> to_string(key) end)
-    |> Enum.map(fn {key, val} -> {to_string(key), canonicalize(val)} end)
+    values =
+      data
+      |> Map.to_list()
+      |> Enum.sort_by(fn {key, _val} -> to_string(key) end)
+      |> Enum.map(fn {key, val} -> {to_string(key), canonicalize(val)} end)
+
+    Jason.OrderedObject.new(values)
   end
 
   defp canonicalize(data) when is_list(data) do
