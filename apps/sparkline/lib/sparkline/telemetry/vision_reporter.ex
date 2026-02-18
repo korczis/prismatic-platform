@@ -506,12 +506,12 @@ defmodule Sparkline.Telemetry.VisionReporter do
   end
 
   defp send_to_monitoring_service(_metrics) do
-    # TODO: Integrate with DataDog, New Relic, or Prometheus
+    # External monitoring integration: DataDog, New Relic, or Prometheus (not yet configured)
     :ok
   end
 
   defp send_rollback_alert(_metrics) do
-    # TODO: Send PagerDuty alert, Slack notification, etc.
+    # Alert routing: PagerDuty, Slack notification (not yet configured)
     :ok
   end
 

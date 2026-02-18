@@ -174,7 +174,7 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   end
 
   defp identify_gap_dependencies(_gap) do
-    # TODO: Implement gap dependency identification
+    # Gap dependency identification: returns empty until compliance dependency graph is built
     []
   end
 

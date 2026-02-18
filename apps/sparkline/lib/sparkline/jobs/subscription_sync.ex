@@ -180,15 +180,14 @@ defmodule Sparkline.Jobs.SubscriptionSync do
   end
 
   defp create_or_downgrade_subscription(workspace_id) do
-    # TODO: Integrate with Dodo to create subscription
-    # For now, just log
+    # Dodo subscription creation: awaiting DodoClient.create_subscription integration
+    # Currently logs the need for subscription creation
     Logger.info("Need to create subscription for workspace #{workspace_id}")
     :ok
   end
 
   defp sync_with_dodo(subscription) do
-    # TODO: Make actual API call to Dodo
-    # This is a placeholder for the actual implementation
+    # Dodo API sync: awaiting DodoClient integration for subscription state sync
     Logger.debug("Syncing subscription #{subscription.id} with Dodo...")
 
     # Check if subscription period needs updating

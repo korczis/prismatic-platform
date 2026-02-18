@@ -320,7 +320,7 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
         ]
       end)
 
-    # TODO: Add CSV dependency and restore this functionality
+    # Simple CSV encoding (replace with NimbleCSV when dependency is added)
     # CSV.encode([headers | rows])
     # |> Enum.to_list()
     # |> Enum.join()

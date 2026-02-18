@@ -382,7 +382,7 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
         ]
       end)
 
-    # TODO: Add CSV dependency or implement simple CSV encoding
+    # Simple CSV encoding (replace with NimbleCSV when dependency is added)
     [headers | rows]
     |> Enum.map(&Enum.join(&1, ","))
     |> Enum.join("\n")

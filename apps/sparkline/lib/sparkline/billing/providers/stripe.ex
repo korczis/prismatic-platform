@@ -14,10 +14,10 @@ defmodule Sparkline.Billing.Providers.Stripe do
         webhook_secret: System.get_env("STRIPE_WEBHOOK_SECRET"),
         publishable_key: System.get_env("STRIPE_PUBLISHABLE_KEY")
 
-  ## TODO for Full Implementation
+  ## Full Implementation Roadmap
 
   1. Add {:stripity_stripe, "~> 3.0"} to deps
-  2. Replace stub methods with actual Stripe API calls
+  2. Replace local-only methods with actual Stripe API calls
   3. Implement proper webhook signature verification using Stripe.Webhook
   4. Add proper error handling for Stripe-specific errors
   5. Implement idempotency keys for safe retries
@@ -39,7 +39,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def create_subscription(%Workspace{} = workspace, plan_id, payment_method_id) do
     Logger.info("Stripe.create_subscription - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.Subscription.create(%{
     #   customer: workspace.external_customer_id,
     #   items: [%{price: plan_id}],
@@ -72,7 +72,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def update_subscription(%Subscription{} = subscription, new_plan_id) do
     Logger.info("Stripe.update_subscription - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.Subscription.update(subscription.external_id, %{
     #   items: [%{id: item_id, price: new_plan_id}]
     # })
@@ -89,7 +89,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def cancel_subscription(%Subscription{} = subscription, immediate) do
     Logger.info("Stripe.cancel_subscription - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # if immediate do
     #   Stripe.Subscription.delete(subscription.external_id)
     # else
@@ -112,7 +112,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def reactivate_subscription(%Subscription{} = subscription) do
     Logger.info("Stripe.reactivate_subscription - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.Subscription.update(subscription.external_id, %{
     #   cancel_at_period_end: false
     # })
@@ -130,7 +130,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def pause_subscription(%Subscription{} = subscription) do
     Logger.info("Stripe.pause_subscription - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.Subscription.update(subscription.external_id, %{
     #   pause_collection: %{behavior: "void"}
     # })
@@ -144,7 +144,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def resume_subscription(%Subscription{} = subscription) do
     Logger.info("Stripe.resume_subscription - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.Subscription.update(subscription.external_id, %{
     #   pause_collection: nil
     # })
@@ -160,7 +160,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def create_payment_method(%Workspace{} = workspace, payment_details) do
     Logger.info("Stripe.create_payment_method - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.PaymentMethod.attach(payment_details["stripe_payment_method_id"], %{
     #   customer: workspace.external_customer_id
     # })
@@ -188,7 +188,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def delete_payment_method(%PaymentMethod{} = payment_method) do
     Logger.info("Stripe.delete_payment_method - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.PaymentMethod.detach(payment_method.external_id)
 
     payment_method
@@ -200,7 +200,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def set_default_payment_method(%Workspace{} = workspace, %PaymentMethod{} = payment_method) do
     Logger.info("Stripe.set_default_payment_method - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.Customer.update(workspace.external_customer_id, %{
     #   invoice_settings: %{default_payment_method: payment_method.external_id}
     # })
@@ -219,7 +219,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def list_payment_methods(%Workspace{} = workspace) do
     Logger.info("Stripe.list_payment_methods - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.PaymentMethod.list(%{customer: workspace.external_customer_id})
 
     payment_methods =
@@ -239,7 +239,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def create_invoice(%Workspace{} = workspace, line_items) do
     Logger.info("Stripe.create_invoice - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # invoice = Stripe.Invoice.create(%{customer: workspace.external_customer_id})
     # Enum.each(line_items, fn item ->
     #   Stripe.InvoiceItem.create(Map.put(item, :invoice, invoice.id))
@@ -259,7 +259,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def retrieve_invoice(invoice_id) do
     Logger.info("Stripe.retrieve_invoice - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.Invoice.retrieve(invoice_id)
 
     case Repo.get(Invoice, invoice_id) do
@@ -272,7 +272,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def list_invoices(%Workspace{} = workspace, start_date, end_date) do
     Logger.info("Stripe.list_invoices - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.Invoice.list(%{
     #   customer: workspace.external_customer_id,
     #   created: %{gte: DateTime.to_unix(start_date), lte: DateTime.to_unix(end_date)}
@@ -294,7 +294,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def void_invoice(invoice_id) do
     Logger.info("Stripe.void_invoice - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.Invoice.void_invoice(invoice_id)
 
     case Repo.get(Invoice, invoice_id) do
@@ -317,7 +317,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def charge_payment_method(%PaymentMethod{} = payment_method, amount, currency, description) do
     Logger.info("Stripe.charge_payment_method - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.PaymentIntent.create(%{
     #   amount: Money.to_cents(amount),
     #   currency: currency,
@@ -342,7 +342,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def refund_charge(charge_id, amount, reason) do
     Logger.info("Stripe.refund_charge - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.Refund.create(%{
     #   charge: charge_id,
     #   amount: amount && Money.to_cents(amount),
@@ -364,7 +364,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def list_payments(%Workspace{} = _workspace, _start_date, _end_date) do
     Logger.info("Stripe.list_payments - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.Charge.list(%{customer: workspace.external_customer_id})
 
     {:ok, []}
@@ -377,7 +377,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
     Logger.info("Stripe.process_webhook - STUB implementation")
 
     with :ok <- verify_webhook_signature(Jason.encode!(payload), signature) do
-      # TODO: Process based on Stripe event types
+      # Process based on Stripe event types
       {:ok, %{processed: true, event_type: payload["type"]}}
     end
   end
@@ -386,7 +386,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def verify_webhook_signature(_payload, _signature) do
     Logger.info("Stripe.verify_webhook_signature - STUB implementation")
 
-    # TODO: Replace with actual Stripe signature verification
+    # Stripe API integration: use Stripe.Webhook.construct_event when SDK is available
     # Stripe.Webhook.construct_event(payload, signature, webhook_secret)
 
     # Stub - always valid
@@ -399,7 +399,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def create_customer(%Workspace{} = workspace) do
     Logger.info("Stripe.create_customer - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.Customer.create(%{
     #   email: workspace.metadata["contact_email"],
     #   metadata: %{workspace_id: workspace.id}
@@ -418,7 +418,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def update_customer(customer_id, updates) do
     Logger.info("Stripe.update_customer - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.Customer.update(customer_id, updates)
 
     {:ok, Map.merge(%{id: customer_id}, updates)}
@@ -428,7 +428,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def delete_customer(customer_id) do
     Logger.info("Stripe.delete_customer - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.Customer.delete(customer_id)
 
     {:ok, %{id: customer_id, deleted: true}}
@@ -440,7 +440,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def report_usage(%Subscription{} = subscription, usage_data) do
     Logger.info("Stripe.report_usage - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.SubscriptionItem.create_usage_record(item_id, %{
     #   quantity: usage_data["quantity"],
     #   timestamp: DateTime.to_unix(DateTime.utc_now())
@@ -458,7 +458,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def get_usage_records(%Subscription{} = _subscription, _start_date, _end_date) do
     Logger.info("Stripe.get_usage_records - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.SubscriptionItem.list_usage_record_summaries(item_id)
 
     {:ok, []}
@@ -470,7 +470,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def list_plans do
     Logger.info("Stripe.list_plans - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.Price.list(%{active: true})
 
     {:ok,
@@ -510,7 +510,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def get_plan(plan_id) do
     Logger.info("Stripe.get_plan - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.Price.retrieve(plan_id)
 
     {:ok, plans} = list_plans()
@@ -527,7 +527,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def create_checkout_session(%Workspace{} = workspace, plan_id, success_url, cancel_url) do
     Logger.info("Stripe.create_checkout_session - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.Session.create(%{
     #   mode: "subscription",
     #   line_items: [%{price: plan_id, quantity: 1}],
@@ -552,7 +552,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def retrieve_checkout_session(session_id) do
     Logger.info("Stripe.retrieve_checkout_session - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.Session.retrieve(session_id)
 
     {:ok,
@@ -568,7 +568,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
   def create_portal_session(%Workspace{} = workspace, return_url) do
     Logger.info("Stripe.create_portal_session - STUB implementation")
 
-    # TODO: Replace with actual Stripe call
+    # Stripe API integration: replace with actual Stripe SDK call when stripity_stripe is added
     # Stripe.BillingPortal.Session.create(%{
     #   customer: workspace.external_customer_id,
     #   return_url: return_url

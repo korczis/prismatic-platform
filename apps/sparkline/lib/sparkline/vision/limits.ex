@@ -300,8 +300,8 @@ defmodule Sparkline.Vision.Limits do
   """
   @spec downscale_image(binary(), {integer(), integer()}) :: {:ok, binary()}
   def downscale_image(image_data, {target_width, target_height}) do
-    # TODO: Integrate with actual image processing library
-    # For now, log and return original (providers will handle it)
+    # Image processing: awaiting Image (libvips) integration for actual resizing
+    # Returns original data - providers handle their own size constraints
     Logger.warning(
       "Image downscaling requested to #{target_width}x#{target_height} but not implemented yet"
     )

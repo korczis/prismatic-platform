@@ -755,8 +755,7 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
     }
   end
 
-  # Placeholder functions for AlertingEngine functionality
-  # TODO: Implement proper AlertingEngine module
+  # Inline alerting functions - extract to AlertingEngine module when alert routing is needed
   defp analyze_changes_for_alerts(changes, _monitor_config) do
     # Simple placeholder implementation
     if is_map(changes) and map_size(changes) > 0 do

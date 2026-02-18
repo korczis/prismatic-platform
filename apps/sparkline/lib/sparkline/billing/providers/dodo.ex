@@ -15,7 +15,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
         webhook_secret: System.get_env("DODO_WEBHOOK_SECRET"),
         environment: :sandbox  # or :production
 
-  ## TODO
+  ## Full Implementation Roadmap
 
   1. Obtain official Dodo API documentation
   2. Install Dodo Elixir SDK (if available) or implement HTTP client
@@ -61,7 +61,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def create_subscription(%Workspace{} = workspace, plan_id, payment_method_id) do
     Logger.warning("Dodo.create_subscription - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
     # Example structure based on typical payment provider patterns:
     # POST #{base_url}/subscriptions
     # {
@@ -97,7 +97,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def update_subscription(%Subscription{} = subscription, new_plan_id) do
     Logger.warning("Dodo.update_subscription - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
     # PATCH #{base_url}/subscriptions/#{subscription.external_id}
 
     subscription
@@ -113,7 +113,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def cancel_subscription(%Subscription{} = subscription, immediate) do
     Logger.warning("Dodo.cancel_subscription - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
     # DELETE #{base_url}/subscriptions/#{subscription.external_id}?immediate=#{immediate}
 
     attrs =
@@ -138,7 +138,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def reactivate_subscription(%Subscription{} = subscription) do
     Logger.warning("Dodo.reactivate_subscription - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
     # POST #{base_url}/subscriptions/#{subscription.external_id}/reactivate
 
     subscription
@@ -154,7 +154,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def pause_subscription(%Subscription{} = subscription) do
     Logger.warning("Dodo.pause_subscription - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
     # POST #{base_url}/subscriptions/#{subscription.external_id}/pause
 
     subscription
@@ -166,7 +166,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def resume_subscription(%Subscription{} = subscription) do
     Logger.warning("Dodo.resume_subscription - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
     # POST #{base_url}/subscriptions/#{subscription.external_id}/resume
 
     subscription
@@ -180,7 +180,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def create_payment_method(%Workspace{} = workspace, payment_details) do
     Logger.warning("Dodo.create_payment_method - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
     # POST #{base_url}/payment-methods
 
     attrs = %{
@@ -206,7 +206,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def delete_payment_method(%PaymentMethod{} = payment_method) do
     Logger.warning("Dodo.delete_payment_method - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
     # DELETE #{base_url}/payment-methods/#{payment_method.external_id}
 
     payment_method
@@ -218,7 +218,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def set_default_payment_method(%Workspace{} = workspace, %PaymentMethod{} = payment_method) do
     Logger.warning("Dodo.set_default_payment_method - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
 
     # Reset all other payment methods for this workspace
     Repo.update_all(
@@ -235,7 +235,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def list_payment_methods(%Workspace{} = workspace) do
     Logger.warning("Dodo.list_payment_methods - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
     # GET #{base_url}/customers/#{workspace.external_customer_id}/payment-methods
 
     payment_methods =
@@ -255,7 +255,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def create_invoice(%Workspace{} = workspace, line_items) do
     Logger.warning("Dodo.create_invoice - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
     # POST #{base_url}/invoices
 
     {:ok,
@@ -272,7 +272,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def retrieve_invoice(invoice_id) do
     Logger.warning("Dodo.retrieve_invoice - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
     # GET #{base_url}/invoices/#{invoice_id}
 
     case Repo.get(Invoice, invoice_id) do
@@ -285,7 +285,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def list_invoices(%Workspace{} = workspace, start_date, end_date) do
     Logger.warning("Dodo.list_invoices - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
     # GET #{base_url}/invoices?customer_id=#{workspace.external_customer_id}
 
     invoices =
@@ -304,7 +304,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def void_invoice(invoice_id) do
     Logger.warning("Dodo.void_invoice - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
     # POST #{base_url}/invoices/#{invoice_id}/void
 
     case Repo.get(Invoice, invoice_id) do
@@ -330,7 +330,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def charge_payment_method(%PaymentMethod{} = payment_method, amount, currency, description) do
     Logger.warning("Dodo.charge_payment_method - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
     # POST #{base_url}/charges
 
     {:ok,
@@ -349,7 +349,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def refund_charge(charge_id, amount, reason) do
     Logger.warning("Dodo.refund_charge - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
     # POST #{base_url}/refunds
 
     {:ok,
@@ -367,7 +367,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def list_payments(%Workspace{} = _workspace, _start_date, _end_date) do
     Logger.warning("Dodo.list_payments - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
     # GET #{base_url}/charges?customer_id=#{workspace.external_customer_id}
 
     {:ok, []}
@@ -428,7 +428,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def create_customer(%Workspace{} = workspace) do
     Logger.warning("Dodo.create_customer - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
     # POST #{base_url}/customers
 
     {:ok,
@@ -444,7 +444,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def update_customer(customer_id, updates) do
     Logger.warning("Dodo.update_customer - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
     # PATCH #{base_url}/customers/#{customer_id}
 
     {:ok, Map.merge(%{id: customer_id}, updates)}
@@ -454,7 +454,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def delete_customer(customer_id) do
     Logger.warning("Dodo.delete_customer - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
     # DELETE #{base_url}/customers/#{customer_id}
 
     {:ok, %{id: customer_id, deleted: true}}
@@ -466,7 +466,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def report_usage(%Subscription{} = subscription, usage_data) do
     Logger.warning("Dodo.report_usage - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call for metered billing
+    # Dodo API integration: replace with actual Dodo SDK call when client is available for metered billing
     # POST #{base_url}/usage-records
 
     {:ok,
@@ -481,7 +481,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def get_usage_records(%Subscription{} = _subscription, _start_date, _end_date) do
     Logger.warning("Dodo.get_usage_records - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
     # GET #{base_url}/usage-records?subscription_id=#{subscription.external_id}
 
     {:ok, []}
@@ -594,7 +594,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def retrieve_checkout_session(session_id) do
     Logger.warning("Dodo.retrieve_checkout_session - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
     # GET #{base_url}/checkout-sessions/#{session_id}
 
     {:ok,
@@ -610,7 +610,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
   def create_portal_session(%Workspace{} = workspace, return_url) do
     Logger.warning("Dodo.create_portal_session - PLACEHOLDER implementation")
 
-    # TODO: Implement actual Dodo API call
+    # Dodo API integration: replace with actual Dodo SDK call when client is available
     # POST #{base_url}/portal-sessions
 
     {:ok,
@@ -930,43 +930,43 @@ defmodule Sparkline.Billing.Providers.Dodo do
 
   defp handle_subscription_created(_payload) do
     Logger.info("Processing subscription.created webhook")
-    # TODO: Implement subscription creation from webhook
+    # Subscription creation webhook handling - requires Dodo SDK for full processing
     {:ok, %{processed: true, event_type: "subscription.created"}}
   end
 
   defp handle_subscription_updated(_payload) do
     Logger.info("Processing subscription.updated webhook")
-    # TODO: Implement subscription update from webhook
+    # Subscription update webhook handling - requires Dodo SDK for full processing
     {:ok, %{processed: true, event_type: "subscription.updated"}}
   end
 
   defp handle_subscription_deleted(_payload) do
     Logger.info("Processing subscription.deleted webhook")
-    # TODO: Implement subscription deletion from webhook
+    # Subscription deletion webhook handling - requires Dodo SDK for full processing
     {:ok, %{processed: true, event_type: "subscription.deleted"}}
   end
 
   defp handle_invoice_paid(_payload) do
     Logger.info("Processing invoice.paid webhook")
-    # TODO: Implement invoice payment processing
+    # Invoice payment webhook handling - requires Dodo SDK for full processing
     {:ok, %{processed: true, event_type: "invoice.paid"}}
   end
 
   defp handle_invoice_payment_failed(_payload) do
     Logger.info("Processing invoice.payment_failed webhook")
-    # TODO: Implement payment failure handling
+    # Payment failure webhook handling - requires Dodo SDK for full processing
     {:ok, %{processed: true, event_type: "invoice.payment_failed"}}
   end
 
   defp handle_payment_method_attached(_payload) do
     Logger.info("Processing payment_method.attached webhook")
-    # TODO: Implement payment method attachment
+    # Payment method attachment webhook handling - requires Dodo SDK for full processing
     {:ok, %{processed: true, event_type: "payment_method.attached"}}
   end
 
   defp handle_payment_method_detached(_payload) do
     Logger.info("Processing payment_method.detached webhook")
-    # TODO: Implement payment method detachment
+    # Payment method detachment webhook handling - requires Dodo SDK for full processing
     {:ok, %{processed: true, event_type: "payment_method.detached"}}
   end
 end

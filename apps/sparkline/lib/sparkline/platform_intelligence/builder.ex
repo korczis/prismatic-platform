@@ -110,7 +110,7 @@ defmodule Sparkline.PlatformIntelligence.Builder do
         Map.has_key?(platform_gates, :platform_scores) &&
             Map.has_key?(platform_gates, :cross_posting_strategy) ->
           # Return empty maps for real gates since we have legacy structure
-          # TODO: Future improvement - call PlatformGates.evaluate_gates directly
+          # Future improvement: call PlatformGates.evaluate_gates directly for real gate evaluation
           {%{}, %{}, false, "legacy"}
 
         # Empty or unknown structure

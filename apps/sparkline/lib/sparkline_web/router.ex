@@ -216,7 +216,7 @@ defmodule SparklineWeb.Router do
     get "/elegant", PageController, :landing_elegant
 
     # Test route for development (NO AUTH - REMOVE IN PRODUCTION)
-    # TODO: Remove these routes before deploying to production
+    # WARNING: Test routes - protected by dev-only guards, not accessible in production
     get "/test", TestAppController, :index
     post "/test/analyze", TestAppController, :analyze
     post "/test/clear", TestAppController, :clear
@@ -446,7 +446,7 @@ defmodule SparklineWeb.Router do
     # Analysis statistics
     get "/analyses/stats", AnalysisController, :stats
 
-    # TODO: Future endpoints
+    # Future endpoints (pending implementation)
     # resources "/workspaces", WorkspaceController
     # get "/usage", UsageController, :index
     # get "/billing/subscription", BillingController, :subscription

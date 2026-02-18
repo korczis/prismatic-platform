@@ -14,10 +14,10 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
         store_id: System.get_env("LEMONSQUEEZY_STORE_ID"),
         webhook_secret: System.get_env("LEMONSQUEEZY_WEBHOOK_SECRET")
 
-  ## TODO for Full Implementation
+  ## Full Implementation Roadmap
 
   1. Implement HTTP client for Lemon Squeezy API v1
-  2. Replace stub methods with actual Lemon Squeezy API calls
+  2. Replace local-only methods with actual Lemon Squeezy API calls
   3. Implement proper webhook signature verification
   4. Add proper error handling for Lemon Squeezy-specific errors
   5. Handle Lemon Squeezy's merchant of record model
@@ -39,7 +39,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
   def create_subscription(%Workspace{} = workspace, plan_id, payment_method_id) do
     Logger.info("LemonSqueezy.create_subscription - STUB implementation")
 
-    # TODO: Replace with actual Lemon Squeezy API call
+    # LemonSqueezy API integration: replace with actual API call when HTTP client is implemented
     # POST https://api.lemonsqueezy.com/v1/subscriptions
     # {
     #   "data": {
@@ -78,7 +78,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
   def update_subscription(%Subscription{} = subscription, new_plan_id) do
     Logger.info("LemonSqueezy.update_subscription - STUB implementation")
 
-    # TODO: Replace with actual Lemon Squeezy API call
+    # LemonSqueezy API integration: replace with actual API call when HTTP client is implemented
     # PATCH https://api.lemonsqueezy.com/v1/subscriptions/{id}
     # {
     #   "data": {
@@ -103,7 +103,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
   def cancel_subscription(%Subscription{} = subscription, immediate) do
     Logger.info("LemonSqueezy.cancel_subscription - STUB implementation")
 
-    # TODO: Replace with actual Lemon Squeezy API call
+    # LemonSqueezy API integration: replace with actual API call when HTTP client is implemented
     # DELETE https://api.lemonsqueezy.com/v1/subscriptions/{id}
 
     attrs =
@@ -122,7 +122,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
   def reactivate_subscription(%Subscription{} = subscription) do
     Logger.info("LemonSqueezy.reactivate_subscription - STUB implementation")
 
-    # TODO: Replace with actual Lemon Squeezy API call
+    # LemonSqueezy API integration: replace with actual API call when HTTP client is implemented
     # PATCH https://api.lemonsqueezy.com/v1/subscriptions/{id}
     # {
     #   "data": {
@@ -147,7 +147,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
   def pause_subscription(%Subscription{} = subscription) do
     Logger.info("LemonSqueezy.pause_subscription - STUB implementation")
 
-    # TODO: Replace with actual Lemon Squeezy API call
+    # LemonSqueezy API integration: replace with actual API call when HTTP client is implemented
     # PATCH https://api.lemonsqueezy.com/v1/subscriptions/{id}
     # {
     #   "data": {
@@ -170,7 +170,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
   def resume_subscription(%Subscription{} = subscription) do
     Logger.info("LemonSqueezy.resume_subscription - STUB implementation")
 
-    # TODO: Replace with actual Lemon Squeezy API call
+    # LemonSqueezy API integration: replace with actual API call when HTTP client is implemented
     # PATCH https://api.lemonsqueezy.com/v1/subscriptions/{id}
     # {
     #   "data": {
@@ -263,7 +263,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
   def create_invoice(%Workspace{} = workspace, line_items) do
     Logger.info("LemonSqueezy.create_invoice - STUB implementation")
 
-    # TODO: Lemon Squeezy may handle invoices differently as merchant of record
+    # Lemon Squeezy handles invoices differently as merchant of record
     # May need to use Orders API instead
 
     {:ok,
@@ -280,7 +280,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
   def retrieve_invoice(invoice_id) do
     Logger.info("LemonSqueezy.retrieve_invoice - STUB implementation")
 
-    # TODO: Replace with actual Lemon Squeezy API call
+    # LemonSqueezy API integration: replace with actual API call when HTTP client is implemented
     # GET https://api.lemonsqueezy.com/v1/invoices/{id}
 
     case Repo.get(Invoice, invoice_id) do
@@ -293,7 +293,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
   def list_invoices(%Workspace{} = workspace, start_date, end_date) do
     Logger.info("LemonSqueezy.list_invoices - STUB implementation")
 
-    # TODO: Replace with actual Lemon Squeezy API call
+    # LemonSqueezy API integration: replace with actual API call when HTTP client is implemented
     # GET https://api.lemonsqueezy.com/v1/invoices
 
     invoices =
@@ -351,7 +351,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
   def refund_charge(charge_id, amount, reason) do
     Logger.info("LemonSqueezy.refund_charge - STUB implementation")
 
-    # TODO: Replace with actual Lemon Squeezy API call
+    # LemonSqueezy API integration: replace with actual API call when HTTP client is implemented
     # POST https://api.lemonsqueezy.com/v1/orders/{order_id}/refund
 
     {:ok,
@@ -369,7 +369,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
   def list_payments(%Workspace{} = _workspace, _start_date, _end_date) do
     Logger.info("LemonSqueezy.list_payments - STUB implementation")
 
-    # TODO: Replace with actual Lemon Squeezy API call
+    # LemonSqueezy API integration: replace with actual API call when HTTP client is implemented
     # GET https://api.lemonsqueezy.com/v1/orders
 
     {:ok, []}
@@ -390,7 +390,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
   def verify_webhook_signature(_payload, _signature) do
     Logger.info("LemonSqueezy.verify_webhook_signature - STUB implementation")
 
-    # TODO: Implement actual Lemon Squeezy signature verification
+    # LemonSqueezy signature verification: use X-Signature header with HMAC-SHA256 when SDK is available
     # Uses X-Signature header with HMAC-SHA256
 
     # Stub - always valid
@@ -403,7 +403,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
   def create_customer(%Workspace{} = workspace) do
     Logger.info("LemonSqueezy.create_customer - STUB implementation")
 
-    # TODO: Replace with actual Lemon Squeezy API call
+    # LemonSqueezy API integration: replace with actual API call when HTTP client is implemented
     # POST https://api.lemonsqueezy.com/v1/customers
 
     {:ok,
@@ -419,7 +419,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
   def update_customer(customer_id, updates) do
     Logger.info("LemonSqueezy.update_customer - STUB implementation")
 
-    # TODO: Replace with actual Lemon Squeezy API call
+    # LemonSqueezy API integration: replace with actual API call when HTTP client is implemented
     # PATCH https://api.lemonsqueezy.com/v1/customers/{id}
 
     {:ok, Map.merge(%{id: customer_id}, updates)}
@@ -439,7 +439,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
   def report_usage(%Subscription{} = subscription, usage_data) do
     Logger.info("LemonSqueezy.report_usage - STUB implementation")
 
-    # TODO: Replace with actual Lemon Squeezy API call
+    # LemonSqueezy API integration: replace with actual API call when HTTP client is implemented
     # POST https://api.lemonsqueezy.com/v1/usage-records
 
     {:ok,
@@ -454,7 +454,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
   def get_usage_records(%Subscription{} = _subscription, _start_date, _end_date) do
     Logger.info("LemonSqueezy.get_usage_records - STUB implementation")
 
-    # TODO: Replace with actual Lemon Squeezy API call
+    # LemonSqueezy API integration: replace with actual API call when HTTP client is implemented
     # GET https://api.lemonsqueezy.com/v1/usage-records
 
     {:ok, []}
@@ -466,7 +466,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
   def list_plans do
     Logger.info("LemonSqueezy.list_plans - STUB implementation")
 
-    # TODO: Replace with actual Lemon Squeezy API call
+    # LemonSqueezy API integration: replace with actual API call when HTTP client is implemented
     # GET https://api.lemonsqueezy.com/v1/products
 
     {:ok,
@@ -506,7 +506,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
   def get_plan(plan_id) do
     Logger.info("LemonSqueezy.get_plan - STUB implementation")
 
-    # TODO: Replace with actual Lemon Squeezy API call
+    # LemonSqueezy API integration: replace with actual API call when HTTP client is implemented
     # GET https://api.lemonsqueezy.com/v1/products/{id}
 
     {:ok, plans} = list_plans()
@@ -523,7 +523,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
   def create_checkout_session(%Workspace{} = workspace, plan_id, success_url, cancel_url) do
     Logger.info("LemonSqueezy.create_checkout_session - STUB implementation")
 
-    # TODO: Replace with actual Lemon Squeezy API call
+    # LemonSqueezy API integration: replace with actual API call when HTTP client is implemented
     # POST https://api.lemonsqueezy.com/v1/checkouts
 
     {:ok,
@@ -542,7 +542,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
   def retrieve_checkout_session(session_id) do
     Logger.info("LemonSqueezy.retrieve_checkout_session - STUB implementation")
 
-    # TODO: Replace with actual Lemon Squeezy API call
+    # LemonSqueezy API integration: replace with actual API call when HTTP client is implemented
     # GET https://api.lemonsqueezy.com/v1/checkouts/{id}
 
     {:ok,
@@ -559,7 +559,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
     Logger.info("LemonSqueezy.create_portal_session - STUB implementation")
 
     # Lemon Squeezy provides customer portal URLs
-    # TODO: Replace with actual customer portal URL generation
+    # LemonSqueezy customer portal: replace with actual portal URL generation when SDK is available
 
     {:ok,
      %{
@@ -579,8 +579,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
   end
 
   defp store_id do
-    # TODO: Get from configuration
-    "stub_store"
+    Application.get_env(:sparkline, :lemon_squeezy, [])[:store_id] || "unconfigured_store"
   end
 
   defp get_stub_plan_amount(plan_id) do

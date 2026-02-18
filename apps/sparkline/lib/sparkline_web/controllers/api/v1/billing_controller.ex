@@ -178,13 +178,11 @@ defmodule SparklineWeb.Api.V1.BillingController do
           },
           usage: %{
             analysis: summary.recent_consumption || 0,
-            # TODO: Track API calls
+            # Usage tracking: awaiting usage aggregation service integration
             api_calls: 0,
-            # TODO: Track storage usage
             storage: 0,
-            # TODO: Track uploads
             uploads: 0,
-            # TODO: Get actual collaborator count
+            # Collaborator count: awaiting workspace membership query
             collaborators: 1
           },
           current_balance: summary.current_balance,

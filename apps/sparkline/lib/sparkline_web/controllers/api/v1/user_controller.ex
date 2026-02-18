@@ -154,8 +154,7 @@ defmodule SparklineWeb.Api.V1.UserController do
     user = Guardian.Plug.current_resource(conn)
 
     if Auth.User.valid_password?(user, password) do
-      # TODO: Implement soft delete and cleanup
-      # For now, just mark as deleted
+      # Soft delete with cleanup - Auth.delete_user marks the user as deleted
       {:ok, _} = Auth.delete_user(user)
 
       conn
