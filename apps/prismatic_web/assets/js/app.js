@@ -69,6 +69,11 @@ liveSocket.on('phx:error', (error) => {
   }
 });
 
+// LiveView connection resilience - handle disconnection gracefully
+liveSocket.on('phx:disconnect', () => {
+  console.warn('LiveView disconnected - will auto-reconnect');
+});
+
 // connect if there are any LiveViews on the page
 liveSocket.connect();
 

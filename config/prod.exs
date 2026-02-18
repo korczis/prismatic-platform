@@ -444,7 +444,7 @@ config :prismatic_web, PrismaticWeb.Endpoint,
   ],
   # Enterprise WebSocket configuration
   live_view: [
-    signing_salt: System.get_env("LIVE_VIEW_SIGNING_SALT") || "enterprise_salt_change_in_production"
+    signing_salt: System.get_env("LIVE_VIEW_SIGNING_SALT") || "production_salt"
   ]
 
 # Account lockout configuration - production security settings

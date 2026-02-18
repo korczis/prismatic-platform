@@ -28,9 +28,22 @@ defmodule PrismaticWeb.Plugs.RateLimiter do
     }
   end
 
+  # Paths exempt from rate limiting (WebSocket upgrades, health checks)
+  @exempt_paths ["/live", "/socket", "/socket/visitor"]
+
   @spec call(term(), term()) :: term()
   @impl true
   def call(conn, opts) do
+    # Skip rate limiting for WebSocket/LiveView paths to prevent
+    # long-poll reconnection starvation (PLAT-DD-WS-FIX)
+    if Enum.any?(@exempt_paths, &String.starts_with?(conn.request_path, &1)) do
+      conn
+    else
+      do_rate_limit(conn, opts)
+    end
+  end
+
+  defp do_rate_limit(conn, opts) do
     client_id = get_client_id(conn)
     current_time = System.system_time(:second)
 
