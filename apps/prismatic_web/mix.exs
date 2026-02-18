@@ -76,6 +76,7 @@ defmodule PrismaticWeb.MixProject do
       {:prismatic_safety, in_umbrella: true},
       {:prismatic_labs, in_umbrella: true},
       {:prismatic_academy, in_umbrella: true},
+      {:app_ai_drift_web, in_umbrella: true},
       # {:prismatic_storage_ecto, in_umbrella: true},  # Temporarily disabled
       {:jason, "~> 1.2"},
       {:bandit, "~> 1.5"},

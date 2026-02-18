@@ -984,6 +984,7 @@ defmodule PrismaticWeb.Router do
     live "/academy", Academy.DashboardLive, :index
     live "/academy/cases", Academy.CasesLive, :index
     live "/academy/cases/:slug", Academy.CaseLive, :show
+    live "/academy/cases/:slug/lab", Academy.LabLive, :lab
     live "/academy/learn/:type/:slug", Academy.LearnLive, :show
 
     # Glossary - Platform terminology browser
@@ -2081,6 +2082,21 @@ defmodule PrismaticWeb.Router do
 
     # Health check endpoints for deployment validation
     get "/health/ready", Admin.DeployController, :get_health_ready
+  end
+
+  # AI Drift Product API - Enterprise governance endpoints forwarded from AppAiDriftWeb
+  # These routes make AI Drift product endpoints available on the main PrismaticWeb port (8080)
+  # without requiring the standalone AppAiDriftWeb.Endpoint (port 4003) to be running.
+  scope "/api/v1/product", AppAiDriftWeb do
+    pipe_through :api
+
+    get "/contract", ProductController, :contract
+    get "/capabilities", ProductController, :capabilities
+    get "/compliance-frameworks", ProductController, :compliance_frameworks
+    get "/manifest", ProductController, :manifest
+    get "/demo-scenario", ProductController, :demo_scenario
+    get "/telemetry", ProductController, :telemetry
+    get "/compliance/:tenant_id", ProductController, :compliance_overview
   end
 
   # Stripe webhook endpoint (no authentication - Stripe signature verification)
