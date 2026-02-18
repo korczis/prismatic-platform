@@ -412,6 +412,37 @@ bench_results/
 **/*.dll
 **/*.dylib
 
+# ------------------------------------------------------------------------------
+# RUNTIME DATA & EPHEMERAL FILES (2026-02-18 Hardening)
+# ------------------------------------------------------------------------------
+
+# Lean4 verification proofs (auto-generated, 1300+ files)
+**/priv/deduction_verification/
+
+# Metrics history files (ephemeral, regenerated every 5 minutes)
+**/metrics-history-*.json
+
+# Power graph runtime data (generated during operations)
+**/priv/power_graph/
+**/priv/power_graph_kuzu/
+
+# DD case data (runtime investigation data)
+**/priv/data/cases/
+
+# DETS files (Erlang Disk-based ETS, runtime state)
+*.dets
+
+# DuckDB files (runtime analytics database)
+*.duckdb
+*.duckdb.wal
+
+# App-level session context (ephemeral per-app metrics)
+apps/*/.claude/session-context/
+
+# Promo site build artifacts
+sites/promo/test-build/
+sites/promo/package-lock.json
+
 # ==============================================================================
 # END OF .GITIGNORE
 # ==============================================================================
