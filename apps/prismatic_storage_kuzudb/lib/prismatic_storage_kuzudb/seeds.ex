@@ -235,16 +235,31 @@ defmodule PrismaticStorageKuzudb.Seeds do
   Returns entity/edge counts, loaded datasets, and metadata.
   """
   @spec status(adapter(), keyword()) :: {:ok, status_result()} | {:error, term()}
-  def status(_adapter, _opts \\ []) do
-    # Implementation will query KuzuDB for current state
-    # TODO: Implement status checking logic
-    {:ok, %{
-      datasets: [],
-      total_entities: 0,
-      total_edges: 0,
-      last_loaded: nil,
-      schema_version: nil
-    }}
+  def status(adapter, _opts \\ []) do
+    with {:ok, entity_count} <- count_nodes(adapter, "Entity"),
+         {:ok, edge_count} <- count_edges(adapter),
+         {:ok, metadata} <- fetch_seed_metadata(adapter) do
+      {:ok, %{
+        datasets: metadata.datasets,
+        total_entities: entity_count,
+        total_edges: edge_count,
+        last_loaded: metadata.last_loaded,
+        schema_version: metadata.schema_version
+      }}
+    else
+      {:error, reason} ->
+        # KuzuDB may not have tables yet -- return empty status
+        require Logger
+        Logger.debug("[Seeds.status] Query failed (tables may not exist): #{inspect(reason)}")
+
+        {:ok, %{
+          datasets: [],
+          total_entities: 0,
+          total_edges: 0,
+          last_loaded: nil,
+          schema_version: nil
+        }}
+    end
   end
 
   @doc """
@@ -257,10 +272,40 @@ defmodule PrismaticStorageKuzudb.Seeds do
   - `:force` - Skip confirmation prompt (default: false)
   """
   @spec reset(adapter(), keyword()) :: :ok | {:error, term()}
-  def reset(_adapter, _opts \\ []) do
-    # Implementation will drop tables or truncate data
-    # TODO: Implement reset logic
-    :ok
+  def reset(adapter, opts \\ []) do
+    dataset = Keyword.get(opts, :dataset, @default_dataset)
+    keep_schema = Keyword.get(opts, :keep_schema, false)
+
+    :telemetry.execute(
+      [:prismatic_storage_kuzudb, :seed, :reset, :start],
+      %{system_time: System.system_time()},
+      %{dataset: dataset, keep_schema: keep_schema}
+    )
+
+    result =
+      if keep_schema do
+        truncate_seed_data(adapter, dataset)
+      else
+        drop_seed_tables(adapter, dataset)
+      end
+
+    case result do
+      :ok ->
+        :telemetry.execute(
+          [:prismatic_storage_kuzudb, :seed, :reset, :stop],
+          %{},
+          %{dataset: dataset, keep_schema: keep_schema}
+        )
+        :ok
+
+      {:error, reason} ->
+        :telemetry.execute(
+          [:prismatic_storage_kuzudb, :seed, :reset, :error],
+          %{},
+          %{dataset: dataset, error: reason}
+        )
+        {:error, reason}
+    end
   end
 
   # Private helpers
@@ -301,6 +346,109 @@ defmodule PrismaticStorageKuzudb.Seeds do
     else
       # Update SeedMetadata table with completion info
       :ok
+    end
+  end
+
+  # Status helper: count nodes of a given label
+  defp count_nodes(adapter, label) do
+    query = "MATCH (n:#{label}) RETURN count(n) AS cnt"
+
+    case PrismaticStorageKuzudb.query(adapter, query) do
+      {:ok, [%{"cnt" => cnt}]} -> {:ok, cnt}
+      {:ok, []} -> {:ok, 0}
+      {:ok, _other} -> {:ok, 0}
+      {:error, _} = err -> err
+    end
+  end
+
+  # Status helper: count all edges
+  defp count_edges(adapter) do
+    query = "MATCH ()-[r]->() RETURN count(r) AS cnt"
+
+    case PrismaticStorageKuzudb.query(adapter, query) do
+      {:ok, [%{"cnt" => cnt}]} -> {:ok, cnt}
+      {:ok, []} -> {:ok, 0}
+      {:ok, _other} -> {:ok, 0}
+      {:error, _} = err -> err
+    end
+  end
+
+  # Status helper: fetch seed metadata from internal tracking table
+  defp fetch_seed_metadata(adapter) do
+    query = "MATCH (m:SeedMetadata) RETURN m ORDER BY m.loaded_at DESC LIMIT 1"
+
+    case PrismaticStorageKuzudb.query(adapter, query) do
+      {:ok, [%{"m" => metadata}]} ->
+        {:ok, %{
+          datasets: Map.get(metadata, "datasets", []),
+          last_loaded: parse_datetime(Map.get(metadata, "loaded_at")),
+          schema_version: Map.get(metadata, "schema_version")
+        }}
+
+      {:ok, _} ->
+        {:ok, %{datasets: [], last_loaded: nil, schema_version: nil}}
+
+      {:error, _} = err ->
+        err
+    end
+  end
+
+  defp parse_datetime(nil), do: nil
+  defp parse_datetime(dt_string) when is_binary(dt_string) do
+    case DateTime.from_iso8601(dt_string) do
+      {:ok, dt, _offset} -> dt
+      _ -> nil
+    end
+  end
+  defp parse_datetime(%DateTime{} = dt), do: dt
+  defp parse_datetime(_), do: nil
+
+  # Reset helper: truncate data while keeping schema
+  defp truncate_seed_data(adapter, _dataset) do
+    tables = ["Entity", "Company", "Person", "SeedMetadata"]
+    edge_tables = ["OWNS", "CONTROLS", "MANAGES", "RELATED_TO"]
+
+    errors =
+      (edge_tables ++ tables)
+      |> Enum.reduce([], fn table, acc ->
+        case PrismaticStorageKuzudb.query(adapter, "MATCH (n:#{table}) DETACH DELETE n") do
+          {:ok, _} -> acc
+          {:error, reason} -> [{table, reason} | acc]
+        end
+      end)
+
+    case errors do
+      [] -> :ok
+      errs -> {:error, {:truncate_failures, errs}}
+    end
+  end
+
+  # Reset helper: drop tables entirely
+  defp drop_seed_tables(adapter, _dataset) do
+    edge_tables = ["OWNS", "CONTROLS", "MANAGES", "RELATED_TO"]
+    node_tables = ["Entity", "Company", "Person", "SeedMetadata"]
+
+    # Drop edges first (they reference nodes)
+    edge_errors =
+      Enum.reduce(edge_tables, [], fn table, acc ->
+        case PrismaticStorageKuzudb.query(adapter, "DROP REL TABLE IF EXISTS #{table}") do
+          {:ok, _} -> acc
+          {:error, reason} -> [{table, reason} | acc]
+        end
+      end)
+
+    # Then drop nodes
+    node_errors =
+      Enum.reduce(node_tables, [], fn table, acc ->
+        case PrismaticStorageKuzudb.query(adapter, "DROP NODE TABLE IF EXISTS #{table}") do
+          {:ok, _} -> acc
+          {:error, reason} -> [{table, reason} | acc]
+        end
+      end)
+
+    case edge_errors ++ node_errors do
+      [] -> :ok
+      errs -> {:error, {:drop_failures, errs}}
     end
   end
 end
