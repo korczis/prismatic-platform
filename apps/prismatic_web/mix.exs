@@ -59,6 +59,7 @@ defmodule PrismaticWeb.MixProject do
       {:prismatic, in_umbrella: true},
       {:prismatic_dd, in_umbrella: true},
       {:prismatic_perimeter_web, in_umbrella: true},
+      {:prismatic_perimeter, in_umbrella: true},
       {:prismatic_claude, in_umbrella: true},
       {:prismatic_mcp, in_umbrella: true},
       # NOTE: prismatic_audio requires Rust toolchain (rustler) - disabled for Fly.io deployment
