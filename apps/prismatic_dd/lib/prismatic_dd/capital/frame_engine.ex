@@ -48,6 +48,10 @@ defmodule PrismaticDd.Capital.FrameEngine do
 
   alias PrismaticDd.Capital.Frame
 
+  # -- Scoring Version & Parameters --
+
+  @engine_version "1.0.0"
+
   @high_risk_jurisdictions ~w(unknown n/a tbd offshore cayman bermuda bvi panama)
 
   @reputational_keywords ~w(fraud scandal lawsuit criminal indictment embezzlement corruption)
@@ -55,6 +59,122 @@ defmodule PrismaticDd.Capital.FrameEngine do
   @min_confidence_threshold 0.3
   @max_osint_structural_adjustment 40
   @max_osint_reputational_adjustment 35
+
+  # Structural fragility base scores and weights
+  @structural_base 30
+  @structural_no_stakeholders 15
+  @structural_jurisdiction_unclear 12
+  @structural_urgency_critical 15
+  @structural_urgency_urgent 10
+  @structural_capital_over_100m 10
+  @structural_capital_50m_100m 5
+  @structural_transaction_other 8
+  @structural_hypothesis_short 10
+
+  # Reputational instability base scores and weights
+  @reputational_base 20
+  @reputational_no_stakeholders 20
+  @reputational_keyword_per_match 15
+  @reputational_keyword_cap 30
+  @reputational_high_risk_jurisdiction 15
+  @reputational_highly_restricted 10
+  @reputational_divestiture_other 5
+
+  # Recommendation thresholds
+  @recommendation_proceed_threshold 40
+  @recommendation_conditional_threshold 65
+
+  # OSINT scoring weights (per-finding weight, category cap)
+  @osint_legal_structural_weight 8
+  @osint_legal_structural_cap 24
+  @osint_financial_structural_weight 7
+  @osint_financial_structural_cap 20
+  @osint_relationships_structural_weight 6
+  @osint_relationships_structural_cap 16
+  @osint_activity_structural_weight 5
+  @osint_activity_structural_cap 12
+  @osint_reputation_reputational_weight 10
+  @osint_reputation_reputational_cap 30
+  @osint_legal_reputational_weight 6
+  @osint_legal_reputational_cap 16
+  @osint_critical_bonus_per_finding 4
+  @osint_critical_bonus_cap 12
+
+  # Severity multipliers
+  @severity_critical 1.0
+  @severity_high 0.8
+  @severity_medium 0.5
+  @severity_low 0.3
+
+  # Hypothesis length threshold
+  @hypothesis_min_length 80
+
+  # Compile-time scoring hash computation
+  # Covers ALL scoring parameters: bases, weights, thresholds, keyword lists, jurisdictions
+  @scoring_parameters_canonical [
+    {"engine_version", @engine_version},
+    {"structural_base", @structural_base},
+    {"structural_no_stakeholders", @structural_no_stakeholders},
+    {"structural_jurisdiction_unclear", @structural_jurisdiction_unclear},
+    {"structural_urgency_critical", @structural_urgency_critical},
+    {"structural_urgency_urgent", @structural_urgency_urgent},
+    {"structural_capital_over_100m", @structural_capital_over_100m},
+    {"structural_capital_50m_100m", @structural_capital_50m_100m},
+    {"structural_transaction_other", @structural_transaction_other},
+    {"structural_hypothesis_short", @structural_hypothesis_short},
+    {"reputational_base", @reputational_base},
+    {"reputational_no_stakeholders", @reputational_no_stakeholders},
+    {"reputational_keyword_per_match", @reputational_keyword_per_match},
+    {"reputational_keyword_cap", @reputational_keyword_cap},
+    {"reputational_high_risk_jurisdiction", @reputational_high_risk_jurisdiction},
+    {"reputational_highly_restricted", @reputational_highly_restricted},
+    {"reputational_divestiture_other", @reputational_divestiture_other},
+    {"recommendation_proceed_threshold", @recommendation_proceed_threshold},
+    {"recommendation_conditional_threshold", @recommendation_conditional_threshold},
+    {"min_confidence_threshold", @min_confidence_threshold},
+    {"max_osint_structural_adjustment", @max_osint_structural_adjustment},
+    {"max_osint_reputational_adjustment", @max_osint_reputational_adjustment},
+    {"osint_legal_structural", {@osint_legal_structural_weight, @osint_legal_structural_cap}},
+    {"osint_financial_structural", {@osint_financial_structural_weight, @osint_financial_structural_cap}},
+    {"osint_relationships_structural", {@osint_relationships_structural_weight, @osint_relationships_structural_cap}},
+    {"osint_activity_structural", {@osint_activity_structural_weight, @osint_activity_structural_cap}},
+    {"osint_reputation_reputational", {@osint_reputation_reputational_weight, @osint_reputation_reputational_cap}},
+    {"osint_legal_reputational", {@osint_legal_reputational_weight, @osint_legal_reputational_cap}},
+    {"osint_critical_bonus", {@osint_critical_bonus_per_finding, @osint_critical_bonus_cap}},
+    {"severity_multipliers", {@severity_critical, @severity_high, @severity_medium, @severity_low}},
+    {"hypothesis_min_length", @hypothesis_min_length},
+    {"high_risk_jurisdictions", Enum.sort(@high_risk_jurisdictions)},
+    {"reputational_keywords", Enum.sort(@reputational_keywords)}
+  ]
+
+  @scoring_hash @scoring_parameters_canonical
+               |> :erlang.term_to_binary()
+               |> then(&:crypto.hash(:sha256, &1))
+               |> Base.hex_encode32(case: :lower, padding: false)
+
+  @doc """
+  Returns the current engine version (semantic versioning).
+  """
+  @spec engine_version() :: String.t()
+  def engine_version, do: @engine_version
+
+  @doc """
+  Returns the compile-time scoring hash.
+
+  This hash covers all scoring parameters: base scores, weights, thresholds,
+  keyword lists, jurisdiction lists, OSINT adjustment parameters, and severity
+  multipliers. Any change to scoring logic will produce a different hash.
+  """
+  @spec scoring_hash() :: String.t()
+  def scoring_hash, do: @scoring_hash
+
+  @doc """
+  Returns the canonical scoring parameters used to compute the scoring hash.
+
+  Useful for audit inspection to see exactly which parameters are versioned.
+  """
+  @spec scoring_parameters() :: [{String.t(), term()}]
+  def scoring_parameters, do: @scoring_parameters_canonical
 
   @doc """
   Generates a deterministic capital frame from intake parameters.
@@ -126,6 +246,8 @@ defmodule PrismaticDd.Capital.FrameEngine do
     frame = %Frame{
       case_id: case_id,
       generated_at: now,
+      engine_version: @engine_version,
+      scoring_hash: @scoring_hash,
       inputs_hash: hash,
       structural_fragility_score: structural,
       reputational_instability_score: reputational,
@@ -150,6 +272,8 @@ defmodule PrismaticDd.Capital.FrameEngine do
       },
       %{
         case_id: case_id,
+        engine_version: @engine_version,
+        scoring_hash: @scoring_hash,
         inputs_hash: hash,
         recommendation: recommendation,
         insufficiency: insufficient,
@@ -200,18 +324,17 @@ defmodule PrismaticDd.Capital.FrameEngine do
   @spec compute_structural_fragility(map()) :: non_neg_integer()
   def compute_structural_fragility(intake) do
     n = normalize(intake)
-    base = 30
 
     adjustments = [
-      if(stakeholders_missing?(n), do: 15, else: 0),
-      if(jurisdiction_unclear?(n), do: 12, else: 0),
+      if(stakeholders_missing?(n), do: @structural_no_stakeholders, else: 0),
+      if(jurisdiction_unclear?(n), do: @structural_jurisdiction_unclear, else: 0),
       urgency_structural_adjustment(n),
       capital_size_structural_adjustment(n),
-      if(n.transaction_type == :other, do: 8, else: 0),
-      if(hypothesis_short?(n), do: 10, else: 0)
+      if(n.transaction_type == :other, do: @structural_transaction_other, else: 0),
+      if(hypothesis_short?(n), do: @structural_hypothesis_short, else: 0)
     ]
 
-    clamp(base + Enum.sum(adjustments), 0, 100)
+    clamp(@structural_base + Enum.sum(adjustments), 0, 100)
   end
 
   @doc """
@@ -220,17 +343,16 @@ defmodule PrismaticDd.Capital.FrameEngine do
   @spec compute_reputational_instability(map()) :: non_neg_integer()
   def compute_reputational_instability(intake) do
     n = normalize(intake)
-    base = 20
 
     adjustments = [
-      if(stakeholders_missing?(n), do: 20, else: 0),
+      if(stakeholders_missing?(n), do: @reputational_no_stakeholders, else: 0),
       reputational_keyword_adjustment(n),
-      if(high_risk_jurisdiction?(n), do: 15, else: 0),
-      if(n.confidentiality_level == :highly_restricted, do: 10, else: 0),
-      if(n.transaction_type in [:divestiture, :other], do: 5, else: 0)
+      if(high_risk_jurisdiction?(n), do: @reputational_high_risk_jurisdiction, else: 0),
+      if(n.confidentiality_level == :highly_restricted, do: @reputational_highly_restricted, else: 0),
+      if(n.transaction_type in [:divestiture, :other], do: @reputational_divestiture_other, else: 0)
     ]
 
-    clamp(base + Enum.sum(adjustments), 0, 100)
+    clamp(@reputational_base + Enum.sum(adjustments), 0, 100)
   end
 
   # OSINT Enhancement Functions
@@ -291,23 +413,23 @@ defmodule PrismaticDd.Capital.FrameEngine do
   end
 
   defp compute_osint_structural(findings) do
-    legal = findings |> filter_by_category(:legal) |> score_findings(8, 24)
-    financial = findings |> filter_by_category(:financial) |> score_findings(7, 20)
-    relationships = findings |> filter_by_category(:relationships) |> score_findings(6, 16)
-    activity = findings |> filter_by_category(:activity) |> score_findings(5, 12)
+    legal = findings |> filter_by_category(:legal) |> score_findings(@osint_legal_structural_weight, @osint_legal_structural_cap)
+    financial = findings |> filter_by_category(:financial) |> score_findings(@osint_financial_structural_weight, @osint_financial_structural_cap)
+    relationships = findings |> filter_by_category(:relationships) |> score_findings(@osint_relationships_structural_weight, @osint_relationships_structural_cap)
+    activity = findings |> filter_by_category(:activity) |> score_findings(@osint_activity_structural_weight, @osint_activity_structural_cap)
 
     min(legal + financial + relationships + activity, @max_osint_structural_adjustment)
   end
 
   defp compute_osint_reputational(findings) do
-    reputation = findings |> filter_by_category(:reputation) |> score_findings(10, 30)
-    legal = findings |> filter_by_category(:legal) |> score_findings(6, 16)
+    reputation = findings |> filter_by_category(:reputation) |> score_findings(@osint_reputation_reputational_weight, @osint_reputation_reputational_cap)
+    legal = findings |> filter_by_category(:legal) |> score_findings(@osint_legal_reputational_weight, @osint_legal_reputational_cap)
 
     critical_bonus =
       findings
       |> Enum.filter(fn f -> get_finding_field(f, :risk_level, :low) == :critical end)
       |> length()
-      |> then(&min(&1 * 4, 12))
+      |> then(&min(&1 * @osint_critical_bonus_per_finding, @osint_critical_bonus_cap))
 
     min(reputation + legal + critical_bonus, @max_osint_reputational_adjustment)
   end
@@ -329,11 +451,11 @@ defmodule PrismaticDd.Capital.FrameEngine do
     |> min(cap)
   end
 
-  defp severity_multiplier(:critical), do: 1.0
-  defp severity_multiplier(:high), do: 0.8
-  defp severity_multiplier(:medium), do: 0.5
-  defp severity_multiplier(:low), do: 0.3
-  defp severity_multiplier(_), do: 0.3
+  defp severity_multiplier(:critical), do: @severity_critical
+  defp severity_multiplier(:high), do: @severity_high
+  defp severity_multiplier(:medium), do: @severity_medium
+  defp severity_multiplier(:low), do: @severity_low
+  defp severity_multiplier(_), do: @severity_low
 
   defp build_osint_red_flags(findings) do
     findings
@@ -498,8 +620,8 @@ defmodule PrismaticDd.Capital.FrameEngine do
     avg = div(structural + reputational, 2)
 
     cond do
-      avg <= 40 -> :proceed
-      avg <= 65 -> :proceed_with_conditions
+      avg <= @recommendation_proceed_threshold -> :proceed
+      avg <= @recommendation_conditional_threshold -> :proceed_with_conditions
       true -> :halt
     end
   end
@@ -750,27 +872,27 @@ defmodule PrismaticDd.Capital.FrameEngine do
     n.jurisdiction in @high_risk_jurisdictions
   end
 
-  defp hypothesis_short?(n), do: String.length(n.risk_hypothesis) < 80
+  defp hypothesis_short?(n), do: String.length(n.risk_hypothesis) < @hypothesis_min_length
 
   defp urgency_structural_adjustment(n) do
     case n.urgency_level do
-      :critical -> 15
-      :urgent -> 10
+      :critical -> @structural_urgency_critical
+      :urgent -> @structural_urgency_urgent
       _ -> 0
     end
   end
 
   defp capital_size_structural_adjustment(n) do
     case n.capital_size_range do
-      :over_100m -> 10
-      :range_50m_100m -> 5
+      :over_100m -> @structural_capital_over_100m
+      :range_50m_100m -> @structural_capital_50m_100m
       _ -> 0
     end
   end
 
   defp reputational_keyword_adjustment(n) do
     count = length(find_reputational_keywords(n))
-    min(count * 15, 30)
+    min(count * @reputational_keyword_per_match, @reputational_keyword_cap)
   end
 
   defp reputational_keywords_present?(n), do: find_reputational_keywords(n) != []

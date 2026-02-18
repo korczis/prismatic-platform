@@ -224,9 +224,8 @@ defmodule PrismaticApi.Discovery.Inspector do
     before_count = Registry.count()
     before_endpoints = Registry.all_endpoints() |> Enum.map(&{&1.app_name, &1.action_name})
 
-    Registry.rescan()
-    # Allow time for async rescan
-    Process.sleep(100)
+    # Synchronous rescan for accurate comparison
+    Registry.rescan_sync()
 
     after_count = Registry.count()
     after_endpoints = Registry.all_endpoints() |> Enum.map(&{&1.app_name, &1.action_name})

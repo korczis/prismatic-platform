@@ -65,6 +65,11 @@ defmodule PrismaticApi.Discovery.Registry do
     GenServer.cast(__MODULE__, :rescan)
   end
 
+  @spec rescan_sync() :: :ok
+  def rescan_sync do
+    GenServer.call(__MODULE__, :rescan, 30_000)
+  end
+
   # Server callbacks
 
   @impl true
@@ -86,6 +91,14 @@ defmodule PrismaticApi.Discovery.Registry do
     endpoints = PrismaticApi.Discovery.Scanner.scan_all()
     populate_ets(endpoints)
     {:noreply, %{state | scan_count: state.scan_count + 1}}
+  end
+
+  @impl true
+  def handle_call(:rescan, _from, state) do
+    endpoints = PrismaticApi.Discovery.Scanner.scan_all()
+    populate_ets(endpoints)
+    new_state = %{state | scan_count: state.scan_count + 1}
+    {:reply, :ok, new_state}
   end
 
   defp populate_ets(endpoints) do

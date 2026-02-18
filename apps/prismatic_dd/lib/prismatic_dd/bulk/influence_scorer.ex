@@ -23,8 +23,11 @@ defmodule PrismaticDd.Bulk.InfluenceScorer do
 
   require Logger
 
-  alias Prismatic.Investigations.GraphInferenceEngine
   alias PrismaticDd.Graph.Store, as: GraphStore
+
+  # GraphInferenceEngine lives in :prismatic which depends on :prismatic_dd.
+  # To avoid a circular compile-time dependency we invoke it dynamically.
+  @graph_inference_engine Prismatic.Investigations.GraphInferenceEngine
 
   @type scoring_result :: %{
           scored_entities: non_neg_integer(),
@@ -232,13 +235,19 @@ defmodule PrismaticDd.Bulk.InfluenceScorer do
     {unified_entities, unified_relationships} =
       build_unified_graph(entities_map, relationships)
 
-    case GraphInferenceEngine.analyze_graph(unified_entities, unified_relationships,
-           community_detection: community_detection,
-           influence_analysis: true,
-           anomaly_detection: anomaly_detection,
-           temporal_analysis: false,
-           path_analysis: false
-         ) do
+    inference_opts = [
+      community_detection: community_detection,
+      influence_analysis: true,
+      anomaly_detection: anomaly_detection,
+      temporal_analysis: false,
+      path_analysis: false
+    ]
+
+    case apply(@graph_inference_engine, :analyze_graph, [
+           unified_entities,
+           unified_relationships,
+           inference_opts
+         ]) do
       {:ok, inference_result} ->
         persisted_count = persist_scores(inference_result)
 

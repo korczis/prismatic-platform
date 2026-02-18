@@ -39,5 +39,9 @@ done
 echo "[INFO] Running database migrations..."
 ./bin/prismatic eval "Prismatic.Release.migrate()"
 
-echo "[SUCCESS] Migration completed successfully!"
+# Run seeds (idempotent)
+echo "[INFO] Running database seeds..."
+./bin/prismatic eval "Prismatic.Release.seed()"
+
+echo "[SUCCESS] Migration and seeding completed successfully!"
 echo "========================================================================"

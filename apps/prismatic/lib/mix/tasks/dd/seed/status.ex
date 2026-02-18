@@ -49,21 +49,8 @@ defmodule Mix.Tasks.Dd.Seed.Status do
   end
 
   defp fetch_group_status(group) do
-    case PrismaticDd.Bulk.Orchestrator.group_status(group) do
-      {:ok, status} ->
-        status
-
-      {:error, _reason} ->
-        %{
-          group: group,
-          total: 0,
-          pending: 0,
-          loaded: 0,
-          investigated: 0,
-          scored: 0,
-          failed: 0
-        }
-    end
+    {:ok, status} = PrismaticDd.Bulk.Orchestrator.group_status(group)
+    status
   end
 
   defp render_table(shell, statuses) do

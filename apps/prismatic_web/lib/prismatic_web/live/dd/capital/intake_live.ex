@@ -132,9 +132,9 @@ defmodule PrismaticWeb.DD.Capital.IntakeLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="max-w-3xl mx-auto py-8 px-4">
+    <div class="max-w-3xl mx-auto py-4 sm:py-8 px-3 sm:px-4">
       <!-- Progress Bar -->
-      <div class="mb-8">
+      <div class="mb-6 sm:mb-8">
         <div class="flex items-center justify-between mb-2">
           <span class={"text-sm font-medium #{if @step >= 0, do: "text-gray-900", else: "text-gray-400"}"}>
             Scope

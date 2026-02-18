@@ -425,24 +425,72 @@ count = HyperLogLog.count(hll)  # ~2-3% error
 - [x] Non-Conclusion Registry (#1401)
 - [x] Alert Router (#1402)
 
-### Phase 4 - Integration (Pending)
-- [ ] REST API endpoints
-- [ ] Webhook HTTP dispatch
-- [ ] Dashboard connection
-- [ ] Database persistence
+### Phase 4 - Enterprise API Contract (100%) ✅
+- [x] REST API endpoints (Swagger/OpenAPI)
+- [x] Enterprise controller with compliance, oversight, risk management
+- [x] Rate limiting (standard/high-throughput/enterprise tiers)
+- [x] API key authentication with RBAC scopes
+
+### Phase 5 - Standalone Product Positioning (100%) ✅
+- [x] Enterprise API Contract (`AppAiDrift.Product.Contract`)
+- [x] Product Facade (`AppAiDrift.Product.Facade`)
+- [x] DD Pipeline Integration (`AppAiDrift.Product.DDPipeline`)
+- [x] Immutable report artifacts with SHA-512 Merkle proofs
+- [x] Replay mode for audit verification
+- [x] Deterministic batch processing
+- [x] Confidence levels on every response
+- [x] Compliance mapping: EU AI Act, ISO 42001, NIST AI RMF, SOC 2
+- [x] Enterprise demo scenario specification
+- [x] Product information API endpoints
+
+## Product Architecture
+
+### Positioning
+
+**"The only audit-grade AI governance layer with statistical correction"**
+
+AI Drift is the flagship product of the Prismatic Platform:
+- **DD Engine** = powered by Drift (drift assessment for investigations)
+- **Capital Scoring** = protected by Drift (risk-aware scoring adjustment)
+- **Web UI** = Drift Command Center (read-only consumer)
+
+### Integration Points
+
+| Module | Purpose | Consumer |
+|--------|---------|----------|
+| `AppAiDrift.Product.Facade` | Unified product entry point | DD, Capital, Web UI |
+| `AppAiDrift.Product.Contract` | Enterprise API specification | External integrations |
+| `AppAiDrift.Product.DDPipeline` | Immutable artifacts + replay | DD Engine, Auditors |
+
+### Product API Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/v1/product/contract` | Enterprise API contract |
+| GET | `/api/v1/product/capabilities` | Product capabilities with status |
+| GET | `/api/v1/product/compliance-frameworks` | Compliance framework mappings |
+| GET | `/api/v1/product/manifest` | Complete product manifest |
+| GET | `/api/v1/product/demo-scenario` | Enterprise demo walkthrough |
+| GET | `/api/v1/product/telemetry` | Real-time subsystem telemetry |
+| GET | `/api/v1/product/compliance/:tenant_id` | Per-tenant compliance overview |
+
+### Tests
+
+81 product-specific tests covering Contract, Facade, and DDPipeline.
 
 ## Related Documentation
 
 - [Main Project](../../CLAUDE.md)
-- [AI Drift Web](../ai_drift_web/CLAUDE.md)
+- [AI Drift Web](../app_ai_drift_web/CLAUDE.md)
 - [Prismatic Core](../prismatic_core/CLAUDE.md)
+- [DD Engine](../prismatic_dd/CLAUDE.md)
 
 ---
 
-**Built for AI governance. Drift detection at scale.**
+**The only audit-grade AI governance layer with statistical correction.**
 
-*AI Drift v0.1.0 | MVP Infrastructure*
-*Last Updated: 2026-01-30*
+*AI Drift v2.0.0 | Enterprise Governance Product*
+*Last Updated: 2026-02-18*
 
 ---
 

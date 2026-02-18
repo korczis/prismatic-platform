@@ -10,6 +10,8 @@ defmodule PrismaticDd.Capital.Frame do
 
   - `case_id` - Reference to the parent case
   - `generated_at` - UTC timestamp of generation
+  - `engine_version` - Semantic version of the FrameEngine that produced this frame
+  - `scoring_hash` - SHA-256 of scoring parameters (weights, thresholds, keyword lists)
   - `inputs_hash` - SHA-256 of normalized intake payload (determinism proof)
   - `structural_fragility_score` - 0..100 structural risk assessment
   - `reputational_instability_score` - 0..100 reputational risk assessment
@@ -51,6 +53,8 @@ defmodule PrismaticDd.Capital.Frame do
   @type t :: %__MODULE__{
           case_id: String.t(),
           generated_at: DateTime.t(),
+          engine_version: String.t(),
+          scoring_hash: String.t(),
           inputs_hash: String.t(),
           structural_fragility_score: non_neg_integer(),
           reputational_instability_score: non_neg_integer(),
@@ -69,6 +73,8 @@ defmodule PrismaticDd.Capital.Frame do
   @enforce_keys [
     :case_id,
     :generated_at,
+    :engine_version,
+    :scoring_hash,
     :inputs_hash,
     :structural_fragility_score,
     :reputational_instability_score,
@@ -84,6 +90,8 @@ defmodule PrismaticDd.Capital.Frame do
   defstruct [
     :case_id,
     :generated_at,
+    :engine_version,
+    :scoring_hash,
     :inputs_hash,
     :structural_fragility_score,
     :reputational_instability_score,
@@ -109,6 +117,8 @@ defmodule PrismaticDd.Capital.Frame do
     base = %{
       case_id: frame.case_id,
       generated_at: DateTime.to_iso8601(frame.generated_at),
+      engine_version: frame.engine_version,
+      scoring_hash: frame.scoring_hash,
       inputs_hash: frame.inputs_hash,
       structural_fragility_score: frame.structural_fragility_score,
       reputational_instability_score: frame.reputational_instability_score,
@@ -144,6 +154,8 @@ defmodule PrismaticDd.Capital.Frame do
     %__MODULE__{
       case_id: get_val(data, :case_id),
       generated_at: parse_datetime(get_val(data, :generated_at)),
+      engine_version: get_val(data, :engine_version) || "0.0.0",
+      scoring_hash: get_val(data, :scoring_hash) || "unknown",
       inputs_hash: get_val(data, :inputs_hash),
       structural_fragility_score: get_val(data, :structural_fragility_score),
       reputational_instability_score: get_val(data, :reputational_instability_score),

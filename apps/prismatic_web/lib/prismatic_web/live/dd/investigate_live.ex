@@ -250,22 +250,22 @@ defmodule PrismaticWeb.DD.InvestigateLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950 p-6">
+    <div class="min-h-screen bg-gray-950 px-3 py-4 sm:px-4 md:p-6">
       <!-- Back link -->
       <.link
         navigate={~p"/dd/cases/#{@case_data.id}"}
-        class="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-white mb-4"
+        class="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-white mb-3 sm:mb-4"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
         </svg>
         Back to Case
       </.link>
-      
+
     <!-- Case Header -->
-      <div class="mb-6">
-        <h1 class="text-2xl font-bold text-white">{@case_data.name}</h1>
-        <div class="flex items-center gap-3 mt-2">
+      <div class="mb-4 sm:mb-6">
+        <h1 class="text-xl sm:text-2xl font-bold text-white break-words">{@case_data.name}</h1>
+        <div class="flex items-center gap-2 sm:gap-3 mt-2 flex-wrap">
           <span class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
             {Case.status_label(@case_data.status)}
           </span>
@@ -281,7 +281,7 @@ defmodule PrismaticWeb.DD.InvestigateLive do
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         <!-- Left Column: Selection -->
         <div class="lg:col-span-1 space-y-6">
           <!-- Entity Selection -->

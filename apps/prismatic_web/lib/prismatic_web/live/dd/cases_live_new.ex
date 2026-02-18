@@ -669,8 +669,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   @impl true
   def render(%{view: :new} = assigns) do
     ~H"""
-    <div class="p-6 bg-gray-950 min-h-screen">
-      <nav class="mb-6">
+    <div class="px-3 py-4 sm:px-4 md:p-6 bg-gray-950 min-h-screen">
+      <nav class="mb-4 sm:mb-6">
         <ol class="flex items-center space-x-2 text-sm">
           <li>
             <.link navigate={~p"/dd"} class="text-blue-400 hover:underline hover:text-blue-300">DD</.link>
@@ -685,9 +685,9 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       </nav>
 
       <div class="max-w-2xl">
-        <h1 class="text-2xl font-bold text-white mb-6">Create New Case</h1>
+        <h1 class="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6">Create New Case</h1>
 
-        <form phx-submit="create_case" class="bg-white/[0.03] rounded-lg shadow p-6 space-y-4">
+        <form phx-submit="create_case" class="bg-white/[0.03] rounded-lg shadow p-4 sm:p-6 space-y-4">
           <div>
             <label class="block text-sm font-medium text-gray-300 mb-1">
               Case Name *
@@ -696,8 +696,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               type="text"
               name="name"
               required
-              placeholder="e.g., REDACTED Network Analysis"
-              class="w-full rounded-lg border-white/10 bg-white/5 text-white"
+              placeholder="e.g., Network Analysis"
+              class="w-full rounded-lg border-white/10 bg-white/5 text-white text-base sm:text-sm"
             />
           </div>
 
@@ -709,18 +709,18 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               name="description"
               rows="3"
               placeholder="Investigation scope and objectives..."
-              class="w-full rounded-lg border-white/10 bg-white/5 text-white"
+              class="w-full rounded-lg border-white/10 bg-white/5 text-white text-base sm:text-sm"
             ></textarea>
           </div>
 
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-medium text-gray-300 mb-1">
                 Status
               </label>
               <select
                 name="status"
-                class="w-full rounded-lg border-white/10 bg-white/5 text-white"
+                class="w-full rounded-lg border-white/10 bg-white/5 text-white text-base sm:text-sm"
               >
                 <option value="draft">Draft</option>
                 <option value="active">Active</option>
@@ -735,7 +735,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               </label>
               <select
                 name="risk_level"
-                class="w-full rounded-lg border-white/10 bg-white/5 text-white"
+                class="w-full rounded-lg border-white/10 bg-white/5 text-white text-base sm:text-sm"
               >
                 <option value="unknown">Unknown</option>
                 <option value="low">Low</option>
@@ -754,18 +754,18 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               type="text"
               name="tags"
               placeholder="fintech, czech, network-analysis"
-              class="w-full rounded-lg border-white/10 bg-white/5 text-white"
+              class="w-full rounded-lg border-white/10 bg-white/5 text-white text-base sm:text-sm"
             />
           </div>
 
-          <div class="flex justify-end gap-3 pt-4">
+          <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3 pt-4">
             <.link
               navigate={~p"/dd/cases"}
-              class="px-4 py-2 text-gray-300 hover:bg-white/5 rounded-lg"
+              class="px-4 py-2.5 sm:py-2 text-gray-300 hover:bg-white/5 rounded-lg text-center"
             >
               Cancel
             </.link>
-            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            <button type="submit" class="px-4 py-2.5 sm:py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
               Create Case
             </button>
           </div>
@@ -1152,7 +1152,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       </div>
       
     <!-- Tab Content -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6" id="tab-content" phx-hook="FileDownload">
+      <div class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-4 md:p-6" id="tab-content" phx-hook="FileDownload">
         <!-- Section Header: Summary + Export -->
         <.section_header
           tab={@active_tab}
@@ -1200,10 +1200,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-950 min-h-screen">
+    <div class="px-3 py-4 sm:px-4 md:p-6 bg-gray-950 min-h-screen">
       <.platform_quick_links active={:dd} />
       <!-- Header -->
-      <div class="mb-6 flex items-center justify-between">
+      <div class="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <nav class="mb-2">
             <ol class="flex items-center space-x-2 text-sm">
@@ -1225,7 +1225,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       </div>
       
     <!-- Filter + Search -->
-      <div class="mb-4 flex gap-4 items-center">
+      <div class="mb-4 flex flex-col sm:flex-row gap-2 sm:gap-4 sm:items-center">
         <select
           phx-change="filter_status"
           name="status"
@@ -1275,12 +1275,47 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           </.link>
         </div>
       <% else %>
-        <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+        <!-- Mobile Card Layout -->
+        <div class="space-y-2 sm:hidden">
+          <%= for c <- @cases do %>
+            <.link
+              navigate={~p"/dd/cases/#{c.id}"}
+              class="block bg-white/[0.03] rounded-lg p-4 hover:bg-white/[0.05] active:scale-[0.99] transition-all"
+            >
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <h3 class="font-medium text-blue-400 text-sm leading-tight break-words min-w-0">
+                  {c.name}
+                </h3>
+                <button
+                  phx-click="delete_case"
+                  phx-value-id={c.id}
+                  data-confirm="Delete this case?"
+                  class="text-red-400 hover:text-red-300 text-xs flex-shrink-0 p-1"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+              <%= if c.description != "" do %>
+                <p class="text-xs text-gray-500 mb-2 line-clamp-2">{c.description}</p>
+              <% end %>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class={case_status_badge(c.status)}>{Case.status_label(c.status)}</span>
+                <span class={case_risk_badge(c.risk_level)}>{Case.risk_label(c.risk_level)}</span>
+                <span class="text-xs text-gray-500">{length(c.entity_ids)} entities</span>
+                <span class="text-xs text-gray-600 ml-auto">{format_date(c.updated_at)}</span>
+              </div>
+            </.link>
+          <% end %>
+        </div>
+        <!-- Desktop Table Layout -->
+        <div class="hidden sm:block bg-white/[0.03] rounded-lg shadow overflow-hidden">
           <table class="min-w-full divide-y divide-white/5">
             <thead class="bg-gray-950">
               <tr>
                 <th
-                  class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-200"
+                  class="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-200"
                   phx-click="sort_cases"
                   phx-value-field="name"
                 >
@@ -1297,9 +1332,9 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                     <% end %>
                   </span>
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase">Entities</th>
+                <th class="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase">Entities</th>
                 <th
-                  class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-200"
+                  class="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-200"
                   phx-click="sort_cases"
                   phx-value-field="status"
                 >
@@ -1317,7 +1352,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   </span>
                 </th>
                 <th
-                  class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-200"
+                  class="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-200"
                   phx-click="sort_cases"
                   phx-value-field="risk_level"
                 >
@@ -1335,7 +1370,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   </span>
                 </th>
                 <th
-                  class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-200"
+                  class="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-200"
                   phx-click="sort_cases"
                   phx-value-field="updated_at"
                 >
@@ -1352,13 +1387,13 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                     <% end %>
                   </span>
                 </th>
-                <th class="px-6 py-3 text-right text-xs font-medium text-gray-400 uppercase">Actions</th>
+                <th class="px-4 md:px-6 py-3 text-right text-xs font-medium text-gray-400 uppercase">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-white/5">
               <%= for c <- @cases do %>
                 <tr class="hover:bg-white/5">
-                  <td class="px-6 py-4">
+                  <td class="px-4 md:px-6 py-4">
                     <.link
                       navigate={~p"/dd/cases/#{c.id}"}
                       class="font-medium text-blue-400 hover:underline hover:text-blue-300"
@@ -1369,19 +1404,19 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                       {c.description |> String.slice(0, 50)}...
                     </div>
                   </td>
-                  <td class="px-6 py-4 text-white">
+                  <td class="px-4 md:px-6 py-4 text-white">
                     {length(c.entity_ids)}
                   </td>
-                  <td class="px-6 py-4">
+                  <td class="px-4 md:px-6 py-4">
                     <span class={case_status_badge(c.status)}>{Case.status_label(c.status)}</span>
                   </td>
-                  <td class="px-6 py-4">
+                  <td class="px-4 md:px-6 py-4">
                     <span class={case_risk_badge(c.risk_level)}>{Case.risk_label(c.risk_level)}</span>
                   </td>
-                  <td class="px-6 py-4 text-sm text-gray-400">
+                  <td class="px-4 md:px-6 py-4 text-sm text-gray-400">
                     {format_date(c.updated_at)}
                   </td>
-                  <td class="px-6 py-4 text-right">
+                  <td class="px-4 md:px-6 py-4 text-right">
                     <button
                       phx-click="delete_case"
                       phx-value-id={c.id}
@@ -1409,9 +1444,9 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     assigns = assign(assigns, :summary, summary)
 
     ~H"""
-    <div class="flex items-center justify-between mb-5 pb-3 border-b border-white/5">
-      <p class="text-sm text-gray-500">{@summary}</p>
-      <div class="relative ml-4" id={"export-menu-#{@tab}"}>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 sm:mb-5 pb-3 border-b border-white/5">
+      <p class="text-xs sm:text-sm text-gray-500">{@summary}</p>
+      <div class="relative sm:ml-4 self-end sm:self-auto" id={"export-menu-#{@tab}"}>
         <button
           type="button"
           phx-click={JS.toggle(to: "#export-dropdown-#{@tab}")}
@@ -3417,7 +3452,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
   defp tab_class(active, tab) do
     base =
-      "inline-flex items-center gap-2 px-4 py-3 border-b-2 text-sm font-medium whitespace-nowrap transition-all duration-200"
+      "inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2.5 sm:py-3 border-b-2 text-xs sm:text-sm font-medium whitespace-nowrap transition-all duration-200"
 
     if active == tab do
       "#{base} border-blue-500 text-blue-400 bg-blue-500/5"

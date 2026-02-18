@@ -170,6 +170,8 @@ defmodule PrismaticDd.Case.Store do
     # Persist to disk
     case persist_to_disk(case_data) do
       :ok ->
+        # Write-through to PostgreSQL if enabled
+        write_through_case(case_data)
         {:reply, {:ok, case_data}, state}
 
       {:error, reason} ->
@@ -368,6 +370,18 @@ defmodule PrismaticDd.Case.Store do
 
       {:error, reason} ->
         Logger.warning("[CaseStore] Failed to read #{path}: #{inspect(reason)}")
+    end
+  end
+
+  defp write_through_case(case_data) do
+    alias PrismaticDd.Persistence.WriteThrough
+
+    if WriteThrough.enabled?() do
+      case WriteThrough.upsert_case(case_data) do
+        {:ok, _record} -> :ok
+        {:error, reason} -> Logger.warning("[CaseStore] PostgreSQL write-through failed: #{inspect(reason)}")
+        :disabled -> :ok
+      end
     end
   end
 end

@@ -187,11 +187,7 @@ defmodule PrismaticDd.Bulk.PowerGraphBridge do
           {:ok, _ref} ->
             rel_maps = extract_relationships(dd_entity)
 
-            rels_created =
-              case create_relationships(rel_maps) do
-                {:ok, count} -> count
-                {:error, _} -> 0
-              end
+            {:ok, rels_created} = create_relationships(rel_maps)
 
             {ok_count + 1, fail_count, rel_count + rels_created}
 

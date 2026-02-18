@@ -116,6 +116,8 @@ defmodule PrismaticDd.Entity.Store do
     # Persist to disk
     case persist_to_disk(entity) do
       :ok ->
+        # Write-through to PostgreSQL if enabled
+        write_through_entity(entity)
         {:reply, {:ok, entity}, state}
 
       {:error, reason} ->
@@ -206,6 +208,18 @@ defmodule PrismaticDd.Entity.Store do
 
       {:error, reason} ->
         Logger.warning("[EntityStore] Failed to read #{path}: #{inspect(reason)}")
+    end
+  end
+
+  defp write_through_entity(entity) do
+    if PrismaticDd.Persistence.WriteThrough.enabled?() do
+      group = get_in(entity.metadata, ["group"]) || get_in(entity.attributes, ["group"])
+
+      case PrismaticDd.Persistence.WriteThrough.upsert_entity(entity, group) do
+        {:ok, _record} -> :ok
+        {:error, reason} -> Logger.warning("[EntityStore] PostgreSQL write-through failed: #{inspect(reason)}")
+        :disabled -> :ok
+      end
     end
   end
 end

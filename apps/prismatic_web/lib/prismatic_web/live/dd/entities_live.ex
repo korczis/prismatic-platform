@@ -622,8 +622,8 @@ defmodule PrismaticWeb.DD.EntitiesLive do
   @impl true
   def render(%{view: :new} = assigns) do
     ~H"""
-    <div class="p-6 bg-gray-950 min-h-screen">
-      <nav class="mb-6">
+    <div class="px-3 py-4 sm:px-4 md:p-6 bg-gray-950 min-h-screen">
+      <nav class="mb-4 sm:mb-6">
         <ol class="flex items-center space-x-2 text-sm">
           <li>
             <.link navigate={~p"/dd"} class="text-blue-600 hover:underline text-blue-400">DD</.link>
@@ -638,9 +638,9 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       </nav>
 
       <div class="max-w-2xl">
-        <h1 class="text-2xl font-bold text-white mb-6">Create New Entity</h1>
+        <h1 class="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6">Create New Entity</h1>
 
-        <form phx-submit="create_entity" class="bg-white/[0.03] rounded-lg shadow p-6 space-y-4">
+        <form phx-submit="create_entity" class="bg-white/[0.03] rounded-lg shadow p-4 sm:p-6 space-y-4">
           <div>
             <label class="block text-sm font-medium text-gray-300 mb-1">
               Entity Type *
@@ -703,9 +703,9 @@ defmodule PrismaticWeb.DD.EntitiesLive do
   @impl true
   def render(%{view: :detail} = assigns) do
     ~H"""
-    <div class="p-6 bg-gray-950 min-h-screen">
+    <div class="px-3 py-4 sm:px-4 md:p-6 bg-gray-950 min-h-screen">
       <!-- Breadcrumb -->
-      <nav class="mb-6">
+      <nav class="mb-4 sm:mb-6">
         <ol class="flex items-center space-x-2 text-sm">
           <li>
             <.link navigate={~p"/dd"} class="text-blue-600 hover:underline text-blue-400">DD</.link>
@@ -720,8 +720,8 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       </nav>
       
     <!-- Header Card -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
-        <div class="flex items-start justify-between">
+      <div class="bg-white/[0.03] rounded-lg shadow p-4 sm:p-6 mb-4 sm:mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
           <div class="flex items-center gap-4">
             <span class={entity_icon_class(@entity.type) <> " text-3xl"}>{entity_icon(@entity.type)}</span>
             <div>
@@ -874,24 +874,24 @@ defmodule PrismaticWeb.DD.EntitiesLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-950 min-h-screen">
+    <div class="px-3 py-4 sm:px-4 md:p-6 bg-gray-950 min-h-screen">
       <!-- Header -->
-      <div class="mb-6 flex items-center justify-between">
+      <div class="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <nav class="mb-2">
             <ol class="flex items-center space-x-2 text-sm">
               <li>
-                <.link navigate={~p"/dd"} class="text-blue-600 hover:underline text-blue-400">DD</.link>
+                <.link navigate={~p"/dd"} class="text-blue-400 hover:underline">DD</.link>
               </li>
               <li class="text-gray-500">/</li>
               <li class="text-gray-300">Entities</li>
             </ol>
           </nav>
-          <h1 class="text-3xl font-bold text-white">Entities</h1>
+          <h1 class="text-2xl sm:text-3xl font-bold text-white">Entities</h1>
         </div>
         <.link
           navigate={~p"/dd/entities/new"}
-          class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow"
+          class="px-4 py-2.5 sm:py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow text-center sm:text-left"
         >
           + New Entity
         </.link>

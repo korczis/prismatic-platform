@@ -245,13 +245,13 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950 p-6">
+    <div class="min-h-screen bg-gray-950 px-3 py-4 sm:px-4 md:p-6">
       <div class="max-w-7xl mx-auto">
         <!-- Header -->
-        <div class="flex items-center justify-between mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 sm:mb-6">
           <div>
-            <h1 class="text-2xl font-bold text-white">DD Investigation</h1>
-            <p class="text-sm text-gray-400 mt-1">
+            <h1 class="text-xl sm:text-2xl font-bold text-white">DD Investigation</h1>
+            <p class="text-xs sm:text-sm text-gray-400 mt-1">
               Investigate any target -- company, person, domain, email, or IP address
             </p>
           </div>
@@ -271,7 +271,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
           </div>
         <% end %>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
           <!-- Left Column: Input & Source Selection -->
           <div class="lg:col-span-1 space-y-4">
             <!-- Target Input -->

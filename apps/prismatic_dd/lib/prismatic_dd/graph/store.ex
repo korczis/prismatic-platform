@@ -176,6 +176,9 @@ defmodule PrismaticDd.Graph.Store do
     # Persist to disk
     persist_to_disk()
 
+    # Write-through to PostgreSQL if enabled
+    write_through_relationship(rel)
+
     {:reply, {:ok, rel}, state}
   end
 
@@ -276,6 +279,16 @@ defmodule PrismaticDd.Graph.Store do
 
       [] ->
         :ok
+    end
+  end
+
+  defp write_through_relationship(rel) do
+    if PrismaticDd.Persistence.WriteThrough.enabled?() do
+      case PrismaticDd.Persistence.WriteThrough.upsert_relationship(rel) do
+        {:ok, _record} -> :ok
+        {:error, reason} -> Logger.warning("[GraphStore] PostgreSQL write-through failed: #{inspect(reason)}")
+        :disabled -> :ok
+      end
     end
   end
 

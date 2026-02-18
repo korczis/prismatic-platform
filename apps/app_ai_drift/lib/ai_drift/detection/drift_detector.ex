@@ -174,13 +174,21 @@ defmodule AppAiDrift.Detection.DriftDetector do
 
   @impl true
   def handle_call({:load_baseline, system_id, tenant_id, baseline}, _from, state) do
-    key = {system_id, tenant_id}
+    case validate_baseline(baseline) do
+      :ok ->
+        key = {system_id, tenant_id}
+        new_baselines = Map.put(state.baselines, key, baseline)
+        new_stats = Map.update!(state.stats, :baselines_updated, &(&1 + 1))
 
-    # Store pre-computed baseline directly
-    new_baselines = Map.put(state.baselines, key, baseline)
-    new_stats = Map.update!(state.stats, :baselines_updated, &(&1 + 1))
+        {:reply, :ok, %{state | baselines: new_baselines, stats: new_stats}}
 
-    {:reply, :ok, %{state | baselines: new_baselines, stats: new_stats}}
+      {:error, reason} = error ->
+        Logger.warning(
+          "Invalid baseline rejected for system=#{system_id} tenant=#{tenant_id}: #{reason}"
+        )
+
+        {:reply, error, state}
+    end
   end
 
   @impl true
@@ -189,6 +197,16 @@ defmodule AppAiDrift.Detection.DriftDetector do
   end
 
   # Private Functions
+
+  @spec validate_baseline(map()) :: :ok | {:error, :invalid_baseline}
+  defp validate_baseline(%{distribution: %{"values" => values}})
+       when is_list(values) and length(values) > 0 do
+    :ok
+  end
+
+  defp validate_baseline(_baseline) do
+    {:error, :invalid_baseline}
+  end
 
   defp perform_detection(events, baseline, config) do
     # Extract features from events

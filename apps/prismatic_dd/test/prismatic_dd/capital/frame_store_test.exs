@@ -32,6 +32,8 @@ defmodule PrismaticDd.Capital.FrameStoreTest do
     %Frame{
       case_id: case_id,
       generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      engine_version: "1.0.0",
+      scoring_hash: "test-scoring-hash",
       inputs_hash: "abc123def456",
       structural_fragility_score: 45,
       reputational_instability_score: 30,
@@ -122,6 +124,8 @@ defmodule PrismaticDd.Capital.FrameStoreTest do
       {:ok, loaded} = FrameStore.load(frame.case_id)
 
       assert loaded.case_id == frame.case_id
+      assert loaded.engine_version == frame.engine_version
+      assert loaded.scoring_hash == frame.scoring_hash
       assert loaded.inputs_hash == frame.inputs_hash
       assert loaded.structural_fragility_score == frame.structural_fragility_score
       assert loaded.reputational_instability_score == frame.reputational_instability_score

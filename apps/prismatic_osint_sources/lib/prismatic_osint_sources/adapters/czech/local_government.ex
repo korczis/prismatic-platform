@@ -942,9 +942,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.LocalGovernment do
     {:ok, results}
   end
 
-  @doc """
-  Initialize ETS cache table for supplementary data caching.
-  """
   @doc false
   @spec ensure_cache_table() :: :ok
   def ensure_cache_table do

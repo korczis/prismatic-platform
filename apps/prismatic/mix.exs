@@ -73,6 +73,9 @@ defmodule Prismatic.MixProject do
       # OSINT sources (Czech registries, etc.)
       {:prismatic_osint_sources, in_umbrella: true},
 
+      # Due diligence bulk processing (mix dd.seed.* tasks)
+      {:prismatic_dd, in_umbrella: true},
+
       # Sparkline app (umbrella app - Phase 1 scaffolding)
       # NOTE: This is temporary scaffolding. The actual code will be moved in Phase 2
       {:sparkline, in_umbrella: true},

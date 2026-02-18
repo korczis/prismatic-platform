@@ -16,6 +16,77 @@ defmodule PrismaticDd.Capital.FrameEngineTest do
     confidentiality_level: :standard
   }
 
+  describe "engine_version/0" do
+    test "returns a semantic version string" do
+      version = FrameEngine.engine_version()
+      assert is_binary(version)
+      assert Regex.match?(~r/^\d+\.\d+\.\d+$/, version)
+    end
+
+    test "current version is 1.0.0" do
+      assert FrameEngine.engine_version() == "1.0.0"
+    end
+  end
+
+  describe "scoring_hash/0" do
+    test "returns a non-empty string" do
+      hash = FrameEngine.scoring_hash()
+      assert is_binary(hash)
+      assert byte_size(hash) > 0
+    end
+
+    test "is deterministic across calls" do
+      assert FrameEngine.scoring_hash() == FrameEngine.scoring_hash()
+    end
+  end
+
+  describe "scoring_parameters/0" do
+    test "returns a list of tuples" do
+      params = FrameEngine.scoring_parameters()
+      assert is_list(params)
+      assert length(params) > 0
+
+      for {key, _value} <- params do
+        assert is_binary(key)
+      end
+    end
+
+    test "includes all critical scoring dimensions" do
+      keys = FrameEngine.scoring_parameters() |> Enum.map(&elem(&1, 0))
+
+      assert "engine_version" in keys
+      assert "structural_base" in keys
+      assert "reputational_base" in keys
+      assert "recommendation_proceed_threshold" in keys
+      assert "recommendation_conditional_threshold" in keys
+      assert "high_risk_jurisdictions" in keys
+      assert "reputational_keywords" in keys
+      assert "hypothesis_min_length" in keys
+      assert "severity_multipliers" in keys
+      assert "min_confidence_threshold" in keys
+    end
+  end
+
+  describe "version fields in generated frames" do
+    test "generated frame includes engine_version" do
+      frame = FrameEngine.generate("case-ver", @base_intake)
+      assert frame.engine_version == FrameEngine.engine_version()
+    end
+
+    test "generated frame includes scoring_hash" do
+      frame = FrameEngine.generate("case-ver", @base_intake)
+      assert frame.scoring_hash == FrameEngine.scoring_hash()
+    end
+
+    test "engine_version and scoring_hash are consistent across frames" do
+      frame1 = FrameEngine.generate("case-a", @base_intake)
+      frame2 = FrameEngine.generate("case-b", %{@base_intake | jurisdiction: "unknown"})
+
+      assert frame1.engine_version == frame2.engine_version
+      assert frame1.scoring_hash == frame2.scoring_hash
+    end
+  end
+
   describe "determinism" do
     test "same input produces identical frame" do
       frame1 = FrameEngine.generate("case-001", @base_intake)
@@ -311,6 +382,30 @@ defmodule PrismaticDd.Capital.FrameEngineTest do
     test "removes empty stakeholder entries" do
       n = FrameEngine.normalize(%{@base_intake | stakeholders: ["Valid", "", "  "]})
       assert n.stakeholders == ["Valid"]
+    end
+  end
+
+  describe "telemetry includes version metadata" do
+    test "frame_generated telemetry event contains engine_version and scoring_hash" do
+      ref = make_ref()
+      test_pid = self()
+
+      :telemetry.attach(
+        "test-version-#{inspect(ref)}",
+        [:prismatic, :dd, :capital, :frame_generated],
+        fn _event, _measurements, metadata, _config ->
+          send(test_pid, {:telemetry_metadata, metadata})
+        end,
+        nil
+      )
+
+      FrameEngine.generate("case-telemetry", @base_intake)
+
+      assert_receive {:telemetry_metadata, metadata}, 1000
+      assert metadata.engine_version == FrameEngine.engine_version()
+      assert metadata.scoring_hash == FrameEngine.scoring_hash()
+
+      :telemetry.detach("test-version-#{inspect(ref)}")
     end
   end
 

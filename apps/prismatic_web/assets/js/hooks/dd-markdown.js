@@ -4,8 +4,10 @@
  * Enhances rendered markdown with:
  * - Mermaid diagram rendering (```mermaid code blocks)
  * - Syntax highlighting via highlight.js (loaded from CDN)
- * - Copy-to-clipboard for code blocks
+ * - Copy-to-clipboard for code blocks with language labels
  * - Collapsible sections
+ * - Mobile-optimized code block rendering
+ * - Progressive loading indicators
  */
 
 // Dynamic import of Mermaid (lazy loaded on first use)
@@ -86,10 +88,10 @@ async function ensureHighlightJs() {
 
   hlLoaded = true;
 
-  // Load highlight.js CSS (GitHub Dark theme)
+  // Load highlight.js CSS (GitHub Dark Dimmed theme - better for dark backgrounds)
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github-dark.min.css';
+  link.href = 'https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github-dark-dimmed.min.css';
   document.head.appendChild(link);
 
   // Load highlight.js script
@@ -103,6 +105,7 @@ async function ensureHighlightJs() {
       const langs = [
         ['elixir', 'https://cdn.jsdelivr.net/npm/highlight.js@11/lib/languages/elixir.min.js'],
         ['javascript', 'https://cdn.jsdelivr.net/npm/highlight.js@11/lib/languages/javascript.min.js'],
+        ['typescript', 'https://cdn.jsdelivr.net/npm/highlight.js@11/lib/languages/typescript.min.js'],
         ['bash', 'https://cdn.jsdelivr.net/npm/highlight.js@11/lib/languages/bash.min.js'],
         ['json', 'https://cdn.jsdelivr.net/npm/highlight.js@11/lib/languages/json.min.js'],
         ['yaml', 'https://cdn.jsdelivr.net/npm/highlight.js@11/lib/languages/yaml.min.js'],
@@ -113,6 +116,11 @@ async function ensureHighlightJs() {
         ['css', 'https://cdn.jsdelivr.net/npm/highlight.js@11/lib/languages/css.min.js'],
         ['dockerfile', 'https://cdn.jsdelivr.net/npm/highlight.js@11/lib/languages/dockerfile.min.js'],
         ['rust', 'https://cdn.jsdelivr.net/npm/highlight.js@11/lib/languages/rust.min.js'],
+        ['go', 'https://cdn.jsdelivr.net/npm/highlight.js@11/lib/languages/go.min.js'],
+        ['ruby', 'https://cdn.jsdelivr.net/npm/highlight.js@11/lib/languages/ruby.min.js'],
+        ['shell', 'https://cdn.jsdelivr.net/npm/highlight.js@11/lib/languages/shell.min.js'],
+        ['diff', 'https://cdn.jsdelivr.net/npm/highlight.js@11/lib/languages/diff.min.js'],
+        ['plaintext', 'https://cdn.jsdelivr.net/npm/highlight.js@11/lib/languages/plaintext.min.js'],
       ];
 
       await Promise.allSettled(langs.map(([name, url]) => {
@@ -122,7 +130,6 @@ async function ensureHighlightJs() {
           s.async = true;
           s.onload = () => {
             try {
-              const mod = window.hljsDefineLang || s._module;
               // highlight.js auto-registers when loaded as script tags
             } catch (e) { }
             res();
@@ -141,6 +148,47 @@ async function ensureHighlightJs() {
     script.onerror = reject;
     document.head.appendChild(script);
   });
+}
+
+// Language display name mapping
+const LANG_DISPLAY = {
+  'language-elixir': 'Elixir',
+  'language-javascript': 'JavaScript',
+  'language-js': 'JavaScript',
+  'language-typescript': 'TypeScript',
+  'language-ts': 'TypeScript',
+  'language-bash': 'Bash',
+  'language-shell': 'Shell',
+  'language-sh': 'Shell',
+  'language-json': 'JSON',
+  'language-yaml': 'YAML',
+  'language-yml': 'YAML',
+  'language-sql': 'SQL',
+  'language-python': 'Python',
+  'language-py': 'Python',
+  'language-xml': 'XML',
+  'language-html': 'HTML',
+  'language-css': 'CSS',
+  'language-dockerfile': 'Dockerfile',
+  'language-docker': 'Dockerfile',
+  'language-rust': 'Rust',
+  'language-go': 'Go',
+  'language-ruby': 'Ruby',
+  'language-rb': 'Ruby',
+  'language-diff': 'Diff',
+  'language-markdown': 'Markdown',
+  'language-md': 'Markdown',
+  'language-toml': 'TOML',
+  'language-plaintext': 'Text',
+  'language-text': 'Text',
+};
+
+function detectLanguage(block) {
+  const classNames = block.className || '';
+  for (const [cls, name] of Object.entries(LANG_DISPLAY)) {
+    if (classNames.includes(cls)) return name;
+  }
+  return null;
 }
 
 async function processMarkdownContent(el) {
@@ -227,27 +275,75 @@ async function processMarkdownContent(el) {
     }
   }
 
-  // 3. Add copy buttons to all code blocks
+  // 3. Add enhanced code block chrome (language label + copy button)
   el.querySelectorAll('pre').forEach((pre) => {
-    if (pre.querySelector('.copy-btn')) return; // Already has button
+    if (pre.querySelector('.dd-code-chrome')) return; // Already enhanced
+    if (pre.closest('.mermaid-diagram')) return; // Skip mermaid containers
 
+    // Make pre relative for absolute positioning of chrome
+    pre.style.position = 'relative';
+    pre.classList.add('group');
+
+    const codeEl = pre.querySelector('code');
+    const langName = codeEl ? detectLanguage(codeEl) : null;
+
+    // Create chrome bar
+    const chrome = document.createElement('div');
+    chrome.className = 'dd-code-chrome absolute top-0 left-0 right-0 flex items-center justify-between px-3 py-1.5 bg-white/[0.03] border-b border-white/5 rounded-t-lg z-10';
+
+    // Language label
+    const langLabel = document.createElement('span');
+    langLabel.className = 'text-[10px] font-medium uppercase tracking-wider text-gray-500';
+    langLabel.textContent = langName || 'code';
+    chrome.appendChild(langLabel);
+
+    // Copy button
     const btn = document.createElement('button');
-    btn.className = 'copy-btn absolute top-2 right-2 px-2 py-1 text-[10px] font-medium text-gray-400 bg-gray-800 border border-white/10 rounded hover:bg-gray-700 hover:text-white transition-colors opacity-0 group-hover:opacity-100';
-    btn.textContent = 'Copy';
-    btn.onclick = async () => {
+    btn.className = 'dd-copy-btn inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium text-gray-400 bg-white/5 border border-white/10 rounded hover:bg-white/10 hover:text-white transition-all opacity-0 group-hover:opacity-100 focus:opacity-100';
+    btn.setAttribute('aria-label', 'Copy code to clipboard');
+    btn.innerHTML = '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg> Copy';
+
+    btn.onclick = async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       const code = pre.querySelector('code');
       if (code) {
-        await navigator.clipboard.writeText(code.textContent);
-        btn.textContent = 'Copied!';
-        btn.classList.add('text-emerald-400');
-        setTimeout(() => {
-          btn.textContent = 'Copy';
-          btn.classList.remove('text-emerald-400');
-        }, 2000);
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          btn.innerHTML = '<svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> <span class="text-emerald-400">Copied!</span>';
+          setTimeout(() => {
+            btn.innerHTML = '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg> Copy';
+          }, 2000);
+        } catch (err) {
+          // Fallback for older browsers
+          const textArea = document.createElement('textarea');
+          textArea.value = code.textContent;
+          textArea.style.position = 'fixed';
+          textArea.style.left = '-9999px';
+          document.body.appendChild(textArea);
+          textArea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textArea);
+          btn.innerHTML = '<svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> <span class="text-emerald-400">Copied!</span>';
+          setTimeout(() => {
+            btn.innerHTML = '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg> Copy';
+          }, 2000);
+        }
       }
     };
 
-    pre.appendChild(btn);
+    // On mobile, always show the copy button
+    if (window.matchMedia('(max-width: 640px)').matches) {
+      btn.classList.remove('opacity-0', 'group-hover:opacity-100');
+    }
+
+    chrome.appendChild(btn);
+    pre.insertBefore(chrome, pre.firstChild);
+
+    // Add top padding to code to account for chrome bar
+    if (codeEl) {
+      codeEl.style.paddingTop = '2rem';
+    }
   });
 
   // 4. Auto-embed video links (YouTube, Loom)
@@ -262,15 +358,17 @@ async function processMarkdownContent(el) {
         const ytMatch = url.match(/(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
         if (ytMatch) {
           const videoId = ytMatch[1];
+          const wrapper = document.createElement('div');
+          wrapper.className = 'relative w-full my-4 rounded-lg overflow-hidden shadow-lg';
+          wrapper.style.paddingBottom = '56.25%'; // 16:9 aspect ratio
           const iframe = document.createElement('iframe');
-          iframe.width = '100%';
-          iframe.height = '400';
+          iframe.className = 'absolute inset-0 w-full h-full';
           iframe.src = `https://www.youtube.com/embed/${videoId}`;
           iframe.frameBorder = '0';
           iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
           iframe.allowFullscreen = true;
-          iframe.className = 'rounded-lg shadow-lg my-4';
-          p.replaceWith(iframe);
+          wrapper.appendChild(iframe);
+          p.replaceWith(wrapper);
           return;
         }
 
@@ -278,14 +376,16 @@ async function processMarkdownContent(el) {
         const loomMatch = url.match(/(?:https?:\/\/)?(?:www\.)?loom\.com\/share\/([a-z0-9]+)/);
         if (loomMatch) {
           const videoId = loomMatch[1];
+          const wrapper = document.createElement('div');
+          wrapper.className = 'relative w-full my-4 rounded-lg overflow-hidden shadow-lg';
+          wrapper.style.paddingBottom = '56.25%';
           const iframe = document.createElement('iframe');
-          iframe.width = '100%';
-          iframe.height = '400';
+          iframe.className = 'absolute inset-0 w-full h-full';
           iframe.src = `https://www.loom.com/embed/${videoId}`;
           iframe.frameBorder = '0';
           iframe.allowFullScreen = true;
-          iframe.className = 'rounded-lg shadow-lg my-4';
-          p.replaceWith(iframe);
+          wrapper.appendChild(iframe);
+          p.replaceWith(wrapper);
           return;
         }
       }
@@ -294,17 +394,29 @@ async function processMarkdownContent(el) {
 
   // 5. Smart Tables - Wrap tables in responsive container
   el.querySelectorAll('table').forEach((table) => {
-    if (table.parentElement.classList.contains('overflow-x-auto')) return;
+    if (table.parentElement.classList.contains('dd-table-wrapper')) return;
 
     const wrapper = document.createElement('div');
-    wrapper.className = 'overflow-x-auto my-6 rounded-lg border border-white/10 bg-white/[0.02]';
+    wrapper.className = 'dd-table-wrapper overflow-x-auto my-6 rounded-lg border border-white/10 bg-white/[0.02] -mx-3 sm:mx-0';
     table.parentNode.insertBefore(wrapper, table);
     wrapper.appendChild(table);
 
     table.classList.add('w-full', 'text-sm', 'text-left', 'text-gray-300');
-    table.querySelectorAll('th').forEach(th => th.classList.add('px-4', 'py-3', 'bg-white/5', 'font-semibold', 'text-white'));
-    table.querySelectorAll('td').forEach(td => td.classList.add('px-4', 'py-3', 'border-t', 'border-white/5'));
+    table.querySelectorAll('th').forEach(th => th.classList.add('px-3', 'sm:px-4', 'py-2', 'sm:py-3', 'bg-white/5', 'font-semibold', 'text-white', 'whitespace-nowrap'));
+    table.querySelectorAll('td').forEach(td => td.classList.add('px-3', 'sm:px-4', 'py-2', 'sm:py-3', 'border-t', 'border-white/5'));
   });
+
+  // 6. Add line numbers to long code blocks (desktop only)
+  if (!window.matchMedia('(max-width: 640px)').matches) {
+    el.querySelectorAll('pre code').forEach((code) => {
+      if (code.dataset.lineNumbers) return;
+      const lines = code.textContent.split('\n');
+      if (lines.length >= 5) {
+        code.dataset.lineNumbers = 'true';
+        code.classList.add('dd-line-numbers');
+      }
+    });
+  }
 }
 
 export const DDMarkdownContent = {

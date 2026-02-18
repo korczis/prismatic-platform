@@ -2,14 +2,55 @@ defmodule Prismatic.Release do
   @moduledoc """
   Used for executing DB release tasks when run in production without Mix installed.
   """
+  require Logger
   @app :prismatic
 
   @spec migrate() :: term()
   def migrate do
     load_app()
 
-    for repo <- repos() do
+    # Discover all Ecto repos from all loaded applications
+    # This ensures that apps like sparkline, hawkeye, etc. are also migrated
+    repos =
+      Application.loaded_applications()
+      |> Enum.flat_map(fn {app, _desc, _vsn} ->
+        Application.get_env(app, :ecto_repos, [])
+      end)
+      |> Enum.uniq()
+
+    Logger.info("Starting migrations for repositories: #{inspect(repos)}")
+
+    for repo <- repos do
+      Logger.info("Migrating repo: #{inspect(repo)}")
       {:ok, _, _} = Ecto.Migrator.with_repo(repo, &Ecto.Migrator.run(&1, :up, all: true))
+    end
+  end
+
+  @spec seed() :: term()
+  def seed do
+    load_app()
+
+    # In a release, the root is usually where the executable is
+    # In local dev, it's the project root.
+    # We'll try to find it relative to prismatic app's priv dir
+    seed_file = 
+      case :code.priv_dir(:prismatic) do
+        {:error, _} -> "priv/repo/seeds.exs"
+        path -> Path.join([path, "../../priv/repo/seeds.exs"]) |> Path.expand()
+      end
+
+    if File.exists?(seed_file) do
+      Logger.info("Running seeds from #{seed_file}...")
+      Code.eval_file(seed_file)
+    else
+      # Try root-relative for release
+      release_seed = "/app/priv/repo/seeds.exs"
+      if File.exists?(release_seed) do
+        Logger.info("Running seeds from #{release_seed}...")
+        Code.eval_file(release_seed)
+      else
+        Logger.warning("Seed file not found. Checked: #{seed_file} and #{release_seed}")
+      end
     end
   end
 
@@ -40,6 +81,81 @@ defmodule Prismatic.Release do
   defp load_app do
     # Many platforms require SSL when connecting to the database
     Application.ensure_all_started(:ssl)
-    Application.ensure_loaded(@app)
+    
+    # Load all relevant umbrella apps to discover their repos
+    [
+      :prismatic,
+      :prismatic_web,
+      :prismatic_hawkeye,
+      :sparkline,
+      :app_ai_drift,
+      :prismatic_ir_pvm,
+      :prismatic_storage_ecto
+    ]
+    |> Enum.each(&Application.ensure_loaded/1)
+  end
+
+  @spec create_database() :: :ok | {:error, term()}
+  def create_database do
+    load_app()
+
+    database_url = System.get_env("DATABASE_URL")
+
+    if database_url do
+      uri = URI.parse(database_url)
+      target_db = String.trim_leading(uri.path || "/prismatic", "/")
+
+      Logger.info("Checking if database '#{target_db}' exists...")
+
+      {username, password} =
+        case uri.userinfo do
+          nil -> {"postgres", nil}
+          userinfo ->
+            case String.split(userinfo, ":") do
+              [user, pass] -> {user, pass}
+              [user] -> {user, nil}
+            end
+        end
+
+      conn_opts = [
+        hostname: uri.host || "localhost",
+        port: uri.port || 5432,
+        username: username,
+        password: password,
+        database: "postgres"
+      ]
+
+      case Postgrex.start_link(conn_opts) do
+        {:ok, conn} ->
+          case Postgrex.query(conn, "SELECT 1 FROM pg_database WHERE datname = $1", [target_db]) do
+            {:ok, %{num_rows: 0}} ->
+              Logger.info("Database '#{target_db}' does not exist, creating...")
+              case Postgrex.query(conn, "CREATE DATABASE #{target_db}", []) do
+                {:ok, _} ->
+                  Logger.info("Database '#{target_db}' created successfully")
+                  GenServer.stop(conn)
+                  :ok
+                {:error, error} ->
+                  Logger.error("Failed to create database '#{target_db}': #{inspect(error)}")
+                  GenServer.stop(conn)
+                  {:error, error}
+              end
+            {:ok, _} ->
+              Logger.info("Database '#{target_db}' already exists")
+              GenServer.stop(conn)
+              :ok
+            {:error, error} ->
+              Logger.error("Failed to check database existence: #{inspect(error)}")
+              GenServer.stop(conn)
+              {:error, error}
+          end
+        {:error, error} ->
+          Logger.error("Failed to connect to postgres database: #{inspect(error)}")
+          {:error, error}
+      end
+    else
+      Logger.warning("DATABASE_URL not set, skipping database creation")
+      :ok
+    end
   end
 end

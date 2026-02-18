@@ -22,7 +22,8 @@ defmodule AppAiDriftWeb.ApiSpec do
     AnalyticsApi,
     AlertApi,
     Common,
-    GovernanceSchemas
+    GovernanceSchemas,
+    ProductSchemas
   }
 
   @behaviour OpenApi
@@ -148,7 +149,16 @@ defmodule AppAiDriftWeb.ApiSpec do
           "NarrativeInput" => GovernanceSchemas.NarrativeInput.schema(),
           "NarrativeResponse" => GovernanceSchemas.NarrativeResponse.schema(),
           "AlertRoutingInput" => GovernanceSchemas.AlertRoutingInput.schema(),
-          "AlertRoutingResponse" => GovernanceSchemas.AlertRoutingResponse.schema()
+          "AlertRoutingResponse" => GovernanceSchemas.AlertRoutingResponse.schema(),
+
+          # Product schemas
+          "ContractResponse" => ProductSchemas.ContractResponse.schema(),
+          "CapabilitiesResponse" => ProductSchemas.CapabilitiesResponse.schema(),
+          "ComplianceFrameworksResponse" => ProductSchemas.ComplianceFrameworksResponse.schema(),
+          "ManifestResponse" => ProductSchemas.ManifestResponse.schema(),
+          "DemoScenarioResponse" => ProductSchemas.DemoScenarioResponse.schema(),
+          "TelemetryResponse" => ProductSchemas.TelemetryResponse.schema(),
+          "ComplianceOverviewResponse" => ProductSchemas.ComplianceOverviewResponse.schema()
         }
       },
       tags: [
@@ -179,6 +189,10 @@ defmodule AppAiDriftWeb.ApiSpec do
         %{
           name: "Governance",
           description: "AI governance, compliance, and decision tracking for HRAiME compliance"
+        },
+        %{
+          name: "Product",
+          description: "Product information, enterprise contract, capabilities, and compliance frameworks"
         }
       ]
     }

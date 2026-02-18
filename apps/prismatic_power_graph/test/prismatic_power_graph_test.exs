@@ -2,8 +2,6 @@ defmodule PrismaticPowerGraphTest do
   use ExUnit.Case, async: true
   doctest PrismaticPowerGraph
 
-  alias PrismaticPowerGraph.Entity
-
   describe "basic entity creation and storage" do
     test "can create and store a Czech company entity" do
       company_data = %{

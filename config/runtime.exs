@@ -489,7 +489,9 @@ if is_prod do
   # In production, use the persistent volume mount (/app/data) so data survives
   # deploys. The release directory is read-only.
   config :prismatic_dd,
-    data_dir: System.get_env("DD_DATA_DIR") || "/app/data/dd"
+    data_dir: System.get_env("DD_DATA_DIR") || "/app/data/dd",
+    persist_to_postgres: System.get_env("DD_PERSIST_TO_POSTGRES", "true") == "true",
+    repo: Prismatic.Repo
 
   config :prismatic_hawkeye, PrismaticHawkeye.Repo, hawkeye_db_config
 

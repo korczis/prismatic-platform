@@ -175,26 +175,26 @@ defmodule PrismaticWeb.DD.GraphLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-950 min-h-screen">
+    <div class="px-3 py-4 sm:px-4 md:p-6 bg-gray-950 min-h-screen">
       <!-- Header -->
-      <div class="mb-6">
+      <div class="mb-4 sm:mb-6">
         <nav class="mb-2">
           <ol class="flex items-center space-x-2 text-sm">
             <li>
-              <.link navigate={~p"/dd"} class="text-blue-600 hover:underline text-blue-400">DD</.link>
+              <.link navigate={~p"/dd"} class="text-blue-400 hover:underline">DD</.link>
             </li>
             <li class="text-gray-500">/</li>
             <li class="text-gray-300">Graph Explorer</li>
           </ol>
         </nav>
-        <h1 class="text-3xl font-bold text-white">Graph Explorer</h1>
-        <p class="mt-2 text-gray-400">
+        <h1 class="text-2xl sm:text-3xl font-bold text-white">Graph Explorer</h1>
+        <p class="mt-1 sm:mt-2 text-sm sm:text-base text-gray-400">
           Explore entity relationships interactively
         </p>
       </div>
-      
+
     <!-- Controls -->
-      <div class="mb-6 flex flex-wrap gap-4 items-center">
+      <div class="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-4 sm:items-center">
         <!-- Entity Search -->
         <div class="flex-1 max-w-md">
           <form phx-change="search" phx-submit="search">

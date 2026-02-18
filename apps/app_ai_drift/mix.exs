@@ -1,8 +1,8 @@
 defmodule AppAiDrift.MixProject do
   use Mix.Project
 
-  @version "0.1.0"
-  @description "AI Drift Detection and Monitoring Platform - Detects and tracks drift in AI system behavior"
+  @version "2.0.0"
+  @description "AI Drift Governance - The only audit-grade AI governance layer with statistical correction"
 
   def project do
     [

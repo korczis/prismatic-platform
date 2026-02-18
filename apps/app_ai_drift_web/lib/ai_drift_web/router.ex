@@ -142,6 +142,15 @@ defmodule AppAiDriftWeb.Router do
     get("/enterprise/oversight/:tenant_id", EnterpriseController, :human_oversight_status)
     get("/enterprise/risk/:tenant_id", EnterpriseController, :risk_management)
     get("/enterprise/monitoring/:tenant_id", EnterpriseController, :monitoring_status)
+
+    # Product Information Endpoints (Strategic Positioning 2026-02-18)
+    get("/product/contract", ProductController, :contract)
+    get("/product/capabilities", ProductController, :capabilities)
+    get("/product/compliance-frameworks", ProductController, :compliance_frameworks)
+    get("/product/manifest", ProductController, :manifest)
+    get("/product/demo-scenario", ProductController, :demo_scenario)
+    get("/product/telemetry", ProductController, :telemetry)
+    get("/product/compliance/:tenant_id", ProductController, :compliance_overview)
   end
 
   # LiveView Dashboards

@@ -115,6 +115,30 @@ defmodule PrismaticDd.Capital.FrameEngineOsintTest do
     source_ref: "ares.gov.cz/basic/12345"
   }
 
+  describe "version fields with OSINT" do
+    test "OSINT-enhanced frame has same engine_version as non-OSINT frame" do
+      frame_plain = FrameEngine.generate("case-plain", @base_intake)
+      frame_osint = FrameEngine.generate("case-osint-ver", @base_intake, [@legal_finding_critical])
+
+      assert frame_plain.engine_version == frame_osint.engine_version
+      assert frame_plain.scoring_hash == frame_osint.scoring_hash
+    end
+
+    test "version fields survive serialization roundtrip with OSINT" do
+      frame =
+        FrameEngine.generate("case-rt-ver", @base_intake, [
+          @legal_finding_critical,
+          @financial_finding_high
+        ])
+
+      map = Frame.to_map(frame)
+      restored = Frame.from_map(map)
+
+      assert restored.engine_version == frame.engine_version
+      assert restored.scoring_hash == frame.scoring_hash
+    end
+  end
+
   describe "backward compatibility (generate/2)" do
     test "generate/2 returns a frame without OSINT fields set" do
       frame = FrameEngine.generate("case-compat", @base_intake)

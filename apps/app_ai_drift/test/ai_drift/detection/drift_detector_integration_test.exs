@@ -232,6 +232,107 @@ defmodule AppAiDrift.Detection.DriftDetectorIntegrationTest do
     end
   end
 
+  describe "load_baseline/3 validation" do
+    test "rejects baseline without distribution key", %{
+      tenant_id: tenant_id,
+      system_id: system_id
+    } do
+      invalid_baseline = %{mean: 0.5, std: 0.1}
+
+      assert {:error, :invalid_baseline} =
+               DriftDetector.load_baseline(system_id, tenant_id, invalid_baseline)
+
+      # GenServer must still be alive and functional
+      assert is_map(DriftDetector.get_stats())
+    end
+
+    test "rejects baseline with empty distribution values", %{
+      tenant_id: tenant_id,
+      system_id: system_id
+    } do
+      invalid_baseline = %{distribution: %{"values" => []}, mean: 0.5, std: 0.1}
+
+      assert {:error, :invalid_baseline} =
+               DriftDetector.load_baseline(system_id, tenant_id, invalid_baseline)
+
+      # GenServer must still be alive and functional
+      assert is_map(DriftDetector.get_stats())
+    end
+
+    test "rejects baseline with nil distribution values", %{
+      tenant_id: tenant_id,
+      system_id: system_id
+    } do
+      invalid_baseline = %{distribution: %{"values" => nil}, mean: 0.5, std: 0.1}
+
+      assert {:error, :invalid_baseline} =
+               DriftDetector.load_baseline(system_id, tenant_id, invalid_baseline)
+
+      # GenServer must still be alive and functional
+      assert is_map(DriftDetector.get_stats())
+    end
+
+    test "rejects baseline with distribution missing values key", %{
+      tenant_id: tenant_id,
+      system_id: system_id
+    } do
+      invalid_baseline = %{distribution: %{"buckets" => [1, 2, 3]}, mean: 0.5}
+
+      assert {:error, :invalid_baseline} =
+               DriftDetector.load_baseline(system_id, tenant_id, invalid_baseline)
+
+      # GenServer must still be alive and functional
+      assert is_map(DriftDetector.get_stats())
+    end
+
+    test "does not store invalid baseline - detect still returns no_baseline", %{
+      tenant_id: tenant_id,
+      system_id: system_id
+    } do
+      # Attempt to load invalid baseline
+      invalid_baseline = %{mean: 0.5, std: 0.1}
+
+      assert {:error, :invalid_baseline} =
+               DriftDetector.load_baseline(system_id, tenant_id, invalid_baseline)
+
+      # Subsequent detect should return :no_baseline, not crash
+      events = create_normal_events(10)
+      assert {:error, :no_baseline} = DriftDetector.detect(events, system_id, tenant_id)
+    end
+
+    test "does not increment baselines_updated on invalid baseline", %{
+      tenant_id: tenant_id,
+      system_id: system_id
+    } do
+      stats_before = DriftDetector.get_stats()
+
+      invalid_baseline = %{distribution: %{}, mean: 0.5}
+
+      assert {:error, :invalid_baseline} =
+               DriftDetector.load_baseline(system_id, tenant_id, invalid_baseline)
+
+      stats_after = DriftDetector.get_stats()
+      assert stats_after.baselines_updated == stats_before.baselines_updated
+    end
+
+    test "accepts valid baseline with distribution.values", %{
+      tenant_id: tenant_id,
+      system_id: system_id
+    } do
+      valid_baseline = %{
+        distribution: %{"values" => [1.0, 2.0, 3.0, 4.0, 5.0]},
+        mean: 3.0,
+        std: 1.41
+      }
+
+      assert :ok = DriftDetector.load_baseline(system_id, tenant_id, valid_baseline)
+
+      # GenServer accepted it - stats should reflect the update
+      stats = DriftDetector.get_stats()
+      assert stats.baselines_updated > 0
+    end
+  end
+
   # Helper functions
 
   defp create_normal_events(count) do

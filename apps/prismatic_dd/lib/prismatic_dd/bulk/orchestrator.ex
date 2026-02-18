@@ -329,6 +329,50 @@ defmodule PrismaticDd.Bulk.Orchestrator do
   end
 
   @doc """
+  Returns the processing status for a single group.
+
+  Delegates to `CheckpointStore.group_summary/1` and returns a flat status map
+  compatible with the `mix dd.seed.status` task.
+
+  ## Returns
+
+  - `{:ok, status_map}` with keys: `:group`, `:total`, `:pending`, `:loaded`,
+    `:investigated`, `:scored`, `:failed`
+  - `{:error, reason}` if the group summary cannot be retrieved
+  """
+  @spec group_status(group_name()) :: {:ok, map()} | {:error, term()}
+  def group_status(group) when group in @group_priority do
+    ensure_checkpoint_store()
+
+    case CheckpointStore.group_summary(group) do
+      {:ok, summary} ->
+        status = %{
+          group: group,
+          total: Map.get(summary, :total, 0),
+          pending: Map.get(summary, :pending, 0),
+          loaded: Map.get(summary, :loaded, 0),
+          investigated: Map.get(summary, :investigated, 0),
+          scored: Map.get(summary, :scored, 0),
+          failed: Map.get(summary, :failed, 0)
+        }
+
+        {:ok, status}
+
+      {:error, _reason} ->
+        {:ok,
+         %{
+           group: group,
+           total: 0,
+           pending: 0,
+           loaded: 0,
+           investigated: 0,
+           scored: 0,
+           failed: 0
+         }}
+    end
+  end
+
+  @doc """
   Returns the ordered list of all group names by priority.
   """
   @spec group_priority() :: [group_name()]
@@ -652,10 +696,11 @@ defmodule PrismaticDd.Bulk.Orchestrator do
   defp run_influence_scoring do
     Logger.info("Running influence scoring (PageRank) across all DD entities")
 
-    case Code.ensure_loaded(PrismaticDd.Influence) do
+    case Code.ensure_loaded(PrismaticDd.Bulk.InfluenceScorer) do
       {:module, _} ->
-        case PrismaticDd.Influence.compute_scores() do
-          {:ok, scores} ->
+        case apply(PrismaticDd.Bulk.InfluenceScorer, :score_all, []) do
+          {:ok, scoring_result} ->
+            scores = Map.get(scoring_result, :top_entities, [])
             Logger.info("Influence scoring complete: #{length(scores)} entities scored")
             scores
 
@@ -665,7 +710,7 @@ defmodule PrismaticDd.Bulk.Orchestrator do
         end
 
       {:error, _} ->
-        Logger.warning("PrismaticDd.Influence module not available, skipping PageRank")
+        Logger.warning("PrismaticDd.Bulk.InfluenceScorer not available, skipping PageRank")
         []
     end
   end

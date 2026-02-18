@@ -81,15 +81,12 @@ defmodule Mix.Tasks.Dd.Seed.All do
     Mix.shell().info("=== Bulk DD Seed: Status Report ===")
     Mix.shell().info("")
 
-    case CheckpointStore.all_groups_summary() do
-      {:ok, summaries} when map_size(summaries) == 0 ->
-        Mix.shell().info("No checkpoint data found. Run `mix dd.seed.all` to start processing.")
+    {:ok, summaries} = CheckpointStore.all_groups_summary()
 
-      {:ok, summaries} ->
-        display_group_summaries(summaries)
-
-      {:error, reason} ->
-        Mix.shell().error("Failed to load checkpoint data: #{inspect(reason)}")
+    if map_size(summaries) == 0 do
+      Mix.shell().info("No checkpoint data found. Run `mix dd.seed.all` to start processing.")
+    else
+      display_group_summaries(summaries)
     end
 
     :ok
@@ -267,15 +264,9 @@ defmodule Mix.Tasks.Dd.Seed.All do
   defp execute_orchestration(opts) do
     start_time = System.monotonic_time(:millisecond)
 
-    case Orchestrator.run_all(opts) do
-      {:ok, report} ->
-        elapsed_ms = System.monotonic_time(:millisecond) - start_time
-        display_summary(report, elapsed_ms)
-
-      {:error, reason} ->
-        Mix.shell().error("Orchestration failed: #{inspect(reason)}")
-        exit({:shutdown, 1})
-    end
+    {:ok, report} = Orchestrator.run_all(opts)
+    elapsed_ms = System.monotonic_time(:millisecond) - start_time
+    display_summary(report, elapsed_ms)
 
     :ok
   end
