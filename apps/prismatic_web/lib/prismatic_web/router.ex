@@ -360,7 +360,7 @@ defmodule PrismaticWeb.Router do
     live "/performance", PerformanceDashboardLive, :index
   end
 
-  scope "/", PrismaticWeb do
+  scope "/hub", PrismaticWeb do
     pipe_through :secure_authenticated_browser
 
     live "/dashboard/visitors", VisitorsDashboardLive, :index
@@ -1155,6 +1155,12 @@ defmodule PrismaticWeb.Router do
     live "/autocrawler", AutoCrawlerDashboardLive, :index
     live "/autocrawler/runs", AutoCrawlerDashboardLive, :runs
     live "/autocrawler/evidence", AutoCrawlerDashboardLive, :evidence
+  end
+
+  # Redirects for backward compatibility (optional but helpful)
+  scope "/", PrismaticWeb do
+    pipe_through :browser
+    get "/dd", RedirectController, :dd_hub_redirect
   end
 
   # Admin routes for deployment management

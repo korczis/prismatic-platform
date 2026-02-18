@@ -747,12 +747,6 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
   end
 
   # Check if ETS tables are accessible
-  defp check_cache_health do
-    :ets.info(:agents_registry)
-    :healthy
-  rescue
-    _ -> :degraded
-  end
 
   defp check_mcp_health do
     case McpAutoLoader.health_status() do
@@ -773,13 +767,6 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     _ -> :degraded
   end
 
-  # Check if storage adapters are responsive
-  # Simple check - if we can list adapters, storage is healthy
-  defp check_storage_health do
-    :healthy
-  rescue
-    _ -> :degraded
-  end
 
   defp get_agents_status do
     case AgentRegistry.list_agents() do
@@ -907,40 +894,8 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     ]
   end
 
-  defp collect_societies_activity do
-    # Note: Using fallback until list_sessions is implemented
-    []
-  end
 
-  defp collect_mcp_activity do
-    # Get recent MCP tool executions from telemetry
-    # This would ideally come from a telemetry collector
-    []
-  rescue
-    _ -> []
-  end
 
-  defp collect_blackboard_activity do
-    case Blackboard.stats() do
-      stats when is_map(stats) ->
-        [
-          %{
-            type: :blackboard,
-            action: "statistics_update",
-            timestamp: DateTime.truncate(DateTime.utc_now(), :second),
-            details: %{
-              total_entries: stats.total_entries,
-              total_frames: stats.total_frames
-            }
-          }
-        ]
-
-      _ ->
-        []
-    end
-  rescue
-    _ -> []
-  end
 
   defp get_active_alerts do
     # Aggregate alerts from all platform subsystems

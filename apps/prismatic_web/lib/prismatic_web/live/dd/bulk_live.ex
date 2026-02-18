@@ -378,7 +378,7 @@ defmodule PrismaticWeb.DD.BulkLive do
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
               </svg>
               <.link
-                navigate={~p"/dd"}
+                navigate={~p"/hub/dd"}
                 class="ml-1 text-sm font-medium text-gray-400 hover:text-blue-400"
               >
                 Due Diligence
@@ -496,7 +496,7 @@ defmodule PrismaticWeb.DD.BulkLive do
             <!-- Group Header -->
             <div class="flex items-start justify-between mb-3">
               <.link
-                navigate={~p"/dd/entities?group=#{group.key}"}
+                navigate={~p"/hub/dd/entities?group=#{group.key}"}
                 class="flex items-center gap-2 hover:opacity-80 transition-opacity"
               >
                 <div class={"w-8 h-8 rounded-lg flex items-center justify-center #{status_icon_bg(group.status)}"}>
@@ -572,7 +572,7 @@ defmodule PrismaticWeb.DD.BulkLive do
                     <.icon name="hero-play-solid" class="w-4 h-4" />
                   </button>
                   <.link
-                    navigate={~p"/dd/entities?group=#{group.key}"}
+                    navigate={~p"/hub/dd/entities?group=#{group.key}"}
                     class="p-1 text-gray-400 hover:text-gray-300 transition-colors"
                     title="View entities"
                   >

@@ -39,4 +39,11 @@ defmodule PrismaticWeb.API.RedirectController do
     |> put_resp_header("location", "/api/v1/visitor-intelligence/beacon")
     |> send_resp(307, "")
   end
+  @doc """
+  Redirects legacy /dd to /hub/dd.
+  """
+  @spec dd_hub_redirect(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def dd_hub_redirect(conn, _params) do
+    redirect(conn, to: "/hub/dd")
+  end
 end

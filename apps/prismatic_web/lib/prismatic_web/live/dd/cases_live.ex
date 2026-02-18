@@ -49,7 +49,7 @@ defmodule PrismaticWeb.DD.CasesLive do
         socket =
           socket
           |> put_flash(:error, "Case not found")
-          |> push_navigate(to: ~p"/dd/cases")
+          |> push_navigate(to: ~p"/hub/dd/cases")
 
         {:noreply, socket}
     end
@@ -94,7 +94,7 @@ defmodule PrismaticWeb.DD.CasesLive do
           |> put_flash(:info, "Case '#{metadata.name}' created successfully")
           |> assign(:show_modal, false)
           |> load_cases()
-          |> push_navigate(to: ~p"/dd/cases/#{metadata.id}")
+          |> push_navigate(to: ~p"/hub/dd/cases/#{metadata.id}")
 
         {:noreply, socket}
 
@@ -255,7 +255,7 @@ defmodule PrismaticWeb.DD.CasesLive do
       <nav class="mb-6">
         <ol class="flex items-center space-x-2 text-sm">
           <li>
-            <.link navigate={~p"/dd/cases"} class="text-blue-600 hover:underline text-blue-400">
+            <.link navigate={~p"/hub/dd/cases"} class="text-blue-600 hover:underline text-blue-400">
               DD Cases
             </.link>
           </li>
@@ -513,7 +513,7 @@ defmodule PrismaticWeb.DD.CasesLive do
                   <tr class="hover:bg-white/5">
                     <td class="px-6 py-4">
                       <.link
-                        navigate={~p"/dd/cases/#{c.id}"}
+                        navigate={~p"/hub/dd/cases/#{c.id}"}
                         class="font-medium text-blue-600 hover:underline text-blue-400"
                       >
                         {c.name}

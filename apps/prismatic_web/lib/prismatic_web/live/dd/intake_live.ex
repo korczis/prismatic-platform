@@ -89,7 +89,7 @@ defmodule PrismaticWeb.DD.IntakeLive do
       {:noreply,
        socket
        |> put_flash(:info, "Case created successfully.")
-       |> push_navigate(to: ~p"/dd/intake/#{intake_case.id}")}
+       |> push_navigate(to: ~p"/hub/dd/intake/#{intake_case.id}")}
     else
       {:noreply,
        socket

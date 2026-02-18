@@ -76,7 +76,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
         socket =
           socket
           |> put_flash(:error, "Entity not found")
-          |> push_navigate(to: ~p"/dd/entities")
+          |> push_navigate(to: ~p"/hub/dd/entities")
 
         {:noreply, socket}
     end
@@ -192,7 +192,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
         socket =
           socket
           |> put_flash(:info, "Entity '#{entity.name}' created")
-          |> push_navigate(to: ~p"/dd/entities/#{entity.id}")
+          |> push_navigate(to: ~p"/hub/dd/entities/#{entity.id}")
 
         {:noreply, socket}
 
@@ -226,7 +226,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
         socket =
           socket
           |> put_flash(:info, "Entity '#{entity.name}' deleted")
-          |> push_navigate(to: ~p"/dd/entities")
+          |> push_navigate(to: ~p"/hub/dd/entities")
 
         {:noreply, socket}
 
@@ -544,7 +544,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       name: center.name,
       type: to_string(center.type),
       identifiers: Enum.map_join(center.identifiers, ", ", fn {k, v} -> "#{k}: #{v}" end),
-      url: "/dd/entities/#{center.id}"
+      url: "/hub/dd/entities/#{center.id}"
     }
 
     related_nodes =
@@ -554,7 +554,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           name: entity.name,
           type: to_string(entity.type),
           identifiers: Enum.map_join(entity.identifiers, ", ", fn {k, v} -> "#{k}: #{v}" end),
-          url: "/dd/entities/#{entity.id}"
+          url: "/hub/dd/entities/#{entity.id}"
         }
       end)
 
@@ -626,11 +626,11 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       <nav class="mb-4 sm:mb-6">
         <ol class="flex items-center space-x-2 text-sm">
           <li>
-            <.link navigate={~p"/dd"} class="text-blue-600 hover:underline text-blue-400">DD</.link>
+            <.link navigate={~p"/hub/dd"} class="text-blue-600 hover:underline text-blue-400">DD</.link>
           </li>
           <li class="text-gray-500">/</li>
           <li>
-            <.link navigate={~p"/dd/entities"} class="text-blue-600 hover:underline text-blue-400">Entities</.link>
+            <.link navigate={~p"/hub/dd/entities"} class="text-blue-600 hover:underline text-blue-400">Entities</.link>
           </li>
           <li class="text-gray-500">/</li>
           <li class="text-gray-300">New</li>
@@ -685,7 +685,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
 
           <div class="flex justify-end gap-3 pt-4">
             <.link
-              navigate={~p"/dd/entities"}
+              navigate={~p"/hub/dd/entities"}
               class="px-4 py-2 text-gray-300 hover:bg-white/5 rounded-lg"
             >
               Cancel
@@ -708,11 +708,11 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       <nav class="mb-4 sm:mb-6">
         <ol class="flex items-center space-x-2 text-sm">
           <li>
-            <.link navigate={~p"/dd"} class="text-blue-600 hover:underline text-blue-400">DD</.link>
+            <.link navigate={~p"/hub/dd"} class="text-blue-600 hover:underline text-blue-400">DD</.link>
           </li>
           <li class="text-gray-500">/</li>
           <li>
-            <.link navigate={~p"/dd/entities"} class="text-blue-600 hover:underline text-blue-400">Entities</.link>
+            <.link navigate={~p"/hub/dd/entities"} class="text-blue-600 hover:underline text-blue-400">Entities</.link>
           </li>
           <li class="text-gray-500">/</li>
           <li class="text-gray-300">{@entity.name}</li>
@@ -776,7 +776,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
               Edit
             </button>
             <.link
-              navigate={~p"/dd/graph?entity=#{@entity.id}"}
+              navigate={~p"/hub/dd/graph?entity=#{@entity.id}"}
               class="px-3 sm:px-4 py-2 text-xs sm:text-sm bg-cyan-600 text-white rounded-lg hover:bg-cyan-700"
             >
               <span class="hidden sm:inline">Explore</span> Graph
@@ -883,7 +883,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <nav class="mb-2">
             <ol class="flex items-center space-x-2 text-sm">
               <li>
-                <.link navigate={~p"/dd"} class="text-blue-400 hover:underline">DD</.link>
+                <.link navigate={~p"/hub/dd"} class="text-blue-400 hover:underline">DD</.link>
               </li>
               <li class="text-gray-500">/</li>
               <li class="text-gray-300">Entities</li>
@@ -892,7 +892,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <h1 class="text-2xl sm:text-3xl font-bold text-white">Entities</h1>
         </div>
         <.link
-          navigate={~p"/dd/entities/new"}
+          navigate={~p"/hub/dd/entities/new"}
           class="px-4 py-2.5 sm:py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow text-center sm:text-left"
         >
           + New Entity

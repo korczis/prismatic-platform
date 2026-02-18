@@ -32,7 +32,6 @@ defmodule PrismaticHydraNexus.Resolution.Dispatcher do
 
   use GenServer
 
-  alias PrismaticHydraNexus.Coordination.EntityEmitter
   alias PrismaticNexus.Entity.Canonical
   alias PrismaticNexus.Entity.Evidence
   alias PrismaticNexus.Resolution.Engine

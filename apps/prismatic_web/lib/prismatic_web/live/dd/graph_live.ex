@@ -66,7 +66,7 @@ defmodule PrismaticWeb.DD.GraphLive do
 
   @impl true
   def handle_event("select_entity", %{"id" => entity_id}, socket) do
-    {:noreply, push_patch(socket, to: ~p"/dd/graph?entity=#{entity_id}")}
+    {:noreply, push_patch(socket, to: ~p"/hub/dd/graph?entity=#{entity_id}")}
   end
 
   @impl true
@@ -87,7 +87,7 @@ defmodule PrismaticWeb.DD.GraphLive do
 
   @impl true
   def handle_event("expand_entity", %{"id" => entity_id}, socket) do
-    {:noreply, push_patch(socket, to: ~p"/dd/graph?entity=#{entity_id}")}
+    {:noreply, push_patch(socket, to: ~p"/hub/dd/graph?entity=#{entity_id}")}
   end
 
   @impl true
@@ -181,7 +181,7 @@ defmodule PrismaticWeb.DD.GraphLive do
         <nav class="mb-2">
           <ol class="flex items-center space-x-2 text-sm">
             <li>
-              <.link navigate={~p"/dd"} class="text-blue-400 hover:underline">DD</.link>
+              <.link navigate={~p"/hub/dd"} class="text-blue-400 hover:underline">DD</.link>
             </li>
             <li class="text-gray-500">/</li>
             <li class="text-gray-300">Graph Explorer</li>
@@ -391,7 +391,7 @@ defmodule PrismaticWeb.DD.GraphLive do
                 <span class="text-3xl">{entity_icon(@exploration.center.type)}</span>
                 <div>
                   <.link
-                    navigate={~p"/dd/entities/#{@exploration.center.id}"}
+                    navigate={~p"/hub/dd/entities/#{@exploration.center.id}"}
                     class="text-xl font-bold text-white hover:text-blue-600"
                   >
                     {@exploration.center.name}
@@ -424,7 +424,7 @@ defmodule PrismaticWeb.DD.GraphLive do
                             {entity_icon(entity.type)}
                           </span>
                           <.link
-                            navigate={~p"/dd/entities/#{entity.id}"}
+                            navigate={~p"/hub/dd/entities/#{entity.id}"}
                             class="font-medium text-white hover:text-blue-600 text-sm truncate"
                           >
                             {entity.name}
@@ -487,7 +487,7 @@ defmodule PrismaticWeb.DD.GraphLive do
       name: center.name,
       type: to_string(center.type),
       identifiers: Enum.map_join(center.identifiers, ", ", fn {k, v} -> "#{k}: #{v}" end),
-      url: "/dd/entities/#{center.id}"
+      url: "/hub/dd/entities/#{center.id}"
     }
 
     related_nodes =
@@ -497,7 +497,7 @@ defmodule PrismaticWeb.DD.GraphLive do
           name: entity.name,
           type: to_string(entity.type),
           identifiers: Enum.map_join(entity.identifiers, ", ", fn {k, v} -> "#{k}: #{v}" end),
-          url: "/dd/entities/#{entity.id}"
+          url: "/hub/dd/entities/#{entity.id}"
         }
       end)
 

@@ -118,7 +118,7 @@ defmodule PrismaticWeb.DD.Capital.IntakeLive do
       {:noreply,
        socket
        |> put_flash(:info, "Capital frame generated.")
-       |> push_navigate(to: ~p"/dd/capital/#{case_id}")}
+       |> push_navigate(to: ~p"/hub/dd/capital/#{case_id}")}
     else
       changeset = Map.put(changeset, :action, :validate)
 

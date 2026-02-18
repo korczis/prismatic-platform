@@ -78,7 +78,7 @@ defmodule PrismaticWeb.Components.Navigation do
           <%!-- Primary Navigation Links --%>
           <div class="hidden md:flex items-center space-x-1">
             <.link
-              navigate="/ide"
+              navigate="/hub/ide"
               class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-400 hover:text-white rounded-md hover:bg-white/5 transition-colors"
             >
               <.icon name="hero-code-bracket-square" class="w-5 h-5" />
@@ -142,7 +142,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
     ~H"""
     <.link
-      navigate="/mcp"
+      navigate="/hub/mcp"
       class="relative p-2 text-gray-400 hover:text-white rounded-lg hover:bg-white/5 transition-colors"
       title="MCP Dashboard"
     >

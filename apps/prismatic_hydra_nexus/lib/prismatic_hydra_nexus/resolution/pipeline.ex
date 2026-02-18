@@ -46,7 +46,6 @@ defmodule PrismaticHydraNexus.Resolution.Pipeline do
 
   alias PrismaticNexus.Entity.Canonical
   alias PrismaticNexus.Entity.Evidence
-  alias PrismaticNexus.Resolution.CanonicalStore
   alias PrismaticNexus.Resolution.Engine
 
   @doc """

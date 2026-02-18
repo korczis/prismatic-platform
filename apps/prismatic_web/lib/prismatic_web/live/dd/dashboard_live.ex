@@ -143,7 +143,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
       <div class="mb-4 sm:mb-6 border-b border-white/5 -mx-3 px-3 sm:mx-0 sm:px-0">
         <nav class="flex space-x-1 overflow-x-auto scrollbar-thin pb-px" aria-label="DD Navigation">
           <.link
-            navigate={~p"/dd"}
+            navigate={~p"/hub/dd"}
             class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-blue-600 border-b-2 border-blue-600 text-blue-400 border-blue-400 whitespace-nowrap"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -157,7 +157,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
             Dashboard
           </.link>
           <.link
-            navigate={~p"/dd/cases"}
+            navigate={~p"/hub/dd/cases"}
             class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-300 hover:border-b-2 hover:border-white/10 text-gray-400 hover:text-gray-200 whitespace-nowrap"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -171,7 +171,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
             Cases
           </.link>
           <.link
-            navigate={~p"/dd/entities"}
+            navigate={~p"/hub/dd/entities"}
             class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-300 hover:border-b-2 hover:border-white/10 text-gray-400 hover:text-gray-200 whitespace-nowrap"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -185,7 +185,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
             Entities
           </.link>
           <.link
-            navigate={~p"/dd/graph"}
+            navigate={~p"/hub/dd/graph"}
             class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-300 hover:border-b-2 hover:border-white/10 text-gray-400 hover:text-gray-200 whitespace-nowrap"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -338,7 +338,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
     <!-- Quick Create -->
       <div class="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
         <.link
-          navigate={~p"/dd/cases/new"}
+          navigate={~p"/hub/dd/cases/new"}
           class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-blue-400 border border-blue-600 border-blue-400 rounded-lg hover:bg-blue-50 hover:bg-blue-900/30 transition-colors"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -347,7 +347,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
           New Case
         </.link>
         <.link
-          navigate={~p"/dd/entities/new"}
+          navigate={~p"/hub/dd/entities/new"}
           class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-purple-400 border border-purple-600 border-purple-400 rounded-lg hover:bg-purple-50 hover:bg-purple-900/30 transition-colors"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -703,7 +703,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
             <%= for activity <- Enum.take(@recent_activity, 8) do %>
               <li class="hover:bg-white/5 transition-colors">
                 <%= if activity.type == :case do %>
-                  <.link navigate={~p"/dd/cases/#{activity.item.id}"} class="flex items-center gap-3 p-3">
+                  <.link navigate={~p"/hub/dd/cases/#{activity.item.id}"} class="flex items-center gap-3 p-3">
                     <span class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-500/10/50 flex items-center justify-center">
                       <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path
@@ -721,7 +721,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
                     <span class={status_badge_class(activity.item.status)}>{activity.item.status}</span>
                   </.link>
                 <% else %>
-                  <.link navigate={~p"/dd/entities/#{activity.item.id}"} class="flex items-center gap-3 p-3">
+                  <.link navigate={~p"/hub/dd/entities/#{activity.item.id}"} class="flex items-center gap-3 p-3">
                     <span class="flex-shrink-0 w-8 h-8 rounded-full bg-purple-500/10/50 flex items-center justify-center">
                       <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path
@@ -786,7 +786,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
           <ul class="divide-y divide-white/5">
             <%= for case_data <- Enum.take(@cases, 5) do %>
               <li class="hover:bg-white/5 transition-colors">
-                <.link navigate={~p"/dd/cases/#{case_data.id}"} class="block p-4">
+                <.link navigate={~p"/hub/dd/cases/#{case_data.id}"} class="block p-4">
                   <div class="flex justify-between items-start">
                     <div class="min-w-0 flex-1">
                       <h3 class="font-medium text-white truncate">
@@ -830,10 +830,10 @@ defmodule PrismaticWeb.DD.DashboardLive do
         <div class="p-4 border-b border-white/5 flex justify-between items-center">
           <h2 class="text-lg font-semibold text-white">Recent Entities</h2>
           <div class="flex items-center gap-3">
-            <.link navigate={~p"/dd/entities"} class="text-sm text-gray-500 hover:text-gray-400 hover:text-gray-200">
+            <.link navigate={~p"/hub/dd/entities"} class="text-sm text-gray-500 hover:text-gray-400 hover:text-gray-200">
               View All
             </.link>
-            <.link navigate={~p"/dd/entities/new"} class="text-sm text-blue-600 hover:underline text-blue-400">
+            <.link navigate={~p"/hub/dd/entities/new"} class="text-sm text-blue-600 hover:underline text-blue-400">
               + New Entity
             </.link>
           </div>
@@ -853,7 +853,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
               Entities represent persons, companies, domains, and assets in your investigations. Create your first entity to begin mapping relationships.
             </p>
             <.link
-              navigate={~p"/dd/entities/new"}
+              navigate={~p"/hub/dd/entities/new"}
               class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium text-sm"
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -866,7 +866,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
           <ul class="divide-y divide-white/5">
             <%= for entity <- Enum.take(@entities, 5) do %>
               <li class="hover:bg-white/5 transition-colors">
-                <.link navigate={~p"/dd/entities/#{entity.id}"} class="block p-4">
+                <.link navigate={~p"/hub/dd/entities/#{entity.id}"} class="block p-4">
                   <div class="flex justify-between items-start">
                     <div class="flex items-center gap-3 min-w-0">
                       <span class={entity_icon_class(entity.type)}>

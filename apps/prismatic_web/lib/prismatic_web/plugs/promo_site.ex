@@ -44,6 +44,7 @@ defmodule PrismaticWeb.Plugs.PromoSite do
     /mcp
     /dev
     /assets
+    /hub
   )
 
   @content_types %{

@@ -1421,60 +1421,9 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
     """
   end
 
-  attr :component, :atom, required: true
-  attr :status, :atom, required: true
-
-  defp component_health_row(assigns) do
-    ~H"""
-    <div class="flex items-center justify-between py-2">
-      <div class="flex items-center space-x-3">
-        <div class={[
-          "h-3 w-3 rounded-full",
-          case @status do
-            :healthy -> "bg-green-400"
-            :degraded -> "bg-yellow-400"
-            :unhealthy -> "bg-red-400"
-            _ -> "bg-gray-400"
-          end
-        ]}>
-        </div>
-        <span class="text-sm font-medium text-white capitalize">
-          {@component |> Atom.to_string() |> String.replace("_", " ")}
-        </span>
-      </div>
-
-      <span class={[
-        "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
-        case @status do
-          :healthy -> "bg-green-100 text-green-800 bg-green-500/10/20 text-green-400"
-          :degraded -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/20 text-yellow-400"
-          :unhealthy -> "bg-red-100 text-red-800 bg-red-500/10/20 text-red-400"
-          _ -> "bg-gray-100 text-gray-200 bg-gray-950/20 text-gray-400"
-        end
-      ]}>
-        {@status |> Atom.to_string() |> String.capitalize()}
-      </span>
-    </div>
-    """
-  end
 
   attr :activity, :map, required: true
 
-  defp activity_item(assigns) do
-    ~H"""
-    <div class="flex items-start space-x-3">
-      <div class="h-2 w-2 bg-indigo-400 rounded-full mt-2"></div>
-      <div class="flex-1">
-        <p class="text-sm text-white">
-          {Map.get(@activity, :description, "System activity")}
-        </p>
-        <p class="text-xs text-gray-400">
-          {Map.get(@activity, :timestamp, "Just now")}
-        </p>
-      </div>
-    </div>
-    """
-  end
 
   attr :title, :string, required: true
   attr :count, :string, required: true

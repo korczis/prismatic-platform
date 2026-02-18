@@ -40,7 +40,7 @@ defmodule PrismaticWeb.DD.Capital.FrameLive do
         {:ok,
          socket
          |> put_flash(:error, "Frame not found.")
-         |> push_navigate(to: ~p"/dd/capital")}
+         |> push_navigate(to: ~p"/hub/dd/capital")}
     end
   end
 
@@ -118,7 +118,7 @@ defmodule PrismaticWeb.DD.Capital.FrameLive do
           <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Capital Executive Frame</h1>
           <p class="text-xs sm:text-sm text-gray-500 font-mono truncate">{@case_id}</p>
         </div>
-        <.link navigate={~p"/dd/capital"} class="text-sm text-gray-500 hover:text-gray-700">
+        <.link navigate={~p"/hub/dd/capital"} class="text-sm text-gray-500 hover:text-gray-700">
           New Investigation
         </.link>
       </div>

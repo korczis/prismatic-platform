@@ -105,7 +105,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         socket =
           socket
           |> put_flash(:error, "Case not found")
-          |> push_navigate(to: ~p"/dd/cases")
+          |> push_navigate(to: ~p"/hub/dd/cases")
 
         {:noreply, socket}
     end
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         socket =
           socket
           |> put_flash(:info, "Case '#{case_data.name}' created")
-          |> push_navigate(to: ~p"/dd/cases/#{case_data.id}")
+          |> push_navigate(to: ~p"/hub/dd/cases/#{case_data.id}")
 
         {:noreply, socket}
 
@@ -220,7 +220,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         socket =
           socket
           |> put_flash(:info, "Case '#{case_data.name}' deleted")
-          |> push_navigate(to: ~p"/dd/cases")
+          |> push_navigate(to: ~p"/hub/dd/cases")
 
         {:noreply, socket}
 
@@ -239,8 +239,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
     path =
       if tab_param,
-        do: ~p"/dd/cases/#{case_id}?tab=#{tab_param}",
-        else: ~p"/dd/cases/#{case_id}"
+        do: ~p"/hub/dd/cases/#{case_id}?tab=#{tab_param}",
+        else: ~p"/hub/dd/cases/#{case_id}"
 
     socket =
       socket
@@ -528,13 +528,13 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
     {:noreply,
      push_navigate(socket,
-       to: ~p"/dd/cases/#{case_id}/investigate?preselect=#{entity_id}"
+       to: ~p"/hub/dd/cases/#{case_id}/investigate?preselect=#{entity_id}"
      )}
   end
 
   @impl true
   def handle_event("explore_entity_graph", %{"entity_id" => entity_id}, socket) do
-    {:noreply, push_navigate(socket, to: ~p"/dd/entities/#{entity_id}")}
+    {:noreply, push_navigate(socket, to: ~p"/hub/dd/entities/#{entity_id}")}
   end
 
   @impl true
@@ -608,18 +608,18 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
   @impl true
   def handle_event("investigate_in_labs", %{"case_id" => case_id}, socket) do
-    {:noreply, push_navigate(socket, to: ~p"/labs?case_id=#{case_id}")}
+    {:noreply, push_navigate(socket, to: ~p"/hub/labs?case_id=#{case_id}")}
   end
 
   @impl true
   def handle_event("investigate_entity_labs", %{"entity_id" => entity_id}, socket) do
     case_id = socket.assigns.case_data.id
-    {:noreply, push_navigate(socket, to: ~p"/labs?case_id=#{case_id}&entity_id=#{entity_id}")}
+    {:noreply, push_navigate(socket, to: ~p"/hub/labs?case_id=#{case_id}&entity_id=#{entity_id}")}
   end
 
   @impl true
   def handle_event("view_academy_content", %{"case_id" => case_id}, socket) do
-    {:noreply, push_navigate(socket, to: ~p"/academy/cases?case_id=#{case_id}")}
+    {:noreply, push_navigate(socket, to: ~p"/hub/academy/cases?case_id=#{case_id}")}
   end
 
   defp parse_case_status("draft"), do: :draft
@@ -673,11 +673,11 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       <nav class="mb-4 sm:mb-6">
         <ol class="flex items-center space-x-2 text-sm">
           <li>
-            <.link navigate={~p"/dd"} class="text-blue-400 hover:underline hover:text-blue-300">DD</.link>
+            <.link navigate={~p"/hub/dd"} class="text-blue-400 hover:underline hover:text-blue-300">DD</.link>
           </li>
           <li class="text-gray-500">/</li>
           <li>
-            <.link navigate={~p"/dd/cases"} class="text-blue-400 hover:underline hover:text-blue-300">Cases</.link>
+            <.link navigate={~p"/hub/dd/cases"} class="text-blue-400 hover:underline hover:text-blue-300">Cases</.link>
           </li>
           <li class="text-gray-500">/</li>
           <li class="text-gray-300">New</li>
@@ -760,7 +760,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
           <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3 pt-4">
             <.link
-              navigate={~p"/dd/cases"}
+              navigate={~p"/hub/dd/cases"}
               class="px-4 py-2.5 sm:py-2 text-gray-300 hover:bg-white/5 rounded-lg text-center"
             >
               Cancel
@@ -786,11 +786,11 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       <nav class="mb-4 sm:mb-6">
         <ol class="flex items-center space-x-2 text-sm">
           <li>
-            <.link navigate={~p"/dd"} class="text-blue-400 hover:underline hover:text-blue-300">DD</.link>
+            <.link navigate={~p"/hub/dd"} class="text-blue-400 hover:underline hover:text-blue-300">DD</.link>
           </li>
           <li class="text-gray-500">/</li>
           <li>
-            <.link navigate={~p"/dd/cases"} class="text-blue-400 hover:underline hover:text-blue-300">Cases</.link>
+            <.link navigate={~p"/hub/dd/cases"} class="text-blue-400 hover:underline hover:text-blue-300">Cases</.link>
           </li>
           <li class="text-gray-500">/</li>
           <li class="text-gray-300">{@case_data.name}</li>
@@ -881,7 +881,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               Try in Labs
             </button>
             <.link
-              navigate={~p"/dd/cases/#{@case_data.id}/investigate"}
+              navigate={~p"/hub/dd/cases/#{@case_data.id}/investigate"}
               class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1211,7 +1211,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <nav class="mb-2">
             <ol class="flex items-center space-x-2 text-sm">
               <li>
-                <.link navigate={~p"/dd"} class="text-blue-400 hover:underline hover:text-blue-300">DD</.link>
+                <.link navigate={~p"/hub/dd"} class="text-blue-400 hover:underline hover:text-blue-300">DD</.link>
               </li>
               <li class="text-gray-500">/</li>
               <li class="text-gray-300">Cases</li>
