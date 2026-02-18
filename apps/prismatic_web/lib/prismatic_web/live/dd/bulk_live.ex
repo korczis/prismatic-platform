@@ -91,26 +91,22 @@ defmodule PrismaticWeb.DD.BulkLive do
     if group_key not in socket.assigns.active_seedings do
       {:noreply, put_flash(socket, :error, "Group #{group_key} is not being seeded")}
     else
-      case stop_group_seeding(group_key) do
-        :ok ->
-          socket =
-            socket
-            |> update(:active_seedings, &MapSet.delete(&1, group_key))
-            |> update(:seeding_progress, &Map.delete(&1, group_key))
-            |> put_flash(:info, "Stopped seeding #{group_key} group")
-            |> load_stats()
+      stop_group_seeding(group_key)
 
-          {:noreply, socket}
+      socket =
+        socket
+        |> update(:active_seedings, &MapSet.delete(&1, group_key))
+        |> update(:seeding_progress, &Map.delete(&1, group_key))
+        |> put_flash(:info, "Stopped seeding #{group_key} group")
+        |> load_stats()
 
-        {:error, reason} ->
-          {:noreply, put_flash(socket, :error, "Failed to stop seeding: #{reason}")}
-      end
+      {:noreply, socket}
     end
   end
 
   @impl true
   def handle_event("seed_all", _params, socket) do
-    if not MapSet.empty?(socket.assigns.active_seedings) do
+    if not Enum.empty?(socket.assigns.active_seedings) do
       {:noreply, put_flash(socket, :error, "Some groups are already being seeded")}
     else
       case start_all_seeding() do
@@ -283,14 +279,18 @@ defmodule PrismaticWeb.DD.BulkLive do
   defp get_group_progress(group_key) do
     group_atom = String.to_existing_atom(group_key)
 
-    case CheckpointStore.stats(group_atom) do
-      {:ok, stats} ->
-        total = stats.total || 0
-        processed = (stats.loaded || 0) + (stats.investigated || 0) + (stats.scored || 0) + (stats.failed || 0)
-        progress_pct = if total > 0, do: round((processed / total) * 100), else: 0
+    case CheckpointStore.group_summary(group_atom) do
+      {:ok, summary} ->
+        total = Map.get(summary, :total, 0)
+        loaded = Map.get(summary, :loaded, 0)
+        investigated = Map.get(summary, :investigated, 0)
+        scored = Map.get(summary, :scored, 0)
+        failed = Map.get(summary, :failed, 0)
+        processed = loaded + investigated + scored + failed
+        progress_pct = if total > 0, do: round(processed / total * 100), else: 0
 
         status = cond do
-          stats.failed > 0 && processed == total -> :failed
+          failed > 0 && processed == total -> :failed
           processed >= total && total > 0 -> :completed
           processed > 0 -> :in_progress
           true -> :pending
@@ -301,10 +301,10 @@ defmodule PrismaticWeb.DD.BulkLive do
           progress: progress_pct,
           total: total,
           processed: processed,
-          failed: stats.failed || 0,
-          loaded: stats.loaded || 0,
-          investigated: stats.investigated || 0,
-          scored: stats.scored || 0
+          failed: failed,
+          loaded: loaded,
+          investigated: investigated,
+          scored: scored
         }}
 
       {:error, _} ->
@@ -312,7 +312,7 @@ defmodule PrismaticWeb.DD.BulkLive do
     end
   rescue
     ArgumentError -> {:error, :invalid_group}
-    e -> {:error, Exception.message(e)}
+    _ -> {:error, :unavailable}
   end
 
   defp group_status(count, active_seedings, group_key, seeding_progress) do
@@ -409,7 +409,7 @@ defmodule PrismaticWeb.DD.BulkLive do
             <!-- Global Seed All Button -->
             <button
               phx-click="seed_all"
-              disabled={not MapSet.empty?(@active_seedings)}
+              disabled={not Enum.empty?(@active_seedings)}
               class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <.icon name="hero-play-solid" class="w-4 h-4 mr-2 inline" />
@@ -429,7 +429,7 @@ defmodule PrismaticWeb.DD.BulkLive do
       </div>
 
       <!-- Active Seeding Alert -->
-      <%= if not MapSet.empty?(@active_seedings) do %>
+      <%= if not Enum.empty?(@active_seedings) do %>
         <div class="mb-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4">
           <div class="flex items-center gap-2 mb-2">
             <div class="animate-spin">
@@ -565,7 +565,7 @@ defmodule PrismaticWeb.DD.BulkLive do
                   <button
                     phx-click="seed_group"
                     phx-value-group={group.key}
-                    disabled={not MapSet.empty?(@active_seedings) and group.key not in @active_seedings}
+                    disabled={not Enum.empty?(@active_seedings) and group.key not in @active_seedings}
                     class="p-1 text-blue-400 hover:text-blue-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     title="Start seeding"
                   >
