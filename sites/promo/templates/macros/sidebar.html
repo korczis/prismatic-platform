@@ -228,32 +228,37 @@
         </svg>
     </button>
     <div x-show="open" x-transition class="px-4 pb-4 space-y-1">
-        {% if s != "agents" %}<a href="{{ config.base_url }}/agents/"
+        {% if s != "dd" %}<a href="{{ config.base_url }}/dd/"
             class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
-                class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>Agents<span
-                class="ml-auto text-xs text-gray-600">434</span></a>{% endif %}
-        {% if s != "commands" %}<a href="{{ config.base_url }}/commands/"
-            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
-                class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Commands<span
-                class="ml-auto text-xs text-gray-600">217</span></a>{% endif %}
-        {% if s != "architecture" %}<a href="{{ config.base_url }}/architecture/"
-            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
-                class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>Architecture</a>{% endif %}
-        {% if s != "apps" and s != "applications" %}<a href="{{ config.base_url }}/apps/"
-            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
-                class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>Applications<span
-                class="ml-auto text-xs text-gray-600">90</span></a>{% endif %}
+                class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Due Diligence<span
+                class="ml-auto text-xs text-gray-600">122 src</span></a>{% endif %}
         {% if s != "osint" %}<a href="{{ config.base_url }}/osint/"
             class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
                 class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>OSINT Sources<span
                 class="ml-auto text-xs text-gray-600">121+</span></a>{% endif %}
+        {% if s != "lab" %}<a href="{{ config.base_url }}/lab/"
+            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
+                class="w-1.5 h-1.5 rounded-full bg-teal-400"></span>Interactive Labs<span
+                class="ml-auto text-xs text-gray-600">15 exp</span></a>{% endif %}
+        {% if s != "academy" %}<a href="{{ config.base_url }}/academy/"
+            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
+                class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>Academy<span
+                class="ml-auto text-xs text-gray-600">15 courses</span></a>{% endif %}
+        {% if s != "api" %}<a href="{{ config.base_url }}/api/"
+            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
+                class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>API Reference</a>{% endif %}
+        {% if s != "agents" %}<a href="{{ config.base_url }}/agents/"
+            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
+                class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>Agents<span
+                class="ml-auto text-xs text-gray-600">434</span></a>{% endif %}
+        {% if s != "apps" and s != "applications" %}<a href="{{ config.base_url }}/apps/"
+            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
+                class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>Applications<span
+                class="ml-auto text-xs text-gray-600">90</span></a>{% endif %}
         {% if s != "glossary" %}<a href="{{ config.base_url }}/glossary/"
             class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
                 class="w-1.5 h-1.5 rounded-full bg-pink-400"></span>Glossary<span
                 class="ml-auto text-xs text-gray-600">225+</span></a>{% endif %}
-        {% if s != "technologies" %}<a href="{{ config.base_url }}/technologies/"
-            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
-                class="w-1.5 h-1.5 rounded-full bg-teal-400"></span>Technologies</a>{% endif %}
         {% if s != "teams" %}<a href="{{ config.base_url }}/teams/"
             class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
                 class="w-1.5 h-1.5 rounded-full bg-red-400"></span>Color Teams<span

@@ -299,32 +299,28 @@
             <div class="items-center justify-between hidden w-full lg:flex lg:w-auto lg:order-1" id="navbar-menu">
                 <ul class="flex flex-col p-4 lg:p-0 mt-4 font-medium rounded-lg bg-gray-900 lg:space-x-1 lg:flex-row lg:mt-0 lg:border-0 lg:bg-transparent border-gray-800 text-sm">
                     <li>
-                        <a href="{{ config.base_url }}/apps/"
-                            class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Apps</a>
-                    </li>
-                    <li>
-                        <a href="{{ config.base_url }}/agents/"
-                            class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Agents</a>
+                        <a href="{{ config.base_url }}/dd/"
+                            class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Due Diligence</a>
                     </li>
                     <li>
                         <a href="{{ config.base_url }}/osint/"
                             class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">OSINT</a>
                     </li>
                     <li>
-                        <a href="{{ config.base_url }}/architecture/"
-                            class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Architecture</a>
-                    </li>
-                    <li>
-                        <a href="{{ config.base_url }}/technologies/"
-                            class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Tech</a>
-                    </li>
-                    <li>
                         <a href="{{ config.base_url }}/lab/"
-                            class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Lab</a>
+                            class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Interactive Labs</a>
                     </li>
                     <li>
                         <a href="{{ config.base_url }}/academy/"
                             class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Academy</a>
+                    </li>
+                    <li>
+                        <a href="{{ config.base_url }}/agents/"
+                            class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Agents</a>
+                    </li>
+                    <li>
+                        <a href="{{ config.base_url }}/apps/"
+                            class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Apps</a>
                     </li>
                     <li>
                         <a href="{{ config.base_url }}/api/"
@@ -347,12 +343,16 @@
                             x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95"
                             class="absolute right-0 mt-2 w-full sm:w-56 bg-gray-900 rounded-xl shadow-2xl border border-white/10 py-2 z-50"
                             x-cloak>
-                            <a href="{{ config.base_url }}/commands/"
-                                class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Commands</a>
+                            <a href="{{ config.base_url }}/capabilities/"
+                                class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Capabilities</a>
+                            <a href="{{ config.base_url }}/architecture/"
+                                class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Architecture</a>
+                            <a href="{{ config.base_url }}/technologies/"
+                                class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Technologies</a>
                             <a href="{{ config.base_url }}/teams/"
                                 class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Color Teams</a>
-                            <a href="{{ config.base_url }}/capabilities/"
-                                class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Doctrine</a>
+                            <a href="{{ config.base_url }}/commands/"
+                                class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Commands</a>
                             <a href="{{ config.base_url }}/registry/"
                                 class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Registry</a>
                             <div class="my-1 border-t border-white/5"></div>
@@ -396,38 +396,39 @@
                     </p>
                 </div>
 
-                <!-- Platform -->
+                <!-- Interactive -->
                 <div>
-                    <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-4">Platform</h3>
+                    <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-4">Intelligence</h3>
                     <ul class="space-y-3">
-                        <li><a href="{{ config.base_url }}/apps/"
-                                class="text-gray-400 hover:text-white transition-colors">Applications ({{
-                                config.extra.app_count }}+)</a></li>
-                        <li><a href="{{ config.base_url }}/agents/"
-                                class="text-gray-400 hover:text-white transition-colors">Agents ({{
-                                config.extra.agent_count }})</a></li>
-                        <li><a href="{{ config.base_url }}/commands/"
-                                class="text-gray-400 hover:text-white transition-colors">Commands ({{
-                                config.extra.command_count }})</a></li>
+                        <li><a href="{{ config.base_url }}/dd/"
+                                class="text-gray-400 hover:text-white transition-colors">Due Diligence</a></li>
                         <li><a href="{{ config.base_url }}/osint/"
                                 class="text-gray-400 hover:text-white transition-colors">OSINT Sources (121+)</a></li>
-                        <li><a href="{{ config.base_url }}/technologies/"
-                                class="text-gray-400 hover:text-white transition-colors">Technologies (44)</a></li>
-                    </ul>
-                </div>
-
-                <!-- Resources -->
-                <div>
-                    <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-4">Resources</h3>
-                    <ul class="space-y-3">
                         <li><a href="{{ config.base_url }}/lab/"
-                                class="text-gray-400 hover:text-white transition-colors">Lab</a></li>
+                                class="text-gray-400 hover:text-white transition-colors">Interactive Labs</a></li>
                         <li><a href="{{ config.base_url }}/academy/"
                                 class="text-gray-400 hover:text-white transition-colors">Academy</a></li>
                         <li><a href="{{ config.base_url }}/api/"
                                 class="text-gray-400 hover:text-white transition-colors">API Reference</a></li>
+                    </ul>
+                </div>
+
+                <!-- Platform -->
+                <div>
+                    <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-4">Platform</h3>
+                    <ul class="space-y-3">
+                        <li><a href="{{ config.base_url }}/capabilities/"
+                                class="text-gray-400 hover:text-white transition-colors">Capabilities</a></li>
+                        <li><a href="{{ config.base_url }}/agents/"
+                                class="text-gray-400 hover:text-white transition-colors">Agents ({{
+                                config.extra.agent_count }})</a></li>
+                        <li><a href="{{ config.base_url }}/apps/"
+                                class="text-gray-400 hover:text-white transition-colors">Applications ({{
+                                config.extra.app_count }}+)</a></li>
                         <li><a href="{{ config.base_url }}/architecture/"
                                 class="text-gray-400 hover:text-white transition-colors">Architecture</a></li>
+                        <li><a href="{{ config.base_url }}/technologies/"
+                                class="text-gray-400 hover:text-white transition-colors">Technologies</a></li>
                         <li><a href="{{ config.base_url }}/teams/"
                                 class="text-gray-400 hover:text-white transition-colors">Color Teams</a></li>
                         <li><a href="{{ config.base_url }}/glossary/"
