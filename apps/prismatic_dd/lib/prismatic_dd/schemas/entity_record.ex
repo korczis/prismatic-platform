@@ -47,7 +47,7 @@ defmodule PrismaticDd.Schemas.EntityRecord do
   Converts a PrismaticDd.Entity struct to an EntityRecord changeset.
   """
   @spec from_entity(Entity.t(), String.t() | nil) :: Ecto.Changeset.t()
-  def from_entity(%Entity{} = entity, group \\ nil) do
+  def from_entity(%{__struct__: Entity} = entity, group \\ nil) do
     attrs = %{
       id: entity.id,
       type: to_string(entity.type),
@@ -68,7 +68,7 @@ defmodule PrismaticDd.Schemas.EntityRecord do
   """
   @spec to_entity(%__MODULE__{}) :: Entity.t()
   def to_entity(%__MODULE__{} = record) do
-    %Entity{
+    struct!(Entity,
       id: record.id,
       type: safe_to_atom(record.type),
       name: record.name,
@@ -79,7 +79,7 @@ defmodule PrismaticDd.Schemas.EntityRecord do
       metadata: record.metadata || %{},
       created_at: record.inserted_at,
       updated_at: record.updated_at
-    }
+    )
   end
 
   @valid_types ~w(person company domain asset document)a

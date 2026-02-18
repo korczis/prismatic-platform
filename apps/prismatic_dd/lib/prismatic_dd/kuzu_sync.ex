@@ -76,7 +76,7 @@ defmodule PrismaticDd.KuzuSync do
   Returns `:ok` on success or if KuzuDB is unavailable (graceful degradation).
   """
   @spec sync_entity(Entity.t()) :: sync_result()
-  def sync_entity(%Entity{} = entity) do
+  def sync_entity(%{__struct__: Entity} = entity) do
     GenServer.call(__MODULE__, {:sync_entity, entity})
   catch
     :exit, _ -> :ok
@@ -92,7 +92,7 @@ defmodule PrismaticDd.KuzuSync do
   Returns `:ok` on success or if KuzuDB is unavailable (graceful degradation).
   """
   @spec sync_relationship(Relationship.t()) :: sync_result()
-  def sync_relationship(%Relationship{} = rel) do
+  def sync_relationship(%{__struct__: Relationship} = rel) do
     GenServer.call(__MODULE__, {:sync_relationship, rel})
   catch
     :exit, _ -> :ok
@@ -219,8 +219,6 @@ defmodule PrismaticDd.KuzuSync do
 
   # Private - Schema management
 
-  defp ensure_schema(%{available: false} = state), do: state
-
   defp ensure_schema(%{adapter: adapter} = state) do
     try do
       node_results =
@@ -291,7 +289,7 @@ defmodule PrismaticDd.KuzuSync do
     {:ok, state}
   end
 
-  defp do_sync_entity(%{adapter: adapter} = state, %Entity{} = entity) do
+  defp do_sync_entity(%{adapter: adapter} = state, %{__struct__: Entity} = entity) do
     try do
       table = Map.get(@entity_type_to_table, entity.type, "DD_PERSON")
       cypher = entity_to_cypher(table, entity)
@@ -311,7 +309,7 @@ defmodule PrismaticDd.KuzuSync do
     end
   end
 
-  defp entity_to_cypher(table, %Entity{} = entity) do
+  defp entity_to_cypher(table, entity) do
     id = escape_cypher(entity.id)
     name = escape_cypher(entity.name || "")
     entity_type = escape_cypher(to_string(entity.type))
@@ -344,7 +342,7 @@ defmodule PrismaticDd.KuzuSync do
     {:ok, state}
   end
 
-  defp do_sync_relationship(%{adapter: adapter} = state, %Relationship{} = rel) do
+  defp do_sync_relationship(%{adapter: adapter} = state, %{__struct__: Relationship} = rel) do
     try do
       cypher = relationship_to_cypher(rel)
 
@@ -363,7 +361,7 @@ defmodule PrismaticDd.KuzuSync do
     end
   end
 
-  defp relationship_to_cypher(%Relationship{} = rel) do
+  defp relationship_to_cypher(rel) do
     from_table = resolve_entity_table(rel.from_id)
     to_table = resolve_entity_table(rel.to_id)
     from_id = escape_cypher(rel.from_id)

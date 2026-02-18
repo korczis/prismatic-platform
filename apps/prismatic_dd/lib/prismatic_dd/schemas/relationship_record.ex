@@ -47,7 +47,7 @@ defmodule PrismaticDd.Schemas.RelationshipRecord do
   Converts a PrismaticDd.Graph.Relationship struct to a changeset.
   """
   @spec from_relationship(Relationship.t()) :: Ecto.Changeset.t()
-  def from_relationship(%Relationship{} = rel) do
+  def from_relationship(%{__struct__: Relationship} = rel) do
     attrs = %{
       id: rel.id,
       from_id: rel.from_id,
@@ -65,7 +65,7 @@ defmodule PrismaticDd.Schemas.RelationshipRecord do
   """
   @spec to_relationship(%__MODULE__{}) :: Relationship.t()
   def to_relationship(%__MODULE__{} = record) do
-    %Relationship{
+    struct!(Relationship,
       id: record.id,
       from_id: record.from_id,
       to_id: record.to_id,
@@ -74,7 +74,7 @@ defmodule PrismaticDd.Schemas.RelationshipRecord do
       metadata: record.metadata || %{},
       created_at: record.inserted_at,
       updated_at: record.updated_at
-    }
+    )
   end
 
   @valid_type_atoms ~w(owns owned_by director_of has_director shareholder_of has_shareholder

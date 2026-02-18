@@ -38,7 +38,7 @@ defmodule PrismaticDd.Persistence.WriteThrough do
   Upserts an entity to PostgreSQL. No-op if persistence is disabled.
   """
   @spec upsert_entity(Entity.t(), String.t() | nil) :: {:ok, EntityRecord.t()} | {:error, term()} | :disabled
-  def upsert_entity(%Entity{} = entity, group \\ nil) do
+  def upsert_entity(%{__struct__: Entity} = entity, group \\ nil) do
     if enabled?() do
       do_upsert_entity(entity, group)
     else
@@ -50,7 +50,7 @@ defmodule PrismaticDd.Persistence.WriteThrough do
   Upserts a relationship to PostgreSQL. No-op if persistence is disabled.
   """
   @spec upsert_relationship(Relationship.t()) :: {:ok, RelationshipRecord.t()} | {:error, term()} | :disabled
-  def upsert_relationship(%Relationship{} = rel) do
+  def upsert_relationship(%{__struct__: Relationship} = rel) do
     if enabled?() do
       do_upsert_relationship(rel)
     else
@@ -62,7 +62,7 @@ defmodule PrismaticDd.Persistence.WriteThrough do
   Upserts a case to PostgreSQL. No-op if persistence is disabled.
   """
   @spec upsert_case(PrismaticDd.Case.t()) :: {:ok, CaseRecord.t()} | {:error, term()} | :disabled
-  def upsert_case(%PrismaticDd.Case{} = case_data) do
+  def upsert_case(%{__struct__: PrismaticDd.Case} = case_data) do
     if enabled?() do
       do_upsert_case(case_data)
     else
@@ -213,7 +213,7 @@ defmodule PrismaticDd.Persistence.WriteThrough do
 
   # Private implementation
 
-  defp do_upsert_entity(%Entity{} = entity, group) do
+  defp do_upsert_entity(entity, group) do
     changeset = EntityRecord.from_entity(entity, group)
 
     case repo().insert(changeset,
@@ -229,7 +229,7 @@ defmodule PrismaticDd.Persistence.WriteThrough do
     end
   end
 
-  defp do_upsert_relationship(%Relationship{} = rel) do
+  defp do_upsert_relationship(rel) do
     changeset = RelationshipRecord.from_relationship(rel)
 
     case repo().insert(changeset,
@@ -245,7 +245,7 @@ defmodule PrismaticDd.Persistence.WriteThrough do
     end
   end
 
-  defp do_upsert_case(%PrismaticDd.Case{} = case_data) do
+  defp do_upsert_case(case_data) do
     attrs = %{
       id: case_data.id,
       name: case_data.name,
@@ -258,7 +258,7 @@ defmodule PrismaticDd.Persistence.WriteThrough do
       metadata: case_data.metadata || %{}
     }
 
-    changeset = CaseRecord.changeset(%CaseRecord{}, attrs)
+    changeset = CaseRecord.changeset(struct(CaseRecord), attrs)
 
     case repo().insert(changeset,
            on_conflict: {:replace_all_except, [:id, :inserted_at]},
@@ -273,8 +273,8 @@ defmodule PrismaticDd.Persistence.WriteThrough do
     end
   end
 
-  defp case_record_to_case(%CaseRecord{} = record) do
-    %PrismaticDd.Case{
+  defp case_record_to_case(record) do
+    struct!(PrismaticDd.Case,
       id: record.id,
       name: record.name,
       description: record.description,
@@ -286,7 +286,7 @@ defmodule PrismaticDd.Persistence.WriteThrough do
       metadata: record.metadata || %{},
       created_at: record.inserted_at,
       updated_at: record.updated_at
-    }
+    )
   end
 
   defp safe_to_atom(nil, _valid, default), do: default
