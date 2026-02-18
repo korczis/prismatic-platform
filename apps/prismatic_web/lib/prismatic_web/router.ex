@@ -45,10 +45,6 @@ defmodule PrismaticWeb.Router do
     plug :put_secure_browser_headers
   end
 
-  pipeline :public_browser do
-    plug :browser
-  end
-
   pipeline :authenticated_browser do
     plug :browser
     plug PrismaticWeb.Plugs.Auth
@@ -70,7 +66,6 @@ defmodule PrismaticWeb.Router do
   pipeline :authenticated_api do
     plug :api
     plug APIAuth
-    plug RateLimiter, rate_limit: 100, window_size: 60
   end
 
   # SSE-compatible authenticated API pipeline
@@ -252,13 +247,6 @@ defmodule PrismaticWeb.Router do
 
     # Simple landing page controller for UI_PREVIEW mode (no database dependencies)
     get "/legacy-static-landing", LandingController, :index
-  end
-
-  # Protected routes requiring authentication
-  scope "/", PrismaticWeb do
-    pipe_through :authenticated_browser
-
-    # Protected routes would go here
   end
 
   scope "/", PrismaticWeb do
@@ -538,8 +526,6 @@ defmodule PrismaticWeb.Router do
     live "/migrations/:id", MigrationLive, :show
     live "/flowbite-ai", FlowbiteLive, :index
 
-    # Mirror - Moved to /dev/mirror (see line 761)
-    # live "/mirror", MirrorLive, :index
     live "/system/cpu", SystemHealthLive, :cpu
     live "/system/memory", SystemHealthLive, :memory
     live "/system/storage", SystemHealthLive, :storage
@@ -1272,21 +1258,20 @@ defmodule PrismaticWeb.Router do
 
   # Supports both HMAC-SHA256 (server-to-server) and Bearer token (SDK/client) authentication
   scope "/api/v1/ingestion", PrismaticWeb.API do
-    # Dual-mode auth (HMAC-SHA256 + Bearer) + rate limiting
+    pipe_through :api
 
     # Single event ingestion
     post "/events", IngestionController, :ingest
 
     # Batch event ingestion (up to 1000 events)
     post "/batch", IngestionController, :ingest_batch
-  end
 
-  scope "/api/v1/ingestion", PrismaticWeb.API do
+    # Health check
     get "/health", IngestionController, :health
   end
 
   scope "/api/v1/visitors", PrismaticWeb do
-    # API key auth + rate limiting
+    pipe_through :api
 
     # Session endpoints
     get "/sessions", VisitorIntelligenceApiController, :list_sessions
@@ -1315,7 +1300,7 @@ defmodule PrismaticWeb.Router do
   end
 
   scope "/api/v1", PrismaticWeb.API do
-    # API key auth + rate limiting
+    pipe_through :api
 
     # Customer-facing visitor endpoints with epistemic metadata
     # List recent visitors
