@@ -630,10 +630,14 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
   defp load_cases(socket) do
     cases =
-      if socket.assigns.search_query == "" do
-        PrismaticDd.list_cases(socket.assigns.filter_status)
-      else
-        PrismaticDd.search_cases(socket.assigns.search_query)
+      try do
+        if socket.assigns.search_query == "" do
+          PrismaticDd.list_cases(socket.assigns.filter_status)
+        else
+          PrismaticDd.search_cases(socket.assigns.search_query)
+        end
+      rescue
+        _error -> []
       end
 
     sort_by = socket.assigns.sort_by

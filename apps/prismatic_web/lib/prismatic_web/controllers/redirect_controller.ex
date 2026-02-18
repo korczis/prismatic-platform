@@ -46,4 +46,17 @@ defmodule PrismaticWeb.API.RedirectController do
   def dd_hub_redirect(conn, _params) do
     redirect(conn, to: "/hub/dd")
   end
+
+  @doc """
+  Redirects legacy /dd/* sub-routes to /hub/dd/*.
+
+  Preserves the full sub-path and query string for backward compatibility
+  after the /hub prefix migration.
+  """
+  @spec dd_sub_redirect(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def dd_sub_redirect(conn, %{"path" => path_segments}) do
+    sub_path = Enum.join(path_segments, "/")
+    query = if conn.query_string != "", do: "?#{conn.query_string}", else: ""
+    redirect(conn, to: "/hub/dd/#{sub_path}#{query}")
+  end
 end
