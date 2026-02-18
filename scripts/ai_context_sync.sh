@@ -12,8 +12,7 @@ set -e
 # --- Configuration ---
 TARGET_AI=$1
 PROJECT_ROOT=$(pwd)
-# IMPORTANT: This is a placeholder. Replace with the actual MCP endpoint.
-MCP_WEBHOOK_URL=${MCP_WEBHOOK_URL:-"MCP_WEBHOOK_URL_PLACEHOLDER"}
+MCP_WEBHOOK_URL=${MCP_WEBHOOK_URL:-"http://localhost:4000/webhooks/mcp/context-sync"}
 
 
 # --- Validation ---
@@ -80,20 +79,12 @@ echo "✅ Successfully generated context file for '$TARGET_AI'."
 
 
 # --- MCP Notification (Pillar 4) ---
-if [ "$MCP_WEBHOOK_URL" != "MCP_WEBHOOK_URL_PLACEHOLDER" ] && [ -n "$MCP_WEBHOOK_URL" ]; then
-    echo "🔗 Notifying MCP server of context update..."
-    
-    # Using curl to send a POST request with a simple JSON payload.
-    # The payload informs the MCP server which context was updated.
-    curl -s -X POST \
-      -H "Content-Type: application/json" \
-      -d "{\"event\":\"ai_context_updated\",\"target\":\"$TARGET_AI\",\"timestamp\":\"$LAST_UPDATED\"}" \
-      "$MCP_WEBHOOK_URL" \
-      -o /dev/null -w "MCP Notification Status: %{http_code}\n" || echo "⚠️  curl command failed. Is it installed?"
-      
-    echo "✅ MCP notification sent."
-else
-    : # MCP webhook URL not configured - silently skip notification
-fi
+# Notify the running platform of context updates via webhook.
+# Silently fails if the server is not running (expected in CI/offline).
+curl -sf -X POST \
+  -H "Content-Type: application/json" \
+  -d "{\"event\":\"ai_context_updated\",\"target\":\"$TARGET_AI\",\"timestamp\":\"$LAST_UPDATED\"}" \
+  "$MCP_WEBHOOK_URL" \
+  -o /dev/null 2>/dev/null && echo "✅ MCP notification sent." || :
 
 echo "---"

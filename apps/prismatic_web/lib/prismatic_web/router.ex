@@ -1217,6 +1217,13 @@ defmodule PrismaticWeb.Router do
     post "/dodo", DodoController, :create
   end
 
+  # MCP Context Sync Webhook (Project Synapse - ai_context_sync.sh)
+  scope "/webhooks/mcp", PrismaticWeb.MCP do
+    pipe_through :api
+
+    post "/context-sync", WebhookController, :handle_webhook
+  end
+
   # Visitor Intelligence API routes (public - no authentication for tracking)
   scope "/api/v1/visitor-intelligence", PrismaticWeb do
     pipe_through :visitor_intelligence_api
