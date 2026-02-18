@@ -6,7 +6,7 @@ description = "Testing new agent configurations, measuring response quality, and
 category = "agent-systems"
 status = "active"
 difficulty = "intermediate"
-glossary_terms = ["aiad", "quality-dna", "no-mercy", "no-doubts"]
+glossary_terms = ["aiad", "quality-dna", "no-mercy", "no-doubts", "genserver", "agent", "agent-registry", "supervision-tree", "ets-table", "fitness-score", "quality-gates", "typespec", "dialyzer"]
 related_lab = ["multi-agent-coordination", "quality-evolution", "session-lifecycle"]
 technologies = ["elixir", "otp", "ets", "genserver"]
 +++
@@ -17,19 +17,19 @@ We hypothesize that systematic agent prototyping through structured configuratio
 
 ## Background
 
-The Prismatic Platform operates 434 autonomous agents across 14 domains, making it one of the largest multi-agent systems built on [Elixir](@/technologies/elixir.md)/[OTP](@/technologies/erlang-otp.md). Each agent requires careful configuration of behavioral parameters, response templates, decision thresholds, and interaction protocols. Historically, agent development followed an ad-hoc process: engineers would define an agent specification in AIAD YAML, implement the backing GenServer, and iterate through manual testing until quality gates passed.
+The Prismatic Platform operates 434 autonomous [agents](@/glossary/agent.md) across 14 domains, registered in the [Agent Registry](@/glossary/agent-registry.md), making it one of the largest multi-agent systems built on [Elixir](@/glossary/elixir.md)/[OTP](@/glossary/otp.md). Each agent requires careful configuration of behavioral parameters, response templates, decision thresholds, and interaction protocols. Historically, agent development followed an ad-hoc process: engineers would define an agent specification in [AIAD](@/glossary/aiad.md) YAML, implement the backing [GenServer](@/glossary/genserver.md), and iterate through manual testing until [quality gates](@/glossary/quality-gates.md) passed.
 
-This approach suffered from three key problems. First, configuration drift between the AIAD specification and the runtime behavior was common, detected only when quality gates failed late in the pipeline. Second, decision tree evaluation relied on subjective assessment rather than quantitative metrics. Third, the feedback loop between prototyping and production validation averaged 4.2 hours, making rapid iteration impractical.
+This approach suffered from three key problems. First, configuration drift between the [AIAD](@/glossary/aiad.md) specification and the runtime [behaviour](@/glossary/behaviour.md) was common, detected only when [quality gates](@/glossary/quality-gates.md) failed late in the pipeline. Second, decision tree evaluation relied on subjective assessment rather than quantitative [fitness scores](@/glossary/fitness-score.md). Third, the feedback loop between prototyping and production validation averaged 4.2 hours, making rapid iteration impractical.
 
-The Agent Prototyping Framework addresses these gaps by introducing a structured sandbox environment where agent configurations can be tested against synthetic workloads, measured against quantitative quality benchmarks, and validated through automated decision tree analysis before any production deployment.
+The Agent Prototyping Framework addresses these gaps by introducing a structured sandbox environment -- built on dedicated [supervision trees](@/glossary/supervision-tree.md) with [process isolation](@/glossary/process-isolation.md) -- where agent configurations can be tested against synthetic workloads, measured against quantitative quality benchmarks, and validated through automated decision tree analysis before any production deployment.
 
 ## Methodology
 
 The experiment follows a three-phase evaluation protocol aligned with the platform's [No Mercy](@/glossary/no-mercy.md) doctrine.
 
-**Phase 1: Configuration Space Exploration** -- We define a parameterized agent configuration space and use Latin Hypercube Sampling to select 200 configuration points. Each configuration is instantiated as a sandboxed GenServer and evaluated against a standardized workload of 1,000 synthetic requests.
+**Phase 1: Configuration Space Exploration** -- We define a parameterized agent configuration space and use Latin Hypercube Sampling to select 200 configuration points. Each configuration is instantiated as a sandboxed [GenServer](@/glossary/genserver.md) and evaluated against a standardized workload of 1,000 synthetic requests.
 
-**Phase 2: Response Quality Measurement** -- Each agent instance processes the workload while we capture response latency (p50, p95, p99), response accuracy (measured against ground truth labels), decision consistency (same input produces same output across 10 runs), and resource consumption (memory, message queue depth, process count).
+**Phase 2: Response Quality Measurement** -- Each agent instance processes the workload while we capture response latency (p50, p95, p99), response accuracy (measured against ground truth labels), decision consistency (same input produces same output across 10 runs), and resource consumption (memory, [message](@/glossary/message-passing.md) queue depth, process count).
 
 **Phase 3: Decision Tree Evaluation** -- For agents that implement branching decision logic, we extract the decision tree structure and evaluate path coverage, branch balance, dead branch detection, and decision boundary sensitivity using perturbation analysis.
 
@@ -37,7 +37,7 @@ All measurements are recorded in [ETS](@/technologies/ets.md) tables and persist
 
 ## Setup
 
-The prototyping framework is configured through a dedicated Mix task and a GenServer-based sandbox:
+The prototyping framework is configured through a dedicated [Mix](@/glossary/mix.md) task and a [GenServer](@/glossary/genserver.md)-based sandbox:
 
 ```elixir
 defmodule PrismaticAgents.Prototyping.Sandbox do
@@ -157,20 +157,21 @@ The memory reduction of 29.8% was an unexpected benefit. By systematically testi
 
 The Agent Prototyping Framework validates that structured, quantitative agent development significantly outperforms ad-hoc manual processes. Key takeaways:
 
-1. **Automated configuration validation eliminates drift** -- The sandbox catches specification-runtime mismatches before they reach production.
-2. **Decision tree analysis prevents latent defects** -- Dead branches and sensitive boundaries are systemic risks that manual review misses.
-3. **Resource optimization is a natural side effect** -- Systematic testing reveals inefficiencies that are invisible in manual development.
-4. **Quality scores above 85/100 are achievable at scale** -- The framework makes high quality the default rather than the exception.
+1. **Automated configuration validation eliminates drift** -- The sandbox catches specification-runtime mismatches before they reach production, enforcing [AIAD](@/glossary/aiad.md) contract fidelity.
+2. **Decision tree analysis prevents latent defects** -- Dead branches and sensitive boundaries are systemic risks that manual review misses, detectable through [property-based testing](@/glossary/property-based-testing.md) approaches.
+3. **Resource optimization is a natural side effect** -- Systematic testing reveals inefficiencies that are invisible in manual development, improving [fitness scores](@/glossary/fitness-score.md).
+4. **Quality scores above 85/100 are achievable at scale** -- The framework makes high quality the default rather than the exception, aligning with the [Quality Floor Guardian](@/glossary/quality-floor-guardian.md)'s enforcement thresholds.
 
 The framework has been adopted as the mandatory prototyping step for all new agent development, enforced through the [No Mercy](@/glossary/no-mercy.md) quality gates.
 
 ## Next Steps
 
 - Extend the workload generator to support adversarial inputs from [Color Team](@/glossary/color-teams.md) simulations
-- Integrate with the [SEADF](@/glossary/seadf.md) evolution pipeline for automatic agent improvement
-- Add support for multi-agent interaction testing within the sandbox
-- Implement continuous prototyping that re-evaluates production agents against updated workload profiles
-- Build a visual decision tree explorer in [Phoenix LiveView](@/technologies/phoenix-liveview.md)
+- Integrate with the [SEADF](@/glossary/seadf.md) evolution pipeline and [autoevolve](@/glossary/autoevolve.md) scanner for automatic agent improvement
+- Add support for multi-agent interaction testing within the sandbox using [Dynamic Supervisor](@/glossary/dynamic-supervisor.md) orchestration
+- Implement continuous prototyping that re-evaluates production agents against updated workload profiles, tracked via [telemetry](@/glossary/telemetry.md)
+- Build a visual decision tree explorer in [LiveView](@/glossary/liveview.md) with [Flowbite](@/glossary/flowbite.md) components
+- Integrate [Dialyzer](@/glossary/dialyzer.md) and [typespec](@/glossary/typespec.md) validation into the automated prototyping pipeline
 
 ## Related Experiments
 

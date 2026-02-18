@@ -33,13 +33,13 @@ Traditional cybersecurity Red Teaming focuses on technical vulnerabilities: can 
 
 The Prismatic Platform operates a 20-agent [Color Team](@/glossary/color-teams.md) security framework spanning 6 specialized teams: Gray (boundary exploration), Red (adversarial simulation), Blue (epistemic defense), Purple (synthesis and closure), White (constructive verification), and Black (theoretical threat modeling). This structure extends the traditional Red-Blue model in several important ways.
 
-The addition of **Gray Team** addresses a gap in conventional Red Teaming: where do attack scenarios come from? In traditional engagements, Red Team scenarios are developed from threat intelligence, known vulnerability databases, and the Red Team's own experience. Gray Team provides a systematic alternative by exploring specification boundaries, identifying ambiguity in system definitions, and surfacing edge cases that neither Red nor Blue may have considered. Gray is read-only and exploratory -- it discovers the terrain without engaging.
+The addition of **[Gray Team](@/glossary/gray-team.md)** addresses a gap in conventional Red Teaming: where do attack scenarios come from? In traditional engagements, Red Team scenarios are developed from [threat intelligence](@/glossary/threat-intelligence.md), known vulnerability databases, and the Red Team's own experience. Gray Team provides a systematic alternative by exploring specification boundaries, identifying ambiguity in system definitions, and surfacing edge cases that neither Red nor Blue may have considered. Gray is read-only and exploratory -- it discovers the terrain without engaging.
 
 **Purple Team** resolves a well-documented problem in security operations: the gap between Red Team findings and Blue Team remediation. In many organizations, Red Team reports sit in queues for months, findings are incompletely addressed, and there is no systematic tracking of whether a defense actually neutralizes the attack it was designed to counter. Purple Team exists solely to close this loop -- tracking every Red finding through to Blue defense, verifying closure conditions, and detecting false closures where the defense appears adequate but leaves residual exposure.
 
-**White Team** provides formal verification that goes beyond testing. While Blue Team implements defenses and Purple Team tracks their closure status, White Team produces constructive proofs that defenses hold under specified conditions. This draws on [formal verification](@/glossary/formal-verification.md) techniques including property-based testing, contract validation, and [Lean4](@/glossary/lean4.md) theorem proving through the [QEVE](@/glossary/qeve.md) framework.
+**[White Team](@/glossary/white-team.md)** provides [formal verification](@/glossary/formal-verification.md) that goes beyond testing. While Blue Team implements defenses and Purple Team tracks their closure status, White Team produces constructive proofs that defenses hold under specified conditions. This draws on [property-based testing](@/glossary/property-based-testing.md) techniques, contract validation, and [Lean4](@/glossary/lean4.md) theorem proving through the [QEVE](@/glossary/qeve.md) framework.
 
-**Black Team** operates in maximum isolation as a theoretical threat modeling function. Where Red Team executes simulated attacks, Black Team models abstract adversarial optimization -- asking "what would a maximally capable adversary do?" without producing executable attack content. Black Team output is filtered through strict abstraction layers to ensure that theoretical threat models inform Red Team scenarios without creating actual exploit capabilities.
+**[Black Team](@/glossary/black-team.md)** operates in maximum isolation as a theoretical threat modeling function. Where Red Team executes simulated attacks, Black Team models abstract adversarial optimization -- asking "what would a maximally capable adversary do?" without producing executable attack content. Black Team output is filtered through strict abstraction layers to ensure that theoretical threat models inform Red Team scenarios without creating actual exploit capabilities.
 
 ### Epistemic Security vs. Traditional Security
 
@@ -47,7 +47,7 @@ What makes the Prismatic Color Team framework fundamentally different from conve
 
 In an autonomous AI platform that makes decisions based on evidence, confidence scores, and belief networks, the integrity of the decision-making process itself becomes the primary attack surface. An adversary does not need to breach a firewall or exploit a buffer overflow -- they need to manipulate the platform's beliefs, degrade its confidence calibration, or induce drift in its decision thresholds. These are fundamentally different attack vectors that require fundamentally different defensive approaches.
 
-The [NABLA Infinity](@/glossary/nabla-infinity.md) framework provides the epistemic foundation that Blue Team defenses are built upon. Its seven axioms ([Signal Plurality](@/glossary/signal-plurality.md), [Contradiction Preservation](@/glossary/contradiction-preservation.md), Absence Informative, Time Decay, Unknown Valid, Source Independence, [Provenance Mandatory](@/glossary/provenance-mandatory.md)) define the invariants that must hold for the platform's epistemic state to remain sound. Red Team attacks target these axioms specifically, attempting to violate each one in isolation and in combination.
+The [NABLA Infinity](@/glossary/nabla-infinity.md) framework provides the epistemic foundation that Blue Team defenses are built upon. Its seven axioms ([Signal Plurality](@/glossary/signal-plurality.md), [Contradiction Preservation](@/glossary/contradiction-preservation.md), Absence Informative, [Time Decay](@/glossary/time-decay.md), Unknown Valid, Source Independence, [Provenance Mandatory](@/glossary/provenance-mandatory.md)) define the invariants that must hold for the platform's epistemic state to remain sound. These axioms are enforced through the [belief graph](@/glossary/belief-graph.md) infrastructure and validated by the [Trinity Gate](@/glossary/trinity-gate.md)'s three-layer verification. Red Team attacks target these axioms specifically, attempting to violate each one in isolation and in combination.
 
 ### Simulation vs. Live Adversarial Testing
 
@@ -147,14 +147,14 @@ Communication between Color Teams follows strict protocols that prevent informat
 
 We executed 50 complete adversarial-defensive cycles over a 30-day period. Each cycle followed this protocol:
 
-1. **Gray Seeding** (2 hours): Gray Team explores specification boundaries, generates 5-10 boundary findings
-2. **Red Engagement** (4 hours): Red Team develops adversarial scenarios from Gray findings and Black threat models
-3. **Blue Defense** (4 hours): Blue Team assesses scenarios and constructs evidence-based defensive postures
-4. **Purple Synthesis** (2 hours): Purple Team evaluates Red-Blue engagement, identifies closure opportunities
-5. **White Verification** (2 hours): White Team formally verifies defensive measures
-6. **Closure Evaluation** (1 hour): Purple Team evaluates 4-condition closure criteria
+1. **[Gray](@/glossary/gray-team.md) Seeding** (2 hours): Gray Team explores specification boundaries, generates 5-10 boundary findings
+2. **[Red](@/glossary/red-team.md) Engagement** (4 hours): Red Team develops adversarial scenarios from Gray findings and [Black](@/glossary/black-team.md) threat models
+3. **[Blue](@/glossary/blue-team.md) Defense** (4 hours): Blue Team assesses scenarios and constructs evidence-based defensive postures
+4. **[Purple](@/glossary/purple-team.md) Synthesis** (2 hours): Purple Team evaluates Red-Blue engagement, identifies closure opportunities
+5. **[White](@/glossary/white-team.md) Verification** (2 hours): White Team formally verifies defensive measures using [Lean4](@/glossary/lean4.md) proofs
+6. **Closure Evaluation** (1 hour): Purple Team evaluates 4-condition closure criteria against [regression test](@/glossary/regression-test.md) requirements
 
-Closure requires satisfaction of all four conditions: the vulnerability is understood (root cause identified), the defense is implemented (code deployed), the defense is verified (White Team proof), and regression is prevented (automated test added).
+Closure requires satisfaction of all four conditions: the vulnerability is understood (root cause identified), the defense is implemented (code deployed), the defense is verified ([White Team](@/glossary/white-team.md) proof), and regression is prevented (automated [regression test](@/glossary/regression-test.md) added).
 
 Metrics captured per cycle: vulnerability count, closure count, time-to-closure, false closure rate, defense effectiveness score, and residual attack surface.
 
@@ -715,14 +715,14 @@ The full synthesis process found 5.6x more vulnerabilities than Blue-only self-a
 
 The 3.1% false closure rate (11 instances) was concentrated in cycles 1-15, where Purple Team closure evaluation criteria were still being calibrated. After implementing the `detect_false_closure/1` function with historical reopening analysis, the false closure rate dropped to 0.8% in cycles 31-50.
 
-Gray Team seeding proved essential. Cycles without Gray input (3 control cycles) produced 40% fewer vulnerabilities, confirming that boundary exploration significantly expands the adversarial search space.
+[Gray Team](@/glossary/gray-team.md) seeding proved essential. Cycles without Gray input (3 control cycles) produced 40% fewer vulnerabilities, confirming that boundary exploration significantly expands the adversarial search space.
 
 ## Conclusions
 
 1. **Structured adversarial-defensive synthesis achieves 90%+ closure rates** after a 20-cycle calibration period.
 2. **Purple Team mediation prevents false closures** -- the 4-condition framework reduces premature closure by 97%.
 3. **Drift Induction is the most challenging primitive** and requires dedicated detection infrastructure.
-4. **Gray Team seeding is non-optional** -- it provides 40% more vulnerability coverage.
+4. **[Gray Team](@/glossary/gray-team.md) seeding is non-optional** -- it provides 40% more vulnerability coverage.
 5. **Iterative cycles produce diminishing but cumulative returns** -- sustained engagement is more effective than intensive one-shot testing.
 6. **Compound attacks are substantially harder to detect than single-primitive attacks** -- initial detection rates for compound attacks average 47.7% vs 72.3% for single-primitive attacks, reinforcing the need for multi-primitive defensive strategies.
 7. **Full synthesis outperforms partial approaches by 5-13x** in vulnerability discovery, and is the only approach that provides verified closure quality.
@@ -731,11 +731,11 @@ Gray Team seeding proved essential. Cycles without Gray input (3 control cycles)
 
 ## Next Steps
 
-- Automate Gray Team boundary seeding using static analysis of specification changes
-- Implement adaptive Red Team difficulty scaling based on Blue Team maturity
-- Develop Purple Team machine learning for false closure prediction
+- Automate [Gray Team](@/glossary/gray-team.md) boundary seeding using [Dialyzer](@/glossary/dialyzer.md) static analysis of specification changes
+- Implement adaptive [Red Team](@/glossary/red-team.md) difficulty scaling based on [Blue Team](@/glossary/blue-team.md) maturity
+- Develop [Purple Team](@/glossary/purple-team.md) machine learning for false closure prediction
 - Extend to cross-domain synthesis (combining findings from multiple domains)
-- Integrate White Team formal proofs into automated closure verification
+- Integrate [White Team](@/glossary/white-team.md) [formal proofs](@/glossary/formal-verification.md) into automated closure verification via the [QEVE](@/glossary/qeve.md) engine
 - Develop three-primitive compound attack scenarios for the next experiment cycle
 - Build a regression trap early warning system using pattern matching on finding characteristics
 - Create a cross-experiment integration with [Multi-Agent Coordination](@/lab/multi-agent-coordination.md) to test Color Team coordination patterns at scale

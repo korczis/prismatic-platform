@@ -35,7 +35,7 @@ date_updated = "2026-02-12"
 
 # Cross-references
 related_sections = ["academy", "api", "agents", "architecture"]
-glossary_terms = ["AIAD", "NABLA", "Trinity Gate", "OTP", "ETS", "GenServer"]
+glossary_terms = ["AIAD", "NABLA", "Trinity Gate", "OTP", "ETS", "GenServer", "Quality DNA", "Color Teams", "Formal Verification", "Supervision Tree", "Epistemic Pipeline", "Property-Based Testing", "Agent", "Self-Healing", "Autoevolve"]
 keywords = ["experimental sandbox environment", "agent workflow prototyping", "hypothesis validation framework", "research development lab", "experiment lifecycle management", "pattern graduation pipeline", "controlled testing sandbox", "innovation research platform"]
 tags = ["lab", "research", "experimentation", "prototyping", "sandbox"]
 see_also = ["architecture", "capabilities", "technologies"]
@@ -49,13 +49,13 @@ review_cadence = "weekly"
 
 ## Overview
 
-The Prismatic Lab is the platform's dedicated research and development environment, a controlled sandbox where new agent workflows, intelligence pipelines, architectural patterns, and epistemic validation strategies are prototyped, stress-tested, and validated before they are considered for production deployment. Unlike ad-hoc experimentation that might occur in feature branches or developer sandboxes, the Lab provides a structured, repeatable, and auditable framework for turning hypotheses into proven capabilities.
+The Prismatic Lab is the platform's dedicated research and development environment, a controlled sandbox where new [agent](@/glossary/agent.md) workflows, intelligence pipelines, architectural patterns, and [epistemic pipeline](@/glossary/epistemic-pipeline.md) validation strategies are prototyped, stress-tested, and validated before they are considered for production deployment. Built on [Elixir](@/glossary/elixir.md)/[OTP](@/glossary/otp.md) primitives with [ETS](@/glossary/ets.md)-backed state isolation and dedicated [supervision trees](@/glossary/supervision-tree.md), the Lab provides a structured, repeatable, and auditable framework for turning hypotheses into proven capabilities -- far beyond ad-hoc experimentation in feature branches or developer sandboxes.
 
-The Lab occupies a unique position within the Prismatic ecosystem. It bridges the gap between theoretical design and production reality by providing the infrastructure to run experiments at meaningful scale without risking the stability of the live platform. Every experiment operates within strict resource boundaries, uses only synthetic data, and produces artifacts that can be independently reviewed and reproduced by any team member.
+The Lab occupies a unique position within the Prismatic ecosystem. It bridges the gap between theoretical design and production reality by providing the infrastructure to run experiments at meaningful scale without risking the stability of the live platform. Every experiment operates within strict resource boundaries, uses only synthetic data, and produces artifacts that can be independently reviewed and reproduced by any team member. The [NABLA Infinity](@/glossary/nabla-infinity.md) framework's epistemic axioms govern how experimental claims are validated, while the [Trinity Gate](@/glossary/trinity-gate.md) ensures that no conclusion passes without structural, logical, and formal verification.
 
-What distinguishes the Prismatic Lab from conventional R&D environments is its deep integration with the platform's quality and evolution systems. Experiments are not simply run and forgotten. They follow a rigorous lifecycle that demands clear hypotheses, measurable success criteria, peer review, and formal graduation gates. An experiment that proves its value earns the right to be promoted to production through the [API](@/api/_index.md) gateway. An experiment that fails provides equally valuable data that is captured, analyzed, and fed back into the [Academy](@/academy/_index.md) as lessons learned.
+What distinguishes the Prismatic Lab from conventional R&D environments is its deep integration with the platform's quality and evolution systems. Experiments are not simply run and forgotten. They follow a rigorous lifecycle governed by the [No Mercy, No Doubts](@/glossary/no-mercy-no-doubts.md) doctrine that demands clear hypotheses, measurable success criteria, peer review, and formal graduation gates. The [Quality DNA](@/glossary/quality-dna.md) system tracks experimental quality metrics across sessions, while [autoevolve](@/glossary/autoevolve.md) scanners identify improvement opportunities in graduated code. An experiment that proves its value earns the right to be promoted to production through the [API](@/api/_index.md) gateway. An experiment that fails provides equally valuable data that is captured, analyzed, and fed back into the [Academy](@/academy/_index.md) as lessons learned.
 
-The Lab currently maintains 15 registered experiments, 12 of which are actively producing results. The graduation rate of 78% reflects the platform's commitment to promoting only thoroughly validated patterns while preserving the freedom to explore ideas that may not succeed on first attempt.
+The Lab currently maintains 15 registered experiments, 12 of which are actively producing results. The graduation rate of 78% reflects the platform's commitment to promoting only thoroughly validated patterns while preserving the freedom to explore ideas that may not succeed on first attempt. Research spans [agent prototyping](@/lab/agent-prototyping.md) and [Color Team](@/glossary/color-teams.md) security simulations through [formal verification](@/glossary/formal-verification.md) studies and [EASM discovery](@/lab/easm-discovery.md) experiments.
 
 ## Experiment Lifecycle
 
@@ -63,7 +63,7 @@ Every experiment in the Lab follows a structured five-phase lifecycle designed t
 
 ### Phase 1: Hypothesis
 
-Every experiment begins with a clearly articulated hypothesis. This is not a vague aspiration like "improve agent performance" but a falsifiable statement with measurable boundaries. A well-formed hypothesis follows the template: "Given [preconditions], when [action], then [expected outcome] within [constraints]."
+Every experiment begins with a clearly articulated hypothesis, grounded in the [NABLA Infinity](@/glossary/nabla-infinity.md) principle that claims require evidence and [provenance](@/glossary/provenance-mandatory.md). This is not a vague aspiration like "improve agent performance" but a falsifiable statement with measurable boundaries. A well-formed hypothesis follows the template: "Given [preconditions], when [action], then [expected outcome] within [constraints]."
 
 ```elixir
 %Experiment.Hypothesis{
@@ -90,7 +90,7 @@ Design artifacts include a supervision tree diagram, a data flow specification, 
 
 ### Phase 3: Execute
 
-Execution occurs within the Lab's sandboxed environment. Each experiment receives its own OTP application context with dedicated supervision trees, isolated ETS tables, and independent telemetry streams. The sandbox enforces strict boundaries: no network access to external systems, no access to production data, and hard limits on memory and CPU consumption.
+Execution occurs within the Lab's sandboxed environment. Each experiment receives its own [OTP](@/glossary/otp.md) application context with dedicated [supervision trees](@/glossary/supervision-tree.md), isolated [ETS](@/glossary/ets-table.md) tables, and independent [telemetry](@/glossary/telemetry.md) streams. The sandbox enforces strict boundaries: no network access to external systems, no access to production data, and hard limits on memory and CPU consumption.
 
 During execution, the Lab's monitoring system captures fine-grained telemetry data including throughput metrics, latency distributions, error rates, resource consumption, and any NABLA axiom interactions. This data is persisted in a structured format that supports both real-time dashboards and post-hoc analysis.
 
@@ -112,7 +112,7 @@ The Lab organizes its research activities across five primary domains, each addr
 
 ### Agent Prototyping
 
-Agent prototyping experiments explore new patterns for autonomous agent design, including novel coordination strategies, decision-making algorithms, and self-healing behaviors. This domain has produced several production agents, including improvements to the orchestration layer and new specialist agent archetypes. Agent experiments typically involve designing a new AIAD-compliant agent specification, implementing its core behavior in an isolated OTP process, and validating its interactions with synthetic workloads.
+Agent prototyping experiments explore new patterns for autonomous [agent](@/glossary/agent.md) design, including novel coordination strategies, decision-making algorithms, and [self-healing](@/glossary/self-healing.md) behaviors. This domain has produced several production agents, including improvements to the orchestration layer and new specialist agent archetypes. Agent experiments typically involve designing a new [AIAD](@/glossary/aiad.md)-compliant agent specification, implementing its core behavior in an isolated [GenServer](@/glossary/genserver.md) process, and validating its interactions with synthetic workloads.
 
 ### Pipeline Architecture
 
@@ -120,15 +120,15 @@ Pipeline experiments investigate data flow patterns, transformation strategies, 
 
 ### Epistemic Validation
 
-The NABLA Infinity framework's seven axioms and the Trinity Gate form the epistemic backbone of the platform. Lab experiments in this domain test edge cases in axiom enforcement, explore relaxation strategies for exploratory contexts, benchmark validation performance, and prototype new epistemic tools. This is one of the most active research areas, reflecting the platform's commitment to evidence-based decision making.
+The [NABLA Infinity](@/glossary/nabla-infinity.md) framework's seven axioms -- including [Signal Plurality](@/glossary/signal-plurality.md), [Contradiction Preservation](@/glossary/contradiction-preservation.md), and [Provenance Mandatory](@/glossary/provenance-mandatory.md) -- and the [Trinity Gate](@/glossary/trinity-gate.md) form the epistemic backbone of the platform. Lab experiments in this domain test edge cases in axiom enforcement, explore relaxation strategies for exploratory contexts, benchmark validation performance, and prototype new epistemic tools using [property-based testing](@/glossary/property-based-testing.md) and [Lean4](@/glossary/lean4.md) proofs. This is one of the most active research areas, reflecting the platform's commitment to evidence-based decision making.
 
 ### Security Simulation
 
-Security experiments leverage the Color Team framework to test new attack simulation scenarios, defensive strategies, and threat models in a completely isolated environment. The Lab's security sandbox provides even stricter isolation than the standard sandbox, with additional controls to prevent any security research artifacts from escaping the experimental context. All security experiments use synthetic threat models and simulated attack surfaces.
+Security experiments leverage the [Color Team](@/glossary/color-teams.md) framework to test new attack simulation scenarios, defensive strategies, and threat models in a completely isolated environment. Adversarial agents from the [Red Team](@/glossary/red-team.md) probe epistemic vulnerabilities while [Blue Team](@/glossary/blue-team.md) agents construct evidence-based defenses, with [Purple Team](@/glossary/purple-team.md) coordination ensuring findings reach closure. The Lab's security sandbox provides even stricter isolation than the standard sandbox, with additional controls to prevent any security research artifacts from escaping the experimental context. All security experiments use synthetic threat models and simulated [attack surfaces](@/glossary/attack-surface.md).
 
 ### Storage Benchmarks
 
-Storage experiments evaluate adapter performance, caching strategies, query optimization patterns, and data model alternatives across the platform's diverse storage backends including PostgreSQL, ETS, KuzuDB, and Meilisearch. These experiments generate the benchmark data that informs production storage decisions and capacity planning.
+Storage experiments evaluate [adapter pattern](@/glossary/adapter-pattern.md) performance, caching strategies, query optimization patterns, and data model alternatives across the platform's diverse storage backends including [PostgreSQL](@/glossary/postgresql.md), [ETS](@/glossary/ets.md), [KuzuDB](@/glossary/kuzudb.md), and [Meilisearch](@/glossary/meilisearch.md). These experiments generate the benchmark data that informs production storage decisions and capacity planning.
 
 ## Sandbox Architecture
 
@@ -174,7 +174,7 @@ An experiment must satisfy a comprehensive set of criteria before it can graduat
 
 **Functional Criteria**: The experiment's hypothesis must be confirmed with statistical significance. Success metrics must meet or exceed their defined thresholds. The implementation must handle edge cases identified during execution. Error handling must follow the `{:ok, _}` / `{:error, _}` pattern consistently.
 
-**Quality Criteria**: The graduated module must compile with zero warnings under `--warnings-as-errors`. Credo strict mode must report zero violations. Dialyzer must produce zero warnings. Test coverage must reach 100% for business logic and 90% overall. All typespecs must be present and accurate.
+**Quality Criteria**: The graduated module must compile with zero warnings under `--warnings-as-errors` per the [Zero Warning Policy](@/glossary/zero-warning-policy.md). [Credo](@/glossary/credo.md) strict mode must report zero violations. [Dialyzer](@/glossary/dialyzer.md) must produce zero warnings. Test coverage must reach 100% for business logic and 90% overall. All [typespecs](@/glossary/typespec.md) must be present and accurate.
 
 **Documentation Criteria**: The module must include complete `@moduledoc` and `@doc` annotations. An AIAD agent specification must be authored if the experiment involves a new agent. Usage examples must be included in the documentation. A post-mortem report summarizing the experiment's journey from hypothesis to graduation must be filed.
 
@@ -202,15 +202,15 @@ Lab experiments frequently inform architectural decisions documented in the [arc
 
 The Lab maintains several active research threads that reflect the platform's current strategic priorities.
 
-**Parallel Epistemic Validation**: Investigating concurrent evaluation of NABLA Infinity axioms to improve throughput in high-volume claim processing scenarios. Early results suggest a 2.5x to 4x speedup is achievable without compromising validation correctness.
+**Parallel Epistemic Validation**: Investigating concurrent evaluation of [NABLA Infinity](@/glossary/nabla-infinity.md) axioms to improve throughput in high-volume claim processing scenarios. Early results suggest a 2.5x to 4x speedup is achievable without compromising validation correctness.
 
 **Adaptive Agent Coordination**: Exploring dynamic agent topology adjustment based on workload characteristics. Rather than static orchestration graphs, these experiments test agents that can negotiate coordination strategies at runtime.
 
-**Graph-Based Threat Modeling**: Leveraging KuzuDB's graph storage capabilities to represent attack surface relationships and compute risk propagation paths. This research supports the Perimeter EASM module's security rating calculations.
+**Graph-Based Threat Modeling**: Leveraging [KuzuDB](@/glossary/kuzudb.md)'s [knowledge graph](@/glossary/knowledge-graph.md) capabilities to represent [attack surface](@/glossary/attack-surface.md) relationships and compute risk propagation paths. This research supports the [Prismatic Perimeter](@/glossary/prismatic-perimeter.md) [EASM](@/glossary/easm.md) module's [security rating](@/glossary/security-rating.md) calculations.
 
-**Streaming Pipeline Optimization**: Benchmarking GenStage and Flow-based pipeline architectures for continuous data processing workloads, with particular focus on backpressure handling and graceful degradation under load.
+**Streaming Pipeline Optimization**: Benchmarking [GenStage](@/glossary/genstage.md) and Flow-based pipeline architectures for continuous [data pipeline](@/glossary/data-pipeline.md) workloads, with particular focus on [backpressure](@/glossary/backpressure.md) handling and graceful degradation under load.
 
-**Cross-Domain Knowledge Transfer**: Investigating mechanisms for agents to share learned patterns across domain boundaries while respecting the NABLA Infinity source independence axiom.
+**Cross-Domain Knowledge Transfer**: Investigating mechanisms for [agents](@/glossary/agent.md) to share learned patterns across domain boundaries while respecting the [NABLA Infinity](@/glossary/nabla-infinity.md) source independence axiom and maintaining [belief graph](@/glossary/belief-graph.md) integrity.
 
 ## Methodology Standards
 
@@ -234,19 +234,19 @@ Quantitative claims must be supported by appropriate statistical analysis. The L
 
 ## Infrastructure
 
-The Lab's infrastructure is built on Elixir/OTP primitives, leveraging the platform's supervision and process isolation capabilities to provide robust experiment management.
+The Lab's infrastructure is built on [Elixir](@/glossary/elixir.md)/[OTP](@/glossary/otp.md) primitives, leveraging the platform's [supervision](@/glossary/supervisor.md) and [process isolation](@/glossary/process-isolation.md) capabilities to provide robust experiment management.
 
 ### OTP Process Isolation
 
-Each experiment runs as an independent OTP application with its own supervision tree. The `PrismaticLab.MasterSupervisor` manages all active experiments and enforces platform-level resource policies. Experiment processes communicate with the rest of the platform only through well-defined message-passing interfaces, preventing unintended coupling.
+Each experiment runs as an independent [OTP application](@/glossary/application.md) with its own [supervision tree](@/glossary/supervision-tree.md). The `PrismaticLab.MasterSupervisor` manages all active experiments and enforces platform-level resource policies following the [let-it-crash](@/glossary/let-it-crash.md) philosophy. Experiment processes communicate with the rest of the platform only through well-defined [message-passing](@/glossary/message-passing.md) interfaces, preventing unintended coupling.
 
 ### ETS Sandboxes
 
-Experiments that require fast in-memory state use dedicated ETS tables created by the Lab's table manager. These tables are owned by the experiment's supervisor and are automatically cleaned up when the experiment terminates. The table manager enforces size limits and provides access control to prevent cross-experiment data leakage.
+Experiments that require fast in-memory state use dedicated [ETS tables](@/glossary/ets-table.md) created by the Lab's table manager. These tables are owned by the experiment's [supervisor](@/glossary/supervisor.md) and are automatically cleaned up when the experiment terminates. The table manager enforces size limits and provides access control to prevent cross-experiment data leakage.
 
 ### Telemetry Integration
 
-The Lab emits structured telemetry events for every significant lifecycle transition: experiment creation, phase transitions, resource limit warnings, and termination. These events integrate with the platform's standard telemetry infrastructure, enabling Lab activity to be monitored through the same dashboards used for production systems.
+The Lab emits structured [telemetry](@/glossary/telemetry.md) events for every significant lifecycle transition: experiment creation, phase transitions, resource limit warnings, and termination. These events integrate with the platform's standard [observability](@/glossary/observability.md) infrastructure, enabling Lab activity to be monitored through the same dashboards used for production systems.
 
 ```elixir
 :telemetry.execute(

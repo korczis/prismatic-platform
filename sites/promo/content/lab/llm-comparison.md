@@ -6,7 +6,7 @@ description = "Comparing Claude Opus, qwen3-coder, and deepseek-coder across cod
 category = "ai-evaluation"
 status = "active"
 difficulty = "intermediate"
-glossary_terms = ["aiad", "quality-dna", "no-mercy", "no-doubts"]
+glossary_terms = ["aiad", "quality-dna", "no-mercy", "no-doubts", "ollama", "inference", "fine-tuning", "agent", "quality-gates", "credo", "dialyzer", "typespec", "telemetry"]
 related_lab = ["agent-prototyping", "multi-agent-coordination", "session-lifecycle"]
 technologies = ["elixir", "otp", "ollama", "claude"]
 +++
@@ -17,13 +17,13 @@ We hypothesize that cloud LLMs (Claude Opus) will outperform local models (qwen3
 
 ## Background
 
-The Prismatic Platform uses LLMs as the cognitive backbone for its 434 autonomous agents. These agents perform tasks ranging from simple code formatting to complex multi-step reasoning about security vulnerabilities and architectural decisions. The platform supports both cloud-based models (Claude Opus via Anthropic API) and local models ([Ollama](@/technologies/ollama.md)-hosted qwen3-coder 7B, deepseek-coder 6.7B, gpt-oss 20B).
+The Prismatic Platform uses LLMs as the cognitive backbone for its 434 autonomous [agents](@/glossary/agent.md). These agents perform tasks ranging from simple code formatting to complex multi-step reasoning about security vulnerabilities and architectural decisions. The platform supports both cloud-based models (Claude Opus via Anthropic API) and local models ([Ollama](@/glossary/ollama.md)-hosted qwen3-coder 7B, deepseek-coder 6.7B, gpt-oss 20B) for local [inference](@/glossary/inference.md).
 
-The cost and latency characteristics of cloud vs local models create a fundamental trade-off. Cloud models offer superior quality but incur API costs ($15-75 per million tokens) and network latency (200-800ms round trip). Local models are free after hardware investment, run with sub-100ms latency, and maintain data privacy, but their smaller parameter counts limit reasoning capability.
+The cost and latency characteristics of cloud vs local models create a fundamental trade-off. Cloud models offer superior quality but incur API costs ($15-75 per million tokens) and network latency (200-800ms round trip). Local models running through [Ollama](@/glossary/ollama.md) are free after hardware investment, run with sub-100ms [inference](@/glossary/inference.md) latency, and maintain data privacy, but their smaller parameter counts limit reasoning capability.
 
 The current platform configuration uses a static routing rule: all agent tasks are sent to Claude Opus. This ensures maximum quality but is expensive at scale (434 agents generating approximately 2 million tokens per hour during active sessions) and introduces a cloud dependency that violates the platform's resilience goals.
 
-This experiment systematically evaluates model quality across task categories to determine whether a hybrid routing strategy can maintain the platform's [No Mercy](@/glossary/no-mercy.md) quality standards while reducing cost and improving resilience.
+This experiment systematically evaluates model quality across task categories to determine whether a hybrid routing strategy can maintain the platform's [No Mercy](@/glossary/no-mercy.md) [quality gates](@/glossary/quality-gates.md) standards while reducing cost and improving resilience.
 
 ## Methodology
 
@@ -43,8 +43,8 @@ We evaluated three models across five task categories using a benchmark suite of
 
 **Evaluation**:
 - Each task was evaluated by 3 human reviewers on a 1-10 scale
-- Automated metrics: compilation success rate, test pass rate, code quality score (Credo + Dialyzer)
-- Latency measured end-to-end including network for cloud models
+- Automated metrics: compilation success rate, test pass rate, code quality score ([Credo](@/glossary/credo.md) + [Dialyzer](@/glossary/dialyzer.md))
+- Latency measured end-to-end including network for cloud models via [telemetry](@/glossary/telemetry.md) instrumentation
 - Cost calculated at published API rates
 
 ## Setup
@@ -198,7 +198,7 @@ Hybrid router performance:
 
 The results confirm our hypothesis with nuance. For single-function generation, local models achieve within 12-18% of Claude Opus quality, validating the 15% threshold. For complex tasks (architecture reasoning, security analysis), Claude Opus's advantage is 62-119%, far exceeding the 30% hypothesis -- the gap is even larger than predicted.
 
-The most striking finding is the compilation rate gap: Claude Opus produces compilable Elixir 97.4% of the time, while local models achieve only 81-84%. For the Prismatic Platform's [No Mercy](@/glossary/no-mercy.md) standards (zero compilation warnings required), this means local model output requires an additional validation and correction step.
+The most striking finding is the compilation rate gap: Claude Opus produces compilable [Elixir](@/glossary/elixir.md) 97.4% of the time, while local models achieve only 81-84%. For the Prismatic Platform's [No Mercy](@/glossary/no-mercy.md) standards (zero compilation warnings required per the [Zero Warning Policy](@/glossary/zero-warning-policy.md)), this means local model output requires an additional validation and correction step through [Credo](@/glossary/credo.md) and [Dialyzer](@/glossary/dialyzer.md).
 
 The hybrid router achieves 96.1% of cloud-only quality (8.71 vs 9.06) at 45% of the cost ($1,890 vs $4,200). It routes 38% of tasks to local models (primarily simple single-function generation) and 62% to Claude Opus (complex reasoning, multi-file, security). The latency improvement (684ms vs 1,240ms) comes from the fast local model responses for simple tasks.
 
@@ -207,18 +207,18 @@ The local models show a characteristic strength in pattern-matching tasks (forma
 ## Conclusions
 
 1. **Claude Opus is irreplaceable for complex reasoning** -- 60-120% quality advantage for architecture and security tasks.
-2. **Local models are viable for simple generation** -- within 12-18% quality for single-function tasks.
-3. **Hybrid routing saves 55% of cost** while maintaining 96% of all-cloud quality.
-4. **Compilation rate is the critical metric** -- local models need post-generation validation.
-5. **Latency improvement is significant** -- 45% reduction for the hybrid approach on simple tasks.
+2. **Local [Ollama](@/glossary/ollama.md) models are viable for simple generation** -- within 12-18% quality for single-function tasks.
+3. **Hybrid routing saves 55% of cost** while maintaining 96% of all-cloud quality against [quality gates](@/glossary/quality-gates.md).
+4. **Compilation rate is the critical metric** -- local models need post-generation validation via [Dialyzer](@/glossary/dialyzer.md) and [typespec](@/glossary/typespec.md) checking.
+5. **Latency improvement is significant** -- 45% reduction for the hybrid approach on simple [inference](@/glossary/inference.md) tasks.
 
 ## Next Steps
 
-- Fine-tune local models on the platform's Elixir codebase for domain-specific accuracy improvement
-- Implement a cascading strategy: try local model first, fall back to cloud if validation fails
+- [Fine-tune](@/glossary/fine-tuning.md) local models on the platform's [Elixir](@/glossary/elixir.md) codebase for domain-specific accuracy improvement
+- Implement a cascading strategy: try local [Ollama](@/glossary/ollama.md) model first, fall back to cloud if [quality gates](@/glossary/quality-gates.md) validation fails
 - Evaluate gpt-oss 20B as a middle-tier option between 7B local and cloud
-- Build cost tracking dashboards to monitor hybrid router economics
-- Test model quality degradation under high concurrency (100+ simultaneous agent requests)
+- Build cost tracking dashboards in [LiveView](@/glossary/liveview.md) to monitor hybrid router economics with [telemetry](@/glossary/telemetry.md) integration
+- Test model quality degradation under high concurrency (100+ simultaneous [agent](@/glossary/agent.md) requests)
 
 ## Related Experiments
 
