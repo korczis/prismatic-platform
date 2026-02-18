@@ -321,42 +321,31 @@ if is_prod do
   # ============================================================================
   # AI DRIFT REPO CONFIGURATION
   # ============================================================================
-  # AI Drift uses dedicated database for drift detection data isolation
+  # AI Drift shares the main database with separate migration tracking table.
+  # Set AI_DRIFT_DB_NAME to use a dedicated database if needed.
   ai_drift_db_config =
     if db_host do
-      # Use explicit configuration for IPv6 support (same as main repos but different DB)
       [
         hostname: db_host,
         port: String.to_integer(db_port || "5432"),
         username: db_user || "postgres",
         password: db_pass,
-        database: System.get_env("AI_DRIFT_DB_NAME", "ai_drift_prod"),
+        database: System.get_env("AI_DRIFT_DB_NAME", db_name || "prismatic_prod"),
         pool_size: String.to_integer(System.get_env("AI_DRIFT_DB_POOL_SIZE") || "10"),
-        # IPv6 socket options for Fly.io private networking
-        socket_options: [:inet6]
+        socket_options: [:inet6],
+        migration_source: "ai_drift_schema_migrations"
       ]
     else
-      # Use DATABASE_URL if available (typical for Heroku/Fly.io)
-      db_url = System.get_env("AI_DRIFT_DATABASE_URL")
+      ai_drift_url =
+        System.get_env("AI_DRIFT_DATABASE_URL") ||
+          database_url ||
+          "ecto://postgres:postgres@localhost/prismatic_prod"
 
-      if db_url do
-        [
-          url: db_url,
-          pool_size: String.to_integer(System.get_env("AI_DRIFT_DB_POOL_SIZE") || "10"),
-          # IPv6 socket options for Fly.io private networking
-          socket_options: [:inet6]
-        ]
-      else
-        # Default to local PostgreSQL (development fallback)
-        [
-          hostname: "localhost",
-          port: 5432,
-          username: "postgres",
-          password: "postgres",
-          database: "ai_drift_prod",
-          pool_size: 10
-        ]
-      end
+      [
+        url: ai_drift_url,
+        pool_size: String.to_integer(System.get_env("AI_DRIFT_DB_POOL_SIZE") || "10"),
+        migration_source: "ai_drift_schema_migrations"
+      ]
     end
 
   # ============================================================================

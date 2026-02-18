@@ -64,14 +64,25 @@ defmodule Prismatic.Release do
   def check_database_connection do
     load_app()
 
-    repo = List.first(repos())
+    case repos() do
+      [] ->
+        Logger.error("No Ecto repos configured for :prismatic application")
+        {:error, :no_repos_configured}
 
-    case Ecto.Migrator.with_repo(repo, fn repo ->
-           repo.query!("SELECT 1")
-         end) do
-      {:ok, _, _} -> :ok
-      {:error, reason} -> {:error, reason}
+      repos_list ->
+        repo = List.first(repos_list)
+
+        case Ecto.Migrator.with_repo(repo, fn r ->
+               r.query!("SELECT 1")
+             end) do
+          {:ok, _, _} -> :ok
+          {:error, reason} -> {:error, reason}
+        end
     end
+  rescue
+    e ->
+      Logger.error("Database connection check failed: #{inspect(e)}")
+      {:error, {:exception, e}}
   end
 
   defp repos do
@@ -81,9 +92,10 @@ defmodule Prismatic.Release do
   defp load_app do
     # Many platforms require SSL when connecting to the database
     Application.ensure_all_started(:ssl)
-    
+
     # Load all relevant umbrella apps to discover their repos
-    [
+    # Each app that has an Ecto repo must be loaded here for migration discovery
+    apps_to_load = [
       :prismatic,
       :prismatic_web,
       :prismatic_hawkeye,
@@ -92,7 +104,23 @@ defmodule Prismatic.Release do
       :prismatic_ir_pvm,
       :prismatic_storage_ecto
     ]
-    |> Enum.each(&Application.ensure_loaded/1)
+
+    for app <- apps_to_load do
+      case Application.ensure_loaded(app) do
+        :ok ->
+          :ok
+
+        {:error, {:already_loaded, ^app}} ->
+          :ok
+
+        {:error, reason} ->
+          Logger.warning(
+            "Could not load application #{inspect(app)}: #{inspect(reason)} - skipping"
+          )
+      end
+    end
+
+    :ok
   end
 
   @spec create_database() :: :ok | {:error, term()}
