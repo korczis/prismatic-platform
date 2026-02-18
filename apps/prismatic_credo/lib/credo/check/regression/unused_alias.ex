@@ -39,14 +39,7 @@ defmodule Credo.Check.Regression.UnusedAlias do
 
   @doc false
   @impl true
-  def run(_source_file, _params \\ []) do
-    # FIXME(ARCHER-BRAVO): Temporarily disabled due to Macro.prewalk/3 incompatibility
-    # with complex AST structures. Needs refactoring similar to merge_conflict_markers.
-    []
-  end
-
-  # Preserved for future fix
-  def run_disabled(source_file, params \\ []) do
+  def run(source_file, params \\ []) do
     issue_meta = IssueMeta.for(source_file, params)
 
     {aliases, module_ast} = extract_aliases_and_ast(source_file)
@@ -86,11 +79,13 @@ defmodule Credo.Check.Regression.UnusedAlias do
     {ast, aliases}
   end
 
+  defp is_alias_used?(nil, _alias_name), do: false
+
   defp is_alias_used?(ast, alias_name) do
     {_ast, found} =
       Macro.prewalk(ast, false, fn
-        {:__aliases__, _, [^alias_name | _]}, _acc ->
-          {ast, true}
+        {:__aliases__, _, [^alias_name | _]} = node, _acc ->
+          {node, true}
 
         node, acc ->
           {node, acc}

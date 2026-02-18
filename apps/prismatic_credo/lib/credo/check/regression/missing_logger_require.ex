@@ -32,15 +32,7 @@ defmodule Credo.Check.Regression.MissingLoggerRequire do
 
   @doc false
   @impl true
-  def run(_source_file, _params \\ []) do
-    # FIXME(ARCHER-BRAVO): Temporarily disabled due to Macro.prewalk/3 incompatibility
-    # with complex AST structures (behaviours, specs, types). Needs refactoring to use
-    # simpler pattern matching or different AST traversal approach.
-    []
-  end
-
-  # Preserved for future fix
-  def run_disabled(source_file, params \\ []) do
+  def run(source_file, params \\ []) do
     issue_meta = IssueMeta.for(source_file, params)
 
     result = Credo.Code.prewalk(source_file, {false, false}, &check_module(&1, &2))
@@ -70,37 +62,29 @@ defmodule Credo.Check.Regression.MissingLoggerRequire do
   end
 
   defp has_logger_call?(ast) do
-    try do
-      {_ast, found} =
-        Macro.prewalk(ast, false, fn
-          {:., _, [{:__aliases__, _, [:Logger]}, _]}, _acc ->
-            {ast, true}
+    {_ast, found} =
+      Macro.prewalk(ast, false, fn
+        {:., _, [{:__aliases__, _, [:Logger]}, _]} = node, _acc ->
+          {node, true}
 
-          node, acc ->
-            {node, acc}
-        end)
+        node, acc ->
+          {node, acc}
+      end)
 
-      found
-    rescue
-      _ -> false
-    end
+    found
   end
 
   defp has_require_logger?(ast) do
-    try do
-      {_ast, found} =
-        Macro.prewalk(ast, false, fn
-          {:require, _, [{:__aliases__, _, [:Logger]}]}, _acc ->
-            {ast, true}
+    {_ast, found} =
+      Macro.prewalk(ast, false, fn
+        {:require, _, [{:__aliases__, _, [:Logger]}]} = node, _acc ->
+          {node, true}
 
-          node, acc ->
-            {node, acc}
-        end)
+        node, acc ->
+          {node, acc}
+      end)
 
-      found
-    rescue
-      _ -> false
-    end
+    found
   end
 
   defp issue_for(issue_meta) do

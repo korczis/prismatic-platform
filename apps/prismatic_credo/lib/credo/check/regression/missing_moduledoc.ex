@@ -41,16 +41,7 @@ defmodule Credo.Check.Regression.MissingModuledoc do
   @doc false
   @impl true
   @spec run(Credo.SourceFile.t(), Keyword.t()) :: [Credo.Issue.t()]
-  def run(_source_file, _params \\ []) do
-    # FIXME(ARCHER-BRAVO): Temporarily disabled due to Macro.prewalk/3 infinite loops
-    # in has_moduledoc?/1. The bug is in line 78: returns {ast, true} instead of {node, true}
-    # which causes prewalk to get stuck. Needs refactoring to use different AST approach.
-    []
-  end
-
-  # Preserved for future fix
-  @spec run_disabled(Credo.SourceFile.t(), Keyword.t()) :: [Credo.Issue.t()]
-  def run_disabled(source_file, params \\ []) do
+  def run(source_file, params \\ []) do
     issue_meta = IssueMeta.for(source_file, params)
     ignore_test = Params.get(params, :ignore_test_files, @default_params)
 
@@ -86,8 +77,8 @@ defmodule Credo.Check.Regression.MissingModuledoc do
   defp has_moduledoc?(ast) do
     {_ast, found} =
       Macro.prewalk(ast, false, fn
-        {:@, _, [{:moduledoc, _, _}]}, _acc ->
-          {ast, true}
+        {:@, _, [{:moduledoc, _, _}]} = node, _acc ->
+          {node, true}
 
         node, acc ->
           {node, acc}

@@ -41,14 +41,7 @@ defmodule Credo.Check.Regression.MissingErrorHandling do
 
   @doc false
   @impl true
-  def run(_source_file, _params \\ []) do
-    # FIXME(ARCHER-BRAVO): Temporarily disabled due to Macro.prewalk/3 infinite loops
-    # in has_logging_or_reraise?/1. Needs refactoring to use line-based or different AST approach.
-    []
-  end
-
-  # Preserved for future fix
-  def run_disabled(source_file, params \\ []) do
+  def run(source_file, params \\ []) do
     issue_meta = IssueMeta.for(source_file, params)
 
     Credo.Code.prewalk(source_file, &traverse(&1, &2, issue_meta))
@@ -81,11 +74,11 @@ defmodule Credo.Check.Regression.MissingErrorHandling do
   defp has_logging_or_reraise?(body) do
     {_ast, found} =
       Macro.prewalk(body, false, fn
-        {:., _, [{:__aliases__, _, [:Logger]}, _]}, _acc ->
-          {body, true}
+        {:., _, [{:__aliases__, _, [:Logger]}, _]} = node, _acc ->
+          {node, true}
 
-        {:reraise, _, _}, _acc ->
-          {body, true}
+        {:reraise, _, _} = node, _acc ->
+          {node, true}
 
         node, acc ->
           {node, acc}

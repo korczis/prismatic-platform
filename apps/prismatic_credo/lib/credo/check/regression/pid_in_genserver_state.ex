@@ -42,14 +42,7 @@ defmodule Credo.Check.Regression.PidInGenServerState do
 
   @doc false
   @impl true
-  def run(_source_file, _params \\ []) do
-    # FIXME(ARCHER-BRAVO): Temporarily disabled due to Macro.prewalk/3 incompatibility
-    # with complex AST structures (types, specs). Needs alternative AST traversal.
-    []
-  end
-
-  # Preserved for future fix
-  def run_disabled(source_file, params \\ []) do
+  def run(source_file, params \\ []) do
     issue_meta = IssueMeta.for(source_file, params)
 
     if is_genserver_module?(source_file) do
@@ -106,8 +99,8 @@ defmodule Credo.Check.Regression.PidInGenServerState do
   defp has_code_change_callback?(ast) do
     {_ast, found} =
       Macro.prewalk(ast, false, fn
-        {:def, _, [{:code_change, _, _}, _]}, _acc ->
-          {ast, true}
+        {:def, _, [{:code_change, _, _}, _]} = node, _acc ->
+          {node, true}
 
         node, acc ->
           {node, acc}
