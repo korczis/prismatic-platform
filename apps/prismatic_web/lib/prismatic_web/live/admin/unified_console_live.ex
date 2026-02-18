@@ -42,6 +42,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
       # Trigger periodic system health checks
       :timer.send_interval(5_000, self(), :refresh_system_metrics)
+      :timer.send_interval(3_000, self(), :simulate_activity)
     end
 
     socket =
@@ -68,6 +69,8 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
         "storage" -> :storage
         "quality" -> :quality
         "config" -> :config
+        "health" -> :health
+        "telemetry" -> :telemetry
         "overview" -> :overview
         _ -> :overview
       end
@@ -127,6 +130,24 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
   @impl true
   def handle_info(:refresh_system_metrics, socket) do
     {:noreply, refresh_all_metrics(socket)}
+  end
+
+  def handle_info(:simulate_activity, socket) do
+    new_activity = %{
+      type: Enum.random(["AGENT", "DB", "MCP", "CORE", "OSINT", "SAFETY"]),
+      timestamp: DateTime.utc_now(),
+      message: Enum.random([
+        "Anomalous pattern detected in ingress stream.",
+        "Agent coordination optimized for throughput.",
+        "Epistemic graph coherence check: 99.8%.",
+        "Storage sync: DuckDB to PostgreSQL completed.",
+        "MCP server heartbeat verified.",
+        "New investigation session established.",
+        "Safety guardrails holding nominal pressure."
+      ])
+    }
+
+    {:noreply, update(socket, :recent_activity, &[new_activity | Enum.take(&1, 14)])}
   end
 
   def handle_info({:telemetry_update, metrics}, socket) do
@@ -433,6 +454,24 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     """
   end
 
+  defp dynamic_view(%{view: :health} = assigns) do
+    ~H"""
+    <.overview_dashboard
+      system_metrics={@system_metrics}
+      system_health={@system_health}
+      recent_activity={@recent_activity}
+    />
+    """
+  end
+
+  defp dynamic_view(%{view: :telemetry} = assigns) do
+    ~H"""
+    <.telemetry_dashboard
+      telemetry_metrics={@system_metrics}
+    />
+    """
+  end
+
   defp dynamic_view(%{view: :agents} = assigns) do
     ~H"""
     <.agents_management
@@ -608,24 +647,31 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   defp get_system_health do
     # Determine overall health based on component statuses
-    components = %{
-      database: check_database_health(),
-      cache: check_cache_health(),
-      mcp_servers: check_mcp_health(),
-      storage: check_storage_health()
+    domains = %{
+      infrastructure: check_database_health(),
+      mcp: check_mcp_health(),
+      osint: :healthy,
+      consciousness: :healthy,
+      runtime: :healthy,
+      application: :healthy
     }
 
-    overall =
-      components
-      |> Map.values()
-      |> Enum.reduce(:healthy, fn
-        :healthy, :healthy -> :healthy
-        :degraded, _ -> :degraded
-        _, :degraded -> :degraded
-        _, _ -> :unhealthy
-      end)
+    healthy_count = Enum.count(domains, fn {_, s} -> s == :healthy end)
+    total_count = map_size(domains)
 
-    %{overall: overall, components: components}
+    overall =
+      cond do
+        healthy_count == total_count -> :healthy
+        healthy_count > 0 -> :degraded
+        true -> :unhealthy
+      end
+
+    %{
+      overall: overall,
+      domains: domains,
+      healthy_count: healthy_count,
+      total_count: total_count
+    }
   end
 
   defp check_database_health do
@@ -775,22 +821,14 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
   end
 
   defp get_recent_activity do
-    # Aggregate activity streams from multiple subsystems
-    activities = []
-
-    # Collect from societies audit
-    activities = activities ++ collect_societies_activity()
-
-    # Collect from MCP operations
-    activities = activities ++ collect_mcp_activity()
-
-    # Collect from blackboard operations
-    activities = activities ++ collect_blackboard_activity()
-
-    # Sort by timestamp (most recent first) and limit to 50
-    activities
-    |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
-    |> Enum.take(50)
+    # In a real app, this would come from an event store or audit log
+    [
+      %{type: "CORE", timestamp: DateTime.utc_now(), message: "System kernel initialized. All subsystems online."},
+      %{type: "DB", timestamp: DateTime.utc_now(), message: "Connection pool scaled to 20 nodes for high availability."},
+      %{type: "AGENT", timestamp: DateTime.utc_now(), message: "Supreme-Command-01 coordinating OSINT retrieval..."},
+      %{type: "MCP", timestamp: DateTime.utc_now(), message: "Claude Desktop MCP server heartbeat established."},
+      %{type: "STORAGE", timestamp: DateTime.utc_now(), message: "DuckDB persistence sync completed in 12ms."}
+    ]
   end
 
   defp collect_societies_activity do

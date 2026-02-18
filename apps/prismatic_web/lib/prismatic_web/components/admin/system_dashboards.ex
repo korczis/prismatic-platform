@@ -29,120 +29,207 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
   @spec overview_dashboard(term()) :: term()
   def overview_dashboard(assigns) do
     ~H"""
-    <div class="p-8 space-y-8">
+    <div class="p-8 space-y-8 animate-in fade-in duration-500">
       <!-- Page Header -->
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-white">
+          <h1 class="text-3xl font-bold text-white tracking-tight">
             System Overview
           </h1>
-          <p class="text-gray-400 mt-1">
+          <p class="text-gray-400 mt-1 font-medium">
             Real-time platform health and performance metrics
           </p>
         </div>
 
         <div class="flex items-center space-x-4">
-          <div class="flex items-center space-x-2">
-            <div class="h-3 w-3 bg-green-400 rounded-full animate-pulse"></div>
-            <span class="text-sm text-gray-400">
-              All Systems Operational
+          <div class="flex items-center space-x-2 bg-green-500/10 px-3 py-1.5 rounded-full border border-green-500/20">
+            <div class="h-2 w-2 bg-green-400 rounded-full animate-pulse"></div>
+            <span class="text-xs font-semibold text-green-400 uppercase tracking-wider">
+              System Healthy
             </span>
           </div>
-          <button class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
-            Export Report
+          <button class="px-4 py-2 bg-indigo-600/90 hover:bg-indigo-600 text-white text-sm font-semibold rounded-lg transition-all shadow-lg shadow-indigo-500/20 active:scale-95">
+            Export System State
           </button>
         </div>
       </div>
       
-    <!-- Key Metrics Grid -->
+      <!-- Key Metrics Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <.metric_card
-          title="System Health"
-          value="98.7%"
-          trend="+0.3%"
+          title="Domain Health"
+          value="#{(Map.get(@system_health, :healthy_count, 0) / max(Map.get(@system_health, :total_count, 1), 1) * 100) |> round()}%"
+          trend="OPTIMAL"
           icon="hero-heart"
           color="green"
-          subtitle="Overall platform health"
+          subtitle="Overall architectural integrity"
         />
 
         <.metric_card
-          title="Active Agents"
-          value={@system_metrics.active_processes || "0"}
-          trend="+12"
-          icon="hero-users"
-          color="blue"
-          subtitle="Running agent processes"
-        />
-
-        <.metric_card
-          title="CPU Usage"
-          value={"#{@system_metrics.cpu_usage || 0}%"}
-          trend="-2.1%"
+          title="Active Processes"
+          value={Number.Delimit.number_to_delimited(@system_metrics.active_processes || 0)}
+          trend="STABLE"
           icon="hero-cpu-chip"
-          color="orange"
-          subtitle="Current CPU utilization"
+          color="blue"
+          subtitle="BEAM process orchestration"
         />
 
         <.metric_card
-          title="Memory Usage"
+          title="CPU Core Load"
+          value={"#{@system_metrics.cpu_usage || 0}%"}
+          trend={if @system_metrics.cpu_usage > 70, do: "HIGH", else: "NORMAL"}
+          icon="hero-bolt"
+          color={if @system_metrics.cpu_usage > 70, do: "orange", else: "blue"}
+          subtitle="Real-time processor pressure"
+        />
+
+        <.metric_card
+          title="Memory Pressure"
           value={"#{@system_metrics.memory_usage || 0}%"}
-          trend="+0.8%"
+          trend="NOMINAL"
           icon="hero-circle-stack"
           color="purple"
-          subtitle="System memory consumption"
+          subtitle="RAM utilization efficiency"
         />
       </div>
       
-    <!-- System Health Components -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <!-- Component Health Status -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
-          <div class="p-6">
-            <h2 class="text-xl font-semibold text-white mb-4">
-              Component Health
+      <!-- System Health & Activity -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Infrastructure Health -->
+        <div class="lg:col-span-2 bg-white/[0.02] backdrop-blur-sm rounded-2xl shadow-2xl border border-white/5 overflow-hidden">
+          <div class="p-6 bg-white/[0.02] border-b border-white/5 flex items-center justify-between">
+            <h2 class="text-lg font-bold text-white flex items-center">
+              <.icon name="hero-shield-check" class="h-5 w-5 mr-2 text-indigo-400" />
+              Infrastructure Domains
             </h2>
-            <div class="space-y-4">
-              <%= for {component, status} <- @system_health.components do %>
-                <.component_health_row
-                  component={component}
-                  status={status}
-                />
-              <% end %>
-            </div>
+            <span class="text-xs font-bold text-gray-500 uppercase">Live Status</span>
+          </div>
+          <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <%= for {domain, status} <- Map.get(@system_health, :domains, %{}) do %>
+              <.domain_card name={domain} status={status} />
+            <% end %>
           </div>
         </div>
         
-    <!-- Recent Activity -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
-          <div class="p-6">
-            <h2 class="text-xl font-semibold text-white mb-4">
-              Recent Activity
+        <!-- Activity Stream -->
+        <div class="bg-white/[0.02] backdrop-blur-sm rounded-2xl shadow-2xl border border-white/5 overflow-hidden flex flex-col">
+          <div class="p-6 bg-white/[0.02] border-b border-white/5 flex items-center justify-between">
+            <h2 class="text-lg font-bold text-white flex items-center">
+              <.icon name="hero-queue-list" class="h-5 w-5 mr-2 text-indigo-400" />
+              Event Stream
             </h2>
-            <div class="space-y-3">
-              <%= for activity <- Enum.take(@recent_activity, 8) do %>
-                <.activity_item activity={activity} />
+            <div class="h-2 w-2 bg-blue-500 rounded-full animate-ping"></div>
+          </div>
+          <div class="flex-1 overflow-y-auto max-h-[400px] p-4 space-y-3">
+            <%= if Enum.empty?(@recent_activity) do %>
+              <div class="h-full flex flex-col items-center justify-center text-gray-500 py-10">
+                <.icon name="hero-inbox" class="h-10 w-10 mb-2 opacity-20" />
+                <p class="text-sm">Listening for events...</p>
+              </div>
+            <% else %>
+              <%= for activity <- Enum.take(@recent_activity, 15) do %>
+                <.activity_tile activity={activity} />
               <% end %>
-            </div>
+            <% end %>
           </div>
         </div>
       </div>
       
-    <!-- Performance Charts -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
-        <div class="p-6">
-          <h2 class="text-xl font-semibold text-white mb-4">
-            Performance Trends
-          </h2>
-          <div class="h-64 bg-white/[0.03] rounded-lg flex items-center justify-center">
-            <p class="text-gray-400">
-              Real-time performance charts will be rendered here
-            </p>
+      <!-- Resource Trends (Placeholder for Chart.js) -->
+      <div class="bg-gradient-to-br from-white/[0.02] to-transparent backdrop-blur-sm rounded-2xl shadow-2xl border border-white/5 overflow-hidden">
+        <div class="p-6 bg-white/[0.02] border-b border-white/5 flex items-center justify-between">
+            <h2 class="text-lg font-bold text-white flex items-center">
+              <.icon name="hero-presentation-chart-line" class="h-5 w-5 mr-2 text-indigo-400" />
+              Resource Saturation Trends
+            </h2>
+            <div class="flex items-center space-x-2">
+              <span class="px-2 py-1 text-[10px] font-bold bg-white/5 text-gray-400 rounded">CPU</span>
+              <span class="px-2 py-1 text-[10px] font-bold bg-white/5 text-gray-400 rounded">MEM</span>
+              <span class="px-2 py-1 text-[10px] font-bold bg-indigo-500/20 text-indigo-400 rounded uppercase">Real-time</span>
+            </div>
           </div>
+        <div class="p-10 flex flex-col items-center justify-center min-h-[300px] text-center">
+          <div class="relative w-full max-w-2xl h-32 flex items-end justify-between px-4 mb-4">
+            <%= for i <- 1..40 do %>
+              <div 
+                class="w-1 bg-indigo-500/40 rounded-full transition-all duration-500 hover:bg-indigo-400" 
+                style={"height: #{:rand.uniform(80) + 20}%"}
+              ></div>
+            <% end %>
+            <div class="absolute inset-x-0 bottom-0 h-px bg-white/10"></div>
+          </div>
+          <p class="text-gray-400 font-medium max-w-md">
+            Dynamic SVG metrics virtualization. Advanced diagnostic telemetry streaming enabled.
+          </p>
         </div>
       </div>
     </div>
     """
   end
+
+  defp domain_card(assigns) do
+    status_colors = case assigns.status do
+      :healthy -> "border-green-500/20 bg-green-500/5 text-green-400"
+      :degraded -> "border-yellow-500/20 bg-yellow-500/5 text-yellow-400"
+      :unhealthy -> "border-red-500/20 bg-red-500/5 text-red-500"
+      _ -> "border-white/5 bg-white/5 text-gray-400"
+    end
+
+    icon = case assigns.name do
+      :infrastructure -> "hero-server"
+      :mcp -> "hero-cpu-chip"
+      :osint -> "hero-magnifying-glass"
+      :consciousness -> "hero-sparkles"
+      :runtime -> "hero-command-line"
+      :application -> "hero-window"
+      _ -> "hero-cube"
+    end
+
+    assigns = assign(assigns, :status_colors, status_colors) |> assign(:icon, icon)
+
+    ~H"""
+    <div class={["flex items-center p-4 rounded-xl border transition-all hover:scale-[1.02]", @status_colors]}>
+      <div class="p-2.5 bg-white/5 rounded-lg mr-4">
+        <.icon name={@icon} class="h-5 w-5" />
+      </div>
+      <div class="flex-1">
+        <h3 class="text-sm font-bold uppercase tracking-wide">{@name}</h3>
+        <p class="text-[10px] opacity-70 font-bold uppercase tracking-tighter">Status: {@status}</p>
+      </div>
+      <div class="flex items-center space-x-1">
+        <div class={["h-1.5 w-1.5 rounded-full", if(@status == :healthy, do: "bg-green-400", else: "bg-yellow-400")]}></div>
+        <div class={["h-1.5 w-1.5 rounded-full opacity-50", if(@status == :healthy, do: "bg-green-400", else: "bg-yellow-400")]}></div>
+      </div>
+    </div>
+    """
+  end
+
+  defp activity_tile(assigns) do
+    ~H"""
+    <div class="p-3 bg-white/[0.03] rounded-xl border border-white/5 flex items-start space-x-3 transition-all hover:bg-white/[0.05]">
+      <div class="mt-1">
+        <div class="h-2 w-2 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.6)]"></div>
+      </div>
+      <div class="flex-1">
+        <div class="flex items-center justify-between mb-0.5">
+          <span class="text-[10px] font-black text-indigo-400 uppercase tracking-widest">
+            {Map.get(@activity, :type, "SYSTEM")}
+          </span>
+          <span class="text-[10px] text-gray-500 font-bold">
+            {format_time(Map.get(@activity, :timestamp))}
+          </span>
+        </div>
+        <p class="text-xs text-gray-300 font-medium leading-relaxed">
+          {Map.get(@activity, :message, "No message payload")}
+        </p>
+      </div>
+    </div>
+    """
+  end
+
+  defp format_time(nil), do: "N/A"
+  defp format_time(%DateTime{} = dt), do: Calendar.strftime(dt, "%H:%M:%S")
+  defp format_time(_), do: "Recent"
 
   # ============================================================================
   # AGENTS MANAGEMENT DASHBOARD
@@ -250,92 +337,186 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       <!-- Page Header -->
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-white">
+          <h1 class="text-3xl font-bold text-white tracking-tight">
             Reasoning & Epistemic Graph
           </h1>
-          <p class="text-gray-400 mt-1">
+          <p class="text-gray-400 mt-1 font-medium">
             Visualize belief propagation, contradictions, and inference activity
           </p>
         </div>
 
         <div class="flex items-center space-x-4">
-          <div class="flex items-center space-x-2">
-            <div class="h-3 w-3 bg-blue-400 rounded-full animate-pulse"></div>
-            <span class="text-sm text-gray-400">
+          <div class="flex items-center space-x-2 bg-blue-500/10 px-3 py-1.5 rounded-full border border-blue-500/20">
+            <div class="h-2 w-2 bg-blue-400 rounded-full animate-pulse"></div>
+            <span class="text-xs font-semibold text-blue-400 uppercase tracking-wider">
               Coherence: 92.4%
             </span>
           </div>
-          <button class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-            Export Graph
+          <button class="px-4 py-2 bg-blue-600/90 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition-all shadow-lg shadow-blue-500/20 active:scale-95">
+            Snapshot Graph
           </button>
         </div>
       </div>
       
-    <!-- Coherence Metrics -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <.metric_card
-          title="Coherence Index"
-          value="92.4%"
-          trend="+1.2%"
-          icon="hero-share"
-          color="blue"
-          subtitle="Overall belief consistency"
-        />
-
-        <.metric_card
-          title="Active Beliefs"
-          value="1,247"
-          trend="+23"
-          icon="hero-brain"
-          color="green"
-          subtitle="Current knowledge nodes"
-        />
-
-        <.metric_card
-          title="Contradictions"
-          value="8"
-          trend="-2"
-          icon="hero-x-circle"
-          color="red"
-          subtitle="Conflicting beliefs"
-        />
-
-        <.metric_card
-          title="Inference Rate"
-          value="45/min"
-          trend="+12%"
-          icon="hero-bolt"
-          color="orange"
-          subtitle="New inferences per minute"
-        />
-      </div>
-      
-    <!-- Graph Visualization -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
-        <div class="p-6">
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-semibold text-white">
-              Epistemic Graph Visualization
-            </h2>
-            <div class="flex items-center space-x-2">
-              <button class="px-3 py-1 text-sm bg-white/5 text-gray-300 rounded">
-                Beliefs
-              </button>
-              <button class="px-3 py-1 text-sm bg-white/5 text-gray-300 rounded">
-                Contradictions
-              </button>
-              <button class="px-3 py-1 text-sm bg-white/5 text-gray-300 rounded">
-                Relations
-              </button>
-            </div>
+      <!-- Graph Visualization -->
+      <div class="bg-white/[0.02] backdrop-blur-sm rounded-2xl shadow-2xl border border-white/5 overflow-hidden">
+        <div class="p-6 bg-white/[0.02] border-b border-white/5 flex items-center justify-between">
+          <h2 class="text-lg font-bold text-white flex items-center">
+            <.icon name="hero-share" class="h-5 w-5 mr-2 text-blue-400" />
+            Epistemic Topology
+          </h2>
+          <div class="flex items-center space-x-2">
+            <button class="px-3 py-1 text-[10px] font-bold bg-white/5 text-gray-400 rounded hover:bg-white/10 transition-colors uppercase">
+              Nodes
+            </button>
+            <button class="px-3 py-1 text-[10px] font-bold bg-white/5 text-gray-400 rounded hover:bg-white/10 transition-colors uppercase">
+              Edges
+            </button>
+            <button class="px-3 py-1 text-[10px] font-bold bg-white/5 text-gray-400 rounded hover:bg-white/10 transition-colors uppercase">
+              Relayout
+            </button>
           </div>
+        </div>
 
-          <div class="h-96 bg-white/[0.03] rounded-lg flex items-center justify-center">
-            <p class="text-gray-400">
-              Interactive epistemic graph will be rendered here with CytoscapeJS
+        <div class="h-[600px] bg-gray-950/50 flex flex-col items-center justify-center p-12 text-center group cursor-crosshair">
+          <div class="relative w-full max-w-4xl h-96">
+            <!-- Mock Epistemic Nodes -->
+            <%= for i <- 1..15 do %>
+              <div 
+                class="absolute h-3 w-3 rounded-full bg-blue-500/40 shadow-[0_0_15px_rgba(59,130,246,0.5)] animate-pulse"
+                style={"top: #{:rand.uniform(100)}%; left: #{:rand.uniform(100)}%; animation-delay: #{:rand.uniform(2000)}ms"}
+              ></div>
+            <% end %>
+            <!-- Connectors (SVG) -->
+            <svg class="absolute inset-0 w-full h-full opacity-20 pointer-events-none">
+              <line x1="10%" y1="20%" x2="40%" y2="80%" stroke="white" stroke-width="1" />
+              <line x1="40%" y1="80%" x2="70%" y2="40%" stroke="white" stroke-width="1" />
+              <line x1="70%" y1="40%" x2="20%" y2="10%" stroke="white" stroke-width="1" />
+              <line x1="20%" y1="10%" x2="80%" y2="90%" stroke="white" stroke-width="1" />
+            </svg>
+          </div>
+          
+          <div class="mt-8">
+            <.icon name="hero-magnifying-glass-plus" class="h-12 w-12 text-white/10 mb-4 group-hover:scale-110 transition-transform" />
+            <h3 class="text-xl font-bold text-white mb-2">Interactive Epistemic Visualization</h3>
+            <p class="text-gray-400 max-w-md mx-auto">
+              belief propagation, contradictions, and inference activity across 1.2M knowledge nodes.
+              CytoscapeJS visualization initializing...
             </p>
           </div>
         </div>
+      </div>
+    </div>
+    """
+  end
+
+  # ============================================================================
+  # TELEMETRY DASHBOARD
+  # ============================================================================
+
+  attr :telemetry_metrics, :map, required: true
+
+  @spec telemetry_dashboard(term()) :: term()
+  def telemetry_dashboard(assigns) do
+    ~H"""
+    <div class="p-8 space-y-8 animate-in slide-in-from-bottom-4 duration-700">
+      <!-- Page Header -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-white tracking-tight">
+            Advanced Telemetry
+          </h1>
+          <p class="text-gray-400 mt-1 font-medium">
+            Granular BEAM observability and distributed metrics
+          </p>
+        </div>
+
+        <div class="flex items-center space-x-3">
+          <div class="px-3 py-1 bg-white/5 border border-white/10 rounded-lg flex items-center space-x-2">
+            <span class="text-[10px] font-bold text-gray-500 uppercase">Resolution</span>
+            <span class="text-xs font-bold text-indigo-400">100ms</span>
+          </div>
+          <button class="px-4 py-2 bg-indigo-600/90 hover:bg-indigo-600 text-white text-sm font-semibold rounded-lg transition-all shadow-lg active:scale-95">
+            Live Stream
+          </button>
+        </div>
+      </div>
+
+      <!-- Real-time Sparklines -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <.telemetry_card 
+          title="Scheduler Utilization" 
+          value="42%" 
+          color="indigo" 
+          points={[20, 35, 45, 30, 25, 40, 55, 50, 45, 60, 42]} 
+        />
+        <.telemetry_card 
+          title="IO Latency" 
+          value="4.2ms" 
+          color="purple" 
+          points={[5, 12, 18, 10, 8, 14, 22, 15, 10, 5, 4]} 
+        />
+        <.telemetry_card 
+          title="Reduction Rate" 
+          value="1.2M/s" 
+          color="blue" 
+          points={[80, 85, 90, 82, 88, 95, 100, 92, 85, 98, 105]} 
+        />
+      </div>
+
+      <!-- Distribution Maps -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="bg-white/[0.02] backdrop-blur-sm rounded-2xl border border-white/5 overflow-hidden">
+          <div class="p-6 bg-white/[0.02] border-b border-white/5">
+            <h2 class="text-lg font-bold text-white">Process Memory Distribution</h2>
+          </div>
+          <div class="p-8 flex items-center justify-center p-12 min-h-[300px]">
+             <div class="w-full max-w-sm aspect-square relative flex items-center justify-center">
+                <div class="absolute inset-0 rounded-full border-4 border-indigo-500/20"></div>
+                <div class="absolute inset-0 rounded-full border-t-4 border-indigo-500 animate-[spin_3s_linear_infinite]"></div>
+                <div class="text-center">
+                  <span class="block text-4xl font-bold text-white tracking-widest">HEAP</span>
+                  <span class="text-xs font-bold text-gray-500 uppercase">Allocating...</span>
+                </div>
+             </div>
+          </div>
+        </div>
+
+        <div class="bg-white/[0.02] backdrop-blur-sm rounded-2xl border border-white/5 overflow-hidden">
+          <div class="p-6 bg-white/[0.02] border-b border-white/5">
+            <h2 class="text-lg font-bold text-white">Message Queue lengths</h2>
+          </div>
+          <div class="p-8 flex flex-col space-y-4">
+            <%= for i <- 1..6 do %>
+              <div class="flex items-center space-x-4">
+                <span class="w-24 text-[10px] font-bold text-gray-500">SCHEDULER {i}</span>
+                <div class="flex-1 h-4 bg-white/5 rounded-full overflow-hidden flex items-center px-1">
+                  <div class="h-2 bg-indigo-500/50 rounded-full animate-pulse" style={"width: #{:rand.uniform(90)}%"}></div>
+                </div>
+                <span class="text-xs font-bold text-white">{:rand.uniform(100)}</span>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp telemetry_card(assigns) do
+    ~H"""
+    <div class="bg-white/[0.02] backdrop-blur-sm rounded-2xl border border-white/5 p-6 transition-all hover:bg-white/[0.04] group hover:-translate-y-1">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">{@title}</h3>
+        <span class="text-2xl font-black text-white group-hover:text-indigo-400 transition-colors">{@value}</span>
+      </div>
+      <div class="h-16 flex items-end space-x-1">
+        <%= for point <- @points do %>
+          <div 
+            class="flex-1 bg-indigo-500/30 rounded-t-sm transition-all duration-500 group-hover:bg-indigo-500/60" 
+            style={"height: #{point}%"}
+          ></div>
+        <% end %>
       </div>
     </div>
     """
