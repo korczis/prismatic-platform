@@ -39,6 +39,14 @@ config :error_tracker,
   otp_app: :prismatic_web,
   store: ErrorTracker.Integrations.Ecto
 
+# ============================================================================
+# AI DRIFT BASE CONFIGURATION
+# ============================================================================
+# Base ecto_repos declaration ensures repo is discoverable in all environments.
+# Environment-specific database connection details are in dev.exs/test.exs/runtime.exs.
+config :app_ai_drift,
+  ecto_repos: [AppAiDrift.Repo]
+
 # Configure esbuild (the version is required)
 # Output to assets/ (not assets/js/) to match template references: ~p"/assets/app.js"
 config :esbuild,

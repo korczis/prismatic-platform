@@ -20,10 +20,51 @@ defmodule Prismatic.Release do
 
     Logger.info("Starting migrations for repositories: #{inspect(repos)}")
 
-    for repo <- repos do
-      Logger.info("Migrating repo: #{inspect(repo)}")
-      {:ok, _, _} = Ecto.Migrator.with_repo(repo, &Ecto.Migrator.run(&1, :up, all: true))
+    results =
+      for repo <- repos do
+        Logger.info("Migrating repo: #{inspect(repo)}")
+
+        try do
+          case Ecto.Migrator.with_repo(repo, &Ecto.Migrator.run(&1, :up, all: true)) do
+            {:ok, _repo, migrations} ->
+              Logger.info(
+                "Successfully migrated #{inspect(repo)}: #{length(migrations)} migration(s) applied"
+              )
+
+              {:ok, repo, migrations}
+
+            {:error, reason} ->
+              Logger.error("Migration failed for #{inspect(repo)}: #{inspect(reason)}")
+              {:error, repo, reason}
+          end
+        rescue
+          e ->
+            Logger.error(
+              "Migration exception for #{inspect(repo)}: #{Exception.message(e)}"
+            )
+
+            {:error, repo, e}
+        end
+      end
+
+    # Report summary
+    successes = Enum.count(results, fn r -> elem(r, 0) == :ok end)
+    failures = Enum.count(results, fn r -> elem(r, 0) == :error end)
+
+    Logger.info(
+      "Migration complete: #{successes} succeeded, #{failures} failed out of #{length(repos)} repos"
+    )
+
+    if failures > 0 do
+      failed_repos =
+        results
+        |> Enum.filter(fn r -> elem(r, 0) == :error end)
+        |> Enum.map(fn {:error, repo, _reason} -> inspect(repo) end)
+
+      Logger.error("Failed repos: #{Enum.join(failed_repos, ", ")}")
     end
+
+    results
   end
 
   @spec seed() :: term()
