@@ -1,6 +1,7 @@
 +++
 title = "Due Diligence Intelligence"
 description = "Comprehensive due diligence platform with 122 OSINT sources, graph analysis, and triple-checked cross-validation"
+redirect_to = "https://prismatic-prod.fly.dev/hub/dd"
 sort_by = "weight"
 template = "dd/list.html"
 page_template = "dd/page.html"
