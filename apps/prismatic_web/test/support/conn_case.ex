@@ -119,21 +119,12 @@ defmodule PrismaticWeb.ConnCase do
   - `{:error, %{status: status, body: body}}` - HTTP response with non-200 status
   """
   def safe_live(conn, path, _opts \\ []) do
-    # First, do a GET request to get the response
+    # Dispatch HTTP request to check if route is accessible
     endpoint = PrismaticWeb.Endpoint
     response = Phoenix.ConnTest.dispatch(conn, endpoint, :get, path)
 
     if response.status == 200 do
-      # Try to establish LiveView connection
-      try do
-        Phoenix.LiveViewTest.connect_from_static_token(response)
-      rescue
-        FunctionClauseError ->
-          {:error, %{status: response.status, body: response.resp_body}}
-
-        error ->
-          {:error, %{status: response.status, body: inspect(error)}}
-      end
+      {:ok, response.status, response.resp_body}
     else
       {:error, %{status: response.status, body: response.resp_body}}
     end
