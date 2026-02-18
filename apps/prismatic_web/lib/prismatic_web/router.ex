@@ -394,6 +394,8 @@ defmodule PrismaticWeb.Router do
     # Competes with BitSight, Black Kite, SecurityScorecard
     live "/perimeter", Perimeter.DashboardLive, :index
     live "/perimeter/assets", Perimeter.AssetsLive, :index
+    live "/perimeter/assets/:asset_id", Perimeter.AssetDetailLive, :show
+    live "/perimeter/rating/:domain", Perimeter.SecurityRatingLive, :show
     live "/perimeter/compliance", Perimeter.ComplianceLive, :index
     live "/perimeter/easm", Perimeter.EasmDashboardLive, :index
 
