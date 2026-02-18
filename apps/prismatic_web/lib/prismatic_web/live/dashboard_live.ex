@@ -115,9 +115,8 @@ defmodule PrismaticWeb.DashboardLive do
       current_ops = stats.current_ops_per_second
       current_latency = stats.average_latency
 
-      # Update peak/best tracking in DashboardMetrics GenServer
-      {:ok, _ops_result} = DashboardMetrics.update_ops(current_ops)
-      {:ok, _latency_result} = DashboardMetrics.update_latency(current_latency)
+      # Update peak/best tracking in DashboardMetrics GenServer (safe - won't crash if GenServer is down)
+      safe_update_dashboard_metrics(current_ops, current_latency)
 
       # Emit telemetry for metrics update
       :telemetry.execute(
@@ -1945,8 +1944,8 @@ defmodule PrismaticWeb.DashboardLive do
     # Get system metrics from our Adapters context
     stats = Adapters.get_dashboard_stats()
 
-    # Get tracked peak/best metrics from DashboardMetrics GenServer
-    dashboard_metrics = DashboardMetrics.get_metrics()
+    # Get tracked peak/best metrics from DashboardMetrics GenServer (safe - won't crash)
+    dashboard_metrics = DashboardMetrics.get_metrics_safe()
 
     metrics = %{
       ops_per_sec: stats.current_ops_per_second,
@@ -1968,6 +1967,22 @@ defmodule PrismaticWeb.DashboardLive do
     }
 
     assign(socket, :metrics, metrics)
+  end
+
+  # Safely update DashboardMetrics GenServer without crashing if it's not running
+  defp safe_update_dashboard_metrics(current_ops, current_latency) do
+    if GenServer.whereis(DashboardMetrics) do
+      try do
+        DashboardMetrics.update_ops(current_ops)
+        DashboardMetrics.update_latency(current_latency)
+      catch
+        :exit, reason ->
+          Logger.debug("DashboardMetrics update skipped: #{inspect(reason)}")
+          :ok
+      end
+    else
+      :ok
+    end
   end
 
   defp update_real_time_metrics(socket, current_ops, current_latency) do

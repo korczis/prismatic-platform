@@ -92,6 +92,39 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
   end
 
   @doc """
+  Safely get current tracked metrics, returning defaults if the GenServer is not running.
+
+  This is the preferred function for dashboard consumers that need to be resilient
+  to startup ordering or lightweight deployment modes where this GenServer may not be started.
+  """
+  @spec get_metrics_safe() :: map()
+  def get_metrics_safe do
+    if GenServer.whereis(__MODULE__) do
+      try do
+        get_metrics()
+      catch
+        :exit, _ ->
+          Logger.warning("DashboardMetrics GenServer call failed, returning defaults")
+          default_metrics()
+      end
+    else
+      default_metrics()
+    end
+  end
+
+  @doc false
+  @spec default_metrics() :: map()
+  def default_metrics do
+    %{
+      peak_ops_today: 0,
+      best_latency_today: 999_999,
+      latency_trend: :stable,
+      last_reset: DateTime.truncate(DateTime.utc_now(), :second),
+      current_date: Date.utc_today()
+    }
+  end
+
+  @doc """
   Manually reset daily metrics (primarily for testing).
   """
   @spec reset_daily_metrics() :: :ok
