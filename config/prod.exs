@@ -508,15 +508,9 @@ config :prismatic_web, :security,
   # Session security
   # 8 hours
   session_max_age: 28_800,
-  # Content Security Policy
-  content_security_policy: [
-    "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' cdn.jsdelivr.net",
-    "style-src 'self' 'unsafe-inline' fonts.googleapis.com",
-    "font-src 'self' fonts.gstatic.com",
-    "img-src 'self' data: https:",
-    "connect-src 'self' wss:"
-  ]
+  # CSP is enforced via PrismaticWeb.Plugs.SecurityHeaders (hardcoded)
+  # See apps/prismatic_web/lib/prismatic_web/plugs/security_headers.ex
+  csp_enabled: true
 
 # Configures Swoosh API Client for enterprise email
 config :swoosh,

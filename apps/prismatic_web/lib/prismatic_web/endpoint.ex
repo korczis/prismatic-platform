@@ -48,7 +48,7 @@ defmodule PrismaticWeb.Endpoint do
       # 60s timeout (up from 45s) for better keepalive
       timeout: 60_000,
       transport_log: false,
-      check_origin: false,
+      # check_origin inherited from endpoint config (prod.exs allows prismatic-prod.fly.dev, prismatic-reality.com)
       # WebSocket frame compression (permessage-deflate)
       compress: true,
       # Maximum WebSocket frame size (16MB for large LiveView payloads)
@@ -58,7 +58,6 @@ defmodule PrismaticWeb.Endpoint do
     ],
     longpoll: [
       connect_info: [session: @session_options],
-      check_origin: false,
       window_ms: 10_000,
       pubsub_timeout_ms: 2_000
     ]
