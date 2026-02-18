@@ -111,12 +111,12 @@ defmodule PrismaticWeb.DD.Capital.FrameLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="max-w-4xl mx-auto py-8 px-4">
+    <div class="max-w-4xl mx-auto py-4 sm:py-8 px-3 sm:px-4">
       <!-- Header -->
-      <div class="flex items-center justify-between mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-6 gap-2">
         <div>
-          <h1 class="text-2xl font-bold text-gray-900">Capital Executive Frame</h1>
-          <p class="text-sm text-gray-500 font-mono">{@case_id}</p>
+          <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Capital Executive Frame</h1>
+          <p class="text-xs sm:text-sm text-gray-500 font-mono truncate">{@case_id}</p>
         </div>
         <.link navigate={~p"/dd/capital"} class="text-sm text-gray-500 hover:text-gray-700">
           New Investigation
@@ -124,8 +124,8 @@ defmodule PrismaticWeb.DD.Capital.FrameLive do
       </div>
       
     <!-- Recommendation Badge -->
-      <div class={"mb-6 p-4 rounded-lg border-2 #{recommendation_style(@effective.recommendation)}"}>
-        <div class="flex items-center justify-between">
+      <div class={"mb-4 sm:mb-6 p-3 sm:p-4 rounded-lg border-2 #{recommendation_style(@effective.recommendation)}"}>
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span class="text-xs font-medium uppercase tracking-wide text-gray-500">Recommendation</span>
             <p class="text-lg font-bold">{Frame.recommendation_label(@effective.recommendation)}</p>
@@ -144,10 +144,10 @@ defmodule PrismaticWeb.DD.Capital.FrameLive do
       </div>
       
     <!-- Scores -->
-      <div class="grid grid-cols-2 gap-4 mb-6">
-        <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-6">
+        <div class="bg-gray-50 border border-gray-200 rounded-lg p-3 sm:p-4">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-medium text-gray-500">Structural Fragility</span>
+            <span class="text-xs sm:text-sm font-medium text-gray-500">Structural Fragility</span>
             <%= if EffectiveFrame.overridden?(@effective, :structural_fragility_score) do %>
               <span class="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded">OVERRIDDEN</span>
             <% end %>
@@ -163,9 +163,9 @@ defmodule PrismaticWeb.DD.Capital.FrameLive do
             </div>
           </div>
         </div>
-        <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+        <div class="bg-gray-50 border border-gray-200 rounded-lg p-3 sm:p-4">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-medium text-gray-500">Reputational Instability</span>
+            <span class="text-xs sm:text-sm font-medium text-gray-500">Reputational Instability</span>
             <%= if EffectiveFrame.overridden?(@effective, :reputational_instability_score) do %>
               <span class="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded">OVERRIDDEN</span>
             <% end %>
@@ -202,9 +202,9 @@ defmodule PrismaticWeb.DD.Capital.FrameLive do
       </div>
       
     <!-- Scenarios -->
-      <div class="mb-6">
-        <h2 class="text-lg font-bold text-gray-900 mb-3">Scenarios</h2>
-        <div class="grid grid-cols-3 gap-4">
+      <div class="mb-4 sm:mb-6">
+        <h2 class="text-base sm:text-lg font-bold text-gray-900 mb-3">Scenarios</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
           <%= for scenario <- @effective.scenarios do %>
             <div class={"p-4 rounded-lg border #{scenario_style(scenario.type)}"}>
               <p class="text-sm font-medium text-gray-900">{scenario.title}</p>
