@@ -99,8 +99,8 @@ defmodule PrismaticDd.Entity.Store do
     # Create ETS table
     :ets.new(@ets_table, [:set, :public, :named_table, read_concurrency: true])
 
-    # Load existing entities from disk
-    load_all_from_disk()
+    # Entity priority: PostgreSQL (if enabled) > Disk
+    load_entities()
 
     {:ok, %{}}
   end
@@ -172,6 +172,26 @@ defmodule PrismaticDd.Entity.Store do
     end
   end
 
+  defp load_entities do
+    if PrismaticDd.Persistence.WriteThrough.enabled?() do
+      case PrismaticDd.Persistence.WriteThrough.load_all_entities() do
+        [] ->
+          # If DB is empty, try loading from disk and migrate
+          Logger.info("[EntityStore] PostgreSQL is empty, loading from disk...")
+          load_all_from_disk()
+          migrate_to_postgres()
+
+        sql_entities ->
+          Logger.info("[EntityStore] Loaded #{length(sql_entities)} entities from PostgreSQL")
+          Enum.each(sql_entities, fn entity ->
+            :ets.insert(@ets_table, {entity.id, entity})
+          end)
+      end
+    else
+      load_all_from_disk()
+    end
+  end
+
   defp load_all_from_disk do
     dir = entities_dir()
 
@@ -194,6 +214,13 @@ defmodule PrismaticDd.Entity.Store do
     else
       File.mkdir_p!(dir)
     end
+  end
+
+  defp migrate_to_postgres do
+    list()
+    |> Enum.each(fn entity ->
+      write_through_entity(entity)
+    end)
   end
 
   defp load_entity_file(path) do

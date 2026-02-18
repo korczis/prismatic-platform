@@ -161,8 +161,8 @@ defmodule PrismaticDd.Case.Store do
     # Create ETS table
     :ets.new(@ets_table, [:set, :public, :named_table, read_concurrency: true])
 
-    # Load existing cases from disk
-    load_all_from_disk()
+    # Case priority: PostgreSQL (if enabled) > Disk
+    load_cases()
 
     {:ok, %{}}
   end
@@ -224,8 +224,8 @@ defmodule PrismaticDd.Case.Store do
     # Clear existing ETS data
     :ets.delete_all_objects(@ets_table)
 
-    # Reload from disk
-    load_all_from_disk()
+    # Reload cases
+    load_cases()
 
     {:reply, :ok, state}
   end
@@ -357,6 +357,28 @@ defmodule PrismaticDd.Case.Store do
     end
   end
 
+  defp load_cases do
+    alias PrismaticDd.Persistence.WriteThrough
+
+    if WriteThrough.enabled?() do
+      case WriteThrough.load_all_cases() do
+        [] ->
+          # If DB is empty, try loading from disk and migrate
+          Logger.info("[CaseStore] PostgreSQL is empty, loading from disk...")
+          load_all_from_disk()
+          migrate_to_postgres()
+
+        sql_cases ->
+          Logger.info("[CaseStore] Loaded #{length(sql_cases)} cases from PostgreSQL")
+          Enum.each(sql_cases, fn case_data ->
+            :ets.insert(@ets_table, {case_data.id, case_data})
+          end)
+      end
+    else
+      load_all_from_disk()
+    end
+  end
+
   defp load_all_from_disk do
     dir = cases_dir()
 
@@ -373,6 +395,18 @@ defmodule PrismaticDd.Case.Store do
     else
       File.mkdir_p!(dir)
     end
+  end
+
+  defp migrate_to_postgres do
+    alias PrismaticDd.Persistence.WriteThrough
+
+    list()
+    |> Enum.each(fn case_data ->
+      case WriteThrough.upsert_case(case_data) do
+        {:ok, _record} -> :ok
+        {:error, reason} -> Logger.warning("[CaseStore] Failed to migrate case #{case_data.id}: #{inspect(reason)}")
+      end
+    end)
   end
 
   defp load_case_file(path) do

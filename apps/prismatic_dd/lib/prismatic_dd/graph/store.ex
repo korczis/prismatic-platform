@@ -155,8 +155,8 @@ defmodule PrismaticDd.Graph.Store do
     :ets.new(@ets_index_from, [:set, :public, :named_table, read_concurrency: true])
     :ets.new(@ets_index_to, [:set, :public, :named_table, read_concurrency: true])
 
-    # Load existing relationships from disk
-    load_from_disk()
+    # Relationship priority: PostgreSQL (if enabled) > Disk
+    load_graph()
 
     {:ok, %{}}
   end
@@ -232,6 +232,28 @@ defmodule PrismaticDd.Graph.Store do
     File.write!(graph_file(), json)
   end
 
+  defp load_graph do
+    if PrismaticDd.Persistence.WriteThrough.enabled?() do
+      case PrismaticDd.Persistence.WriteThrough.load_all_relationships() do
+        [] ->
+          # If DB is empty, try loading from disk and migrate
+          Logger.info("[GraphStore] PostgreSQL is empty, loading from disk...")
+          load_from_disk()
+          migrate_to_postgres()
+
+        sql_rels ->
+          Logger.info("[GraphStore] Loaded #{length(sql_rels)} relationships from PostgreSQL")
+          Enum.each(sql_rels, fn rel ->
+            :ets.insert(@ets_table, {rel.id, rel})
+            update_index(@ets_index_from, rel.from_id, rel.id)
+            update_index(@ets_index_to, rel.to_id, rel.id)
+          end)
+      end
+    else
+      load_from_disk()
+    end
+  end
+
   defp load_from_disk do
     path = graph_file()
 
@@ -255,6 +277,13 @@ defmodule PrismaticDd.Graph.Store do
           Logger.warning("[GraphStore] Failed to read graph file: #{inspect(reason)}")
       end
     end
+  end
+
+  defp migrate_to_postgres do
+    list()
+    |> Enum.each(fn rel ->
+      write_through_relationship(rel)
+    end)
   end
 
   defp update_index(table, key, rel_id) do
