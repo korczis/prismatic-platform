@@ -4,7 +4,6 @@ defmodule PrismaticDdTest do
   """
   use ExUnit.Case
 
-  alias PrismaticDd.{Case, Entity}
 
   setup do
     # Clean up before each test

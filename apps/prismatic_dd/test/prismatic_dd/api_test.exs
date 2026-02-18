@@ -5,7 +5,6 @@ defmodule PrismaticDd.ApiTest do
   """
   use ExUnit.Case
 
-  alias PrismaticDd.{Case, Entity}
 
   setup do
     # Clean relationships first (before entities, since delete_entity also cleans rels)
