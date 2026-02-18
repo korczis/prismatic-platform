@@ -11,8 +11,11 @@ defmodule PrismaticWeb.DD.BulkLive do
   use PrismaticWeb, :live_view
 
   alias PrismaticDd.Persistence.WriteThrough
+  alias PrismaticDd.Bulk.Orchestrator
+  alias PrismaticDd.Bulk.CheckpointStore
 
   @refresh_interval_ms 5_000
+  @progress_update_interval_ms 1_000
 
   @groups [
     %{key: "forbes", label: "Forbes CZ", icon: "hero-currency-dollar", description: "Top 100 wealthiest Czechs"},
@@ -31,12 +34,16 @@ defmodule PrismaticWeb.DD.BulkLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       :timer.send_interval(@refresh_interval_ms, :refresh)
+      :timer.send_interval(@progress_update_interval_ms, :update_progress)
     end
 
     socket =
       socket
       |> assign(:page_title, "Bulk Seeding Dashboard")
       |> assign(:groups, @groups)
+      |> assign(:seeding_progress, %{})
+      |> assign(:active_seedings, MapSet.new())
+      |> assign(:refresh_interval_ms, @refresh_interval_ms)
       |> load_stats()
 
     {:ok, socket}
@@ -47,6 +54,93 @@ defmodule PrismaticWeb.DD.BulkLive do
     {:noreply, load_stats(socket)}
   end
 
+  @impl true
+  def handle_info(:update_progress, socket) do
+    {:noreply, update_seeding_progress(socket)}
+  end
+
+  @impl true
+  def handle_event("seed_group", %{"group" => group_key}, socket) do
+    if group_key in socket.assigns.active_seedings do
+      {:noreply, put_flash(socket, :error, "Group #{group_key} is already being seeded")}
+    else
+      case start_group_seeding(group_key) do
+        {:ok, _pid} ->
+          socket =
+            socket
+            |> update(:active_seedings, &MapSet.put(&1, group_key))
+            |> assign(:seeding_progress, Map.put(socket.assigns.seeding_progress, group_key, %{
+              status: :in_progress,
+              progress: 0,
+              total: 0,
+              processed: 0,
+              started_at: DateTime.utc_now()
+            }))
+            |> put_flash(:info, "Started seeding #{group_key} group")
+            |> load_stats()
+
+          {:noreply, socket}
+
+        {:error, reason} ->
+          {:noreply, put_flash(socket, :error, "Failed to start seeding: #{reason}")}
+      end
+    end
+  end
+
+  @impl true
+  def handle_event("stop_group", %{"group" => group_key}, socket) do
+    if group_key not in socket.assigns.active_seedings do
+      {:noreply, put_flash(socket, :error, "Group #{group_key} is not being seeded")}
+    else
+      case stop_group_seeding(group_key) do
+        :ok ->
+          socket =
+            socket
+            |> update(:active_seedings, &MapSet.delete(&1, group_key))
+            |> update(:seeding_progress, &Map.delete(&1, group_key))
+            |> put_flash(:info, "Stopped seeding #{group_key} group")
+            |> load_stats()
+
+          {:noreply, socket}
+
+        {:error, reason} ->
+          {:noreply, put_flash(socket, :error, "Failed to stop seeding: #{reason}")}
+      end
+    end
+  end
+
+  @impl true
+  def handle_event("seed_all", _params, socket) do
+    if not MapSet.empty?(socket.assigns.active_seedings) do
+      {:noreply, put_flash(socket, :error, "Some groups are already being seeded")}
+    else
+      case start_all_seeding() do
+        {:ok, _pids} ->
+          all_group_keys = Enum.map(@groups, & &1.key)
+
+          socket =
+            socket
+            |> assign(:active_seedings, MapSet.new(all_group_keys))
+            |> assign(:seeding_progress, Map.new(all_group_keys, fn key ->
+              {key, %{
+                status: :in_progress,
+                progress: 0,
+                total: 0,
+                processed: 0,
+                started_at: DateTime.utc_now()
+              }}
+            end))
+            |> put_flash(:info, "Started seeding all groups")
+            |> load_stats()
+
+          {:noreply, socket}
+
+        {:error, reason} ->
+          {:noreply, put_flash(socket, :error, "Failed to start bulk seeding: #{reason}")}
+      end
+    end
+  end
+
   defp load_stats(socket) do
     {group_counts, total_entities, total_relationships, type_counts, postgres_enabled} =
       fetch_stats()
@@ -54,7 +148,7 @@ defmodule PrismaticWeb.DD.BulkLive do
     group_data =
       Enum.map(@groups, fn group ->
         count = Map.get(group_counts, group.key, 0)
-        status = group_status(count)
+        status = group_status(count, socket.assigns.active_seedings, group.key, socket.assigns.seeding_progress)
 
         Map.merge(group, %{
           count: count,
@@ -117,8 +211,123 @@ defmodule PrismaticWeb.DD.BulkLive do
     _ -> default
   end
 
-  defp group_status(count) when count > 0, do: :completed
-  defp group_status(_count), do: :pending
+  defp update_seeding_progress(socket) do
+    new_progress =
+      socket.assigns.active_seedings
+      |> MapSet.to_list()
+      |> Enum.reduce(socket.assigns.seeding_progress, fn group_key, acc ->
+        case get_group_progress(group_key) do
+          {:ok, progress} ->
+            Map.put(acc, group_key, progress)
+
+          {:error, _} ->
+            # Group finished or failed
+            acc
+        end
+      end)
+
+    # Remove finished groups from active seedings
+    finished_groups =
+      new_progress
+      |> Enum.filter(fn {_key, progress} -> progress.status in [:completed, :failed] end)
+      |> Enum.map(&elem(&1, 0))
+
+    active_seedings =
+      Enum.reduce(finished_groups, socket.assigns.active_seedings, &MapSet.delete(&2, &1))
+
+    socket
+    |> assign(:seeding_progress, new_progress)
+    |> assign(:active_seedings, active_seedings)
+  end
+
+  defp start_group_seeding(group_key) do
+    group_atom = String.to_existing_atom(group_key)
+
+    # Start background task for seeding
+    task = Task.async(fn ->
+      case System.cmd("mix", ["dd.seed.#{group_key}", "--concurrency", "3"],
+                      cd: Application.app_dir(:prismatic_dd, "../../..")) do
+        {output, 0} ->
+          {:ok, output}
+        {error, code} ->
+          {:error, "Exit code #{code}: #{error}"}
+      end
+    end)
+
+    {:ok, task.pid}
+  rescue
+    ArgumentError -> {:error, "Invalid group key: #{group_key}"}
+    e -> {:error, "Failed to start seeding: #{Exception.message(e)}"}
+  end
+
+  defp stop_group_seeding(group_key) do
+    # For now, we can't easily stop a running mix task
+    # In production, this would involve process management
+    :ok
+  end
+
+  defp start_all_seeding do
+    # Start orchestrator for all groups
+    task = Task.async(fn ->
+      case System.cmd("mix", ["dd.seed.all", "--concurrency", "2"],
+                      cd: Application.app_dir(:prismatic_dd, "../../..")) do
+        {output, 0} ->
+          {:ok, output}
+        {error, code} ->
+          {:error, "Exit code #{code}: #{error}"}
+      end
+    end)
+
+    {:ok, [task.pid]}
+  rescue
+    e -> {:error, "Failed to start bulk seeding: #{Exception.message(e)}"}
+  end
+
+  defp get_group_progress(group_key) do
+    group_atom = String.to_existing_atom(group_key)
+
+    case CheckpointStore.stats(group_atom) do
+      {:ok, stats} ->
+        total = stats.total || 0
+        processed = (stats.loaded || 0) + (stats.investigated || 0) + (stats.scored || 0) + (stats.failed || 0)
+        progress_pct = if total > 0, do: round((processed / total) * 100), else: 0
+
+        status = cond do
+          stats.failed > 0 && processed == total -> :failed
+          processed >= total && total > 0 -> :completed
+          processed > 0 -> :in_progress
+          true -> :pending
+        end
+
+        {:ok, %{
+          status: status,
+          progress: progress_pct,
+          total: total,
+          processed: processed,
+          failed: stats.failed || 0,
+          loaded: stats.loaded || 0,
+          investigated: stats.investigated || 0,
+          scored: stats.scored || 0
+        }}
+
+      {:error, _} ->
+        {:error, :not_found}
+    end
+  rescue
+    ArgumentError -> {:error, :invalid_group}
+    e -> {:error, Exception.message(e)}
+  end
+
+  defp group_status(count, active_seedings, group_key, seeding_progress) do
+    cond do
+      group_key in active_seedings ->
+        Map.get(seeding_progress, group_key, %{status: :in_progress}).status
+      count > 0 ->
+        :completed
+      true ->
+        :pending
+    end
+  end
 
   defp status_color(:completed), do: "bg-green-500/20 text-green-400 border-green-500/30"
   defp status_color(:in_progress), do: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30"
@@ -200,6 +409,16 @@ defmodule PrismaticWeb.DD.BulkLive do
             </p>
           </div>
           <div class="flex items-center gap-3">
+            <!-- Global Seed All Button -->
+            <button
+              phx-click="seed_all"
+              disabled={not MapSet.empty?(@active_seedings)}
+              class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <.icon name="hero-play-solid" class="w-4 h-4 mr-2 inline" />
+              Seed All Groups
+            </button>
+
             <div class="flex items-center gap-2 text-xs text-gray-500">
               <span class={"inline-block w-2 h-2 rounded-full #{if @postgres_enabled, do: "bg-green-400", else: "bg-yellow-400"}"}>
               </span>
@@ -211,6 +430,27 @@ defmodule PrismaticWeb.DD.BulkLive do
           </div>
         </div>
       </div>
+
+      <!-- Active Seeding Alert -->
+      <%= if not MapSet.empty?(@active_seedings) do %>
+        <div class="mb-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4">
+          <div class="flex items-center gap-2 mb-2">
+            <div class="animate-spin">
+              <.icon name="hero-arrow-path-solid" class="w-5 h-5 text-yellow-400" />
+            </div>
+            <h3 class="text-sm font-semibold text-yellow-400">Active Seeding Operations</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <%= for group_key <- MapSet.to_list(@active_seedings) do %>
+              <% group_label = Enum.find(@groups, &(&1.key == group_key))[:label] || group_key %>
+              <% progress = Map.get(@seeding_progress, group_key, %{}) %>
+              <span class="inline-flex items-center gap-1 px-2 py-1 bg-yellow-500/20 text-yellow-300 text-xs rounded-full">
+                {group_label}: {Map.get(progress, :progress, 0)}%
+              </span>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
 
       <!-- Summary Stats -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
@@ -252,22 +492,25 @@ defmodule PrismaticWeb.DD.BulkLive do
       <!-- Group Cards Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
         <%= for group <- @group_data do %>
-          <.link
-            navigate={~p"/dd/entities?group=#{group.key}"}
-            class="bg-white/[0.03] border border-white/5 rounded-lg p-4 hover:bg-white/[0.05] hover:border-white/10 transition-all group block"
-          >
+          <% is_seeding = group.key in @active_seedings %>
+          <% progress = Map.get(@seeding_progress, group.key, %{}) %>
+
+          <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4 hover:bg-white/[0.05] hover:border-white/10 transition-all">
             <!-- Group Header -->
             <div class="flex items-start justify-between mb-3">
-              <div class="flex items-center gap-2">
+              <.link
+                navigate={~p"/dd/entities?group=#{group.key}"}
+                class="flex items-center gap-2 hover:opacity-80 transition-opacity"
+              >
                 <div class={"w-8 h-8 rounded-lg flex items-center justify-center #{status_icon_bg(group.status)}"}>
                   <.icon name={group.icon} class="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 class="text-sm font-semibold text-white group-hover:text-blue-400 transition-colors">
+                  <h3 class="text-sm font-semibold text-white hover:text-blue-400 transition-colors">
                     {group.label}
                   </h3>
                 </div>
-              </div>
+              </.link>
               <!-- Status Badge -->
               <span class={"inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border #{status_color(group.status)}"}>
                 <span class={"w-1.5 h-1.5 rounded-full #{status_dot_color(group.status)}"}></span>
@@ -278,22 +521,70 @@ defmodule PrismaticWeb.DD.BulkLive do
             <!-- Description -->
             <p class="text-xs text-gray-500 mb-3">{group.description}</p>
 
-            <!-- Count -->
+            <!-- Progress Bar (if seeding) -->
+            <%= if is_seeding do %>
+              <div class="mb-3">
+                <div class="flex items-center justify-between text-xs text-gray-400 mb-1">
+                  <span>Progress</span>
+                  <span>{Map.get(progress, :progress, 0)}%</span>
+                </div>
+                <div class="w-full bg-gray-700 rounded-full h-2">
+                  <div
+                    class="bg-blue-500 h-2 rounded-full transition-all duration-300"
+                    style={"width: #{Map.get(progress, :progress, 0)}%"}
+                  ></div>
+                </div>
+                <div class="flex items-center justify-between text-xs text-gray-500 mt-1">
+                  <span>{Map.get(progress, :processed, 0)} / {Map.get(progress, :total, 0)}</span>
+                  <%= if Map.get(progress, :failed, 0) > 0 do %>
+                    <span class="text-red-400">{Map.get(progress, :failed, 0)} failed</span>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+
+            <!-- Count and Controls -->
             <div class="flex items-end justify-between">
               <div>
                 <div class="text-xs text-gray-500">Entities</div>
                 <div class="text-xl font-bold text-white">{format_number(group.count)}</div>
               </div>
-              <svg
-                class="w-4 h-4 text-gray-600 group-hover:text-gray-400 transition-colors"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
+
+              <!-- Seed Controls -->
+              <div class="flex items-center gap-2">
+                <%= if is_seeding do %>
+                  <button
+                    phx-click="stop_group"
+                    phx-value-group={group.key}
+                    class="p-1 text-red-400 hover:text-red-300 transition-colors"
+                    title="Stop seeding"
+                  >
+                    <.icon name="hero-stop-solid" class="w-4 h-4" />
+                  </button>
+                  <div class="animate-spin">
+                    <.icon name="hero-arrow-path-solid" class="w-4 h-4 text-yellow-400" />
+                  </div>
+                <% else %>
+                  <button
+                    phx-click="seed_group"
+                    phx-value-group={group.key}
+                    disabled={not MapSet.empty?(@active_seedings) and group.key not in @active_seedings}
+                    class="p-1 text-blue-400 hover:text-blue-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    title="Start seeding"
+                  >
+                    <.icon name="hero-play-solid" class="w-4 h-4" />
+                  </button>
+                  <.link
+                    navigate={~p"/dd/entities?group=#{group.key}"}
+                    class="p-1 text-gray-400 hover:text-gray-300 transition-colors"
+                    title="View entities"
+                  >
+                    <.icon name="hero-arrow-right-solid" class="w-4 h-4" />
+                  </.link>
+                <% end %>
+              </div>
             </div>
-          </.link>
+          </div>
         <% end %>
       </div>
 

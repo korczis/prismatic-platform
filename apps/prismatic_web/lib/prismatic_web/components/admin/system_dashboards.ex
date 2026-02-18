@@ -242,79 +242,178 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
   @spec agents_management(term()) :: term()
   def agents_management(assigns) do
     ~H"""
-    <div class="p-8 space-y-8">
+    <div class="p-8 space-y-8 animate-in fade-in slide-in-from-top-4 duration-500">
       <!-- Page Header -->
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-white">
+          <h1 class="text-3xl font-bold text-white tracking-tight">
             Agent Ecosystem
           </h1>
-          <p class="text-gray-400 mt-1">
-            Monitor and manage the 187+ agent coordination system
+          <p class="text-gray-400 mt-1 font-medium">
+            Registry and orchestration for {length(@agents)} active autonomous entities
           </p>
         </div>
 
-        <div class="flex items-center space-x-4">
-          <button class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+        <div class="flex items-center space-x-3">
+          <button class="px-4 py-2 bg-white/5 hover:bg-white/10 text-gray-300 text-sm font-semibold rounded-lg border border-white/10 transition-all flex items-center">
+            <.icon name="hero-plus" class="h-4 w-4 mr-2" />
             Deploy Agent
           </button>
-          <button class="px-4 py-2 border border-white/10 text-gray-300 rounded-lg hover:bg-white/5">
+          <button class="px-6 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold rounded-lg transition-all shadow-lg shadow-indigo-500/20 active:scale-95">
             Coordination Report
           </button>
         </div>
       </div>
       
-    <!-- Agent Overview -->
+      <!-- Agent Summary Grid -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <.agent_category_card
           title="Supreme Command"
-          count="12"
-          description="Ultimate authority agents"
+          count={Enum.count(@agents, & &1[:type] == :supreme_command)}
+          description="High-level orchestration and policy enforcement"
           color="red"
-          agents={[]}
+          icon="hero-shield-check"
         />
 
         <.agent_category_card
           title="Strategic Command"
-          count="28"
-          description="Multi-domain coordinators"
+          count={Enum.count(@agents, & &1[:type] == :strategic_command)}
+          description="Multi-domain coordination and planning"
           color="orange"
-          agents={[]}
+          icon="hero-globe-alt"
         />
 
         <.agent_category_card
           title="Domain Specialists"
-          count="147+"
-          description="Specialized execution agents"
+          count={Enum.count(@agents, & &1[:type] == :specialist)}
+          description="Task-specific workers and focus groups"
           color="blue"
-          agents={[]}
+          icon="hero-bolt"
         />
       </div>
       
-    <!-- Active Societies -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
-        <div class="p-6">
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-semibold text-white">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Live Agent Registry -->
+        <div class="lg:col-span-2 bg-gray-900/50 backdrop-blur-sm rounded-2xl border border-white/10 shadow-2xl overflow-hidden flex flex-col h-[600px]">
+          <div class="px-6 py-4 bg-white/5 border-b border-white/10 flex items-center justify-between">
+            <h2 class="text-xs font-black text-gray-400 uppercase tracking-widest leading-none">
+              Live Agent Registry
+            </h2>
+            <span class="px-2 py-0.5 bg-green-500/20 text-green-400 text-[10px] font-bold rounded uppercase animate-pulse">
+              Real-time
+            </span>
+          </div>
+          
+          <div class="overflow-auto flex-1">
+            <%= if Enum.empty?(@agents) do %>
+              <div class="h-full flex flex-col items-center justify-center opacity-30 select-none py-20">
+                <.icon name="hero-user-group" class="h-16 w-16 mb-4" />
+                <p class="font-bold text-lg">Registry Empty</p>
+                <p class="text-sm">Awaiting agent registration signals...</p>
+              </div>
+            <% else %>
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-white/[0.02] sticky top-0 z-10">
+                  <tr>
+                    <th class="px-6 py-3 text-[10px] font-black text-gray-500 uppercase tracking-widest border-b border-white/5">Agent</th>
+                    <th class="px-6 py-3 text-[10px] font-black text-gray-500 uppercase tracking-widest border-b border-white/5">Type</th>
+                    <th class="px-6 py-3 text-[10px] font-black text-gray-500 uppercase tracking-widest border-b border-white/5">Status</th>
+                    <th class="px-6 py-3 text-[10px] font-black text-gray-500 uppercase tracking-widest border-b border-white/5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                  <%= for agent <- @agents do %>
+                    <tr class="hover:bg-white/[0.02] transition-colors group">
+                      <td class="px-6 py-4">
+                        <div class="flex items-center">
+                          <div class="h-8 w-8 rounded-lg bg-indigo-500/10 flex items-center justify-center mr-3 border border-indigo-500/20">
+                            <.icon name="hero-user" class="h-4 w-4 text-indigo-400" />
+                          </div>
+                          <div>
+                            <p class="text-sm font-bold text-white leading-none">{agent[:id]}</p>
+                            <p class="text-[10px] text-gray-500 font-mono mt-1 uppercase tracking-tighter">PID: {inspect(agent[:pid])}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="px-6 py-4">
+                        <span class="px-2 py-1 bg-white/5 text-gray-400 text-[10px] font-bold rounded uppercase">
+                          {agent[:type]}
+                        </span>
+                      </td>
+                      <td class="px-6 py-4">
+                        <div class="flex items-center">
+                          <div class={["h-1.5 w-1.5 rounded-full mr-2", if(agent[:status] == :active, do: "bg-green-400", else: "bg-gray-500")]}></div>
+                          <span class={["text-xs font-bold uppercase", if(agent[:status] == :active, do: "text-green-400", else: "text-gray-500")]}>
+                            {agent[:status]}
+                          </span>
+                        </div>
+                      </td>
+                      <td class="px-6 py-4 text-right">
+                        <button class="text-gray-500 hover:text-white transition-colors">
+                          <.icon name="hero-ellipsis-vertical" class="h-5 w-5" />
+                        </button>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Active Societies -->
+        <div class="bg-gray-900/50 backdrop-blur-sm rounded-2xl border border-white/10 shadow-2xl overflow-hidden flex flex-col h-[600px]">
+          <div class="px-6 py-4 bg-white/5 border-b border-white/10 flex items-center justify-between">
+            <h2 class="text-xs font-black text-gray-400 uppercase tracking-widest leading-none">
               Active Societies
             </h2>
-            <button class="text-indigo-400 hover:text-indigo-700">
-              View All →
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <!-- Society cards will be rendered here -->
-            <div class="p-4 border border-white/5 rounded-lg">
-              <h3 class="font-medium text-white">OSINT Society</h3>
-              <p class="text-sm text-gray-400 mt-1">
-                15 active agents • Processing investigations
-              </p>
-              <div class="mt-2 flex items-center space-x-2">
-                <div class="h-2 w-2 bg-green-400 rounded-full"></div>
-                <span class="text-xs text-green-400">Active</span>
-              </div>
+            <div class="flex items-center space-x-2">
+              <span class="text-[10px] font-bold text-indigo-400 uppercase">{length(@societies)} Online</span>
             </div>
+          </div>
+          
+          <div class="flex-1 overflow-auto p-4 space-y-4">
+            <%= if Enum.empty?(@societies) do %>
+              <div class="h-full flex flex-col items-center justify-center text-gray-500 py-10 opacity-30 select-none">
+                <.icon name="hero-globe-asia-australia" class="h-12 w-12 mb-3" />
+                <p class="text-sm font-bold uppercase tracking-widest">No Active Societies</p>
+              </div>
+            <% else %>
+              <%= for society <- @societies do %>
+                <div class="p-4 bg-white/[0.03] rounded-xl border border-white/5 hover:bg-white/[0.05] transition-colors group cursor-pointer">
+                  <div class="flex items-start justify-between mb-3">
+                    <div class="flex items-center">
+                      <div class="h-8 w-8 rounded-full bg-orange-500/10 flex items-center justify-center mr-3 border border-orange-500/20">
+                        <.icon name="hero-command-line" class="h-4 w-4 text-orange-400" />
+                      </div>
+                      <div>
+                        <h3 class="text-sm font-bold text-white group-hover:text-orange-400 transition-colors uppercase tracking-tight">
+                          {society[:id]}
+                        </h3>
+                        <p class="text-[10px] text-gray-500 font-mono">UUID: {String.slice(to_string(society[:id]), 0, 8)}...</p>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 bg-indigo-500/20 text-indigo-400 text-[10px] font-bold rounded uppercase">
+                      {society[:status]}
+                    </span>
+                  </div>
+                  
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between text-[10px] font-bold uppercase">
+                      <span class="text-gray-500">Progress</span>
+                      <span class="text-white">{society[:progress_percent]}%</span>
+                    </div>
+                    <div class="w-full bg-white/5 rounded-full h-1 overflow-hidden">
+                      <div class="bg-indigo-500 h-full transition-all duration-1000" style={"width: #{society[:progress_percent]}%"}></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[9px] font-medium text-gray-500 font-mono">
+                      <span>RUNS: {society[:completed_runs_count]}/{society[:total_planned_runs]}</span>
+                      <span>ACTIVE: {society[:active_runs_count]}</span>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            <% end %>
           </div>
         </div>
       </div>
