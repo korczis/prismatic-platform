@@ -114,10 +114,11 @@ defmodule PrismaticHydra.Emit.EventBusTest do
 
   describe "unsubscribe/1" do
     test "stops receiving events after unsubscribe" do
-      EventBus.subscribe("hydra:changes:unsub_test")
+      # Subscribe to a specific adapter topic
+      EventBus.subscribe("hydra:changes:unsub_adapter")
 
       EventBus.emit_change(%{
-        adapter_key: "unsub_test_adapter",
+        adapter_key: "unsub_adapter",
         entity_key: "1",
         classification: :new,
         data: %{}
@@ -125,10 +126,10 @@ defmodule PrismaticHydra.Emit.EventBusTest do
 
       assert_receive {:hydra_event, _}, 1000
 
-      EventBus.unsubscribe("hydra:changes:unsub_test")
+      EventBus.unsubscribe("hydra:changes:unsub_adapter")
 
       EventBus.emit_change(%{
-        adapter_key: "unsub_test_adapter",
+        adapter_key: "unsub_adapter",
         entity_key: "2",
         classification: :new,
         data: %{}
