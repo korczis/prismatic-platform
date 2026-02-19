@@ -54,13 +54,21 @@ defmodule Prismatic.MCP.Telemetry do
 
   require Logger
 
+  @counters_table :mcp_telemetry_counters
+  @gauges_table :mcp_telemetry_gauges
+  @durations_table :mcp_telemetry_durations
+  @max_durations 100
+
   @doc """
   Attach all telemetry handlers.
 
   Should be called once during application startup.
+  Initializes ETS tables for lock-free metrics storage.
   """
   @spec attach_handlers() :: term()
   def attach_handlers do
+    init_metrics_tables()
+
     attach_client_handlers()
     attach_worker_handlers()
     attach_discovery_handlers()
@@ -80,6 +88,8 @@ defmodule Prismatic.MCP.Telemetry do
     :telemetry.detach("mcp-worker-handler")
     :telemetry.detach("mcp-discovery-handler")
     :telemetry.detach("mcp-cache-handler")
+
+    cleanup_metrics_tables()
 
     Logger.info("MCP Gateway telemetry handlers detached")
   end
@@ -392,35 +402,108 @@ defmodule Prismatic.MCP.Telemetry do
   end
 
   # Metrics Storage
+  #
+  # Uses ETS tables with write_concurrency for lock-free concurrent updates.
+  # Previous implementation used :persistent_term.put for counters, which
+  # triggers a global GC copy across all schedulers on every write -- O(N)
+  # where N = total persistent_term entries. ETS :update_counter is O(1)
+  # and lock-free with write_concurrency enabled.
+
+  defp init_metrics_tables do
+    unless ets_table_exists?(@counters_table) do
+      :ets.new(@counters_table, [
+        :set,
+        :public,
+        :named_table,
+        write_concurrency: true,
+        read_concurrency: true
+      ])
+    end
+
+    unless ets_table_exists?(@gauges_table) do
+      :ets.new(@gauges_table, [
+        :set,
+        :public,
+        :named_table,
+        read_concurrency: true
+      ])
+    end
+
+    unless ets_table_exists?(@durations_table) do
+      :ets.new(@durations_table, [
+        :set,
+        :public,
+        :named_table,
+        write_concurrency: true,
+        read_concurrency: true
+      ])
+    end
+
+    :ok
+  end
+
+  defp cleanup_metrics_tables do
+    for table <- [@counters_table, @gauges_table, @durations_table] do
+      if ets_table_exists?(table), do: :ets.delete(table)
+    end
+
+    :ok
+  end
+
+  defp ets_table_exists?(table) do
+    :ets.whereis(table) != :undefined
+  end
 
   defp update_counter(key) do
-    :persistent_term.put(
-      {:mcp_counter, key},
-      :persistent_term.get({:mcp_counter, key}, 0) + 1
-    )
+    :ets.update_counter(@counters_table, key, {2, 1}, {key, 0})
+  rescue
+    ArgumentError -> :ok
   end
 
   defp update_gauge(key, value) do
-    :persistent_term.put({:mcp_gauge, key}, value)
+    :ets.insert(@gauges_table, {key, value})
+  rescue
+    ArgumentError -> :ok
   end
 
   defp track_duration(key, duration_ms) do
-    current = :persistent_term.get({:mcp_duration, key}, [])
-    # Keep last 100 durations for stats
-    updated = Enum.take([duration_ms | current], 100)
-    :persistent_term.put({:mcp_duration, key}, updated)
+    case :ets.lookup(@durations_table, key) do
+      [{^key, durations}] ->
+        updated = Enum.take([duration_ms | durations], @max_durations)
+        :ets.insert(@durations_table, {key, updated})
+
+      [] ->
+        :ets.insert(@durations_table, {key, [duration_ms]})
+    end
+  rescue
+    ArgumentError -> :ok
   end
 
   defp get_counter(key) do
-    :persistent_term.get({:mcp_counter, key}, 0)
+    case :ets.lookup(@counters_table, key) do
+      [{^key, count}] -> count
+      [] -> 0
+    end
+  rescue
+    ArgumentError -> 0
   end
 
   defp get_gauge(key) do
-    :persistent_term.get({:mcp_gauge, key}, 0)
+    case :ets.lookup(@gauges_table, key) do
+      [{^key, value}] -> value
+      [] -> 0
+    end
+  rescue
+    ArgumentError -> 0
   end
 
   defp get_durations(key) do
-    :persistent_term.get({:mcp_duration, key}, [])
+    case :ets.lookup(@durations_table, key) do
+      [{^key, durations}] -> durations
+      [] -> []
+    end
+  rescue
+    ArgumentError -> []
   end
 
   # Metrics Aggregation
