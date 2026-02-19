@@ -1266,7 +1266,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           + New Case
         </.link>
       </div>
-
+      
     <!-- Filter + Search -->
       <div class="mb-4 flex flex-col sm:flex-row gap-2 sm:gap-4 sm:items-center">
         <select
@@ -1291,7 +1291,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           />
         </form>
       </div>
-
+      
     <!-- Cases List -->
       <%= if Enum.empty?(@cases) do %>
         <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
@@ -2252,10 +2252,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
             <div class="space-y-1 sm:space-y-2">
               <%= for entity <- Enum.take(@entities, 6) do %>
-                <div class="relative flex items-center justify-between p-2 sm:p-3 rounded-lg hover:bg-white/5 active:bg-white/5 transition-colors group"
-                     x-data="{ showQuickView: false }"
-                     x-on:mouseenter="showQuickView = true"
-                     x-on:mouseleave="showQuickView = false">
+                <div
+                  class="relative flex items-center justify-between p-2 sm:p-3 rounded-lg hover:bg-white/5 active:bg-white/5 transition-colors group"
+                  x-data="{ showQuickView: false }"
+                  x-on:mouseenter="showQuickView = true"
+                  x-on:mouseleave="showQuickView = false"
+                >
                   <.link
                     navigate={~p"/hub/dd/entities/#{entity.id}"}
                     class="flex items-center gap-3 min-w-0 flex-1"
@@ -2323,17 +2325,19 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                       </svg>
                     </.link>
                   </div>
-
-                  <!-- Quick Preview Popover -->
-                  <div x-show="showQuickView"
-                       x-transition:enter="transition ease-out duration-200"
-                       x-transition:enter-start="opacity-0 transform scale-95"
-                       x-transition:enter-end="opacity-100 transform scale-100"
-                       x-transition:leave="transition ease-in duration-200"
-                       x-transition:leave-start="opacity-100 transform scale-100"
-                       x-transition:leave-end="opacity-0 transform scale-95"
-                       class="absolute z-50 top-full mt-2 left-0 right-0 bg-gray-800 border border-gray-700 rounded-lg shadow-xl p-4"
-                       x-cloak>
+                  
+    <!-- Quick Preview Popover -->
+                  <div
+                    x-show="showQuickView"
+                    x-transition:enter="transition ease-out duration-200"
+                    x-transition:enter-start="opacity-0 transform scale-95"
+                    x-transition:enter-end="opacity-100 transform scale-100"
+                    x-transition:leave="transition ease-in duration-200"
+                    x-transition:leave-start="opacity-100 transform scale-100"
+                    x-transition:leave-end="opacity-0 transform scale-95"
+                    class="absolute z-50 top-full mt-2 left-0 right-0 bg-gray-800 border border-gray-700 rounded-lg shadow-xl p-4"
+                    x-cloak
+                  >
                     <div class="space-y-3">
                       <!-- Entity Header -->
                       <div class="flex items-center gap-3">
@@ -2346,33 +2350,35 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                         </div>
                         <%= if footprint = calculate_digital_footprint_aggregate(entity) do %>
                           <div class="text-right">
-                            <div class="text-lg font-bold text-blue-400">{footprint.score}</div>
+                            <div class="text-lg font-bold text-blue-400">{footprint.total_score}</div>
                             <div class="text-xs text-gray-500">Footprint</div>
                           </div>
                         <% end %>
                       </div>
-
-                      <!-- Platform Badges (Top 6) -->
+                      
+    <!-- Platform Badges (Top 6) -->
                       <%= if footprint = calculate_digital_footprint_aggregate(entity) do %>
                         <div class="flex flex-wrap gap-1">
-                          <%= for {platform, confidence} <- Enum.take(footprint.platforms, 6) do %>
-                            <a href={platform_url(platform, entity)}
-                               target="_blank"
-                               rel="noopener"
-                               class="inline-flex items-center px-2 py-1 text-xs rounded bg-blue-500/20 text-blue-300 hover:bg-blue-500/30 transition-colors">
+                          <%= for {platform, confidence} <- Enum.take(footprint.platform_categories, 6) do %>
+                            <a
+                              href={platform_url(platform, entity)}
+                              target="_blank"
+                              rel="noopener"
+                              class="inline-flex items-center px-2 py-1 text-xs rounded bg-blue-500/20 text-blue-300 hover:bg-blue-500/30 transition-colors"
+                            >
                               {platform_display_name(platform)}
                               <span class="ml-1 text-[10px] opacity-75">({confidence}%)</span>
                             </a>
                           <% end %>
-                          <%= if length(footprint.platforms) > 6 do %>
+                          <%= if length(footprint.platform_categories) > 6 do %>
                             <span class="inline-flex items-center px-2 py-1 text-xs rounded bg-gray-600 text-gray-300">
-                              +{length(footprint.platforms) - 6} more
+                              +{length(footprint.platform_categories) - 6} more
                             </span>
                           <% end %>
                         </div>
                       <% end %>
-
-                      <!-- Navigation Prompt -->
+                      
+    <!-- Navigation Prompt -->
                       <div class="flex items-center justify-between pt-2 border-t border-gray-700">
                         <p class="text-xs text-gray-400">Click to view full details</p>
                         <div class="flex items-center text-xs text-blue-400">
@@ -4442,6 +4448,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   rescue
     ArgumentError -> :unknown
   end
+
   defp ensure_map_field(entity, field) do
     case Map.get(entity, field) do
       val when is_map(val) -> entity

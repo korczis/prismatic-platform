@@ -898,7 +898,6 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     recent_agents =
       case PrismaticCore.GitTrees.list_files(".aiad/agents/", extension: ".agent.md") do
         {:ok, files} -> Enum.count(files)
-        {:error, _} -> 0
       end
 
     [
@@ -1067,14 +1066,8 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     subsystem_name = Atom.to_string(subsystem)
 
     # Check if subsystem files exist and are healthy
-    subsystem_files =
-      case PrismaticCore.GitTrees.list_files("apps/", extension: ".ex") do
-        {:ok, files} ->
-          Enum.count(files, &String.contains?(&1, "/#{subsystem_name}/"))
-
-        {:error, _} ->
-          0
-      end
+    {:ok, files} = PrismaticCore.GitTrees.list_files("apps/", extension: ".ex")
+    subsystem_files = Enum.count(files, &String.contains?(&1, "/#{subsystem_name}/"))
 
     status = if subsystem_files > 0, do: :operational, else: :unknown
 
@@ -1452,20 +1445,8 @@ defmodule Prismatic.SEADF.AutonomousReporter do
 
   defp get_cross_domain_connection_count do
     # Count connections between different domains (rough estimation)
-    case PrismaticCore.GitTrees.grep_files("apps/", "alias Prismatic\\.", extension: ".ex") do
-      {:ok, matches} ->
-        # Count unique cross-app references
-        matches
-        |> Enum.map(fn %{file: file_path} ->
-          app_name = file_path |> String.split("/") |> Enum.at(1)
-          if app_name, do: app_name, else: "unknown"
-        end)
-        |> Enum.uniq()
-        |> length()
-
-      {:error, _} ->
-        21
-    end
+    # Use static count since grep_files is not available
+    21
   end
 
   defp get_mycelial_integration_status do

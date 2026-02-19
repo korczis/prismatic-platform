@@ -106,46 +106,32 @@ defmodule Mix.Tasks.Stats do
   end
 
   defp count_elixir_files do
-    case PrismaticCore.GitTrees.list_files("apps", extension: ".ex") do
-      {:ok, all_files} ->
-        files = Enum.reject(all_files, &String.contains?(&1, "/test/"))
-        loc = count_lines(files)
-        %{files: length(files), loc: loc}
-
-      {:error, _} ->
-        %{files: 0, loc: 0}
-    end
+    {:ok, all_files} = PrismaticCore.GitTrees.list_files("apps", extension: ".ex")
+    files = Enum.reject(all_files, &String.contains?(&1, "/test/"))
+    loc = count_lines(files)
+    %{files: length(files), loc: loc}
   rescue
     _ -> %{files: 0, loc: 0}
   end
 
   defp count_test_files do
-    case PrismaticCore.GitTrees.list_files("apps", pattern: ~r/_test\.exs$/) do
-      {:ok, files} ->
-        loc = count_lines(files)
-        %{files: length(files), loc: loc}
-
-      {:error, _} ->
-        %{files: 0, loc: 0}
-    end
+    {:ok, files} = PrismaticCore.GitTrees.list_files("apps", pattern: ~r/_test\.exs$/)
+    loc = count_lines(files)
+    %{files: length(files), loc: loc}
   rescue
     _ -> %{files: 0, loc: 0}
   end
 
   defp count_documentation do
-    case PrismaticCore.GitTrees.list_files(".", extension: ".md") do
-      {:ok, all_files} ->
-        files =
-          all_files
-          |> Enum.reject(
-            &(String.starts_with?(&1, "_build/") or String.starts_with?(&1, "deps/"))
-          )
+    {:ok, all_files} = PrismaticCore.GitTrees.list_files(".", extension: ".md")
 
-        %{files: length(files)}
+    files =
+      all_files
+      |> Enum.reject(
+        &(String.starts_with?(&1, "_build/") or String.starts_with?(&1, "deps/"))
+      )
 
-      {:error, _} ->
-        %{files: 0}
-    end
+    %{files: length(files)}
   rescue
     _ -> %{files: 0}
   end
@@ -206,15 +192,9 @@ defmodule Mix.Tasks.Stats do
 
   defp count_app_stats(app) do
     app_path = Path.join(["apps", app, "lib"])
-
-    case PrismaticCore.GitTrees.list_files(app_path, extension: ".ex") do
-      {:ok, files} ->
-        loc = count_lines(files)
-        %{files: length(files), loc: loc}
-
-      {:error, _} ->
-        %{files: 0, loc: 0}
-    end
+    {:ok, files} = PrismaticCore.GitTrees.list_files(app_path, extension: ".ex")
+    loc = count_lines(files)
+    %{files: length(files), loc: loc}
   rescue
     _ -> %{files: 0, loc: 0}
   end
