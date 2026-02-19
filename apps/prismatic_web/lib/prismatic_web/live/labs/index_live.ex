@@ -845,6 +845,32 @@ defmodule PrismaticWeb.Labs.IndexLive do
             visitor_connections={@visitor_connections}
             recent_visitors={@recent_visitors}
           />
+
+          <%!-- Tile K: Agent & Command Executor --%>
+          <div class="bg-white/[0.03] rounded-xl border border-white/10 p-6 hover:border-indigo-500/30 transition-colors group">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 bg-indigo-500/20 rounded-lg flex items-center justify-center">
+                  <.icon name="hero-play" class="w-5 h-5 text-indigo-400" />
+                </span>
+                <div>
+                  <h3 class="font-semibold text-white group-hover:text-indigo-300 transition-colors">
+                    Agent & Command Executor
+                  </h3>
+                  <p class="text-xs text-gray-500">Interactive AIAD execution</p>
+                </div>
+              </div>
+            </div>
+            <p class="text-sm text-gray-400 mb-4">
+              Browse, search, and execute 400+ agents and 210+ commands interactively with real-time results.
+            </p>
+            <.link
+              navigate="/labs/executor"
+              class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition-colors"
+            >
+              <.icon name="hero-arrow-right" class="w-4 h-4" /> Launch Executor
+            </.link>
+          </div>
         </div>
       </div>
       

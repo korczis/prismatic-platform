@@ -224,6 +224,7 @@ defmodule PrismaticWeb.Router do
       live "/home", HomeLive, :index
       live "/labs", Labs.IndexLive, :index
       live "/labs/new", Labs.NewLive, :new
+      live "/labs/executor", Labs.ExecutorLive, :index
       live "/labs/:id", Labs.ShowLive, :show
       live "/labs/:id/sessions", Labs.SessionsLive, :sessions
       # Visitor Intelligence Demo - Opens in new window from Labs tile
