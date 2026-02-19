@@ -1,5 +1,8 @@
 # Prismatic Storage - AI Agent System
-## 📑 Navigation
+
+**ARCHITECTURE NOTE (2026-02-19)**: This directory now contains symlinks to the canonical agent definitions in `.aiad/agents/*.agent.md`. All 531 AIAD agents are canonically stored under `.aiad/agents/` following the AIAD vendor-neutral standard. The symlinks in this directory exist for backward compatibility only. Do NOT create new agent files here -- create them in `.aiad/agents/` and add a symlink back if needed.
+
+## Navigation
 
 - **[← Project Root](../../README.md)** - Project documentation
 - **[Architecture Guide](../../CLAUDE.md)** - System architecture
