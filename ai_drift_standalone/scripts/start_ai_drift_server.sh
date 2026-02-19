@@ -260,14 +260,20 @@ check_competing_beam_processes() {
 verify_single_beam_instance() {
     log_info "Verifying single BEAM instance for this repository"
 
-    local beam_count=$(pgrep -fl beam | grep "${PROJECT_ROOT}" | grep "mix phx.server" | wc -l | tr -d ' ')
+    # Use SERVER_PID set during startup (beam.smp cmdline does NOT expose PROJECT_ROOT,
+    # so pgrep | grep "${PROJECT_ROOT}" always returns 0 on macOS with Homebrew Erlang)
+    local beam_pid="${SERVER_PID}"
 
-    if [[ "${beam_count}" -ne 1 ]]; then
-        log_error "Expected exactly 1 BEAM instance, found ${beam_count}"
+    if [[ -z "${beam_pid}" ]]; then
+        log_error "SERVER_PID not set - cannot verify BEAM instance"
         return 1
     fi
 
-    local beam_pid=$(pgrep -fl beam | grep "${PROJECT_ROOT}" | grep "mix phx.server" | awk '{print $1}')
+    if ! kill -0 "${beam_pid}" 2>/dev/null; then
+        log_error "Server process PID ${beam_pid} is not alive"
+        return 1
+    fi
+
     log_success "Single BEAM instance verified (PID: ${beam_pid})"
 
     # Verify port 4003 is listening
@@ -290,9 +296,16 @@ verify_single_beam_instance() {
     local port_pid="${port_pids}"
     log_success "Port ${AI_DRIFT_PORT} is listening (PID: ${port_pid})"
 
+    # Accept parent-child relationship: port_pid may be the parent of SERVER_PID
+    # (BEAM spawns port listener as a child process on some macOS/OTP versions)
     if [[ "${beam_pid}" != "${port_pid}" ]]; then
-        log_error "BEAM PID (${beam_pid}) does not match port PID (${port_pid})"
-        return 1
+        local ppid_of_port=$(ps -p "${port_pid}" -o ppid= 2>/dev/null | tr -d ' ')
+        if [[ "${ppid_of_port}" == "${beam_pid}" ]] || [[ "${port_pid}" == "${beam_pid}" ]]; then
+            log_success "Port ${AI_DRIFT_PORT} owned by server PID ${beam_pid} (via child ${port_pid})"
+        else
+            log_error "BEAM PID (${beam_pid}) does not match port PID (${port_pid}), ppid=${ppid_of_port}"
+            return 1
+        fi
     fi
 
     log_success "BEAM instance verification complete"
