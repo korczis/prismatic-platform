@@ -100,9 +100,21 @@ defmodule PrismaticDd.Entity.Store do
     :ets.new(@ets_table, [:set, :public, :named_table, read_concurrency: true])
 
     # Entity priority: PostgreSQL (if enabled) > Disk
-    load_entities()
+    # Loading is defered to handle_continue to avoid blocking startup
+    # and to allow handling cases where dependent apps (Prismatic.Repo) are not yet up
+    {:ok, %{}, {:continue, :load_entities}}
+  end
 
-    {:ok, %{}}
+  @impl true
+  def handle_continue(:load_entities, state) do
+    attempt_load_entities()
+    {:noreply, state}
+  end
+
+  @impl true
+  def handle_info(:retry_load_entities, state) do
+    attempt_load_entities()
+    {:noreply, state}
   end
 
   @impl true
@@ -172,23 +184,40 @@ defmodule PrismaticDd.Entity.Store do
     end
   end
 
-  defp load_entities do
+  defp attempt_load_entities do
     if PrismaticDd.Persistence.WriteThrough.enabled?() do
-      case PrismaticDd.Persistence.WriteThrough.load_all_entities() do
-        [] ->
-          # If DB is empty, try loading from disk and migrate
-          Logger.info("[EntityStore] PostgreSQL is empty, loading from disk...")
-          load_all_from_disk()
-          migrate_to_postgres()
-
-        sql_entities ->
-          Logger.info("[EntityStore] Loaded #{length(sql_entities)} entities from PostgreSQL")
-          Enum.each(sql_entities, fn entity ->
-            :ets.insert(@ets_table, {entity.id, entity})
-          end)
+      # Check if Repo is available as it might be in an app starting later
+      if Process.whereis(Prismatic.Repo) do
+        try do
+          do_load_from_postgres()
+        rescue
+          e ->
+            Logger.error("[EntityStore] Error loading from PostgreSQL: #{inspect(e)}")
+            Logger.info("[EntityStore] Falling back to disk load due to DB error")
+            load_all_from_disk()
+        end
+      else
+        Logger.info("[EntityStore] Prismatic.Repo not ready. Retrying entity load in 1s...")
+        Process.send_after(self(), :retry_load_entities, 1000)
       end
     else
       load_all_from_disk()
+    end
+  end
+
+  defp do_load_from_postgres do
+    case PrismaticDd.Persistence.WriteThrough.load_all_entities() do
+      [] ->
+        # If DB is empty, try loading from disk and migrate
+        Logger.info("[EntityStore] PostgreSQL is empty, loading from disk...")
+        load_all_from_disk()
+        migrate_to_postgres()
+
+      sql_entities ->
+        Logger.info("[EntityStore] Loaded #{length(sql_entities)} entities from PostgreSQL")
+        Enum.each(sql_entities, fn entity ->
+          :ets.insert(@ets_table, {entity.id, entity})
+        end)
     end
   end
 
