@@ -896,13 +896,9 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     recent_patterns = get_recent_innovation_patterns()
 
     recent_agents =
-      case System.cmd(
-             "find",
-             [".aiad/agents/", "-name", "*.agent.md", "-newer", ".git/logs/HEAD"],
-             stderr_to_stdout: true
-           ) do
-        {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> Enum.count()
-        _ -> 0
+      case PrismaticCore.GitTrees.list_files(".aiad/agents/", extension: ".agent.md") do
+        {:ok, files} -> Enum.count(files)
+        {:error, _} -> 0
       end
 
     [
@@ -1072,11 +1068,12 @@ defmodule Prismatic.SEADF.AutonomousReporter do
 
     # Check if subsystem files exist and are healthy
     subsystem_files =
-      case System.cmd("find", ["apps/", "-path", "*/#{subsystem_name}/*", "-name", "*.ex"],
-             stderr_to_stdout: true
-           ) do
-        {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> length()
-        _ -> 0
+      case PrismaticCore.GitTrees.list_files("apps/", extension: ".ex") do
+        {:ok, files} ->
+          Enum.count(files, &String.contains?(&1, "/#{subsystem_name}/"))
+
+        {:error, _} ->
+          0
       end
 
     status = if subsystem_files > 0, do: :operational, else: :unknown
@@ -1455,28 +1452,18 @@ defmodule Prismatic.SEADF.AutonomousReporter do
 
   defp get_cross_domain_connection_count do
     # Count connections between different domains (rough estimation)
-    case System.cmd("grep", ["-r", "alias Prismatic\\.", "apps/", "--include=*.ex"],
-           stderr_to_stdout: true
-         ) do
-      {output, 0} ->
+    case PrismaticCore.GitTrees.grep_files("apps/", "alias Prismatic\\.", extension: ".ex") do
+      {:ok, matches} ->
         # Count unique cross-app references
-        output
-        |> String.split("\n")
-        |> Enum.reject(&(&1 == ""))
-        |> Enum.map(fn line ->
-          case String.split(line, ":") do
-            [file_path | _] ->
-              app_name = file_path |> String.split("/") |> Enum.at(1)
-              if app_name, do: app_name, else: "unknown"
-
-            _ ->
-              "unknown"
-          end
+        matches
+        |> Enum.map(fn %{file: file_path} ->
+          app_name = file_path |> String.split("/") |> Enum.at(1)
+          if app_name, do: app_name, else: "unknown"
         end)
         |> Enum.uniq()
         |> length()
 
-      _ ->
+      {:error, _} ->
         21
     end
   end

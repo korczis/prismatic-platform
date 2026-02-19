@@ -106,65 +106,46 @@ defmodule Mix.Tasks.Stats do
   end
 
   defp count_elixir_files do
-    {output, _} =
-      System.cmd("find", ["apps", "-name", "*.ex", "-type", "f", "-not", "-path", "*/test/*"],
-        stderr_to_stdout: true
-      )
+    case PrismaticCore.GitTrees.list_files("apps", extension: ".ex") do
+      {:ok, all_files} ->
+        files = Enum.reject(all_files, &String.contains?(&1, "/test/"))
+        loc = count_lines(files)
+        %{files: length(files), loc: loc}
 
-    files =
-      output
-      |> String.split("\n")
-      |> Enum.reject(&(&1 == ""))
-
-    loc = count_lines(files)
-
-    %{files: length(files), loc: loc}
+      {:error, _} ->
+        %{files: 0, loc: 0}
+    end
   rescue
     _ -> %{files: 0, loc: 0}
   end
 
   defp count_test_files do
-    {output, _} =
-      System.cmd("find", ["apps", "-name", "*_test.exs", "-type", "f"], stderr_to_stdout: true)
+    case PrismaticCore.GitTrees.list_files("apps", pattern: ~r/_test\.exs$/) do
+      {:ok, files} ->
+        loc = count_lines(files)
+        %{files: length(files), loc: loc}
 
-    files =
-      output
-      |> String.split("\n")
-      |> Enum.reject(&(&1 == ""))
-
-    loc = count_lines(files)
-
-    %{files: length(files), loc: loc}
+      {:error, _} ->
+        %{files: 0, loc: 0}
+    end
   rescue
     _ -> %{files: 0, loc: 0}
   end
 
   defp count_documentation do
-    {output, _} =
-      System.cmd(
-        "find",
-        [
-          ".",
-          "-name",
-          "*.md",
-          "-type",
-          "f",
-          "-not",
-          "-path",
-          "./_build/*",
-          "-not",
-          "-path",
-          "./deps/*"
-        ],
-        stderr_to_stdout: true
-      )
+    case PrismaticCore.GitTrees.list_files(".", extension: ".md") do
+      {:ok, all_files} ->
+        files =
+          all_files
+          |> Enum.reject(
+            &(String.starts_with?(&1, "_build/") or String.starts_with?(&1, "deps/"))
+          )
 
-    files =
-      output
-      |> String.split("\n")
-      |> Enum.reject(&(&1 == ""))
+        %{files: length(files)}
 
-    %{files: length(files)}
+      {:error, _} ->
+        %{files: 0}
+    end
   rescue
     _ -> %{files: 0}
   end
@@ -226,20 +207,13 @@ defmodule Mix.Tasks.Stats do
   defp count_app_stats(app) do
     app_path = Path.join(["apps", app, "lib"])
 
-    if File.dir?(app_path) do
-      {output, _} =
-        System.cmd("find", [app_path, "-name", "*.ex", "-type", "f"], stderr_to_stdout: true)
+    case PrismaticCore.GitTrees.list_files(app_path, extension: ".ex") do
+      {:ok, files} ->
+        loc = count_lines(files)
+        %{files: length(files), loc: loc}
 
-      files =
-        output
-        |> String.split("\n")
-        |> Enum.reject(&(&1 == ""))
-
-      loc = count_lines(files)
-
-      %{files: length(files), loc: loc}
-    else
-      %{files: 0, loc: 0}
+      {:error, _} ->
+        %{files: 0, loc: 0}
     end
   rescue
     _ -> %{files: 0, loc: 0}

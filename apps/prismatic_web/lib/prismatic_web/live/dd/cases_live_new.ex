@@ -2118,7 +2118,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
             <div class="space-y-1 sm:space-y-2">
               <%= for entity <- Enum.take(@entities, 6) do %>
-                <div class="flex items-center justify-between p-2 sm:p-3 rounded-lg hover:bg-white/5 active:bg-white/5 transition-colors group">
+                <div class="relative flex items-center justify-between p-2 sm:p-3 rounded-lg hover:bg-white/5 active:bg-white/5 transition-colors group"
+                     x-data="{ showQuickView: false }"
+                     x-on:mouseenter="showQuickView = true"
+                     x-on:mouseleave="showQuickView = false">
                   <.link
                     navigate={~p"/hub/dd/entities/#{entity.id}"}
                     class="flex items-center gap-3 min-w-0 flex-1"
@@ -2185,6 +2188,67 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                       </svg>
                     </.link>
+                  </div>
+
+                  <!-- Quick Preview Popover -->
+                  <div x-show="showQuickView"
+                       x-transition:enter="transition ease-out duration-200"
+                       x-transition:enter-start="opacity-0 transform scale-95"
+                       x-transition:enter-end="opacity-100 transform scale-100"
+                       x-transition:leave="transition ease-in duration-200"
+                       x-transition:leave-start="opacity-100 transform scale-100"
+                       x-transition:leave-end="opacity-0 transform scale-95"
+                       class="absolute z-50 top-full mt-2 left-0 right-0 bg-gray-800 border border-gray-700 rounded-lg shadow-xl p-4"
+                       x-cloak>
+                    <div class="space-y-3">
+                      <!-- Entity Header -->
+                      <div class="flex items-center gap-3">
+                        <span class={entity_icon_class(entity.type) <> " !p-2 !text-base"}>
+                          {entity_icon(entity.type)}
+                        </span>
+                        <div class="min-w-0 flex-1">
+                          <h4 class="text-white font-medium truncate">{entity.name}</h4>
+                          <p class="text-gray-400 text-sm">{String.capitalize(to_string(entity.type))}</p>
+                        </div>
+                        <%= if footprint = calculate_digital_footprint_aggregate(entity) do %>
+                          <div class="text-right">
+                            <div class="text-lg font-bold text-blue-400">{footprint.score}</div>
+                            <div class="text-xs text-gray-500">Footprint</div>
+                          </div>
+                        <% end %>
+                      </div>
+
+                      <!-- Platform Badges (Top 6) -->
+                      <%= if footprint = calculate_digital_footprint_aggregate(entity) do %>
+                        <div class="flex flex-wrap gap-1">
+                          <%= for {platform, confidence} <- Enum.take(footprint.platforms, 6) do %>
+                            <a href={platform_url(platform, entity)}
+                               target="_blank"
+                               rel="noopener"
+                               class="inline-flex items-center px-2 py-1 text-xs rounded bg-blue-500/20 text-blue-300 hover:bg-blue-500/30 transition-colors">
+                              {platform_display_name(platform)}
+                              <span class="ml-1 text-[10px] opacity-75">({confidence}%)</span>
+                            </a>
+                          <% end %>
+                          <%= if length(footprint.platforms) > 6 do %>
+                            <span class="inline-flex items-center px-2 py-1 text-xs rounded bg-gray-600 text-gray-300">
+                              +{length(footprint.platforms) - 6} more
+                            </span>
+                          <% end %>
+                        </div>
+                      <% end %>
+
+                      <!-- Navigation Prompt -->
+                      <div class="flex items-center justify-between pt-2 border-t border-gray-700">
+                        <p class="text-xs text-gray-400">Click to view full details</p>
+                        <div class="flex items-center text-xs text-blue-400">
+                          <span>View details</span>
+                          <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               <% end %>
@@ -4112,6 +4176,35 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     case Map.get(entity, field) do
       val when is_list(val) -> entity
       _ -> Map.put(entity, field, [])
+    end
+  end
+
+  # Helper function to generate platform URL
+  defp platform_url(platform, entity) do
+    case {platform, entity.name} do
+      {"linkedin", name} -> "https://www.linkedin.com/search/results/all/?keywords=#{URI.encode(name)}"
+      {"twitter", name} -> "https://twitter.com/search?q=#{URI.encode(name)}"
+      {"facebook", name} -> "https://www.facebook.com/search/top?q=#{URI.encode(name)}"
+      {"instagram", name} -> "https://www.instagram.com/#{String.replace(name, " ", "")}"
+      {"github", name} -> "https://github.com/search?q=#{URI.encode(name)}"
+      {"crunchbase", name} -> "https://www.crunchbase.com/textsearch?q=#{URI.encode(name)}"
+      _ -> "#"
+    end
+  end
+
+  # Helper function to display platform name
+  defp platform_display_name(platform) do
+    case platform do
+      "linkedin" -> "LinkedIn"
+      "twitter" -> "X/Twitter"
+      "facebook" -> "Facebook"
+      "instagram" -> "Instagram"
+      "github" -> "GitHub"
+      "crunchbase" -> "Crunchbase"
+      "angellist" -> "AngelList"
+      "bloomberg" -> "Bloomberg"
+      "reuters" -> "Reuters"
+      _ -> String.capitalize(platform)
     end
   end
 end
