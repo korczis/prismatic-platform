@@ -148,7 +148,7 @@ IO.puts "==========================="
 
 routes = [
   "/investigations",
-  "/dd",
+  "/hub/dd",
   "/osint",
   "/osint/analyze",
   "/osint/graph",

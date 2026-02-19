@@ -270,7 +270,7 @@ defmodule PrismaticWeb.Navigation.RegressionNavigationTest do
         "/analytics/latency",
         "/blackboard",
         "/investigations",
-        "/dd",
+        "/hub/dd",
         "/osint",
         "/osint/analyze",
         "/osint/graph",

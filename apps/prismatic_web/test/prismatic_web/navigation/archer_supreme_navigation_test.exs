@@ -69,7 +69,7 @@ defmodule PrismaticWeb.Navigation.ArcherSupremeNavigationTest do
     end
 
     test "due diligence route works", %{conn: conn} do
-      {:ok, _view, html} = live(conn, "/dd")
+      {:ok, _view, html} = live(conn, "/hub/dd")
       assert html =~ "Due Diligence" or html =~ "Investigation"
     end
 

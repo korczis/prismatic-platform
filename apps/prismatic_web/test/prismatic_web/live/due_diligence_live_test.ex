@@ -19,7 +19,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
 
   describe "Due Diligence LiveView mount/3" do
     test "successfully mounts index view", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/dd")
+      {:ok, view, html} = live(conn, ~p"/hub/dd")
 
       # Verify page title and content
       assert page_title(view) =~ "Due Diligence Investigations"
@@ -35,14 +35,14 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     end
 
     test "displays investigation history section", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd")
 
       assert html =~ "Investigation History"
       assert html =~ "Recent due diligence investigations"
     end
 
     test "initializes ETS table for investigation results", %{conn: conn} do
-      {:ok, _view, _html} = live(conn, ~p"/dd")
+      {:ok, _view, _html} = live(conn, ~p"/hub/dd")
 
       # Verify ETS table exists
       assert :ets.whereis(:investigation_results) != :undefined
@@ -51,7 +51,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
 
   describe "Strategic Merger Investigation Workflow" do
     test "starts investigation for gooddata.com", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/dd")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd")
 
       # Start investigation
       html =
@@ -60,7 +60,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
         |> render_submit()
 
       # Should redirect to investigation detail page
-      assert_redirect(view, ~r"/dd/[a-f0-9\-]+")
+      assert_redirect(view, ~r"/hub/dd/[a-f0-9\-]+")
     end
 
     test "displays investigation progress and results", %{conn: conn} do
@@ -145,7 +145,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
 
   describe "Investigation Data Storage and Retrieval" do
     test "investigation results are stored in ETS", %{conn: conn} do
-      {:ok, _view, _html} = live(conn, ~p"/dd")
+      {:ok, _view, _html} = live(conn, ~p"/hub/dd")
 
       # Verify ETS table exists and can store data
       investigation_id = Ecto.UUID.generate()
@@ -246,7 +246,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     end
 
     test "handles empty subject input", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/dd")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd")
 
       # Try to submit empty form
       html =
@@ -278,14 +278,14 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
 
   describe "UI/UX and Accessibility" do
     test "displays proper ARIA labels and accessibility attributes", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd")
 
       # Check for accessibility attributes
       assert html =~ "aria-label" or html =~ "role="
     end
 
     test "displays responsive design elements", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dd")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd")
 
       # Check for responsive classes
       assert html =~ "md:" or html =~ "lg:" or html =~ "sm:"
@@ -320,7 +320,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     end
 
     test "investigation workflow completes within reasonable time", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/dd")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd")
 
       start_time = System.monotonic_time(:millisecond)
 
@@ -340,7 +340,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
 
   describe "Data Validation and Integrity" do
     test "validates investigation subject format", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/dd")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd")
 
       # Test various subject formats
       valid_subjects = ["gooddata.com", "Company Name Ltd.", "12345678"]
@@ -392,7 +392,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
   describe "Integration Tests" do
     test "complete investigation workflow from start to finish", %{conn: conn} do
       # Step 1: Start at index page
-      {:ok, view, html} = live(conn, ~p"/dd")
+      {:ok, view, html} = live(conn, ~p"/hub/dd")
       assert html =~ "Start New Investigation"
 
       # Step 2: Submit investigation form
@@ -401,7 +401,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
       |> render_submit()
 
       # Step 3: Should redirect to investigation detail
-      assert_redirect(view, ~r"/dd/[a-f0-9\-]+")
+      assert_redirect(view, ~r"/hub/dd/[a-f0-9\-]+")
     end
 
     test "investigation detail page displays all required elements", %{conn: conn} do
@@ -628,7 +628,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
     end
 
     test "handles rapid investigation requests", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/dd")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd")
 
       # Submit multiple rapid requests
       subjects = ["company1.com", "company2.com", "company3.com"]

@@ -390,14 +390,14 @@ defmodule PrismaticWeb.Forms.ComprehensiveFormTest do
 
   describe "Due Diligence Investigation Form" do
     test "renders investigation start form", %{conn: conn} do
-      {:ok, view, html} = live(conn, "/dd")
+      {:ok, view, html} = live(conn, "/hub/dd")
 
       assert html =~ "subject" or html =~ "investigation"
       assert html =~ "phx-submit=\"start_investigation\""
     end
 
     test "submits valid investigation subject", %{conn: conn} do
-      {:ok, view, _html} = live(conn, "/dd")
+      {:ok, view, _html} = live(conn, "/hub/dd")
 
       case view
            |> form("form[phx-submit='start_investigation']", %{
@@ -406,7 +406,7 @@ defmodule PrismaticWeb.Forms.ComprehensiveFormTest do
            |> render_submit() do
         {:error, {:live_redirect, %{to: path}}} ->
           # Should redirect to investigation detail page
-          assert path =~ "/dd/"
+          assert path =~ "/hub/dd/"
 
         _html ->
           # Or show investigation started message
@@ -415,7 +415,7 @@ defmodule PrismaticWeb.Forms.ComprehensiveFormTest do
     end
 
     test "handles empty subject field", %{conn: conn} do
-      {:ok, view, _html} = live(conn, "/dd")
+      {:ok, view, _html} = live(conn, "/hub/dd")
 
       html =
         view
@@ -429,7 +429,7 @@ defmodule PrismaticWeb.Forms.ComprehensiveFormTest do
     end
 
     test "accepts company names with special characters", %{conn: conn} do
-      {:ok, view, _html} = live(conn, "/dd")
+      {:ok, view, _html} = live(conn, "/hub/dd")
 
       view
       |> form("form[phx-submit='start_investigation']", %{
@@ -442,7 +442,7 @@ defmodule PrismaticWeb.Forms.ComprehensiveFormTest do
     end
 
     test "accepts person names", %{conn: conn} do
-      {:ok, view, _html} = live(conn, "/dd")
+      {:ok, view, _html} = live(conn, "/hub/dd")
 
       view
       |> form("form[phx-submit='start_investigation']", %{

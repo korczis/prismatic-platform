@@ -48,11 +48,11 @@ defmodule PrismaticWeb.PageLoadPerformanceTest do
   ]
 
   @dd_routes [
-    {"/dd", "DD Overview", :dd},
-    {"/dd/investigate", "DD Investigate", :dd},
-    {"/dd/cases", "DD Cases", :dd},
-    {"/dd/entities", "DD Entities", :dd},
-    {"/dd/graph", "DD Graph", :dd}
+    {"/hub/dd", "DD Overview", :dd},
+    {"/hub/dd/investigate", "DD Investigate", :dd},
+    {"/hub/dd/cases", "DD Cases", :dd},
+    {"/hub/dd/entities", "DD Entities", :dd},
+    {"/hub/dd/graph", "DD Graph", :dd}
   ]
 
   @intelligence_standalone_routes [
@@ -335,11 +335,11 @@ defmodule PrismaticWeb.PageLoadPerformanceTest do
           "/osint/graph",
           "/osint/eu/providers",
           "/osint/google-dorks",
-          "/dd",
-          "/dd/investigate",
-          "/dd/cases",
-          "/dd/entities",
-          "/dd/graph",
+          "/hub/dd",
+          "/hub/dd/investigate",
+          "/hub/dd/cases",
+          "/hub/dd/entities",
+          "/hub/dd/graph",
           "/investigations",
           "/academy",
           "/academy/cases",

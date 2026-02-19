@@ -88,7 +88,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
               icon: "hero-document-magnifying-glass",
               page: :investigations
             },
-            %{name: "Due Diligence", path: "/dd", icon: "hero-shield-check", page: :dd},
+            %{name: "Due Diligence", path: "/hub/dd", icon: "hero-shield-check", page: :dd},
             %{
               name: "Google Dorks",
               path: "/osint/google-dorks",
@@ -616,7 +616,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
       %{
         title: "Due Diligence",
         description: "M&A investigation tools",
-        path: "/dd",
+        path: "/hub/dd",
         icon: "hero-shield-check"
       },
       %{
@@ -687,7 +687,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
   defp get_related_links(:investigations) do
     [
       %{name: "OSINT", path: "/osint", icon: "hero-eye", description: "OSINT tools"},
-      %{name: "DD", path: "/dd", icon: "hero-shield-check", description: "Due diligence"}
+      %{name: "DD", path: "/hub/dd", icon: "hero-shield-check", description: "Due diligence"}
     ]
   end
 

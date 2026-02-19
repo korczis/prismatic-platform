@@ -95,7 +95,7 @@ defmodule PrismaticWeb.Integration.ArcherSupremeIntegrationTest do
       assert html =~ "Investigation" or html =~ "Dashboard"
 
       # Perform due diligence analysis
-      {:ok, _view, html} = live(conn, "/dd")
+      {:ok, _view, html} = live(conn, "/hub/dd")
       assert html =~ "Due Diligence" or html =~ "Analysis"
 
       # Use OSINT hub for intelligence gathering
@@ -139,7 +139,7 @@ defmodule PrismaticWeb.Integration.ArcherSupremeIntegrationTest do
 
     test "compliance investigator workflow", %{conn: conn} do
       # Compliance team investigating entity
-      {:ok, _view, html} = live(conn, "/dd")
+      {:ok, _view, html} = live(conn, "/hub/dd")
       assert html =~ "Due Diligence"
 
       # Uses LLM for document analysis
@@ -457,7 +457,7 @@ defmodule PrismaticWeb.Integration.ArcherSupremeIntegrationTest do
 
     test "enterprise compliance audit workflow", %{conn: conn} do
       # Analyze: Start with due diligence investigation
-      {:ok, _view, html} = live(conn, "/dd")
+      {:ok, _view, html} = live(conn, "/hub/dd")
       assert html =~ "Due Diligence"
 
       # Agents: Use AI for document analysis

@@ -183,7 +183,7 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
     end
 
     test "due diligence system functional", %{conn: conn} do
-      {:ok, view, html} = live(conn, "/dd")
+      {:ok, view, html} = live(conn, "/hub/dd")
 
       # Should load due diligence page
       assert html =~ "Due Diligence" or html =~ "Investigation" or html =~ "M&A"

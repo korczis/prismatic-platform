@@ -273,7 +273,7 @@ defmodule PrismaticWeb.HomeLive do
 
             <%!-- Feature 3: Czech Registries --%>
             <.link
-              navigate="/dd"
+              navigate="/hub/dd"
               data-test="feature-diligence"
               class="group bg-white/[0.03] rounded-xl p-8 border border-white/5 hover:bg-white/[0.06] hover:border-emerald-500/30 transition-all duration-300"
             >
@@ -486,7 +486,7 @@ defmodule PrismaticWeb.HomeLive do
             </.link>
 
             <.link
-              navigate="/dd"
+              navigate="/hub/dd"
               class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white border border-white/20 rounded-lg hover:bg-white/5 transition-all duration-200"
             >
               Due Diligence
@@ -509,7 +509,7 @@ defmodule PrismaticWeb.HomeLive do
               <.link navigate="/hub/osint" class="text-gray-500 hover:text-white transition-colors">
                 OSINT
               </.link>
-              <.link navigate="/dd" class="text-gray-500 hover:text-white transition-colors">
+              <.link navigate="/hub/dd" class="text-gray-500 hover:text-white transition-colors">
                 DD Platform
               </.link>
             </div>

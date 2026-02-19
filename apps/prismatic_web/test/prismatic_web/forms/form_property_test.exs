@@ -410,7 +410,7 @@ defmodule PrismaticWeb.Forms.FormPropertyTest do
                 ]),
               max_runs: 20
             ) do
-        {:ok, view, _html} = live(conn, "/dd")
+        {:ok, view, _html} = live(conn, "/hub/dd")
 
         _result =
           view
@@ -448,7 +448,7 @@ defmodule PrismaticWeb.Forms.FormPropertyTest do
 
     property "preserves Unicode in form submissions", %{conn: conn} do
       check all(text <- unicode_text(), max_runs: 20) do
-        {:ok, view, _html} = live(conn, "/dd")
+        {:ok, view, _html} = live(conn, "/hub/dd")
 
         view
         |> form("form[phx-submit='start_investigation']", %{

@@ -67,7 +67,7 @@ defmodule PrismaticWeb.Navigation.AuthenticationNavigationTest do
     "/osint/eu/providers",
     "/osint/google-dorks",
     "/investigations",
-    "/dd",
+    "/hub/dd",
     "/enterprise/financial",
     "/enterprise/revenue",
     "/enterprise/risk",

@@ -37,7 +37,7 @@ defmodule PrismaticWeb.DueDiligencePersistenceIntegrationTest do
         })
 
       # Visit the due diligence index page
-      {:ok, _view, html} = live(conn, ~p"/dd")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd")
 
       # Verify page loads correctly
       assert html =~ "Due Diligence Investigations"
@@ -84,7 +84,7 @@ defmodule PrismaticWeb.DueDiligencePersistenceIntegrationTest do
     end
 
     test "starting new investigation persists to database", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/dd")
+      {:ok, view, _html} = live(conn, ~p"/hub/dd")
 
       # Start new investigation
       view
@@ -92,7 +92,7 @@ defmodule PrismaticWeb.DueDiligencePersistenceIntegrationTest do
       |> render_submit()
 
       # Should redirect to investigation detail page
-      assert_redirect(view, ~r"/dd/[a-f0-9\-]+")
+      assert_redirect(view, ~r"/hub/dd/[a-f0-9\-]+")
 
       # Verify investigation was saved to database
       investigations = Investigations.list_investigations(type: "due_diligence")
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.DueDiligencePersistenceIntegrationTest do
     test "handles database errors gracefully", %{conn: conn} do
       # This would require mocking database failures
       # For now, verify basic error handling exists
-      {:ok, _view, html} = live(conn, ~p"/dd")
+      {:ok, _view, html} = live(conn, ~p"/hub/dd")
 
       assert html =~ "Due Diligence Investigations"
       assert html =~ "Start New Investigation"

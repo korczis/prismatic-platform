@@ -79,7 +79,7 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
       label: "Intelligence",
       routes: [
         "/investigations",
-        "/dd",
+        "/hub/dd",
         "/osint",
         "/osint/analyze",
         "/osint/graph",
@@ -185,7 +185,7 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
     "/dashboard",
     "/system/cpu",
     "/analytics/operations",
-    "/dd",
+    "/hub/dd",
     "/investigations",
     "/osint",
     "/llm",

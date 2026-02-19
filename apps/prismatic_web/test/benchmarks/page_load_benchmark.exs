@@ -37,11 +37,11 @@ defmodule PrismaticWeb.PageLoadBenchmark do
     {"/osint/eu/providers", "EU Providers"},
     {"/osint/google-dorks", "Google Dorks"},
     # DD
-    {"/dd", "DD Overview"},
-    {"/dd/investigate", "DD Investigate"},
-    {"/dd/cases", "DD Cases"},
-    {"/dd/entities", "DD Entities"},
-    {"/dd/graph", "DD Graph"},
+    {"/hub/dd", "DD Overview"},
+    {"/hub/dd/investigate", "DD Investigate"},
+    {"/hub/dd/cases", "DD Cases"},
+    {"/hub/dd/entities", "DD Entities"},
+    {"/hub/dd/graph", "DD Graph"},
     # Intelligence
     {"/investigations", "Investigations"},
     # Learning

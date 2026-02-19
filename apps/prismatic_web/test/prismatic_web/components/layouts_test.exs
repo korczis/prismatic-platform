@@ -64,14 +64,14 @@ defmodule PrismaticWeb.LayoutsTest do
 
     test "matches first atom in page_atoms list" do
       assigns = %{current_page: :dd}
-      result = Layouts.sidebar_link_classes(assigns, "/dd", [:dd, :due_diligence])
+      result = Layouts.sidebar_link_classes(assigns, "/hub/dd", [:dd, :due_diligence])
 
       assert result =~ "text-white"
     end
 
     test "matches second atom in page_atoms list" do
       assigns = %{current_page: :due_diligence}
-      result = Layouts.sidebar_link_classes(assigns, "/dd", [:dd, :due_diligence])
+      result = Layouts.sidebar_link_classes(assigns, "/hub/dd", [:dd, :due_diligence])
 
       assert result =~ "text-white"
     end
@@ -93,22 +93,22 @@ defmodule PrismaticWeb.LayoutsTest do
   describe "sidebar_collapse_button_classes/3" do
     test "returns active classes when any child route matches by page atom" do
       assigns = %{current_page: :dd_cases}
-      result = Layouts.sidebar_collapse_button_classes(assigns, ["/dd"], [:dd, :dd_cases])
+      result = Layouts.sidebar_collapse_button_classes(assigns, ["/hub/dd"], [:dd, :dd_cases])
 
       assert result =~ "text-white"
       assert result =~ "bg-white/10"
     end
 
     test "returns active classes when URI matches any prefix" do
-      assigns = %{current_page: nil, current_uri: "/dd/cases/123"}
-      result = Layouts.sidebar_collapse_button_classes(assigns, ["/dd"], [])
+      assigns = %{current_page: nil, current_uri: "/hub/dd/cases/123"}
+      result = Layouts.sidebar_collapse_button_classes(assigns, ["/hub/dd"], [])
 
       assert result =~ "text-white"
     end
 
     test "returns inactive when nothing matches" do
       assigns = %{current_page: :settings, current_uri: "/settings"}
-      result = Layouts.sidebar_collapse_button_classes(assigns, ["/dd"], [:dd])
+      result = Layouts.sidebar_collapse_button_classes(assigns, ["/hub/dd"], [:dd])
 
       assert result =~ "text-gray-400"
     end
@@ -128,7 +128,7 @@ defmodule PrismaticWeb.LayoutsTest do
   describe "sidebar_submenu_classes/3" do
     test "shows submenu (no hidden) when section is active" do
       assigns = %{current_page: :dd}
-      result = Layouts.sidebar_submenu_classes(assigns, ["/dd"], [:dd])
+      result = Layouts.sidebar_submenu_classes(assigns, ["/hub/dd"], [:dd])
 
       assert result =~ "py-1 space-y-1"
       refute result =~ "hidden"
@@ -136,7 +136,7 @@ defmodule PrismaticWeb.LayoutsTest do
 
     test "hides submenu when section is not active" do
       assigns = %{current_page: :settings}
-      result = Layouts.sidebar_submenu_classes(assigns, ["/dd"], [:dd])
+      result = Layouts.sidebar_submenu_classes(assigns, ["/hub/dd"], [:dd])
 
       assert result =~ "hidden"
       assert result =~ "py-1 space-y-1"
@@ -150,7 +150,7 @@ defmodule PrismaticWeb.LayoutsTest do
   describe "sidebar_sublink_classes/3" do
     test "returns active sublink classes when page matches" do
       assigns = %{current_page: :dd_cases}
-      result = Layouts.sidebar_sublink_classes(assigns, "/dd/cases", [:dd_cases])
+      result = Layouts.sidebar_sublink_classes(assigns, "/hub/dd/cases", [:dd_cases])
 
       assert result =~ "text-white"
       assert result =~ "bg-white/10"
@@ -158,15 +158,15 @@ defmodule PrismaticWeb.LayoutsTest do
 
     test "returns inactive sublink classes when page does not match" do
       assigns = %{current_page: :dd}
-      result = Layouts.sidebar_sublink_classes(assigns, "/dd/cases", [:dd_cases])
+      result = Layouts.sidebar_sublink_classes(assigns, "/hub/dd/cases", [:dd_cases])
 
       assert result =~ "text-gray-400"
       assert result =~ "hover:text-white"
     end
 
     test "matches by URI prefix for sublinks" do
-      assigns = %{current_page: nil, current_uri: "/dd/cases/123"}
-      result = Layouts.sidebar_sublink_classes(assigns, "/dd/cases", [])
+      assigns = %{current_page: nil, current_uri: "/hub/dd/cases/123"}
+      result = Layouts.sidebar_sublink_classes(assigns, "/hub/dd/cases", [])
 
       assert result =~ "text-white"
     end

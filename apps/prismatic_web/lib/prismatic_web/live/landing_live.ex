@@ -707,7 +707,7 @@ defmodule PrismaticWeb.LandingLive do
             
     <!-- CTA Button -->
             <.link
-              navigate="/dd?package=ember"
+              navigate="/hub/dd?package=ember"
               class="block w-full text-center px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-300"
             >
               Get Spark
@@ -806,7 +806,7 @@ defmodule PrismaticWeb.LandingLive do
             
     <!-- CTA Button -->
             <.link
-              navigate="/dd?package=alloy"
+              navigate="/hub/dd?package=alloy"
               class="block w-full text-center px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-300"
             >
               Get Insight
@@ -928,7 +928,7 @@ defmodule PrismaticWeb.LandingLive do
             
     <!-- CTA Button -->
             <.link
-              navigate="/dd?package=prism"
+              navigate="/hub/dd?package=prism"
               class="block w-full text-center px-4 py-3 text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-xl shadow-2xl transform hover:scale-105 transition-all duration-300"
             >
               Get Deep Scan
@@ -1045,7 +1045,7 @@ defmodule PrismaticWeb.LandingLive do
             
     <!-- CTA Button -->
             <.link
-              navigate="/dd?package=dominion"
+              navigate="/hub/dd?package=dominion"
               class="block w-full text-center px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-yellow-600 to-orange-600 hover:from-yellow-700 hover:to-orange-700 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-300"
             >
               Get Suite
@@ -1167,7 +1167,7 @@ defmodule PrismaticWeb.LandingLive do
             
     <!-- CTA Button -->
             <.link
-              navigate="/dd?package=singularity"
+              navigate="/hub/dd?package=singularity"
               class="block w-full text-center px-4 py-3 text-sm font-semibold text-white bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 rounded-xl shadow-2xl transform hover:scale-105 transition-all duration-300"
             >
               Contact Us

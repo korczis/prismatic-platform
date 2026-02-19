@@ -56,7 +56,7 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
       oneof(["/adapters", "/kernel", "/blackboard"]),
 
       # Investigation routes
-      oneof(["/investigations", "/dd"])
+      oneof(["/investigations", "/hub/dd"])
     ])
   end
 

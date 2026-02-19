@@ -59,7 +59,7 @@ defmodule PrismaticWeb.PropertyGenerators do
       "/osint/analyze",
       "/osint/email",
       "/investigations",
-      "/dd",
+      "/hub/dd",
       "/enterprise",
       "/enterprise/financial",
       "/enterprise/revenue",
@@ -87,7 +87,7 @@ defmodule PrismaticWeb.PropertyGenerators do
       tuple({constant("/llm/agent/"), uuid_string()}),
       tuple({constant("/llm/conversation/"), uuid_string()}),
       tuple({constant("/investigations/"), uuid_string()}),
-      tuple({constant("/dd/"), uuid_string()}),
+      tuple({constant("/hub/dd/"), uuid_string()}),
       tuple({constant("/enterprise/financial/"), uuid_string()})
     ]
     |> one_of()

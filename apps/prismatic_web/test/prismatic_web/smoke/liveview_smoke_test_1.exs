@@ -493,20 +493,20 @@ defmodule PrismaticWeb.LiveViewSmokeTest1 do
   test "/dd mounts successfully" do
     conn = build_conn()
     # LiveView should mount without raising
-    result = live(conn, "/dd")
+    result = live(conn, "/hub/dd")
 
     assert match?({:ok, _, _}, result) or
              match?({:error, {:redirect, _}}, result) or
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  test "/dd/:id (with test due diligence ID)" do
+  test "/hub/dd/:id (with test due diligence ID)" do
     conn = build_conn()
     # Test with common due diligence investigation IDs
     test_ids = ["dd-001", "test-company", "acme-corp", "investigation-123", "default"]
 
     for dd_id <- test_ids do
-      result = live(conn, "/dd/#{dd_id}")
+      result = live(conn, "/hub/dd/#{dd_id}")
 
       assert match?({:ok, _, _}, result) or
                match?({:error, {:redirect, _}}, result) or

@@ -433,12 +433,12 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       assert test_live_route(conn, "/investigations/test-inv-123", ["Investigation", "Prismatic"])
     end
 
-    test "GET /dd - Due diligence index", %{conn: conn} do
-      assert test_live_route(conn, "/dd", ["Due Diligence", "DD", "Investigation", "Prismatic"])
+    test "GET /hub/dd - Due diligence index", %{conn: conn} do
+      assert test_live_route(conn, "/hub/dd", ["Due Diligence", "DD", "Investigation", "Prismatic"])
     end
 
-    test "GET /dd/:id - Due diligence detail", %{conn: conn} do
-      assert test_live_route(conn, "/dd/test-dd-123", ["Due Diligence", "DD", "Prismatic"])
+    test "GET /hub/dd/:id - Due diligence detail", %{conn: conn} do
+      assert test_live_route(conn, "/hub/dd/test-dd-123", ["Due Diligence", "DD", "Prismatic"])
     end
   end
 
