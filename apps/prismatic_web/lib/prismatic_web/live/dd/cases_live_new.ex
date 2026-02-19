@@ -23,6 +23,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       |> assign(:page_title, "DD Cases")
       |> assign(:view, :list)
       |> assign(:show_modal, false)
+      |> assign(:show_footprint_modal, false)
+      |> assign(:footprint_focus, nil)
       |> assign(:filter_status, nil)
       |> assign(:search_query, "")
       |> assign(:sort_by, :updated_at)
@@ -624,6 +626,26 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   @impl true
   def handle_event("view_academy_content", %{"case_id" => case_id}, socket) do
     {:noreply, push_navigate(socket, to: ~p"/hub/academy/cases?case_id=#{case_id}")}
+  end
+
+  # Digital Footprint Overview Cards event handlers
+  @impl true
+  def handle_event("show_footprint_details", %{"focus" => focus}, socket) do
+    {:noreply, socket
+     |> assign(:show_footprint_modal, true)
+     |> assign(:footprint_focus, focus)}
+  end
+
+  @impl true
+  def handle_event("hide_footprint_modal", _params, socket) do
+    {:noreply, socket
+     |> assign(:show_footprint_modal, false)
+     |> assign(:footprint_focus, nil)}
+  end
+
+  @impl true
+  def handle_event("navigate_to_entity", %{"entity_id" => entity_id}, socket) do
+    {:noreply, push_navigate(socket, to: ~p"/hub/dd/entities/#{entity_id}")}
   end
 
   defp parse_case_status("draft"), do: :draft
@@ -1932,6 +1954,118 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
     ~H"""
     <.status_workflow_bar status={@case_data.status} />
+
+    <!-- Digital Footprint Quick Cards -->
+    <div class="mb-6" x-data="{ showDetails: false }">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold text-white">Digital Footprint Analysis</h2>
+        <button phx-click="switch_tab" phx-value-tab="digital_footprint"
+                class="text-sm text-blue-400 hover:underline">
+          View detailed analysis →
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Total Score Card -->
+        <div class="bg-gray-950 rounded-lg p-4 border border-white/5 hover:border-blue-500/20
+                    cursor-pointer transition-all group"
+             phx-click="show_footprint_details" phx-value-focus="score">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 rounded-full bg-blue-400"></div>
+              <span class="text-xs text-gray-400">Total Score</span>
+            </div>
+            <span class={[
+              "px-2 py-0.5 text-[10px] font-bold rounded-full",
+              footprint_score_badge_class(@digital_footprint_aggregate.total_score)
+            ]}>
+              {footprint_score_label(@digital_footprint_aggregate.total_score)}
+            </span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-2xl font-bold text-white">
+              {@digital_footprint_aggregate.total_score}/10
+            </div>
+            <svg class="w-6 h-6 text-gray-400 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Platform Coverage Card -->
+        <div class="bg-gray-950 rounded-lg p-4 border border-white/5 hover:border-emerald-500/20
+                    cursor-pointer transition-all group"
+             phx-click="show_footprint_details" phx-value-focus="platforms">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs text-gray-400">Platform Coverage</span>
+            <span class="text-xs bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded-full">
+              {map_size(@digital_footprint_aggregate.platform_categories || %{})} types
+            </span>
+          </div>
+          <div class="flex items-center justify-between">
+            <div class="flex -space-x-1">
+              <%= for {category, _count} <- Enum.take(@digital_footprint_aggregate.platform_categories || [], 4) do %>
+                <div class={["w-6 h-6 rounded-full border-2 border-gray-950 flex items-center justify-center text-[8px] font-bold", platform_category_class(category)]}>
+                  {String.upcase(String.slice(to_string(category), 0, 1))}
+                </div>
+              <% end %>
+            </div>
+            <span class="text-lg font-bold text-white">
+              {footprint_platform_count(@digital_footprint_aggregate)}
+            </span>
+          </div>
+        </div>
+
+        <!-- Top Contributors Card -->
+        <div class="bg-gray-950 rounded-lg p-4 border border-white/5 hover:border-purple-500/20
+                    cursor-pointer transition-all group"
+             phx-click="show_footprint_details" phx-value-focus="entities">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs text-gray-400">Top Contributors</span>
+            <span class="text-xs bg-purple-500/10 text-purple-400 px-2 py-0.5 rounded-full">
+              {length(@digital_footprint_aggregate.contributing_entities || [])} entities
+            </span>
+          </div>
+          <div class="flex items-center justify-between">
+            <div class="flex -space-x-2">
+              <%= for entity <- Enum.take(@digital_footprint_aggregate.contributing_entities || [], 3) do %>
+                <div class="w-8 h-8 rounded-full bg-purple-500/10 border-2 border-gray-950
+                            flex items-center justify-center text-xs font-bold text-purple-400"
+                     title={entity.name || "Entity"}>
+                  {entity.footprint_score || 0}
+                </div>
+              <% end %>
+            </div>
+            <span class="text-sm text-gray-300">
+              {avg_entity_score(@digital_footprint_aggregate.contributing_entities || [])} avg
+            </span>
+          </div>
+        </div>
+
+        <!-- Analysis Progress Card -->
+        <div class="bg-gray-950 rounded-lg p-4 border border-white/5 hover:border-amber-500/20
+                    cursor-pointer transition-all group"
+             phx-click="show_footprint_details" phx-value-focus="progress">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs text-gray-400">Analysis Progress</span>
+            <span class="text-xs bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-full">
+              {calculate_footprint_progress(@case_entities, @digital_footprint_aggregate)}% complete
+            </span>
+          </div>
+          <div class="space-y-2">
+            <div class="w-full bg-white/5 rounded-full h-2">
+              <div class="bg-amber-500 h-2 rounded-full transition-all"
+                   style={"width: #{calculate_footprint_progress(@case_entities, @digital_footprint_aggregate)}%"}>
+              </div>
+            </div>
+            <div class="flex justify-between text-xs text-gray-400">
+              <span>Analyzed: {length(@digital_footprint_aggregate.contributing_entities || [])}</span>
+              <span>Total: {length(@case_entities)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- Stats Grid -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 mb-4 sm:mb-6">
@@ -3460,6 +3594,149 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         <% end %>
       </ol>
     <% end %>
+
+    <!-- Digital Footprint Details Modal -->
+    <%= if @show_footprint_modal do %>
+      <div class="fixed inset-0 z-50 overflow-y-auto"
+           x-data="{}"
+           x-on:keydown.escape="$el.querySelector('[phx-click=hide_footprint_modal]').click()">
+        <div class="flex items-center justify-center min-h-screen px-4">
+          <div class="fixed inset-0 bg-black bg-opacity-50" phx-click="hide_footprint_modal"></div>
+
+          <div class="relative bg-gray-900 rounded-xl shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+            <!-- Modal Header -->
+            <div class="border-b border-gray-700 p-6">
+              <div class="flex items-center justify-between">
+                <h2 class="text-xl font-semibold text-white">Digital Footprint Analysis</h2>
+                <button phx-click="hide_footprint_modal" class="text-gray-400 hover:text-white">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Modal Content -->
+            <div class="p-6 overflow-y-auto max-h-[70vh]">
+              <%= case @footprint_focus do %>
+                <% "score" -> %>
+                  <div class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <!-- Score Breakdown -->
+                      <div class="bg-gray-950 rounded-lg p-4">
+                        <h3 class="text-lg font-medium text-white mb-4">Score Analysis</h3>
+                        <div class="space-y-3">
+                          <div class="flex items-center justify-between">
+                            <span class="text-gray-400">Total Score</span>
+                            <span class="text-white font-bold">{@digital_footprint_aggregate.total_score}/10</span>
+                          </div>
+                          <div class="flex items-center justify-between">
+                            <span class="text-gray-400">Quality Rating</span>
+                            <span class={[
+                              "px-2 py-1 text-xs font-bold rounded",
+                              footprint_score_badge_class(@digital_footprint_aggregate.total_score)
+                            ]}>
+                              {footprint_score_label(@digital_footprint_aggregate.total_score)}
+                            </span>
+                          </div>
+                          <div class="flex items-center justify-between">
+                            <span class="text-gray-400">Contributing Entities</span>
+                            <span class="text-white">{length(@digital_footprint_aggregate.contributing_entities || [])}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Score Visualization -->
+                      <div class="bg-gray-950 rounded-lg p-4">
+                        <h3 class="text-lg font-medium text-white mb-4">Score Distribution</h3>
+                        <div class="space-y-3">
+                          <%= for entity <- Enum.take(@digital_footprint_aggregate.contributing_entities || [], 5) do %>
+                            <div class="flex items-center justify-between">
+                              <span class="text-gray-400 text-sm">{entity.name || "Unknown Entity"}</span>
+                              <div class="flex items-center gap-2">
+                                <div class="w-16 bg-gray-700 rounded-full h-2">
+                                  <div class={["h-2 rounded-full transition-all", footprint_bar_class(entity.footprint_score || 0)]}
+                                       style={"width: #{min((entity.footprint_score || 0) * 10, 100)}%"}>
+                                  </div>
+                                </div>
+                                <span class="text-white text-sm font-medium">{entity.footprint_score || 0}</span>
+                              </div>
+                            </div>
+                          <% end %>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                <% "platforms" -> %>
+                  <div class="space-y-6">
+                    <h3 class="text-lg font-medium text-white">Platform Coverage Details</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      <%= for {category, count} <- @digital_footprint_aggregate.platform_categories || [] do %>
+                        <div class="bg-gray-950 rounded-lg p-4">
+                          <div class="flex items-center gap-2 mb-2">
+                            <div class={["w-4 h-4 rounded-full", platform_category_class(category)]}></div>
+                            <span class="text-white font-medium capitalize">{to_string(category)}</span>
+                          </div>
+                          <div class="text-gray-400 text-sm">{count} platforms</div>
+                        </div>
+                      <% end %>
+                    </div>
+                  </div>
+
+                <% "entities" -> %>
+                  <div class="space-y-6">
+                    <h3 class="text-lg font-medium text-white">Entity Breakdown</h3>
+                    <div class="space-y-3">
+                      <%= for entity <- @digital_footprint_aggregate.contributing_entities || [] do %>
+                        <div class="bg-gray-950 rounded-lg p-4">
+                          <div class="flex items-center justify-between mb-2">
+                            <span class="text-white font-medium">{entity.name || "Unknown Entity"}</span>
+                            <span class="text-gray-400 text-sm">Score: {entity.footprint_score || 0}/10</span>
+                          </div>
+                          <div class="flex flex-wrap gap-1">
+                            <%= for platform <- (entity.platforms || []) do %>
+                              <span class={["text-xs px-2 py-1 rounded", "bg-gray-700 text-gray-200"]}>
+                                {to_string(platform)}
+                              </span>
+                            <% end %>
+                          </div>
+                        </div>
+                      <% end %>
+                    </div>
+                  </div>
+
+                <% "progress" -> %>
+                  <div class="space-y-6">
+                    <h3 class="text-lg font-medium text-white">Analysis Progress</h3>
+                    <div class="bg-gray-950 rounded-lg p-6">
+                      <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                          <span class="text-gray-400">Entities Analyzed</span>
+                          <span class="text-white font-bold">{length(@digital_footprint_aggregate.contributing_entities || [])}/{length(@case_entities)}</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-3">
+                          <div class="bg-amber-500 h-3 rounded-full transition-all"
+                               style={"width: #{calculate_footprint_progress(@case_entities, @digital_footprint_aggregate)}%"}>
+                          </div>
+                        </div>
+                        <div class="text-center text-gray-400 text-sm">
+                          {calculate_footprint_progress(@case_entities, @digital_footprint_aggregate)}% Complete
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                <% _ -> %>
+                  <div class="text-center text-gray-400">
+                    <p>Select a focus area to view detailed analysis.</p>
+                  </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
     """
   end
 
@@ -4179,32 +4456,59 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     end
   end
 
-  # Helper function to generate platform URL
-  defp platform_url(platform, entity) do
-    case {platform, entity.name} do
-      {"linkedin", name} -> "https://www.linkedin.com/search/results/all/?keywords=#{URI.encode(name)}"
-      {"twitter", name} -> "https://twitter.com/search?q=#{URI.encode(name)}"
-      {"facebook", name} -> "https://www.facebook.com/search/top?q=#{URI.encode(name)}"
-      {"instagram", name} -> "https://www.instagram.com/#{String.replace(name, " ", "")}"
-      {"github", name} -> "https://github.com/search?q=#{URI.encode(name)}"
-      {"crunchbase", name} -> "https://www.crunchbase.com/textsearch?q=#{URI.encode(name)}"
+  # Helper functions for Digital Footprint Overview Cards
+
+  defp calculate_footprint_progress(entities, footprint_aggregate) do
+    analyzed_count = length(footprint_aggregate.contributing_entities || [])
+    total_count = length(entities)
+    if total_count > 0, do: round(analyzed_count / total_count * 100), else: 0
+  end
+
+  defp platform_category_class(category) do
+    case to_string(category) do
+      "social" -> "bg-blue-500 text-white"
+      "professional" -> "bg-indigo-500 text-white"
+      "code" -> "bg-gray-600 text-white"
+      "content" -> "bg-purple-500 text-white"
+      "communication" -> "bg-green-500 text-white"
+      _ -> "bg-gray-500 text-white"
+    end
+  end
+
+  defp avg_entity_score(entities) when length(entities) == 0, do: 0.0
+  defp avg_entity_score(entities) do
+    total_score = entities |> Enum.map(&(&1.footprint_score || 0)) |> Enum.sum()
+    Float.round(total_score / length(entities), 1)
+  end
+
+  defp platform_display_name(platform) when is_binary(platform) do
+    platform
+    |> String.replace("_", " ")
+    |> String.split(" ")
+    |> Enum.map(&String.capitalize/1)
+    |> Enum.join(" ")
+  end
+
+  defp platform_display_name(platform) when is_atom(platform) do
+    platform |> to_string() |> platform_display_name()
+  end
+
+  defp platform_display_name(_platform), do: "Unknown"
+
+  defp platform_url(platform, _entity) when is_binary(platform) do
+    case String.downcase(platform) do
+      "linkedin" -> "https://linkedin.com"
+      "twitter" -> "https://twitter.com"
+      "facebook" -> "https://facebook.com"
+      "github" -> "https://github.com"
+      "instagram" -> "https://instagram.com"
       _ -> "#"
     end
   end
 
-  # Helper function to display platform name
-  defp platform_display_name(platform) do
-    case platform do
-      "linkedin" -> "LinkedIn"
-      "twitter" -> "X/Twitter"
-      "facebook" -> "Facebook"
-      "instagram" -> "Instagram"
-      "github" -> "GitHub"
-      "crunchbase" -> "Crunchbase"
-      "angellist" -> "AngelList"
-      "bloomberg" -> "Bloomberg"
-      "reuters" -> "Reuters"
-      _ -> String.capitalize(platform)
-    end
+  defp platform_url(platform, entity) when is_atom(platform) do
+    platform |> to_string() |> platform_url(entity)
   end
+
+  defp platform_url(_platform, _entity), do: "#"
 end

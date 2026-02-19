@@ -155,10 +155,15 @@ defmodule PrismaticDd.Graph.Store do
     :ets.new(@ets_index_from, [:set, :public, :named_table, read_concurrency: true])
     :ets.new(@ets_index_to, [:set, :public, :named_table, read_concurrency: true])
 
-    # Relationship priority: PostgreSQL (if enabled) > Disk
-    load_graph()
+    # Defer graph loading to handle_continue so we don't block app startup
+    # if Prismatic.Repo isn't ready yet (startup ordering in umbrella)
+    {:ok, %{}, {:continue, :load_graph}}
+  end
 
-    {:ok, %{}}
+  @impl true
+  def handle_continue(:load_graph, state) do
+    load_graph_safe()
+    {:noreply, state}
   end
 
   @impl true
@@ -230,6 +235,30 @@ defmodule PrismaticDd.Graph.Store do
     dir = Path.dirname(graph_file())
     File.mkdir_p!(dir)
     File.write!(graph_file(), json)
+  end
+
+  defp load_graph_safe(attempts \\ 0) do
+    try do
+      load_graph()
+    rescue
+      e ->
+        if attempts < 5 do
+          delay = (attempts + 1) * 1_000
+
+          Logger.warning(
+            "[GraphStore] Repo not ready, retrying in #{delay}ms (attempt #{attempts + 1}/5): #{Exception.message(e)}"
+          )
+
+          Process.sleep(delay)
+          load_graph_safe(attempts + 1)
+        else
+          Logger.warning(
+            "[GraphStore] Failed to load from PostgreSQL after 5 attempts, falling back to disk: #{Exception.message(e)}"
+          )
+
+          load_from_disk()
+        end
+    end
   end
 
   defp load_graph do
