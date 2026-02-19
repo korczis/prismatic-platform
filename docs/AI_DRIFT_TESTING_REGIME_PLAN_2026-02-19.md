@@ -1,10 +1,21 @@
 # AI Drift Testing Regime Plan
 
-**Version**: 1.0.0
-**Date**: 2026-02-19
+**Version**: 1.1.0
+**Date**: 2026-02-19 (Updated)
 **Status**: APPROVED - Governance Document
-**Classification**: Enterprise Testing Strategy
+**Classification**: HR-Enterprise Testing Strategy
 **Contract**: `detected == (trinity.level == :critical)` (FROZEN)
+
+---
+
+## Document Changelog
+
+### Version 1.1.0 - HR-Enterprise Hardening
+- **FPR Targets Lowered**: Balanced default FPR ≤ 2.0% (was 5.0%), HR-sensitive ≤ 1.0% (was 2.0%), Conservative ≤ 0.5% (was 1.0%)
+- **Determinism Tightened**: Hash now includes internal metrics (combined_p, weighted_confidence, votes_ratio) not just boolean output
+- **Tier B Efficiency**: Test only changed profile(s) + default profile (not all profiles)
+- **Default Profile Rules**: Explicit governance for which profile is default and change requirements
+- **Enterprise Posture**: Removed any optional language, enforced strict HR-grade thresholds throughout
 
 ---
 
@@ -134,14 +145,16 @@ Run when **any** of these change:
 | `contradictions` | `== 0` | No logical contradictions |
 | `FPR` | `<= profile_target` | Profile-specific FPR ceiling |
 
-### 3.5 Profile-Specific FPR Targets
+### 3.5 Profile-Specific FPR Targets (HR-Enterprise)
 
-| Profile | FPR Target | TPR Target (Soft) | Use Case |
-|---------|------------|-------------------|----------|
-| `balanced` | ≤ 5.0% | ≥ 85% | Default production profile |
-| `hr_sensitive` | ≤ 2.0% | ≥ 70% | High-risk decision monitoring |
-| `aggressive` | ≤ 10.0% | ≥ 95% | Early warning systems |
-| `conservative` | ≤ 1.0% | ≥ 60% | Regulatory compliance |
+| Profile | FPR Target | TPR Target (Soft) | Use Case | Default? |
+|---------|------------|-------------------|----------|----------|
+| `balanced` | ≤ 2.0% | ≥ 85% | **HR-Enterprise default production profile** | **✅ YES** |
+| `hr_sensitive` | ≤ 1.0% | ≥ 70% | High-risk decision monitoring | ❌ No |
+| `aggressive` | ≤ 5.0% | ≥ 95% | Early warning systems (non-default only) | ❌ No |
+| `conservative` | ≤ 0.5% | ≥ 60% | Maximum regulatory compliance | ❌ No |
+
+**Default Profile Policy**: Only `balanced` can be the DEFAULT profile. Changing the default profile requires Tier C mega validation. The `aggressive` profile cannot be used as default due to higher FPR tolerance incompatible with HR-enterprise governance.
 
 ### 3.6 Required Artifacts
 
@@ -165,7 +178,11 @@ evidence_bundle.tar.gz/
 └── run_manifest.json          # Full metadata
 ```
 
-### 3.8 CI Configuration
+### 3.8 CI Configuration (Efficient: Changed + Default Only)
+
+**Profile Change Detection**: Any edit to versioned Trinity configs for a profile constitutes a change requiring validation.
+
+**Execution Strategy**: Test only the changed profile(s) + the DEFAULT profile (`balanced`) to avoid wasteful testing of unmodified profiles.
 
 ```yaml
 tier_b_profile_calibration:
@@ -176,16 +193,19 @@ tier_b_profile_calibration:
         - config/ai_drift_profiles/**
         - apps/app_ai_drift/lib/ai_drift/trinity/trinity_config.ex
   script:
-    - bash scripts/ai_drift/tier_b_calibration.sh --profile $PROFILE --cases 2000 --seed 54321
+    # Determine changed profiles + always include default (balanced)
+    - CHANGED_PROFILES=$(scripts/ai_drift/detect_changed_profiles.sh)
+    - PROFILES_TO_TEST="$CHANGED_PROFILES balanced"
+    - PROFILES_TO_TEST=$(echo "$PROFILES_TO_TEST" | tr ' ' '\n' | sort -u | tr '\n' ' ')
+    - bash scripts/ai_drift/tier_b_calibration.sh --profiles "$PROFILES_TO_TEST" --cases 2000 --seed 54321
   artifacts:
     paths:
       - artifacts/tier_b/
     expire_in: 90 days
-  parallel:
-    matrix:
-      - PROFILE: [balanced, hr_sensitive, aggressive, conservative]
   allow_failure: false
 ```
+
+**Example**: If `hr_sensitive.yaml` is modified, test profiles = [`hr_sensitive`, `balanced`]. If `balanced.yaml` is modified, test profiles = [`balanced`] only.
 
 ---
 
@@ -213,14 +233,14 @@ Run **only** when:
 - Baseline dataset changes (`artifacts/ai_drift_mega_*.jsonl`)
 - Major statistical algorithm changes
 
-### 4.4 Hard Gates (BLOCKING)
+### 4.4 Hard Gates (BLOCKING) - HR-Enterprise
 
 | Gate | Threshold | Description |
 |------|-----------|-------------|
 | `errors` | `== 0` | No runtime errors |
-| `nondeterminism` | `== 0` | Deterministic execution |
+| `nondeterminism` | `== 0` | Deterministic execution (internal metrics stable) |
 | `contradictions` | `== 0` | No logical contradictions |
-| `FPR` | `<= 5.0%` | Default profile FPR ceiling |
+| `FPR` | `<= 2.0%` | **HR-Enterprise default profile FPR ceiling** |
 | `TPR` | `>= 80%` | Minimum true positive rate |
 
 ### 4.5 Required Artifacts
@@ -299,23 +319,63 @@ Every test run **MUST** log:
 | Different `harness_version` | ❌ No |
 | Different `elixir_version` or `otp_version` | ⚠️ Requires manual review |
 
-### 5.3 Determinism Hash Computation
+### 5.3 Determinism Hash Computation (HR-Enterprise: Internal Metrics)
+
+**Determinism Requirement**: Determinism means internal metrics remain stable, not only the final boolean decision. This ensures algorithmic consistency across all decision components.
 
 ```elixir
-# Pseudocode for determinism_hash
+# Pseudocode for determinism_hash (HR-Enterprise)
 determinism_hash = :crypto.hash(:sha256, [
   for case <- sorted_cases do
-    [case.input_hash, case.output.detected, case.output.trinity_level]
+    [
+      case.input_hash,
+      case.output.detected,                    # Boolean decision
+      case.output.trinity_level,               # Trinity classification level
+      Float.round(case.output.combined_p, 9),  # Combined p-value (9 decimal places)
+      Float.round(case.output.weighted_confidence, 9),  # Weighted confidence (9dp)
+      Float.round(case.output.votes_ratio, 9)  # Vote distribution ratio (9dp)
+    ]
   end
 ])
 |> Base.encode16(case: :lower)
 ```
 
+**Internal Metrics Stability**: Any change to `combined_p`, `weighted_confidence`, or `votes_ratio` for identical inputs constitutes non-determinism and triggers gate failure.
+
 ---
 
-## 6. Governance & Versioning Workflow
+## 6. Default Profile Governance Rules
 
-### 6.1 Profile Change Workflow
+### 6.1 Default Profile Definition
+
+**Current Default Profile**: `balanced` (HR-Enterprise configuration)
+- **FPR Target**: ≤ 2.0%
+- **TPR Target**: ≥ 85%
+- **Governance Level**: MAXIMUM (Tier C required for changes)
+
+### 6.2 Default Profile Change Requirements
+
+| Action | Tier A | Tier B | Tier C | SEADF | Notes |
+|--------|--------|--------|--------|-------|-------|
+| **Change DEFAULT profile** | ✅ Required | ✅ Required | ✅ **MANDATORY** | ✅ Required | **Only path to change default** |
+| **Change non-default profile** | ✅ Required | ✅ Required | ❌ Not required | ❌ Not required | Standard profile update |
+| **Modify balanced.yaml** | ✅ Required | ✅ Required | ✅ **MANDATORY** | ✅ Required | **Since balanced IS default** |
+
+### 6.3 Default Profile Restrictions
+
+**Profiles Eligible for Default**:
+- ✅ `balanced` (current, HR-enterprise compliant)
+- ✅ `conservative` (eligible, but stricter than needed)
+- ✅ `hr_sensitive` (eligible, but stricter than needed)
+- ❌ `aggressive` (**INELIGIBLE** - FPR 5.0% exceeds HR-enterprise governance ceiling)
+
+**Authority**: Only Tier C mega validation can designate a new default profile. No exceptions.
+
+---
+
+## 7. Governance & Versioning Workflow
+
+### 7.1 Profile Change Workflow
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -335,7 +395,7 @@ determinism_hash = :crypto.hash(:sha256, [
 └─────────────────────────────────────────────────────────────┘
 ```
 
-### 6.2 Default Profile Change Workflow
+### 7.2 Default Profile Change Workflow
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -357,27 +417,29 @@ determinism_hash = :crypto.hash(:sha256, [
 └─────────────────────────────────────────────────────────────┘
 ```
 
-### 6.3 CHANGELOG Entry Format
+### 7.3 CHANGELOG Entry Format (HR-Enterprise)
 
 ```markdown
 ## [2026-02-19] AI Drift Profile Calibration
 
-### Profile: balanced
-- **FPR**: 4.2% (target: ≤5.0%) ✅
-- **TPR**: 87.3% (target: ≥80%) ✅
+### Profile: balanced (HR-Enterprise Default)
+- **FPR**: 1.8% (target: ≤2.0%) ✅
+- **TPR**: 87.3% (target: ≥85%) ✅
 - **Cases**: 2000
 - **Seed**: 54321
 - **Evidence Bundle**: `artifacts/tier_b/balanced/evidence_bundle.tar.gz`
+- **Determinism**: Internal metrics stable (combined_p, weighted_confidence, votes_ratio)
 
 ### Governance
-- Config Version: `2026-02-19-v1.0.0`
+- Config Version: `2026-02-19-v1.1.0`
 - Commit: `4e4b4d96b7`
 - Approver: CI/tier_b_calibration
+- HR-Enterprise Grade: ✅ CERTIFIED
 ```
 
 ---
 
-## 7. CI Trigger Matrix
+## 8. CI Trigger Matrix
 
 | File Pattern | Tier A | Tier B | Tier C |
 |--------------|--------|--------|--------|
@@ -393,7 +455,7 @@ determinism_hash = :crypto.hash(:sha256, [
 
 ---
 
-## 8. Artifact & Retention Matrix
+## 9. Artifact & Retention Matrix
 
 | Tier | Artifact | Path | Retention |
 |------|----------|------|-----------|
@@ -414,9 +476,9 @@ determinism_hash = :crypto.hash(:sha256, [
 
 ---
 
-## 9. Final Freeze Definition
+## 10. Final Freeze Definition
 
-### 9.1 Freeze Criteria
+### 10.1 Freeze Criteria
 
 A profile configuration is marked **FROZEN UNDER GOVERNANCE** when:
 
@@ -427,7 +489,7 @@ A profile configuration is marked **FROZEN UNDER GOVERNANCE** when:
 5. ✅ SEADF confirmation received (if default profile)
 6. ✅ `frozen_config.yaml` stamped with version
 
-### 9.2 Freeze Enforcement
+### 10.2 Freeze Enforcement
 
 Once frozen:
 
@@ -439,7 +501,7 @@ Once frozen:
 | Modify without Tier B pass | ❌ No |
 | Modify default without Tier C pass | ❌ No |
 
-### 9.3 Unfreeze Procedure
+### 10.3 Unfreeze Procedure
 
 To modify a frozen profile:
 
@@ -452,9 +514,9 @@ To modify a frozen profile:
 
 ---
 
-## 10. Appendix: Script Interface
+## 11. Appendix: Script Interface
 
-### 10.1 Tier A Script
+### 11.1 Tier A Script
 
 ```bash
 scripts/ai_drift/tier_a_correctness.sh \
@@ -466,7 +528,7 @@ scripts/ai_drift/tier_a_correctness.sh \
   --fail-on-contradiction
 ```
 
-### 10.2 Tier B Script
+### 11.2 Tier B Script (HR-Enterprise)
 
 ```bash
 scripts/ai_drift/tier_b_calibration.sh \
@@ -474,24 +536,24 @@ scripts/ai_drift/tier_b_calibration.sh \
   --cases 2000 \
   --seed 54321 \
   --output-dir artifacts/tier_b/balanced \
-  --fpr-target 0.05 \
+  --fpr-target 0.02 \
   --generate-evidence-bundle
 ```
 
-### 10.3 Tier C Script
+### 11.3 Tier C Script (HR-Enterprise)
 
 ```bash
 scripts/ai_drift/tier_c_mega.sh \
   --cases 12000 \
   --seed 99999 \
   --output-dir artifacts/tier_c \
-  --fpr-target 0.05 \
+  --fpr-target 0.02 \
   --tpr-target 0.80 \
   --generate-evidence-bundle \
   --seadf-confirm
 ```
 
-### 10.4 Freeze Script
+### 11.4 Freeze Script
 
 ```bash
 scripts/ai_drift/freeze_config.sh \
@@ -507,6 +569,7 @@ scripts/ai_drift/freeze_config.sh \
 | Version | Date | Author | Change |
 |---------|------|--------|--------|
 | 1.0.0 | 2026-02-19 | ARCHER SUPREME | Initial release |
+| 1.1.0 | 2026-02-19 | ARCHER SUPREME | HR-Enterprise hardening: FPR targets lowered, determinism tightened, Tier B efficiency, default profile governance |
 
 ---
 
