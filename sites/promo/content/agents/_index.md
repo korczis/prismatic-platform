@@ -1,6 +1,6 @@
 +++
 title = "Agent Ecosystem"
-description = "Comprehensive documentation of 430+ autonomous AIAD agents orchestrating enterprise intelligence, security operations, and development automation across the Prismatic Platform."
+description = "Comprehensive documentation of 531+ autonomous AIAD agents orchestrating enterprise intelligence, security operations, and development automation across the Prismatic Platform."
 sort_by = "weight"
 template = "agents/list.html"
 page_template = "agents/detail.html"
@@ -22,7 +22,7 @@ difficulty = "intermediate"
 
 # SEO & Social
 image = "/images/sections/agents.png"
-image_alt = "Prismatic Platform Agent Ecosystem - 430 autonomous AI agents coordinating across 14 operational domains"
+image_alt = "Prismatic Platform Agent Ecosystem - 531 autonomous AI agents coordinating across 16 operational domains"
 og_type = "website"
 twitter_card = "summary_large_image"
 
@@ -47,13 +47,13 @@ related_sections = ["commands", "apps", "architecture"]
 glossary_terms = ["aiad", "agent", "multi-agent-system", "orchestration", "nabla-infinity", "trinity-gate"]
 +++
 
-The Prismatic Platform operates through a distributed network of 430 autonomous agents, each a specialized Claude-powered entity with precisely defined responsibilities, tool access, and escalation protocols. This agent ecosystem represents the platform's execution layer: where strategic intent transforms into operational reality through coordinated AI action.
+The Prismatic Platform operates through a distributed network of 531 autonomous agents, each a specialized Claude-powered entity with precisely defined responsibilities, tool access, and escalation protocols. This agent ecosystem represents the platform's execution layer: where strategic intent transforms into operational reality through coordinated AI action.
 
 <!-- more -->
 
 ## Abstract
 
-This documentation provides a comprehensive reference to the Prismatic Platform's agent ecosystem, a multi-agent system comprising 430 autonomous entities organized across 14 operational domains. Each agent operates within the AIAD (AI Agent Definition) standard, ensuring consistent specification, predictable behavior, and traceable decision-making. The ecosystem implements hierarchical authority through five operational levels (L1-L5), enabling both specialized deep expertise and broad cross-domain coordination. Agents communicate through structured protocols, share context through the platform's epistemic framework (NABLA Infinity), and execute under the NO MERCY, NO DOUBTS doctrine that governs all platform operations. This index serves as the primary navigation point for exploring individual agent specifications, understanding domain organization, and comprehending the coordination mechanisms that enable 430 autonomous entities to function as a coherent intelligence platform.
+This documentation provides a comprehensive reference to the Prismatic Platform's agent ecosystem, a multi-agent system comprising 430 autonomous entities organized across 16 operational domains. Each agent operates within the AIAD (AI Agent Definition) standard, ensuring consistent specification, predictable behavior, and traceable decision-making. The ecosystem implements hierarchical authority through five operational levels (L1-L5), enabling both specialized deep expertise and broad cross-domain coordination. Agents communicate through structured protocols, share context through the platform's epistemic framework (NABLA Infinity), and execute under the NO MERCY, NO DOUBTS doctrine that governs all platform operations. This index serves as the primary navigation point for exploring individual agent specifications, understanding domain organization, and comprehending the coordination mechanisms that enable 430 autonomous entities to function as a coherent intelligence platform.
 
 ## 1. Introduction
 
@@ -76,7 +76,7 @@ The AIAD standard transforms agents from opaque AI black boxes into transparent,
 
 ### 1.3 Scope of This Documentation
 
-This section documents all 430 agents currently deployed in the Prismatic Platform. Each agent page provides:
+This section documents all 531 agents currently deployed in the Prismatic Platform. Each agent page provides:
 
 - Executive summary and operational mandate
 - Technical architecture and implementation details
@@ -103,7 +103,7 @@ Higher-level agents can direct lower-level agents within their domain. Cross-dom
 
 ### 2.2 Operational Domains
 
-The 430 agents distribute across 14 operational domains, each addressing a distinct capability area:
+The 531 agents distribute across 16 operational domains, each addressing a distinct capability area:
 
 | Domain | Agents | Primary Function |
 |--------|--------|------------------|
@@ -270,7 +270,7 @@ Select a domain to explore its agents:
 
 ### 8.3 Alphabetical Index
 
-All 430 agents are listed alphabetically in the main agent listing below.
+All 531 agents are listed alphabetically in the main agent listing below.
 
 ## 9. Related Documentation
 
@@ -282,13 +282,13 @@ All 430 agents are listed alphabetically in the main agent listing below.
 
 ## 10. Conclusion
 
-The Prismatic Platform's agent ecosystem represents a new paradigm in enterprise software: distributed cognition through specialized autonomous agents, governed by rigorous epistemic standards, executing under uncompromising quality doctrine. Each of the 430 agents documented in this section contributes unique capabilities to the collective intelligence of the platform.
+The Prismatic Platform's agent ecosystem represents a new paradigm in enterprise software: distributed cognition through specialized autonomous agents, governed by rigorous epistemic standards, executing under uncompromising quality doctrine. Each of the 531 agents documented in this section contributes unique capabilities to the collective intelligence of the platform.
 
 Browse the agent listings below to explore individual specifications, or use the domain and level filters to navigate by organizational structure. Every agent page provides the depth of documentation necessary to understand, invoke, and integrate with the platform's autonomous capabilities.
 
 ---
 
-*430 autonomous agents. 14 operational domains. One unified intelligence platform.*
+*531 autonomous agents. 16 operational domains. One unified intelligence platform.*
 
 ---
 
