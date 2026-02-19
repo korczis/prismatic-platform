@@ -1,11 +1,12 @@
 # AGENTS.md - Prismatic Platform Agent Ecosystem
 
-**Agent System Statistics** (Verified 2026-01-31):
+**Agent System Statistics** (Verified 2026-02-19):
 
-- **Total AIAD Agents**: 403 agent definitions across 16 specialized domains
-- **Runtime Agents**: 433 (includes dynamically registered agents)
+- **Total AIAD Agents**: 531 agent definitions across 16 specialized domains
+- **Runtime Agents**: 561 (includes dynamically registered agents)
 - **Color-Team Security Agents**: 20 agents across 6 color teams (Gray: 3, Red: 4, Blue: 4, Purple: 4, White: 3, Black: 2)
-- **AIAD Commands**: 209 command definitions (212 including runtime)
+- **AIAD Commands**: 214 command definitions (217 including runtime)
+- **Agent Storage**: Canonical location `.aiad/agents/*.agent.md` with symlinks in `.claude/agents/` for backward compatibility
 - **Generation**: 18 (Full Autonomy + Mathematical Safety Proofs)
 - **Apex Fitness**: 0.999 (highest evolutionary achievement)
 - **AIAD Compliance**: 100% (complete vendor-neutral standard)
@@ -164,8 +165,8 @@ All enforcement modules use OTP GenServer patterns with ETS persistence, telemet
 
 - **[← Platform Overview](CLAUDE.md)** - Complete platform documentation
 - **[← Repository Setup](README.md)** - Development environment and quick start
-- **[Complete Agent Registry](.claude/AGENT_REGISTRY.md)** - All 403 agents with detailed specifications
-- **[Command System](.claude/COMMAND_REGISTRY.md)** - 209 AIAD commands
+- **[Complete Agent Registry](.claude/AGENT_REGISTRY.md)** - All 531 agents with detailed specifications
+- **[Command System](.claude/COMMAND_REGISTRY.md)** - 214 AIAD commands
 - **[Latest Operations](.claude/session-context/LATEST_SESSION.md)** - Current platform state
 
 ### Quick Access
@@ -617,7 +618,7 @@ mix ecto.reset         # Reset database and re-run migrations
 **Prismatic Platform** is an Elixir umbrella application with 89 apps implementing:
 
 - **Event-sourced orchestration** with multi-backend storage abstraction
-- **403 AIAD agents** (433 runtime) across 16 specialized domains, including 20 color-team security agents
+- **403 AIAD agents** (561 runtime) across 16 specialized domains, including 20 color-team security agents
 - **Real-time LiveView dashboards** with TailwindCSS/Flowbite components
 - **Multi-LLM integration** (Claude, GPT, Gemini, local Ollama)
 - **Quality gates enforcement** with 100/100 quality score achievement
@@ -640,7 +641,7 @@ For complete architecture documentation, see **[Platform Overview](CLAUDE.md)**.
 ### Platform Integration
 
 - **[Platform Documentation](CLAUDE.md)** - Complete platform overview and capabilities
-- **[Command System](.claude/COMMAND_REGISTRY.md)** - 209 AIAD commands with agent integration
+- **[Command System](.claude/COMMAND_REGISTRY.md)** - 214 AIAD commands with agent integration
 - **[Workflow System](.claude/workflows/)** - 83 workflows leveraging agent coordination
 
 ### Operational Documentation

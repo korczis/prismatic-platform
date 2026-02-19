@@ -12,7 +12,7 @@ The Prismatic Platform is an Elixir/OTP umbrella project organized into domain-s
 |------|-------------|
 | [Platform Root](../README.md) | Main project documentation |
 | [CLAUDE.md](../CLAUDE.md) | Comprehensive architecture and development guide |
-| [AGENTS.md](../AGENTS.md) | 434 AIAD agent ecosystem |
+| [AGENTS.md](../AGENTS.md) | 531 AIAD agent ecosystem |
 | [Knowledge Index](../.claude/KNOWLEDGE_INDEX.md) | Documentation cross-reference |
 | [Agent Registry](../.claude/AGENT_REGISTRY.md) | Complete agent catalog |
 | [Command Registry](../.claude/COMMAND_REGISTRY.md) | All platform commands |
