@@ -1,14 +1,24 @@
 # AI Drift Testing Regime Plan
 
-**Version**: 1.1.0
+**Version**: 1.2.0
 **Date**: 2026-02-19 (Updated)
 **Status**: APPROVED - Governance Document
-**Classification**: HR-Enterprise Testing Strategy
+**Classification**: HR-Enterprise Testing Strategy (Operationally Hardened)
 **Contract**: `detected == (trinity.level == :critical)` (FROZEN)
 
 ---
 
 ## Document Changelog
+
+### Version 1.2.0 - Operational Hardening
+- **Failure Taxonomy (P0/P1/P2)**: Added comprehensive failure classification system with response protocols
+- **Stop-the-Line Rules**: Non-negotiable failure response matrix with authority requirements
+- **Tier C Preconditions**: Mandatory admission criteria (Tier A/B GREEN, config lock, no P0 outstanding)
+- **Execution Modes**: Local Safe Fast Path (8/100/64) vs CI High Throughput (16/200/256) with explicit parameters
+- **Two-Phase Protocol**: 500-case warm-up gate before 12k mega run with P0-only validation
+- **Fail-Fast Rules**: Immediate abort on P0 failures, heuristic FPR abort at 2x target after 1000 cases
+- **Run Validity Checklist**: Pre-flight verification covering config, environment, state, mode, determinism
+- **Enhanced Matrices**: Updated CI trigger and artifact matrices with precondition logic and new artifacts
 
 ### Version 1.1.0 - HR-Enterprise Hardening
 - **FPR Targets Lowered**: Balanced default FPR ≤ 2.0% (was 5.0%), HR-sensitive ≤ 1.0% (was 2.0%), Conservative ≤ 0.5% (was 1.0%)
@@ -35,7 +45,91 @@ This document defines the official three-tier testing regime for the AI Drift De
 
 ---
 
-## 2. Tier A — Engine Correctness Suite
+## 2. Failure Taxonomy
+
+**P0/P1/P2 Classification System** - All test failures MUST be classified according to severity and impact on system integrity.
+
+### 2.1 P0: System Correctness (CRITICAL)
+
+**Definition**: Violations of core system contracts and invariants that compromise basic functionality.
+
+**Examples**:
+- Trinity contract violation: `detected != (trinity.level == :critical)`
+- Process crashes, timeouts, or unhandled exceptions
+- Database constraint violations or data corruption
+- Authentication/authorization bypass
+- Memory leaks or resource exhaustion
+
+**Response**: **STOP THE LINE** - No further testing until resolved. No tuning, no parameter changes, no engine modifications.
+
+### 2.2 P1: Numerical/Sanity (HIGH)
+
+**Definition**: Mathematical inconsistencies, boundary violations, or sanity check failures that indicate algorithmic problems.
+
+**Examples**:
+- P-values outside [0,1] range
+- Confidence scores < 0 or > 1
+- NaN/Infinity in calculations
+- Determinism hash mismatches
+- Statistical test input validation failures
+- Impossible probability combinations
+
+**Response**: **MANDATORY INVESTIGATION** - Must be resolved before engine changes. Tuning allowed only if P1 originated from parameter misconfiguration.
+
+### 2.3 P2: Product/Calibration (MEDIUM)
+
+**Definition**: Calibration drift, false positive/negative rates outside acceptable ranges, or product behavior inconsistent with business requirements.
+
+**Examples**:
+- FPR exceeding profile targets (balanced >2%, hr_sensitive >1%, etc.)
+- Confidence calibration drift (confidence vs actual accuracy mismatch)
+- Performance degradation beyond SLA thresholds
+- Profile behavioral changes without explicit configuration updates
+
+**Response**: **ENGINE FREEZE** - No engine algorithm changes until resolved. Profile tuning permitted. Business rule adjustments allowed.
+
+---
+
+## 3. Stop-the-Line Rules (NON-NEGOTIABLE)
+
+### 3.1 Failure Response Matrix
+
+| Failure Type | Tuning Allowed | Engine Changes | Deployment | Authority Required |
+|--------------|----------------|----------------|------------|-------------------|
+| **P0** | ❌ FORBIDDEN | ❌ FORBIDDEN | ❌ BLOCKED | COSMIC CLEARANCE |
+| **P1** | ⚠️ Config-only | ❌ FORBIDDEN | ❌ BLOCKED | SUPREME AUTHORITY |
+| **P2** | ✅ Profile tuning | ❌ FORBIDDEN | ⚠️ Conditional | STANDARD AUTHORITY |
+
+### 3.2 One Dimension Rule
+
+**MANDATORY**: Only ONE configuration dimension may be modified per iteration. No simultaneous profile + threshold + algorithm changes.
+
+**Valid Single Changes**:
+- ✅ Profile threshold adjustment only
+- ✅ Statistical algorithm change only
+- ✅ Trinity logic modification only
+- ❌ Profile + algorithm simultaneously
+- ❌ Threshold + Trinity logic simultaneously
+
+### 3.3 P0 → No Tuning Protocol
+
+When P0 failures occur:
+1. **HALT ALL** parameter modifications immediately
+2. **FOCUS ONLY** on P0 root cause resolution
+3. **NO BYPASS** - All other work blocked until P0 cleared
+4. **SEADF ESCALATION** - P0 triggers immediate SEADF investigation
+
+### 3.4 P2 → No Engine Changes Protocol
+
+When P2 failures occur:
+1. **ENGINE FREEZE** - No algorithmic modifications allowed
+2. **PROFILE TUNING ONLY** - Threshold adjustments permitted
+3. **BUSINESS RULE UPDATES** - Product behavior rules may be adjusted
+4. **CALIBRATION DRIFT** - Recalibration procedures allowed
+
+---
+
+## 4. Tier A — Engine Correctness Suite
 
 ### 2.1 Purpose
 
@@ -215,7 +309,121 @@ tier_b_profile_calibration:
 
 Enterprise-grade, release-blocking validation. Provides auditable proof that the default profile meets governance requirements before release.
 
-### 4.2 Specification
+### 4.2 Mega Preconditions (Admission Criteria)
+
+**MANDATORY REQUIREMENTS** - Tier C execution is BLOCKED unless ALL preconditions are satisfied:
+
+| Precondition | Verification | Authority |
+|--------------|--------------|-----------|
+| **Tier A GREEN** | Latest Tier A run passed all hard gates on same commit | Automatic |
+| **Tier B GREEN** | Latest Tier B run passed for same config version | Automatic |
+| **Config Version Lock** | Configuration locked and versioned | Config Management |
+| **Harness Version Match** | Test harness version >= minimum required | Version Control |
+| **Dataset Integrity** | SHA256 hash verified against known good baseline | Data Integrity |
+| **No P0 Outstanding** | Zero active P0 failures in system | Issue Tracking |
+
+**Admission Gate**: If ANY precondition fails, Tier C execution is FORBIDDEN. Must resolve all admission criteria before proceeding.
+
+### 4.3 Tier C Execution Modes
+
+**Two execution paths** optimized for different contexts while maintaining identical validation rigor:
+
+#### 4.3.1 Local Safe Fast Path
+
+**Use Case**: Developer validation, rapid iteration, debugging failed runs
+
+| Parameter | Value | Rationale |
+|-----------|-------|-----------|
+| `parallelism` | 8 | Safe for laptop/workstation resources |
+| `batch_size` | 100 | Conservative memory usage |
+| `max_inflight` | 64 | Prevents resource exhaustion |
+| `timeout_per_case` | 5 seconds | Generous for local debugging |
+| `retry_attempts` | 3 | Account for local network issues |
+
+```bash
+# Local Safe Fast Path
+bash scripts/ai_drift/tier_c_mega.sh \
+  --mode local \
+  --parallelism 8 \
+  --batch-size 100 \
+  --max-inflight 64 \
+  --cases 12000
+```
+
+#### 4.3.2 CI High Throughput Path
+
+**Use Case**: Release pipeline, automated validation, maximum speed
+
+| Parameter | Value | Rationale |
+|-----------|-------|-----------|
+| `parallelism` | 16 | Leverage CI server resources |
+| `batch_size` | 200 | Optimize network round-trips |
+| `max_inflight` | 256 | Maximum concurrent requests |
+| `timeout_per_case` | 2 seconds | Aggressive for CI reliability |
+| `retry_attempts` | 1 | Fail-fast in CI environment |
+
+```bash
+# CI High Throughput Path
+bash scripts/ai_drift/tier_c_mega.sh \
+  --mode ci \
+  --parallelism 16 \
+  --batch-size 200 \
+  --max-inflight 256 \
+  --cases 12000
+```
+
+**Mode Selection**: Automatic based on environment variable `$CI_ENVIRONMENT_NAME` (CI path) or manual via `--mode` flag.
+
+### 4.4 Tier C Two-Phase Protocol (Warm-up Gate)
+
+**Phase 1: Warm-up Gate (500 cases)**
+
+Before executing the full 12,000-case mega run, a 500-case warm-up MUST pass:
+
+| Phase | Cases | Purpose | Hard Gates |
+|-------|-------|---------|------------|
+| **Warm-up** | 500 | Early failure detection, system health check | P0 ONLY |
+| **Mega Run** | 12,000 | Full validation | P0 + P1 + P2 |
+
+**Warm-up Gate Logic**:
+```bash
+# Phase 1: Warm-up (500 cases, P0 gates only)
+if ! bash scripts/ai_drift/tier_c_warmup.sh --cases 500 --seed 99999; then
+  echo "WARMUP FAILED - P0 issues detected. Aborting mega run."
+  exit 1
+fi
+
+# Phase 2: Mega Run (12,000 cases, all gates)
+bash scripts/ai_drift/tier_c_mega.sh --cases 12000 --seed 99999
+```
+
+**Warm-up Gates** (P0 only):
+- ✅ `errors == 0` - No runtime errors
+- ✅ `contradictions == 0` - No logical contradictions
+- ✅ `nondeterminism == 0` - Deterministic execution
+- ❌ **FPR/TPR NOT GATED** - Metrics not evaluated in warm-up
+
+**Artifacts**: `warm_up_report.md` saved to `artifacts/tier_c/warmup/` for investigation
+
+### 4.5 Tier C Fail-Fast Rules
+
+**Abort Conditions** - Mega run terminates early if any condition triggers:
+
+| Rule | Threshold | Cases Evaluated | Action |
+|------|-----------|-----------------|--------|
+| `abort_on_errors` | >= 1 error | Any | **IMMEDIATE ABORT** |
+| `abort_on_nondeterminism` | >= 1 mismatch | Any | **IMMEDIATE ABORT** |
+| `abort_on_contradictions` | >= 1 contradiction | Any | **IMMEDIATE ABORT** |
+| `abort_on_fpr_heuristic` | FPR > 2x target | After 1,000 cases | **HEURISTIC ABORT** |
+
+**Heuristic FPR Abort**: After 1,000 cases, if observed FPR > 4.0% (2x the 2.0% target), abort immediately to save resources. This prevents running the full 12,000 cases when early trend indicates certain failure.
+
+**Early Abort Benefits**:
+- ⚡ **Resource Efficiency**: Save 92% of compute time on doomed runs
+- 🚀 **Fast Feedback**: Developer gets failure signal in ~5 minutes vs 60 minutes
+- 💰 **Cost Optimization**: Reduce CI costs on obvious failures
+
+### 4.6 Specification
 
 | Parameter | Value |
 |-----------|-------|
@@ -344,7 +552,91 @@ determinism_hash = :crypto.hash(:sha256, [
 
 ---
 
-## 6. Default Profile Governance Rules
+## 6. Run Validity Checklist
+
+**Mandatory Pre-execution Verification** - EVERY test run (Tier A/B/C) MUST complete this checklist before execution begins.
+
+### 6.1 Configuration Validity
+
+| Check | Verification | Required For |
+|-------|--------------|--------------|
+| **Commit Hash** | `git rev-parse HEAD` matches expected commit | All tiers |
+| **Harness Version** | `scripts/ai_drift/VERSION` >= minimum required | All tiers |
+| **Config Version** | Trinity config header matches locked version | All tiers |
+| **Seed Verification** | CLI seed parameter matches tier specification | All tiers |
+| **Dataset Hash** | `sha256sum dataset.jsonl` matches baseline | All tiers |
+
+### 6.2 Environment Validity
+
+| Check | Verification | Required For |
+|-------|--------------|--------------|
+| **Elixir Version** | `elixir --version` in supported range | All tiers |
+| **OTP Version** | `erl -eval ...` in supported range | All tiers |
+| **Service Health** | All dependent services responding | All tiers |
+| **Resource Availability** | Memory/CPU/disk sufficient for tier | All tiers |
+
+### 6.3 State Validity
+
+| Check | Verification | Required For |
+|-------|--------------|--------------|
+| **Clean Git State** | No uncommitted changes in test paths | All tiers |
+| **No P0 Outstanding** | Issue tracking confirms zero active P0s | Tier C only |
+| **Lock Manifest** | Lock file present and valid for config version | Tier C only |
+| **Preconditions Met** | Tier A/B green for same commit/config | Tier C only |
+
+### 6.4 Execution Mode Validity
+
+| Check | Verification | Required For |
+|-------|--------------|--------------|
+| **Mode Selection** | `--mode local|ci` matches environment | Tier C only |
+| **Warm-up Ready** | Warm-up dataset and script available | Tier C only |
+| **Parallelism Config** | Worker count matches mode specification | All tiers |
+| **Timeout Config** | Per-case timeout matches mode specification | All tiers |
+
+### 6.5 Determinism Validity
+
+| Check | Verification | Required For |
+|-------|--------------|--------------|
+| **Input Determinism** | Same dataset hash + seed produces same input order | All tiers |
+| **Config Determinism** | Same config version produces identical parameters | All tiers |
+| **Environment Determinism** | Critical env vars locked (timezone, locale, etc.) | All tiers |
+| **Hash History** | Previous determinism_hash available for comparison | Tier B, C |
+
+### 6.6 Checklist Execution
+
+**Pre-flight Script**: `scripts/ai_drift/preflight_check.sh` performs ALL validations:
+
+```bash
+# Example pre-flight execution
+bash scripts/ai_drift/preflight_check.sh \
+  --tier C \
+  --mode ci \
+  --commit-hash 4e4b4d96b7 \
+  --config-version 2026-02-19-v1.1.0 \
+  --require-preconditions
+
+# Exit codes:
+# 0: All checks pass, proceed with execution
+# 1: Pre-flight failure, execution BLOCKED
+# 2: Warnings present, manual review required
+```
+
+**Checklist Output**: `run_validity_report.json` saved to artifacts with pass/fail status for each check.
+
+### 6.7 Failure Response
+
+| Failure Type | Response | Authority |
+|--------------|----------|-----------|
+| **Configuration Invalid** | BLOCK execution until fixed | Automatic |
+| **Environment Mismatch** | BLOCK execution, require resolution | Automatic |
+| **Preconditions Failed** | BLOCK Tier C, require Tier A/B pass | Automatic |
+| **P0 Outstanding** | BLOCK all execution, escalate to COSMIC | Automatic |
+
+**No Bypass**: Pre-flight failures CANNOT be bypassed. All issues must be resolved before any test execution.
+
+---
+
+## 7. Default Profile Governance Rules
 
 ### 6.1 Default Profile Definition
 
@@ -439,40 +731,66 @@ determinism_hash = :crypto.hash(:sha256, [
 
 ---
 
-## 8. CI Trigger Matrix
+## 8. CI Trigger Matrix (with Preconditions)
 
-| File Pattern | Tier A | Tier B | Tier C |
-|--------------|--------|--------|--------|
-| `apps/app_ai_drift/lib/ai_drift/detection/**` | ✅ | ❌ | ❌ |
-| `apps/app_ai_drift/lib/ai_drift/statistics/**` | ✅ | ❌ | ❌ |
-| `apps/app_ai_drift/lib/ai_drift/trinity/**` | ✅ | ✅ | ❌ |
-| `apps/app_ai_drift/lib/ai_drift/qeve_lite/**` | ✅ | ❌ | ❌ |
-| `apps/app_ai_drift_web/lib/**/drift_controller.ex` | ✅ | ❌ | ❌ |
-| `config/ai_drift_profiles/*.yaml` | ❌ | ✅ | ❌ |
-| `config/ai_drift_profiles/balanced.yaml` | ❌ | ✅ | ✅ |
-| `artifacts/ai_drift_mega_*.jsonl` | ❌ | ❌ | ✅ |
-| Release tag `v*.*.*` | ❌ | ❌ | ✅ |
+| File Pattern | Tier A | Tier B | Tier C | Notes |
+|--------------|--------|--------|--------|-------|
+| `apps/app_ai_drift/lib/ai_drift/detection/**` | ✅ | ❌ | ❌ | Engine correctness only |
+| `apps/app_ai_drift/lib/ai_drift/statistics/**` | ✅ | ❌ | ❌ | Engine correctness only |
+| `apps/app_ai_drift/lib/ai_drift/trinity/**` | ✅ | ✅ | ❌ | Logic + profile calibration |
+| `apps/app_ai_drift/lib/ai_drift/qeve_lite/**` | ✅ | ❌ | ❌ | Engine correctness only |
+| `apps/app_ai_drift_web/lib/**/drift_controller.ex` | ✅ | ❌ | ❌ | Engine correctness only |
+| `config/ai_drift_profiles/*.yaml` | ❌ | ✅ | ❌ | Non-default profile changes |
+| `config/ai_drift_profiles/balanced.yaml` | ❌ | ✅ | ✅* | *Preconditions required |
+| `artifacts/ai_drift_mega_*.jsonl` | ❌ | ❌ | ✅* | *Dataset changes |
+| Release tag `v*.*.*` | ❌ | ❌ | ✅* | *Full preconditions |
+
+### Tier C Precondition Matrix
+
+| Trigger | Preconditions Required | Execution Mode |
+|---------|------------------------|----------------|
+| `balanced.yaml` change | Tier A GREEN + Tier B GREEN | Local or CI |
+| `mega_*.jsonl` change | Tier A GREEN + Tier B GREEN + Dataset integrity | CI only |
+| Release tag `v*.*.*` | Full precondition suite + No P0 outstanding | CI only |
+
+**Legend**:
+- ✅ = Automatic trigger
+- ❌ = No trigger
+- ✅* = Trigger only if preconditions met
 
 ---
 
-## 9. Artifact & Retention Matrix
+## 9. Artifact & Retention Matrix (v1.2.0)
 
-| Tier | Artifact | Path | Retention |
-|------|----------|------|-----------|
-| A | `validation_report.md` | `artifacts/tier_a/` | 14 days |
-| A | `metrics.csv` | `artifacts/tier_a/` | 14 days |
-| A | `run_manifest.json` | `artifacts/tier_a/` | 14 days |
-| A | `determinism_log.txt` | `artifacts/tier_a/` | 14 days |
-| B | `calibration_report.md` | `artifacts/tier_b/{profile}/` | 90 days |
-| B | `metrics.csv` | `artifacts/tier_b/{profile}/` | 90 days |
-| B | `evidence_bundle.tar.gz` | `artifacts/tier_b/{profile}/` | 90 days |
-| B | `sweep_summary.csv` | `artifacts/tier_b/{profile}/` | 90 days |
-| B | `CHANGELOG_entry.md` | `artifacts/tier_b/{profile}/` | 90 days |
-| C | `mega_validation_report.md` | `artifacts/tier_c/` | Permanent |
-| C | `metrics.csv` | `artifacts/tier_c/` | Permanent |
-| C | `evidence_bundle.tar.gz` | `artifacts/tier_c/` | Permanent |
-| C | `frozen_config.yaml` | `artifacts/tier_c/` | Permanent |
-| C | `SEADF_confirmation.json` | `artifacts/tier_c/` | Permanent |
+| Tier | Artifact | Path | Retention | New in v1.2.0 |
+|------|----------|------|-----------|---------------|
+| A | `validation_report.md` | `artifacts/tier_a/` | 14 days | |
+| A | `metrics.csv` | `artifacts/tier_a/` | 14 days | |
+| A | `run_manifest.json` | `artifacts/tier_a/` | 14 days | |
+| A | `determinism_log.txt` | `artifacts/tier_a/` | 14 days | |
+| A | `run_validity_report.json` | `artifacts/tier_a/` | 14 days | ✅ **NEW** |
+| B | `calibration_report.md` | `artifacts/tier_b/{profile}/` | 90 days | |
+| B | `metrics.csv` | `artifacts/tier_b/{profile}/` | 90 days | |
+| B | `evidence_bundle.tar.gz` | `artifacts/tier_b/{profile}/` | 90 days | |
+| B | `sweep_summary.csv` | `artifacts/tier_b/{profile}/` | 90 days | |
+| B | `CHANGELOG_entry.md` | `artifacts/tier_b/{profile}/` | 90 days | |
+| B | `run_validity_report.json` | `artifacts/tier_b/{profile}/` | 90 days | ✅ **NEW** |
+| C | `warm_up_report.md` | `artifacts/tier_c/warmup/` | Permanent | ✅ **NEW** |
+| C | `lock_manifest.json` | `artifacts/tier_c/` | Permanent | ✅ **NEW** |
+| C | `run_validity_report.json` | `artifacts/tier_c/` | Permanent | ✅ **NEW** |
+| C | `mega_validation_report.md` | `artifacts/tier_c/` | Permanent | |
+| C | `metrics.csv` | `artifacts/tier_c/` | Permanent | |
+| C | `evidence_bundle.tar.gz` | `artifacts/tier_c/` | Permanent | |
+| C | `frozen_config.yaml` | `artifacts/tier_c/` | Permanent | |
+| C | `SEADF_confirmation.json` | `artifacts/tier_c/` | Permanent | |
+
+### New Artifact Descriptions
+
+| Artifact | Purpose | Contents |
+|----------|---------|----------|
+| `warm_up_report.md` | Tier C warm-up gate validation (500 cases) | P0 gate results, early failure detection |
+| `lock_manifest.json` | Configuration lock verification | Locked config version, hash, timestamp |
+| `run_validity_report.json` | Pre-flight checklist results | Pass/fail status for all validity checks |
 
 ---
 
@@ -570,6 +888,7 @@ scripts/ai_drift/freeze_config.sh \
 |---------|------|--------|--------|
 | 1.0.0 | 2026-02-19 | ARCHER SUPREME | Initial release |
 | 1.1.0 | 2026-02-19 | ARCHER SUPREME | HR-Enterprise hardening: FPR targets lowered, determinism tightened, Tier B efficiency, default profile governance |
+| 1.2.0 | 2026-02-19 | ARCHER SUPREME | Operational hardening: Failure taxonomy, stop-the-line rules, Tier C preconditions, execution modes, warm-up gate, fail-fast rules, run validity checklist |
 
 ---
 
