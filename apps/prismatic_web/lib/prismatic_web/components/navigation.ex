@@ -36,6 +36,10 @@ defmodule PrismaticWeb.Components.Navigation do
   attr :class, :string, default: ""
   attr :current_user, :map, default: nil
 
+  @topbar_link_base "flex items-center gap-1.5 px-2.5 py-2 text-sm font-medium rounded-md transition-colors"
+  @topbar_link_active "text-white bg-white/10"
+  @topbar_link_inactive "text-gray-400 hover:text-white hover:bg-white/5"
+
   @spec main_navbar(term()) :: term()
   def main_navbar(assigns) do
     ~H"""
@@ -47,8 +51,27 @@ defmodule PrismaticWeb.Components.Navigation do
         class="flex h-16 w-full items-center justify-between px-4 lg:px-8"
         aria-label="Global"
       >
-        <%!-- Brand --%>
-        <div class="flex items-center space-x-6">
+        <%!-- Left: Brand + Hamburger + Nav Links --%>
+        <div class="flex items-center space-x-4">
+          <%!-- Hamburger for sidebar toggle (visible on small screens) --%>
+          <button
+            data-drawer-target="sidebar-navigation"
+            data-drawer-toggle="sidebar-navigation"
+            aria-controls="sidebar-navigation"
+            type="button"
+            class="inline-flex items-center p-2 text-gray-400 rounded-lg sm:hidden hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-white/10"
+          >
+            <span class="sr-only">Open sidebar</span>
+            <svg class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                clip-rule="evenodd"
+                fill-rule="evenodd"
+                d="M2 4.75A.75.75 0 012.75 4h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 4.75zm0 10.5a.75.75 0 01.75-.75h7.5a.75.75 0 010 1.5h-7.5a.75.75 0 01-.75-.75zM2 10a.75.75 0 01.75-.75h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 10z"
+              />
+            </svg>
+          </button>
+
+          <%!-- Brand --%>
           <.link navigate="/" class="flex items-center space-x-3 group">
             <div class="h-9 w-9 bg-gradient-to-br from-indigo-600 via-purple-600 to-blue-600 rounded-lg flex items-center justify-center shadow-lg group-hover:shadow-indigo-500/25 transition-shadow">
               <svg
@@ -75,53 +98,53 @@ defmodule PrismaticWeb.Components.Navigation do
             </div>
           </.link>
 
-          <%!-- Primary Navigation Links --%>
+          <%!-- Primary Navigation Links with active states --%>
           <div class="hidden md:flex items-center space-x-1">
             <.link
               navigate="/hub/dd"
-              class="flex items-center gap-1.5 px-2.5 py-2 text-sm font-medium text-gray-400 hover:text-white rounded-md hover:bg-white/5 transition-colors"
+              class={topbar_link_classes(assigns, "/hub/dd", [:dd, :due_diligence])}
             >
               <.icon name="hero-document-magnifying-glass" class="w-4 h-4" />
               <span>DD</span>
             </.link>
             <.link
               navigate="/hub/osint"
-              class="flex items-center gap-1.5 px-2.5 py-2 text-sm font-medium text-gray-400 hover:text-white rounded-md hover:bg-white/5 transition-colors"
+              class={topbar_link_classes(assigns, "/hub/osint", [:osint])}
             >
               <.icon name="hero-eye" class="w-4 h-4" />
               <span>OSINT</span>
             </.link>
             <.link
               navigate="/labs"
-              class="flex items-center gap-1.5 px-2.5 py-2 text-sm font-medium text-gray-400 hover:text-white rounded-md hover:bg-white/5 transition-colors"
+              class={topbar_link_classes(assigns, "/labs", [:labs])}
             >
               <.icon name="hero-beaker" class="w-4 h-4" />
               <span>Labs</span>
             </.link>
             <.link
               navigate="/hub/academy"
-              class="flex items-center gap-1.5 px-2.5 py-2 text-sm font-medium text-gray-400 hover:text-white rounded-md hover:bg-white/5 transition-colors"
+              class={topbar_link_classes(assigns, "/hub/academy", [:academy])}
             >
               <.icon name="hero-academic-cap" class="w-4 h-4" />
               <span>Academy</span>
             </.link>
             <.link
               navigate="/hub/api"
-              class="flex items-center gap-1.5 px-2.5 py-2 text-sm font-medium text-gray-400 hover:text-white rounded-md hover:bg-white/5 transition-colors"
+              class={topbar_link_classes(assigns, "/hub/api", [:api])}
             >
               <.icon name="hero-cube-transparent" class="w-4 h-4" />
               <span>API</span>
             </.link>
             <.link
               navigate="/hub/llm/dashboard"
-              class="flex items-center gap-1.5 px-2.5 py-2 text-sm font-medium text-gray-400 hover:text-white rounded-md hover:bg-white/5 transition-colors"
+              class={topbar_link_classes(assigns, "/hub/llm", [:llm])}
             >
               <.icon name="hero-cpu-chip" class="w-4 h-4" />
               <span>Agents</span>
             </.link>
             <.link
               navigate="/hub/dashboard"
-              class="flex items-center gap-1.5 px-2.5 py-2 text-sm font-medium text-gray-400 hover:text-white rounded-md hover:bg-white/5 transition-colors"
+              class={topbar_link_classes(assigns, "/hub/dashboard", [:dashboard])}
             >
               <.icon name="hero-squares-2x2" class="w-4 h-4" />
               <span>Apps</span>
@@ -348,6 +371,31 @@ defmodule PrismaticWeb.Components.Navigation do
   # ---------------------------------------------------------------------------
   # Helpers
   # ---------------------------------------------------------------------------
+
+  @doc """
+  Returns CSS classes for a topbar navigation link based on active state.
+
+  Uses the same detection strategy as sidebar: `current_page` atom check
+  with URI prefix fallback.
+  """
+  @spec topbar_link_classes(map(), String.t(), list(atom())) :: String.t()
+  def topbar_link_classes(assigns, href_prefix, page_atoms) do
+    current_page = assigns[:current_page]
+
+    active? =
+      if current_page && current_page in page_atoms do
+        true
+      else
+        uri = assigns[:current_uri] || assigns[:current_route] || ""
+        is_binary(uri) && uri != "" && String.starts_with?(uri, href_prefix)
+      end
+
+    if active? do
+      "#{@topbar_link_base} #{@topbar_link_active}"
+    else
+      "#{@topbar_link_base} #{@topbar_link_inactive}"
+    end
+  end
 
   @doc false
   @spec get_user_initials(map() | nil) :: String.t()

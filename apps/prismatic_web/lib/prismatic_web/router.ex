@@ -348,802 +348,822 @@ defmodule PrismaticWeb.Router do
     live "/performance", PerformanceDashboardLive, :index
   end
 
+  # Hub non-LiveView routes (GET/POST that can't go inside live_session)
   scope "/hub", PrismaticWeb do
     pipe_through :secure_authenticated_browser
 
-    live "/dashboard/visitors", VisitorsDashboardLive, :index
-
-    # Visitor Intelligence Dashboard with Recent Company Visitors Panel
-    live "/visitor-intelligence", Live.VisitorIntelligence.DashboardLive, :index
-    live "/visitor-intelligence/:session_id", Live.VisitorIntelligence.DashboardLive, :show
-
-    # Block B - Observability Dashboard
-    live "/observability", ObservabilityLive, :index
-
-    # Telemetry Infrastructure Dashboard
-    live "/telemetry/dashboard", TelemetryDashboardLive, :index
-    live "/telemetry/metrics", TelemetryMetricsLive, :index
-
-    # Mycelial Event Spine Dashboard - Real-time orchestrator monitoring (100% integration complete)
-    live "/mycelial/dashboard", MycelialDashboardLive, :index
-
-    # Mycelial Network Dashboard - Living LLM network visualization with organic patterns
-    live "/mycelial/network", MycelialNetworkLive, :index
-
-    # Mycelial Bridge Dashboard - Cross-editor synchronization and monitoring
-    live "/mycelial/bridge", MycelialBridgeDashboardLive, :index
-
-    # Living Intelligence Dashboard - Control and monitor the living mycelial intelligence system
-    live "/mycelial/living", LivingIntelligenceLive, :index
-
-    # Orchestrator Dashboard - BRAVO SQUAD Phase 1 (Week 2 LiveView Foundation)
-    live "/orchestrator/dashboard", OrchestratorDashboardLive, :index
-
-    # Prompt Queue Dashboard
-    live "/queue/dashboard", PromptQueueDashboardLive, :index
-
-    # Block D - Documentation Health Dashboard
-    live "/docs/health", Docs.HealthLive, :index
-
-    live "/system-health-panel", SystemHealthPanelLive, :index
-
-    # Platform Health Dashboard - Comprehensive component monitoring
-    live "/health-dashboard", HealthLive, :index
-
-    # External Attack Surface Management (EASM) Dashboard - Enterprise security monitoring
-    # Competes with BitSight, Black Kite, SecurityScorecard
-    live "/perimeter", Perimeter.DashboardLive, :index
-    live "/perimeter/assets", Perimeter.AssetsLive, :index
-    live "/perimeter/assets/:asset_id", Perimeter.AssetDetailLive, :show
-    live "/perimeter/rating/:domain", Perimeter.SecurityRatingLive, :show
-    live "/perimeter/compliance", Perimeter.ComplianceLive, :index
-    live "/perimeter/easm", Perimeter.EasmDashboardLive, :index
-
-    # Keep old landing pages for reference
-    live "/old-landing", LandingLive, :index
-    live "/singularity", SingularityLive, :index
-    live "/dashboard", DashboardLive, :index
-
-    # Real-time Intelligence Dashboard - Live intelligence from RealtimeIntelligenceGenerator
-    live "/intelligence", IntelligenceDashboardLive, :index
-
-    # Intelligence Dashboards - Quality Prediction, Debt Monitor, Integration Health, Self-Healing
-    live "/intelligence/quality", IntelligenceLive.QualityLive, :index
-    live "/intelligence/debt", IntelligenceLive.DebtLive, :index
-    live "/intelligence/integration", IntelligenceLive.IntegrationLive, :index
-    live "/intelligence/healing", IntelligenceLive.HealingLive, :index
-
-    # Investigation Pipeline - Due Diligence AIAD Pipeline (ARCHER SUPREME)
-    live "/investigation-pipeline", InvestigationPipelineLive, :index
-
-    # Analytics Dashboard - STEROID 5: ML-powered platform intelligence
-    live "/analytics/dashboard", AnalyticsDashboardLive, :index
-
-    # Golden Path Analytics - Business Intelligence for Investigation Feature
-    live "/analytics/golden-path", GoldenPathAnalyticsLive, :index
-
-    # EvoStats Dashboard - Monte Carlo + Genetics evolutionary optimization
-    live "/evo_stats", EvoStatsLive, :index
-
-    # CER Compliance Dashboard - Critical Entity Resilience (Law 266/2025, Law 264/2025)
-    live "/cer/dashboard", CerDashboardLive, :index
-
-    # Customer Discovery Dashboard - Beta Launch Initiative Week 2
-    live "/customer-discovery", CustomerDiscoveryLive, :index
-
-    # Manipulation Detection Dashboard - Defensive manipulation detection system
-    # WHITE variant only - detection, protection, alerting
-    live "/manipulation/dashboard", Manipulation.DashboardLive, :index
-    live "/manipulation/dashboard/:tab", Manipulation.DashboardLive, :tab
-
-    # Billing & Subscription Management
-    live "/billing", Billing.DashboardLive, :index
-    live "/billing/analytics", Billing.AnalyticsLive, :index
-    live "/billing/success", Billing.SuccessLive, :index
-    live "/pricing", Billing.PricingLive, :index
-
-    # TASK F.2: Checkout flow routes for Dodo payments
+    # Billing checkout callbacks
     get "/billing/checkout/success", Billing.CheckoutController, :success
     get "/billing/checkout/cancel", Billing.CheckoutController, :cancel
 
-    # Voice I/O Test Page
-    live "/voice-test", VoiceTestLive, :index
-
-    # Live Audio Transcription - Real-time STT with provider selection
-    live "/audio/live", AudioTranscriptionLive, :index
-
-    # LLM IRC Demo - Interactive chat interface demonstration
-    live "/chat", LlmIrcDemoLive, :index
-
-    # One-Click Demo Run - 90-second time-to-value demonstration
-    live "/demo-run", DemoRunLive, :index
-
-    # End-to-End Streaming Demo - LLM → Agent → Society → Blackboard → UI
-    live "/demo/end-to-end", Demo.EndToEndStreamingLive, :index
-
-    # Cross-Domain Integration Dashboard - Ultimate Platform Oversight
-    # live "/cross-domain", CrossDomainDashboardLive, :index
-    # live "/cross-domain/:domain", CrossDomainDashboardLive, :domain_focus
-    # live "/cross-domain/correlation", CrossDomainDashboardLive, :correlation_analysis
-    # live "/cross-domain/insights", CrossDomainDashboardLive, :performance_insights
-
-    # Blackboard System routes
-    live "/blackboard", BlackboardLive, :index
-    # Specific routes must come before parameterized routes
-    live "/blackboard/frames", BlackboardFramesLive, :index
-    live "/blackboard/docs", BlackboardDocsLive, :index
-    live "/blackboard/knowledge_sources", BlackboardLive, :knowledge_sources
-    live "/blackboard/activations", BlackboardLive, :activations
-    live "/blackboard/performance", BlackboardLive, :performance
-    live "/blackboard/playground", BlackboardLive, :playground
-    # Generic tab route (must be last)
-    live "/blackboard/:tab", BlackboardLive, :tab
-
-    # Knowledge Search - DuckDB-powered unified search interface
-    live "/knowledge/search", KnowledgeSearchLive, :index
-
-    # LLM - Comprehensive LLM management and chat interface
-    live "/llm", LlmPromptLibraryLive, :index
-    live "/llm/dashboard", LLM.DashboardLive, :index
-    live "/llm/models", LLM.ModelSelectorLive, :index
-    live "/llm/control", LLM.RoutingControlLive, :index
-    live "/llm/prompts", LlmPromptLibraryLive, :prompts
-    live "/llm/manager", PromptManagerLive, :index
-    live "/llm/manager/:id", PromptManagerLive, :show
-    live "/llm/hub", LlmHubLive, :hub
-    live "/llm/society/:society_id", LlmHubLive, :society
-    live "/llm/agent/:agent_id", LlmHubLive, :agent
-    live "/llm/conversation/:conversation_id", LlmHubLive, :conversation
-
-    # Prompt IDE - Interactive prompt engineering environment
-    live "/prompt-ide", PromptIdeLiveSimple, :index
-
-    # Prompt Hub - Comprehensive prompt management and editing
-    live "/prompts", PromptLibraryLive, :index
-    live "/prompts/new", PromptEditorLive, :new
-    live "/prompts/:id", PromptEditorLive, :show
-    live "/prompts/:id/edit", PromptEditorLive, :edit
-
-    # IDE - Smalltalk-like IDE workspace
-    live "/ide", IdeLive, :index
-    live "/ide/:pane", IdeLive, :pane
-    live "/ide-revamped", IdeLiveRevamped, :index
-
-    live "/adapters", AdapterLive, :index
-    live "/adapters/new", AdapterCreationLive, :new
-    live "/adapters/status", AdapterLive, :status
-    live "/adapters/health", AdapterLive, :health
-    live "/adapters/test", AdapterLive, :test
-    live "/adapters/deploy", AdapterLive, :deploy
-    live "/adapters/ets", AdapterLive, :ets
-    live "/adapters/postgresql", AdapterLive, :postgresql
-    live "/adapters/meilisearch", AdapterLive, :meilisearch
-    live "/adapters/kuzudb", AdapterLive, :kuzudb
-    live "/adapters/redis", AdapterLive, :redis
-    live "/adapters/:id", AdapterLive, :show
-    live "/adapters/:id/edit", AdapterLive, :edit
-    live "/migrations", MigrationLive, :index
-
-    # Session Context Collaboration - Real-time multi-user session editing
-    live "/sessions/:session_id/collaborate", SessionCollaborationLive, :show
-    live "/migrations/:id", MigrationLive, :show
-    live "/flowbite-ai", FlowbiteLive, :index
-
-    live "/system/cpu", SystemHealthLive, :cpu
-    live "/system/memory", SystemHealthLive, :memory
-    live "/system/storage", SystemHealthLive, :storage
-    live "/system/chaos", ChaosDashboardLive, :index
-    live "/analytics/operations", AnalyticsLive, :operations
-    live "/analytics/latency", AnalyticsLive, :latency
-    live "/analytics/ml", AnalyticsLive, :ml
-    live "/analytics/datascience", AnalyticsLive, :datascience
-    live "/analytics/predictive", AnalyticsLive, :predictive
-    live "/analytics/bi", AnalyticsLive, :bi
-
-    # System health monitoring
-    live "/system/health", System.HealthLive, :index
-
-    # ADR Runner
-    live "/adrs/run", Adrs.RunLive, :index
-
-    # Kernel Management routes - Real data, SEO-friendly
-    live "/kernel", KernelOverviewLive, :index
-    live "/kernel/overview", KernelOverviewLive, :index
-    live "/kernel/blackboard", KernelBlackboardLive, :index
-    live "/kernel/agents", KernelAgentsLive, :index
-    live "/kernel/llm", KernelLlmLive, :index
-    live "/kernel/llm/comparison", LlmComparisonLive, :index
-    live "/kernel/llm/:backend", KernelLlmDetailLive, :show
-    live "/kernel/system", KernelSystemLive, :index
-
-    # Routes Diagnostics - BEAM introspection powered
-    live "/kernel/routes", RoutesDiagnosticsLive, :index
-
-    # Legacy operations routes (keep for existing functionality)
-    live "/kernel/operations", KernelOperationsLive, :index
-    live "/kernel/operations/:id", KernelOperationsLive, :show
-    live "/kernel/diagnostics", KernelDiagnosticsLive, :index
-    live "/kernel/diagnostics/:id", KernelDiagnosticsLive, :show
-    live "/kernel/adr", KernelAdrLive, :index
-    live "/kernel/adr/:id", KernelAdrLive, :show
-    live "/kernel/settings", KernelSettingsLive, :index
-
-    # Biological Systems Dashboard
-    live "/biological-systems", BiologicalSystemsLive, :index
-
-    # AI Platform (keep existing)
-    live "/kernel/ai-platform", KernelAiPlatformLive, :index
-    live "/kernel/ai-platform/:tab", KernelAiPlatformLive, :tab
-
-    # Investigation Platform - Corporate network analysis & anomaly detection
-    live "/investigations", InvestigationLive, :index
-    live "/investigations/:investigation_id", InvestigationLive, :show
-
-    # Investigation Platform - Case Management & Multi-Tenant Architecture (GOLF Wave 2)
-    live "/investigations/cases", Investigation.CasesLive, :index
-    live "/investigations/cases/:id", Investigation.CaseDetailLive, :show
-    live "/investigations/cases/:case_id/workflow", InvestigationCaseDetailLive, :workflow
-    live "/investigations/cases/:case_id/sources", InvestigationCaseDetailLive, :sources
-    live "/investigations/cases/:case_id/graph", InvestigationCaseDetailLive, :graph
-    live "/investigations/cases/:case_id/evidence", InvestigationCaseDetailLive, :evidence
-    live "/investigations/cases/:case_id/legal", InvestigationCaseDetailLive, :legal
-
-    # OSINT Investigation Console - Step 6 of OSINT MVP 7×7 protocol (ARCHER SUPREME)
-    live "/investigations/console", InvestigationConsoleLive, :index
-    live "/investigations/console/:case_id", InvestigationConsoleLive, :show
-
-    # Investigation Platform - Epistemic Run Orchestration (Wave 2 - CHARLIE SQUAD)
-    live "/investigations/runs", RunOrchestratorLive, :index
-    live "/investigations/runs/:id", RunProgressLive, :show
-    live "/investigations/reports/:id", Investigation.ReportDetailLive, :show
-
-    # Investigation Progress Dashboard - Real-time 8-phase progress visualization (DELTA SQUAD)
-    live "/investigations/:run_id/progress", InvestigationProgressLive, :show
-
-    # Workflow Orchestration - Real-time workflow monitoring and control
-    live "/workflows/monitor", WorkflowMonitorLive, :index
-    live "/workflows/:session_id/monitor", WorkflowMonitorLive, :show
-
-    # Canonical Orchestration - Session monitoring for canonical Session→Job→Artifact execution
-    live "/orchestration/:session_id", OrchestrationSessionLive, :show
-
-    # Investigation Export - Report downloads in multiple formats
+    # Investigation export downloads
     get "/investigations/export/case/:id", InvestigationExportController, :export_case
     get "/investigations/export/report/:id", InvestigationExportController, :export_report
 
-    # Investigation Platform - Source Template Registry
-    live "/investigations/sources/templates", SourceTemplateLibraryLive, :index
-    live "/investigations/sources/templates/:template_id", SourceTemplateDetailLive, :show
-
-    # Model Context Protocol (MCP) Dashboard - Comprehensive MCP monitoring
-    live "/mcp", McpLive, :index
-    live "/mcp/live-coordinator", Mcp.LiveCoordinatorLive, :index
-    live "/mcp/monitoring", MCPMonitoringLive, :index
-    live "/mcp/servers", Mcp.ServersLive, :index
-    live "/mcp/servers/:id", Mcp.ServerDetailLive, :show
-    live "/mcp/tools", Mcp.ToolsLive, :index
-    live "/mcp/runs", Mcp.RunsLive, :index
-    live "/mcp/events", Mcp.EventsLive, :index
-    live "/mcp/blackboard", Mcp.BlackboardLive, :index
-    live "/mcp/health", Mcp.HealthLive, :index
-    live "/mcp/config", Mcp.ConfigLive, :index
-
-    # Bifurcation Dashboard - Real-time platform bifurcation monitoring (Supreme Integration)
-    live "/bifurcation", BifurcationDashboardLive, :index
-
-    # AutoEvolve Dashboard - Autonomous self-evolving development with genetic algorithms
-    live "/autoevolve", AutoevolveDashboardLive, :index
-    live "/autoevolve/:tab", AutoevolveDashboardLive, :tab
-
-    # AutoHeal Dashboard - Autonomous self-healing with 5-level healing capabilities
-    live "/autoheal", AutohealDashboardLive, :index
-    live "/autoheal/:tab", AutohealDashboardLive, :tab
-
-    # Cognition Management - Traits and Modalities system interface
-    live "/cognition", CognitionDashboardLive, :index
-    live "/cognition/traits", CognitionTraitsLive, :index
-    live "/cognition/modalities", CognitionModalitiesLive, :index
-    live "/cognition/entities/:entity_type/:entity_id", CognitionEntityLive, :show
-
-    # Prolog Reasoning Engine - Interactive logical query interface with SLD resolution
-    live "/prolog", PrologLive, :index
-
-    # Validation Orchestrator Dashboard - Tri-modal validation system
-    live "/validation", ValidationOrchestratorLive, :index
-    live "/validation/sessions", ValidationSessionsLive, :index
-    live "/validation/sessions/:id", ValidationSessionLive, :show
-
-    # OSINT Analytics Dashboard - Real-time operational metrics
-    live "/osint-analytics", OsintAnalyticsLive, :index
-
-    # OSINT Reports - Enhanced persistent storage interface
-    live "/osint/reports", OsintReportsLiveEnhanced, :index
-    live "/osint/reports/new", OsintReportsLiveEnhanced, :new
-    live "/osint/reports/:id", OsintReportsLiveEnhanced, :show
-    live "/osint/reports/:id/edit", OsintReportsLiveEnhanced, :edit
-
-    # OSINT Investigation Dashboard
-    live "/osint", OsintInvestigateLive, :index
-    live "/osint/investigate", OsintInvestigateLive, :index
-    live "/osint/investigate/:id", OsintInvestigateLive, :show
-    live "/osint/person/profile/:id", Osint.PersonProfileLive, :show
-
-    # Legal Performance Analytics routes
-    live "/legal/performance", LegalPerformanceAnalyticsLive, :index
-    live "/legal/cases", LegalCasesLive, :index
-    live "/legal/cases/new", LegalCasesLive, :new
-    live "/legal/cases/:id", LegalCasesLive, :show
-    live "/legal/compliance", LegalComplianceLive, :index
-    live "/legal/compliance/:id", LegalComplianceLive, :show
-    live "/legal/documents", LegalDocumentsLive, :index
-    live "/legal/documents/:id/preview", LegalDocumentsLive, :preview
-
-    # Operations routes (legacy)
-    live "/operations/devops", OperationsLive, :devops
-    live "/operations/performance", OperationsLive, :performance
-    live "/operations/health", OperationsLive, :health
-
-    # Ops Suite routes - Comprehensive operational task management with 90 operations
-    live "/ops", OperationsCenterLive, :index
-    live "/ops/center", OperationsCenterLive, :index
-    live "/ops/navigator", Ops.OperationsNavigatorLive, :index
-    live "/ops/operation/:id", Ops.OperationLive, :show
-
-    # Operations Navigation (1-10)
-    live "/ops/navigation", Ops.NavigationLive, :index
-    live "/ops/navigation/:operation_type", Ops.NavigationLive, :execute
-
-    # Operations Dashboard (11-20) - Enhanced real-time monitoring dashboard
-    live "/ops/dashboard", Ops.OperationsDashboardLive, :index
-    live "/ops/dashboard/:view", Ops.OperationsDashboardLive, :view
-    # Keep legacy for backwards compatibility
-    live "/ops/dashboard-legacy", Ops.DashboardLive, :index
-
-    # Individual operation execution endpoints
-    live "/ops/execute/:operation_type", Ops.OperationExecutorLive, :execute
-
-    # SEO-friendly routes for specific operations with persistent results
-    # White Ops operations
-    live "/ops/white/reconnaissance", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "white", operation_id: "reconnaissance"}
-
-    live "/ops/white/reconnaissance/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "white", operation_id: "reconnaissance"}
-
-    live "/ops/white/anomaly-scanner", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "white", operation_id: "anomaly_scanner"}
-
-    live "/ops/white/anomaly-scanner/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "white", operation_id: "anomaly_scanner"}
-
-    live "/ops/white/compliance-verifier", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "white", operation_id: "compliance_verifier"}
-
-    live "/ops/white/compliance-verifier/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "white", operation_id: "compliance_verifier"}
-
-    live "/ops/white/public-records", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "white", operation_id: "public_records"}
-
-    live "/ops/white/public-records/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "white", operation_id: "public_records"}
-
-    live "/ops/white/media-monitor", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "white", operation_id: "media_monitor"}
-
-    live "/ops/white/media-monitor/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "white", operation_id: "media_monitor"}
-
-    # Gray Ops operations
-    live "/ops/gray/competitive-intel", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "gray", operation_id: "competitive_intel"}
-
-    live "/ops/gray/competitive-intel/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "gray", operation_id: "competitive_intel"}
-
-    live "/ops/gray/social-engineering", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "gray", operation_id: "social_engineering"}
-
-    live "/ops/gray/social-engineering/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "gray", operation_id: "social_engineering"}
-
-    live "/ops/gray/osint-boundary", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "gray", operation_id: "osint_boundary"}
-
-    live "/ops/gray/osint-boundary/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "gray", operation_id: "osint_boundary"}
-
-    # Tactical Ops operations
-    live "/ops/tactical/rapid-intel", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "tactical", operation_id: "rapid_intel"}
-
-    live "/ops/tactical/rapid-intel/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "tactical", operation_id: "rapid_intel"}
-
-    live "/ops/tactical/emergency-response", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "tactical", operation_id: "emergency_response"}
-
-    live "/ops/tactical/emergency-response/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "tactical", operation_id: "emergency_response"}
-
-    live "/ops/tactical/threat-assessment", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "tactical", operation_id: "threat_assessment"}
-
-    live "/ops/tactical/threat-assessment/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "tactical", operation_id: "threat_assessment"}
-
-    # Strategic Ops operations
-    live "/ops/strategic/intelligence-campaign", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "strategic", operation_id: "intelligence_campaign"}
-
-    live "/ops/strategic/intelligence-campaign/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "strategic", operation_id: "intelligence_campaign"}
-
-    live "/ops/strategic/competitive-landscape", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "strategic", operation_id: "competitive_landscape"}
-
-    live "/ops/strategic/competitive-landscape/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "strategic", operation_id: "competitive_landscape"}
-
-    live "/ops/strategic/scenario-planning", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "strategic", operation_id: "scenario_planning"}
-
-    live "/ops/strategic/scenario-planning/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "strategic", operation_id: "scenario_planning"}
-
-    # Psychological Ops operations
-    live "/ops/psychological/profile-analysis", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "psychological", operation_id: "profile_analysis"}
-
-    live "/ops/psychological/profile-analysis/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "psychological", operation_id: "profile_analysis"}
-
-    live "/ops/psychological/influence-campaign", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "psychological", operation_id: "influence_campaign"}
-
-    live "/ops/psychological/influence-campaign/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "psychological", operation_id: "influence_campaign"}
-
-    live "/ops/psychological/behavioral-pattern", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "psychological", operation_id: "behavioral_pattern"}
-
-    live "/ops/psychological/behavioral-pattern/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "psychological", operation_id: "behavioral_pattern"}
-
-    # Cognitive Ops operations
-    live "/ops/cognitive/model-ensemble", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "cognitive", operation_id: "model_ensemble"}
-
-    live "/ops/cognitive/model-ensemble/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "cognitive", operation_id: "model_ensemble"}
-
-    live "/ops/cognitive/decision-support", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "cognitive", operation_id: "decision_support"}
-
-    live "/ops/cognitive/decision-support/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "cognitive", operation_id: "decision_support"}
-
-    live "/ops/cognitive/knowledge-synthesis", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "cognitive", operation_id: "knowledge_synthesis"}
-
-    live "/ops/cognitive/knowledge-synthesis/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "cognitive", operation_id: "knowledge_synthesis"}
-
-    # Defensive Ops operations
-    live "/ops/defensive/security-scan", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "defensive", operation_id: "security_scan"}
-
-    live "/ops/defensive/security-scan/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "defensive", operation_id: "security_scan"}
-
-    live "/ops/defensive/threat-mitigation", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "defensive", operation_id: "threat_mitigation"}
-
-    live "/ops/defensive/threat-mitigation/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "defensive", operation_id: "threat_mitigation"}
-
-    live "/ops/defensive/vulnerability-assessment", Ops.OperationExecutionLive, :execute,
-      private: %{operation_category: "defensive", operation_id: "vulnerability_assessment"}
-
-    live "/ops/defensive/vulnerability-assessment/:execution_id", Ops.OperationExecutionLive, :show,
-      private: %{operation_category: "defensive", operation_id: "vulnerability_assessment"}
-
-    # Claude Import & Diff - Mycelial 3-way merge with preview/apply
-    live "/claude-import", ClaudeImportLive, :index
-
-    # Database Performance Dashboard - Real-time database monitoring
-    live "/database/performance", Admin.DatabasePerformanceLive, :index
-
-    # A/B Test Results - Mendel evolutionary testing results dashboard
-    live "/ab-results", AbResultsLive, :index
-
-    # Crawler Dashboard - Real-time idner.cz crawler monitoring
-    live "/crawler", CrawlerLive, :index
-
-    # Czech Crawler Dashboard - Real-time Czech public data crawler monitoring
-    live "/czech-crawler", CzechCrawlerLive, :index
-
-    # Czech Entities Search - Entity search and exploration UI
-    live "/czech-entities", CzechEntitiesLive, :index
+    # Czech entity exports
     get "/czech-entities/export/csv", CzechEntitiesController, :export_csv
     get "/czech-entities/export/json", CzechEntitiesController, :export_json
 
-    # Investigation Platform routes (root is /, also accessible via /investigations)
-    # NOTE: Primary route is defined earlier at line ~352
-
-    # Agent System Monitoring
-    live "/agents/monitoring", AgentMonitoringLive, :index
-    live "/agents/management", AgentManagementLive, :index
-    live "/agents/coordination", AgentCoordinationLive, :index
-    live "/agents/performance", AgentPerformanceLive, :index
-
-    # ARCHER Supreme Investor Demo - Real OSINT Capabilities Showcase
-    live "/osint/investor-demo", Osint.InvestorDemoLive, :index
-
-    live "/osint/graph", OsintGraphLive, :index
-    live "/osint/graph/:investigation_id", OsintGraphLive, :investigation
-
-    # Visual Link Analysis - Maltego-grade graph visualization
-    live "/osint/link-analysis", LinkAnalysisLive, :index
-    live "/osint/link-analysis/:case_id", LinkAnalysisLive, :case
-
-    # OSINT Investigation routes - AI-powered investigation orchestration
-    live "/osint/person/:id", OsintPersonProfileLive, :show
-    live "/osint/relationships/:id", OsintRelationshipsLive, :show
-    live "/osint/timeline/:id", OsintTimelineLive, :show
-
-    # Modern Epistemic Investigation System (Phase 1+2 Implementation)
-    live "/osint/cases", OsintCasesLive, :index
-    live "/osint/cases/:id", OsintCaseDetailLive, :show
-    live "/osint/runs/:id/progress", OsintRunProgressLive, :show
-    live "/osint/runs/:id/results", OsintReportsLiveEnhanced, :show
-
-    # OSINT Investigation Orchestration Dashboard - Multi-source intelligence coordination
-    live "/osint/investigations", Osint.InvestigationLive, :index
-    live "/osint/investigations/new", Osint.InvestigationLive, :new
-    live "/osint/investigations/:id", Osint.InvestigationLive, :show
-
-    # OSINT Settings - Configuration management for sources and orchestration (WAVE 2)
-    live "/osint/settings", Osint.SettingsLive, :index
-
-    # OSINT Source Health - Real-time monitoring dashboard for OSINT sources (WAVE 2)
-    live "/osint/health", Osint.SourceHealthLive, :index
-
-    # Czech Registry Direct Access - Tab-based registry search interface
-    live "/czech-registries", CzechRegistriesLive, :index
-    live "/czech-registries/:registry", CzechRegistriesLive, :show
-
-    # OSINT Intelligence Dashboard - Real-time intelligence operations center
-    live "/osint-intelligence", OSINTIntelligenceLive, :index
-
-    # System Command Center - Real-time system monitoring and control
-    live "/system/command-center", SystemCommandCenterLive, :index
-
-    # Investigation Intelligence Platform Routes (Note: /investigations is defined earlier at line ~299)
-    live "/investigation", InvestigationLive, :index
-    live "/investigation/:id", InvestigationLive, :show
-    live "/evidence", EvidenceLive, :index
-    live "/evidence/:investigation_id", EvidenceLive, :show
-    live "/graph", GraphAnalysisLive, :index
-    live "/graph/:investigation_id", GraphAnalysisLive, :investigation
-    live "/graph/entity/:entity_id", GraphAnalysisLive, :entity
-    live "/disclosure", DisclosureLive, :index
-    live "/disclosure/:id", DisclosureLive, :show
-
-    # Due Diligence Platform - Entity-centric investigations with graph exploration
-    # Using PrismaticDd OTP application for persistence
-    live "/dd", DD.DashboardLive, :index
-
-    # DD Capital - M&A and High-Stakes Due Diligence with structured intake
-    # Uses PrismaticDd.Capital.* canonical engine (consolidated from web-level duplicate)
-    live "/dd/capital", DD.Capital.IntakeLive, :index
-    live "/dd/capital/:id", DD.Capital.FrameLive, :show
-
-    # DD Quick Investigate - Generic investigation entry point (any target)
-    live "/dd/investigate", DD.QuickInvestigateLive, :index
-
-    # DD Cases - Investigation case management
-    live "/dd/cases", DD.CasesLiveNew, :index
-    live "/dd/cases/new", DD.CasesLiveNew, :new
-    live "/dd/cases/:id", DD.CasesLiveNew, :show
-    live "/dd/cases/:case_id/investigate", DD.InvestigateLive, :investigate
-
-    # DD Entities - Person, company, domain management
-    live "/dd/entities", DD.EntitiesLive, :index
-    live "/dd/entities/new", DD.EntitiesLive, :new
-    live "/dd/entities/:id", DD.EntitiesLive, :show
-
-    # DD Graph - Interactive relationship explorer
-    live "/dd/graph", DD.GraphLive, :index
-
-    # DD Bulk Seeding Dashboard - Entity group status overview
-    live "/dd/bulk", DD.BulkLive, :index
-
-    # Due Diligence Legacy - Original file-based case management
-    # Preserved for backwards compatibility
-    live "/dd/legacy/cases", DD.CasesLive, :index
-    live "/dd/legacy/cases/:id", DD.CasesLive, :show
-
-    # Due Diligence Legacy V2 - M&A Quick Scan investigations (Society-based)
-    live "/dd/legacy", DueDiligenceLive, :index
-    live "/dd/legacy/:id", DueDiligenceLive, :show
-
-    # Git Commit Browser - Repository history exploration
-    live "/commits", Commits.CommitsLive, :index
-    live "/commits/:sha", Commits.CommitDetailLive, :show
-
-    # Academy - Interactive Learning Platform
-    live "/academy", Academy.DashboardLive, :index
-    live "/academy/cases", Academy.CasesLive, :index
-    live "/academy/cases/:slug", Academy.CaseLive, :show
-    live "/academy/cases/:slug/lab", Academy.LabLive, :lab
-    live "/academy/learn/:type/:slug", Academy.LearnLive, :show
-
-    # Glossary - Platform terminology browser
-    live "/glossary", GlossaryLive, :index
-
-    # API Dashboard - REST API overview and documentation links
-    live "/api", ApiDashboardLive, :index
-
-    live "/osint/analyze", OsintAnalyzeLive, :index
-    live "/osint/analyze/email", OsintAnalyzeLive, :email
-    live "/osint/analyze/domain", OsintAnalyzeLive, :domain
-    live "/osint/analyze/ip", OsintAnalyzeLive, :ip
-    live "/osint/analyze/text", OsintAnalyzeLive, :text
-    live "/osint/analyze/phone", OsintAnalyzeLive, :phone
-    live "/osint/analyze/social", OsintAnalyzeLive, :social
-    live "/osint/analyze/bulk", OsintAnalyzeLive, :bulk
-    live "/osint/analyze/results/:id", OsintAnalyzeLive, :results
-    live "/osint/analyze/:type", OsintAnalyzeLive, :type
-    # Removed duplicate OSINT reports routes (using enhanced version above)
-    live "/osint/breach", OsintLive, :breach
-    live "/osint/social", OsintLive, :social
-    # Enterprise Email Investigation - Production Quality OSINT Engine
-    live "/osint/email", EmailInvestigationLive, :index
-    live "/osint/email/:email", EmailInvestigationLive, :investigate
-    # Dark Web Intelligence Hub - Comprehensive threat intelligence platform
-    live "/osint/darkweb", DarkWebIntelligenceLive, :index
-    live "/osint/darkweb/:sub_route", DarkWebIntelligenceLive, :sub_route
-    live "/osint/darkweb/:sub_route/:entity_id", DarkWebIntelligenceLive, :entity
-    live "/osint/darkweb/monitoring/:entity_id", DarkWebIntelligenceLive, :monitoring
-    live "/osint/darkweb/threats/:entity_id", DarkWebIntelligenceLive, :threats
-    live "/osint/darkweb/marketplace/:entity_id", DarkWebIntelligenceLive, :marketplace
-    live "/osint/darkweb/credentials/:entity_id", DarkWebIntelligenceLive, :credentials
-    live "/osint/darkweb/forums/:entity_id", DarkWebIntelligenceLive, :forums
-    live "/osint/darkweb/reports/:entity_id", DarkWebIntelligenceLive, :reports
-
-    # ARCHER Supreme Czech Legal OSINT routes
-    live "/osint/czech-legal", CzechLegalOsintLive, :index
-    live "/osint/czech-legal/results/:investigation_id", CzechLegalResultsLive, :show
-
-    # Google Dorks - Advanced Google search queries for OSINT
-    live "/osint/google-dorks", GoogleDorksLive, :index
-    live "/osint/google-dorks/:slug", GoogleDorkLive, :show
-
-    # OSINT Toolbox - Unified access to 120+ OSINT adapters
-    live "/osint/toolbox", Osint.ToolboxLive, :index
-
-    # EU OSINT Providers - Comprehensive 27k provider registry
-    live "/osint/eu/providers", EuOsintProvidersLive, :index
-    live "/osint/eu/providers/:id", EuOsintProviderShowLive, :show
-    live "/osint/eu/providers/*path", EuOsintProvidersLive, :hierarchical
-
-    # ENTERPRISE CONSOLIDATION PLATFORM - Comprehensive Business Intelligence
-    live "/enterprise", EnterpriseConsolidationLive, :index
-    live "/enterprise/consolidation", EnterpriseConsolidationLive, :index
-    live "/enterprise/financial", EnterpriseFinancialLive, :index
-    live "/enterprise/financial/:id", EnterpriseFinancialLive, :show
-    live "/enterprise/revenue", EnterpriseRevenueLive, :index
-    live "/enterprise/revenue/:tab", EnterpriseRevenueLive, :index
-
-    # Revenue Analytics Detail Routes - ARCHER Supreme Implementation
-    live "/enterprise/revenue/streams/:stream_id", EnterpriseRevenueStreamLive, :show
-    live "/enterprise/revenue/metrics/:metric_id", EnterpriseRevenueMetricLive, :show
-    live "/enterprise/revenue/forecasts/:model_id", EnterpriseRevenueForecastLive, :show
-    live "/enterprise/revenue/cohorts/:cohort_id", EnterpriseRevenueCohortLive, :show
-    live "/enterprise/revenue/channels/:channel_id", EnterpriseRevenueChannelLive, :show
-    live "/enterprise/risk", EnterpriseRiskLive, :index
-    live "/enterprise/risk/:tab", EnterpriseRiskLive, :show
-    live "/enterprise/market", EnterpriseMarketLive, :index
-    live "/enterprise/market/segments/:segment", EnterpriseMarketLive, :segment_detail
-    live "/enterprise/market/competitors/:competitor", EnterpriseMarketLive, :competitor_detail
-    live "/enterprise/market/trends/:trend", EnterpriseMarketLive, :trend_detail
-    live "/enterprise/market/regions/:region", EnterpriseMarketLive, :region_detail
-    live "/enterprise/market/analysis/:type", EnterpriseMarketLive, :analysis_detail
-    live "/enterprise/dependencies", EnterpriseDependenciesLive, :index
-
-    # ENTERPRISE INTELLIGENCE COMMANDER - Advanced Analytics
-    live "/enterprise-intelligence/:target", EnterpriseIntelligenceLive, :index
-
-    # FINANCIAL INTELLIGENCE COMMANDER - Financial Analytics Operations
-    live "/financial-intelligence/:target", FinancialIntelligenceLive, :index
-
-    # AGENT REGISTRY - Comprehensive agent directory and management
-    live "/agents", AgentRegistryLive, :index
-    live "/agent-builder", AgentBuilderLive, :index
-    live "/agents/:id", AgentRegistryLive, :show
-
-    # AI ASSISTANT - Production-grade AI Assistant with streaming and society integration
-    live "/ai-assistant", AiAssistantLive, :index
-
-    # SOCIETIES DASHBOARD - Comprehensive society management and task orchestration
-    live "/societies", SocietiesDashboardLive, :index
-    live "/societies/:tab", SocietiesDashboardLive, :tab
-
-    live "/eliminator", EliminatorLive, :index
-
-    # OPERATIONS COMMAND CENTER - Enhanced with 90 Operations
-    # Keep legacy route
-    live "/ops/legacy", OpsDashboardLive, :index
-    live "/ops/white", Ops.WhiteOpsLive, :index
-    live "/ops/black", Ops.BlackOpsLive, :index
-    live "/ops/gray", Ops.GrayOpsLive, :index
-    live "/ops/tactical", Ops.TacticalOpsLive, :index
-    live "/ops/strategic", Ops.StrategicOpsLive, :index
-    live "/ops/psychological", Ops.PsychologicalOpsLive, :index
-    live "/ops/cognitive", Ops.CognitiveOpsLive, :index
-    live "/ops/defensive", Ops.DefensiveOpsLive, :index
-    live "/ops/recon", Ops.ReconOpsLive, :index
-    live "/ops/synthesis", Ops.SynthesisOpsLive, :index
-
-    # Black Ops special routes with enhanced security
-    live "/ops/black/authorize/:operation_id", Ops.BlackOpsAuthorizationLive, :authorize
-    live "/ops/black/audit/:execution_id", Ops.BlackOpsAuditLive, :show
-    live "/ops/black/vault", Ops.EvidenceVaultLive, :index
-    live "/ops/black/oversight", Ops.OversightBoardLive, :index
-
-    # SETTINGS AND CONFIGURATION routes
-    live "/settings/system", SettingsSystemLive, :index
-    live "/settings/users", SettingsUsersLive, :index
-    live "/settings/security", SettingsSecurityLive, :index
-    live "/settings/security/mfa", Auth.MfaSetupLive, :index
-    live "/settings/llm-providers", SettingsLlmProvidersLive, :index
-
-    # ROUTE STATUS CHECK - Debug route availability
-    live "/routes/status", RouteStatusLive, :index
-
-    # AGENT SOCIETIES AND COLLABORATION routes
-    live "/societies/detail", Societies.IndexLive, :index
-    live "/societies/detail/:id", Societies.ShowLive, :show
-    live "/societies/:society_id/room", Societies.SocietyLive, :show
-    live "/societies/:id/investigations", Societies.InvestigationLive, :index
-    live "/societies/:id/investigations/:investigation_id", Societies.InvestigationLive, :show
-
-    # COGNITIVE PLAYGROUND - Unified cognitive system interface
-    live "/playground", CognitivePlaygroundLive, :index
-    live "/playground/:panel", CognitivePlaygroundLive, :panel
-
-    # SYSTEM MIRROR - Introspective system monitoring (DISABLED - conflicts with diagnostic mirror)
-    # live "/mirror", SystemMirrorLive, :index
-    live "/system/mirror", SystemMirrorLive, :index
-
-    # CONCEPT LABS - Moved to public scope (see line ~199)
-
-    # APPS CATALOG - Production application registry
-    live "/apps", Apps.AppsLive, :index
-    live "/apps/:slug", Apps.AppLive, :show
-
-    # MULTI-AGENT CHAT INTERFACE
-    live "/multi-agent-chat", MultiAgentChatLive, :index
-
-    # API DOCUMENTATION routes (redirect to SwaggerUI)
+    # API documentation redirect
     get "/docs/api", API.RedirectController, :api_docs
+  end
 
-    # =====================================================================
-    # HAWKEYE - HEADLESS BACKEND SERVICE (NO UI)
-    # =====================================================================
-    # All Hawkeye UI routes have been removed per HEADLESS_ARCHITECTURE.md
-    # Hawkeye is now a pure API backend service with no UI components
-    # Access Hawkeye functionality via REST API: /api/v1/visitor-intelligence/*
-    # =====================================================================
+  scope "/hub", PrismaticWeb do
+    pipe_through :secure_authenticated_browser
 
-    # =====================================================================
-    # AutoCrawler Dashboard - ML-Powered Web Intelligence (M8 LiveView)
-    # =====================================================================
-    # Main AutoCrawler dashboard with real-time monitoring
-    live "/autocrawler", AutoCrawlerDashboardLive, :index
-    live "/autocrawler/runs", AutoCrawlerDashboardLive, :runs
-    live "/autocrawler/evidence", AutoCrawlerDashboardLive, :evidence
+    live_session :hub,
+      layout: {PrismaticWeb.Layouts, :app},
+      on_mount: [PrismaticWeb.SocialMetaHook] do
+      live "/dashboard/visitors", VisitorsDashboardLive, :index
+
+      # Visitor Intelligence Dashboard with Recent Company Visitors Panel
+      live "/visitor-intelligence", Live.VisitorIntelligence.DashboardLive, :index
+      live "/visitor-intelligence/:session_id", Live.VisitorIntelligence.DashboardLive, :show
+
+      # Block B - Observability Dashboard
+      live "/observability", ObservabilityLive, :index
+
+      # Telemetry Infrastructure Dashboard
+      live "/telemetry/dashboard", TelemetryDashboardLive, :index
+      live "/telemetry/metrics", TelemetryMetricsLive, :index
+
+      # Mycelial Event Spine Dashboard - Real-time orchestrator monitoring (100% integration complete)
+      live "/mycelial/dashboard", MycelialDashboardLive, :index
+
+      # Mycelial Network Dashboard - Living LLM network visualization with organic patterns
+      live "/mycelial/network", MycelialNetworkLive, :index
+
+      # Mycelial Bridge Dashboard - Cross-editor synchronization and monitoring
+      live "/mycelial/bridge", MycelialBridgeDashboardLive, :index
+
+      # Living Intelligence Dashboard - Control and monitor the living mycelial intelligence system
+      live "/mycelial/living", LivingIntelligenceLive, :index
+
+      # Orchestrator Dashboard - BRAVO SQUAD Phase 1 (Week 2 LiveView Foundation)
+      live "/orchestrator/dashboard", OrchestratorDashboardLive, :index
+
+      # Prompt Queue Dashboard
+      live "/queue/dashboard", PromptQueueDashboardLive, :index
+
+      # Block D - Documentation Health Dashboard
+      live "/docs/health", Docs.HealthLive, :index
+
+      live "/system-health-panel", SystemHealthPanelLive, :index
+
+      # Platform Health Dashboard - Comprehensive component monitoring
+      live "/health-dashboard", HealthLive, :index
+
+      # External Attack Surface Management (EASM) Dashboard - Enterprise security monitoring
+      # Competes with BitSight, Black Kite, SecurityScorecard
+      live "/perimeter", Perimeter.DashboardLive, :index
+      live "/perimeter/assets", Perimeter.AssetsLive, :index
+      live "/perimeter/assets/:asset_id", Perimeter.AssetDetailLive, :show
+      live "/perimeter/rating/:domain", Perimeter.SecurityRatingLive, :show
+      live "/perimeter/compliance", Perimeter.ComplianceLive, :index
+      live "/perimeter/easm", Perimeter.EasmDashboardLive, :index
+
+      # Keep old landing pages for reference
+      live "/old-landing", LandingLive, :index
+      live "/singularity", SingularityLive, :index
+      live "/dashboard", DashboardLive, :index
+
+      # Real-time Intelligence Dashboard - Live intelligence from RealtimeIntelligenceGenerator
+      live "/intelligence", IntelligenceDashboardLive, :index
+
+      # Intelligence Dashboards - Quality Prediction, Debt Monitor, Integration Health, Self-Healing
+      live "/intelligence/quality", IntelligenceLive.QualityLive, :index
+      live "/intelligence/debt", IntelligenceLive.DebtLive, :index
+      live "/intelligence/integration", IntelligenceLive.IntegrationLive, :index
+      live "/intelligence/healing", IntelligenceLive.HealingLive, :index
+
+      # Investigation Pipeline - Due Diligence AIAD Pipeline (ARCHER SUPREME)
+      live "/investigation-pipeline", InvestigationPipelineLive, :index
+
+      # Analytics Dashboard - STEROID 5: ML-powered platform intelligence
+      live "/analytics/dashboard", AnalyticsDashboardLive, :index
+
+      # Golden Path Analytics - Business Intelligence for Investigation Feature
+      live "/analytics/golden-path", GoldenPathAnalyticsLive, :index
+
+      # EvoStats Dashboard - Monte Carlo + Genetics evolutionary optimization
+      live "/evo_stats", EvoStatsLive, :index
+
+      # CER Compliance Dashboard - Critical Entity Resilience (Law 266/2025, Law 264/2025)
+      live "/cer/dashboard", CerDashboardLive, :index
+
+      # Customer Discovery Dashboard - Beta Launch Initiative Week 2
+      live "/customer-discovery", CustomerDiscoveryLive, :index
+
+      # Manipulation Detection Dashboard - Defensive manipulation detection system
+      # WHITE variant only - detection, protection, alerting
+      live "/manipulation/dashboard", Manipulation.DashboardLive, :index
+      live "/manipulation/dashboard/:tab", Manipulation.DashboardLive, :tab
+
+      # Billing & Subscription Management
+      live "/billing", Billing.DashboardLive, :index
+      live "/billing/analytics", Billing.AnalyticsLive, :index
+      live "/billing/success", Billing.SuccessLive, :index
+      live "/pricing", Billing.PricingLive, :index
+
+      # TASK F.2: Checkout flow routes - moved to hub_non_live scope
+
+      # Voice I/O Test Page
+      live "/voice-test", VoiceTestLive, :index
+
+      # Live Audio Transcription - Real-time STT with provider selection
+      live "/audio/live", AudioTranscriptionLive, :index
+
+      # LLM IRC Demo - Interactive chat interface demonstration
+      live "/chat", LlmIrcDemoLive, :index
+
+      # One-Click Demo Run - 90-second time-to-value demonstration
+      live "/demo-run", DemoRunLive, :index
+
+      # End-to-End Streaming Demo - LLM → Agent → Society → Blackboard → UI
+      live "/demo/end-to-end", Demo.EndToEndStreamingLive, :index
+
+      # Cross-Domain Integration Dashboard - Ultimate Platform Oversight
+      # live "/cross-domain", CrossDomainDashboardLive, :index
+      # live "/cross-domain/:domain", CrossDomainDashboardLive, :domain_focus
+      # live "/cross-domain/correlation", CrossDomainDashboardLive, :correlation_analysis
+      # live "/cross-domain/insights", CrossDomainDashboardLive, :performance_insights
+
+      # Blackboard System routes
+      live "/blackboard", BlackboardLive, :index
+      # Specific routes must come before parameterized routes
+      live "/blackboard/frames", BlackboardFramesLive, :index
+      live "/blackboard/docs", BlackboardDocsLive, :index
+      live "/blackboard/knowledge_sources", BlackboardLive, :knowledge_sources
+      live "/blackboard/activations", BlackboardLive, :activations
+      live "/blackboard/performance", BlackboardLive, :performance
+      live "/blackboard/playground", BlackboardLive, :playground
+      # Generic tab route (must be last)
+      live "/blackboard/:tab", BlackboardLive, :tab
+
+      # Knowledge Search - DuckDB-powered unified search interface
+      live "/knowledge/search", KnowledgeSearchLive, :index
+
+      # LLM - Comprehensive LLM management and chat interface
+      live "/llm", LlmPromptLibraryLive, :index
+      live "/llm/dashboard", LLM.DashboardLive, :index
+      live "/llm/models", LLM.ModelSelectorLive, :index
+      live "/llm/control", LLM.RoutingControlLive, :index
+      live "/llm/prompts", LlmPromptLibraryLive, :prompts
+      live "/llm/manager", PromptManagerLive, :index
+      live "/llm/manager/:id", PromptManagerLive, :show
+      live "/llm/hub", LlmHubLive, :hub
+      live "/llm/society/:society_id", LlmHubLive, :society
+      live "/llm/agent/:agent_id", LlmHubLive, :agent
+      live "/llm/conversation/:conversation_id", LlmHubLive, :conversation
+
+      # Prompt IDE - Interactive prompt engineering environment
+      live "/prompt-ide", PromptIdeLiveSimple, :index
+
+      # Prompt Hub - Comprehensive prompt management and editing
+      live "/prompts", PromptLibraryLive, :index
+      live "/prompts/new", PromptEditorLive, :new
+      live "/prompts/:id", PromptEditorLive, :show
+      live "/prompts/:id/edit", PromptEditorLive, :edit
+
+      # IDE - Smalltalk-like IDE workspace
+      live "/ide", IdeLive, :index
+      live "/ide/:pane", IdeLive, :pane
+      live "/ide-revamped", IdeLiveRevamped, :index
+
+      live "/adapters", AdapterLive, :index
+      live "/adapters/new", AdapterCreationLive, :new
+      live "/adapters/status", AdapterLive, :status
+      live "/adapters/health", AdapterLive, :health
+      live "/adapters/test", AdapterLive, :test
+      live "/adapters/deploy", AdapterLive, :deploy
+      live "/adapters/ets", AdapterLive, :ets
+      live "/adapters/postgresql", AdapterLive, :postgresql
+      live "/adapters/meilisearch", AdapterLive, :meilisearch
+      live "/adapters/kuzudb", AdapterLive, :kuzudb
+      live "/adapters/redis", AdapterLive, :redis
+      live "/adapters/:id", AdapterLive, :show
+      live "/adapters/:id/edit", AdapterLive, :edit
+      live "/migrations", MigrationLive, :index
+
+      # Session Context Collaboration - Real-time multi-user session editing
+      live "/sessions/:session_id/collaborate", SessionCollaborationLive, :show
+      live "/migrations/:id", MigrationLive, :show
+      live "/flowbite-ai", FlowbiteLive, :index
+
+      live "/system/cpu", SystemHealthLive, :cpu
+      live "/system/memory", SystemHealthLive, :memory
+      live "/system/storage", SystemHealthLive, :storage
+      live "/system/chaos", ChaosDashboardLive, :index
+      live "/analytics/operations", AnalyticsLive, :operations
+      live "/analytics/latency", AnalyticsLive, :latency
+      live "/analytics/ml", AnalyticsLive, :ml
+      live "/analytics/datascience", AnalyticsLive, :datascience
+      live "/analytics/predictive", AnalyticsLive, :predictive
+      live "/analytics/bi", AnalyticsLive, :bi
+
+      # System health monitoring
+      live "/system/health", System.HealthLive, :index
+
+      # ADR Runner
+      live "/adrs/run", Adrs.RunLive, :index
+
+      # Kernel Management routes - Real data, SEO-friendly
+      live "/kernel", KernelOverviewLive, :index
+      live "/kernel/overview", KernelOverviewLive, :index
+      live "/kernel/blackboard", KernelBlackboardLive, :index
+      live "/kernel/agents", KernelAgentsLive, :index
+      live "/kernel/llm", KernelLlmLive, :index
+      live "/kernel/llm/comparison", LlmComparisonLive, :index
+      live "/kernel/llm/:backend", KernelLlmDetailLive, :show
+      live "/kernel/system", KernelSystemLive, :index
+
+      # Routes Diagnostics - BEAM introspection powered
+      live "/kernel/routes", RoutesDiagnosticsLive, :index
+
+      # Legacy operations routes (keep for existing functionality)
+      live "/kernel/operations", KernelOperationsLive, :index
+      live "/kernel/operations/:id", KernelOperationsLive, :show
+      live "/kernel/diagnostics", KernelDiagnosticsLive, :index
+      live "/kernel/diagnostics/:id", KernelDiagnosticsLive, :show
+      live "/kernel/adr", KernelAdrLive, :index
+      live "/kernel/adr/:id", KernelAdrLive, :show
+      live "/kernel/settings", KernelSettingsLive, :index
+
+      # Biological Systems Dashboard
+      live "/biological-systems", BiologicalSystemsLive, :index
+
+      # AI Platform (keep existing)
+      live "/kernel/ai-platform", KernelAiPlatformLive, :index
+      live "/kernel/ai-platform/:tab", KernelAiPlatformLive, :tab
+
+      # Investigation Platform - Corporate network analysis & anomaly detection
+      live "/investigations", InvestigationLive, :index
+      live "/investigations/:investigation_id", InvestigationLive, :show
+
+      # Investigation Platform - Case Management & Multi-Tenant Architecture (GOLF Wave 2)
+      live "/investigations/cases", Investigation.CasesLive, :index
+      live "/investigations/cases/:id", Investigation.CaseDetailLive, :show
+      live "/investigations/cases/:case_id/workflow", InvestigationCaseDetailLive, :workflow
+      live "/investigations/cases/:case_id/sources", InvestigationCaseDetailLive, :sources
+      live "/investigations/cases/:case_id/graph", InvestigationCaseDetailLive, :graph
+      live "/investigations/cases/:case_id/evidence", InvestigationCaseDetailLive, :evidence
+      live "/investigations/cases/:case_id/legal", InvestigationCaseDetailLive, :legal
+
+      # OSINT Investigation Console - Step 6 of OSINT MVP 7×7 protocol (ARCHER SUPREME)
+      live "/investigations/console", InvestigationConsoleLive, :index
+      live "/investigations/console/:case_id", InvestigationConsoleLive, :show
+
+      # Investigation Platform - Epistemic Run Orchestration (Wave 2 - CHARLIE SQUAD)
+      live "/investigations/runs", RunOrchestratorLive, :index
+      live "/investigations/runs/:id", RunProgressLive, :show
+      live "/investigations/reports/:id", Investigation.ReportDetailLive, :show
+
+      # Investigation Progress Dashboard - Real-time 8-phase progress visualization (DELTA SQUAD)
+      live "/investigations/:run_id/progress", InvestigationProgressLive, :show
+
+      # Workflow Orchestration - Real-time workflow monitoring and control
+      live "/workflows/monitor", WorkflowMonitorLive, :index
+      live "/workflows/:session_id/monitor", WorkflowMonitorLive, :show
+
+      # Canonical Orchestration - Session monitoring for canonical Session→Job→Artifact execution
+      live "/orchestration/:session_id", OrchestrationSessionLive, :show
+
+      # Investigation Export - moved to hub_non_live scope
+
+      # Investigation Platform - Source Template Registry
+      live "/investigations/sources/templates", SourceTemplateLibraryLive, :index
+      live "/investigations/sources/templates/:template_id", SourceTemplateDetailLive, :show
+
+      # Model Context Protocol (MCP) Dashboard - Comprehensive MCP monitoring
+      live "/mcp", McpLive, :index
+      live "/mcp/live-coordinator", Mcp.LiveCoordinatorLive, :index
+      live "/mcp/monitoring", MCPMonitoringLive, :index
+      live "/mcp/servers", Mcp.ServersLive, :index
+      live "/mcp/servers/:id", Mcp.ServerDetailLive, :show
+      live "/mcp/tools", Mcp.ToolsLive, :index
+      live "/mcp/runs", Mcp.RunsLive, :index
+      live "/mcp/events", Mcp.EventsLive, :index
+      live "/mcp/blackboard", Mcp.BlackboardLive, :index
+      live "/mcp/health", Mcp.HealthLive, :index
+      live "/mcp/config", Mcp.ConfigLive, :index
+
+      # Bifurcation Dashboard - Real-time platform bifurcation monitoring (Supreme Integration)
+      live "/bifurcation", BifurcationDashboardLive, :index
+
+      # AutoEvolve Dashboard - Autonomous self-evolving development with genetic algorithms
+      live "/autoevolve", AutoevolveDashboardLive, :index
+      live "/autoevolve/:tab", AutoevolveDashboardLive, :tab
+
+      # AutoHeal Dashboard - Autonomous self-healing with 5-level healing capabilities
+      live "/autoheal", AutohealDashboardLive, :index
+      live "/autoheal/:tab", AutohealDashboardLive, :tab
+
+      # Cognition Management - Traits and Modalities system interface
+      live "/cognition", CognitionDashboardLive, :index
+      live "/cognition/traits", CognitionTraitsLive, :index
+      live "/cognition/modalities", CognitionModalitiesLive, :index
+      live "/cognition/entities/:entity_type/:entity_id", CognitionEntityLive, :show
+
+      # Prolog Reasoning Engine - Interactive logical query interface with SLD resolution
+      live "/prolog", PrologLive, :index
+
+      # Validation Orchestrator Dashboard - Tri-modal validation system
+      live "/validation", ValidationOrchestratorLive, :index
+      live "/validation/sessions", ValidationSessionsLive, :index
+      live "/validation/sessions/:id", ValidationSessionLive, :show
+
+      # OSINT Analytics Dashboard - Real-time operational metrics
+      live "/osint-analytics", OsintAnalyticsLive, :index
+
+      # OSINT Reports - Enhanced persistent storage interface
+      live "/osint/reports", OsintReportsLiveEnhanced, :index
+      live "/osint/reports/new", OsintReportsLiveEnhanced, :new
+      live "/osint/reports/:id", OsintReportsLiveEnhanced, :show
+      live "/osint/reports/:id/edit", OsintReportsLiveEnhanced, :edit
+
+      # OSINT Investigation Dashboard
+      live "/osint", OsintInvestigateLive, :index
+      live "/osint/investigate", OsintInvestigateLive, :index
+      live "/osint/investigate/:id", OsintInvestigateLive, :show
+      live "/osint/person/profile/:id", Osint.PersonProfileLive, :show
+
+      # Legal Performance Analytics routes
+      live "/legal/performance", LegalPerformanceAnalyticsLive, :index
+      live "/legal/cases", LegalCasesLive, :index
+      live "/legal/cases/new", LegalCasesLive, :new
+      live "/legal/cases/:id", LegalCasesLive, :show
+      live "/legal/compliance", LegalComplianceLive, :index
+      live "/legal/compliance/:id", LegalComplianceLive, :show
+      live "/legal/documents", LegalDocumentsLive, :index
+      live "/legal/documents/:id/preview", LegalDocumentsLive, :preview
+
+      # Operations routes (legacy)
+      live "/operations/devops", OperationsLive, :devops
+      live "/operations/performance", OperationsLive, :performance
+      live "/operations/health", OperationsLive, :health
+
+      # Ops Suite routes - Comprehensive operational task management with 90 operations
+      live "/ops", OperationsCenterLive, :index
+      live "/ops/center", OperationsCenterLive, :index
+      live "/ops/navigator", Ops.OperationsNavigatorLive, :index
+      live "/ops/operation/:id", Ops.OperationLive, :show
+
+      # Operations Navigation (1-10)
+      live "/ops/navigation", Ops.NavigationLive, :index
+      live "/ops/navigation/:operation_type", Ops.NavigationLive, :execute
+
+      # Operations Dashboard (11-20) - Enhanced real-time monitoring dashboard
+      live "/ops/dashboard", Ops.OperationsDashboardLive, :index
+      live "/ops/dashboard/:view", Ops.OperationsDashboardLive, :view
+      # Keep legacy for backwards compatibility
+      live "/ops/dashboard-legacy", Ops.DashboardLive, :index
+
+      # Individual operation execution endpoints
+      live "/ops/execute/:operation_type", Ops.OperationExecutorLive, :execute
+
+      # SEO-friendly routes for specific operations with persistent results
+      # White Ops operations
+      live "/ops/white/reconnaissance", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "white", operation_id: "reconnaissance"}
+
+      live "/ops/white/reconnaissance/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "white", operation_id: "reconnaissance"}
+
+      live "/ops/white/anomaly-scanner", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "white", operation_id: "anomaly_scanner"}
+
+      live "/ops/white/anomaly-scanner/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "white", operation_id: "anomaly_scanner"}
+
+      live "/ops/white/compliance-verifier", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "white", operation_id: "compliance_verifier"}
+
+      live "/ops/white/compliance-verifier/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "white", operation_id: "compliance_verifier"}
+
+      live "/ops/white/public-records", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "white", operation_id: "public_records"}
+
+      live "/ops/white/public-records/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "white", operation_id: "public_records"}
+
+      live "/ops/white/media-monitor", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "white", operation_id: "media_monitor"}
+
+      live "/ops/white/media-monitor/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "white", operation_id: "media_monitor"}
+
+      # Gray Ops operations
+      live "/ops/gray/competitive-intel", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "gray", operation_id: "competitive_intel"}
+
+      live "/ops/gray/competitive-intel/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "gray", operation_id: "competitive_intel"}
+
+      live "/ops/gray/social-engineering", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "gray", operation_id: "social_engineering"}
+
+      live "/ops/gray/social-engineering/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "gray", operation_id: "social_engineering"}
+
+      live "/ops/gray/osint-boundary", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "gray", operation_id: "osint_boundary"}
+
+      live "/ops/gray/osint-boundary/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "gray", operation_id: "osint_boundary"}
+
+      # Tactical Ops operations
+      live "/ops/tactical/rapid-intel", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "tactical", operation_id: "rapid_intel"}
+
+      live "/ops/tactical/rapid-intel/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "tactical", operation_id: "rapid_intel"}
+
+      live "/ops/tactical/emergency-response", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "tactical", operation_id: "emergency_response"}
+
+      live "/ops/tactical/emergency-response/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "tactical", operation_id: "emergency_response"}
+
+      live "/ops/tactical/threat-assessment", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "tactical", operation_id: "threat_assessment"}
+
+      live "/ops/tactical/threat-assessment/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "tactical", operation_id: "threat_assessment"}
+
+      # Strategic Ops operations
+      live "/ops/strategic/intelligence-campaign", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "strategic", operation_id: "intelligence_campaign"}
+
+      live "/ops/strategic/intelligence-campaign/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "strategic", operation_id: "intelligence_campaign"}
+
+      live "/ops/strategic/competitive-landscape", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "strategic", operation_id: "competitive_landscape"}
+
+      live "/ops/strategic/competitive-landscape/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "strategic", operation_id: "competitive_landscape"}
+
+      live "/ops/strategic/scenario-planning", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "strategic", operation_id: "scenario_planning"}
+
+      live "/ops/strategic/scenario-planning/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "strategic", operation_id: "scenario_planning"}
+
+      # Psychological Ops operations
+      live "/ops/psychological/profile-analysis", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "psychological", operation_id: "profile_analysis"}
+
+      live "/ops/psychological/profile-analysis/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "psychological", operation_id: "profile_analysis"}
+
+      live "/ops/psychological/influence-campaign", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "psychological", operation_id: "influence_campaign"}
+
+      live "/ops/psychological/influence-campaign/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "psychological", operation_id: "influence_campaign"}
+
+      live "/ops/psychological/behavioral-pattern", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "psychological", operation_id: "behavioral_pattern"}
+
+      live "/ops/psychological/behavioral-pattern/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "psychological", operation_id: "behavioral_pattern"}
+
+      # Cognitive Ops operations
+      live "/ops/cognitive/model-ensemble", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "cognitive", operation_id: "model_ensemble"}
+
+      live "/ops/cognitive/model-ensemble/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "cognitive", operation_id: "model_ensemble"}
+
+      live "/ops/cognitive/decision-support", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "cognitive", operation_id: "decision_support"}
+
+      live "/ops/cognitive/decision-support/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "cognitive", operation_id: "decision_support"}
+
+      live "/ops/cognitive/knowledge-synthesis", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "cognitive", operation_id: "knowledge_synthesis"}
+
+      live "/ops/cognitive/knowledge-synthesis/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "cognitive", operation_id: "knowledge_synthesis"}
+
+      # Defensive Ops operations
+      live "/ops/defensive/security-scan", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "defensive", operation_id: "security_scan"}
+
+      live "/ops/defensive/security-scan/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "defensive", operation_id: "security_scan"}
+
+      live "/ops/defensive/threat-mitigation", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "defensive", operation_id: "threat_mitigation"}
+
+      live "/ops/defensive/threat-mitigation/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "defensive", operation_id: "threat_mitigation"}
+
+      live "/ops/defensive/vulnerability-assessment", Ops.OperationExecutionLive, :execute,
+        private: %{operation_category: "defensive", operation_id: "vulnerability_assessment"}
+
+      live "/ops/defensive/vulnerability-assessment/:execution_id", Ops.OperationExecutionLive, :show,
+        private: %{operation_category: "defensive", operation_id: "vulnerability_assessment"}
+
+      # Claude Import & Diff - Mycelial 3-way merge with preview/apply
+      live "/claude-import", ClaudeImportLive, :index
+
+      # Database Performance Dashboard - Real-time database monitoring
+      live "/database/performance", Admin.DatabasePerformanceLive, :index
+
+      # A/B Test Results - Mendel evolutionary testing results dashboard
+      live "/ab-results", AbResultsLive, :index
+
+      # Crawler Dashboard - Real-time idner.cz crawler monitoring
+      live "/crawler", CrawlerLive, :index
+
+      # Czech Crawler Dashboard - Real-time Czech public data crawler monitoring
+      live "/czech-crawler", CzechCrawlerLive, :index
+
+      # Czech Entities Search - Entity search and exploration UI
+      live "/czech-entities", CzechEntitiesLive, :index
+      # czech-entities export GET routes moved to hub_non_live scope
+
+      # Investigation Platform routes (root is /, also accessible via /investigations)
+      # NOTE: Primary route is defined earlier at line ~352
+
+      # Agent System Monitoring
+      live "/agents/monitoring", AgentMonitoringLive, :index
+      live "/agents/management", AgentManagementLive, :index
+      live "/agents/coordination", AgentCoordinationLive, :index
+      live "/agents/performance", AgentPerformanceLive, :index
+
+      # ARCHER Supreme Investor Demo - Real OSINT Capabilities Showcase
+      live "/osint/investor-demo", Osint.InvestorDemoLive, :index
+
+      live "/osint/graph", OsintGraphLive, :index
+      live "/osint/graph/:investigation_id", OsintGraphLive, :investigation
+
+      # Visual Link Analysis - Maltego-grade graph visualization
+      live "/osint/link-analysis", LinkAnalysisLive, :index
+      live "/osint/link-analysis/:case_id", LinkAnalysisLive, :case
+
+      # OSINT Investigation routes - AI-powered investigation orchestration
+      live "/osint/person/:id", OsintPersonProfileLive, :show
+      live "/osint/relationships/:id", OsintRelationshipsLive, :show
+      live "/osint/timeline/:id", OsintTimelineLive, :show
+
+      # Modern Epistemic Investigation System (Phase 1+2 Implementation)
+      live "/osint/cases", OsintCasesLive, :index
+      live "/osint/cases/:id", OsintCaseDetailLive, :show
+      live "/osint/runs/:id/progress", OsintRunProgressLive, :show
+      live "/osint/runs/:id/results", OsintReportsLiveEnhanced, :show
+
+      # OSINT Investigation Orchestration Dashboard - Multi-source intelligence coordination
+      live "/osint/investigations", Osint.InvestigationLive, :index
+      live "/osint/investigations/new", Osint.InvestigationLive, :new
+      live "/osint/investigations/:id", Osint.InvestigationLive, :show
+
+      # OSINT Settings - Configuration management for sources and orchestration (WAVE 2)
+      live "/osint/settings", Osint.SettingsLive, :index
+
+      # OSINT Source Health - Real-time monitoring dashboard for OSINT sources (WAVE 2)
+      live "/osint/health", Osint.SourceHealthLive, :index
+
+      # Czech Registry Direct Access - Tab-based registry search interface
+      live "/czech-registries", CzechRegistriesLive, :index
+      live "/czech-registries/:registry", CzechRegistriesLive, :show
+
+      # OSINT Intelligence Dashboard - Real-time intelligence operations center
+      live "/osint-intelligence", OSINTIntelligenceLive, :index
+
+      # System Command Center - Real-time system monitoring and control
+      live "/system/command-center", SystemCommandCenterLive, :index
+
+      # Investigation Intelligence Platform Routes (Note: /investigations is defined earlier at line ~299)
+      live "/investigation", InvestigationLive, :index
+      live "/investigation/:id", InvestigationLive, :show
+      live "/evidence", EvidenceLive, :index
+      live "/evidence/:investigation_id", EvidenceLive, :show
+      live "/graph", GraphAnalysisLive, :index
+      live "/graph/:investigation_id", GraphAnalysisLive, :investigation
+      live "/graph/entity/:entity_id", GraphAnalysisLive, :entity
+      live "/disclosure", DisclosureLive, :index
+      live "/disclosure/:id", DisclosureLive, :show
+
+      # Due Diligence Platform - Entity-centric investigations with graph exploration
+      # Using PrismaticDd OTP application for persistence
+      live "/dd", DD.DashboardLive, :index
+
+      # DD Capital - M&A and High-Stakes Due Diligence with structured intake
+      # Uses PrismaticDd.Capital.* canonical engine (consolidated from web-level duplicate)
+      live "/dd/capital", DD.Capital.IntakeLive, :index
+      live "/dd/capital/:id", DD.Capital.FrameLive, :show
+
+      # DD Quick Investigate - Generic investigation entry point (any target)
+      live "/dd/investigate", DD.QuickInvestigateLive, :index
+
+      # DD Cases - Investigation case management
+      live "/dd/cases", DD.CasesLiveNew, :index
+      live "/dd/cases/new", DD.CasesLiveNew, :new
+      live "/dd/cases/:id", DD.CasesLiveNew, :show
+      live "/dd/cases/:case_id/investigate", DD.InvestigateLive, :investigate
+
+      # DD Entities - Person, company, domain management
+      live "/dd/entities", DD.EntitiesLive, :index
+      live "/dd/entities/new", DD.EntitiesLive, :new
+      live "/dd/entities/:id", DD.EntitiesLive, :show
+
+      # DD Graph - Interactive relationship explorer
+      live "/dd/graph", DD.GraphLive, :index
+
+      # DD Bulk Seeding Dashboard - Entity group status overview
+      live "/dd/bulk", DD.BulkLive, :index
+
+      # Due Diligence Legacy - Original file-based case management
+      # Preserved for backwards compatibility
+      live "/dd/legacy/cases", DD.CasesLive, :index
+      live "/dd/legacy/cases/:id", DD.CasesLive, :show
+
+      # Due Diligence Legacy V2 - M&A Quick Scan investigations (Society-based)
+      live "/dd/legacy", DueDiligenceLive, :index
+      live "/dd/legacy/:id", DueDiligenceLive, :show
+
+      # Git Commit Browser - Repository history exploration
+      live "/commits", Commits.CommitsLive, :index
+      live "/commits/:sha", Commits.CommitDetailLive, :show
+
+      # Academy - Interactive Learning Platform
+      live "/academy", Academy.DashboardLive, :index
+      live "/academy/cases", Academy.CasesLive, :index
+      live "/academy/cases/:slug", Academy.CaseLive, :show
+      live "/academy/cases/:slug/lab", Academy.LabLive, :lab
+      live "/academy/learn/:type/:slug", Academy.LearnLive, :show
+
+      # Glossary - Platform terminology browser
+      live "/glossary", GlossaryLive, :index
+
+      # API Dashboard - REST API overview and documentation links
+      live "/api", ApiDashboardLive, :index
+
+      live "/osint/analyze", OsintAnalyzeLive, :index
+      live "/osint/analyze/email", OsintAnalyzeLive, :email
+      live "/osint/analyze/domain", OsintAnalyzeLive, :domain
+      live "/osint/analyze/ip", OsintAnalyzeLive, :ip
+      live "/osint/analyze/text", OsintAnalyzeLive, :text
+      live "/osint/analyze/phone", OsintAnalyzeLive, :phone
+      live "/osint/analyze/social", OsintAnalyzeLive, :social
+      live "/osint/analyze/bulk", OsintAnalyzeLive, :bulk
+      live "/osint/analyze/results/:id", OsintAnalyzeLive, :results
+      live "/osint/analyze/:type", OsintAnalyzeLive, :type
+      # Removed duplicate OSINT reports routes (using enhanced version above)
+      live "/osint/breach", OsintLive, :breach
+      live "/osint/social", OsintLive, :social
+      # Enterprise Email Investigation - Production Quality OSINT Engine
+      live "/osint/email", EmailInvestigationLive, :index
+      live "/osint/email/:email", EmailInvestigationLive, :investigate
+      # Dark Web Intelligence Hub - Comprehensive threat intelligence platform
+      live "/osint/darkweb", DarkWebIntelligenceLive, :index
+      live "/osint/darkweb/:sub_route", DarkWebIntelligenceLive, :sub_route
+      live "/osint/darkweb/:sub_route/:entity_id", DarkWebIntelligenceLive, :entity
+      live "/osint/darkweb/monitoring/:entity_id", DarkWebIntelligenceLive, :monitoring
+      live "/osint/darkweb/threats/:entity_id", DarkWebIntelligenceLive, :threats
+      live "/osint/darkweb/marketplace/:entity_id", DarkWebIntelligenceLive, :marketplace
+      live "/osint/darkweb/credentials/:entity_id", DarkWebIntelligenceLive, :credentials
+      live "/osint/darkweb/forums/:entity_id", DarkWebIntelligenceLive, :forums
+      live "/osint/darkweb/reports/:entity_id", DarkWebIntelligenceLive, :reports
+
+      # ARCHER Supreme Czech Legal OSINT routes
+      live "/osint/czech-legal", CzechLegalOsintLive, :index
+      live "/osint/czech-legal/results/:investigation_id", CzechLegalResultsLive, :show
+
+      # Google Dorks - Advanced Google search queries for OSINT
+      live "/osint/google-dorks", GoogleDorksLive, :index
+      live "/osint/google-dorks/:slug", GoogleDorkLive, :show
+
+      # OSINT Toolbox - Unified access to 120+ OSINT adapters
+      live "/osint/toolbox", Osint.ToolboxLive, :index
+
+      # EU OSINT Providers - Comprehensive 27k provider registry
+      live "/osint/eu/providers", EuOsintProvidersLive, :index
+      live "/osint/eu/providers/:id", EuOsintProviderShowLive, :show
+      live "/osint/eu/providers/*path", EuOsintProvidersLive, :hierarchical
+
+      # ENTERPRISE CONSOLIDATION PLATFORM - Comprehensive Business Intelligence
+      live "/enterprise", EnterpriseConsolidationLive, :index
+      live "/enterprise/consolidation", EnterpriseConsolidationLive, :index
+      live "/enterprise/financial", EnterpriseFinancialLive, :index
+      live "/enterprise/financial/:id", EnterpriseFinancialLive, :show
+      live "/enterprise/revenue", EnterpriseRevenueLive, :index
+      live "/enterprise/revenue/:tab", EnterpriseRevenueLive, :index
+
+      # Revenue Analytics Detail Routes - ARCHER Supreme Implementation
+      live "/enterprise/revenue/streams/:stream_id", EnterpriseRevenueStreamLive, :show
+      live "/enterprise/revenue/metrics/:metric_id", EnterpriseRevenueMetricLive, :show
+      live "/enterprise/revenue/forecasts/:model_id", EnterpriseRevenueForecastLive, :show
+      live "/enterprise/revenue/cohorts/:cohort_id", EnterpriseRevenueCohortLive, :show
+      live "/enterprise/revenue/channels/:channel_id", EnterpriseRevenueChannelLive, :show
+      live "/enterprise/risk", EnterpriseRiskLive, :index
+      live "/enterprise/risk/:tab", EnterpriseRiskLive, :show
+      live "/enterprise/market", EnterpriseMarketLive, :index
+      live "/enterprise/market/segments/:segment", EnterpriseMarketLive, :segment_detail
+      live "/enterprise/market/competitors/:competitor", EnterpriseMarketLive, :competitor_detail
+      live "/enterprise/market/trends/:trend", EnterpriseMarketLive, :trend_detail
+      live "/enterprise/market/regions/:region", EnterpriseMarketLive, :region_detail
+      live "/enterprise/market/analysis/:type", EnterpriseMarketLive, :analysis_detail
+      live "/enterprise/dependencies", EnterpriseDependenciesLive, :index
+
+      # ENTERPRISE INTELLIGENCE COMMANDER - Advanced Analytics
+      live "/enterprise-intelligence/:target", EnterpriseIntelligenceLive, :index
+
+      # FINANCIAL INTELLIGENCE COMMANDER - Financial Analytics Operations
+      live "/financial-intelligence/:target", FinancialIntelligenceLive, :index
+
+      # AGENT REGISTRY - Comprehensive agent directory and management
+      live "/agents", AgentRegistryLive, :index
+      live "/agent-builder", AgentBuilderLive, :index
+      live "/agents/:id", AgentRegistryLive, :show
+
+      # AI ASSISTANT - Production-grade AI Assistant with streaming and society integration
+      live "/ai-assistant", AiAssistantLive, :index
+
+      # SOCIETIES DASHBOARD - Comprehensive society management and task orchestration
+      live "/societies", SocietiesDashboardLive, :index
+      live "/societies/:tab", SocietiesDashboardLive, :tab
+
+      live "/eliminator", EliminatorLive, :index
+
+      # OPERATIONS COMMAND CENTER - Enhanced with 90 Operations
+      # Keep legacy route
+      live "/ops/legacy", OpsDashboardLive, :index
+      live "/ops/white", Ops.WhiteOpsLive, :index
+      live "/ops/black", Ops.BlackOpsLive, :index
+      live "/ops/gray", Ops.GrayOpsLive, :index
+      live "/ops/tactical", Ops.TacticalOpsLive, :index
+      live "/ops/strategic", Ops.StrategicOpsLive, :index
+      live "/ops/psychological", Ops.PsychologicalOpsLive, :index
+      live "/ops/cognitive", Ops.CognitiveOpsLive, :index
+      live "/ops/defensive", Ops.DefensiveOpsLive, :index
+      live "/ops/recon", Ops.ReconOpsLive, :index
+      live "/ops/synthesis", Ops.SynthesisOpsLive, :index
+
+      # Black Ops special routes with enhanced security
+      live "/ops/black/authorize/:operation_id", Ops.BlackOpsAuthorizationLive, :authorize
+      live "/ops/black/audit/:execution_id", Ops.BlackOpsAuditLive, :show
+      live "/ops/black/vault", Ops.EvidenceVaultLive, :index
+      live "/ops/black/oversight", Ops.OversightBoardLive, :index
+
+      # SETTINGS AND CONFIGURATION routes
+      live "/settings/system", SettingsSystemLive, :index
+      live "/settings/users", SettingsUsersLive, :index
+      live "/settings/security", SettingsSecurityLive, :index
+      live "/settings/security/mfa", Auth.MfaSetupLive, :index
+      live "/settings/llm-providers", SettingsLlmProvidersLive, :index
+
+      # ROUTE STATUS CHECK - Debug route availability
+      live "/routes/status", RouteStatusLive, :index
+
+      # AGENT SOCIETIES AND COLLABORATION routes
+      live "/societies/detail", Societies.IndexLive, :index
+      live "/societies/detail/:id", Societies.ShowLive, :show
+      live "/societies/:society_id/room", Societies.SocietyLive, :show
+      live "/societies/:id/investigations", Societies.InvestigationLive, :index
+      live "/societies/:id/investigations/:investigation_id", Societies.InvestigationLive, :show
+
+      # COGNITIVE PLAYGROUND - Unified cognitive system interface
+      live "/playground", CognitivePlaygroundLive, :index
+      live "/playground/:panel", CognitivePlaygroundLive, :panel
+
+      # SYSTEM MIRROR - Introspective system monitoring (DISABLED - conflicts with diagnostic mirror)
+      # live "/mirror", SystemMirrorLive, :index
+      live "/system/mirror", SystemMirrorLive, :index
+
+      # CONCEPT LABS - Moved to public scope (see line ~199)
+
+      # APPS CATALOG - Production application registry
+      live "/apps", Apps.AppsLive, :index
+      live "/apps/:slug", Apps.AppLive, :show
+
+      # MULTI-AGENT CHAT INTERFACE
+      live "/multi-agent-chat", MultiAgentChatLive, :index
+
+      # API DOCUMENTATION routes (redirect to SwaggerUI) - moved to hub_non_live scope
+
+      # =====================================================================
+      # HAWKEYE - HEADLESS BACKEND SERVICE (NO UI)
+      # =====================================================================
+      # All Hawkeye UI routes have been removed per HEADLESS_ARCHITECTURE.md
+      # Hawkeye is now a pure API backend service with no UI components
+      # Access Hawkeye functionality via REST API: /api/v1/visitor-intelligence/*
+      # =====================================================================
+
+      # =====================================================================
+      # AutoCrawler Dashboard - ML-Powered Web Intelligence (M8 LiveView)
+      # =====================================================================
+      # Main AutoCrawler dashboard with real-time monitoring
+      live "/autocrawler", AutoCrawlerDashboardLive, :index
+      live "/autocrawler/runs", AutoCrawlerDashboardLive, :runs
+      live "/autocrawler/evidence", AutoCrawlerDashboardLive, :evidence
+    end
+
+    # end of live_session :hub
   end
 
   # Redirects for backward compatibility after /hub prefix migration
