@@ -541,6 +541,204 @@
         </li>
       </ul>
     </div>
+
+    <%!-- MONITORING --%>
+    <div class="mb-4">
+      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+        Monitoring
+      </span>
+      <ul class="mt-2 space-y-1">
+        <li>
+          <.link
+            navigate="/hub/health-dashboard"
+            class={sidebar_link_classes(assigns, "/hub/health-dashboard", [:health_dashboard])}
+          >
+            <.icon name="hero-heart" class="w-5 h-5" />
+            <span class="ms-3">Health</span>
+          </.link>
+        </li>
+        <li>
+          <.link
+            navigate="/hub/observability"
+            class={sidebar_link_classes(assigns, "/hub/observability", [:observability])}
+          >
+            <.icon name="hero-eye" class="w-5 h-5" />
+            <span class="ms-3">Observability</span>
+          </.link>
+        </li>
+        <li>
+          <.link
+            navigate="/hub/telemetry/dashboard"
+            class={sidebar_link_classes(assigns, "/hub/telemetry", [:telemetry])}
+          >
+            <.icon name="hero-signal" class="w-5 h-5" />
+            <span class="ms-3">Telemetry</span>
+          </.link>
+        </li>
+        <li>
+          <.link
+            navigate="/hub/system/command-center"
+            class={sidebar_link_classes(assigns, "/hub/system/command-center", [:command_center])}
+          >
+            <.icon name="hero-tv" class="w-5 h-5" />
+            <span class="ms-3">Command Center</span>
+          </.link>
+        </li>
+      </ul>
+    </div>
+
+    <%!-- OPERATIONS --%>
+    <div class="mb-4">
+      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+        Operations
+      </span>
+      <ul class="mt-2 space-y-1">
+        <li>
+          <.link
+            navigate="/hub/ops/center"
+            class={sidebar_link_classes(assigns, "/hub/ops", [:ops, :ops_center])}
+          >
+            <.icon name="hero-cog-6-tooth" class="w-5 h-5" />
+            <span class="ms-3">Ops Center</span>
+          </.link>
+        </li>
+        <li>
+          <button
+            type="button"
+            class={
+              sidebar_collapse_button_classes(assigns, ["/hub/mycelial"], [
+                :mycelial,
+                :mycelial_dashboard,
+                :mycelial_network,
+                :mycelial_living
+              ])
+            }
+            aria-controls="sidebar-mycelial-submenu"
+            data-collapse-toggle="sidebar-mycelial-submenu"
+          >
+            <.icon name="hero-sparkles" class="w-5 h-5" />
+            <span class="flex-1 ms-3 text-left whitespace-nowrap">Mycelial</span>
+            <svg class="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 10 6">
+              <path
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="m1 1 4 4 4-4"
+              />
+            </svg>
+          </button>
+          <ul
+            id="sidebar-mycelial-submenu"
+            class={
+              sidebar_submenu_classes(assigns, ["/hub/mycelial"], [
+                :mycelial,
+                :mycelial_dashboard,
+                :mycelial_network,
+                :mycelial_living
+              ])
+            }
+          >
+            <li>
+              <.link
+                navigate="/hub/mycelial/dashboard"
+                class={sidebar_sublink_classes(assigns, "/hub/mycelial/dashboard", [:mycelial_dashboard])}
+              >
+                Dashboard
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/hub/mycelial/network"
+                class={sidebar_sublink_classes(assigns, "/hub/mycelial/network", [:mycelial_network])}
+              >
+                Network
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/hub/mycelial/living"
+                class={sidebar_sublink_classes(assigns, "/hub/mycelial/living", [:mycelial_living])}
+              >
+                Living Intelligence
+              </.link>
+            </li>
+          </ul>
+        </li>
+        <li>
+          <.link
+            navigate="/hub/autoevolve"
+            class={sidebar_link_classes(assigns, "/hub/autoevolve", [:autoevolve])}
+          >
+            <.icon name="hero-arrow-path-rounded-square" class="w-5 h-5" />
+            <span class="ms-3">AutoEvolve</span>
+          </.link>
+        </li>
+        <li>
+          <.link
+            navigate="/hub/autoheal"
+            class={sidebar_link_classes(assigns, "/hub/autoheal", [:autoheal])}
+          >
+            <.icon name="hero-wrench-screwdriver" class="w-5 h-5" />
+            <span class="ms-3">AutoHeal</span>
+          </.link>
+        </li>
+      </ul>
+    </div>
+
+    <%!-- ADMIN --%>
+    <div class="mb-4">
+      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+        Admin
+      </span>
+      <ul class="mt-2 space-y-1">
+        <li>
+          <.link
+            navigate="/hub/system/health"
+            class={sidebar_link_classes(assigns, "/hub/system/health", [:system_health])}
+          >
+            <.icon name="hero-server" class="w-5 h-5" />
+            <span class="ms-3">System</span>
+          </.link>
+        </li>
+        <li>
+          <.link
+            navigate="/hub/database/performance"
+            class={sidebar_link_classes(assigns, "/hub/database", [:database])}
+          >
+            <.icon name="hero-circle-stack" class="w-5 h-5" />
+            <span class="ms-3">Database</span>
+          </.link>
+        </li>
+        <li>
+          <.link
+            navigate="/hub/adapters"
+            class={sidebar_link_classes(assigns, "/hub/adapters", [:adapters])}
+          >
+            <.icon name="hero-puzzle-piece" class="w-5 h-5" />
+            <span class="ms-3">Adapters</span>
+          </.link>
+        </li>
+        <li>
+          <.link
+            navigate="/hub/kernel/routes"
+            class={sidebar_link_classes(assigns, "/hub/kernel/routes", [:routes_diagnostics])}
+          >
+            <.icon name="hero-map" class="w-5 h-5" />
+            <span class="ms-3">Routes</span>
+          </.link>
+        </li>
+        <li>
+          <.link
+            navigate="/hub/kernel/settings"
+            class={sidebar_link_classes(assigns, "/hub/kernel/settings", [:kernel_settings])}
+          >
+            <.icon name="hero-adjustments-horizontal" class="w-5 h-5" />
+            <span class="ms-3">Settings</span>
+          </.link>
+        </li>
+      </ul>
+    </div>
   </div>
 </aside>
 

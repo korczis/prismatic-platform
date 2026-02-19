@@ -99,7 +99,7 @@ defmodule PrismaticWeb.Components.Navigation do
           </.link>
 
           <%!-- Primary Navigation Links with active states --%>
-          <div class="hidden md:flex items-center space-x-1">
+          <div class="hidden lg:flex items-center space-x-1">
             <.link
               navigate="/hub/dd"
               class={topbar_link_classes(assigns, "/hub/dd", [:dd, :due_diligence])}
@@ -115,6 +115,13 @@ defmodule PrismaticWeb.Components.Navigation do
               <span>OSINT</span>
             </.link>
             <.link
+              navigate="/hub/perimeter"
+              class={topbar_link_classes(assigns, "/hub/perimeter", [:perimeter, :perimeter_assets, :perimeter_compliance, :perimeter_easm])}
+            >
+              <.icon name="hero-shield-check" class="w-4 h-4" />
+              <span>Perimeter</span>
+            </.link>
+            <.link
               navigate="/labs"
               class={topbar_link_classes(assigns, "/labs", [:labs])}
             >
@@ -122,25 +129,63 @@ defmodule PrismaticWeb.Components.Navigation do
               <span>Labs</span>
             </.link>
             <.link
-              navigate="/hub/academy"
-              class={topbar_link_classes(assigns, "/hub/academy", [:academy])}
-            >
-              <.icon name="hero-academic-cap" class="w-4 h-4" />
-              <span>Academy</span>
-            </.link>
-            <.link
-              navigate="/hub/api"
-              class={topbar_link_classes(assigns, "/hub/api", [:api])}
-            >
-              <.icon name="hero-cube-transparent" class="w-4 h-4" />
-              <span>API</span>
-            </.link>
-            <.link
               navigate="/hub/llm/dashboard"
               class={topbar_link_classes(assigns, "/hub/llm", [:llm])}
             >
               <.icon name="hero-cpu-chip" class="w-4 h-4" />
-              <span>Agents</span>
+              <span>LLM</span>
+            </.link>
+            <.link
+              navigate="/hub/ops/center"
+              class={topbar_link_classes(assigns, "/hub/ops", [:ops, :ops_center])}
+            >
+              <.icon name="hero-cog-6-tooth" class="w-4 h-4" />
+              <span>Ops</span>
+            </.link>
+            <.link
+              navigate="/hub/health-dashboard"
+              class={topbar_link_classes(assigns, "/hub/health-dashboard", [:health_dashboard, :observability, :telemetry])}
+            >
+              <.icon name="hero-heart" class="w-4 h-4" />
+              <span>Health</span>
+            </.link>
+            <.link
+              navigate="/hub/dashboard"
+              class={topbar_link_classes(assigns, "/hub/dashboard", [:dashboard])}
+            >
+              <.icon name="hero-squares-2x2" class="w-4 h-4" />
+              <span>Apps</span>
+            </.link>
+          </div>
+          <%!-- Condensed nav for medium screens --%>
+          <div class="hidden md:flex lg:hidden items-center space-x-1">
+            <.link
+              navigate="/hub/dd"
+              class={topbar_link_classes(assigns, "/hub/dd", [:dd, :due_diligence])}
+            >
+              <.icon name="hero-document-magnifying-glass" class="w-4 h-4" />
+              <span>DD</span>
+            </.link>
+            <.link
+              navigate="/hub/osint"
+              class={topbar_link_classes(assigns, "/hub/osint", [:osint])}
+            >
+              <.icon name="hero-eye" class="w-4 h-4" />
+              <span>OSINT</span>
+            </.link>
+            <.link
+              navigate="/hub/perimeter"
+              class={topbar_link_classes(assigns, "/hub/perimeter", [:perimeter])}
+            >
+              <.icon name="hero-shield-check" class="w-4 h-4" />
+              <span>Perimeter</span>
+            </.link>
+            <.link
+              navigate="/hub/ops/center"
+              class={topbar_link_classes(assigns, "/hub/ops", [:ops])}
+            >
+              <.icon name="hero-cog-6-tooth" class="w-4 h-4" />
+              <span>Ops</span>
             </.link>
             <.link
               navigate="/hub/dashboard"
