@@ -445,7 +445,7 @@ Elixir library for computational parallel flows. Built on [GenStage](#genstage).
 TailwindCSS component library for UI. Mandatory for all Prismatic UI development. Professional design system. **See also**: [TailwindCSS](#tailwindcss)
 
 ### Fly.io
-Deployment platform for Prismatic. Environments: staging (`prismatic-staging.fly.dev`), production (`prismatic.fly.dev`). **See also**: [GitLab CI/CD](#gitlab-cicd)
+Deployment platform for Prismatic. Environments: staging (`prismatic-staging.fly.dev`), production (`prismatic-prod.fly.dev`). **See also**: [GitLab CI/CD](#gitlab-cicd)
 
 ### Formal Verification
 The application of rigorous mathematical methods and tools to prove the correctness of software or hardware systems. In AI, it involves mathematically proving certain safety or behavioral properties of AI systems. **See also**: [prismatic_ai_alignment_core](#prismatic_ai_alignment_core), [Lean4](#lean4), [Prolog](#prolog), [AI Safety](#ai-safety)

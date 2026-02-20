@@ -50,7 +50,7 @@ upstream prismatic_api {
 
 server {
     listen 443 ssl http2;
-    server_name prismatic.fly.dev;
+    server_name prismatic-prod.fly.dev;
 
     ssl_certificate /etc/ssl/certs/prismatic.pem;
     ssl_certificate_key /etc/ssl/private/prismatic.key;

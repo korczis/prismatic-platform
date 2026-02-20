@@ -14,7 +14,7 @@
 1. **Check Platform Status**:
    ```bash
    # Basic health check
-   curl -f https://prismatic.fly.dev/health || echo "MAIN DOWN"
+   curl -f https://prismatic-prod.fly.dev/health || echo "MAIN DOWN"
    curl -f https://prismatic-staging.fly.dev/health || echo "STAGING DOWN"
 
    # Check external dependencies
@@ -105,7 +105,7 @@ grep -E "(FeatureFlags|Phoenix.PubSub|Database|Redis|Meilisearch)" logs.txt
 **Diagnosis Commands**:
 ```bash
 # Check response times
-curl -w "Time: %{time_total}s\n" -o /dev/null https://prismatic.fly.dev/health
+curl -w "Time: %{time_total}s\n" -o /dev/null https://prismatic-prod.fly.dev/health
 
 # Check database performance
 psql $DATABASE_URL -c "
@@ -226,19 +226,19 @@ git push origin main
 fly logs --app prismatic
 
 # Verify deployment
-curl https://prismatic.fly.dev/health/deep
+curl https://prismatic-prod.fly.dev/health/deep
 ```
 
 **Step 3: Post-Deployment Verification**
 ```bash
 # Health checks (all must return 200)
-curl -f https://prismatic.fly.dev/health
-curl -f https://prismatic.fly.dev/health/deep
-curl -f https://prismatic.fly.dev/health/storage
-curl -f https://prismatic.fly.dev/health/agents
+curl -f https://prismatic-prod.fly.dev/health
+curl -f https://prismatic-prod.fly.dev/health/deep
+curl -f https://prismatic-prod.fly.dev/health/storage
+curl -f https://prismatic-prod.fly.dev/health/agents
 
 # Performance verification
-curl -w "Response time: %{time_total}s\n" https://prismatic.fly.dev/
+curl -w "Response time: %{time_total}s\n" https://prismatic-prod.fly.dev/
 
 # Database migration check
 fly ssh console --app prismatic -C "mix ecto.migrations"
@@ -339,7 +339,7 @@ fly secrets set OPENAI_API_KEY="sk-new-key..." --app prismatic
 fly machine restart --app prismatic
 
 # 4. Verify new key works
-curl https://prismatic.fly.dev/health/deep
+curl https://prismatic-prod.fly.dev/health/deep
 ```
 
 ### Configuration Management
@@ -494,10 +494,10 @@ GET /health/mcp
 ```bash
 # Automated monitoring (set up external service)
 # Check every 30 seconds:
-curl -f https://prismatic.fly.dev/health || alert_team
+curl -f https://prismatic-prod.fly.dev/health || alert_team
 
 # Deep check every 5 minutes:
-curl -f https://prismatic.fly.dev/health/deep || alert_team
+curl -f https://prismatic-prod.fly.dev/health/deep || alert_team
 ```
 
 ### System Metrics
@@ -620,7 +620,7 @@ curl -f http://localhost:4000/health
 curl -f http://localhost:7700/health  # Meilisearch if local
 
 # Check DNS resolution
-nslookup prismatic.fly.dev
+nslookup prismatic-prod.fly.dev
 ```
 
 ### Common Issues & Solutions
@@ -743,7 +743,7 @@ fly secrets set SECRET_KEY_BASE="$SECRET_KEY_BASE" --app prismatic
 fly machine restart --app prismatic
 
 # 5. Verify all services operational
-curl https://prismatic.fly.dev/health/deep
+curl https://prismatic-prod.fly.dev/health/deep
 ```
 
 ## Contact Information

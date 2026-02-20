@@ -37,7 +37,7 @@ Project Names:
 
 Internal URLs:
   - "http://localhost:4000"
-  - "prismatic.fly.dev"
+  - "prismatic-prod.fly.dev"
   - "prismatic-staging.fly.dev"
   replacement: Generic URL or remove
 
@@ -129,7 +129,7 @@ prismatic-platform -> {project-name}
 
 # URL Replacement
 http://localhost:4000 -> http://localhost:{port}
-prismatic.fly.dev -> yourapp.example.com
+prismatic-prod.fly.dev -> yourapp.example.com
 
 # Command Replacement (per language)
 Elixir → Python:

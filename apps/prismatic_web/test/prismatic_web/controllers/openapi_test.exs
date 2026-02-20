@@ -89,7 +89,7 @@ defmodule PrismaticWeb.OpenApiTest do
       assert localhost_server
 
       # Should include production server
-      prod_server = Enum.find(servers, &String.contains?(&1["url"], "prismatic.fly.dev"))
+      prod_server = Enum.find(servers, &String.contains?(&1["url"], "prismatic-prod.fly.dev"))
       assert prod_server
     end
 

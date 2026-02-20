@@ -133,7 +133,7 @@ The `%Plug.Conn{}` struct carries the entire request context through the pipelin
 
 ```elixir
 %Plug.Conn{
-  host: "prismatic.fly.dev",
+  host: "prismatic-prod.fly.dev",
   method: "GET",
   path_info: ["api", "v1", "assets"],
   query_params: %{"type" => "domain"},
@@ -170,7 +170,7 @@ defmodule PrismaticWeb.Plugs.CorsPolicy do
   @impl true
   def init(opts) do
     %{
-      allowed_origins: Keyword.get(opts, :origins, ["https://prismatic.fly.dev"]),
+      allowed_origins: Keyword.get(opts, :origins, ["https://prismatic-prod.fly.dev"]),
       allowed_methods: Keyword.get(opts, :methods, ["GET", "POST", "PUT", "DELETE"]),
       max_age: Keyword.get(opts, :max_age, 86400),
       origin_regex: opts |> Keyword.get(:origin_pattern, ".*") |> Regex.compile!()

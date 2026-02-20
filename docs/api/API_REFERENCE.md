@@ -48,7 +48,7 @@ The Prismatic Platform API provides programmatic access to all platform capabili
 ### Base URLs
 
 ```
-Production:  https://prismatic.fly.dev
+Production:  https://prismatic-prod.fly.dev
 Staging:     https://prismatic-staging.fly.dev
 Development: http://localhost:4000
 ```
@@ -1257,7 +1257,7 @@ class PrismaticClient:
         return response.json()
 
 # Usage
-client = PrismaticClient('https://prismatic.fly.dev', 'cer_live_xxx')
+client = PrismaticClient('https://prismatic-prod.fly.dev', 'cer_live_xxx')
 result = client.screen_employee('Jan Novak', position='IT Admin')
 ```
 
@@ -1298,7 +1298,7 @@ class PrismaticClient {
 }
 
 // Usage
-const client = new PrismaticClient('https://prismatic.fly.dev', 'cer_live_xxx');
+const client = new PrismaticClient('https://prismatic-prod.fly.dev', 'cer_live_xxx');
 const result = await client.screenEmployee({ name: 'Jan Novak', position: 'IT Admin' });
 ```
 
@@ -1306,16 +1306,16 @@ const result = await client.screenEmployee({ name: 'Jan Novak', position: 'IT Ad
 
 ```bash
 # Health check
-curl https://prismatic.fly.dev/api/health
+curl https://prismatic-prod.fly.dev/api/health
 
 # CER Employee Screening
-curl -X POST https://prismatic.fly.dev/api/cer/screen \
+curl -X POST https://prismatic-prod.fly.dev/api/cer/screen \
   -H "X-API-Key: cer_live_xxx" \
   -H "Content-Type: application/json" \
   -d '{"name": "Jan Novak", "position": "IT Admin"}'
 
 # Start Investigation
-curl -X POST https://prismatic.fly.dev/api/investigations \
+curl -X POST https://prismatic-prod.fly.dev/api/investigations \
   -H "Authorization: Bearer eyJ..." \
   -H "Content-Type: application/json" \
   -d '{"subject": "REDACTED s.r.o."}'
@@ -1327,7 +1327,7 @@ curl -X POST https://prismatic.fly.dev/api/investigations \
 
 Access the interactive Swagger UI at:
 - **Development**: http://localhost:4000/swaggerui
-- **Production**: https://prismatic.fly.dev/swaggerui
+- **Production**: https://prismatic-prod.fly.dev/swaggerui
 
 OpenAPI specification available at:
 - **JSON**: `/api/openapi`

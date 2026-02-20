@@ -676,7 +676,7 @@ The proposed implementation strategy leverages existing strengths while adding s
 
 The 25 ADRs (ADR-002 through ADR-027) provide detailed implementation guidance that will enhance functionality, support self-development through the ADR system, and create a tested, integrated, and useful platform for continuous improvement.
 
-The self-implementation approach ensures compatibility with the existing ADR system at https://prismatic.fly.dev/kernel/adr while providing comprehensive architectural guidance for all implementation phases.
+The self-implementation approach ensures compatibility with the existing ADR system at https://prismatic-prod.fly.dev/kernel/adr while providing comprehensive architectural guidance for all implementation phases.
 
 **Next Steps**: Proceed with Phase 1 implementation following the detailed ADR specifications and implementation strategy outlined in this comprehensive assessment.
 

@@ -167,7 +167,7 @@ Server error during processing:
 
 ```bash
 # Successful upload
-curl -X POST https://prismatic.fly.dev/api/cer/reports/upload \
+curl -X POST https://prismatic-prod.fly.dev/api/cer/reports/upload \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer ***REMOVED***" \
   -d '{
@@ -192,7 +192,7 @@ curl -X POST https://prismatic.fly.dev/api/cer/reports/upload \
 ### HTTPie
 
 ```bash
-http POST https://prismatic.fly.dev/api/cer/reports/upload \
+http POST https://prismatic-prod.fly.dev/api/cer/reports/upload \
   Authorization:"Bearer ***REMOVED***" \
   case_id="20251208T182533-SUP-60779713" \
   ico="60779713" \
@@ -226,7 +226,7 @@ payload = %{
   }
 }
 
-case Req.post("https://prismatic.fly.dev/api/cer/reports/upload",
+case Req.post("https://prismatic-prod.fly.dev/api/cer/reports/upload",
   json: payload,
   headers: [{"authorization", "Bearer #{upload_api_key}"}]
 ) do
@@ -262,7 +262,7 @@ Enable upload and configure API key:
 # .env
 CER_UPLOAD_ENABLED=true
 CER_UPLOAD_API_KEY=your-secure-api-key-here
-CER_UPLOAD_URL=https://prismatic.fly.dev/api/cer/reports/upload
+CER_UPLOAD_URL=https://prismatic-prod.fly.dev/api/cer/reports/upload
 ```
 
 ## Integration with mix cer.audit

@@ -363,7 +363,7 @@ jobs:
       (needs.staging-validation.result == 'success' || needs.pre-deployment-checks.outputs.is-rollback == 'true' || github.event.inputs.force_deploy == 'true')
     environment:
       name: production
-      url: https://prismatic.fly.dev
+      url: https://prismatic-prod.fly.dev
 
     steps:
     - name: Checkout code
@@ -425,7 +425,7 @@ jobs:
         for i in {1..20}; do
           echo "Production health check $i/20..."
 
-          if ! curl -f https://prismatic.fly.dev/api/health; then
+          if ! curl -f https://prismatic-prod.fly.dev/api/health; then
             echo "❌ Production health check failed!"
             echo "🚨 INITIATING AUTOMATIC ROLLBACK"
             flyctl releases rollback --app prismatic-production
@@ -444,14 +444,14 @@ jobs:
         echo "🧪 Running production smoke tests..."
 
         # Critical functionality tests
-        curl -f https://prismatic.fly.dev/api/health
+        curl -f https://prismatic-prod.fly.dev/api/health
         echo "✅ API health check"
 
-        curl -f https://prismatic.fly.dev/dashboard
+        curl -f https://prismatic-prod.fly.dev/dashboard
         echo "✅ Dashboard accessibility"
 
         # Database connectivity test
-        curl -f https://prismatic.fly.dev/api/status
+        curl -f https://prismatic-prod.fly.dev/api/status
         echo "✅ Database connectivity"
 
     - name: Performance validation
@@ -459,7 +459,7 @@ jobs:
         echo "📊 Validating production performance..."
 
         # Response time check
-        RESPONSE_TIME=$(curl -o /dev/null -s -w '%{time_total}' https://prismatic.fly.dev/api/health)
+        RESPONSE_TIME=$(curl -o /dev/null -s -w '%{time_total}' https://prismatic-prod.fly.dev/api/health)
         echo "Response time: ${RESPONSE_TIME}s"
 
         if (( $(echo "$RESPONSE_TIME > 5.0" | bc -l) )); then
@@ -498,7 +498,7 @@ jobs:
         for i in {1..30}; do
           echo "Extended monitoring check $i/30 (1-minute intervals)..."
 
-          if ! curl -f https://prismatic.fly.dev/api/health; then
+          if ! curl -f https://prismatic-prod.fly.dev/api/health; then
             echo "❌ Production health degraded during monitoring!"
             echo "🚨 Alert: Manual intervention may be required"
             # In a real scenario, this would trigger alerts

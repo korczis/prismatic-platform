@@ -19,7 +19,7 @@ The command enforces a strict deployment protocol: all staging tests must have p
 
 This command operates under the **L4** authority level -- the highest non-SUPREME authority in the platform hierarchy -- reflecting the critical nature of production deployments. It is executed by the `fly-io-deployment-agent` agent and is part of the platform's 216-command slash command [registry](@/glossary/registry-otp.md), built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. The L4 authority requirement ensures that only authorized operators can trigger production deployments, and that every deployment is traceable and auditable.
 
-The Prismatic Platform runs on Fly.io's global edge infrastructure, with the production application accessible at `prismatic.fly.dev` and the staging environment at `prismatic-staging.fly.dev`. Deployments use Fly.io's rolling update strategy by default, which replaces instances gradually to maintain availability during the transition. The command also supports manual rollback control for situations where automatic rollback is insufficient.
+The Prismatic Platform runs on Fly.io's global edge infrastructure, with the production application accessible at `prismatic-prod.fly.dev` and the staging environment at `prismatic-staging.fly.dev`. Deployments use Fly.io's rolling update strategy by default, which replaces instances gradually to maintain availability during the transition. The command also supports manual rollback control for situations where automatic rollback is insufficient.
 
 ## Architecture
 
@@ -64,7 +64,7 @@ STABILIZATION MONITORING
 | Component | Staging | Production |
 |-----------|---------|------------|
 | **App Name** | prismatic-staging | prismatic |
-| **URL** | prismatic-staging.fly.dev | prismatic.fly.dev |
+| **URL** | prismatic-staging.fly.dev | prismatic-prod.fly.dev |
 | **Config** | fly.staging.toml | fly.toml |
 | **Health Endpoint** | /health | /health |
 | **Deploy Strategy** | Rolling | Rolling |
@@ -277,7 +277,7 @@ deploy_production:
     - flyctl deploy --config fly.toml --strategy rolling
   environment:
     name: production
-    url: https://prismatic.fly.dev
+    url: https://prismatic-prod.fly.dev
   when: manual
   only:
     - tags
@@ -315,7 +315,7 @@ defmodule PrismaticDeploy.PerformanceCheck do
 
     Enum.each(endpoints, fn path ->
       {time_ms, _response} = :timer.tc(fn ->
-        HTTPoison.get!("https://prismatic.fly.dev#{path}")
+        HTTPoison.get!("https://prismatic-prod.fly.dev#{path}")
       end)
 
       time_ms = div(time_ms, 1000)

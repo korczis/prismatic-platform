@@ -146,7 +146,7 @@ Deployment Issue Detected
 1. **Identify Target Version** (30 seconds)
    ```bash
    # Get current version
-   curl https://prismatic.fly.dev/api/version
+   curl https://prismatic-prod.fly.dev/api/version
 
    # Get last known good version
    mix run -e "IO.puts(PrismaticWeb.Deploy.get_current_version())"
@@ -170,7 +170,7 @@ Deployment Issue Detected
    fly status --app prismatic
 
    # Verify health endpoint
-   curl https://prismatic.fly.dev/health
+   curl https://prismatic-prod.fly.dev/health
    ```
 
 4. **Run Health Checks** (1 minute)
@@ -348,7 +348,7 @@ Complete ALL checks before declaring rollback successful:
 
 - [ ] **Health Endpoint** - /health returns 200 OK
   ```bash
-  curl -f https://prismatic.fly.dev/health
+  curl -f https://prismatic-prod.fly.dev/health
   ```
 
 #### Application Functionality (30 seconds)
@@ -389,8 +389,8 @@ mix run -e "
 "
 
 # Quick smoke test
-curl -f https://prismatic.fly.dev/health && \
-curl -f https://prismatic.fly.dev/api/version && \
+curl -f https://prismatic-prod.fly.dev/health && \
+curl -f https://prismatic-prod.fly.dev/api/version && \
 echo "✅ Smoke test passed"
 ```
 
@@ -515,7 +515,7 @@ fly ssh console --app prismatic -C "ps aux | grep beam"
 fly apps restart prismatic
 
 # Verify health after restart
-curl https://prismatic.fly.dev/health
+curl https://prismatic-prod.fly.dev/health
 
 # If still failing, escalate to L2
 ```

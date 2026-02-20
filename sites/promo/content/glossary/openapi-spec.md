@@ -279,7 +279,7 @@ defmodule PrismaticApi.ApiSpec do
       },
       servers: [
         %OpenApiSpex.Server{url: "http://localhost:4004", description: "Development"},
-        %OpenApiSpex.Server{url: "https://prismatic.fly.dev", description: "Production"}
+        %OpenApiSpex.Server{url: "https://prismatic-prod.fly.dev", description: "Production"}
       ],
       paths: generate_paths(),
       components: generate_components()

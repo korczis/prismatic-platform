@@ -31,7 +31,7 @@ overview:
 
   deployment:
     platform: "Fly.io"
-    url: "https://sig-prismatic.fly.dev"
+    url: "https://sig-prismatic-prod.fly.dev"
 
 # ═══════════════════════════════════════════════════════════════
 # ARCHITECTURE DEEP DIVE

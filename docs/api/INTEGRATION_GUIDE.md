@@ -28,7 +28,7 @@ Contact the Prismatic team to receive:
 
 ```bash
 # Health check (no auth required)
-curl https://prismatic.fly.dev/api/health
+curl https://prismatic-prod.fly.dev/api/health
 
 # Expected response:
 {
@@ -53,7 +53,7 @@ from datetime import datetime
 class CERClient:
     """Client for Critical Entity Resilience API."""
 
-    def __init__(self, api_key: str, base_url: str = "https://prismatic.fly.dev"):
+    def __init__(self, api_key: str, base_url: str = "https://prismatic-prod.fly.dev"):
         self.api_key = api_key
         self.base_url = base_url
         self.session = requests.Session()
@@ -211,7 +211,7 @@ class InvestigationClient {
 // Usage
 async function runDueDiligence() {
   const client = new InvestigationClient(
-    'https://prismatic.fly.dev',
+    'https://prismatic-prod.fly.dev',
     '***REMOVED***'
   );
 
@@ -243,13 +243,13 @@ For B2B website visitor identification.
 // Frontend: Tracker Installation
 // Add to your website's <head>
 const script = document.createElement('script');
-script.src = 'https://prismatic.fly.dev/api/v1/visitor-intelligence/tracker.js';
+script.src = 'https://prismatic-prod.fly.dev/api/v1/visitor-intelligence/tracker.js';
 script.async = true;
 document.head.appendChild(script);
 
 // Backend: Retrieve Visitor Data
 async function getVisitors(apiKey) {
-  const response = await fetch('https://prismatic.fly.dev/api/v1/visitors', {
+  const response = await fetch('https://prismatic-prod.fly.dev/api/v1/visitors', {
     headers: {
       'X-API-Key': apiKey
     }
@@ -274,7 +274,7 @@ async function getVisitors(apiKey) {
 // Get detailed visitor profile
 async function getVisitorDetails(apiKey, sessionId) {
   const response = await fetch(
-    `https://prismatic.fly.dev/api/v1/visitors/${sessionId}`,
+    `https://prismatic-prod.fly.dev/api/v1/visitors/${sessionId}`,
     { headers: { 'X-API-Key': apiKey } }
   );
 
@@ -308,7 +308,7 @@ from typing import Any, Dict, List
 class MCPClient:
     """Client for Model Context Protocol integration."""
 
-    def __init__(self, api_key: str, base_url: str = "https://prismatic.fly.dev"):
+    def __init__(self, api_key: str, base_url: str = "https://prismatic-prod.fly.dev"):
         self.api_key = api_key
         self.base_url = base_url
         self.session = requests.Session()
@@ -641,8 +641,8 @@ def create_secure_session():
 
 ### Documentation
 - **API Reference**: `/docs/api/API_REFERENCE.md`
-- **OpenAPI Spec**: `https://prismatic.fly.dev/api/openapi`
-- **Swagger UI**: `https://prismatic.fly.dev/swaggerui`
+- **OpenAPI Spec**: `https://prismatic-prod.fly.dev/api/openapi`
+- **Swagger UI**: `https://prismatic-prod.fly.dev/swaggerui`
 
 ### Support Channels
 - **GitHub Issues**: Report bugs and feature requests

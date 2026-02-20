@@ -98,7 +98,7 @@ defmodule PrismaticWeb.Endpoint do
   socket "/socket", PrismaticWeb.UserSocket,
     websocket: [
       timeout: 45_000,
-      check_origin: ["https://prismatic.fly.dev"]
+      check_origin: ["https://prismatic-prod.fly.dev"]
     ],
     longpoll: false
 end
@@ -169,7 +169,7 @@ WebSocket performance on the BEAM is exceptionally efficient due to the lightwei
 # WebSocket endpoint configuration
 config :prismatic_web, PrismaticWeb.Endpoint,
   url: [host: "localhost"],
-  check_origin: ["https://prismatic.fly.dev", "https://prismatic-reality.com"]
+  check_origin: ["https://prismatic-prod.fly.dev", "https://prismatic-reality.com"]
 
 # Socket-level configuration in Endpoint module
 socket "/live", Phoenix.LiveView.Socket,

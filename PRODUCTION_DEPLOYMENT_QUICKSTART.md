@@ -71,7 +71,7 @@ OPENAI_API_KEY=sk-...
 ANTHROPIC_API_KEY=sk-ant-...
 
 # Set production host
-PHX_HOST=prismatic.fly.dev
+PHX_HOST=prismatic-prod.fly.dev
 ```
 
 ### Validate Configuration
@@ -115,9 +115,9 @@ DEPLOYMENT COMPLETE - PRODUCTION LIVE
 ✅ Production environment deployed successfully!
 
 PRODUCTION URLS:
-  Main App:       https://prismatic.fly.dev
-  Health:         https://prismatic.fly.dev/health
-  Stripe Webhook: https://prismatic.fly.dev/webhooks/stripe
+  Main App:       https://prismatic-prod.fly.dev
+  Health:         https://prismatic-prod.fly.dev/health
+  Stripe Webhook: https://prismatic-prod.fly.dev/webhooks/stripe
 
 DEPLOYMENT METRICS:
   Machines:       2 (high availability)
@@ -140,7 +140,7 @@ REVENUE & COST SAVINGS ENABLED:
 
 1. Go to: https://dashboard.stripe.com/webhooks
 2. Click "Add endpoint"
-3. Enter URL: `https://prismatic.fly.dev/webhooks/stripe`
+3. Enter URL: `https://prismatic-prod.fly.dev/webhooks/stripe`
 4. Select events:
    - `customer.subscription.created`
    - `customer.subscription.updated`
@@ -195,11 +195,11 @@ fly dashboard -a prismatic-production
 
 ```bash
 # Health endpoint
-curl https://prismatic.fly.dev/health
+curl https://prismatic-prod.fly.dev/health
 # ✅ Expected: {"status":"ok"}
 
 # Database health
-curl https://prismatic.fly.dev/api/health/database
+curl https://prismatic-prod.fly.dev/api/health/database
 # ✅ Expected: {"status":"ok","database":"connected"}
 
 # Application status
@@ -303,7 +303,7 @@ fly ssh console -a prismatic-production \
 
 **Verify webhook URL**:
 - Dashboard: https://dashboard.stripe.com/webhooks
-- URL: `https://prismatic.fly.dev/webhooks/stripe`
+- URL: `https://prismatic-prod.fly.dev/webhooks/stripe`
 
 **Check webhook secret**:
 ```bash

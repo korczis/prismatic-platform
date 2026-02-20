@@ -771,7 +771,7 @@ deploy:production:
     - fly deploy --config fly.production.toml
   environment:
     name: production
-    url: https://prismatic.fly.dev
+    url: https://prismatic-prod.fly.dev
   only:
     - main
   when: manual  # Require manual approval

@@ -63,7 +63,7 @@ The Asset Inventory Layer catalogs all cloud resources across Fly.io deployments
 
 The Infrastructure domain encompasses all operational concerns for the Prismatic Platform's cloud presence. The Cloud Security Specialist focuses specifically on the security posture of cloud infrastructure, ensuring that deployment configurations, network policies, secret management, and access controls meet the platform's security standards. This agent works at the infrastructure layer where misconfiguration can expose the entire platform to compromise.
 
-The security posture must account for the platform's multi-tenant architecture. Prismatic operates across staging (`prismatic-staging.fly.dev`) and production (`prismatic.fly.dev`) environments, each with separate security boundaries. Cross-environment access is restricted, and production secrets are never accessible from staging environments.
+The security posture must account for the platform's multi-tenant architecture. Prismatic operates across staging (`prismatic-staging.fly.dev`) and production (`prismatic-prod.fly.dev`) environments, each with separate security boundaries. Cross-environment access is restricted, and production secrets are never accessible from staging environments.
 
 The domain intersects with compliance requirements from multiple regulatory frameworks. The NIS2 Directive (EU 2022/2555) mandates specific infrastructure security controls for essential service providers. The Czech ZKB regulation (264/2025 Sb.) adds jurisdiction-specific requirements. GDPR governs the handling of any personal data processed by the platform. The Cloud Security Specialist maps infrastructure controls to all applicable regulatory requirements, maintaining evidence that satisfies compliance audits.
 

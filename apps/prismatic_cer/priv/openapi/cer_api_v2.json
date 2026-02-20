@@ -19,7 +19,7 @@
       "description": "Development server"
     },
     {
-      "url": "https://prismatic.fly.dev",
+      "url": "https://prismatic-prod.fly.dev",
       "description": "Production server"
     }
   ],

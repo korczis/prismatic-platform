@@ -42,7 +42,7 @@ config :prismatic, PrismaticStorage.Repo,
   ssl_opts: [
     verify: :verify_peer,
     cacertfile: CAStore.file_path(),
-    server_name_indication: ~c"db.prismatic.fly.dev",
+    server_name_indication: ~c"db.prismatic-prod.fly.dev",
     versions: [:"tlsv1.3", :"tlsv1.2"],
     customize_hostname_check: [
       match_fun: :public_key.pkix_verify_hostname_match_fun(:https)

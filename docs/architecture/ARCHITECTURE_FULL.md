@@ -363,7 +363,7 @@ LiveView re-render → UI refresh
 * Deployment: Fly.io
 
   * `staging`: `https://prismatic-staging.fly.dev`
-  * `production`: `https://prismatic.fly.dev`
+  * `production`: `https://prismatic-prod.fly.dev`
 * Storage: PostgreSQL + Meilisearch + Redis (edge)
 * Monitoring: Telemetry + LiveView Dashboard
 

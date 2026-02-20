@@ -6,7 +6,7 @@ You are working on **Prismatic Platform**, an enterprise Elixir umbrella app wit
 - **Backend**: Elixir 1.19+, Phoenix, OTP (GenServer, Supervisor, GenStage, Flow, Broadway)
 - **Frontend**: Phoenix LiveView, TailwindCSS, Flowbite components
 - **Storage**: PostgreSQL, ETS, Redis, Meilisearch, KuzuDB (graph)
-- **Deploy**: Fly.io (staging: prismatic-staging.fly.dev, prod: prismatic.fly.dev)
+- **Deploy**: Fly.io (staging: prismatic-staging.fly.dev, prod: prismatic-prod.fly.dev)
 
 ## Quality Gates (MANDATORY)
 

@@ -227,7 +227,7 @@ mix run test_decision_layer_local.exs
 ./test_jwt_extensions_staging.sh
 
 # Production verification (should be OFF)
-curl https://prismatic.fly.dev/api/v1/analyze_jwt
+curl https://prismatic-prod.fly.dev/api/v1/analyze_jwt
 # Expected: extensions.decision_layer absent
 ```
 

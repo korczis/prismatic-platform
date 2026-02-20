@@ -130,7 +130,7 @@ fly_io_configuration:
 
   environment:
     staging: "https://prismatic-staging.fly.dev"
-    production: "https://prismatic.fly.dev"
+    production: "https://prismatic-prod.fly.dev"
 ```
 
 ### GitLab CI/CD
@@ -183,7 +183,7 @@ gitlab_ci_configuration:
     production:
       trigger: "manual"
       environment: "production"
-      url: "https://prismatic.fly.dev"
+      url: "https://prismatic-prod.fly.dev"
       protection: "protected_branch_only"
 ```
 
@@ -897,7 +897,7 @@ resource "fly_machine" "web" {
     }
 
     env = {
-      PHX_HOST = "prismatic.fly.dev"
+      PHX_HOST = "prismatic-prod.fly.dev"
       PORT     = "4000"
     }
 
@@ -1029,7 +1029,7 @@ fly deploy --config fly.staging.toml      # Staging
 fly ssh console -a prismatic -C "/app/bin/migrate"
 
 # Health check
-curl https://prismatic.fly.dev/health
+curl https://prismatic-prod.fly.dev/health
 
 # Rollback
 fly releases --app prismatic

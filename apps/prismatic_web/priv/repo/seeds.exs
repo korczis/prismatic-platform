@@ -236,6 +236,6 @@ Enum.each(sample_operations, fn attrs ->
 end)
 
 IO.puts("\n🎯 Database seeded with #{length(sample_operations)} sample operations")
-IO.puts("🔗 Test at: https://prismatic.fly.dev/ops")
-IO.puts("🔒 Black Ops at: https://prismatic.fly.dev/ops/black")
+IO.puts("🔗 Test at: https://prismatic-prod.fly.dev/ops")
+IO.puts("🔒 Black Ops at: https://prismatic-prod.fly.dev/ops/black")
 IO.puts("👤 Test user: test@example.com")

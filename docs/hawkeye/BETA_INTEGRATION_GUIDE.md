@@ -25,7 +25,7 @@ Your beta account includes:
 - **API Key**: Your unique identifier (starts with `hk_`)
 - **API Secret**: Your authentication secret (starts with `hks_`) - Keep this secure!
 - **Beacon Script ID**: Your unique beacon identifier
-- **Dashboard URL**: https://prismatic.fly.dev/hawkeye
+- **Dashboard URL**: https://prismatic-prod.fly.dev/hawkeye
 
 ### Account Tiers and Limits
 
@@ -52,7 +52,7 @@ Add this script to your website's `<head>` section:
 <script>
   (function() {
     var script = document.createElement('script');
-    script.src = 'https://prismatic.fly.dev/beacon/YOUR_BEACON_ID/beacon.js';
+    script.src = 'https://prismatic-prod.fly.dev/beacon/YOUR_BEACON_ID/beacon.js';
     script.async = true;
     script.setAttribute('data-api-key', 'YOUR_API_KEY');
     script.setAttribute('data-domain', window.location.hostname);
@@ -112,7 +112,7 @@ Content-Type: application/json
 ### Example cURL Request
 
 ```bash
-curl -X GET "https://prismatic.fly.dev/api/hawkeye/sessions" \
+curl -X GET "https://prismatic-prod.fly.dev/api/hawkeye/sessions" \
   -H "X-API-Key: YOUR_API_KEY" \
   -H "X-API-Secret: YOUR_API_SECRET" \
   -H "Content-Type: application/json"
@@ -121,7 +121,7 @@ curl -X GET "https://prismatic.fly.dev/api/hawkeye/sessions" \
 ### Example JavaScript Request
 
 ```javascript
-const response = await fetch('https://prismatic.fly.dev/api/hawkeye/sessions', {
+const response = await fetch('https://prismatic-prod.fly.dev/api/hawkeye/sessions', {
   method: 'GET',
   headers: {
     'X-API-Key': 'YOUR_API_KEY',
@@ -139,7 +139,7 @@ const data = await response.json();
 
 ### Accessing the Dashboard
 
-1. Visit: https://prismatic.fly.dev/hawkeye
+1. Visit: https://prismatic-prod.fly.dev/hawkeye
 2. Click "API Login"
 3. Enter your API credentials:
    - API Key: `YOUR_API_KEY`
@@ -208,7 +208,7 @@ window.hawkeye?.track('test_event', {
 Test API endpoint:
 
 ```bash
-curl -X GET "https://prismatic.fly.dev/api/hawkeye/health" \
+curl -X GET "https://prismatic-prod.fly.dev/api/hawkeye/health" \
   -H "X-API-Key: YOUR_API_KEY" \
   -H "X-API-Secret: YOUR_API_SECRET"
 ```
@@ -365,7 +365,7 @@ POST /api/hawkeye/webhooks
 
 1. **Email**: hawkeye-beta@prismatic.ai
 2. **Slack**: Join #hawkeye-beta channel
-3. **Documentation**: https://prismatic.fly.dev/hawkeye/docs
+3. **Documentation**: https://prismatic-prod.fly.dev/hawkeye/docs
 4. **Status Page**: https://status.prismatic.ai
 
 ### Feedback

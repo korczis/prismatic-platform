@@ -25,8 +25,8 @@
 - [ ] Environment variables set:
   - [ ] `DATABASE_URL`
   - [ ] `SECRET_KEY_BASE`
-  - [ ] `PHX_HOST` (prismatic.fly.dev)
-  - [ ] `APP_URL` (https://prismatic.fly.dev)
+  - [ ] `PHX_HOST` (prismatic-prod.fly.dev)
+  - [ ] `APP_URL` (https://prismatic-prod.fly.dev)
 
 ---
 
@@ -71,10 +71,10 @@ fly ssh console -a prismatic
 ### Step 4: Verify Endpoints
 ```bash
 # Health check
-curl https://prismatic.fly.dev/api/hawkeye/health
+curl https://prismatic-prod.fly.dev/api/hawkeye/health
 
 # Test with beta credentials (replace with actual)
-curl -X GET "https://prismatic.fly.dev/api/hawkeye/sessions" \
+curl -X GET "https://prismatic-prod.fly.dev/api/hawkeye/sessions" \
   -H "X-API-Key: YOUR_API_KEY" \
   -H "X-API-Secret: YOUR_API_SECRET"
 ```
@@ -178,8 +178,8 @@ fly ssh console -a prismatic
 - [ ] Disk space < 10%
 
 ### Dashboard Links
-- Production: https://prismatic.fly.dev/hawkeye
-- Monitoring: https://prismatic.fly.dev/hawkeye/monitoring
+- Production: https://prismatic-prod.fly.dev/hawkeye
+- Monitoring: https://prismatic-prod.fly.dev/hawkeye/monitoring
 - Fly.io Dashboard: https://fly.io/apps/prismatic
 
 ---

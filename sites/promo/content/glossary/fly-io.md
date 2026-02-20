@@ -22,7 +22,7 @@ The Prismatic Platform deploys to Fly.io with two separate environments:
 | Environment | Hostname | Regions | Deploy Trigger | Approval |
 |-------------|----------|---------|---------------|----------|
 | **Staging** | `prismatic-staging.fly.dev` | Primary: `fra` (Frankfurt) | Automatic on merge to main | None (automatic) |
-| **Production** | `prismatic.fly.dev` | Primary: `fra`, Secondary: `cdg` (Paris) | Manual trigger from CI | Required (manual gate) |
+| **Production** | `prismatic-prod.fly.dev` | Primary: `fra`, Secondary: `cdg` (Paris) | Manual trigger from CI | Required (manual gate) |
 
 ### Deployment Flow
 

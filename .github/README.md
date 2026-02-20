@@ -560,7 +560,7 @@ mix run benchmarks/my_benchmark.exs
 flyctl logs --app prismatic-production
 
 # Verify health endpoints  
-curl -f https://prismatic.fly.dev/api/health
+curl -f https://prismatic-prod.fly.dev/api/health
 
 # Manual rollback
 flyctl releases rollback --app prismatic-production

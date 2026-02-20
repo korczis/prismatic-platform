@@ -202,12 +202,12 @@ The `/perimeter` command also serves as a navigation hub within the LiveView int
 
 ```bash
 # Discover via REST API
-curl -X POST https://prismatic.fly.dev/api/v1/perimeter/discover \
+curl -X POST https://prismatic-prod.fly.dev/api/v1/perimeter/discover \
   -H "Content-Type: application/json" \
   -d '{"domain": "example.com"}'
 
 # Get current rating
-curl https://prismatic.fly.dev/api/v1/perimeter/security_rating?domain=example.com
+curl https://prismatic-prod.fly.dev/api/v1/perimeter/security_rating?domain=example.com
 ```
 
 ### Supply Chain Risk Assessment

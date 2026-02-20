@@ -167,7 +167,7 @@ iex> PrismaticCer.vet_supplier("28433203",
 mix distillery.release --upgrade
 
 # 3. Test on production
-curl -X POST https://prismatic.fly.dev/api/cer/vet \
+curl -X POST https://prismatic-prod.fly.dev/api/cer/vet \
   -H "Content-Type: application/json" \
   -d '{"ico": "28433203", "depth": "comprehensive"}'
 ```

@@ -22,7 +22,7 @@ The library provides two plug types: function plugs (simple functions that accep
 ```elixir
 %Plug.Conn{
   # Request fields (populated from the HTTP request)
-  host: "prismatic.fly.dev",
+  host: "prismatic-prod.fly.dev",
   method: "POST",
   path_info: ["api", "v1", "perimeter", "discover"],
   query_string: "",

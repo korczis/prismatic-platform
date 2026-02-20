@@ -276,8 +276,8 @@ mix rollback.drill --all --continuous --interval 604800
 mix run -e "PrismaticWeb.Health.check_all_components() |> IO.inspect()"
 
 # Quick smoke test
-curl -f https://prismatic.fly.dev/health && \
-curl -f https://prismatic.fly.dev/api/version && \
+curl -f https://prismatic-prod.fly.dev/health && \
+curl -f https://prismatic-prod.fly.dev/api/version && \
 echo "✅ Smoke test passed"
 ```
 

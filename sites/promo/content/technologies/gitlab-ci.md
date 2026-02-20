@@ -123,7 +123,7 @@ deploy_production:
     - main
   environment:
     name: production
-    url: https://prismatic.fly.dev
+    url: https://prismatic-prod.fly.dev
 ```
 
 ## Architecture
@@ -222,7 +222,7 @@ deploy_production:
     - flyctl status --app prismatic
   environment:
     name: production
-    url: https://prismatic.fly.dev
+    url: https://prismatic-prod.fly.dev
   when: manual
   only:
     - main
@@ -232,7 +232,7 @@ deploy_production:
 |-------------|-----|-----------|----------|
 | Development | Local | Manual | None |
 | Staging | prismatic-staging.fly.dev | Automatic on main | CI gates |
-| Production | prismatic.fly.dev | Manual trigger | Human + CI gates |
+| Production | prismatic-prod.fly.dev | Manual trigger | Human + CI gates |
 
 ## Configuration
 

@@ -29,7 +29,7 @@ The Prismatic Platform runs on [Elixir](@/glossary/elixir.md) releases compiled 
 
 The Primary Producer domain encompasses agents that provide core platform functionality with direct user-facing impact. The DevOps Deployment Specialist ensures that all other agents' work -- code generation, intelligence analysis, compliance checking -- actually reaches production users. Without reliable deployment, the entire agent ecosystem produces work that never delivers value. This positions deployment operations as a critical path dependency for the entire platform.
 
-The agent manages deployments across multiple environments: development (local Docker Compose), staging (prismatic-staging.fly.dev), and production (prismatic.fly.dev). Each environment has distinct configuration requirements, database connections, secret management, and scaling parameters. The specialist maintains environment parity while respecting the differences that each tier demands.
+The agent manages deployments across multiple environments: development (local Docker Compose), staging (prismatic-staging.fly.dev), and production (prismatic-prod.fly.dev). Each environment has distinct configuration requirements, database connections, secret management, and scaling parameters. The specialist maintains environment parity while respecting the differences that each tier demands.
 
 ## Key Capabilities
 

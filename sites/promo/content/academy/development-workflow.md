@@ -201,7 +201,7 @@ Fly.io Staging (prismatic-staging.fly.dev)
 Smoke Tests
     |
     v
-Fly.io Production (prismatic.fly.dev)
+Fly.io Production (prismatic-prod.fly.dev)
 ```
 
 ## Code Examples

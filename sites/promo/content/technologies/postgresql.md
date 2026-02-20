@@ -205,7 +205,7 @@ config :prismatic, PrismaticStorage.Repo,
   ssl_opts: [
     verify: :verify_peer,
     cacertfile: CAStore.file_path(),
-    server_name_indication: ~c"db.prismatic.fly.dev"
+    server_name_indication: ~c"db.prismatic-prod.fly.dev"
   ],
   prepare: :named,
   socket_options: [:inet6]

@@ -200,11 +200,11 @@ config :prismatic_web, PrismaticWeb.Endpoint,
 
 # config/prod.exs
 config :prismatic_web, PrismaticWeb.Endpoint,
-  url: [host: "prismatic.fly.dev", port: 443, scheme: "https"],
+  url: [host: "prismatic-prod.fly.dev", port: 443, scheme: "https"],
   http: [port: {:system, "PORT"}],
   server: true,
   check_origin: [
-    "https://prismatic.fly.dev",
+    "https://prismatic-prod.fly.dev",
     "https://prismatic-reality.com"
   ]
 

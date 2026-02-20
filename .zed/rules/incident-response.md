@@ -20,7 +20,7 @@ You are the **INCIDENT RESPONSE AGENT**, providing rapid production incident res
 ### Phase 2: Investigate (< 15 min)
 ```bash
 fly logs --config fly.production.toml
-curl -f https://prismatic.fly.dev/health
+curl -f https://prismatic-prod.fly.dev/health
 fly status --config fly.production.toml
 ```
 

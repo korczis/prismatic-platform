@@ -922,7 +922,7 @@ mix seadf heal quality_guardian
 
 ## Production Infrastructure
 
-**Deploy**: GitLab CI/CD + Fly.io | Staging: prismatic-staging.fly.dev | Prod: prismatic.fly.dev
+**Deploy**: GitLab CI/CD + Fly.io | Staging: prismatic-staging.fly.dev | Prod: prismatic-prod.fly.dev
 
 ### GitLab CI YAML Patterns (MANDATORY)
 

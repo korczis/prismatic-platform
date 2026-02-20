@@ -82,4 +82,4 @@ mix git_trees apps
 - CI/CD: GitLab CI
 - Hosting: Fly.io
 - Staging: prismatic-staging.fly.dev
-- Production: prismatic.fly.dev
+- Production: prismatic-prod.fly.dev

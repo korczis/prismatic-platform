@@ -294,7 +294,7 @@ fly logs -a prismatic-production
 ./scripts/deploy/production/verify-production.sh
 
 # Manual verification
-curl https://prismatic.fly.dev/health  # Should return 200 OK
+curl https://prismatic-prod.fly.dev/health  # Should return 200 OK
 ```
 
 ---
@@ -315,8 +315,8 @@ curl https://prismatic.fly.dev/health  # Should return 200 OK
 
 - [ ] **Health Endpoints**
   ```bash
-  curl https://prismatic.fly.dev/health  # ✅ 200 OK
-  curl https://prismatic.fly.dev/api/health/database  # ✅ 200 OK
+  curl https://prismatic-prod.fly.dev/health  # ✅ 200 OK
+  curl https://prismatic-prod.fly.dev/api/health/database  # ✅ 200 OK
   ```
 
 - [ ] **Application Status**
@@ -347,7 +347,7 @@ curl https://prismatic.fly.dev/health  # Should return 200 OK
 
 - [ ] **Stripe Webhook Endpoint**
   ```bash
-  curl -X POST https://prismatic.fly.dev/webhooks/stripe \
+  curl -X POST https://prismatic-prod.fly.dev/webhooks/stripe \
     -H "Content-Type: application/json" \
     -d '{"type":"test"}'
   # ✅ Returns 400 (expected - signature required)
@@ -362,7 +362,7 @@ curl https://prismatic.fly.dev/health  # Should return 200 OK
 - [ ] **Response Time**
   ```bash
   for i in {1..20}; do
-    curl -s -o /dev/null -w "%{time_total}\n" https://prismatic.fly.dev/health
+    curl -s -o /dev/null -w "%{time_total}\n" https://prismatic-prod.fly.dev/health
   done
   # ✅ p95 < 500ms
   ```
@@ -373,7 +373,7 @@ curl https://prismatic.fly.dev/health  # Should return 200 OK
 
 1. Go to: https://dashboard.stripe.com/webhooks
 2. Click "Add endpoint"
-3. Enter URL: `https://prismatic.fly.dev/webhooks/stripe`
+3. Enter URL: `https://prismatic-prod.fly.dev/webhooks/stripe`
 4. Select events:
    - `customer.subscription.created`
    - `customer.subscription.updated`
@@ -714,7 +714,7 @@ fly logs -a prismatic-production | grep -i "cache"
 **Diagnosis**:
 ```bash
 # Check webhook endpoint is accessible
-curl -X POST https://prismatic.fly.dev/webhooks/stripe \
+curl -X POST https://prismatic-prod.fly.dev/webhooks/stripe \
   -H "Content-Type: application/json" \
   -d '{"type":"test"}'
 

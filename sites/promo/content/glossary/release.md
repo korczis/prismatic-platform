@@ -166,7 +166,7 @@ RUN apt-get update -y && \
 WORKDIR /app
 COPY --from=builder /app/_build/prod/rel/prismatic ./
 
-ENV PHX_HOST=prismatic.fly.dev
+ENV PHX_HOST=prismatic-prod.fly.dev
 ENV PORT=4000
 
 CMD ["bin/prismatic", "start"]

@@ -84,7 +84,7 @@ X.509 certificates are the trust anchors of TLS, binding a public key to a domai
 # TLS configuration for Phoenix endpoint
 # config/prod.exs
 config :prismatic_web, PrismaticWeb.Endpoint,
-  url: [host: "prismatic.fly.dev", port: 443],
+  url: [host: "prismatic-prod.fly.dev", port: 443],
   https: [
     port: 4001,
     cipher_suite: :strong,

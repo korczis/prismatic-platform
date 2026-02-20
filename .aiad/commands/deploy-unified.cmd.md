@@ -226,7 +226,7 @@ deploy_production:
     - ./scripts/deploy.sh production --force
   environment:
     name: production
-    url: https://prismatic.fly.dev
+    url: https://prismatic-prod.fly.dev
   when: manual
 ```
 
@@ -242,7 +242,7 @@ deploy_production:
 ### URLs
 
 - **Staging**: https://prismatic-staging.fly.dev
-- **Production**: https://prismatic.fly.dev
+- **Production**: https://prismatic-prod.fly.dev
 - **Health Endpoint**: /health
 
 ## Exit Codes

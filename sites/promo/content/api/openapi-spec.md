@@ -86,7 +86,7 @@ The response is a complete OpenAPI 3.0.3 document. Below is a condensed example 
       "description": "Staging environment"
     },
     {
-      "url": "https://prismatic.fly.dev",
+      "url": "https://prismatic-prod.fly.dev",
       "description": "Production environment"
     }
   ],

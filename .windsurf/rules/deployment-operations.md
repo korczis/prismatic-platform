@@ -5,7 +5,7 @@
 
 ## Environments
 - **Staging**: prismatic-staging.fly.dev (auto-deploy from develop)
-- **Production**: prismatic.fly.dev (manual from main)
+- **Production**: prismatic-prod.fly.dev (manual from main)
 
 ## Pre-Deployment Checklist
 ```bash
@@ -40,7 +40,7 @@ fly releases rollback --config fly.production.toml
 ## Post-Deployment
 ```bash
 # Health Check
-curl -f https://prismatic.fly.dev/health
+curl -f https://prismatic-prod.fly.dev/health
 
 # Log Monitoring
 fly logs --config fly.production.toml

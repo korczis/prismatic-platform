@@ -118,7 +118,7 @@ deploy_production:
     - flyctl checks wait --app prismatic-prod
   environment:
     name: production
-    url: https://prismatic.fly.dev
+    url: https://prismatic-prod.fly.dev
   when: on_success
 ```
 
@@ -263,7 +263,7 @@ Developer commits -> GitLab CI triggers
   |     - Health check validation
   |     - Smoke tests
   |
-  +-- Production: Deploy to prismatic.fly.dev
+  +-- Production: Deploy to prismatic-prod.fly.dev
         - Blue-green deployment
         - Health check validation
         - Automatic rollback on failure

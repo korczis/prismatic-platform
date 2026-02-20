@@ -74,7 +74,7 @@ defmodule PrismaticNarrative.MixProject do
     [
       name: "Prismatic Narrative",
       source_url: "https://gitlab.com/korczis/prismatic-platform",
-      homepage_url: "https://prismatic.fly.dev",
+      homepage_url: "https://prismatic-prod.fly.dev",
       main: "readme",
       extras: ["README.md", "CLAUDE.md"]
     ]

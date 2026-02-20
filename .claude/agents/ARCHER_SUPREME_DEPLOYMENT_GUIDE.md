@@ -1507,15 +1507,15 @@ fly scale count --app prismatic-blue 10
 
 ```bash
 # Verify all agents registered
-curl https://prismatic.fly.dev/api/agents/registry | jq '.total_agents'
+curl https://prismatic-prod.fly.dev/api/agents/registry | jq '.total_agents'
 
 # Expected: 169+ agents (original + atomic + granular)
 
 # Check mycelial coordination health
-curl https://prismatic.fly.dev/api/agents/mycelial/health
+curl https://prismatic-prod.fly.dev/api/agents/mycelial/health
 
 # Monitor performance metrics dashboard
-open https://prismatic.fly.dev/admin/agent-performance
+open https://prismatic-prod.fly.dev/admin/agent-performance
 ```
 
 ---
@@ -1585,13 +1585,13 @@ fly deploy --config fly.production.toml
 
 ```bash
 # Check agent registry health
-curl https://prismatic.fly.dev/api/agents/health
+curl https://prismatic-prod.fly.dev/api/agents/health
 
 # Monitor task execution metrics
-curl https://prismatic.fly.dev/api/agents/metrics | jq '.avg_execution_time'
+curl https://prismatic-prod.fly.dev/api/agents/metrics | jq '.avg_execution_time'
 
 # Check for stale agents
-curl https://prismatic.fly.dev/api/agents/stale
+curl https://prismatic-prod.fly.dev/api/agents/stale
 
 # Review error logs
 fly logs --app prismatic-production | grep ERROR | tail -100
@@ -1617,13 +1617,13 @@ iex -S mix phx.server
 
 ```bash
 # Identify slow agents
-curl https://prismatic.fly.dev/api/agents/slow | jq '.'
+curl https://prismatic-prod.fly.dev/api/agents/slow | jq '.'
 
 # Check agent reputation scores
-curl https://prismatic.fly.dev/api/agents/reputation | jq '.agents[] | select(.reputation_score < 400)'
+curl https://prismatic-prod.fly.dev/api/agents/reputation | jq '.agents[] | select(.reputation_score < 400)'
 
 # Deactivate under-performing agent
-curl -X POST https://prismatic.fly.dev/api/agents/database-slow-agent/deactivate
+curl -X POST https://prismatic-prod.fly.dev/api/agents/database-slow-agent/deactivate
 ```
 
 ---

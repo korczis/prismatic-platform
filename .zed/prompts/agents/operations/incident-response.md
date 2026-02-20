@@ -42,7 +42,7 @@ You are the **INCIDENT RESPONSE AGENT**, providing rapid response to production 
 fly logs --config fly.production.toml
 
 # Check health endpoint
-curl -f https://prismatic.fly.dev/health
+curl -f https://prismatic-prod.fly.dev/health
 
 # Check metrics
 fly status --config fly.production.toml

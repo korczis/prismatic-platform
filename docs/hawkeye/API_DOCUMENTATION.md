@@ -1,7 +1,7 @@
 # HAWKEYE API Documentation
 
 **Version**: 1.0.0-beta
-**Base URL**: `https://prismatic.fly.dev/api/hawkeye`
+**Base URL**: `https://prismatic-prod.fly.dev/api/hawkeye`
 **Authentication**: API Key + Secret via headers
 
 ---
@@ -18,7 +18,7 @@ X-API-Secret: {your_api_secret}
 ### Example Request
 
 ```bash
-curl -X GET "https://prismatic.fly.dev/api/hawkeye/sessions" \
+curl -X GET "https://prismatic-prod.fly.dev/api/hawkeye/sessions" \
   -H "X-API-Key: hk_xxxxxxxxxxxxx" \
   -H "X-API-Secret: hks_xxxxxxxxxxxxxx"
 ```
@@ -418,7 +418,7 @@ Check export status and get download URL.
 {
   "export_id": "exp_123456",
   "status": "completed",
-  "download_url": "https://prismatic.fly.dev/downloads/exp_123456.csv",
+  "download_url": "https://prismatic-prod.fly.dev/downloads/exp_123456.csv",
   "expires_at": "2025-12-18T10:35:00Z",
   "file_size_bytes": 125678
 }

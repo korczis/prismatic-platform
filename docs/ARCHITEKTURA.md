@@ -400,7 +400,7 @@ mix test
 
 **Environments:**
 - **Staging:** https://prismatic-staging.fly.dev (auto-deploy from `develop`)
-- **Production:** https://prismatic.fly.dev (manual deploy from `main`)
+- **Production:** https://prismatic-prod.fly.dev (manual deploy from `main`)
 
 ### Hot Code Swapping
 

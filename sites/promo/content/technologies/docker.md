@@ -204,7 +204,7 @@ primary_region = "fra"
   dockerfile = "Dockerfile"
 
 [env]
-  PHX_HOST = "prismatic.fly.dev"
+  PHX_HOST = "prismatic-prod.fly.dev"
   PHX_SERVER = "true"
 
 [http_service]

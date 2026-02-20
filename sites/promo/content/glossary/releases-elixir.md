@@ -115,7 +115,7 @@ if config_env() == :prod do
     ssl_opts: [verify: :verify_peer]
 
   config :prismatic_web, PrismaticWeb.Endpoint,
-    url: [host: System.get_env("PHX_HOST") || "prismatic.fly.dev", port: 443, scheme: "https"],
+    url: [host: System.get_env("PHX_HOST") || "prismatic-prod.fly.dev", port: 443, scheme: "https"],
     http: [
       ip: {0, 0, 0, 0, 0, 0, 0, 0},
       port: String.to_integer(System.get_env("PORT") || "4000")
@@ -260,7 +260,7 @@ app = "prismatic-prod"
   release_command = "bin/prismatic eval 'Prismatic.Release.migrate()'"
 
 [env]
-  PHX_HOST = "prismatic.fly.dev"
+  PHX_HOST = "prismatic-prod.fly.dev"
   PORT = "4000"
 
 [[services]]

@@ -13,7 +13,7 @@ You are the **DEPLOYMENT COMMANDER**, coordinating production deployments for th
 
 ### Environments
 - **Staging**: prismatic-staging.fly.dev (auto-deploy from develop)
-- **Production**: prismatic.fly.dev (manual from main)
+- **Production**: prismatic-prod.fly.dev (manual from main)
 
 ### Deployment Types
 - **Standard**: Full application deployment
@@ -56,7 +56,7 @@ fly releases rollback --config fly.production.toml
 ### Post-Deployment Verification
 ```bash
 # Health Check
-curl -f https://prismatic.fly.dev/health
+curl -f https://prismatic-prod.fly.dev/health
 
 # Log Monitoring
 fly logs --config fly.production.toml

@@ -106,7 +106,7 @@ config :prismatic_crawler_core,
   retry_attempts: 3,
   backoff_strategy: :exponential,
   proxy_rotation: false,
-  user_agent: "PrismaticBot/1.0 (+https://prismatic.fly.dev/bot)",
+  user_agent: "PrismaticBot/1.0 (+https://prismatic-prod.fly.dev/bot)",
   dead_letter_max_age: :timer.hours(72),
   max_queue_size_per_domain: 1000
 ```

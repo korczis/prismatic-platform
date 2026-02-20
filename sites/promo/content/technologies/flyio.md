@@ -16,7 +16,7 @@ reading_time = "8 min"
 
 Fly.io is the deployment platform for the Prismatic Platform's production and staging environments. It provides globally distributed application hosting with automatic TLS, private networking, and native support for [BEAM](@/technologies/beam.md) clustering -- enabling the platform to run distributed [Elixir](@/technologies/elixir.md) nodes across multiple regions with transparent inter-node communication. Fly.io was selected specifically for its first-class Elixir and BEAM support, which eliminates the infrastructure complexity that other platforms require for distributed Erlang clustering.
 
-The Prismatic Platform runs on Fly.io at `prismatic.fly.dev` (production) and `prismatic-staging.fly.dev` (staging). Fly's support for BEAM distribution means the platform's [Erlang/OTP](@/technologies/erlang-otp.md) applications can form clusters across regions, sharing agent state and real-time events through Distributed Erlang with zero additional infrastructure. This is a significant architectural advantage: features like [Phoenix PubSub](@/technologies/pubsub.md) broadcasting, distributed [ETS](@/technologies/ets.md) replication, and global process registration work natively across Fly.io machines without requiring external message brokers or service meshes.
+The Prismatic Platform runs on Fly.io at `prismatic-prod.fly.dev` (production) and `prismatic-staging.fly.dev` (staging). Fly's support for BEAM distribution means the platform's [Erlang/OTP](@/technologies/erlang-otp.md) applications can form clusters across regions, sharing agent state and real-time events through Distributed Erlang with zero additional infrastructure. This is a significant architectural advantage: features like [Phoenix PubSub](@/technologies/pubsub.md) broadcasting, distributed [ETS](@/technologies/ets.md) replication, and global process registration work natively across Fly.io machines without requiring external message brokers or service meshes.
 
 Fly.io's Machines API enables the platform to scale dynamically -- spinning up additional compute for intensive security scanning operations and scaling down during quiet periods, optimizing cost while maintaining responsiveness. The auto-start and auto-stop capabilities mean the platform pays only for active compute, with machines hibernating during periods of inactivity and waking within seconds when requests arrive.
 
@@ -116,7 +116,7 @@ primary_region = "fra"
   dockerfile = "Dockerfile"
 
 [env]
-  PHX_HOST = "prismatic.fly.dev"
+  PHX_HOST = "prismatic-prod.fly.dev"
   PORT = "8080"
   RELEASE_COOKIE = "prismatic-cluster-cookie"
   ERL_AFLAGS = "-proto_dist inet6_tcp"
@@ -175,7 +175,7 @@ deploy_production:
     - main
   environment:
     name: production
-    url: https://prismatic.fly.dev
+    url: https://prismatic-prod.fly.dev
 ```
 
 Production deployments require manual approval to ensure that a human reviews the changes before they reach the live system. Staging deployments happen automatically on every merge to main.

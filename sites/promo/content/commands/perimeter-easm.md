@@ -193,7 +193,7 @@ The EASM assessment follows a comprehensive multi-phase pipeline designed for th
 ```bash
 # Retrieve rating via REST API for dashboard integration
 curl -H "Authorization: Bearer $TOKEN" \
-  "https://prismatic.fly.dev/api/v1/perimeter/security_rating?domain=example.com"
+  "https://prismatic-prod.fly.dev/api/v1/perimeter/security_rating?domain=example.com"
 
 # Webhook notification on rating change
 /perimeter-easm --watch example.com --notify webhook \

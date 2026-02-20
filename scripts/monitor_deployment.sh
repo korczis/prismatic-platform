@@ -123,7 +123,7 @@ check_fly_status() {
 }
 
 check_fly_health() {
-    local health_url="https://prismatic.fly.dev/health"
+    local health_url="https://prismatic-prod.fly.dev/health"
     local response
     local http_code
 
@@ -141,10 +141,10 @@ check_fly_health() {
 
 check_all_health_endpoints() {
     local endpoints=(
-        "https://prismatic.fly.dev/health"
-        "https://prismatic.fly.dev/api/health"
-        "https://prismatic.fly.dev/api/health/ready"
-        "https://prismatic.fly.dev/api/observability/health"
+        "https://prismatic-prod.fly.dev/health"
+        "https://prismatic-prod.fly.dev/api/health"
+        "https://prismatic-prod.fly.dev/api/health/ready"
+        "https://prismatic-prod.fly.dev/api/observability/health"
     )
 
     local failed=0

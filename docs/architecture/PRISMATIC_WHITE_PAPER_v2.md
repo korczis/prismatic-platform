@@ -19,7 +19,7 @@
 **Authors:** Tomáš Korčák (Sig Nihl), Prismatic Core Team
 **Version:** 2.0 (October 2025)
 **License:** GHT — General Honest License
-**Contact:** korczis@gmail.com | https://prismatic.fly.dev
+**Contact:** korczis@gmail.com | https://prismatic-prod.fly.dev
 
 ---
 
@@ -1230,7 +1230,7 @@ fly scale vm dedicated-cpu-2x
 # .env.production
 SECRET_KEY_BASE=<phoenix-secret>
 DATABASE_URL=postgres://user:pass@host:5432/prismatic_prod
-MEILISEARCH_URL=https://meilisearch.prismatic.fly.dev
+MEILISEARCH_URL=https://meilisearch.prismatic-prod.fly.dev
 OPENAI_API_KEY=sk-...
 ANTHROPIC_API_KEY=sk-ant-...
 FLY_API_TOKEN=fo1_...
@@ -1413,10 +1413,10 @@ Prismatic is not just a platform—it's a living research project exploring the 
 ┌─────────────────────────────────────────────────────────────────┐
 │                    PRISMATIC INTELLIGENCE                       │
 │                                                                 │
-│  🌐  Website:      https://prismatic.fly.dev                    │
+│  🌐  Website:      https://prismatic-prod.fly.dev                    │
 │  📧  Email:        korczis@gmail.com                            │
 │  🐙  GitHub:       github.com/prismatic-io/prismatic-platform   │
-│  📚  Docs:         docs.prismatic.fly.dev                       │
+│  📚  Docs:         docs.prismatic-prod.fly.dev                       │
 │  💬  Discord:      discord.gg/prismatic                         │
 │  🐦  Twitter:      @prismatic_ai                                │
 │                                                                 │
@@ -1469,7 +1469,7 @@ If you use Prismatic in academic research, please cite:
   author={Korčák, Tomáš},
   year={2025},
   institution={Prismatic Intelligence Agency},
-  url={https://prismatic.fly.dev},
+  url={https://prismatic-prod.fly.dev},
   note={Technical White Paper v2.0}
 }
 ```

@@ -68,7 +68,7 @@ fly logs --app prismatic
 fly status --app prismatic
 
 # Verify application is responding
-curl -f https://prismatic.fly.dev/health
+curl -f https://prismatic-prod.fly.dev/health
 ```
 
 ### Step 4: Cluster Verification
@@ -131,7 +131,7 @@ FLY_API_TOKEN=<your-fly-api-token>
 # Application
 SECRET_KEY_BASE=<generated-secret>
 DATABASE_URL=postgres://...
-PHX_HOST=prismatic.fly.dev
+PHX_HOST=prismatic-prod.fly.dev
 
 # Clustering
 RELEASE_COOKIE=<secret-cookie>
@@ -177,7 +177,7 @@ MEILISEARCH_API_KEY=<api-key>
    ✓ Health endpoint: 200 OK
 
 ✅ Deployment successful!
-   URL: https://prismatic.fly.dev
+   URL: https://prismatic-prod.fly.dev
    Machines: 2 running
    Version: v23 (rolled out in 45s)
 ```

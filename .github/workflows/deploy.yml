@@ -124,7 +124,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     environment:
       name: production
-      url: https://prismatic.fly.dev
+      url: https://prismatic-prod.fly.dev
 
     steps:
       - uses: actions/checkout@v4
@@ -146,7 +146,7 @@ jobs:
         run: |
           echo "📊 Monitoring canary for 5 minutes..."
           for i in $(seq 1 30); do
-            if ! curl -f --max-time 10 https://prismatic.fly.dev/health; then
+            if ! curl -f --max-time 10 https://prismatic-prod.fly.dev/health; then
               echo "❌ Canary health check failed"
               exit 1
             fi
@@ -182,7 +182,7 @@ jobs:
           sleep 60
 
           for i in $(seq 1 30); do
-            if curl -f --max-time 30 https://prismatic.fly.dev/health; then
+            if curl -f --max-time 30 https://prismatic-prod.fly.dev/health; then
               echo "✅ Rollback successful"
               exit 0
             fi

@@ -216,7 +216,7 @@ Docker is the deployment artifact format for the entire Prismatic Platform. Ever
 - Health check endpoints for container orchestration
 - Non-root user for security
 
-The staging environment (`prismatic-staging.fly.dev`) receives automatic deployments on merge to main, while production (`prismatic.fly.dev`) requires manual approval, both using the same Docker image to ensure deployment consistency.
+The staging environment (`prismatic-staging.fly.dev`) receives automatic deployments on merge to main, while production (`prismatic-prod.fly.dev`) requires manual approval, both using the same Docker image to ensure deployment consistency.
 
 ## Best Practices
 

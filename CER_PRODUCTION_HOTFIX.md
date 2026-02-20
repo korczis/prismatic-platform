@@ -69,7 +69,7 @@ fly deploy --strategy rolling
 
 ```bash
 # Test via API endpoint
-curl -X POST https://prismatic.fly.dev/api/cer/vet \
+curl -X POST https://prismatic-prod.fly.dev/api/cer/vet \
   -H "Content-Type: application/json" \
   -d '{"ico": "28433203", "depth": "comprehensive"}'
 

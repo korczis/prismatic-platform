@@ -128,7 +128,7 @@ script:
   - flyctl deploy --remote-only --ha=false
 environment:
   name: production
-  url: https://prismatic.fly.dev
+  url: https://prismatic-prod.fly.dev
 rules:
   - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
     when: on_success
@@ -147,9 +147,9 @@ rules:
 ```yaml
 script:
   - sleep 30  # Wait for deployment to stabilize
-  - curl -f https://prismatic.fly.dev/health
-  - curl -f https://prismatic.fly.dev/api/health/ready
-  - curl -f https://prismatic.fly.dev/api/observability/health
+  - curl -f https://prismatic-prod.fly.dev/health
+  - curl -f https://prismatic-prod.fly.dev/api/health/ready
+  - curl -f https://prismatic-prod.fly.dev/api/observability/health
 needs: ["deploy:production"]
 ```
 
@@ -166,7 +166,7 @@ needs: ["deploy:production"]
 script:
   - flyctl releases rollback $PREVIOUS_VERSION --yes
   - sleep 60
-  - curl -f https://prismatic.fly.dev/health  # Verify rollback
+  - curl -f https://prismatic-prod.fly.dev/health  # Verify rollback
 rules:
   - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
     when: on_failure
@@ -211,13 +211,13 @@ notify:slack:
 
 **Start Event**:
 ```bash
-curl -X POST "https://prismatic.fly.dev/api/admin/deploy/deployments" \
+curl -X POST "https://prismatic-prod.fly.dev/api/admin/deploy/deployments" \
   -d '{"deployment_id":"...","status":"in_progress",...}'
 ```
 
 **Completion Event**:
 ```bash
-curl -X PUT "https://prismatic.fly.dev/api/admin/deploy/deployments/$ID" \
+curl -X PUT "https://prismatic-prod.fly.dev/api/admin/deploy/deployments/$ID" \
   -d '{"status":"success","duration_seconds":...}'
 ```
 

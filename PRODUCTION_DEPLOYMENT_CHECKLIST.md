@@ -152,7 +152,7 @@
   - [ ] Redis keys present: `llm:cache:*`
 
 - [ ] **Stripe webhook configuration**
-  - [ ] Endpoint configured: `https://prismatic.fly.dev/webhooks/stripe`
+  - [ ] Endpoint configured: `https://prismatic-prod.fly.dev/webhooks/stripe`
   - [ ] Events selected (subscription.*, invoice.*)
   - [ ] Webhook secret updated in Fly.io
   - [ ] Test webhook sent and received

@@ -71,7 +71,7 @@ defmodule PrismaticEmbodiment.MixProject do
     [
       name: "PrismaticEmbodiment",
       source_url: "https://github.com/korczis/prismatic-platform",
-      homepage_url: "https://prismatic.fly.dev",
+      homepage_url: "https://prismatic-prod.fly.dev",
       main: "readme",
       extras: ["README.md", "CLAUDE.md"]
     ]

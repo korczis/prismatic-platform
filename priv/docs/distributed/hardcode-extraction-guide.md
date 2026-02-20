@@ -224,7 +224,7 @@ config :prismatic, :timeouts,
 ```elixir
 # prod.exs
 config :prismatic, :urls,
-  base_url: System.get_env("BASE_URL") || "https://prismatic.fly.dev"
+  base_url: System.get_env("BASE_URL") || "https://prismatic-prod.fly.dev"
 
 config :prismatic, :timeouts,
   genserver_call: 10_000  # Longer for stability
