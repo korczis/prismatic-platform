@@ -35,6 +35,23 @@ defmodule PrismaticDd.Persistence.WriteThrough do
   end
 
   @doc """
+  Checks if the repo is available (started) during application startup.
+  """
+  @spec repo_available?() :: boolean()
+  def repo_available? do
+    try do
+      # Try to check if the repo is in the registry
+      case Ecto.Repo.Registry.lookup(repo()) do
+        {_adapter_meta, _repo_meta, _started_at} -> true
+        _ -> false
+      end
+    rescue
+      # If repo is not started, Registry.lookup will raise
+      _ -> false
+    end
+  end
+
+  @doc """
   Upserts an entity to PostgreSQL. No-op if persistence is disabled.
   """
   @spec upsert_entity(Entity.t(), String.t() | nil) :: {:ok, EntityRecord.t()} | {:error, term()} | :disabled
@@ -177,12 +194,20 @@ defmodule PrismaticDd.Persistence.WriteThrough do
   """
   @spec load_all_entities() :: [Entity.t()]
   def load_all_entities do
-    import Ecto.Query
+    # Check if repo is available during startup
+    case repo_available?() do
+      true ->
+        import Ecto.Query
 
-    EntityRecord
-    |> order_by([e], [asc: e.inserted_at])
-    |> repo().all()
-    |> Enum.map(&EntityRecord.to_entity/1)
+        EntityRecord
+        |> order_by([e], [asc: e.inserted_at])
+        |> repo().all()
+        |> Enum.map(&EntityRecord.to_entity/1)
+
+      false ->
+        # Repo not started yet - raise error so EntityStore can retry
+        raise RuntimeError, "Prismatic.Repo not available yet during startup"
+    end
   end
 
   @doc """
@@ -190,12 +215,20 @@ defmodule PrismaticDd.Persistence.WriteThrough do
   """
   @spec load_all_relationships() :: [Relationship.t()]
   def load_all_relationships do
-    import Ecto.Query
+    # Check if repo is available during startup
+    case repo_available?() do
+      true ->
+        import Ecto.Query
 
-    RelationshipRecord
-    |> order_by([r], [asc: r.inserted_at])
-    |> repo().all()
-    |> Enum.map(&RelationshipRecord.to_relationship/1)
+        RelationshipRecord
+        |> order_by([r], [asc: r.inserted_at])
+        |> repo().all()
+        |> Enum.map(&RelationshipRecord.to_relationship/1)
+
+      false ->
+        # Repo not started yet - raise error so GraphStore can retry
+        raise RuntimeError, "Prismatic.Repo not available yet during startup"
+    end
   end
 
   @doc """
@@ -203,12 +236,20 @@ defmodule PrismaticDd.Persistence.WriteThrough do
   """
   @spec load_all_cases() :: [PrismaticDd.Case.t()]
   def load_all_cases do
-    import Ecto.Query
+    # Check if repo is available during startup
+    case repo_available?() do
+      true ->
+        import Ecto.Query
 
-    CaseRecord
-    |> order_by([c], [asc: c.inserted_at])
-    |> repo().all()
-    |> Enum.map(&case_record_to_case/1)
+        CaseRecord
+        |> order_by([c], [asc: c.inserted_at])
+        |> repo().all()
+        |> Enum.map(&case_record_to_case/1)
+
+      false ->
+        # Repo not started yet - raise error so CaseStore can retry
+        raise RuntimeError, "Prismatic.Repo not available yet during startup"
+    end
   end
 
   # Private implementation
