@@ -890,15 +890,11 @@ defmodule PrismaticWeb.Router do
       # Investigation Platform routes (root is /, also accessible via /investigations)
       # NOTE: Primary route is defined earlier at line ~352
 
-      # Agent System
-      live "/agents", AgentRegistryLive, :index
-      live "/agents/:id", AgentRegistryLive, :show
-
-      # Agent System Monitoring
-      live "/agents/monitoring", AgentMonitoringLive, :index
-      live "/agents/management", AgentManagementLive, :index
-      live "/agents/coordination", AgentCoordinationLive, :index
-      live "/agents/performance", AgentPerformanceLive, :index
+      # Agent System Monitoring (main registry at root /agents)
+      live "/agent-monitoring", AgentMonitoringLive, :index
+      live "/agent-management", AgentManagementLive, :index
+      live "/agent-coordination", AgentCoordinationLive, :index
+      live "/agent-performance", AgentPerformanceLive, :index
 
       # ARCHER Supreme Investor Demo - Real OSINT Capabilities Showcase
       live "/osint/investor-demo", Osint.InvestorDemoLive, :index
