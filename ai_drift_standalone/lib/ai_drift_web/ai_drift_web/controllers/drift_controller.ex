@@ -292,4 +292,104 @@ defmodule AiDriftWeb.DriftController do
 
   defp format_datetime(nil), do: nil
   defp format_datetime(datetime), do: DateTime.to_iso8601(datetime)
+
+  @doc """
+  POST /api/v1/drift/detect
+  Stateless drift detection (for batch analysis - tier scripts)
+  """
+  def detect(conn, params) do
+    # Validate required fields for stateless detection
+    with {:ok, validated_params} <- validate_stateless_params(params),
+         {:ok, detection_result} <- perform_stateless_detection(validated_params) do
+
+      # Format response to match tier script expectations
+      response = %{
+        drift_detected: detection_result.drift_detected,
+        combined_p: detection_result.combined_p,
+        weighted_confidence: detection_result.weighted_confidence,
+        votes_ratio: detection_result.votes_ratio,
+        trinity: %{
+          level: if(detection_result.drift_detected, do: :critical, else: :none)
+        }
+      }
+
+      json(conn, response)
+    else
+      {:error, reason} ->
+        conn
+        |> put_status(:unprocessable_entity)
+        |> json(%{error: format_error(reason)})
+    end
+  end
+
+  defp validate_stateless_params(params) do
+    required_fields = ["baseline_values", "current_values"]
+
+    if Enum.all?(required_fields, &Map.has_key?(params, &1)) do
+      baseline_values = params["baseline_values"]
+      current_values = params["current_values"]
+
+      # Hard validation: abort if any field is null/empty
+      cond do
+        is_nil(baseline_values) or baseline_values == [] ->
+          {:error, "baseline_values cannot be null or empty"}
+
+        is_nil(current_values) or current_values == [] ->
+          {:error, "current_values cannot be null or empty"}
+
+        not is_list(baseline_values) ->
+          {:error, "baseline_values must be an array"}
+
+        not is_list(current_values) ->
+          {:error, "current_values must be an array"}
+
+        true ->
+          {:ok, %{
+            baseline_values: baseline_values,
+            current_values: current_values,
+            config: params["config"] || %{},
+            metadata: params["metadata"] || %{}
+          }}
+      end
+    else
+      {:error, :missing_required_fields}
+    end
+  end
+
+  defp perform_stateless_detection(%{baseline_values: baseline, current_values: current}) do
+    # Simple statistical comparison - placeholder implementation
+    # In production, this would use proper drift detection algorithms
+
+    baseline_mean = Enum.sum(baseline) / length(baseline)
+    current_mean = Enum.sum(current) / length(current)
+
+    # Simple t-test approximation
+    baseline_var = calculate_variance(baseline, baseline_mean)
+    current_var = calculate_variance(current, current_mean)
+
+    pooled_std = :math.sqrt((baseline_var + current_var) / 2)
+    t_stat = abs(baseline_mean - current_mean) / (pooled_std / :math.sqrt(length(baseline)))
+
+    # Rough p-value approximation (should use proper t-distribution)
+    p_value = max(0.001, 2 * (1 - :math.exp(-0.717 * t_stat - 0.416 * t_stat * t_stat)))
+    p_value = min(1.0, p_value)
+
+    drift_detected = p_value < 0.05
+    confidence = 1.0 - p_value
+
+    {:ok, %{
+      drift_detected: drift_detected,
+      combined_p: p_value,
+      weighted_confidence: confidence,
+      votes_ratio: if(drift_detected, do: 1.0, else: 0.0)
+    }}
+  end
+
+  defp calculate_variance(values, mean) do
+    sum_squares = values
+                  |> Enum.map(fn x -> (x - mean) * (x - mean) end)
+                  |> Enum.sum()
+
+    sum_squares / (length(values) - 1)
+  end
 end

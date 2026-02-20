@@ -61,6 +61,7 @@ defmodule AiDriftWeb.Router do
 
     # Drift Detection
     post("/drift/analyze", DriftController, :analyze)
+    post("/drift/detect", DriftController, :detect)
     get("/drift/detections", DriftController, :index)
 
     # Risk Assessment
