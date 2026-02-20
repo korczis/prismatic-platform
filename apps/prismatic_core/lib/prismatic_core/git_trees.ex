@@ -218,6 +218,40 @@ defmodule PrismaticCore.GitTrees do
     Enum.filter(files, &Regex.match?(regex, &1))
   end
 
+  defp compile_search_pattern(pattern, _case_insensitive) when is_struct(pattern, Regex) do
+    pattern
+  end
+
+  defp compile_search_pattern(pattern, true) when is_binary(pattern) do
+    Regex.compile!(Regex.escape(pattern), "i")
+  end
+
+  defp compile_search_pattern(pattern, false) when is_binary(pattern) do
+    Regex.compile!(Regex.escape(pattern))
+  end
+
+  defp search_file_contents(file, regex) do
+    case File.read(file) do
+      {:ok, content} ->
+        content
+        |> String.split("\n")
+        |> Enum.with_index(1)
+        |> Enum.flat_map(fn {line, line_num} ->
+          if Regex.match?(regex, line) do
+            [%{file: file, line: line_num, content: String.trim(line)}]
+          else
+            []
+          end
+        end)
+
+      {:error, _} ->
+        []
+    end
+  end
+
+  defp limit_results(results, :infinity), do: results
+  defp limit_results(results, max) when is_integer(max), do: Enum.take(results, max)
+
   # Fallback functions for non-git environments
   # These are intentionally using Path.wildcard as fallbacks
 
@@ -270,6 +304,95 @@ defmodule PrismaticCore.GitTrees do
 
       {:error, reason} ->
         {:error, reason}
+    end
+  end
+
+  # ===========================================================================
+  # Content Search - Native Elixir replacement for System.cmd("grep")
+  # ===========================================================================
+
+  @doc """
+  Searches file contents for a pattern. Returns matching lines with file path and line number.
+
+  Native replacement for `System.cmd("grep", ["-r", "-n", pattern, path, "--include=*.ex"])`.
+
+  ## Options
+
+  - `:extension` - Filter files by extension (e.g., ".ex")
+  - `:extensions` - Filter by multiple extensions
+  - `:case_insensitive` - Case-insensitive matching (default: false)
+  - `:max_results` - Maximum number of results (default: :infinity)
+
+  ## Examples
+
+      {:ok, matches} = GitTrees.grep_files("apps/", "String.to_atom", extension: ".ex")
+      # => {:ok, [%{file: "apps/foo.ex", line: 42, content: "  String.to_atom(input)"}]}
+  """
+  @spec grep_files(String.t(), String.t() | Regex.t(), keyword()) ::
+          {:ok, [%{file: String.t(), line: pos_integer(), content: String.t()}]}
+          | {:error, term()}
+  def grep_files(path, pattern, opts \\ []) do
+    with {:ok, files} <- list_files(path, Keyword.take(opts, [:extension, :extensions])) do
+      max_results = Keyword.get(opts, :max_results, :infinity)
+      case_insensitive = Keyword.get(opts, :case_insensitive, false)
+      regex = compile_search_pattern(pattern, case_insensitive)
+
+      matches =
+        files
+        |> Task.async_stream(
+          fn file -> search_file_contents(file, regex) end,
+          max_concurrency: System.schedulers_online(),
+          timeout: 10_000,
+          on_timeout: :kill_task
+        )
+        |> Enum.flat_map(fn
+          {:ok, results} -> results
+          _ -> []
+        end)
+        |> limit_results(max_results)
+
+      {:ok, matches}
+    end
+  end
+
+  @doc """
+  Checks if any file under path contains the given pattern.
+  Boolean replacement for `System.cmd("grep", ["-r", "-q", pattern, path])`.
+
+  ## Examples
+
+      true = GitTrees.content_match?("apps/", "Process.sleep", extension: ".ex")
+  """
+  @spec content_match?(String.t(), String.t() | Regex.t(), keyword()) :: boolean()
+  def content_match?(path, pattern, opts \\ []) do
+    case grep_files(path, pattern, Keyword.put(opts, :max_results, 1)) do
+      {:ok, [_ | _]} -> true
+      _ -> false
+    end
+  end
+
+  @doc """
+  Lists all directories recursively under a path.
+  Native replacement for `System.cmd("find", [path, "-type", "d"])`.
+
+  ## Examples
+
+      {:ok, dirs} = GitTrees.list_dirs_recursive("apps/")
+  """
+  @spec list_dirs_recursive(String.t()) :: {:ok, [String.t()]} | {:error, term()}
+  def list_dirs_recursive(path) do
+    case list_files(path) do
+      {:ok, files} ->
+        dirs =
+          files
+          |> Enum.map(&Path.dirname/1)
+          |> Enum.uniq()
+          |> Enum.sort()
+
+        {:ok, dirs}
+
+      error ->
+        error
     end
   end
 
