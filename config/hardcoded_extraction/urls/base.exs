@@ -22,10 +22,10 @@ config :prismatic, :urls_base,
 
   # Environment configuration per environment (overridden in env-specific configs)
   prod: %{
-    base_url: System.get_env("BASE_URL") || "https://prismatic.fly.dev",
-    ws_base_url: "wss://prismatic.fly.dev",
-    api_base_url: "#{System.get_env("BASE_URL") || "https://prismatic.fly.dev"}/api",
-    admin_base_url: "#{System.get_env("BASE_URL") || "https://prismatic.fly.dev"}/admin"
+    base_url: System.get_env("BASE_URL") || "https://prismatic-prod.fly.dev",
+    ws_base_url: "wss://prismatic-prod.fly.dev",
+    api_base_url: "#{System.get_env("BASE_URL") || "https://prismatic-prod.fly.dev"}/api",
+    admin_base_url: "#{System.get_env("BASE_URL") || "https://prismatic-prod.fly.dev"}/admin"
   },
 
   staging: %{

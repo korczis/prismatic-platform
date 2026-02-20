@@ -175,9 +175,8 @@ defmodule PrismaticWeb.Plugs.CORS do
       "prod" ->
         # Production: use protocol-relative origins for flexibility
         base_domains = [
-          "prismatic.fly.dev",
-          "prismatic-staging.fly.dev",
           "prismatic-prod.fly.dev",
+          "prismatic-staging.fly.dev",
           "prismatic-reality.com",
           "www.prismatic-reality.com"
         ]

@@ -55,8 +55,8 @@ config :prismatic, :urls,
 config :prismatic, :environment_urls,
   # Production URLs (will be overridden in prod.exs)
   production: %{
-    base_url: System.get_env("BASE_URL") || "https://prismatic.fly.dev",
-    mcp_base_url: System.get_env("MCP_BASE_URL") || "https://prismatic.fly.dev/api/mcp"
+    base_url: System.get_env("BASE_URL") || "https://prismatic-prod.fly.dev",
+    mcp_base_url: System.get_env("MCP_BASE_URL") || "https://prismatic-prod.fly.dev/api/mcp"
   },
 
   # Staging URLs

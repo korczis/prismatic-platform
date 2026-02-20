@@ -30,18 +30,18 @@ config :prismatic, :urls_security,
   # Environment-specific configurations
   prod: %{
     allowed_origins: [
-      "https://prismatic.fly.dev",
+      "https://prismatic-prod.fly.dev",
       System.get_env("ALLOWED_ORIGIN_1"),
       System.get_env("ALLOWED_ORIGIN_2"),
       System.get_env("ALLOWED_ORIGIN_3")
     ] |> Enum.reject(&is_nil/1),
-    csp_connect_src: ["'self'", "wss://prismatic.fly.dev"],
+    csp_connect_src: ["'self'", "wss://prismatic-prod.fly.dev"],
     trusted_proxies: [
       {10, 0, 0, 0, 8},      # Fly.io internal network
       {172, 16, 0, 0, 12}    # Docker internal network
     ],
-    oauth_callback_base: "https://prismatic.fly.dev/auth/callback",
-    webhook_base: "https://prismatic.fly.dev/webhooks"
+    oauth_callback_base: "https://prismatic-prod.fly.dev/auth/callback",
+    webhook_base: "https://prismatic-prod.fly.dev/webhooks"
   },
 
   staging: %{

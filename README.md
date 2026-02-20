@@ -484,7 +484,7 @@ mix quality.gates && mix test && mix dialyzer
 # Zero-downtime production deployment
 fly deploy --config fly.production.toml
 ```
-**🌐 URL**: https://prismatic.fly.dev
+**🌐 URL**: https://prismatic-prod.fly.dev
 
 ### Real-Time Monitoring
 
