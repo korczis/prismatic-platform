@@ -1451,17 +1451,12 @@ defmodule Prismatic.SEADF.AutonomousReporter do
 
   defp get_mycelial_integration_status do
     # Check if mycelial network is active by looking for mycelial modules
-    case System.cmd(
-           "find",
-           ["apps/", "-name", "*.ex", "-exec", "grep", "-l", "mycelium", "{}", "+"],
-           stderr_to_stdout: true
+    case PrismaticCore.GitTrees.grep_files("apps/", "mycelium",
+           extension: ".ex",
+           max_results: 1
          ) do
-      {output, 0} ->
-        mycelial_files = output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> length()
-        if mycelial_files > 0, do: :active, else: :inactive
-
-      _ ->
-        :inactive
+      {:ok, [_ | _]} -> :active
+      _ -> :inactive
     end
   end
 
@@ -1564,35 +1559,34 @@ defmodule Prismatic.SEADF.AutonomousReporter do
 
   # Helper functions for platform metrics
   defp count_umbrella_apps do
-    case System.cmd("find", ["apps/", "-name", "mix.exs", "-type", "f"], stderr_to_stdout: true) do
-      {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> Enum.count()
+    case PrismaticCore.GitTrees.find_files("apps/", ~r/mix\.exs$/) do
+      {:ok, files} -> Enum.count(files)
       # fallback
       _ -> 44
     end
   end
 
   defp count_lines_of_code do
-    case System.cmd("find", ["apps/", "-name", "*.ex", "-o", "-name", "*.exs", "-type", "f"],
-           stderr_to_stdout: true
-         ) do
-      {files_output, 0} ->
-        files = files_output |> String.split("\n") |> Enum.reject(&(&1 == ""))
-
-        case System.cmd("wc", ["-l"] ++ files, stderr_to_stdout: true) do
-          {wc_output, 0} ->
-            # Last line contains total
-            wc_output
-            |> String.split("\n")
-            |> List.last()
-            |> String.trim()
-            |> String.split()
-            |> List.first()
-            |> String.to_integer()
-
-          # fallback
-          _ ->
-            1_600_000
-        end
+    case PrismaticCore.GitTrees.list_files("apps/", extensions: [".ex", ".exs"]) do
+      {:ok, files} ->
+        # Count lines across all Elixir files
+        files
+        |> Task.async_stream(
+          fn file ->
+            case File.read(file) do
+              {:ok, content} -> content |> String.split("\n") |> length()
+              {:error, _} -> 0
+            end
+          end,
+          max_concurrency: System.schedulers_online(),
+          timeout: 30_000,
+          on_timeout: :kill_task
+        )
+        |> Enum.reduce(0, fn
+          {:ok, count}, acc when is_integer(count) -> acc + count
+          _, acc -> acc
+        end)
+        |> then(fn total -> if total > 0, do: total, else: 1_600_000 end)
 
       # fallback
       _ ->
@@ -1604,20 +1598,16 @@ defmodule Prismatic.SEADF.AutonomousReporter do
   end
 
   defp count_aiad_agents do
-    case System.cmd("find", [".aiad/agents/", "-name", "*.agent.md", "-type", "f"],
-           stderr_to_stdout: true
-         ) do
-      {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> Enum.count()
+    case PrismaticCore.GitTrees.list_files(".aiad/agents/", extension: ".agent.md") do
+      {:ok, files} -> Enum.count(files)
       # fallback
       _ -> 258
     end
   end
 
   defp count_slash_commands do
-    case System.cmd("find", [".claude/commands/", "-name", "*.cmd.md", "-type", "f"],
-           stderr_to_stdout: true
-         ) do
-      {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> Enum.count()
+    case PrismaticCore.GitTrees.list_files(".claude/commands/", extension: ".cmd.md") do
+      {:ok, files} -> Enum.count(files)
       # fallback
       _ -> 105
     end

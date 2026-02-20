@@ -186,15 +186,16 @@ defmodule Prismatic.Evolution.Analyzer do
   end
 
   defp count_source_files do
-    case System.cmd("find", ["apps", "lib", "-name", "*.ex", "-o", "-name", "*.exs"],
-           stderr_to_stdout: true
-         ) do
-      {output, 0} ->
-        output |> String.split("\n") |> Enum.count(&(&1 != ""))
+    paths = ["apps", "lib"]
 
-      _ ->
-        1000
-    end
+    paths
+    |> Enum.reduce(0, fn path, acc ->
+      case PrismaticCore.GitTrees.list_files(path, extensions: [".ex", ".exs"]) do
+        {:ok, files} -> acc + length(files)
+        _ -> acc
+      end
+    end)
+    |> then(fn count -> if count > 0, do: count, else: 1000 end)
   end
 
   # ===========================================================================
@@ -338,21 +339,27 @@ defmodule Prismatic.Evolution.Analyzer do
   defp analyze_todos(_opts) do
     Logger.debug("  Analyzing TODOs...")
 
-    {output, exit_code} =
-      System.cmd(
-        "grep",
-        ["-r", "-n", "# TODO", "--include=*.ex", "--include=*.exs", "apps/", "lib/"],
-        stderr_to_stdout: true
-      )
+    # Search for TODOs across apps/ and lib/ using GitTrees
+    search_paths = ["apps/", "lib/"]
 
-    if exit_code > 1 do
+    matches =
+      Enum.flat_map(search_paths, fn path ->
+        case PrismaticCore.GitTrees.grep_files(path, "# TODO",
+               extensions: [".ex", ".exs"]
+             ) do
+          {:ok, results} -> results
+          {:error, _} -> []
+        end
+      end)
+
+    if Enum.empty?(matches) and not File.dir?("apps/") do
       %{status: :error, total: 0, with_ticket: 0, without_ticket: 0, error: "grep failed"}
     else
       todos =
-        output
-        |> String.split("\n")
-        |> Enum.filter(&(&1 != ""))
-        |> Enum.map(&parse_todo_line/1)
+        matches
+        |> Enum.map(fn %{file: file, line: line_num, content: content} ->
+          parse_todo_line("#{file}:#{line_num}:#{content}")
+        end)
         |> Enum.reject(&is_excluded_todo?/1)
 
       with_ticket = Enum.count(todos, & &1.has_ticket)
@@ -454,29 +461,17 @@ defmodule Prismatic.Evolution.Analyzer do
   end
 
   defp count_todos_fast do
-    {output, _} =
-      System.cmd(
-        "grep",
-        ["-r", "-c", "# TODO", "--include=*.ex", "--include=*.exs", "apps/", "lib/"],
-        stderr_to_stdout: true
-      )
+    search_paths = ["apps/", "lib/"]
 
     count =
-      output
-      |> String.split("\n")
-      |> Enum.map(fn line ->
-        case String.split(line, ":") do
-          [_, num] ->
-            case Integer.parse(String.trim(num)) do
-              {n, _} -> n
-              :error -> 0
-            end
-
-          _ ->
-            0
+      Enum.reduce(search_paths, 0, fn path, acc ->
+        case PrismaticCore.GitTrees.grep_files(path, "# TODO",
+               extensions: [".ex", ".exs"]
+             ) do
+          {:ok, matches} -> acc + length(matches)
+          {:error, _} -> acc
         end
       end)
-      |> Enum.sum()
 
     %{total: count, status: if(count == 0, do: :perfect, else: :has_todos)}
   end

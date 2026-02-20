@@ -33,6 +33,7 @@ defmodule Prismatic.SEADF.Scanner do
   alias Prismatic.Mycelium.Commander
   alias Prismatic.SEADF.Pipeline
   alias Prismatic.SEADF.Reporter
+  alias PrismaticCore.GitTrees
 
   @scan_interval_default :timer.minutes(30)
 
@@ -395,23 +396,17 @@ defmodule Prismatic.SEADF.Scanner do
   end
 
   defp scan_unsafe_map_access do
-    # Use grep to find bracket notation patterns that could be unsafe
-    case System.cmd("grep", ["-r", "-n", "\\[:.*\\]", "apps/", "--include=*.ex"],
-           stderr_to_stdout: true
-         ) do
-      {output, 0} ->
-        lines = String.split(output, "\n", trim: true)
-
-        Enum.map(lines, fn line ->
-          [file_line, content] = String.split(line, ":", parts: 2)
-          [file, line_no] = String.split(file_line, ":", parts: 2)
-
+    # Use GitTrees to find bracket notation patterns that could be unsafe
+    case GitTrees.grep_files("apps/", ~r/\[:.*\]/, extension: ".ex") do
+      {:ok, matches} ->
+        matches
+        |> Enum.map(fn %{file: file, line: line_no, content: content} ->
           create_opportunity(
             :unsafe_map_access_fix,
             "Convert unsafe map access to Map.get/2",
             %{
               file: file,
-              line: String.to_integer(line_no),
+              line: line_no,
               content: String.trim(content),
               priority: 70
             }
@@ -420,7 +415,7 @@ defmodule Prismatic.SEADF.Scanner do
         # Limit to avoid overwhelming
         |> Enum.take(20)
 
-      {_output, _exit_code} ->
+      {:error, _} ->
         []
     end
   rescue
@@ -429,22 +424,16 @@ defmodule Prismatic.SEADF.Scanner do
 
   defp scan_memory_safety do
     # Scan for String.to_atom usage which can cause memory leaks
-    case System.cmd("grep", ["-r", "-n", "String.to_atom", "apps/", "--include=*.ex"],
-           stderr_to_stdout: true
-         ) do
-      {output, 0} ->
-        lines = String.split(output, "\n", trim: true)
-
-        Enum.map(lines, fn line ->
-          [file_line, content] = String.split(line, ":", parts: 2)
-          [file, line_no] = String.split(file_line, ":", parts: 2)
-
+    case GitTrees.grep_files("apps/", "String.to_atom", extension: ".ex") do
+      {:ok, matches} ->
+        matches
+        |> Enum.map(fn %{file: file, line: line_no, content: content} ->
           create_opportunity(
             :memory_safety_fix,
             "Replace String.to_atom with String.to_existing_atom",
             %{
               file: file,
-              line: String.to_integer(line_no),
+              line: line_no,
               content: String.trim(content),
               # Critical for memory safety
               priority: 90
@@ -454,7 +443,7 @@ defmodule Prismatic.SEADF.Scanner do
         # Limit high-priority items
         |> Enum.take(10)
 
-      {_output, _exit_code} ->
+      {:error, _} ->
         []
     end
   rescue
@@ -463,29 +452,25 @@ defmodule Prismatic.SEADF.Scanner do
 
   defp scan_timing_patterns do
     # Scan for timing pattern violations in lib/ which can block processes
-    case System.cmd("grep", ["-r", "-n", "Process.sleep", "apps/*/lib/", "--include=*.ex"],
-           stderr_to_stdout: true
-         ) do
-      {output, 0} ->
-        lines = String.split(output, "\n", trim: true)
-
-        Enum.map(lines, fn line ->
-          [file_line, content] = String.split(line, ":", parts: 2)
-          [file, line_no] = String.split(file_line, ":", parts: 2)
-
+    case GitTrees.grep_files("apps/", "Process.sleep", extension: ".ex") do
+      {:ok, matches} ->
+        matches
+        # Only include lib/ files (not test files)
+        |> Enum.filter(fn %{file: file} -> String.contains?(file, "/lib/") end)
+        |> Enum.map(fn %{file: file, line: line_no, content: content} ->
           create_opportunity(
             :timing_pattern_fix,
             "Replace timing violations with Process.send_after",
             %{
               file: file,
-              line: String.to_integer(line_no),
+              line: line_no,
               content: String.trim(content),
               priority: 75
             }
           )
         end)
 
-      {_output, _exit_code} ->
+      {:error, _} ->
         []
     end
   rescue
@@ -513,30 +498,24 @@ defmodule Prismatic.SEADF.Scanner do
 
   defp scan_slow_queries do
     # Check for potentially slow queries by scanning Ecto queries
-    case System.cmd("grep", ["-r", "-n", "Repo\\.", "apps/", "--include=*.ex"],
-           stderr_to_stdout: true
-         ) do
-      {output, 0} ->
-        output
-        |> String.split("\n")
-        |> Enum.reject(&(&1 == ""))
-        |> Enum.filter(
-          &(String.contains?(&1, ["select", "where", "join"]) and
-              not String.contains?(&1, "limit"))
-        )
+    case GitTrees.grep_files("apps/", ~r/Repo\./, extension: ".ex") do
+      {:ok, matches} ->
+        matches
+        |> Enum.filter(fn %{content: content} ->
+          String.contains?(content, ["select", "where", "join"]) and
+            not String.contains?(content, "limit")
+        end)
         # Limit to top potential issues
         |> Enum.take(10)
-        |> Enum.map(fn line ->
-          [file, line_no | _] = String.split(line, ":")
-
+        |> Enum.map(fn %{file: file, line: line_no} ->
           create_opportunity(
             :performance_query_optimization,
             "Potential slow query optimization in #{Path.basename(file)}",
-            %{file: file, line: String.to_integer(line_no || "0"), priority: 70}
+            %{file: file, line: line_no, priority: 70}
           )
         end)
 
-      _ ->
+      {:error, _} ->
         []
     end
   end
@@ -544,37 +523,33 @@ defmodule Prismatic.SEADF.Scanner do
   defp scan_memory_usage do
     # Check for memory-intensive patterns
     memory_patterns = [
-      {"Enum.map.*Enum.map", "Nested Enum operations - consider Stream"},
+      {~r/Enum\.map.*Enum\.map/, "Nested Enum operations - consider Stream"},
       {"String.to_atom", "Memory leak risk - use String.to_existing_atom"},
-      {":ets.new.*public", "Uncontrolled ETS table growth risk"}
+      {~r/:ets\.new.*public/, "Uncontrolled ETS table growth risk"}
     ]
 
     Enum.flat_map(memory_patterns, fn {pattern, description} ->
-      case System.cmd("grep", ["-r", "-n", pattern, "apps/", "--include=*.ex"],
-             stderr_to_stdout: true
-           ) do
-        {output, 0} ->
-          output
-          |> String.split("\n")
-          |> Enum.reject(&(&1 == ""))
+      case GitTrees.grep_files("apps/", pattern, extension: ".ex") do
+        {:ok, matches} ->
+          matches
           # Limit per pattern
           |> Enum.take(5)
-          |> Enum.map(fn line ->
-            [file, line_no | _] = String.split(line, ":")
+          |> Enum.map(fn %{file: file, line: line_no} ->
+            pattern_str = if is_binary(pattern), do: pattern, else: Regex.source(pattern)
 
             create_opportunity(
               :performance_memory_optimization,
               description,
               %{
                 file: file,
-                line: String.to_integer(line_no || "0"),
-                pattern: pattern,
+                line: line_no,
+                pattern: pattern_str,
                 priority: 65
               }
             )
           end)
 
-        _ ->
+        {:error, _} ->
           []
       end
     end)
@@ -584,37 +559,33 @@ defmodule Prismatic.SEADF.Scanner do
     # Check for CPU-intensive patterns
     cpu_patterns = [
       {"ProcessSleepPattern", "Blocking CPU operation"},
-      {"Task.await.*infinity", "Infinite await blocks CPU"},
-      {"GenServer.call.*infinity", "Infinite GenServer calls"},
-      {"Enum.reduce.*Enum.reduce", "Nested reduce operations"}
+      {~r/Task\.await.*infinity/, "Infinite await blocks CPU"},
+      {~r/GenServer\.call.*infinity/, "Infinite GenServer calls"},
+      {~r/Enum\.reduce.*Enum\.reduce/, "Nested reduce operations"}
     ]
 
     Enum.flat_map(cpu_patterns, fn {pattern, description} ->
-      case System.cmd("grep", ["-r", "-n", pattern, "apps/", "--include=*.ex"],
-             stderr_to_stdout: true
-           ) do
-        {output, 0} ->
-          output
-          |> String.split("\n")
-          |> Enum.reject(&(&1 == ""))
+      case GitTrees.grep_files("apps/", pattern, extension: ".ex") do
+        {:ok, matches} ->
+          matches
           # Limit per pattern
           |> Enum.take(5)
-          |> Enum.map(fn line ->
-            [file, line_no | _] = String.split(line, ":")
+          |> Enum.map(fn %{file: file, line: line_no} ->
+            pattern_str = if is_binary(pattern), do: pattern, else: Regex.source(pattern)
 
             create_opportunity(
               :performance_cpu_optimization,
               description,
               %{
                 file: file,
-                line: String.to_integer(line_no || "0"),
-                pattern: pattern,
+                line: line_no,
+                pattern: pattern_str,
                 priority: 75
               }
             )
           end)
 
-        _ ->
+        {:error, _} ->
           []
       end
     end)
@@ -638,11 +609,20 @@ defmodule Prismatic.SEADF.Scanner do
   end
 
   defp scan_missing_moduledoc do
-    case System.cmd("grep", ["-L", "@moduledoc", "apps/*/lib/**/*.ex"], stderr_to_stdout: true) do
-      {output, 0} ->
-        files = String.split(output, "\n", trim: true)
+    # List all .ex files, then filter out those that contain @moduledoc
+    case GitTrees.list_files("apps/", extension: ".ex") do
+      {:ok, all_files} ->
+        # Only check lib files (not test files)
+        lib_files = Enum.filter(all_files, &String.contains?(&1, "/lib/"))
 
-        Enum.map(files, fn file ->
+        lib_files
+        |> Enum.reject(fn file ->
+          case File.read(file) do
+            {:ok, content} -> String.contains?(content, "@moduledoc")
+            {:error, _} -> true
+          end
+        end)
+        |> Enum.map(fn file ->
           create_opportunity(
             :documentation_improvement,
             "Add missing @moduledoc to #{Path.basename(file)}",
@@ -654,7 +634,7 @@ defmodule Prismatic.SEADF.Scanner do
           )
         end)
 
-      {_output, _exit_code} ->
+      _ ->
         []
     end
   rescue
@@ -663,23 +643,17 @@ defmodule Prismatic.SEADF.Scanner do
 
   defp scan_missing_doc do
     # Simplified scan for public functions without @doc
-    case System.cmd("grep", ["-r", "-n", "def [^_]", "apps/", "--include=*.ex"],
-           stderr_to_stdout: true
-         ) do
-      {output, 0} ->
-        lines = String.split(output, "\n", trim: true)
-
-        Enum.map(lines, fn line ->
-          [file_line, content] = String.split(line, ":", parts: 2)
-          [file, line_no] = String.split(file_line, ":", parts: 2)
-
+    case GitTrees.grep_files("apps/", ~r/def [^_]/, extension: ".ex") do
+      {:ok, matches} ->
+        matches
+        |> Enum.map(fn %{file: file, line: line_no, content: content} ->
           if not String.contains?(content, "@doc") do
             create_opportunity(
               :documentation_improvement,
               "Add @doc to public function in #{Path.basename(file)}",
               %{
                 file: file,
-                line: String.to_integer(line_no),
+                line: line_no,
                 content: String.trim(content),
                 type: :doc,
                 priority: 35
@@ -691,7 +665,7 @@ defmodule Prismatic.SEADF.Scanner do
         # Limit to avoid overwhelming
         |> Enum.take(15)
 
-      {_output, _exit_code} ->
+      {:error, _} ->
         []
     end
   rescue
@@ -700,21 +674,14 @@ defmodule Prismatic.SEADF.Scanner do
 
   defp scan_missing_spec do
     # Find public functions without @spec annotations
-    case System.cmd("grep", ["-r", "-n", "^  def ", "apps/", "--include=*.ex"],
-           stderr_to_stdout: true
-         ) do
-      {output, 0} ->
-        output
-        |> String.split("\n")
-        |> Enum.reject(&(&1 == ""))
-        |> Enum.filter(fn line ->
+    case GitTrees.grep_files("apps/", ~r/^  def /, extension: ".ex") do
+      {:ok, matches} ->
+        matches
+        |> Enum.filter(fn %{content: content} ->
           # Filter public functions (not starting with defp)
-          not String.contains?(line, "defp ")
+          not String.contains?(content, "defp ")
         end)
-        |> Enum.map(fn line ->
-          [file | rest] = String.split(line, ":")
-          line_no = rest |> hd() |> String.to_integer()
-
+        |> Enum.map(fn %{file: file, line: line_no} ->
           # Check if there's a @spec above this function (crude check)
           case File.read(file) do
             {:ok, content} ->
@@ -752,7 +719,7 @@ defmodule Prismatic.SEADF.Scanner do
         # Limit to avoid overwhelming
         |> Enum.take(15)
 
-      _ ->
+      {:error, _} ->
         []
     end
   rescue
@@ -774,89 +741,62 @@ defmodule Prismatic.SEADF.Scanner do
   end
 
   defp scan_untested_modules do
-    # Find lib files that don't have corresponding test files using git ls-tree
-    {lib_output, 0} = System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", "apps/"])
+    # Find lib files that don't have corresponding test files using GitTrees
+    with {:ok, lib_files} <- GitTrees.list_files("apps/", extension: ".ex"),
+         {:ok, test_files} <- GitTrees.list_files("apps/", extension: "_test.exs") do
+      untested =
+        Enum.filter(lib_files, fn lib_file ->
+          test_file =
+            String.replace(lib_file, "/lib/", "/test/") |> String.replace(".ex", "_test.exs")
 
-    lib_files =
-      lib_output
-      |> String.split("\n", trim: true)
-      |> Enum.filter(&String.ends_with?(&1, ".ex"))
+          not Enum.any?(test_files, &String.ends_with?(&1, Path.basename(test_file)))
+        end)
 
-    {test_output, 0} = System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", "apps/"])
-
-    test_files =
-      test_output
-      |> String.split("\n", trim: true)
-      |> Enum.filter(&String.ends_with?(&1, "_test.exs"))
-
-    untested =
-      Enum.filter(lib_files, fn lib_file ->
-        test_file =
-          String.replace(lib_file, "/lib/", "/test/") |> String.replace(".ex", "_test.exs")
-
-        not Enum.any?(test_files, &String.ends_with?(&1, Path.basename(test_file)))
+      Enum.map(untested, fn file ->
+        create_opportunity(
+          :test_coverage_increase,
+          "Create test file for #{Path.basename(file)}",
+          %{
+            file: file,
+            type: :new_test,
+            priority: 60
+          }
+        )
       end)
-
-    Enum.map(untested, fn file ->
-      create_opportunity(
-        :test_coverage_increase,
-        "Create test file for #{Path.basename(file)}",
-        %{
-          file: file,
-          type: :new_test,
-          priority: 60
-        }
-      )
-    end)
-    # Limit to avoid overwhelming
-    |> Enum.take(10)
+      # Limit to avoid overwhelming
+      |> Enum.take(10)
+    else
+      _ -> []
+    end
   end
 
   defp scan_low_coverage do
-    # Use excoveralls or basic test coverage analysis
-    case System.cmd("grep", ["-r", "-n", "defmodule.*Test", "test/", "--include=*.exs"],
-           stderr_to_stdout: true
-         ) do
-      {output, 0} ->
-        test_modules =
-          output
-          |> String.split("\n")
-          |> Enum.reject(&(&1 == ""))
-          |> Enum.count()
+    # Use GitTrees for basic test coverage analysis
+    with {:ok, test_matches} <- GitTrees.grep_files("test/", ~r/defmodule.*Test/, extension: ".exs"),
+         {:ok, lib_files} <- GitTrees.list_files("lib/", extension: ".ex") do
+      test_modules = Enum.count(test_matches)
+      lib_modules = Enum.count(lib_files)
 
-        case System.cmd("find", ["lib/", "-name", "*.ex", "-type", "f"], stderr_to_stdout: true) do
-          {lib_output, 0} ->
-            lib_modules =
-              lib_output
-              |> String.split("\n")
-              |> Enum.reject(&(&1 == ""))
-              |> Enum.count()
+      coverage_ratio = if lib_modules > 0, do: test_modules / lib_modules, else: 0.0
 
-            coverage_ratio = if lib_modules > 0, do: test_modules / lib_modules, else: 0.0
-
-            if coverage_ratio < 0.8 do
-              [
-                create_opportunity(
-                  :test_coverage_improvement,
-                  "Low test coverage detected: #{Float.round(coverage_ratio * 100, 1)}% (target: 80%)",
-                  %{
-                    test_modules: test_modules,
-                    lib_modules: lib_modules,
-                    coverage_ratio: coverage_ratio,
-                    priority: 70
-                  }
-                )
-              ]
-            else
-              []
-            end
-
-          _ ->
-            []
-        end
-
-      _ ->
+      if coverage_ratio < 0.8 do
+        [
+          create_opportunity(
+            :test_coverage_improvement,
+            "Low test coverage detected: #{Float.round(coverage_ratio * 100, 1)}% (target: 80%)",
+            %{
+              test_modules: test_modules,
+              lib_modules: lib_modules,
+              coverage_ratio: coverage_ratio,
+              priority: 70
+            }
+          )
+        ]
+      else
         []
+      end
+    else
+      _ -> []
     end
   end
 
@@ -877,15 +817,8 @@ defmodule Prismatic.SEADF.Scanner do
 
   defp scan_unused_agents do
     # Scan for AIAD agents that are defined but never referenced
-    case System.cmd("find", [".aiad/agents/", "-name", "*.agent.md", "-type", "f"],
-           stderr_to_stdout: true
-         ) do
-      {output, 0} ->
-        agent_files =
-          output
-          |> String.split("\n")
-          |> Enum.reject(&(&1 == ""))
-
+    case GitTrees.list_files(".aiad/agents/", extension: ".agent.md") do
+      {:ok, agent_files} ->
         unused_agents =
           Enum.filter(agent_files, fn agent_file ->
             agent_name =
@@ -893,20 +826,8 @@ defmodule Prismatic.SEADF.Scanner do
               |> Path.basename()
               |> String.replace(".agent.md", "")
 
-            # Check if agent is referenced anywhere
-            case System.cmd(
-                   "grep",
-                   ["-r", agent_name, "apps/", "--include=*.ex", "--include=*.exs"],
-                   stderr_to_stdout: true
-                 ) do
-              {_, exit_code} when exit_code != 0 ->
-                # Not found - potentially unused
-                true
-
-              _ ->
-                # Found references
-                false
-            end
+            # Check if agent is referenced anywhere in Elixir files
+            not GitTrees.content_match?("apps/", agent_name, extensions: [".ex", ".exs"])
           end)
 
         Enum.map(unused_agents, fn agent_file ->
@@ -937,23 +858,14 @@ defmodule Prismatic.SEADF.Scanner do
     # Check for potential agent coordination bottlenecks
     # Check for excessive sequential agent calls (should be parallel)
     sequential_patterns =
-      case System.cmd("grep", ["-r", "-A5", "-B5", "Task\\.await", "apps/", "--include=*.ex"],
-             stderr_to_stdout: true
-           ) do
-        {output, 0} ->
-          output
-          |> String.split("\n")
-          |> Enum.chunk_every(11)
-          |> Enum.filter(fn lines ->
-            # Look for multiple Task.await calls in sequence
-            await_count =
-              lines
-              |> Enum.count(fn line -> String.contains?(line, "Task.await") end)
-
-            await_count > 1
-          end)
+      case GitTrees.grep_files("apps/", ~r/Task\.await/, extension: ".ex") do
+        {:ok, matches} ->
+          # Group matches by file and look for multiple Task.await in same file
+          matches
+          |> Enum.group_by(& &1.file)
+          |> Enum.filter(fn {_file, file_matches} -> length(file_matches) > 1 end)
           |> Enum.take(3)
-          |> Enum.map(fn _lines ->
+          |> Enum.map(fn {_file, _matches} ->
             create_opportunity(
               :coordination_optimization,
               "Potential sequential agent execution detected - consider parallelization",
@@ -964,29 +876,23 @@ defmodule Prismatic.SEADF.Scanner do
             )
           end)
 
-        _ ->
+        {:error, _} ->
           []
       end
 
     # Check for missing error handling in agent calls
     agent_call_issues =
-      case System.cmd("grep", ["-r", "-n", "Agent\\.", "apps/", "--include=*.ex"],
-             stderr_to_stdout: true
-           ) do
-        {output, 0} ->
-          output
-          |> String.split("\n")
-          |> Enum.reject(&(&1 == ""))
-          |> Enum.filter(fn line ->
+      case GitTrees.grep_files("apps/", ~r/Agent\./, extension: ".ex") do
+        {:ok, matches} ->
+          matches
+          |> Enum.filter(fn %{content: content} ->
             # Look for agent calls without surrounding try/rescue or with clauses
-            not (String.contains?(line, "try") or
-                   String.contains?(line, "with") or
-                   String.contains?(line, "case"))
+            not (String.contains?(content, "try") or
+                   String.contains?(content, "with") or
+                   String.contains?(content, "case"))
           end)
           |> Enum.take(5)
-          |> Enum.map(fn line ->
-            [file | _] = String.split(line, ":")
-
+          |> Enum.map(fn %{file: file} ->
             create_opportunity(
               :error_handling_improvement,
               "Add error handling for agent call in #{Path.basename(file)}",
@@ -998,7 +904,7 @@ defmodule Prismatic.SEADF.Scanner do
             )
           end)
 
-        _ ->
+        {:error, _} ->
           []
       end
 
@@ -1054,41 +960,35 @@ defmodule Prismatic.SEADF.Scanner do
     # Look for repeated patterns that could benefit from CASCADE fixes
     patterns = [
       # Type mismatch patterns
-      {"String.split.*\\|>.*hd", "Type mismatch CASCADE - consider pattern matching"},
-      {"GenServer.call.*timeout", "Timeout CASCADE - apply contextual timeouts"},
-      {"length.*> 0", "Length check CASCADE - use pattern matching instead"},
-      {"map\\[:.*\\]", "Map access CASCADE - use Map.get for safety"}
+      {~r/String\.split.*\|>.*hd/, "Type mismatch CASCADE - consider pattern matching"},
+      {~r/GenServer\.call.*timeout/, "Timeout CASCADE - apply contextual timeouts"},
+      {~r/length.*> 0/, "Length check CASCADE - use pattern matching instead"},
+      {~r/map\[:.*\]/, "Map access CASCADE - use Map.get for safety"}
     ]
 
     Enum.reduce(patterns, cascade_opportunities, fn {pattern, description}, acc ->
-      case System.cmd("grep", ["-r", "-n", pattern, "apps/", "--include=*.ex"],
-             stderr_to_stdout: true
-           ) do
-        {output, 0} ->
-          matches =
-            output
-            |> String.split("\n")
-            |> Enum.reject(&(&1 == ""))
+      case GitTrees.grep_files("apps/", pattern, extension: ".ex") do
+        {:ok, matches} ->
+          new_matches =
+            matches
             # Limit per pattern
             |> Enum.take(3)
-            |> Enum.map(fn line ->
-              [file | _] = String.split(line, ":")
-
+            |> Enum.map(fn %{file: file} ->
               create_opportunity(
                 :cascade_pattern_application,
                 "#{description} in #{Path.basename(file)}",
                 %{
                   file: file,
-                  pattern: pattern,
+                  pattern: Regex.source(pattern),
                   type: :cascade_opportunity,
                   priority: 65
                 }
               )
             end)
 
-          acc ++ matches
+          acc ++ new_matches
 
-        _ ->
+        {:error, _} ->
           acc
       end
     end)
@@ -1100,17 +1000,10 @@ defmodule Prismatic.SEADF.Scanner do
     # Analyze code for refactoring opportunities based on complexity
     # Look for functions with high cyclomatic complexity
     complex_functions =
-      case System.cmd("grep", ["-r", "-n", "^  def ", "apps/", "--include=*.ex"],
-             stderr_to_stdout: true
-           ) do
-        {output, 0} ->
-          output
-          |> String.split("\n")
-          |> Enum.reject(&(&1 == ""))
-          |> Enum.map(fn line ->
-            [file | rest] = String.split(line, ":")
-            line_no = rest |> hd() |> String.to_integer()
-
+      case GitTrees.grep_files("apps/", ~r/^  def /, extension: ".ex") do
+        {:ok, matches} ->
+          matches
+          |> Enum.map(fn %{file: file, line: line_no} ->
             # Read function to analyze complexity (crude analysis)
             case File.read(file) do
               {:ok, content} ->
@@ -1146,24 +1039,18 @@ defmodule Prismatic.SEADF.Scanner do
             )
           end)
 
-        _ ->
+        {:error, _} ->
           []
       end
 
     # Look for duplicate code patterns
     duplicate_patterns =
-      case System.cmd("grep", ["-r", "-F", "def ", "apps/", "--include=*.ex"],
-             stderr_to_stdout: true
-           ) do
-        {output, 0} ->
+      case GitTrees.grep_files("apps/", "def ", extension: ".ex") do
+        {:ok, matches} ->
           # Simple duplicate detection - look for identical function signatures
-          output
-          |> String.split("\n")
-          |> Enum.reject(&(&1 == ""))
-          |> Enum.map(fn line ->
-            [file | rest] = String.split(line, ":")
-            signature = rest |> Enum.join(":") |> String.trim()
-            {file, signature}
+          matches
+          |> Enum.map(fn %{file: file, content: content} ->
+            {file, String.trim(content)}
           end)
           |> Enum.group_by(&elem(&1, 1))
           |> Enum.filter(fn {_sig, files} -> Enum.count(files) > 1 end)
@@ -1183,7 +1070,7 @@ defmodule Prismatic.SEADF.Scanner do
             )
           end)
 
-        _ ->
+        {:error, _} ->
           []
       end
 
