@@ -706,7 +706,6 @@ defmodule PrismaticWeb.Labs.IndexLive do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-950" data-test="labs-index-live">
-      <.platform_quick_links active={:labs} />
       <!-- Hero Section -->
       <div class="relative overflow-hidden bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 from-blue-900 via-indigo-900 to-purple-900">
         <div class="absolute inset-0 bg-grid-white/[0.05] bg-[size:20px_20px]"></div>

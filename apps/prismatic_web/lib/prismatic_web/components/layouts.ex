@@ -213,4 +213,40 @@ defmodule PrismaticWeb.Layouts do
   @spec extract_conn_path(map()) :: String.t() | nil
   defp extract_conn_path(%{conn: %{request_path: path}}) when is_binary(path), do: path
   defp extract_conn_path(_assigns), do: nil
+
+  # ---------------------------------------------------------------------------
+  # Platform Quick Links Helpers
+  # Detects the active quick-link section from the current URI so that
+  # PlatformQuickLinks can be rendered consistently in the app layout.
+  # ---------------------------------------------------------------------------
+
+  @quick_link_prefixes [
+    {"/labs", :labs},
+    {"/hub/academy", :academy},
+    {"/hub/ide", :ide},
+    {"/hub/dd", :dd},
+    {"/hub/llm", :llm},
+    {"/hub/prompts", :prompts},
+    {"/hub/agents", :agents},
+    {"/hub/analytics", :analytics},
+    {"/hub/blackboard", :blackboard},
+    {"/swaggerui", :api}
+  ]
+
+  @doc """
+  Determines the active PlatformQuickLinks section from the current URI.
+
+  Returns the matching section atom (e.g. `:dd`, `:labs`) or `nil` if no
+  quick-link section matches the current route.
+  """
+  @spec active_quick_link(map()) :: atom() | nil
+  def active_quick_link(assigns) do
+    uri = resolve_current_uri(assigns)
+
+    if is_binary(uri) && uri != "" do
+      Enum.find_value(@quick_link_prefixes, fn {prefix, section} ->
+        if String.starts_with?(uri, prefix), do: section
+      end)
+    end
+  end
 end

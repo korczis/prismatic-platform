@@ -248,7 +248,6 @@ defmodule PrismaticWeb.PromptLibraryLive do
   def render(assigns) do
     ~H"""
     <div class="container mx-auto px-4 py-8">
-      <.platform_quick_links active={:prompts} />
       <!-- Header -->
       <div class="flex justify-between items-center mb-8">
         <div>
@@ -534,47 +533,4 @@ defmodule PrismaticWeb.PromptLibraryLive do
     """
   end
 
-  @doc """
-  Get the latest prompt version by slug.
-
-  ## Examples
-
-      iex> PrismaticWeb.PromptLibrary.get_latest_by_slug("test-prompt")
-      {:ok, %Prompt{}}
-  """
-  @spec get_latest_by_slug(term()) :: {:ok, term()} | {:error, term()}
-  def get_latest_by_slug(slug) do
-    # Mock implementation - replace with actual database query
-    {:ok,
-     %{
-       id: "prompt-#{slug}",
-       slug: slug,
-       title: "Test Prompt",
-       content: "This is a test prompt",
-       version: "1.0.0",
-       created_at: DateTime.truncate(DateTime.utc_now(), :second)
-     }}
-  end
-
-  @doc """
-  Create or update a prompt version.
-
-  ## Examples
-
-      iex> PrismaticWeb.PromptLibrary.create_or_update_version(%{slug: "test", content: "..."})
-      {:ok, %Prompt{}}
-  """
-  @spec create_or_update_version(term()) :: {:ok, term()} | {:error, term()}
-  def create_or_update_version(attrs) do
-    # Mock implementation - replace with actual database operations
-    {:ok,
-     %{
-       id: "prompt-#{Map.get(attrs, :slug)}",
-       slug: Map.get(attrs, :slug),
-       title: Map.get(attrs, :title) || "Untitled Prompt",
-       content: Map.get(attrs, :content) || "",
-       version: "1.0.0",
-       created_at: DateTime.truncate(DateTime.utc_now(), :second)
-     }}
-  end
 end

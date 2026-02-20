@@ -526,7 +526,6 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   def render(assigns) do
     ~H"""
     <div class="analytics-dashboard min-h-screen bg-gray-950">
-      <.platform_quick_links active={:analytics} />
       <!-- Header -->
       <div class="bg-white/[0.03] shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
