@@ -164,13 +164,11 @@ defmodule Mix.Tasks.Systematic.Plan do
     test_dirs = Path.wildcard("apps/*/test")
 
     Enum.flat_map(test_dirs, fn test_dir ->
-      case System.cmd("grep", ["-r", pattern, test_dir, "--include=*.exs"],
-             stderr_to_stdout: true
-           ) do
-        {output, 0} ->
-          parse_grep_output(output, pattern)
+      case PrismaticCore.GitTrees.grep_files(test_dir, pattern, extension: ".exs") do
+        {:ok, matches} ->
+          Enum.map(matches, fn m -> %{file: m.file, pattern: pattern} end)
 
-        {_output, _code} ->
+        {:error, _} ->
           []
       end
     end)
@@ -184,22 +182,6 @@ defmodule Mix.Tasks.Systematic.Plan do
       }
     end)
     |> Enum.sort_by(& &1.count, :desc)
-  end
-
-  # Parse grep output
-  defp parse_grep_output(output, pattern) do
-    output
-    |> String.split("\n", trim: true)
-    |> Enum.map(fn line ->
-      case String.split(line, ":", parts: 2) do
-        [file, _rest] ->
-          %{file: file, pattern: pattern}
-
-        _ ->
-          nil
-      end
-    end)
-    |> Enum.reject(&is_nil/1)
   end
 
   # Extract app name from file path
@@ -224,19 +206,24 @@ defmodule Mix.Tasks.Systematic.Plan do
     |> String.split(",", trim: true)
     |> Enum.map(&String.trim/1)
     |> Enum.map(fn file ->
-      case System.cmd("grep", ["-c", "Process.sleep", file], stderr_to_stdout: true) do
-        {count_str, 0} ->
-          count = String.trim(count_str) |> String.to_integer()
+      count =
+        case File.read(file) do
+          {:ok, content} ->
+            content |> String.split("\n") |> Enum.count(&String.contains?(&1, "Process.sleep"))
 
-          %{
-            file: file,
-            count: count,
-            app: extract_app_name(file),
-            category: extract_category(file)
-          }
+          {:error, _} ->
+            0
+        end
 
-        _ ->
-          nil
+      if count > 0 do
+        %{
+          file: file,
+          count: count,
+          app: extract_app_name(file),
+          category: extract_category(file)
+        }
+      else
+        nil
       end
     end)
     |> Enum.reject(&is_nil/1)

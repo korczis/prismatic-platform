@@ -184,24 +184,16 @@ defmodule Mix.Tasks.Ratchet.Check do
   end
 
   defp count_source_files do
-    case File.ls("lib") do
-      {:ok, _} ->
-        {output, _} = System.cmd("find", ["lib", "-name", "*.ex", "-type", "f"])
-        output |> String.split("\n") |> Enum.filter(&(&1 != "")) |> length()
-
-      _ ->
-        0
+    case PrismaticCore.GitTrees.list_files("lib", extension: ".ex") do
+      {:ok, files} -> length(files)
+      _ -> 0
     end
   end
 
   defp count_test_files do
-    case File.ls("test") do
-      {:ok, _} ->
-        {output, _} = System.cmd("find", ["test", "-name", "*_test.exs", "-type", "f"])
-        output |> String.split("\n") |> Enum.filter(&(&1 != "")) |> length()
-
-      _ ->
-        0
+    case PrismaticCore.GitTrees.list_files("test", pattern: ~r/_test\.exs$/) do
+      {:ok, files} -> length(files)
+      _ -> 0
     end
   end
 

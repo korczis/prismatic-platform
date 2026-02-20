@@ -173,30 +173,28 @@ defmodule Mix.Tasks.AutoTodoEngine do
   # Helper functions for autonomous operation
 
   defp collect_all_todos do
-    {output, 0} =
-      System.cmd("find", ["apps", "-name", "*.ex", "-exec", "grep", "-n", "# TODO", "{}", "+"])
+    case PrismaticCore.GitTrees.grep_files("apps", "# TODO", extension: ".ex") do
+      {:ok, matches} ->
+        matches
+        |> Enum.map(fn match ->
+          # Extract TODO content from the matched line
+          case String.split(match.content, "# TODO", parts: 2) do
+            [_prefix, todo_content] ->
+              %{
+                file: match.file,
+                line: match.line,
+                content: String.trim(todo_content),
+                type: classify_todo_type(String.trim(todo_content))
+              }
 
-    output
-    |> String.split("\\n")
-    |> Enum.reject(&(&1 == ""))
-    |> Enum.map(&parse_todo_line/1)
-    |> Enum.reject(&is_nil/1)
-  end
-
-  defp parse_todo_line(line) do
-    case String.split(line, ": # TODO", parts: 2) do
-      [location, content] ->
-        [file, line_num] = String.split(location, ":")
-
-        %{
-          file: file,
-          line: String.to_integer(line_num),
-          content: String.trim(content),
-          type: classify_todo_type(content)
-        }
+            _ ->
+              nil
+          end
+        end)
+        |> Enum.reject(&is_nil/1)
 
       _ ->
-        nil
+        []
     end
   end
 
