@@ -22,16 +22,15 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
   """
   use PrismaticWeb, :live_view
 
-  # Aliases reserved for future integration with Prismatic Perimeter modules
-  # alias PrismaticPerimeter.AttackSurface.Monitor
-  # alias PrismaticPerimeter.Risk.UnifiedScorer
-  # alias PrismaticPerimeter.Reporting.SecurityRating
-  # alias PrismaticPerimeter.Compliance.Assessor
-  # alias PrismaticPerimeterCore.Workspace
+  alias PrismaticPerimeter.AttackSurface.Monitor
+  alias PrismaticPerimeter.Risk.UnifiedScorer
+  alias PrismaticPerimeter.Reporting.SecurityRating
+  alias PrismaticPerimeter.Compliance.Assessor
+  alias PrismaticPerimeter.ThreatIntelligence.Aggregator
+  alias PrismaticWeb.Perimeter.DataTransformer
 
   @update_interval 5_000
-  # Reserved for future risk level thresholding logic
-  # @risk_thresholds %{critical: 0.8, high: 0.6, medium: 0.4, low: 0.2}
+  @task_timeout 10_000
 
   # ============================================================================
   # Lifecycle Callbacks
@@ -143,20 +142,34 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
   # ============================================================================
 
   defp load_dashboard_data(socket, workspace_id) do
+    domain = workspace_to_domain(workspace_id)
+
+    # Extract tenant_id from workspace_id and ensure data exists
+    tenant_id = String.replace_prefix(workspace_id, "ws_", "")
+    PrismaticPerimeter.ensure_tenant_data(tenant_id)
+
     # Load all dashboard data in parallel for performance
+    tasks = %{
+      attack_surface: Task.async(fn -> fetch_attack_surface(domain) end),
+      risk_score: Task.async(fn -> fetch_risk_score(domain) end),
+      security_rating: Task.async(fn -> fetch_security_rating(domain) end),
+      findings: Task.async(fn -> fetch_findings(domain) end),
+      compliance: Task.async(fn -> fetch_compliance_status(domain) end),
+      assets: Task.async(fn -> fetch_assets_summary(domain) end),
+      threats: Task.async(fn -> fetch_active_threats(domain) end)
+    }
+
     task_results =
-      Map.new(
-        [
-          attack_surface: Task.async(fn -> fetch_attack_surface(workspace_id) end),
-          risk_score: Task.async(fn -> fetch_risk_score(workspace_id) end),
-          security_rating: Task.async(fn -> fetch_security_rating(workspace_id) end),
-          findings: Task.async(fn -> fetch_findings(workspace_id) end),
-          compliance: Task.async(fn -> fetch_compliance_status(workspace_id) end),
-          assets: Task.async(fn -> fetch_assets_summary(workspace_id) end),
-          threats: Task.async(fn -> fetch_active_threats(workspace_id) end)
-        ],
-        fn {key, task} -> {key, Task.await(task, 10_000)} end
-      )
+      Map.new(tasks, fn {key, task} ->
+        result =
+          try do
+            Task.await(task, @task_timeout)
+          rescue
+            _ -> DataTransformer.default_for(key)
+          end
+
+        {key, result}
+      end)
 
     socket
     |> assign(:attack_surface, task_results.attack_surface)
@@ -170,137 +183,45 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
     |> assign(:last_update, DateTime.utc_now())
   end
 
-  defp fetch_attack_surface(_workspace_id) do
-    # Placeholder - integrate with PrismaticPerimeter.AttackSurface.Monitor
-    %{
-      total_assets: 247,
-      monitored_assets: 243,
-      new_assets_24h: 12,
-      changes_detected: 8,
-      scan_coverage: 98.4,
-      last_scan: DateTime.add(DateTime.utc_now(), -3600, :second)
-    }
+  defp fetch_attack_surface(domain) do
+    result = Monitor.discover(domain)
+    DataTransformer.transform_attack_surface(result)
   end
 
-  defp fetch_risk_score(_workspace_id) do
-    # Placeholder - integrate with PrismaticPerimeter.Risk.UnifiedScorer
-    %{
-      overall_score: 0.42,
-      level: :medium,
-      trend: :improving,
-      change_24h: -0.08,
-      components: %{
-        network_security: 0.35,
-        application_security: 0.48,
-        patching_cadence: 0.52,
-        dns_email_security: 0.28,
-        ip_reputation: 0.38,
-        ssl_tls: 0.22,
-        endpoint_security: 0.45
-      }
-    }
+  defp fetch_risk_score(domain) do
+    result = UnifiedScorer.assess(domain)
+    DataTransformer.transform_risk_score(result)
   end
 
-  defp fetch_security_rating(_workspace_id) do
-    # Placeholder - integrate with PrismaticPerimeter.Reporting.SecurityRating
-    %{
-      grade: :B,
-      score: 780,
-      industry_percentile: 72,
-      peer_comparison: :above_average,
-      previous_grade: :C,
-      grade_change_date: ~D[2025-12-15]
-    }
+  defp fetch_security_rating(domain) do
+    result = SecurityRating.calculate(domain)
+    DataTransformer.transform_security_rating(result)
   end
 
-  defp fetch_findings(_workspace_id) do
-    # Placeholder - return mock security findings
-    [
-      %{
-        id: "f-001",
-        severity: :critical,
-        title: "Exposed Admin Panel",
-        description: "Administrative interface accessible without authentication",
-        asset: "admin.example.com",
-        discovered_at: DateTime.add(DateTime.utc_now(), -7200, :second),
-        status: :open,
-        evidence_chain: ["shodan_scan", "manual_verification", "screenshot"]
-      },
-      %{
-        id: "f-002",
-        severity: :high,
-        title: "Outdated SSL/TLS Certificate",
-        description: "Certificate expires in 7 days",
-        asset: "api.example.com",
-        discovered_at: DateTime.add(DateTime.utc_now(), -10_800, :second),
-        status: :acknowledged,
-        evidence_chain: ["ssl_scan", "certificate_analysis"]
-      },
-      %{
-        id: "f-003",
-        severity: :medium,
-        title: "Missing DMARC Policy",
-        description: "Email domain lacks DMARC protection",
-        asset: "example.com",
-        discovered_at: DateTime.add(DateTime.utc_now(), -14_400, :second),
-        status: :open,
-        evidence_chain: ["dns_query", "dmarc_check"]
-      }
-    ]
+  defp fetch_findings(domain) do
+    result = UnifiedScorer.assess(domain)
+    DataTransformer.transform_findings(result)
   end
 
-  defp fetch_compliance_status(_workspace_id) do
-    # Placeholder - integrate with PrismaticPerimeter.Compliance.Assessor
-    %{
-      nis2: %{
-        compliant: false,
-        score: 68,
-        requirements_met: 15,
-        requirements_total: 22,
-        critical_gaps: 2
-      },
-      zkb_264_2025: %{
-        compliant: true,
-        score: 92,
-        requirements_met: 18,
-        requirements_total: 18,
-        critical_gaps: 0
-      }
-    }
+  defp fetch_compliance_status(domain) do
+    result = Assessor.assess(domain, [:nis2, :zkb_264_2025])
+    DataTransformer.transform_compliance(result)
   end
 
-  defp fetch_assets_summary(_workspace_id) do
-    %{
-      domains: 42,
-      subdomains: 156,
-      ip_addresses: 89,
-      ssl_certificates: 67,
-      cloud_resources: 34,
-      exposed_services: 128
-    }
+  defp fetch_assets_summary(domain) do
+    result = Monitor.discover(domain)
+    DataTransformer.transform_assets_summary(result)
   end
 
-  defp fetch_active_threats(_workspace_id) do
-    [
-      %{
-        id: "t-001",
-        type: :malware,
-        severity: :critical,
-        description: "Malicious IP attempting authentication",
-        source: "threat_intel_feed",
-        detected_at: DateTime.add(DateTime.utc_now(), -1800, :second),
-        blocked: true
-      },
-      %{
-        id: "t-002",
-        type: :vulnerability,
-        severity: :high,
-        description: "CVE-2024-12345 detected in web server",
-        source: "vulnerability_scan",
-        detected_at: DateTime.add(DateTime.utc_now(), -3600, :second),
-        blocked: false
-      }
-    ]
+  defp fetch_active_threats(domain) do
+    result = Aggregator.query(domain)
+    DataTransformer.transform_active_threats(result)
+  end
+
+  defp workspace_to_domain(workspace_id) do
+    workspace_id
+    |> String.replace_prefix("ws_", "")
+    |> String.replace("_", ".")
   end
 
   # ============================================================================

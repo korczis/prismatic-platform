@@ -24,9 +24,14 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
   """
   use PrismaticWeb, :live_view
 
+  alias PrismaticPerimeter.AttackSurface.Monitor
+  alias PrismaticPerimeter.Compliance.Assessor
+  alias PrismaticPerimeter.Reporting.SecurityRating
+  alias PrismaticPerimeter.Risk.UnifiedScorer
   alias PrismaticWeb.Perimeter.Components.ComplianceStatusComponent
   alias PrismaticWeb.Perimeter.Components.GradeBadgeComponent
   alias PrismaticWeb.Perimeter.Components.RiskSummaryComponent
+  alias PrismaticWeb.Perimeter.DataTransformer
 
   @update_interval 10_000
 
@@ -118,6 +123,9 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
   # ============================================================================
 
   defp load_dashboard_data(socket, tenant_id) do
+    # Ensure tenant has sample data before loading dashboard
+    PrismaticPerimeter.ensure_tenant_data(tenant_id)
+
     # Load all dashboard data - use real data where available, mock otherwise
     metrics = fetch_dashboard_metrics(tenant_id)
     security_rating = fetch_security_rating(tenant_id)
@@ -136,142 +144,56 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
   end
 
   defp fetch_dashboard_metrics(tenant_id) do
-    # Use apply to avoid compile-time dependency on PrismaticPerimeter
-    result =
-      try do
-        apply(PrismaticPerimeter, :dashboard_metrics, [tenant_id])
-      rescue
-        UndefinedFunctionError -> {:error, :module_not_available}
-      end
-
-    case result do
-      {:ok, metrics} ->
-        metrics
-
-      {:error, _reason} ->
-        # Fallback mock data for development
-        %{
-          summary: %{
-            total_domains: 15,
-            monitored_domains: 12,
-            average_security_score: 725,
-            overall_grade: :B,
-            risk_level: :medium
-          },
-          security_ratings: %{A: 2, B: 5, C: 4, D: 1, F: 0},
-          risk_metrics: %{
-            average_score: 0.42,
-            trend: :improving,
-            high_risk_domains: 3,
-            critical_findings: 7
-          },
-          monitoring: %{
-            active_monitors: 12,
-            last_scan: DateTime.add(DateTime.utc_now(), -3600, :second),
-            alerts_24h: 3,
-            changes_detected: 5
-          },
-          compliance: %{
-            nis2_compliant: 8,
-            nis2_non_compliant: 4,
-            zkb_compliant: 7,
-            zkb_non_compliant: 5
-          },
-          threat_intel: %{
-            active_iocs: 15,
-            new_threats_7d: 3,
-            resolved_threats_7d: 5
-          },
-          timestamp: DateTime.utc_now()
-        }
-    end
+    result = PrismaticPerimeter.dashboard_metrics(tenant_id)
+    DataTransformer.transform_dashboard_metrics(result) || build_metrics_from_backend(tenant_id)
   end
 
-  defp fetch_security_rating(_tenant_id) do
-    # Mock security rating for MVP
+  defp build_metrics_from_backend(_tenant_id) do
     %{
-      grade: :B,
-      score: 780,
-      industry_percentile: 72,
-      trend: :improving,
-      previous_grade: :C,
-      grade_change_date: Date.add(Date.utc_today(), -14)
+      summary: %{
+        total_domains: 0,
+        monitored_domains: 0,
+        average_security_score: 0,
+        overall_grade: :C,
+        risk_level: :unknown
+      },
+      security_ratings: %{A: 0, B: 0, C: 0, D: 0, F: 0},
+      risk_metrics: %{average_score: 0.0, trend: :stable, high_risk_domains: 0, critical_findings: 0},
+      monitoring: %{active_monitors: 0, last_scan: DateTime.utc_now(), alerts_24h: 0, changes_detected: 0},
+      compliance: %{nis2_compliant: 0, nis2_non_compliant: 0, zkb_compliant: 0, zkb_non_compliant: 0},
+      threat_intel: %{active_iocs: 0, new_threats_7d: 0, resolved_threats_7d: 0},
+      timestamp: DateTime.utc_now()
     }
   end
 
-  defp fetch_recent_discoveries(_tenant_id) do
-    # Mock recent discoveries for MVP
-    [
-      %{
-        id: "d-001",
-        type: :domain,
-        value: "api.example.com",
-        discovered_at: DateTime.add(DateTime.utc_now(), -1800, :second),
-        risk_level: :low
-      },
-      %{
-        id: "d-002",
-        type: :certificate,
-        value: "*.example.com (expires in 15 days)",
-        discovered_at: DateTime.add(DateTime.utc_now(), -3600, :second),
-        risk_level: :medium
-      },
-      %{
-        id: "d-003",
-        type: :service,
-        value: "SSH on 22 - staging.example.com",
-        discovered_at: DateTime.add(DateTime.utc_now(), -7200, :second),
-        risk_level: :high
-      },
-      %{
-        id: "d-004",
-        type: :ip_address,
-        value: "192.168.1.100 (new allocation)",
-        discovered_at: DateTime.add(DateTime.utc_now(), -10_800, :second),
-        risk_level: :low
-      },
-      %{
-        id: "d-005",
-        type: :subdomain,
-        value: "dev.example.com",
-        discovered_at: DateTime.add(DateTime.utc_now(), -14_400, :second),
-        risk_level: :medium
-      }
-    ]
+  defp fetch_security_rating(tenant_id) do
+    domain = tenant_to_domain(tenant_id)
+    result = SecurityRating.calculate(domain)
+    DataTransformer.transform_security_rating(result)
   end
 
-  defp fetch_compliance_status(_tenant_id) do
-    %{
-      nis2: %{
-        compliant: false,
-        score: 68,
-        requirements_met: 15,
-        requirements_total: 22,
-        critical_gaps: 2,
-        next_review: Date.add(Date.utc_today(), 30)
-      },
-      zkb_264_2025: %{
-        compliant: true,
-        score: 92,
-        requirements_met: 18,
-        requirements_total: 18,
-        critical_gaps: 0,
-        next_review: Date.add(Date.utc_today(), 60)
-      }
-    }
+  defp fetch_recent_discoveries(tenant_id) do
+    domain = tenant_to_domain(tenant_id)
+    result = Monitor.discover(domain)
+    DataTransformer.transform_recent_discoveries(result)
   end
 
-  defp fetch_risk_trend(_tenant_id) do
-    # Mock risk trend data for visualization
-    [
-      %{date: Date.add(Date.utc_today(), -6), score: 0.58},
-      %{date: Date.add(Date.utc_today(), -5), score: 0.55},
-      %{date: Date.add(Date.utc_today(), -4), score: 0.52},
-      %{date: Date.add(Date.utc_today(), -3), score: 0.48},
-      %{date: Date.add(Date.utc_today(), -2), score: 0.45},
-      %{date: Date.add(Date.utc_today(), -1), score: 0.43},
-      %{date: Date.utc_today(), score: 0.42}
-    ]
+  defp fetch_compliance_status(tenant_id) do
+    domain = tenant_to_domain(tenant_id)
+    result = Assessor.assess(domain, [:nis2, :zkb_264_2025])
+    DataTransformer.transform_compliance(result)
+  end
+
+  defp fetch_risk_trend(tenant_id) do
+    domain = tenant_to_domain(tenant_id)
+    result = UnifiedScorer.get_trend(domain, limit: 7)
+    DataTransformer.transform_risk_trend(result)
+  end
+
+  defp tenant_to_domain(tenant_id) do
+    tenant_id
+    |> String.replace_prefix("tenant_", "")
+    |> String.replace("_", ".")
   end
 
   # ============================================================================

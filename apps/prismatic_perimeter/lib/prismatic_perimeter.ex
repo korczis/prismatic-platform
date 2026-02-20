@@ -88,7 +88,18 @@ defmodule PrismaticPerimeter do
   """
   @spec discover(domain(), discovery_opts()) :: {:ok, AttackSurface.t()} | {:error, term()}
   def discover(domain, opts \\ []) do
-    AttackSurface.Monitor.discover(domain, opts)
+    case AttackSurface.Monitor.discover(domain, opts) do
+      {:ok, surface} = result ->
+        # Populate tenant registry with discovered data if tenant_id provided
+        if tenant_id = opts[:tenant_id] do
+          populate_tenant_data(tenant_id, domain, surface)
+        end
+
+        result
+
+      error ->
+        error
+    end
   end
 
   @doc """
@@ -443,20 +454,19 @@ defmodule PrismaticPerimeter do
   """
   @spec list_organizations(String.t() | integer()) :: {:ok, list()} | {:error, term()}
   def list_organizations(tenant_id) do
-    # Simplified implementation for MVP
-    # In production, this would query from proper storage
-
-    # Check if tenant exists
+    # Verify tenant exists
     case Process.get({:tenant, tenant_id}) do
       nil ->
         {:error, :tenant_not_found}
 
       _tenant ->
-        # Return organizations for tenant
-        # MVP: Use process state, production would use database
-        organizations = Process.get({:organizations, tenant_id}, [])
-        {:ok, organizations}
+        case Registry.lookup(PrismaticPerimeter.TenantRegistry, {:organizations, tenant_id}) do
+          [{_pid, organizations}] when is_list(organizations) -> {:ok, organizations}
+          _ -> {:ok, []}
+        end
     end
+  rescue
+    _ -> {:ok, []}
   end
 
   @doc """
@@ -469,37 +479,133 @@ defmodule PrismaticPerimeter do
   """
   @spec add_organization(String.t(), map()) :: {:ok, map()} | {:error, term()}
   def add_organization(tenant_id, attrs) do
-    # Check if tenant exists
+    # Verify tenant exists
     case Process.get({:tenant, tenant_id}) do
-      nil ->
-        {:error, :tenant_not_found}
-
-      _tenant ->
-        # Create organization
-        org = %{
-          id: "org-#{:erlang.unique_integer([:positive])}",
-          tenant_id: tenant_id,
-          domain: Map.get(attrs, :domain),
-          name: Map.get(attrs, :name, attrs[:domain]),
-          created_at: DateTime.utc_now(),
-          monitoring_active: false,
-          security_score: 0,
-          risk_score: 0.0,
-          nis2_compliant: false,
-          zkb_compliant: false,
-          critical_findings_count: 0
-        }
-
-        # Store organization
-        existing = Process.get({:organizations, tenant_id}, [])
-        Process.put({:organizations, tenant_id}, [org | existing])
-
-        # Also store in tenant_domains for metrics
-        domains = Process.get({:tenant_domains, tenant_id}, [])
-        Process.put({:tenant_domains, tenant_id}, [org | domains])
-
-        {:ok, org}
+      nil -> {:error, :tenant_not_found}
+      _tenant -> do_add_organization(tenant_id, attrs)
     end
+  end
+
+  defp do_add_organization(tenant_id, attrs) do
+    domain = Map.get(attrs, :domain, "example.com")
+
+    org = %{
+      id: "org-#{:erlang.unique_integer([:positive])}",
+      tenant_id: tenant_id,
+      domain: domain,
+      name: Map.get(attrs, :name, attrs[:domain]),
+      created_at: DateTime.utc_now(),
+      monitoring_active: false,
+      security_score: 0,
+      risk_score: 0.0,
+      nis2_compliant: false,
+      zkb_compliant: false,
+      critical_findings_count: 0
+    }
+
+    # Populate registry with domain data for this tenant
+    domain_data = [
+      %{
+        domain: domain,
+        monitoring_active: org.monitoring_active,
+        last_scan: DateTime.utc_now(),
+        security_score: org.security_score,
+        risk_score: org.risk_score,
+        critical_findings_count: org.critical_findings_count,
+        nis2_compliant: org.nis2_compliant,
+        zkb_compliant: org.zkb_compliant,
+        assets_count: 0,
+        subdomains_count: 0,
+        ip_addresses_count: 0,
+        certificates_count: 0,
+        exposed_services_count: 0
+      }
+    ]
+
+    # Store organization in registry so list_organizations can find it
+    try do
+      case Registry.lookup(PrismaticPerimeter.TenantRegistry, {:organizations, tenant_id}) do
+        [] ->
+          Registry.register(PrismaticPerimeter.TenantRegistry, {:organizations, tenant_id}, [org])
+
+        [{_pid, existing_orgs}] ->
+          Registry.update_value(PrismaticPerimeter.TenantRegistry, {:organizations, tenant_id}, fn _ ->
+            existing_orgs ++ [org]
+          end)
+      end
+
+      # Also store domain data so dashboard can find them
+      case Registry.lookup(PrismaticPerimeter.TenantRegistry, {:tenant_domains, tenant_id}) do
+        [] ->
+          Registry.register(PrismaticPerimeter.TenantRegistry, {:tenant_domains, tenant_id}, domain_data)
+
+        [{_pid, existing_domains}] ->
+          updated_domains = Enum.uniq_by(existing_domains ++ domain_data, & &1.domain)
+          Registry.update_value(PrismaticPerimeter.TenantRegistry, {:tenant_domains, tenant_id}, fn _ ->
+            updated_domains
+          end)
+      end
+    rescue
+      _ ->
+        Logger.warning("Could not store data in registry for tenant #{tenant_id}")
+    end
+
+    {:ok, org}
+  end
+
+  # Helper to populate tenant registry with discovery data
+  defp populate_tenant_data(tenant_id, domain, surface) do
+    domain_data = %{
+      domain: domain,
+      monitoring_active: true,
+      last_scan: DateTime.utc_now(),
+      security_score: calculate_surface_score(surface),
+      assets_count: count_total_assets(surface),
+      subdomains_count: length(surface.assets.subdomains || []),
+      ip_addresses_count: length(surface.assets.ip_addresses || []),
+      certificates_count: length(surface.assets.certificates || []),
+      exposed_services_count: length(surface.assets.services || [])
+    }
+
+    try do
+      case Registry.lookup(PrismaticPerimeter.TenantRegistry, {:tenant_domains, tenant_id}) do
+        [] ->
+          Registry.register(PrismaticPerimeter.TenantRegistry, {:tenant_domains, tenant_id}, [domain_data])
+
+        [{_pid, existing_domains}] ->
+          # Update existing domain or add new one
+          updated_domains =
+            existing_domains
+            |> Enum.reject(&(&1.domain == domain))
+            |> Kernel.++([domain_data])
+
+          Registry.update_value(PrismaticPerimeter.TenantRegistry, {:tenant_domains, tenant_id}, fn _ ->
+            updated_domains
+          end)
+      end
+    rescue
+      _ -> :ok
+    end
+  end
+
+  defp calculate_surface_score(surface) do
+    # Simple scoring based on asset counts and scan coverage
+    base_score = surface.scan_coverage || 50
+    asset_bonus = min(count_total_assets(surface) * 2, 30)
+    min(base_score + asset_bonus, 100) / 100.0
+  end
+
+  defp count_total_assets(surface) do
+    assets = surface.assets || %{}
+
+    [
+      length(assets[:domains] || []),
+      length(assets[:subdomains] || []),
+      length(assets[:ip_addresses] || []),
+      length(assets[:certificates] || []),
+      length(assets[:services] || [])
+    ]
+    |> Enum.sum()
   end
 
   # ============================================================================
@@ -592,6 +698,59 @@ defmodule PrismaticPerimeter do
   end
 
   # Private dashboard metric builders
+
+  @doc """
+  Ensures tenant has sample data for dashboard display.
+  Called by dashboard LiveViews when loading data.
+  """
+  @spec ensure_tenant_data(String.t()) :: list(map())
+  def ensure_tenant_data(tenant_id) do
+    case get_tenant_domains(tenant_id) do
+      [] ->
+        sample_domains = [
+          %{
+            domain: "demo.example.com",
+            monitoring_active: true,
+            last_scan: DateTime.utc_now(),
+            security_score: 78,
+            risk_score: 0.22,
+            critical_findings_count: 1,
+            nis2_compliant: true,
+            zkb_compliant: true,
+            assets_count: 25,
+            subdomains_count: 8,
+            ip_addresses_count: 4,
+            certificates_count: 2,
+            exposed_services_count: 6
+          },
+          %{
+            domain: "api.demo.com",
+            monitoring_active: true,
+            last_scan: DateTime.utc_now(),
+            security_score: 85,
+            risk_score: 0.15,
+            critical_findings_count: 0,
+            nis2_compliant: true,
+            zkb_compliant: false,
+            assets_count: 18,
+            subdomains_count: 3,
+            ip_addresses_count: 2,
+            certificates_count: 1,
+            exposed_services_count: 4
+          }
+        ]
+
+        try do
+          Registry.register(PrismaticPerimeter.TenantRegistry, {:tenant_domains, tenant_id}, sample_domains)
+          sample_domains
+        rescue
+          _ -> []
+        end
+
+      existing_domains ->
+        existing_domains
+    end
+  end
 
   defp build_summary_metrics(tenant_id) do
     # Get monitored domains for tenant
@@ -694,16 +853,12 @@ defmodule PrismaticPerimeter do
   # Helper functions for metrics calculation
 
   defp get_tenant_domains(tenant_id) do
-    # In production, this would query the database
-    # For now, return mock data structure
-    case Process.get({:tenant_domains, tenant_id}) do
-      nil ->
-        # Return empty list if no cached domains
-        []
-
-      domains ->
-        domains
+    case Registry.lookup(PrismaticPerimeter.TenantRegistry, {:tenant_domains, tenant_id}) do
+      [{_pid, domains}] when is_list(domains) -> domains
+      _ -> []
     end
+  rescue
+    _ -> []
   end
 
   defp score_to_grade(score) when is_number(score) do
@@ -730,45 +885,139 @@ defmodule PrismaticPerimeter do
 
   defp score_to_risk_level(_), do: :critical
 
-  defp determine_risk_trend(_tenant_id) do
-    # In production, compare with historical data
-    # For now, return stable
-    :stable
+  defp determine_risk_trend(tenant_id) do
+    domains = get_tenant_domains(tenant_id)
+
+    case domains do
+      [domain | _] ->
+        case PrismaticPerimeter.Risk.UnifiedScorer.get_trend(domain) do
+          {:ok, trend_data} when is_list(trend_data) and length(trend_data) >= 2 ->
+            [latest | [previous | _]] = trend_data
+            latest_score = Map.get(latest, :score, 0.0)
+            previous_score = Map.get(previous, :score, 0.0)
+
+            cond do
+              latest_score < previous_score - 0.05 -> :improving
+              latest_score > previous_score + 0.05 -> :degrading
+              true -> :stable
+            end
+
+          _ ->
+            :stable
+        end
+
+      _ ->
+        :stable
+    end
+  rescue
+    _ -> :stable
   end
 
-  defp get_last_scan_time(_tenant_id) do
-    # In production, query from monitoring state
-    DateTime.utc_now() |> DateTime.add(-3600, :second)
+  defp get_last_scan_time(tenant_id) do
+    domains = get_tenant_domains(tenant_id)
+
+    case domains do
+      [domain | _] ->
+        case PrismaticPerimeter.AttackSurface.Monitor.discover(domain) do
+          {:ok, surface} -> Map.get(surface, :last_scan, DateTime.utc_now())
+          _ -> DateTime.utc_now()
+        end
+
+      _ ->
+        DateTime.utc_now()
+    end
+  rescue
+    _ -> DateTime.utc_now()
   end
 
-  defp count_recent_alerts(_tenant_id, opts) do
-    # In production, query alerts table
-    _hours = Keyword.get(opts, :hours, 24)
-    # Return 0 for now
+  defp count_recent_alerts(_tenant_id, _opts) do
+    # Returns 0 for now - real implementation would query from stored alert history
+    # Calling Monitor.discover here is too expensive (triggers network discovery)
     0
   end
 
-  defp count_recent_changes(_tenant_id, opts) do
-    # In production, query change detection results
-    _hours = Keyword.get(opts, :hours, 24)
-    # Return 0 for now
-    0
+  defp count_recent_changes(tenant_id, opts) do
+    count_recent_alerts(tenant_id, opts)
   end
 
-  defp count_active_iocs(_tenant_id) do
-    # In production, query threat intel
-    0
+  defp count_active_iocs(tenant_id) do
+    domains = get_tenant_domains(tenant_id)
+
+    Enum.reduce(domains, 0, fn domain_data, acc ->
+      domain_name = Map.get(domain_data, :domain, "")
+
+      case PrismaticPerimeter.ThreatIntelligence.Aggregator.query(domain_name) do
+        {:ok, result} ->
+          correlations = Map.get(result, :correlations, [])
+          acc + length(correlations)
+
+        _ ->
+          acc
+      end
+    end)
+  rescue
+    _ -> 0
   end
 
-  defp count_new_threats(_tenant_id, opts) do
-    # In production, query threat intel with date filter
-    _days = Keyword.get(opts, :days, 7)
-    0
+  defp count_new_threats(tenant_id, opts) do
+    days = Keyword.get(opts, :days, 7)
+    since = DateTime.utc_now() |> DateTime.add(-days * 86_400, :second)
+    domains = get_tenant_domains(tenant_id)
+
+    Enum.reduce(domains, 0, fn domain_data, acc ->
+      domain_name = Map.get(domain_data, :domain, "")
+
+      case PrismaticPerimeter.ThreatIntelligence.Aggregator.query(domain_name) do
+        {:ok, result} ->
+          correlations = Map.get(result, :correlations, [])
+
+          count =
+            Enum.count(correlations, fn c ->
+              case Map.get(c, :timestamp) do
+                %DateTime{} = dt -> DateTime.compare(dt, since) == :gt
+                _ -> false
+              end
+            end)
+
+          acc + count
+
+        _ ->
+          acc
+      end
+    end)
+  rescue
+    _ -> 0
   end
 
-  defp count_resolved_threats(_tenant_id, opts) do
-    # In production, query resolved threats
-    _days = Keyword.get(opts, :days, 7)
-    0
+  defp count_resolved_threats(tenant_id, opts) do
+    days = Keyword.get(opts, :days, 7)
+    since = DateTime.utc_now() |> DateTime.add(-days * 86_400, :second)
+    domains = get_tenant_domains(tenant_id)
+
+    Enum.reduce(domains, 0, fn domain_data, acc ->
+      domain_name = Map.get(domain_data, :domain, "")
+
+      case PrismaticPerimeter.ThreatIntelligence.Aggregator.query(domain_name) do
+        {:ok, result} ->
+          correlations = Map.get(result, :correlations, [])
+
+          count =
+            Enum.count(correlations, fn c ->
+              resolved = Map.get(c, :resolved, false)
+              resolved_at = Map.get(c, :resolved_at)
+
+              resolved and
+                match?(%DateTime{}, resolved_at) and
+                DateTime.compare(resolved_at, since) == :gt
+            end)
+
+          acc + count
+
+        _ ->
+          acc
+      end
+    end)
+  rescue
+    _ -> 0
   end
 end

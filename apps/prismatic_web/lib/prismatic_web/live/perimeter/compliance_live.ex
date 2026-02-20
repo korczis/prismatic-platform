@@ -10,6 +10,9 @@ defmodule PrismaticWeb.Perimeter.ComplianceLive do
   """
   use PrismaticWeb, :live_view
 
+  alias PrismaticPerimeter.Compliance.Assessor
+  alias PrismaticWeb.Perimeter.DataTransformer
+
   @impl true
   def mount(_params, session, socket) do
     tenant_id = Map.get(session, "tenant_id", "tenant_default")
@@ -42,6 +45,9 @@ defmodule PrismaticWeb.Perimeter.ComplianceLive do
   end
 
   defp load_compliance_data(socket) do
+    # Ensure tenant has sample data before loading compliance
+    PrismaticPerimeter.ensure_tenant_data(socket.assigns.tenant_id)
+
     compliance = fetch_compliance_details(socket.assigns.tenant_id)
 
     socket
@@ -50,177 +56,16 @@ defmodule PrismaticWeb.Perimeter.ComplianceLive do
     |> assign(:last_assessment, DateTime.utc_now())
   end
 
-  defp fetch_compliance_details(_tenant_id) do
-    # Mock compliance data for MVP
-    %{
-      nis2: %{
-        framework_name: "NIS2 Directive",
-        framework_id: "EU 2022/2555",
-        compliant: false,
-        score: 68,
-        requirements: [
-          %{
-            id: "NIS2-RM-01",
-            name: "Risk Management",
-            category: "Article 21",
-            status: :partial,
-            score: 75,
-            controls_passed: 3,
-            controls_total: 4
-          },
-          %{
-            id: "NIS2-RM-02",
-            name: "Risk Assessment",
-            category: "Article 21",
-            status: :compliant,
-            score: 90,
-            controls_passed: 9,
-            controls_total: 10
-          },
-          %{
-            id: "NIS2-IH-01",
-            name: "Incident Handling",
-            category: "Article 21",
-            status: :partial,
-            score: 60,
-            controls_passed: 6,
-            controls_total: 10
-          },
-          %{
-            id: "NIS2-BC-01",
-            name: "Business Continuity",
-            category: "Article 21",
-            status: :non_compliant,
-            score: 40,
-            controls_passed: 2,
-            controls_total: 5
-          },
-          %{
-            id: "NIS2-SC-01",
-            name: "Supply Chain Security",
-            category: "Article 21",
-            status: :partial,
-            score: 55,
-            controls_passed: 5,
-            controls_total: 9
-          },
-          %{
-            id: "NIS2-NS-01",
-            name: "Network Security",
-            category: "Article 21",
-            status: :compliant,
-            score: 85,
-            controls_passed: 17,
-            controls_total: 20
-          },
-          %{
-            id: "NIS2-VM-01",
-            name: "Vulnerability Management",
-            category: "Article 21",
-            status: :partial,
-            score: 70,
-            controls_passed: 7,
-            controls_total: 10
-          },
-          %{
-            id: "NIS2-IR-01",
-            name: "Incident Reporting",
-            category: "Article 23",
-            status: :non_compliant,
-            score: 35,
-            controls_passed: 1,
-            controls_total: 3
-          }
-        ],
-        critical_gaps: [
-          "Business Continuity planning incomplete",
-          "Incident reporting procedures not established"
-        ],
-        recommendations: [
-          "Implement formal business continuity and disaster recovery plans",
-          "Establish incident reporting procedures per NIS2 Article 23",
-          "Enhance supply chain security assessment processes",
-          "Complete incident handling playbooks"
-        ]
-      },
-      zkb_264_2025: %{
-        framework_name: "ZKB 264/2025 Sb.",
-        framework_id: "Czech Cybersecurity Act",
-        compliant: true,
-        score: 92,
-        requirements: [
-          %{
-            id: "ZKB264-AM-01",
-            name: "Asset Management",
-            category: "Section 7",
-            status: :compliant,
-            score: 95,
-            controls_passed: 19,
-            controls_total: 20
-          },
-          %{
-            id: "ZKB264-RM-01",
-            name: "Risk Management",
-            category: "Section 8",
-            status: :compliant,
-            score: 90,
-            controls_passed: 9,
-            controls_total: 10
-          },
-          %{
-            id: "ZKB264-SC-01",
-            name: "Supply Chain Security",
-            category: "Section 9",
-            status: :compliant,
-            score: 88,
-            controls_passed: 7,
-            controls_total: 8
-          },
-          %{
-            id: "ZKB264-BC-01",
-            name: "Business Continuity",
-            category: "Section 10",
-            status: :partial,
-            score: 80,
-            controls_passed: 4,
-            controls_total: 5
-          },
-          %{
-            id: "ZKB264-IR-01",
-            name: "Incident Reporting",
-            category: "Section 11",
-            status: :compliant,
-            score: 95,
-            controls_passed: 19,
-            controls_total: 20
-          },
-          %{
-            id: "ZKB264-VM-01",
-            name: "Vulnerability Management",
-            category: "Section 16",
-            status: :compliant,
-            score: 92,
-            controls_passed: 11,
-            controls_total: 12
-          },
-          %{
-            id: "ZKB264-NK-01",
-            name: "NUKIB Compliance",
-            category: "Section 17",
-            status: :compliant,
-            score: 100,
-            controls_passed: 5,
-            controls_total: 5
-          }
-        ],
-        critical_gaps: [],
-        recommendations: [
-          "Continue regular compliance reviews",
-          "Maintain documentation for NUKIB audits",
-          "Complete business continuity testing"
-        ]
-      }
-    }
+  defp fetch_compliance_details(tenant_id) do
+    domain = tenant_to_domain(tenant_id)
+    result = Assessor.assess(domain, [:nis2, :zkb_264_2025])
+    DataTransformer.transform_compliance_details(result)
+  end
+
+  defp tenant_to_domain(tenant_id) do
+    tenant_id
+    |> String.replace_prefix("tenant_", "")
+    |> String.replace("_", ".")
   end
 
   defp status_badge_class(:compliant), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
