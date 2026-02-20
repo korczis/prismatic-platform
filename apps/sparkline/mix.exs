@@ -82,6 +82,9 @@ defmodule Sparkline.MixProject do
       # HTTP Client for secure image fetching
       {:finch, "~> 0.18"},
 
+      # Payment Providers
+      {:stripity_stripe, "~> 3.2"},
+
       # JSON Schema Validation
       {:ex_json_schema, "~> 0.10"},
 
