@@ -407,7 +407,6 @@ defmodule Mix.Tasks.Benchmark.Startup do
   end
 
   defp format_ets_name(table) when is_atom(table), do: inspect(table)
-  defp format_ets_name(table) when is_reference(table), do: inspect(table)
   defp format_ets_name(table), do: inspect(table)
 
   # ---------------------------------------------------------------------------
