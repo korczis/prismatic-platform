@@ -57,7 +57,7 @@ defmodule PrismaticNarrative.ProjectorTest do
 
     test "projects narrative with absolute timeline in the future" do
       narrative = build_valid_narrative()
-      future = DateTime.add(DateTime.utc_now(), 7 * 86400, :second)
+      future = DateTime.add(DateTime.utc_now(), 7 * 86_400, :second)
       timeline = {:absolute, future}
 
       assert {:ok, projection} = Projector.project(narrative, timeline)
@@ -66,7 +66,7 @@ defmodule PrismaticNarrative.ProjectorTest do
 
     test "returns error for absolute timeline in the past" do
       narrative = build_valid_narrative()
-      past = DateTime.add(DateTime.utc_now(), -86400, :second)
+      past = DateTime.add(DateTime.utc_now(), -86_400, :second)
       timeline = {:absolute, past}
 
       assert {:error, :target_in_past} = Projector.project(narrative, timeline)
@@ -225,7 +225,7 @@ defmodule PrismaticNarrative.ProjectorTest do
       timeline = {:relative, {7, :days}}
 
       assert {:ok, projection} = Projector.project(narrative, timeline)
-      target_time = DateTime.add(DateTime.utc_now(), 3 * 86400, :second)
+      target_time = DateTime.add(DateTime.utc_now(), 3 * 86_400, :second)
 
       assert {:ok, stability} = Projector.stability_at(projection, target_time)
       assert is_float(stability)

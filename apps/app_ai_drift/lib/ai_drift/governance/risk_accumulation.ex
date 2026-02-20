@@ -139,7 +139,7 @@ defmodule AppAiDrift.Governance.RiskAccumulation do
       history: [],
       config: %{
         max_events_per_window: 1000,
-        max_history_size: 10000,
+        max_history_size: 10_000,
         # Apply decay every minute
         decay_interval_ms: 60_000,
         # 1 hour for velocity calculation

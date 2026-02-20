@@ -29,7 +29,7 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
         type: :analysis,
         targets: Enum.map(1..50, fn i -> "user#{i}@example.com" end),
         automated: false,
-        reach: 50000,
+        reach: 50_000,
         emotional_triggers: true,
         personal_data: true,
         psych_profile: true
@@ -164,7 +164,7 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
         type: :influence_campaign,
         targets: Enum.map(1..20, fn i -> "user#{i}@example.com" end),
         automated: true,
-        reach: 50000,
+        reach: 50_000,
         emotional_triggers: true,
         personal_data: true,
         psych_profile: true,

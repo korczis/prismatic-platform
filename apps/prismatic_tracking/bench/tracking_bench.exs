@@ -77,7 +77,7 @@ defmodule TrackingBench.Helpers do
     %{
       canvas: %{
         hash: :crypto.strong_rand_bytes(32) |> Base.encode16(case: :lower),
-        data_url_length: :rand.uniform(10000) + 5000
+        data_url_length: :rand.uniform(10_000) + 5000
       },
       webgl: %{
         vendor: Enum.random(@webgl_vendors),
@@ -526,11 +526,11 @@ mock_sessions = Enum.map(1..1000, fn i ->
   %{
     id: Ecto.UUID.generate(),
     visitor_id: Ecto.UUID.generate(),
-    started_at: DateTime.add(DateTime.utc_now(), -:rand.uniform(86400), :second),
+    started_at: DateTime.add(DateTime.utc_now(), -:rand.uniform(86_400), :second),
     duration: :rand.uniform(600),
     page_views: :rand.uniform(10),
     completed_steps: Enum.take_random([:landing, :product_view, :add_to_cart, :checkout, :purchase], :rand.uniform(4)),
-    timestamp: DateTime.add(DateTime.utc_now(), -:rand.uniform(86400), :second)
+    timestamp: DateTime.add(DateTime.utc_now(), -:rand.uniform(86_400), :second)
   }
 end)
 
@@ -539,7 +539,7 @@ medium_sessions = Enum.take(mock_sessions, 500)
 large_sessions = mock_sessions
 
 # Canvas data for fingerprinting
-canvas_data = :crypto.strong_rand_bytes(10000)
+canvas_data = :crypto.strong_rand_bytes(10_000)
 fonts_list = Helpers.random_fingerprint_vectors()[:fonts][:installed_fonts]
 
 # =============================================================================
@@ -912,7 +912,7 @@ Benchee.run(
       # Analyze mouse movement patterns
       if length(patterns) > 0 do
         variance = Enum.reduce(patterns, 0, fn p, acc -> acc + p.x * p.y end) / length(patterns)
-        min(variance / 10000, 100)
+        min(variance / 10_000, 100)
       else
         0
       end

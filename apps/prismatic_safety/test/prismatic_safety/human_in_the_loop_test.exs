@@ -402,7 +402,7 @@ defmodule Prismatic.Safety.HumanInTheLoopTest do
         type: :social_media_campaign,
         channels: [:facebook, :twitter, :instagram],
         automated: true,
-        reach: 50000,
+        reach: 50_000,
         description: "Automated social media influence campaign"
       }
 

@@ -125,7 +125,7 @@ defmodule PrismaticApi.Security.APIShieldComprehensiveTest do
     end
 
     test "detects BENCHMARK function" do
-      conn = build_conn_with_query_params(%{"id" => "1' AND BENCHMARK(10000000,SHA1('test'))--"})
+      conn = build_conn_with_query_params(%{"id" => "1' AND BENCHMARK(10_000_000,SHA1('test'))--"})
       assert {:threat, :sql_injection, _} = APIShield.analyze_request(conn)
     end
 

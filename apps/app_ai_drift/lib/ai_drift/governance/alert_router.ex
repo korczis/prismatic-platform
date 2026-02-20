@@ -171,7 +171,7 @@ defmodule AppAiDrift.Governance.AlertRouter do
       delivery_log: [],
       escalation_queue: [],
       config: %{
-        max_log_size: 10000,
+        max_log_size: 10_000,
         batch_window_minutes: 5,
         default_timeout_minutes: 30,
         max_retries: 3

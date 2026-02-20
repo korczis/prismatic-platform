@@ -87,7 +87,7 @@ defmodule PrismaticNarrative.CoherenceTest do
             content: "Element #{i}",
             confidence: 0.98,
             source_ref: "src_#{i}",
-            temporal_marker: DateTime.add(~U[2026-01-15 10:00:00Z], i * 86400, :second)
+            temporal_marker: DateTime.add(~U[2026-01-15 10:00:00Z], i * 86_400, :second)
           }
         end
 

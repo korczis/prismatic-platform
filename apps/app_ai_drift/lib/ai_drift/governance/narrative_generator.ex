@@ -802,7 +802,7 @@ defmodule AppAiDrift.Governance.NarrativeGenerator do
           "Attestation"
         ],
         tone: :formal,
-        max_length: 10000,
+        max_length: 10_000,
         required_sections: ["Compliance Summary", "Evidence Chain", "Audit Trail"]
       },
       incident_report: %{

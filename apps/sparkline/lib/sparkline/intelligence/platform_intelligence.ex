@@ -861,12 +861,12 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
 
   defp calculate_revenue_potential(follower_count, engagement_rate, cpm) do
     monthly_impressions = follower_count * 30 * engagement_rate
-    monthly_revenue = monthly_impressions / 1000 * cpm
+    monthly_revenue = monthly_impressions / 1_000 * cpm
 
     cond do
-      monthly_revenue > 10000 -> "very high ($#{round(monthly_revenue)}+/month)"
-      monthly_revenue > 5000 -> "high ($#{round(monthly_revenue)}/month)"
-      monthly_revenue > 1000 -> "medium ($#{round(monthly_revenue)}/month)"
+      monthly_revenue > 10_000 -> "very high ($#{round(monthly_revenue)}+/month)"
+      monthly_revenue > 5_000 -> "high ($#{round(monthly_revenue)}/month)"
+      monthly_revenue > 1_000 -> "medium ($#{round(monthly_revenue)}/month)"
       monthly_revenue > 100 -> "low ($#{round(monthly_revenue)}/month)"
       true -> "minimal"
     end

@@ -261,7 +261,7 @@ defmodule PrismaticNarrative.Projector do
     steps =
       0..100
       |> Enum.map(fn i ->
-        DateTime.add(now, i * 86400, :second)
+        DateTime.add(now, i * 86_400, :second)
       end)
 
     {:ok, [{:dynamic, threshold, steps}]}
@@ -291,9 +291,9 @@ defmodule PrismaticNarrative.Projector do
         :seconds -> amount
         :minutes -> amount * 60
         :hours -> amount * 3600
-        :days -> amount * 86400
-        :weeks -> amount * 86400 * 7
-        :months -> amount * 86400 * 30
+        :days -> amount * 86_400
+        :weeks -> amount * 86_400 * 7
+        :months -> amount * 86_400 * 30
       end
 
     DateTime.add(datetime, seconds, :second)

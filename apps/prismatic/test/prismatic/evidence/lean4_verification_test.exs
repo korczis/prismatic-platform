@@ -97,7 +97,7 @@ defmodule Prismatic.Evidence.Lean4VerificationTest do
 
       assert proof_record.category == :replay_determinism
       assert String.contains?(proof_record.lean4_code, "replay_produces_same_hash")
-      assert String.contains?(proof_record.lean4_code, "1702500000")
+      assert String.contains?(proof_record.lean4_code, "1_702_500_000")
     end
 
     test "proof includes idempotent effect safety" do
