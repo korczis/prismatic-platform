@@ -1,13 +1,32 @@
 # Flowbite Component Reference for Promo Site
 
 **Version**: Flowbite 2.3 + TailwindCSS 3.4
-**Last Updated**: 2026-02-18
+**Last Updated**: 2026-02-20
 **Source**: https://flowbite.com/docs/getting-started/llm/
+
+## MCP Server Integration (ACTIVE)
+
+The Flowbite MCP server provides context-aware UI component generation directly in Claude Code.
+
+**Status**: Configured and active via `claude mcp add flowbite -- npx -y flowbite-mcp`
+
+**Capabilities**:
+- UI component context for code generation
+- Figma-to-code conversion (requires `FIGMA_ACCESS_TOKEN`)
+- Theme file generation from brand colors
+
+**Usage in prompts**:
+- "use flowbite mcp to convert this figma <FIGMA_NODE_LINK> to code"
+- "use flowbite mcp to generate a theme file using the [color] brand color"
+
+**Policy**: `.aiad/policies/flowbite-mcp-integration.policy.md`
 
 ## LLM Reference Files
 
 - **Main**: https://raw.githubusercontent.com/themesberg/flowbite/refs/heads/main/llms.txt
 - **Full**: https://raw.githubusercontent.com/themesberg/flowbite/refs/heads/main/llms-full.txt
+- **Local (standard)**: `.claude/flowbite/llms.txt` (133 lines)
+- **Local (full)**: `.claude/flowbite/llms-full.txt` (40,692 lines)
 
 ## Sidebar Layout Pattern (ENFORCED)
 
