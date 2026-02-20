@@ -50,8 +50,6 @@ defmodule AppAiDrift.Core.DriftDetection do
   ]
 
   @severity_levels [:critical, :high, :medium, :low, :negligible]
-  @drift_types [:ks_test, :psi, :js_divergence, :wasserstein, :ensemble, :none]
-
   @doc false
   def changeset(drift_detection, attrs) do
     drift_detection
@@ -59,8 +57,16 @@ defmodule AppAiDrift.Core.DriftDetection do
     |> validate_required(@required_fields)
     |> validate_number(:confidence, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
     |> validate_inclusion(:severity, Enum.map(@severity_levels, &to_string/1))
-    |> validate_inclusion(:drift_type, Enum.map(@drift_types, &to_string/1))
+    |> validate_drift_type()
     |> validate_acknowledgment()
+  end
+
+  defp validate_drift_type(changeset) do
+    case get_change(changeset, :drift_type) do
+      nil -> changeset
+      value when is_binary(value) and byte_size(value) > 0 -> changeset
+      _ -> add_error(changeset, :drift_type, "must be a non-empty string")
+    end
   end
 
   defp validate_acknowledgment(changeset) do

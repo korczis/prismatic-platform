@@ -1,22 +1,20 @@
 defmodule AppAiDrift.Detection.DriftDetector do
   @moduledoc """
-  Core drift detection engine implementing multiple statistical algorithms.
+  Core drift detection engine implementing multivariate statistical analysis.
 
-  Supports:
-  - Kolmogorov-Smirnov test for distribution shifts
-  - Population Stability Index (PSI) for categorical drift
-  - Jensen-Shannon divergence for probability distributions
-  - Wasserstein distance for continuous distributions
+  Runs per-feature drift detection using multiple statistical tests
+  (KS, Anderson-Darling, Cramer-von Mises, PSI, JS divergence) with
+  Bonferroni correction across features and Fisher's method across tests.
   """
 
   use GenServer
   require Logger
 
-  alias AppAiDrift.Detection.{Algorithms, BaselineManager, Signal, WindowManager}
+  alias AppAiDrift.Detection.{BaselineManager, Signal, WindowManager}
   alias AppAiDrift.Features.Extractor
   alias AppAiDrift.Storage.DriftDetectionStore
   alias AppAiDrift.Core.DriftDetection
-  alias AppAiDrift.Statistics.{KolmogorovSmirnov, AndersonDarling, CramerVonMises}
+  alias AppAiDrift.Statistics.{KolmogorovSmirnov, AndersonDarling, CramerVonMises, Histogram}
 
   @type detection_result :: %{
           drift_detected: boolean(),
@@ -49,7 +47,7 @@ defmodule AppAiDrift.Detection.DriftDetector do
   end
 
   @doc """
-  Analyzes events for drift detection.
+  Analyzes events for drift detection using multivariate per-feature analysis.
 
   ## Examples
 
@@ -72,7 +70,6 @@ defmodule AppAiDrift.Detection.DriftDetector do
 
   @doc """
   Loads a pre-computed baseline into the detector state.
-  Accepts a baseline with statistics already computed.
   """
   @spec load_baseline(String.t(), String.t(), map()) :: :ok | {:error, term()}
   def load_baseline(system_id, tenant_id, baseline) do
@@ -123,7 +120,6 @@ defmodule AppAiDrift.Detection.DriftDetector do
       baseline ->
         result = perform_detection(events, baseline, state.config)
 
-        # Store detection result in database
         detection_attrs = %{
           system_id: system_id,
           tenant_id: tenant_id,
@@ -141,7 +137,6 @@ defmodule AppAiDrift.Detection.DriftDetector do
             Logger.debug("Stored drift detection: #{stored_detection.id}")
             result_with_id = Map.put(result, :detection_id, stored_detection.id)
 
-            # Broadcast drift detection event via PubSub for real-time updates
             if result.drift_detected do
               broadcast_drift_event(result_with_id, system_id, tenant_id)
             end
@@ -209,42 +204,67 @@ defmodule AppAiDrift.Detection.DriftDetector do
   end
 
   defp perform_detection(events, baseline, config) do
-    # Extract features from events
+    # Extract rich features for metadata
     features = Extractor.extract_features(events)
 
-    # Extract VALUE signal (payload.features.value) from current events
-    # Fail-fast if any event is missing value
-    current_values = events |> Enum.map(&Signal.extract_value!/1) |> Enum.sort()
+    # Extract per-feature value vectors from current events
+    current_feature_vectors = Signal.extract_feature_vectors(events)
 
-    # Extract baseline values from stored empirical distribution
-    # Baseline MUST have distribution.values (no fallback)
-    baseline_values =
-      case baseline do
-        %{distribution: %{"values" => values}} when is_list(values) and length(values) > 0 ->
-          # Use stored empirical distribution
-          values
+    # Extract per-feature baseline distributions
+    baseline_feature_distributions = get_baseline_features(baseline)
 
-        _ ->
-          # No fallback - baseline must have empirical distribution
-          raise ArgumentError,
-                "Baseline must have distribution.values (got: #{inspect(Map.keys(baseline))})"
-      end
+    # Find common features between current and baseline
+    common_features =
+      MapSet.intersection(
+        MapSet.new(Map.keys(current_feature_vectors)),
+        MapSet.new(Map.keys(baseline_feature_distributions))
+      )
+      |> MapSet.to_list()
 
-    # Run existing non-parametric ensemble (KS, Anderson-Darling, Cramér-von Mises)
-    detection_results =
-      Enum.map(config.algorithms, fn algorithm ->
-        result =
-          run_algorithm(algorithm, current_values, baseline_values, features, baseline, config)
+    num_features = max(length(common_features), 1)
 
-        {algorithm, result}
+    # Bonferroni-corrected significance level per feature
+    corrected_alpha = config.significance_level / num_features
+
+    # Run statistical tests per feature
+    per_feature_results =
+      Enum.map(common_features, fn feature ->
+        current_values = Map.fetch!(current_feature_vectors, feature)
+        baseline_values = Map.fetch!(baseline_feature_distributions, feature)
+
+        # Run all algorithms on this feature
+        algorithm_results =
+          Enum.map(config.algorithms, fn algorithm ->
+            result =
+              run_algorithm(algorithm, current_values, baseline_values, corrected_alpha)
+
+            {algorithm, result}
+          end)
+
+        {feature, algorithm_results}
       end)
 
-    aggregate_detections(detection_results, config)
+    aggregate_multivariate_detections(per_feature_results, config, features)
   end
 
-  defp run_algorithm(:ks_test, current_values, baseline_values, _features, _baseline, config) do
+  defp get_baseline_features(%{distribution: %{"features" => features}}) when is_map(features) do
+    Map.new(features, fn {key, values} ->
+      {String.to_atom(key), values}
+    end)
+  end
+
+  defp get_baseline_features(%{distribution: %{"values" => values}}) when is_list(values) do
+    # Single-feature fallback: treat as :value feature
+    %{value: values}
+  end
+
+  defp get_baseline_features(_baseline) do
+    %{}
+  end
+
+  defp run_algorithm(:ks_test, current_values, baseline_values, significance_level) do
     case KolmogorovSmirnov.test(baseline_values, current_values,
-           significance_level: config.significance_level
+           significance_level: significance_level
          ) do
       {:ok, result} ->
         %{
@@ -261,16 +281,9 @@ defmodule AppAiDrift.Detection.DriftDetector do
     end
   end
 
-  defp run_algorithm(
-         :anderson_darling,
-         current_values,
-         baseline_values,
-         _features,
-         _baseline,
-         config
-       ) do
+  defp run_algorithm(:anderson_darling, current_values, baseline_values, significance_level) do
     case AndersonDarling.test(baseline_values, current_values,
-           significance_level: config.significance_level
+           significance_level: significance_level
          ) do
       {:ok, result} ->
         %{
@@ -288,16 +301,9 @@ defmodule AppAiDrift.Detection.DriftDetector do
     end
   end
 
-  defp run_algorithm(
-         :cramer_von_mises,
-         current_values,
-         baseline_values,
-         _features,
-         _baseline,
-         config
-       ) do
+  defp run_algorithm(:cramer_von_mises, current_values, baseline_values, significance_level) do
     case CramerVonMises.test(baseline_values, current_values,
-           significance_level: config.significance_level
+           significance_level: significance_level
          ) do
       {:ok, result} ->
         %{
@@ -309,143 +315,208 @@ defmodule AppAiDrift.Detection.DriftDetector do
         }
 
       {:error, reason} ->
-        Logger.warning("Cramér-von Mises test failed: #{inspect(reason)}")
+        Logger.warning("Cramer-von Mises test failed: #{inspect(reason)}")
         %{score: 0.0, drift: false, p_value: 1.0, confidence: 0.0}
     end
   end
 
-  defp run_algorithm(:psi, _current_values, _baseline_values, features, baseline, _config) do
-    # Use the original PSI implementation for categorical data
-    Algorithms.population_stability_index(features, baseline)
+  defp run_algorithm(:psi, current_values, baseline_values, _significance_level) do
+    if length(baseline_values) < 10 or length(current_values) < 10 do
+      %{score: 0.0, drift: false, p_value: 1.0, confidence: 0.0}
+    else
+      baseline_sorted = Enum.sort(baseline_values)
+      current_sorted = Enum.sort(current_values)
+
+      {baseline_props, current_props} =
+        Histogram.build_aligned_quantile_bins(baseline_sorted, current_sorted)
+
+      psi_value = Histogram.calculate_psi(baseline_props, current_props)
+
+      %{
+        score: psi_value,
+        drift: psi_value > 0.25,
+        p_value: psi_to_p_value(psi_value),
+        confidence: min(psi_value / 0.25, 1.0),
+        severity: psi_severity(psi_value)
+      }
+    end
   end
 
-  defp run_algorithm(
-         :js_divergence,
-         _current_values,
-         _baseline_values,
-         features,
-         baseline,
-         _config
-       ) do
-    # Use the original JS divergence for probability distributions
-    Algorithms.jensen_shannon_divergence(features, baseline)
+  defp run_algorithm(:js_divergence, current_values, baseline_values, _significance_level) do
+    if length(baseline_values) < 10 or length(current_values) < 10 do
+      %{score: 0.0, drift: false, p_value: 1.0, confidence: 0.0}
+    else
+      {baseline_props, current_props} =
+        Histogram.align_histograms(baseline_values, current_values)
+
+      jsd_value = Histogram.calculate_js_divergence(baseline_props, current_props)
+
+      # Normalize to [0, 1] (max JSD = ln(2) ≈ 0.693)
+      normalized = jsd_value / :math.log(2)
+
+      %{
+        score: jsd_value,
+        drift: normalized > 0.1,
+        p_value: jsd_to_p_value(normalized),
+        confidence: min(normalized, 1.0),
+        normalized: normalized
+      }
+    end
   end
 
-  defp run_algorithm(_, _current, _baseline, _features, _baseline_full, _config) do
+  defp run_algorithm(_, _current, _baseline, _significance_level) do
     %{score: 0.0, drift: false, p_value: 1.0, confidence: 0.0}
   end
 
-  defp aggregate_detections(results, config) do
-    # Weight assignments for different test types
+  defp aggregate_multivariate_detections(per_feature_results, config, _features) do
+    # Weights for different test types
     weights = %{
       ks_test: 0.25,
-      # Higher weight for tail sensitivity
       anderson_darling: 0.30,
       cramer_von_mises: 0.25,
       psi: 0.10,
       js_divergence: 0.10
     }
 
-    # Calculate weighted confidence score
-    weighted_confidence =
-      results
-      |> Enum.reduce(0.0, fn {algorithm, result}, acc ->
-        weight = Map.get(weights, algorithm, 0.0)
-        confidence = Map.get(result, :confidence, 0.0)
-        acc + weight * confidence
+    # Collect all p-values across features and tests
+    all_p_values =
+      per_feature_results
+      |> Enum.flat_map(fn {_feature, algo_results} ->
+        algo_results
+        |> Enum.filter(fn {alg, _} ->
+          alg in [:ks_test, :anderson_darling, :cramer_von_mises]
+        end)
+        |> Enum.map(fn {_, r} -> Map.get(r, :p_value, 1.0) end)
       end)
 
-    # Get p-values from statistical tests
-    p_values =
-      results
-      |> Enum.filter(fn {alg, _} -> alg in [:ks_test, :anderson_darling, :cramer_von_mises] end)
-      |> Enum.map(fn {_, r} -> Map.get(r, :p_value, 1.0) end)
-
-    # Combined p-value using Fisher's method
+    # Fisher's combined p-value across ALL feature-test combinations
     combined_p_value =
-      if length(p_values) > 0 do
-        calculate_fisher_combined_p_value(p_values)
+      if length(all_p_values) > 0 do
+        calculate_fisher_combined_p_value(all_p_values)
       else
         1.0
       end
 
-    # Voting with weighted consideration
-    drift_votes =
-      results
-      |> Enum.filter(fn {_, r} -> r.drift end)
-      |> Enum.map(fn {alg, _} -> Map.get(weights, alg, 0.0) end)
-      |> Enum.sum()
+    # Per-feature drift summary
+    feature_drift_map =
+      Map.new(per_feature_results, fn {feature, algo_results} ->
+        feature_p_values =
+          algo_results
+          |> Enum.filter(fn {alg, _} ->
+            alg in [:ks_test, :anderson_darling, :cramer_von_mises]
+          end)
+          |> Enum.map(fn {_, r} -> Map.get(r, :p_value, 1.0) end)
 
-    total_weight =
-      results
-      |> Enum.map(fn {alg, _} -> Map.get(weights, alg, 0.0) end)
-      |> Enum.sum()
+        feature_drift =
+          if length(feature_p_values) > 0 do
+            feature_combined_p = calculate_fisher_combined_p_value(feature_p_values)
+            feature_combined_p < config.significance_level
+          else
+            false
+          end
 
-    # Clean ensemble drift detection logic
+        {feature, %{drift_detected: feature_drift, algorithms: Map.new(algo_results)}}
+      end)
+
+    # Weighted confidence across all features
+    weighted_confidence =
+      per_feature_results
+      |> Enum.flat_map(fn {_feature, algo_results} ->
+        Enum.map(algo_results, fn {algorithm, result} ->
+          weight = Map.get(weights, algorithm, 0.0)
+          confidence = Map.get(result, :confidence, 0.0)
+          weight * confidence
+        end)
+      end)
+      |> Enum.sum()
+      |> Kernel./(max(length(per_feature_results), 1))
+
+    # Drift decision: Fisher's combined p-value is the primary criterion
+    num_features_drifting =
+      feature_drift_map
+      |> Map.values()
+      |> Enum.count(& &1.drift_detected)
+
     drift_detected =
-      drift_votes / total_weight > 0.5 or
-        combined_p_value < config.significance_level or
-        weighted_confidence > config.detection_threshold
+      combined_p_value < config.significance_level or
+        weighted_confidence > config.detection_threshold or
+        num_features_drifting > 0
 
     %{
       drift_detected: drift_detected,
-      drift_type: determine_drift_type(results),
+      drift_type: determine_drift_type(per_feature_results),
       confidence: weighted_confidence,
       combined_p_value: combined_p_value,
-      metrics: Map.new(results),
+      metrics: feature_drift_map,
       timestamp: DateTime.utc_now(),
       ensemble_details: %{
-        vote_ratio: drift_votes / total_weight,
         fisher_p_value: combined_p_value,
-        individual_p_values: p_values
+        individual_p_values: all_p_values,
+        features_tested: length(per_feature_results),
+        features_drifting: num_features_drifting
       }
     }
   end
 
   defp calculate_fisher_combined_p_value(p_values) do
-    # Fisher's method: -2 * sum(ln(p_i)) ~ chi-squared(2k)
     chi_squared =
       p_values
       |> Enum.map(fn p ->
-        # Avoid log(0) by using minimum p-value
         safe_p = max(p, 1.0e-10)
         -2.0 * :math.log(safe_p)
       end)
       |> Enum.sum()
 
-    # Degrees of freedom = 2 * number of tests
     df = 2 * length(p_values)
-
-    # Calculate p-value from chi-squared distribution
-    # Using approximation for now
     chi_squared_p_value(chi_squared, df)
   end
 
   defp chi_squared_p_value(x, df) do
-    # Simplified chi-squared CDF approximation
-    # For production, use a proper statistical library
     if x <= 0 do
       1.0
     else
-      # Wilson-Hilferty transformation for chi-squared
       z = :math.pow(x / df, 1.0 / 3.0) - (1.0 - 2.0 / (9.0 * df))
       z = z / :math.sqrt(2.0 / (9.0 * df))
-
-      # Normal CDF approximation
       0.5 * (1.0 + :math.erf(-z / :math.sqrt(2)))
     end
   end
 
-  defp determine_drift_type(results) do
-    results
-    |> Enum.filter(fn {_, r} -> r.drift end)
-    |> Enum.map(fn {alg, _} -> alg end)
-    |> case do
+  defp determine_drift_type(per_feature_results) do
+    drifting_features =
+      per_feature_results
+      |> Enum.filter(fn {_feature, algo_results} ->
+        Enum.any?(algo_results, fn {_, r} -> r.drift end)
+      end)
+      |> Enum.map(fn {feature, _} -> feature end)
+
+    case drifting_features do
       [] -> :none
       [single] -> single
-      _multiple -> :ensemble
+      _multiple -> :multivariate
     end
   end
+
+  defp psi_to_p_value(psi) do
+    cond do
+      psi < 0.1 -> 0.5
+      psi < 0.25 -> 0.1
+      psi < 0.5 -> 0.01
+      true -> 0.001
+    end
+  end
+
+  defp jsd_to_p_value(normalized_jsd) do
+    cond do
+      normalized_jsd < 0.05 -> 0.5
+      normalized_jsd < 0.1 -> 0.1
+      normalized_jsd < 0.2 -> 0.01
+      true -> 0.001
+    end
+  end
+
+  defp psi_severity(psi) when psi < 0.1, do: :negligible
+  defp psi_severity(psi) when psi < 0.25, do: :moderate
+  defp psi_severity(_), do: :significant
 
   defp update_detection_stats(state, result) do
     %{
@@ -459,7 +530,6 @@ defmodule AppAiDrift.Detection.DriftDetector do
   end
 
   defp broadcast_drift_event(drift_result, system_id, tenant_id) do
-    # Broadcast to tenant-specific channel (safe - no crash if PubSub not running)
     try do
       Phoenix.PubSub.broadcast(
         AppAiDrift.PubSub,
@@ -467,11 +537,10 @@ defmodule AppAiDrift.Detection.DriftDetector do
         {:drift_detected, Map.put(drift_result, :system_id, system_id)}
       )
 
-      # Also broadcast updated metrics
       metrics = %{
-        kl_divergence: drift_result.metrics[:ks_test][:score] || 0.0,
-        psi: drift_result.metrics[:psi][:score] || 0.0,
-        wasserstein: drift_result.metrics[:js_divergence][:score] || 0.0
+        combined_p_value: drift_result.combined_p_value,
+        confidence: drift_result.confidence,
+        features_drifting: get_in(drift_result, [:ensemble_details, :features_drifting]) || 0
       }
 
       Phoenix.PubSub.broadcast(
@@ -483,7 +552,6 @@ defmodule AppAiDrift.Detection.DriftDetector do
       Logger.info("Broadcast drift event for system #{system_id}, tenant #{tenant_id}")
     rescue
       ArgumentError ->
-        # PubSub not running (e.g., test environment) - log but don't crash
         Logger.debug(
           "PubSub not available, skipping drift event broadcast for #{system_id}/#{tenant_id}"
         )
@@ -494,14 +562,20 @@ end
 defmodule AppAiDrift.Detection.Algorithms do
   @moduledoc """
   Statistical algorithms for drift detection.
+
+  NOTE: The primary detection pipeline in DriftDetector now uses the proper
+  statistical test modules (KolmogorovSmirnov, AndersonDarling, CramerVonMises)
+  and Histogram-based PSI/JS divergence directly.
+
+  These functions are retained for any direct callers.
   """
+
+  alias AppAiDrift.Statistics.Histogram
 
   @doc """
   Kolmogorov-Smirnov test for distribution comparison.
   """
   def kolmogorov_smirnov(current, baseline) do
-    # Simplified KS test implementation
-    # In production, use proper statistical library
     difference = calculate_distribution_difference(current, baseline)
 
     %{
@@ -514,9 +588,22 @@ defmodule AppAiDrift.Detection.Algorithms do
   @doc """
   Population Stability Index for categorical drift.
   """
-  def population_stability_index(current, baseline) do
-    # PSI calculation
-    psi = calculate_psi(current, baseline)
+  def population_stability_index(current_features, baseline) do
+    current_values = extract_values(current_features)
+    baseline_values = extract_values(baseline)
+
+    psi =
+      if length(current_values) >= 10 and length(baseline_values) >= 10 do
+        {bp, cp} =
+          Histogram.build_aligned_quantile_bins(
+            Enum.sort(baseline_values),
+            Enum.sort(current_values)
+          )
+
+        Histogram.calculate_psi(bp, cp)
+      else
+        0.0
+      end
 
     %{
       score: psi,
@@ -528,9 +615,17 @@ defmodule AppAiDrift.Detection.Algorithms do
   @doc """
   Jensen-Shannon divergence for probability distributions.
   """
-  def jensen_shannon_divergence(current, baseline) do
-    # JS divergence calculation
-    divergence = calculate_js_divergence(current, baseline)
+  def jensen_shannon_divergence(current_features, baseline) do
+    current_values = extract_values(current_features)
+    baseline_values = extract_values(baseline)
+
+    divergence =
+      if length(current_values) >= 10 and length(baseline_values) >= 10 do
+        {bp, cp} = Histogram.align_histograms(baseline_values, current_values)
+        Histogram.calculate_js_divergence(bp, cp)
+      else
+        0.0
+      end
 
     %{
       score: divergence,
@@ -539,18 +634,34 @@ defmodule AppAiDrift.Detection.Algorithms do
     }
   end
 
-  # Private helper functions - deterministic fallbacks
-  defp calculate_distribution_difference(_current, _baseline), do: 0.0
-  defp calculate_psi(_current, _baseline), do: 0.0
-  defp calculate_js_divergence(_current, _baseline), do: 0.0
+  defp extract_values(%{distribution: %{"values" => values}}) when is_list(values), do: values
+  defp extract_values(%{values: values}) when is_list(values), do: values
+
+  defp extract_values(%{statistical: %{mean: mean}}) when is_number(mean) do
+    # Generate synthetic sample from statistical features for comparison
+    [mean]
+  end
+
+  defp extract_values(_), do: []
+
+  defp calculate_distribution_difference(current, baseline) do
+    current_values = extract_values(current)
+    baseline_values = extract_values(baseline)
+
+    if length(current_values) >= 2 and length(baseline_values) >= 2 do
+      case AppAiDrift.Statistics.KolmogorovSmirnov.test(baseline_values, current_values) do
+        {:ok, result} -> result.statistic
+        _ -> 0.0
+      end
+    else
+      0.0
+    end
+  end
 
   defp psi_severity(psi) when psi < 0.1, do: :negligible
   defp psi_severity(psi) when psi < 0.25, do: :moderate
   defp psi_severity(_), do: :significant
 end
-
-# Note: BaselineManager is in apps/ai_drift/lib/ai_drift/detection/baseline_manager.ex
-# Note: WindowManager functionality is included inline for now
 
 defmodule AppAiDrift.Detection.WindowManager do
   @moduledoc """

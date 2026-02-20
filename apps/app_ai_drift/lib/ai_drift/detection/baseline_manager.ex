@@ -88,18 +88,43 @@ defmodule AppAiDrift.Detection.BaselineManager do
   """
   @spec compute_baseline(list()) :: {:ok, map()} | {:error, term()}
   def compute_baseline(data) when is_list(data) do
-    # Limit stored samples to max 2000 for memory efficiency
-    sorted_values = data |> Enum.sort() |> Enum.take(2000)
+    # Extract per-feature vectors from events (multivariate)
+    feature_vectors = Signal.extract_feature_vectors(data)
+
+    # Build per-feature sorted distributions (max 2000 samples each)
+    feature_distributions =
+      Map.new(feature_vectors, fn {feature_name, values} ->
+        sorted = values |> Enum.sort() |> Enum.take(2000)
+        {Atom.to_string(feature_name), sorted}
+      end)
+
+    # Also store a scalar "values" vector for primary feature
+    primary_values =
+      case Map.get(feature_vectors, :value) || Map.get(feature_vectors, :confidence) do
+        nil ->
+          # Fallback: try extract_value! for events that are just raw numbers
+          data |> Enum.filter(&is_number/1) |> Enum.sort() |> Enum.take(2000)
+
+        values ->
+          values |> Enum.sort() |> Enum.take(2000)
+      end
+
+    all_numeric =
+      feature_vectors
+      |> Map.values()
+      |> List.flatten()
 
     baseline = %{
-      mean: do_calculate_mean(data),
-      std: do_calculate_std(data),
+      mean: do_calculate_mean(all_numeric),
+      std: do_calculate_std(all_numeric),
       distribution: %{
-        "type" => "empirical",
-        "values" => sorted_values
+        "type" => "multivariate",
+        "values" => primary_values,
+        "features" => feature_distributions
       },
       computed_at: DateTime.utc_now(),
-      sample_size: length(data)
+      sample_size: length(data),
+      feature_count: map_size(feature_distributions)
     }
 
     {:ok, baseline}
@@ -225,13 +250,21 @@ defmodule AppAiDrift.Detection.BaselineManager do
     with {:ok, events} <- EventStore.get_events(tenant_id, start_time, end_time, limit: 100_000),
          {:ok, statistics} <- compute_statistics(events),
          {:ok, sketches} <- build_sketches(events) do
-      # Extract VALUE signal for empirical distribution (payload.features.value)
-      # Fail-fast if any event is missing value
-      values =
-        events
-        |> Enum.map(&Signal.extract_value!/1)
-        |> Enum.sort()
-        |> Enum.take(2000)
+      # Extract per-feature vectors (multivariate)
+      feature_vectors = Signal.extract_feature_vectors(events)
+
+      feature_distributions =
+        Map.new(feature_vectors, fn {feature_name, values} ->
+          sorted = values |> Enum.sort() |> Enum.take(2000)
+          {Atom.to_string(feature_name), sorted}
+        end)
+
+      # Primary values for scalar compatibility
+      primary_values =
+        case Map.get(feature_vectors, :value) || Map.get(feature_vectors, :confidence) do
+          nil -> events |> Enum.map(&Signal.extract_value!/1) |> Enum.sort() |> Enum.take(2000)
+          values -> values |> Enum.sort() |> Enum.take(2000)
+        end
 
       baseline = %{
         tenant_id: tenant_id,
@@ -240,19 +273,19 @@ defmodule AppAiDrift.Detection.BaselineManager do
         sample_size: length(events),
         statistics: statistics,
         distribution: %{
-          "type" => "empirical",
-          "values" => values
+          "type" => "multivariate",
+          "values" => primary_values,
+          "features" => feature_distributions
         },
         sketches: sketches,
-        computed_at: DateTime.utc_now()
+        computed_at: DateTime.utc_now(),
+        feature_count: map_size(feature_distributions)
       }
 
-      # Extract statistics for consistent usage
       sample_size = length(events)
       std = statistics["std"]
       mean = statistics["mean"]
 
-      # Fail-fast assertions
       unless is_number(sample_size) and sample_size > 0,
         do: raise("Baseline: sample_size must be > 0")
 
@@ -260,8 +293,8 @@ defmodule AppAiDrift.Detection.BaselineManager do
         do: raise("Baseline: std must be > 0 (got uniform distribution?)")
 
       Logger.info(
-        "BASELINE BUILT FROM VALUE SIGNAL sample_size=#{sample_size} " <>
-          "mean=#{Float.round(mean, 2)} std=#{Float.round(std, 2)}"
+        "BASELINE BUILT multivariate features=#{map_size(feature_distributions)} " <>
+          "sample_size=#{sample_size} mean=#{Float.round(mean, 2)} std=#{Float.round(std, 2)}"
       )
 
       {:ok, baseline}
@@ -309,8 +342,7 @@ defmodule AppAiDrift.Detection.BaselineManager do
   end
 
   defp build_t_digest_sketch(events) do
-    # Placeholder for T-Digest implementation
-    # For now, store raw VALUE signal (payload.features.value)
+    # Store sorted scalar values for distribution comparison
     values =
       events
       |> Enum.map(&Signal.extract_value!/1)

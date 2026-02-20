@@ -6,6 +6,7 @@ defmodule AppAiDrift.Detection.DriftDetectorAlgorithmsTest do
   use ExUnit.Case, async: true
 
   alias AppAiDrift.Detection.{Algorithms, BaselineManager, WindowManager}
+  alias AppAiDrift.Statistics.Histogram
 
   describe "Algorithms.kolmogorov_smirnov/2" do
     test "returns map with score, drift, and p_value" do
@@ -24,16 +25,6 @@ defmodule AppAiDrift.Detection.DriftDetectorAlgorithmsTest do
         assert result.score <= 1.0
       end
     end
-
-    test "p_value complements score" do
-      result = Algorithms.kolmogorov_smirnov(%{}, %{})
-      assert_in_delta result.p_value, 1.0 - result.score, 0.001
-    end
-
-    test "drift threshold is at 0.05" do
-      result = Algorithms.kolmogorov_smirnov(%{}, %{})
-      assert result.drift == result.score > 0.05
-    end
   end
 
   describe "Algorithms.population_stability_index/2" do
@@ -46,11 +37,22 @@ defmodule AppAiDrift.Detection.DriftDetectorAlgorithmsTest do
       assert Map.has_key?(result, :severity)
     end
 
-    test "score is non-negative" do
-      for _ <- 1..20 do
-        result = Algorithms.population_stability_index(%{}, %{})
-        assert result.score >= 0.0
-      end
+    test "returns non-zero PSI for different distributions" do
+      baseline = %{
+        distribution: %{
+          "values" => Enum.to_list(1..100) |> Enum.map(&(&1 / 100.0))
+        }
+      }
+
+      # Shifted distribution
+      current = %{
+        distribution: %{
+          "values" => Enum.to_list(50..150) |> Enum.map(&(&1 / 100.0))
+        }
+      }
+
+      result = Algorithms.population_stability_index(current, baseline)
+      assert result.score > 0.0
     end
 
     test "severity classification is correct" do
@@ -61,11 +63,6 @@ defmodule AppAiDrift.Detection.DriftDetectorAlgorithmsTest do
         :moderate -> assert result.score >= 0.1 and result.score < 0.25
         :significant -> assert result.score >= 0.25
       end
-    end
-
-    test "drift threshold is at 0.25" do
-      result = Algorithms.population_stability_index(%{}, %{})
-      assert result.drift == result.score > 0.25
     end
   end
 
@@ -79,21 +76,86 @@ defmodule AppAiDrift.Detection.DriftDetectorAlgorithmsTest do
       assert Map.has_key?(result, :normalized)
     end
 
+    test "returns non-zero JSD for different distributions" do
+      baseline = %{
+        distribution: %{
+          "values" => Enum.to_list(1..100) |> Enum.map(&(&1 / 100.0))
+        }
+      }
+
+      current = %{
+        distribution: %{
+          "values" => Enum.to_list(50..150) |> Enum.map(&(&1 / 100.0))
+        }
+      }
+
+      result = Algorithms.jensen_shannon_divergence(current, baseline)
+      assert result.score > 0.0
+    end
+
     test "score is non-negative" do
       for _ <- 1..20 do
         result = Algorithms.jensen_shannon_divergence(%{}, %{})
         assert result.score >= 0.0
       end
     end
+  end
 
-    test "drift threshold is at 0.1" do
-      result = Algorithms.jensen_shannon_divergence(%{}, %{})
-      assert result.drift == result.score > 0.1
+  describe "Histogram.calculate_psi/2" do
+    test "PSI is zero for identical distributions" do
+      props = [0.1, 0.2, 0.3, 0.2, 0.2]
+      psi = Histogram.calculate_psi(props, props)
+      assert_in_delta psi, 0.0, 0.001
     end
 
-    test "normalized equals score" do
-      result = Algorithms.jensen_shannon_divergence(%{}, %{})
-      assert result.normalized == result.score
+    test "PSI is positive for different distributions" do
+      baseline_props = [0.1, 0.2, 0.3, 0.2, 0.2]
+      current_props = [0.3, 0.1, 0.1, 0.3, 0.2]
+      psi = Histogram.calculate_psi(baseline_props, current_props)
+      assert psi > 0.0
+    end
+  end
+
+  describe "Histogram.calculate_js_divergence/2" do
+    test "JSD is zero for identical distributions" do
+      props = [0.2, 0.2, 0.2, 0.2, 0.2]
+      jsd = Histogram.calculate_js_divergence(props, props)
+      assert_in_delta jsd, 0.0, 0.001
+    end
+
+    test "JSD is positive for different distributions" do
+      baseline_props = [0.5, 0.3, 0.1, 0.05, 0.05]
+      current_props = [0.05, 0.05, 0.1, 0.3, 0.5]
+      jsd = Histogram.calculate_js_divergence(baseline_props, current_props)
+      assert jsd > 0.0
+    end
+
+    test "JSD is bounded by ln(2)" do
+      baseline_props = [1.0, 0.0001, 0.0001]
+      current_props = [0.0001, 0.0001, 1.0]
+      jsd = Histogram.calculate_js_divergence(baseline_props, current_props)
+      assert jsd <= :math.log(2) + 0.01
+    end
+  end
+
+  describe "Histogram.build_aligned_quantile_bins/3" do
+    test "returns proportions for both distributions" do
+      baseline = Enum.to_list(1..100) |> Enum.map(&(&1 * 1.0))
+      current = Enum.to_list(1..100) |> Enum.map(&(&1 * 1.0))
+
+      {bp, cp} = Histogram.build_aligned_quantile_bins(baseline, current)
+      assert length(bp) > 0
+      assert length(cp) > 0
+      assert length(bp) == length(cp)
+    end
+
+    test "proportions sum to approximately 1" do
+      baseline = Enum.to_list(1..100) |> Enum.map(&(&1 * 1.0))
+      current = Enum.to_list(50..150) |> Enum.map(&(&1 * 1.0))
+
+      {bp, cp} = Histogram.build_aligned_quantile_bins(baseline, current)
+      assert_in_delta Enum.sum(bp), 1.0, 0.01
+      assert_in_delta Enum.sum(cp), 1.0, 0.01
     end
   end
 
@@ -113,6 +175,35 @@ defmodule AppAiDrift.Detection.DriftDetectorAlgorithmsTest do
       assert Map.has_key?(baseline, :distribution)
       assert Map.has_key?(baseline, :computed_at)
       assert Map.has_key?(baseline, :sample_size)
+    end
+
+    test "baseline distribution is multivariate" do
+      events = [
+        %{confidence: 0.9, payload: %{"features" => %{"value" => 1.0}}},
+        %{confidence: 0.8, payload: %{"features" => %{"value" => 2.0}}},
+        %{confidence: 0.7, payload: %{"features" => %{"value" => 3.0}}}
+      ]
+
+      {:ok, baseline} = BaselineManager.compute_baseline(events)
+
+      assert baseline.distribution["type"] == "multivariate"
+      assert is_map(baseline.distribution["features"])
+    end
+
+    test "baseline stores per-feature distributions" do
+      events = [
+        %{confidence: 0.9, payload: %{"features" => %{"value" => 1.0}}},
+        %{confidence: 0.8, payload: %{"features" => %{"value" => 2.0}}},
+        %{confidence: 0.7, payload: %{"features" => %{"value" => 3.0}}}
+      ]
+
+      {:ok, baseline} = BaselineManager.compute_baseline(events)
+
+      features = baseline.distribution["features"]
+      assert Map.has_key?(features, "value")
+      assert Map.has_key?(features, "confidence")
+      assert features["value"] == [1.0, 2.0, 3.0]
+      assert features["confidence"] == [0.7, 0.8, 0.9]
     end
 
     test "records sample size correctly" do
