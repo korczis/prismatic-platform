@@ -581,13 +581,19 @@ defmodule Prismatic.Societies.Orchestrator do
         }
       )
 
-      # Execute task (simplified - real implementation would delegate to society)
-      try do
-        result = execute_task_with_society(task)
-        send(parent, {:task_completed, task_id, result})
-      rescue
-        e ->
-          send(parent, {:task_failed, task_id, Exception.message(e)})
+      # Execute task (delegates to appropriate society implementation)
+      case execute_task_with_society(task) do
+        {:ok, result} ->
+          send(parent, {:task_completed, task_id, result})
+
+        {:error, reason} ->
+          error_message = case reason do
+            :society_not_found -> "Society not found for task"
+            {:society_not_implemented, type} -> "Society type #{type} not yet implemented"
+            {:task_execution_failed, details} -> "Task execution failed: #{inspect(details)}"
+            other -> "Unknown error: #{inspect(other)}"
+          end
+          send(parent, {:task_failed, task_id, error_message})
       end
     end)
 
@@ -596,19 +602,26 @@ defmodule Prismatic.Societies.Orchestrator do
 
   defp execute_task_with_society(task) do
     # Load society to determine type
-    society = Repo.get!(Society, task.society_id)
+    case Repo.get(Society, task.society_id) do
+      nil ->
+        Logger.error("Society not found: #{task.society_id}")
+        {:error, :society_not_found}
 
-    # Delegate to appropriate society implementation
-    case society.type do
-      :tech_team ->
-        case TechTeam.execute_task(task) do
-          {:ok, result} -> result
-          {:error, reason} -> raise "Task execution failed: #{inspect(reason)}"
+      society ->
+        # Delegate to appropriate society implementation
+        case society.type do
+          :tech_team ->
+            case TechTeam.execute_task(task) do
+              {:ok, result} -> {:ok, result}
+              {:error, reason} ->
+                Logger.error("Tech team task execution failed: #{inspect(reason)}")
+                {:error, {:task_execution_failed, reason}}
+            end
+
+          other_type ->
+            Logger.warning("Society type #{other_type} not yet implemented")
+            {:error, {:society_not_implemented, other_type}}
         end
-
-      other_type ->
-        Logger.warning("Society type #{other_type} not yet implemented")
-        raise "Society type #{other_type} not implemented"
     end
   end
 
