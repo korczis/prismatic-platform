@@ -235,14 +235,14 @@ defmodule PrismaticApi.AI.TutorialBuilder do
           language: "bash",
           code: """
           curl -H "Authorization: Bearer prism_your_api_key_here" \\
-               https://api.prismatic.fly.dev/api/v1/health
+               https://api.prismatic-prod.fly.dev/api/v1/health
           """,
           description: "cURL example with Bearer token"
         },
         %{
           language: "javascript",
           code: """
-          const response = await fetch('https://api.prismatic.fly.dev/api/v1/health', {
+          const response = await fetch('https://api.prismatic-prod.fly.dev/api/v1/health', {
             headers: {
               'Authorization': 'Bearer prism_your_api_key_here'
             }
@@ -256,7 +256,7 @@ defmodule PrismaticApi.AI.TutorialBuilder do
           import requests
 
           response = requests.get(
-              'https://api.prismatic.fly.dev/api/v1/health',
+              'https://api.prismatic-prod.fly.dev/api/v1/health',
               headers={'Authorization': 'Bearer prism_your_api_key_here'}
           )
           """,
@@ -422,7 +422,7 @@ defmodule PrismaticApi.AI.TutorialBuilder do
 
               # Use it in requests
               curl -H "Authorization: Bearer $PRISMATIC_API_KEY" \\
-                   https://api.prismatic.fly.dev/api/v1/health
+                   https://api.prismatic-prod.fly.dev/api/v1/health
               """,
               description: "Using environment variables for API keys"
             }

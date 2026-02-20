@@ -136,7 +136,7 @@ defmodule PrismaticApi.SDK.ElixirGenerator do
 
           # Configure the client
           config :#{String.downcase(module_prefix)},
-            base_url: "https://api.prismatic.fly.dev",
+            base_url: "https://api.prismatic-prod.fly.dev",
             api_key: "prism_your_api_key"
 
           # Make API calls
@@ -962,7 +962,7 @@ defmodule PrismaticApi.SDK.ElixirGenerator do
 
     ```elixir
     config :#{opts.otp_app},
-      base_url: "https://api.prismatic.fly.dev",
+      base_url: "https://api.prismatic-prod.fly.dev",
       api_key: System.get_env("PRISMATIC_API_KEY"),
       timeout: 30_000,
       retry_enabled: true,

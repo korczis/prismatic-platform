@@ -55,7 +55,7 @@ log_error() {
 test_health_endpoint() {
   log_info "Testing health endpoint..."
 
-  RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" https://prismatic.fly.dev/health)
+  RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" https://prismatic-prod.fly.dev/health)
 
   if [ "$RESPONSE" = "200" ]; then
     log_success "Health endpoint OK (HTTP $RESPONSE)"
@@ -69,7 +69,7 @@ test_health_endpoint() {
 test_database_health() {
   log_info "Testing database health..."
 
-  RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" https://prismatic.fly.dev/api/health/database)
+  RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" https://prismatic-prod.fly.dev/api/health/database)
 
   if [ "$RESPONSE" = "200" ]; then
     log_success "Database health OK (HTTP $RESPONSE)"
@@ -99,7 +99,7 @@ test_llm_cache() {
 
   # First request (cache miss)
   TIME1=$(date +%s%N)
-  RESPONSE1=$(curl -s -X POST https://prismatic.fly.dev/api/llm/chat \
+  RESPONSE1=$(curl -s -X POST https://prismatic-prod.fly.dev/api/llm/chat \
     -H "Content-Type: application/json" \
     -d '{"messages":[{"role":"user","content":"test-cache-verification"}],"provider":"openai"}' || echo "FAILED")
   TIME2=$(date +%s%N)
@@ -109,7 +109,7 @@ test_llm_cache() {
 
   # Second request (cache hit)
   TIME3=$(date +%s%N)
-  RESPONSE2=$(curl -s -X POST https://prismatic.fly.dev/api/llm/chat \
+  RESPONSE2=$(curl -s -X POST https://prismatic-prod.fly.dev/api/llm/chat \
     -H "Content-Type: application/json" \
     -d '{"messages":[{"role":"user","content":"test-cache-verification"}],"provider":"openai"}' || echo "FAILED")
   TIME4=$(date +%s%N)
@@ -128,7 +128,7 @@ test_stripe_webhook() {
   log_info "Testing Stripe webhook endpoint..."
 
   RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
-    https://prismatic.fly.dev/webhooks/stripe \
+    https://prismatic-prod.fly.dev/webhooks/stripe \
     -H "Content-Type: application/json" \
     -d '{"type":"test"}')
 
@@ -180,7 +180,7 @@ check_response_time() {
 
   TIMES=()
   for i in {1..20}; do
-    TIME=$(curl -s -o /dev/null -w "%{time_total}" https://prismatic.fly.dev/health | sed 's/,/./')
+    TIME=$(curl -s -o /dev/null -w "%{time_total}" https://prismatic-prod.fly.dev/health | sed 's/,/./')
     TIMES+=($TIME)
   done
 
@@ -201,7 +201,7 @@ check_cache_hit_rate() {
   log_info "Checking cache hit rate..."
 
   # This would need actual telemetry data - placeholder for now
-  log_info "Cache metrics: Check via https://prismatic.fly.dev/admin/metrics"
+  log_info "Cache metrics: Check via https://prismatic-prod.fly.dev/admin/metrics"
   return 0
 }
 

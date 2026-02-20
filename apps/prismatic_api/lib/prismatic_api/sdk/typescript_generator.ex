@@ -966,7 +966,7 @@ defmodule PrismaticApi.SDK.TypeScriptGenerator do
 
     const client = new PrismaticClient({
       apiKey: 'prism_your_api_key_here',
-      baseUrl: 'https://api.prismatic.fly.dev',
+      baseUrl: 'https://api.prismatic-prod.fly.dev',
     });
 
     // Make API calls
@@ -1009,7 +1009,7 @@ defmodule PrismaticApi.SDK.TypeScriptGenerator do
 
     ```typescript
     const client = new PrismaticClient({
-      baseUrl: 'https://api.prismatic.fly.dev',  // API base URL
+      baseUrl: 'https://api.prismatic-prod.fly.dev',  // API base URL
       apiKey: 'prism_xxx',                        // API key
       timeout: 30000,                             // Request timeout (ms)
       debug: true,                                // Enable debug logging

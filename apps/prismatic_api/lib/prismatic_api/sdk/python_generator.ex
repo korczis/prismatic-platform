@@ -211,7 +211,6 @@ defmodule PrismaticApi.SDK.PythonGenerator do
 
     T = TypeVar("T")
 
-
     @dataclass
     class ClientConfig:
         \"\"\"Configuration for the Prismatic API client.\"\"\"
@@ -221,7 +220,6 @@ defmodule PrismaticApi.SDK.PythonGenerator do
         timeout: float = 30.0
         headers: dict[str, str] = field(default_factory=dict)
         debug: bool = False
-
 
     class PrismaticClient:
         \"\"\"
@@ -364,7 +362,6 @@ defmodule PrismaticApi.SDK.PythonGenerator do
                 status=status,
                 details=details,
             )
-
 
     #{async_client}
     """
@@ -545,7 +542,6 @@ defmodule PrismaticApi.SDK.PythonGenerator do
 
     T = TypeVar("T")
 
-
     # Common models
     class PaginationParams(BaseModel):
         \"\"\"Pagination parameters.\"\"\"
@@ -553,7 +549,6 @@ defmodule PrismaticApi.SDK.PythonGenerator do
         per_page: int | None = Field(default=20, ge=1, le=100)
         limit: int | None = Field(default=None, ge=1, le=100)
         offset: int | None = Field(default=None, ge=0)
-
 
     class PaginatedResponse(BaseModel, Generic[T]):
         \"\"\"Paginated response wrapper.\"\"\"
@@ -563,12 +558,10 @@ defmodule PrismaticApi.SDK.PythonGenerator do
         per_page: int
         total_pages: int
 
-
     class ResponseMeta(BaseModel):
         \"\"\"Response metadata.\"\"\"
         request_id: str
         timestamp: datetime
-
 
     class SuccessResponse(BaseModel, Generic[T]):
         \"\"\"Successful API response.\"\"\"
@@ -576,14 +569,12 @@ defmodule PrismaticApi.SDK.PythonGenerator do
         data: T
         meta: ResponseMeta | None = None
 
-
     class ErrorResponse(BaseModel):
         \"\"\"Error API response.\"\"\"
         ok: bool = False
         error: str
         code: str
         details: dict[str, list[str]] | None = None
-
 
     # Endpoint-specific models
     #{models}
@@ -669,14 +660,12 @@ defmodule PrismaticApi.SDK.PythonGenerator do
 
     from typing import Any
 
-
     class PrismaticError(Exception):
         \"\"\"Base exception for Prismatic API errors.\"\"\"
 
         def __init__(self, message: str) -> None:
             self.message = message
             super().__init__(message)
-
 
     class ApiError(PrismaticError):
         \"\"\"API returned an error response.\"\"\"
@@ -705,7 +694,6 @@ defmodule PrismaticApi.SDK.PythonGenerator do
         def is_rate_limited(self) -> bool:
             return self.code == "RATE_LIMITED" or self.status == 429
 
-
     class ValidationError(PrismaticError):
         \"\"\"Request validation failed.\"\"\"
 
@@ -723,16 +711,13 @@ defmodule PrismaticApi.SDK.PythonGenerator do
         def has_field_error(self, field: str) -> bool:
             return len(self.get_field_errors(field)) > 0
 
-
     class NetworkError(PrismaticError):
         \"\"\"Network-level error (timeout, connection refused, etc.).\"\"\"
         pass
 
-
     class AuthenticationError(PrismaticError):
         \"\"\"Authentication failed.\"\"\"
         pass
-
 
     class RateLimitError(PrismaticError):
         \"\"\"Rate limit exceeded.\"\"\"
@@ -754,7 +739,6 @@ defmodule PrismaticApi.SDK.PythonGenerator do
     from typing import Callable, TypeVar, Awaitable
 
     T = TypeVar("T")
-
 
     async def retry_async(
         fn: Callable[[], Awaitable[T]],
@@ -798,7 +782,6 @@ defmodule PrismaticApi.SDK.PythonGenerator do
         if last_error:
             raise last_error
         raise RuntimeError("Unexpected retry loop exit")
-
 
     def retry_sync(
         fn: Callable[[], T],
@@ -861,7 +844,6 @@ defmodule PrismaticApi.SDK.PythonGenerator do
     if TYPE_CHECKING:
         from prismatic_api.client import PrismaticClient, AsyncPrismaticClient
 
-
     class #{class_name}Endpoints:
         \"\"\"
         Synchronous #{module_name} endpoints.
@@ -876,7 +858,6 @@ defmodule PrismaticApi.SDK.PythonGenerator do
             self._client = client
 
     #{methods}
-
 
     class Async#{class_name}Endpoints:
         \"\"\"
@@ -1074,7 +1055,7 @@ defmodule PrismaticApi.SDK.PythonGenerator do
 
     client = PrismaticClient(
         api_key="prism_your_api_key",
-        base_url="https://api.prismatic.fly.dev",
+        base_url="https://api.prismatic-prod.fly.dev",
     )
 
     # Make API calls
@@ -1135,7 +1116,7 @@ defmodule PrismaticApi.SDK.PythonGenerator do
 
     ```python
     client = PrismaticClient(
-        base_url="https://api.prismatic.fly.dev",  # API base URL
+        base_url="https://api.prismatic-prod.fly.dev",  # API base URL
         api_key="prism_xxx",                        # API key
         timeout=30.0,                               # Request timeout (seconds)
         debug=True,                                 # Enable debug logging

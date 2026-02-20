@@ -386,7 +386,7 @@ run_smoke_tests() {
   print_header "STEP 11: POST-DEPLOYMENT SMOKE TESTS"
 
   log_info "Test 1: Health endpoint..."
-  if curl -f -s https://prismatic.fly.dev/health > /dev/null; then
+  if curl -f -s https://prismatic-prod.fly.dev/health > /dev/null; then
     log_success "Health endpoint responding"
   else
     log_error "Health endpoint failed"
@@ -394,7 +394,7 @@ run_smoke_tests() {
   fi
 
   log_info "Test 2: Database health..."
-  if curl -f -s https://prismatic.fly.dev/api/health/database > /dev/null; then
+  if curl -f -s https://prismatic-prod.fly.dev/api/health/database > /dev/null; then
     log_success "Database connection OK"
   else
     log_error "Database health check failed"
@@ -411,7 +411,7 @@ run_smoke_tests() {
   fi
 
   log_info "Test 4: Stripe webhook endpoint..."
-  if curl -f -s -X POST https://prismatic.fly.dev/webhooks/stripe \
+  if curl -f -s -X POST https://prismatic-prod.fly.dev/webhooks/stripe \
     -H "Content-Type: application/json" \
     -d '{"type":"test"}' > /dev/null 2>&1; then
     log_success "Stripe webhook endpoint accessible"
@@ -438,7 +438,7 @@ verify_llm_caching() {
   log_info "Testing cache miss (first request)..."
   TIME1=$(date +%s%N)
 
-  curl -s -X POST https://prismatic.fly.dev/api/llm/chat \
+  curl -s -X POST https://prismatic-prod.fly.dev/api/llm/chat \
     -H "Content-Type: application/json" \
     -H "Authorization: Bearer test" \
     -d '{"messages":[{"role":"user","content":"What is 2+2?"}],"provider":"openai"}' \
@@ -453,7 +453,7 @@ verify_llm_caching() {
   log_info "Testing cache hit (second request)..."
   TIME3=$(date +%s%N)
 
-  curl -s -X POST https://prismatic.fly.dev/api/llm/chat \
+  curl -s -X POST https://prismatic-prod.fly.dev/api/llm/chat \
     -H "Content-Type: application/json" \
     -H "Authorization: Bearer test" \
     -d '{"messages":[{"role":"user","content":"What is 2+2?"}],"provider":"openai"}' \
@@ -477,7 +477,7 @@ setup_stripe_webhook() {
   echo ""
   echo "1. Go to: https://dashboard.stripe.com/webhooks"
   echo "2. Click 'Add endpoint'"
-  echo "3. Enter URL: https://prismatic.fly.dev/webhooks/stripe"
+  echo "3. Enter URL: https://prismatic-prod.fly.dev/webhooks/stripe"
   echo "4. Select events:"
   echo "   - customer.subscription.created"
   echo "   - customer.subscription.updated"
@@ -526,10 +526,10 @@ print_summary() {
   echo "═══════════════════════════════════════════════════════════"
   echo "PRODUCTION URLS"
   echo "═══════════════════════════════════════════════════════════"
-  echo "  Main App:       https://prismatic.fly.dev"
-  echo "  Health:         https://prismatic.fly.dev/health"
-  echo "  API Health:     https://prismatic.fly.dev/api/health"
-  echo "  Stripe Webhook: https://prismatic.fly.dev/webhooks/stripe"
+  echo "  Main App:       https://prismatic-prod.fly.dev"
+  echo "  Health:         https://prismatic-prod.fly.dev/health"
+  echo "  API Health:     https://prismatic-prod.fly.dev/api/health"
+  echo "  Stripe Webhook: https://prismatic-prod.fly.dev/webhooks/stripe"
   echo ""
   echo "═══════════════════════════════════════════════════════════"
   echo "FLY.IO APPS"
@@ -571,10 +571,10 @@ print_summary() {
   echo "     fly dashboard -a prismatic-production"
   echo ""
   echo "  5. Test end-to-end checkout flow:"
-  echo "     https://prismatic.fly.dev/pricing"
+  echo "     https://prismatic-prod.fly.dev/pricing"
   echo ""
   echo "  6. Verify cost savings metrics (after 24 hours):"
-  echo "     https://prismatic.fly.dev/admin/metrics/cost-savings"
+  echo "     https://prismatic-prod.fly.dev/admin/metrics/cost-savings"
   echo ""
   echo "═══════════════════════════════════════════════════════════"
   echo "ROLLBACK PROCEDURE (IF NEEDED)"

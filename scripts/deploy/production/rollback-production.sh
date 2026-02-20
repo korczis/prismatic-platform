@@ -138,7 +138,7 @@ verify_rollback() {
   log_info "Running health checks..."
 
   # Health endpoint
-  if curl -f -s https://prismatic.fly.dev/health > /dev/null; then
+  if curl -f -s https://prismatic-prod.fly.dev/health > /dev/null; then
     log_success "Health endpoint OK"
   else
     log_error "Health endpoint failed after rollback"
@@ -146,7 +146,7 @@ verify_rollback() {
   fi
 
   # Database
-  if curl -f -s https://prismatic.fly.dev/api/health/database > /dev/null; then
+  if curl -f -s https://prismatic-prod.fly.dev/api/health/database > /dev/null; then
     log_success "Database health OK"
   else
     log_error "Database health failed after rollback"

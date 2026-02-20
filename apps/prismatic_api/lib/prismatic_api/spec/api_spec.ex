@@ -161,7 +161,7 @@ defmodule PrismaticApi.Spec.ApiSpec do
         description: "Staging server"
       },
       %Server{
-        url: "https://api.prismatic.fly.dev",
+        url: "https://api.prismatic-prod.fly.dev",
         description: "Production server"
       }
     ]
