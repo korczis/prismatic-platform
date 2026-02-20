@@ -114,7 +114,7 @@ defmodule PrismaticWeb.MixProject do
       {:oban, "~> 2.17"},
 
       # HTTP server for mocking (test/dev only)
-      {:cowboy, "~> 2.10", only: [:test, :dev]},
+      {:cowboy, "~> 2.10"},
 
       # Mocking library for tests
       {:mock, "~> 0.3.0", only: :test},

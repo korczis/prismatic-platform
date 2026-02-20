@@ -367,6 +367,10 @@ defmodule PrismaticWeb.Router do
 
     # API documentation redirect
     get "/docs/api", API.RedirectController, :api_docs
+
+    # NOTE: DD, OSINT, Academy, Agents LiveView routes are all in /hub scope
+    # (see live_session :hub below). DO NOT add GET redirect routes here -
+    # they intercept LiveView routes because Phoenix matches routes in order.
   end
 
   scope "/hub", PrismaticWeb do
@@ -413,6 +417,9 @@ defmodule PrismaticWeb.Router do
 
       # Platform Health Dashboard - Comprehensive component monitoring
       live "/health-dashboard", HealthLive, :index
+
+      # Main Dashboard (keep existing)
+      live "/dashboard", DashboardLive, :index
 
       # External Attack Surface Management (EASM) Dashboard - Enterprise security monitoring
       # Competes with BitSight, Black Kite, SecurityScorecard
@@ -1167,12 +1174,8 @@ defmodule PrismaticWeb.Router do
     # end of live_session :hub
   end
 
-  # Redirects for backward compatibility after /hub prefix migration
-  scope "/", PrismaticWeb do
-    pipe_through :browser
-    get "/dd", API.RedirectController, :dd_hub_redirect
-    get "/dd/*path", API.RedirectController, :dd_sub_redirect
-  end
+  # NOTE: All DD, OSINT, Academy routes are in /hub scope via live_session :hub.
+  # No backward compatibility redirects needed.
 
   # Admin routes for deployment management
   scope "/admin", PrismaticWeb.Admin do
