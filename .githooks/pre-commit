@@ -66,7 +66,7 @@ check_result() {
 
     if [ "$status" = "PASS" ]; then
         echo -e "${GREEN}✅ $name${NC}: $details"
-    elif [ "$status" = "WARN" ]; then
+    elif [ "$status" = "WARN" ] || [ "$status" = "SKIP" ]; then
         echo -e "${YELLOW}⚠️  $name${NC}: $details"
     else
         echo -e "${RED}❌ $name${NC}: $details"
@@ -280,6 +280,29 @@ if [ -x "$SCRIPT_DIR/pre-commit-forbidden-patterns" ]; then
     fi
 else
     check_result "Forbidden Patterns" "PASS" "Hook not found - skipping"
+fi
+
+# =============================================================================
+# PHASE 11: NAVBAR ROUTING INTEGRITY CHECK (CRITICAL USER EXPERIENCE)
+# =============================================================================
+
+echo -e "\n${YELLOW}🔗 PHASE 11: NAVBAR ROUTING INTEGRITY${NC}"
+
+# Only check if navigation or router files are modified
+if git diff --cached --name-only | grep -E "(navigation\.ex|router\.ex)" > /dev/null; then
+    echo "Navigation/router changes detected - running integrity check..."
+
+    if [ -x "./scripts/validate-navbar-routes.sh" ]; then
+        if ./scripts/validate-navbar-routes.sh --strict; then
+            check_result "Navbar Routing" "PASS" "All navbar links point to valid routes"
+        else
+            check_result "Navbar Routing" "FAIL" "Navbar links point to non-existent routes - fix immediately"
+        fi
+    else
+        check_result "Navbar Routing" "FAIL" "Validation script not found or not executable"
+    fi
+else
+    check_result "Navbar Routing" "SKIP" "No navigation/router changes detected"
 fi
 
 # =============================================================================

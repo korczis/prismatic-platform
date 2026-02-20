@@ -32,8 +32,22 @@ defmodule PrismaticStorage.MixProject do
       # Core storage traits and protocols
       {:prismatic_storage_core, in_umbrella: true},
 
-      # Optional storage adapters
-      {:prismatic_storage_ets, in_umbrella: true},
+      # Storage adapter dependencies (consolidated from individual apps)
+      # Meilisearch adapter
+      {:req, "~> 0.5"},
+
+      # Redis adapter
+      {:redix, "~> 1.2"},
+
+      # KuzuDB adapter - optional due to GLIBC requirements
+      {:kuzu_nif, "~> 0.10.1", optional: true},
+
+      # DuckDB adapter
+      {:duckdbex, "~> 0.3.3"},
+      {:uuid, "~> 1.1"},
+
+      # Common JSON serialization for all adapters
+      {:jason, "~> 1.4"},
 
       # Telemetry for metrics and monitoring
       {:telemetry, "~> 1.2"},
