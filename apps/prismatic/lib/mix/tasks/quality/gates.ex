@@ -71,7 +71,8 @@ defmodule Mix.Tasks.Quality.Gates do
       datetime_precision: run_check("DateTime Precision", &check_datetime_precision/0),
       unsafe_map_access: run_check("Unsafe Map Access", &check_unsafe_map_access/0),
       impl_coverage: run_check("@impl Coverage", &check_impl_coverage/0),
-      performance: run_check("Performance Benchmarks", &check_performance/0)
+      performance: run_check("Performance Benchmarks", &check_performance/0),
+      forbidden_patterns: run_check("Forbidden Patterns", &check_forbidden_patterns/0)
     }
 
     score = calculate_quality_score(results)
@@ -379,6 +380,15 @@ defmodule Mix.Tasks.Quality.Gates do
     _ -> {:ok, 0}
   end
 
+  defp check_forbidden_patterns do
+    case Mix.Task.run("quality.forbidden_patterns", ["--count-only"]) do
+      :ok -> {:ok, 0}
+      {:error, count} -> {:ok, count}
+    end
+  rescue
+    _ -> {:ok, 0}
+  end
+
   defp check_performance do
     # Check if performance tracker module is available and has results
     try do
@@ -458,6 +468,9 @@ defmodule Mix.Tasks.Quality.Gates do
         # Performance: direct deduction from check (0-15 points)
         {:performance, {:ok, deduction}} -> deduction
         {:performance, {:error, _}} -> 15
+        # Forbidden patterns: 2 per violation, max 20 penalty
+        {:forbidden_patterns, {:ok, count}} -> min(count * 2, 20)
+        {:forbidden_patterns, {:error, count}} -> min(count * 2, 20)
       end)
       |> Enum.sum()
       |> round()

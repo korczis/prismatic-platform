@@ -460,6 +460,33 @@ Docs: [Addiction Preservation Doctrine](.aiad/doctrine/addiction-preservation.do
 
 ---
 
+## Forbidden Patterns Enforcement
+
+**Automated detection and blocking** of mocks, stubs, placeholders, and hardcoded values.
+
+| Category | Scope | Severity | Patterns |
+|----------|-------|----------|----------|
+| **Mocks** | lib/ | BLOCK | `Mox.defmock` |
+| **Stubs** | lib/ | BLOCK | `raise "not implemented"`, `raise :not_implemented` |
+| **Placeholders** | all | BLOCK | `# PLACEHOLDER`, `# STUB`, `# MOCK`, `# FIXME`, `# HACK`, `# WORKAROUND`, `# XXX` |
+| **Naive** | lib/ | BLOCK | `# naive`, `# temporary`, `# quick and dirty` |
+| **Localhost** | lib/ | WARN | `"http://localhost..."` (non-config) |
+| **Test Skips** | test/ | WARN | `@tag :skip` without issue reference |
+
+**Commands**:
+
+```bash
+mix quality.forbidden_patterns             # Full codebase scan
+mix quality.forbidden_patterns --count-only # Machine-readable count
+mix quality.forbidden_patterns --category mocks  # Filter by category
+```
+
+**Enforcement**: Pre-commit hook (Phase 8) + `mix quality.gates` integration
+**Whitelisted**: `lib/mix/tasks/quality/`, `prismatic_credo/`, `config/`, `garden/`, `deps/`, `_build/`
+**Policy**: [forbidden-patterns-enforcement.policy.md](.aiad/policies/forbidden-patterns-enforcement.policy.md)
+
+---
+
 ## ⚠️ MANDATORY REQUIREMENTS (P0 - ABSOLUTE)
 
 ### 0. Stack-Based Conversation Mode Protocol

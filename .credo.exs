@@ -84,7 +84,11 @@
           {Credo.Check.Warning.UnusedRegexOperation, []},
           {Credo.Check.Warning.UnusedStringOperation, []},
           {Credo.Check.Warning.UnusedTupleOperation, []},
-          {Credo.Check.Warning.UnsafeExec, []}
+          {Credo.Check.Warning.UnsafeExec, []},
+
+          # Custom Prismatic regression checks - Forbidden Patterns
+          {Credo.Check.Regression.ForbiddenStubRaise, []},
+          {Credo.Check.Regression.ForbiddenPlaceholderComment, []}
         ],
         disabled: []
       }

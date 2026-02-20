@@ -56,6 +56,41 @@ Validation: Verified (fails before fix, passes after)
 
 ---
 
+## MANDATORY AGENT PROTOCOL: FORBIDDEN PATTERNS ENFORCEMENT
+
+**NON-BYPASSABLE | ALWAYS ACTIVE | ALL AGENTS MUST COMPLY**
+
+Every code-generating agent MUST:
+
+1. **NEVER** generate code containing forbidden patterns (mocks, stubs, placeholders, FIXME, HACK, XXX)
+2. **NEVER** use `raise "not implemented"` or `raise :not_implemented` in lib/ code
+3. **NEVER** include `# PLACEHOLDER`, `# STUB`, `# MOCK`, `# WORKAROUND`, `# naive`, `# temporary` markers
+4. **ALWAYS** use `Application.get_env` / `System.get_env` for URLs and configuration values
+5. **SCAN** output before delivery to ensure no forbidden patterns are present
+
+| Category | Action | Scope |
+|----------|--------|-------|
+| Mocks (`Mox.defmock`) | BLOCK | lib/ only |
+| Stubs (`raise "not implemented"`) | BLOCK | lib/ only |
+| Placeholder comments | BLOCK | all files |
+| Naive markers | BLOCK | lib/ only |
+| Hardcoded localhost | WARN | lib/ only |
+| Test skips without issue | WARN | test/ only |
+
+**Bypass**: NONE | **Authority**: ABSOLUTE SUPREME
+**Policy**: [forbidden-patterns-enforcement.policy.md](.aiad/policies/forbidden-patterns-enforcement.policy.md)
+
+### Enforcement Infrastructure
+
+| Component | Status | Location |
+|-----------|--------|----------|
+| **Pre-commit Hook** | IMPLEMENTED | `.githooks/pre-commit-forbidden-patterns` |
+| **Mix Task** | IMPLEMENTED | `apps/prismatic/lib/mix/tasks/quality/forbidden_patterns.ex` |
+| **Quality Gates** | INTEGRATED | `mix quality.gates` includes forbidden_patterns check |
+| **AIAD Policy** | DOCUMENTED | `.aiad/policies/forbidden-patterns-enforcement.policy.md` |
+
+---
+
 ## EPISTEMOLOGICAL COMPLIANCE FRAMEWORK
 
 **Authority**: COSMIC CLEARANCE | **Doctrine**: Addiction Preservation v1.0.0
