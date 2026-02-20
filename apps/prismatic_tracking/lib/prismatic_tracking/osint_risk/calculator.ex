@@ -924,7 +924,7 @@ defmodule PrismaticTracking.OSINTRisk.Calculator do
   @spec assess_input_pattern_uniqueness(map(), [map()]) :: {float(), [map()]}
   defp assess_input_pattern_uniqueness(behavioral_data, factors) do
     entropy = Map.get(behavioral_data, :entropy_bits, nil)
-    interaction_score = Map.get(behavioral_data, :interaction_score, nil)
+    _interaction_score = Map.get(behavioral_data, :interaction_score, nil)
 
     {score, description} =
       cond do

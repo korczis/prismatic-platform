@@ -549,7 +549,7 @@ defmodule PrismaticWeb.Billing do
     Repo.all(queryable)
   rescue
     e in Postgrex.Error ->
-      if e.postgres[:code] == :undefined_table do
+      if Map.get(e.postgres || %{}, :code) == :undefined_table do
         Logger.warning("[Billing] Table does not exist, returning empty list. Run migrations.")
         []
       else

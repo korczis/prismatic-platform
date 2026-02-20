@@ -210,6 +210,113 @@ defmodule PrismaticCore.GitTreesTest do
     end
   end
 
+  describe "grep_files/3" do
+    test "searches for pattern in files with basic string" do
+      assert {:ok, matches} = GitTrees.grep_files("lib/", "defmodule")
+
+      assert is_list(matches)
+      assert length(matches) > 0
+
+      # Each match should have required fields
+      Enum.each(matches, fn match ->
+        assert Map.has_key?(match, :file)
+        assert Map.has_key?(match, :line)
+        assert Map.has_key?(match, :content)
+        assert is_binary(match.file)
+        assert is_integer(match.line)
+        assert match.line > 0
+        assert is_binary(match.content)
+        assert String.contains?(match.content, "defmodule")
+      end)
+    end
+
+    test "searches with regex pattern" do
+      regex = ~r/def\s+\w+/
+      assert {:ok, matches} = GitTrees.grep_files("lib/", regex)
+
+      assert is_list(matches)
+
+      # Verify matches contain function definitions
+      Enum.each(matches, fn match ->
+        assert Regex.match?(regex, match.content)
+      end)
+    end
+
+    test "filters by extension" do
+      assert {:ok, matches} = GitTrees.grep_files(".", "defmodule", extension: ".ex")
+
+      # All matches should be from .ex files
+      Enum.each(matches, fn match ->
+        assert String.ends_with?(match.file, ".ex")
+      end)
+    end
+
+    test "filters by multiple extensions" do
+      assert {:ok, matches} = GitTrees.grep_files(".", "test", extensions: [".ex", ".exs"])
+
+      # All matches should be from .ex or .exs files
+      Enum.each(matches, fn match ->
+        assert String.ends_with?(match.file, ".ex") or String.ends_with?(match.file, ".exs")
+      end)
+    end
+
+    test "case insensitive search" do
+      assert {:ok, sensitive} = GitTrees.grep_files("lib/", "DefModule", case_insensitive: false)
+      assert {:ok, insensitive} = GitTrees.grep_files("lib/", "DefModule", case_insensitive: true)
+
+      # Case insensitive should find more matches
+      assert length(insensitive) >= length(sensitive)
+    end
+
+    test "limits results with max_results option" do
+      assert {:ok, unlimited} = GitTrees.grep_files("lib/", "def")
+      assert {:ok, limited} = GitTrees.grep_files("lib/", "def", max_results: 5)
+
+      if length(unlimited) > 5 do
+        assert length(limited) == 5
+      else
+        assert length(limited) == length(unlimited)
+      end
+    end
+
+    test "returns empty list for non-matching pattern" do
+      assert {:ok, []} = GitTrees.grep_files("lib/", "xyz_nonexistent_pattern_123")
+    end
+
+    test "handles non-existent path" do
+      assert {:ok, []} = GitTrees.grep_files("non_existent_path/", "defmodule")
+    end
+
+    test "always returns ok tuple format" do
+      # Test various scenarios to ensure consistent return format
+      {:ok, matches1} = GitTrees.grep_files("lib/", "defmodule")
+      {:ok, matches2} = GitTrees.grep_files("non_existent/", "test")
+      {:ok, matches3} = GitTrees.grep_files("lib/", "xyz_nonexistent")
+
+      assert is_list(matches1)
+      assert is_list(matches2)
+      assert is_list(matches3)
+    end
+  end
+
+  describe "find_files/3 with options" do
+    test "find_files acts as alias for list_files with regex pattern" do
+      {:ok, list_result} = GitTrees.list_files("test/", pattern: ~r/_test\.exs$/)
+      {:ok, find_result} = GitTrees.find_files("test/", ~r/_test\.exs$/)
+
+      # Results should be identical
+      assert Enum.sort(list_result) == Enum.sort(find_result)
+    end
+
+    test "find_files always returns ok tuple format" do
+      {:ok, matches1} = GitTrees.find_files("lib/", ~r/\.ex$/)
+      {:ok, matches2} = GitTrees.find_files("non_existent/", ~r/\.ex$/)
+
+      assert is_list(matches1)
+      assert is_list(matches2)
+    end
+  end
+
   describe "integration with git" do
     test "respects git tracking (ignores untracked files)" do
       # This test verifies that only git-tracked files are returned

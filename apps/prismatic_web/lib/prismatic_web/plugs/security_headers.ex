@@ -70,12 +70,15 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
   end
 
   defp csp_header do
+    # Use protocol-relative URLs and configurable domains
+    host = System.get_env("PHX_HOST", "prismatic-reality.com")
+
     """
     default-src 'self';
-    script-src 'self' 'unsafe-inline' 'unsafe-eval' https://prismatic-prod.fly.dev https://cdn.jsdelivr.net https://d3js.org;
-    style-src 'self' 'unsafe-inline' https://prismatic-prod.fly.dev https://cdn.jsdelivr.net;
-    img-src 'self' data: https: https://prismatic-prod.fly.dev;
-    font-src 'self' data: https://prismatic-prod.fly.dev https://cdn.jsdelivr.net;
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' //#{host} https://cdn.jsdelivr.net https://d3js.org;
+    style-src 'self' 'unsafe-inline' //#{host} https://cdn.jsdelivr.net;
+    img-src 'self' data: https: //#{host};
+    font-src 'self' data: //#{host} https://cdn.jsdelivr.net;
     connect-src 'self' ws: wss:;
     frame-ancestors 'self';
     form-action 'self';

@@ -164,12 +164,11 @@ defmodule Mix.Tasks.Systematic.Plan do
     test_dirs = Path.wildcard("apps/*/test")
 
     Enum.flat_map(test_dirs, fn test_dir ->
-      case PrismaticCore.GitTrees.grep_files(test_dir, pattern, extension: ".exs") do
-        {:ok, matches} ->
-          Enum.map(matches, fn m -> %{file: m.file, pattern: pattern} end)
-
-        {:error, _} ->
-          []
+      try do
+        {:ok, matches} = PrismaticCore.GitTrees.grep_files(test_dir, pattern, extension: ".exs")
+        Enum.map(matches, fn m -> %{file: m.file, pattern: pattern} end)
+      rescue
+        _ -> []
       end
     end)
     |> Enum.group_by(& &1.file)

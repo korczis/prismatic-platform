@@ -171,7 +171,7 @@ defmodule AppAiDrift.SEADF.SnapshotGenerator do
       Enum.map(files, fn {key, filename} ->
         file_path = Path.join(history_root, filename)
         hash = compute_file_hash(file_path)
-        {String.to_atom(key), hash}
+        {String.to_existing_atom(key), hash}
       end)
 
     {:ok, Map.new(results)}
@@ -225,7 +225,6 @@ defmodule AppAiDrift.SEADF.SnapshotGenerator do
     {:ok, chain} =
       case HashChain.load_chain(history_root) do
         {:ok, c} -> {:ok, c}
-        {:error, :enoent} -> {:ok, []}
         {:error, reason} -> throw({:chain_load_error, reason})
       end
 

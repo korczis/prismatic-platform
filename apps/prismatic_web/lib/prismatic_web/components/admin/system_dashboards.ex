@@ -269,21 +269,21 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <.agent_category_card
           title="Supreme Command"
-          count={Enum.count(@agents, & &1[:type] == :supreme_command)}
+          count={Enum.count(@agents, &Map.get(&1, :type) == :supreme_command)}
           description="High-level orchestration and policy enforcement"
           color="red"
         />
 
         <.agent_category_card
           title="Strategic Command"
-          count={Enum.count(@agents, & &1[:type] == :strategic_command)}
+          count={Enum.count(@agents, &Map.get(&1, :type) == :strategic_command)}
           description="Multi-domain coordination and planning"
           color="orange"
         />
 
         <.agent_category_card
           title="Domain Specialists"
-          count={Enum.count(@agents, & &1[:type] == :specialist)}
+          count={Enum.count(@agents, &Map.get(&1, :type) == :specialist)}
           description="Task-specific workers and focus groups"
           color="blue"
         />
@@ -327,21 +327,21 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
                             <.icon name="hero-user" class="h-4 w-4 text-indigo-400" />
                           </div>
                           <div>
-                            <p class="text-sm font-bold text-white leading-none">{agent[:id]}</p>
-                            <p class="text-[10px] text-gray-500 font-mono mt-1 uppercase tracking-tighter">PID: {inspect(agent[:pid])}</p>
+                            <p class="text-sm font-bold text-white leading-none">{Map.get(agent, :id)}</p>
+                            <p class="text-[10px] text-gray-500 font-mono mt-1 uppercase tracking-tighter">PID: {inspect(Map.get(agent, :pid))}</p>
                           </div>
                         </div>
                       </td>
                       <td class="px-6 py-4">
                         <span class="px-2 py-1 bg-white/5 text-gray-400 text-[10px] font-bold rounded uppercase">
-                          {agent[:type]}
+                          {Map.get(agent, :type)}
                         </span>
                       </td>
                       <td class="px-6 py-4">
                         <div class="flex items-center">
-                          <div class={["h-1.5 w-1.5 rounded-full mr-2", if(agent[:status] == :active, do: "bg-green-400", else: "bg-gray-500")]}></div>
-                          <span class={["text-xs font-bold uppercase", if(agent[:status] == :active, do: "text-green-400", else: "text-gray-500")]}>
-                            {agent[:status]}
+                          <div class={["h-1.5 w-1.5 rounded-full mr-2", if(Map.get(agent, :status) == :active, do: "bg-green-400", else: "bg-gray-500")]}></div>
+                          <span class={["text-xs font-bold uppercase", if(Map.get(agent, :status) == :active, do: "text-green-400", else: "text-gray-500")]}>
+                            {Map.get(agent, :status)}
                           </span>
                         </div>
                       </td>
@@ -385,27 +385,27 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
                       </div>
                       <div>
                         <h3 class="text-sm font-bold text-white group-hover:text-orange-400 transition-colors uppercase tracking-tight">
-                          {society[:id]}
+                          {Map.get(society, :id)}
                         </h3>
-                        <p class="text-[10px] text-gray-500 font-mono">UUID: {String.slice(to_string(society[:id]), 0, 8)}...</p>
+                        <p class="text-[10px] text-gray-500 font-mono">UUID: {String.slice(to_string(Map.get(society, :id)), 0, 8)}...</p>
                       </div>
                     </div>
                     <span class="px-2 py-0.5 bg-indigo-500/20 text-indigo-400 text-[10px] font-bold rounded uppercase">
-                      {society[:status]}
+                      {Map.get(society, :status)}
                     </span>
                   </div>
-                  
+
                   <div class="space-y-2">
                     <div class="flex items-center justify-between text-[10px] font-bold uppercase">
                       <span class="text-gray-500">Progress</span>
-                      <span class="text-white">{society[:progress_percent]}%</span>
+                      <span class="text-white">{Map.get(society, :progress_percent)}%</span>
                     </div>
                     <div class="w-full bg-white/5 rounded-full h-1 overflow-hidden">
-                      <div class="bg-indigo-500 h-full transition-all duration-1000" style={"width: #{society[:progress_percent]}%"}></div>
+                      <div class="bg-indigo-500 h-full transition-all duration-1000" style={"width: #{Map.get(society, :progress_percent)}%"}></div>
                     </div>
                     <div class="flex items-center justify-between text-[9px] font-medium text-gray-500 font-mono">
-                      <span>RUNS: {society[:completed_runs_count]}/{society[:total_planned_runs]}</span>
-                      <span>ACTIVE: {society[:active_runs_count]}</span>
+                      <span>RUNS: {Map.get(society, :completed_runs_count)}/{Map.get(society, :total_planned_runs)}</span>
+                      <span>ACTIVE: {Map.get(society, :active_runs_count)}</span>
                     </div>
                   </div>
                 </div>

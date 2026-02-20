@@ -130,15 +130,15 @@ defmodule Mix.Tasks.AiDrift.Seadf.Keys.Manage do
 
       true ->
         opts = [
-          keys_file: parsed[:keys_file] || @default_keys_file,
-          public_key: parsed[:public_key],
-          private_key: parsed[:private_key],
-          key_fingerprint: parsed[:key_fingerprint],
-          status: parsed[:status],
-          not_before: parsed[:not_before],
-          not_after: parsed[:not_after],
-          force: parsed[:force] || false,
-          verbose: parsed[:verbose] || false
+          keys_file: Keyword.get(parsed, :keys_file) || @default_keys_file,
+          public_key: Keyword.get(parsed, :public_key),
+          private_key: Keyword.get(parsed, :private_key),
+          key_fingerprint: Keyword.get(parsed, :key_fingerprint),
+          status: Keyword.get(parsed, :status),
+          not_before: Keyword.get(parsed, :not_before),
+          not_after: Keyword.get(parsed, :not_after),
+          force: Keyword.get(parsed, :force, false),
+          verbose: Keyword.get(parsed, :verbose, false)
         ]
 
         {:ok, {String.to_atom(command), opts}}

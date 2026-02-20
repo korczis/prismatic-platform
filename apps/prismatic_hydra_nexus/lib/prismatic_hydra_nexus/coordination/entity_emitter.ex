@@ -255,7 +255,7 @@ defmodule PrismaticHydraNexus.Coordination.EntityEmitter do
 
   @spec normalize_key(atom() | String.t()) :: atom()
   defp normalize_key(key) when is_atom(key), do: key
-  defp normalize_key(key) when is_binary(key), do: String.to_atom(key)
+  defp normalize_key(key) when is_binary(key), do: String.to_existing_atom(key)
 
   @spec confidence_for_category(atom()) :: float()
   defp confidence_for_category(:czech), do: 0.95

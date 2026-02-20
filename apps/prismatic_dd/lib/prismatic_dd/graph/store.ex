@@ -157,13 +157,17 @@ defmodule PrismaticDd.Graph.Store do
 
     # Defer graph loading to handle_continue so we don't block app startup
     # if Prismatic.Repo isn't ready yet (startup ordering in umbrella)
-    {:ok, %{}, {:continue, :load_graph}}
+    {:ok, %{load_attempts: 0}, {:continue, :load_graph}}
   end
 
   @impl true
   def handle_continue(:load_graph, state) do
-    load_graph_safe()
-    {:noreply, state}
+    attempt_load_graph(%{state | load_attempts: 0})
+  end
+
+  @impl true
+  def handle_info(:retry_load_graph, state) do
+    attempt_load_graph(state)
   end
 
   @impl true
@@ -237,11 +241,14 @@ defmodule PrismaticDd.Graph.Store do
     File.write!(graph_file(), json)
   end
 
-  defp load_graph_safe(attempts \\ 0) do
+  defp attempt_load_graph(state) do
     try do
       load_graph()
+      {:noreply, state}
     rescue
       e ->
+        attempts = state.load_attempts
+
         if attempts < 5 do
           delay = (attempts + 1) * 1_000
 
@@ -249,14 +256,15 @@ defmodule PrismaticDd.Graph.Store do
             "[GraphStore] Repo not ready, retrying in #{delay}ms (attempt #{attempts + 1}/5): #{Exception.message(e)}"
           )
 
-          Process.sleep(delay)
-          load_graph_safe(attempts + 1)
+          Process.send_after(self(), :retry_load_graph, delay)
+          {:noreply, %{state | load_attempts: attempts + 1}}
         else
           Logger.warning(
             "[GraphStore] Failed to load from PostgreSQL after 5 attempts, falling back to disk: #{Exception.message(e)}"
           )
 
           load_from_disk()
+          {:noreply, state}
         end
     end
   end

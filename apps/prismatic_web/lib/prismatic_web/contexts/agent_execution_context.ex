@@ -105,8 +105,8 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
   def build(case_data, agent, opts \\ []) do
     %{
       context_id: generate_context_id(),
-      agent_id: agent[:agent_id] || agent[:id] || "unknown",
-      agent_category: agent[:category] || :unknown,
+      agent_id: Map.get(agent, :agent_id) || Map.get(agent, :id) || "unknown",
+      agent_category: Map.get(agent, :category, :unknown),
       target: build_target(case_data),
       scope: build_scope(case_data, opts),
       intelligence: build_intelligence(case_data),
@@ -307,7 +307,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
   # ============================================================================
 
   defp build_parameters(case_data, agent, opts) do
-    category = agent[:category] || :unknown
+    category = Map.get(agent, :category, :unknown)
     priority = Map.get(case_data, :priority, :normal)
 
     base_params = %{
@@ -419,7 +419,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
   # ============================================================================
 
   defp build_constraints(agent, opts) do
-    execution_time = agent[:execution_time] || "30-60 minutes"
+    execution_time = Map.get(agent, :execution_time, "30-60 minutes")
     timeout = Keyword.get(opts, :timeout_minutes, parse_max_time(execution_time))
 
     %{
@@ -445,17 +445,17 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
   defp validate_target(errors, target) do
     errors
     |> then(fn e ->
-      if is_nil(target[:name]) or target[:name] == "", do: ["Target name is required" | e], else: e
+      if is_nil(Map.get(target, :name)) or Map.get(target, :name) == "", do: ["Target name is required" | e], else: e
     end)
     |> then(fn e ->
-      if target[:type] == :unknown, do: ["Target type is unknown" | e], else: e
+      if Map.get(target, :type) == :unknown, do: ["Target type is unknown" | e], else: e
     end)
   end
 
   defp validate_scope(errors, nil), do: ["Missing scope" | errors]
 
   defp validate_scope(errors, scope) do
-    if is_nil(scope[:investigation_type]) or scope[:investigation_type] == "" do
+    if is_nil(Map.get(scope, :investigation_type)) or Map.get(scope, :investigation_type) == "" do
       ["Investigation type is required" | errors]
     else
       errors
@@ -467,10 +467,10 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
   defp validate_constraints(errors, constraints) do
     errors
     |> then(fn e ->
-      if (constraints[:timeout_minutes] || 0) <= 0, do: ["Timeout must be positive" | e], else: e
+      if (Map.get(constraints, :timeout_minutes, 0)) <= 0, do: ["Timeout must be positive" | e], else: e
     end)
     |> then(fn e ->
-      conf = constraints[:min_confidence] || 0.0
+      conf = Map.get(constraints, :min_confidence, 0.0)
       if conf < 0.0 or conf > 1.0, do: ["Confidence must be 0.0-1.0" | e], else: e
     end)
   end
@@ -507,9 +507,9 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
         Enum.map(intelligence.highest_risk_findings, fn f ->
           %{
             "title" => f.title,
-            "category" => to_string(f[:category]),
-            "risk_level" => to_string(f[:risk_level]),
-            "confidence" => f[:confidence]
+            "category" => to_string(Map.get(f, :category)),
+            "risk_level" => to_string(Map.get(f, :risk_level)),
+            "confidence" => Map.get(f, :confidence)
           }
         end),
       "gaps" => Enum.map(intelligence.gaps, &to_string/1)

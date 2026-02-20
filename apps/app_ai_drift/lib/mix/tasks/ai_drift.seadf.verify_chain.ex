@@ -97,7 +97,7 @@ defmodule Mix.Tasks.AiDrift.Seadf.VerifyChain do
       )
 
     cond do
-      parsed[:help] ->
+      Keyword.get(parsed, :help) ->
         {:error, :help}
 
       length(invalid) > 0 ->
@@ -106,18 +106,18 @@ defmodule Mix.Tasks.AiDrift.Seadf.VerifyChain do
       length(remaining) > 0 ->
         {:error, "Unexpected arguments: #{inspect(remaining)}"}
 
-      parsed[:verbose] && parsed[:quiet] ->
+      Keyword.get(parsed, :verbose) && Keyword.get(parsed, :quiet) ->
         {:error, "Cannot specify both --verbose and --quiet"}
 
       true ->
         opts = [
-          history_root: parsed[:history_root] || @default_history_root,
-          verify_snapshots: parsed[:verify_snapshots] || false,
-          verify_stores: parsed[:verify_stores] || false,
-          keys: parsed[:keys],
-          out: parsed[:out],
-          verbose: parsed[:verbose] || false,
-          quiet: parsed[:quiet] || false
+          history_root: Keyword.get(parsed, :history_root) || @default_history_root,
+          verify_snapshots: Keyword.get(parsed, :verify_snapshots, false),
+          verify_stores: Keyword.get(parsed, :verify_stores, false),
+          keys: Keyword.get(parsed, :keys),
+          out: Keyword.get(parsed, :out),
+          verbose: Keyword.get(parsed, :verbose, false),
+          quiet: Keyword.get(parsed, :quiet, false)
         ]
 
         {:ok, opts}
@@ -135,15 +135,8 @@ defmodule Mix.Tasks.AiDrift.Seadf.VerifyChain do
     end
 
     case HashChain.verify_chain(history_root) do
-      :ok ->
+      {:ok, :valid} ->
         handle_chain_valid(opts)
-
-      {:error, :enoent} ->
-        unless quiet do
-          Mix.shell().info("ℹ️  No hash chain found - this is valid for fresh installations")
-        end
-
-        System.halt(0)
 
       {:error, reason} ->
         Mix.shell().error("❌ Chain integrity violation detected:")

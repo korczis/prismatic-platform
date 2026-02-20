@@ -184,17 +184,17 @@ defmodule Mix.Tasks.Ratchet.Check do
   end
 
   defp count_source_files do
-    case PrismaticCore.GitTrees.list_files("lib", extension: ".ex") do
-      {:ok, files} -> length(files)
-      _ -> 0
-    end
+    {:ok, files} = PrismaticCore.GitTrees.list_files("lib", extension: ".ex")
+    length(files)
+  rescue
+    _ -> 0
   end
 
   defp count_test_files do
-    case PrismaticCore.GitTrees.list_files("test", pattern: ~r/_test\.exs$/) do
-      {:ok, files} -> length(files)
-      _ -> 0
-    end
+    {:ok, files} = PrismaticCore.GitTrees.list_files("test", pattern: ~r/_test\.exs$/)
+    length(files)
+  rescue
+    _ -> 0
   end
 
   defp check_reality_coverage do

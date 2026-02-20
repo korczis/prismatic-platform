@@ -387,11 +387,11 @@ defmodule Sparkline.Billing.Providers.Stripe do
             external_id: stripe_pm.id,
             type: to_string(stripe_pm.type),
             status: "active",
-            card_brand: card_data[:brand],
-            card_last4: card_data[:last4],
-            card_exp_month: card_data[:exp_month],
-            card_exp_year: card_data[:exp_year],
-            card_fingerprint: card_data[:fingerprint],
+            card_brand: Map.get(card_data, :brand),
+            card_last4: Map.get(card_data, :last4),
+            card_exp_month: Map.get(card_data, :exp_month),
+            card_exp_year: Map.get(card_data, :exp_year),
+            card_fingerprint: Map.get(card_data, :fingerprint),
             billing_name:
               get_in_map(billing_details, :name) || get_in_map(billing_details, "name"),
             billing_email:
@@ -864,7 +864,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
           item_id = get_first_item_id(stripe_sub)
 
           params = %{
-            quantity: usage_data["quantity"] || usage_data[:quantity] || 1,
+            quantity: usage_data["quantity"] || Map.get(usage_data, :quantity) || 1,
             timestamp: DateTime.to_unix(DateTime.utc_now()),
             action: :increment
           }
@@ -1176,10 +1176,10 @@ defmodule Sparkline.Billing.Providers.Stripe do
   @spec normalize_line_item(map()) :: map()
   defp normalize_line_item(item) do
     %{}
-    |> maybe_put_param(:amount, item["amount"] || item[:amount])
-    |> maybe_put_param(:currency, item["currency"] || item[:currency])
-    |> maybe_put_param(:description, item["description"] || item[:description])
-    |> maybe_put_param(:quantity, item["quantity"] || item[:quantity])
+    |> maybe_put_param(:amount, item["amount"] || Map.get(item, :amount))
+    |> maybe_put_param(:currency, item["currency"] || Map.get(item, :currency))
+    |> maybe_put_param(:description, item["description"] || Map.get(item, :description))
+    |> maybe_put_param(:quantity, item["quantity"] || Map.get(item, :quantity))
   end
 
   @spec maybe_put_param(map(), atom(), term()) :: map()
@@ -1236,11 +1236,11 @@ defmodule Sparkline.Billing.Providers.Stripe do
           external_id: stripe_pm.id,
           type: to_string(stripe_pm.type),
           status: "active",
-          card_brand: card_data[:brand],
-          card_last4: card_data[:last4],
-          card_exp_month: card_data[:exp_month],
-          card_exp_year: card_data[:exp_year],
-          card_fingerprint: card_data[:fingerprint],
+          card_brand: Map.get(card_data, :brand),
+          card_last4: Map.get(card_data, :last4),
+          card_exp_month: Map.get(card_data, :exp_month),
+          card_exp_year: Map.get(card_data, :exp_year),
+          card_fingerprint: Map.get(card_data, :fingerprint),
           billing_name:
             get_in_map(billing_details, :name) || get_in_map(billing_details, "name"),
           billing_email:

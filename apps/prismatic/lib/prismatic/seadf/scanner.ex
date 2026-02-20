@@ -610,33 +610,29 @@ defmodule Prismatic.SEADF.Scanner do
 
   defp scan_missing_moduledoc do
     # List all .ex files, then filter out those that contain @moduledoc
-    case GitTrees.list_files("apps/", extension: ".ex") do
-      {:ok, all_files} ->
-        # Only check lib files (not test files)
-        lib_files = Enum.filter(all_files, &String.contains?(&1, "/lib/"))
+    {:ok, all_files} = GitTrees.list_files("apps/", extension: ".ex")
 
-        lib_files
-        |> Enum.reject(fn file ->
-          case File.read(file) do
-            {:ok, content} -> String.contains?(content, "@moduledoc")
-            {:error, _} -> true
-          end
-        end)
-        |> Enum.map(fn file ->
-          create_opportunity(
-            :documentation_improvement,
-            "Add missing @moduledoc to #{Path.basename(file)}",
-            %{
-              file: file,
-              type: :moduledoc,
-              priority: 40
-            }
-          )
-        end)
+    # Only check lib files (not test files)
+    lib_files = Enum.filter(all_files, &String.contains?(&1, "/lib/"))
 
-      _ ->
-        []
-    end
+    lib_files
+    |> Enum.reject(fn file ->
+      case File.read(file) do
+        {:ok, content} -> String.contains?(content, "@moduledoc")
+        {:error, _} -> true
+      end
+    end)
+    |> Enum.map(fn file ->
+      create_opportunity(
+        :documentation_improvement,
+        "Add missing @moduledoc to #{Path.basename(file)}",
+        %{
+          file: file,
+          type: :moduledoc,
+          priority: 40
+        }
+      )
+    end)
   rescue
     _ -> []
   end
@@ -817,39 +813,35 @@ defmodule Prismatic.SEADF.Scanner do
 
   defp scan_unused_agents do
     # Scan for AIAD agents that are defined but never referenced
-    case GitTrees.list_files(".aiad/agents/", extension: ".agent.md") do
-      {:ok, agent_files} ->
-        unused_agents =
-          Enum.filter(agent_files, fn agent_file ->
-            agent_name =
-              agent_file
-              |> Path.basename()
-              |> String.replace(".agent.md", "")
+    {:ok, agent_files} = GitTrees.list_files(".aiad/agents/", extension: ".agent.md")
 
-            # Check if agent is referenced anywhere in Elixir files
-            not GitTrees.content_match?("apps/", agent_name, extensions: [".ex", ".exs"])
-          end)
+    unused_agents =
+      Enum.filter(agent_files, fn agent_file ->
+        agent_name =
+          agent_file
+          |> Path.basename()
+          |> String.replace(".agent.md", "")
 
-        Enum.map(unused_agents, fn agent_file ->
-          agent_name = Path.basename(agent_file, ".agent.md")
+        # Check if agent is referenced anywhere in Elixir files
+        not GitTrees.content_match?("apps/", agent_name, extensions: [".ex", ".exs"])
+      end)
 
-          create_opportunity(
-            :agent_cleanup,
-            "Remove unused AIAD agent: #{agent_name}",
-            %{
-              agent_file: agent_file,
-              agent_name: agent_name,
-              type: :unused_agent,
-              priority: 30
-            }
-          )
-        end)
-        # Limit to avoid overwhelming
-        |> Enum.take(5)
+    Enum.map(unused_agents, fn agent_file ->
+      agent_name = Path.basename(agent_file, ".agent.md")
 
-      _ ->
-        []
-    end
+      create_opportunity(
+        :agent_cleanup,
+        "Remove unused AIAD agent: #{agent_name}",
+        %{
+          agent_file: agent_file,
+          agent_name: agent_name,
+          type: :unused_agent,
+          priority: 30
+        }
+      )
+    end)
+    # Limit to avoid overwhelming
+    |> Enum.take(5)
   rescue
     _ -> []
   end

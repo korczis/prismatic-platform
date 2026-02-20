@@ -890,6 +890,10 @@ defmodule PrismaticWeb.Router do
       # Investigation Platform routes (root is /, also accessible via /investigations)
       # NOTE: Primary route is defined earlier at line ~352
 
+      # Agent System
+      live "/agents", AgentRegistryLive, :index
+      live "/agents/:id", AgentRegistryLive, :show
+
       # Agent System Monitoring
       live "/agents/monitoring", AgentMonitoringLive, :index
       live "/agents/management", AgentManagementLive, :index

@@ -123,7 +123,7 @@ defmodule PrismaticPowerGraph.Relationship do
     new(:owns, owner_id, target_id,
       properties: properties,
       confidence: confidence,
-      strength: ownership_data[:ownership_percentage] || 0.5,
+      strength: Map.get(ownership_data, :ownership_percentage, 0.5),
       evidence_ref: %{
         source_kind: "official_registry",
         source_id: "commercial_register",
@@ -160,7 +160,7 @@ defmodule PrismaticPowerGraph.Relationship do
       Map.merge(
         %{
           "verified" => false,
-          "current" => employment_data[:end_date] == nil
+          "current" => Map.get(employment_data, :end_date) == nil
         },
         employment_data
       )
@@ -171,9 +171,9 @@ defmodule PrismaticPowerGraph.Relationship do
       properties: properties,
       strength: strength,
       validity_period: %{
-        start_date: employment_data[:start_date],
-        end_date: employment_data[:end_date],
-        active: employment_data[:end_date] == nil
+        start_date: Map.get(employment_data, :start_date),
+        end_date: Map.get(employment_data, :end_date),
+        active: Map.get(employment_data, :end_date) == nil
       },
       evidence_ref: %{
         source_kind: "official_registry",
@@ -208,7 +208,7 @@ defmodule PrismaticPowerGraph.Relationship do
           "verified" => true,
           "public_role" => true,
           "current" =>
-            political_data[:term_end] == nil or
+            Map.get(political_data, :term_end) == nil or
               Date.compare(political_data.term_end, Date.utc_today()) == :gt
         },
         political_data
@@ -222,8 +222,8 @@ defmodule PrismaticPowerGraph.Relationship do
       confidence: 0.95,
       strength: strength,
       validity_period: %{
-        start_date: political_data[:term_start],
-        end_date: political_data[:term_end],
+        start_date: Map.get(political_data, :term_start),
+        end_date: Map.get(political_data, :term_end),
         active: properties["current"]
       },
       evidence_ref: %{

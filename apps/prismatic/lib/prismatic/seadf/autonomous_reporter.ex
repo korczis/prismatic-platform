@@ -1559,58 +1559,48 @@ defmodule Prismatic.SEADF.AutonomousReporter do
 
   # Helper functions for platform metrics
   defp count_umbrella_apps do
-    case PrismaticCore.GitTrees.find_files("apps/", ~r/mix\.exs$/) do
-      {:ok, files} -> Enum.count(files)
-      # fallback
-      _ -> 44
-    end
+    {:ok, files} = PrismaticCore.GitTrees.find_files("apps/", ~r/mix\.exs$/)
+    Enum.count(files)
+  rescue
+    _ -> 44
   end
 
   defp count_lines_of_code do
-    case PrismaticCore.GitTrees.list_files("apps/", extensions: [".ex", ".exs"]) do
-      {:ok, files} ->
-        # Count lines across all Elixir files
-        files
-        |> Task.async_stream(
-          fn file ->
-            case File.read(file) do
-              {:ok, content} -> content |> String.split("\n") |> length()
-              {:error, _} -> 0
-            end
-          end,
-          max_concurrency: System.schedulers_online(),
-          timeout: 30_000,
-          on_timeout: :kill_task
-        )
-        |> Enum.reduce(0, fn
-          {:ok, count}, acc when is_integer(count) -> acc + count
-          _, acc -> acc
-        end)
-        |> then(fn total -> if total > 0, do: total, else: 1_600_000 end)
+    {:ok, files} = PrismaticCore.GitTrees.list_files("apps/", extensions: [".ex", ".exs"])
 
-      # fallback
-      _ ->
-        1_600_000
-    end
+    files
+    |> Task.async_stream(
+      fn file ->
+        case File.read(file) do
+          {:ok, content} -> content |> String.split("\n") |> length()
+          {:error, _} -> 0
+        end
+      end,
+      max_concurrency: System.schedulers_online(),
+      timeout: 30_000,
+      on_timeout: :kill_task
+    )
+    |> Enum.reduce(0, fn
+      {:ok, count}, acc when is_integer(count) -> acc + count
+      _, acc -> acc
+    end)
+    |> then(fn total -> if total > 0, do: total, else: 1_600_000 end)
   rescue
-    # fallback
     _ -> 1_600_000
   end
 
   defp count_aiad_agents do
-    case PrismaticCore.GitTrees.list_files(".aiad/agents/", extension: ".agent.md") do
-      {:ok, files} -> Enum.count(files)
-      # fallback
-      _ -> 258
-    end
+    {:ok, files} = PrismaticCore.GitTrees.list_files(".aiad/agents/", extension: ".agent.md")
+    Enum.count(files)
+  rescue
+    _ -> 258
   end
 
   defp count_slash_commands do
-    case PrismaticCore.GitTrees.list_files(".claude/commands/", extension: ".cmd.md") do
-      {:ok, files} -> Enum.count(files)
-      # fallback
-      _ -> 105
-    end
+    {:ok, files} = PrismaticCore.GitTrees.list_files(".claude/commands/", extension: ".cmd.md")
+    Enum.count(files)
+  rescue
+    _ -> 105
   end
 
   # Helper functions for quality analysis

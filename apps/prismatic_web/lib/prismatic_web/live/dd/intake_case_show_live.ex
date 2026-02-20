@@ -20,7 +20,7 @@ defmodule PrismaticWeb.DD.IntakeCaseShowLive do
       {:ok, intake_case} ->
         socket =
           socket
-          |> assign(:page_title, "DD Case: #{intake_case.intake[:target_entity] || id}")
+          |> assign(:page_title, "DD Case: #{Map.get(intake_case.intake, :target_entity) || id}")
           |> assign(:intake_case, intake_case)
           |> assign(:frame, intake_case.executive_frame)
 
@@ -42,7 +42,7 @@ defmodule PrismaticWeb.DD.IntakeCaseShowLive do
       <div class="flex items-center justify-between mb-8">
         <div>
           <h1 class="text-2xl font-bold text-gray-900">
-            {@intake_case.intake[:target_entity] || "DD Case"}
+            {Map.get(@intake_case.intake, :target_entity) || "DD Case"}
           </h1>
           <p class="text-sm text-gray-500 mt-1">
             Case ID: <span class="font-mono">{@intake_case.id}</span> · Created: {format_datetime(@intake_case.created_at)}
@@ -151,38 +151,38 @@ defmodule PrismaticWeb.DD.IntakeCaseShowLive do
         <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
           <div>
             <span class="font-medium text-gray-500">Deal Type</span>
-            <p class="text-gray-900">{Intake.deal_type_label(@intake_case.intake[:deal_type])}</p>
+            <p class="text-gray-900">{Intake.deal_type_label(Map.get(@intake_case.intake, :deal_type))}</p>
           </div>
           <div>
             <span class="font-medium text-gray-500">Deal Size</span>
-            <p class="text-gray-900">{Intake.deal_size_label(@intake_case.intake[:deal_size_range])}</p>
+            <p class="text-gray-900">{Intake.deal_size_label(Map.get(@intake_case.intake, :deal_size_range))}</p>
           </div>
           <div>
             <span class="font-medium text-gray-500">Jurisdiction</span>
-            <p class="text-gray-900">{@intake_case.intake[:jurisdiction]}</p>
+            <p class="text-gray-900">{Map.get(@intake_case.intake, :jurisdiction)}</p>
           </div>
           <div>
             <span class="font-medium text-gray-500">Target</span>
-            <p class="text-gray-900">{@intake_case.intake[:target_entity]}</p>
+            <p class="text-gray-900">{Map.get(@intake_case.intake, :target_entity)}</p>
           </div>
           <div>
             <span class="font-medium text-gray-500">Urgency</span>
-            <p class="text-gray-900">{Intake.urgency_label(@intake_case.intake[:urgency] || :standard)}</p>
+            <p class="text-gray-900">{Intake.urgency_label(Map.get(@intake_case.intake, :urgency) || :standard)}</p>
           </div>
           <div>
             <span class="font-medium text-gray-500">Contact</span>
-            <p class="text-gray-900">{@intake_case.intake[:contact_email]}</p>
+            <p class="text-gray-900">{Map.get(@intake_case.intake, :contact_email)}</p>
           </div>
         </div>
-        <%= if @intake_case.intake[:key_people] && @intake_case.intake[:key_people] != "" do %>
+        <%= if Map.get(@intake_case.intake, :key_people) && Map.get(@intake_case.intake, :key_people) != "" do %>
           <div class="mt-4 text-sm">
             <span class="font-medium text-gray-500">Key People</span>
-            <p class="text-gray-900 whitespace-pre-line">{@intake_case.intake[:key_people]}</p>
+            <p class="text-gray-900 whitespace-pre-line">{Map.get(@intake_case.intake, :key_people)}</p>
           </div>
         <% end %>
         <div class="mt-4 text-sm">
           <span class="font-medium text-gray-500">Risk Hypothesis</span>
-          <p class="text-gray-900">{@intake_case.intake[:risk_hypothesis]}</p>
+          <p class="text-gray-900">{Map.get(@intake_case.intake, :risk_hypothesis)}</p>
         </div>
       </div>
       

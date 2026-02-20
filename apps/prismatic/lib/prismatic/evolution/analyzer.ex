@@ -190,12 +190,12 @@ defmodule Prismatic.Evolution.Analyzer do
 
     paths
     |> Enum.reduce(0, fn path, acc ->
-      case PrismaticCore.GitTrees.list_files(path, extensions: [".ex", ".exs"]) do
-        {:ok, files} -> acc + length(files)
-        _ -> acc
-      end
+      {:ok, files} = PrismaticCore.GitTrees.list_files(path, extensions: [".ex", ".exs"])
+      acc + length(files)
     end)
     |> then(fn count -> if count > 0, do: count, else: 1000 end)
+  rescue
+    _ -> 1000
   end
 
   # ===========================================================================

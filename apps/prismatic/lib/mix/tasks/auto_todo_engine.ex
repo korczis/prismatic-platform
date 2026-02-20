@@ -173,29 +173,27 @@ defmodule Mix.Tasks.AutoTodoEngine do
   # Helper functions for autonomous operation
 
   defp collect_all_todos do
-    case PrismaticCore.GitTrees.grep_files("apps", "# TODO", extension: ".ex") do
-      {:ok, matches} ->
-        matches
-        |> Enum.map(fn match ->
-          # Extract TODO content from the matched line
-          case String.split(match.content, "# TODO", parts: 2) do
-            [_prefix, todo_content] ->
-              %{
-                file: match.file,
-                line: match.line,
-                content: String.trim(todo_content),
-                type: classify_todo_type(String.trim(todo_content))
-              }
+    {:ok, matches} = PrismaticCore.GitTrees.grep_files("apps", "# TODO", extension: ".ex")
 
-            _ ->
-              nil
-          end
-        end)
-        |> Enum.reject(&is_nil/1)
+    matches
+    |> Enum.map(fn match ->
+      # Extract TODO content from the matched line
+      case String.split(match.content, "# TODO", parts: 2) do
+        [_prefix, todo_content] ->
+          %{
+            file: match.file,
+            line: match.line,
+            content: String.trim(todo_content),
+            type: classify_todo_type(String.trim(todo_content))
+          }
 
-      _ ->
-        []
-    end
+        _ ->
+          nil
+      end
+    end)
+    |> Enum.reject(&is_nil/1)
+  rescue
+    _ -> []
   end
 
   defp classify_todo_type(content) do

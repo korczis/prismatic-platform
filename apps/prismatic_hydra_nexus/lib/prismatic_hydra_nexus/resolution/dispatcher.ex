@@ -291,7 +291,7 @@ defmodule PrismaticHydraNexus.Resolution.Dispatcher do
 
   @spec normalize_key(atom() | String.t()) :: atom()
   defp normalize_key(key) when is_atom(key), do: key
-  defp normalize_key(key) when is_binary(key), do: String.to_atom(key)
+  defp normalize_key(key) when is_binary(key), do: String.to_existing_atom(key)
 
   @spec confidence_for_category(atom()) :: float()
   defp confidence_for_category(:czech), do: 0.95
@@ -306,7 +306,7 @@ defmodule PrismaticHydraNexus.Resolution.Dispatcher do
   @spec extract_category(String.t()) :: atom()
   defp extract_category(adapter_key) when is_binary(adapter_key) do
     case String.split(adapter_key, "_", parts: 2) do
-      [category | _] -> String.to_atom(category)
+      [category | _] -> String.to_existing_atom(category)
       _ -> :unknown
     end
   rescue

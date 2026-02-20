@@ -284,7 +284,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.InfoDeska do
 
   defp filter_and_format(%{documents: documents, metadata: metadata}, subjkod, court_name, query) do
     query_lower = String.downcase(query)
-    effective_court = court_name || metadata[:court_name]
+    effective_court = court_name || Map.get(metadata, :court_name)
 
     documents
     |> Enum.filter(fn doc ->
@@ -303,8 +303,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.InfoDeska do
     |> Enum.map(fn doc ->
       %{
         source: :czech_infodeska,
-        source_id: doc[:document_id] || "#{subjkod}_unknown",
-        title: doc[:description] || doc[:title] || "Court document",
+        source_id: Map.get(doc, :document_id) || "#{subjkod}_unknown",
+        title: Map.get(doc, :description) || Map.get(doc, :title) || "Court document",
         url: "#{@base_url}/subjekt.aspx?subjkod=#{subjkod}",
         data: Map.merge(doc, %{court_name: effective_court, subjkod: subjkod}),
         confidence: 0.75,
@@ -312,9 +312,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.InfoDeska do
         metadata: %{
           court_name: effective_court,
           subjkod: subjkod,
-          case_number: doc[:case_number],
-          agenda: doc[:agenda],
-          published_at: doc[:published_at]
+          case_number: Map.get(doc, :case_number),
+          agenda: Map.get(doc, :agenda),
+          published_at: Map.get(doc, :published_at)
         }
       }
     end)

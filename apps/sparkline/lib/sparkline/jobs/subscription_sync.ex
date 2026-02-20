@@ -92,7 +92,7 @@ defmodule Sparkline.Jobs.SubscriptionSync do
     |> Sparkline.Repo.all()
   rescue
     e in Postgrex.Error ->
-      if e.postgres[:code] == :undefined_table do
+      if Map.get(e.postgres || %{}, :code) == :undefined_table do
         Logger.warning("[SubscriptionSync] workspaces table does not exist, skipping")
         []
       else
@@ -137,7 +137,7 @@ defmodule Sparkline.Jobs.SubscriptionSync do
     |> Sparkline.Repo.one()
   rescue
     e in Postgrex.Error ->
-      if e.postgres[:code] == :undefined_table do
+      if Map.get(e.postgres || %{}, :code) == :undefined_table do
         Logger.warning("[SubscriptionSync] subscriptions table does not exist, skipping")
         nil
       else

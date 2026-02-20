@@ -325,7 +325,7 @@ defmodule PrismaticNexus.Resolution.Conflict do
   @spec extract_category(String.t()) :: atom()
   defp extract_category(source) when is_binary(source) do
     case String.split(source, "_", parts: 2) do
-      [category | _] -> String.to_atom(category)
+      [category | _] -> String.to_existing_atom(category)
       _ -> :unknown
     end
   rescue

@@ -112,8 +112,8 @@ defmodule PrismaticWeb.Contexts.AgentResultsIntegrator do
     completed_at = DateTime.truncate(DateTime.utc_now(), :second)
     duration_ms = DateTime.diff(completed_at, started_at, :millisecond)
 
-    agent_id = exec_context[:agent_id] || "unknown"
-    agent_category = exec_context[:agent_category] || :unknown
+    agent_id = Map.get(exec_context, :agent_id, "unknown")
+    agent_category = Map.get(exec_context, :agent_category, :unknown)
     target_name = get_in(exec_context, [:target, :name]) || "target"
     investigation_id = get_in(exec_context, [:scope, :investigation_id])
 
@@ -135,7 +135,7 @@ defmodule PrismaticWeb.Contexts.AgentResultsIntegrator do
         target_name: target_name,
         search_depth: get_in(exec_context, [:parameters, :search_depth]) || :standard,
         geographic_scope: get_in(exec_context, [:target, :geographic_scope]) || :unknown,
-        context_id: exec_context[:context_id]
+        context_id: Map.get(exec_context, :context_id)
       }
     }
 
@@ -157,8 +157,8 @@ defmodule PrismaticWeb.Contexts.AgentResultsIntegrator do
 
     result = %{
       execution_id: execution_id,
-      agent_id: exec_context[:agent_id] || "unknown",
-      agent_category: exec_context[:agent_category] || :unknown,
+      agent_id: Map.get(exec_context, :agent_id, "unknown"),
+      agent_category: Map.get(exec_context, :agent_category, :unknown),
       investigation_id: get_in(exec_context, [:scope, :investigation_id]),
       status: :failed,
       started_at: started_at,
@@ -169,7 +169,7 @@ defmodule PrismaticWeb.Contexts.AgentResultsIntegrator do
       error: error_message,
       metadata: %{
         target_name: get_in(exec_context, [:target, :name]) || "target",
-        context_id: exec_context[:context_id]
+        context_id: Map.get(exec_context, :context_id)
       }
     }
 

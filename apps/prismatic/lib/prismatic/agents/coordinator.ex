@@ -153,7 +153,7 @@ defmodule Prismatic.Agents.Coordinator do
     execution_context = Map.get(context, :context, %{})
 
     task_opts = %{
-      agent_id: String.to_atom(agent_id),
+      agent_id: String.to_existing_atom(agent_id),
       context: Map.merge(execution_context, %{stage: stage}),
       timeout: timeout
     }

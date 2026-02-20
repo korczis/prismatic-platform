@@ -82,7 +82,7 @@ defmodule Sparkline.Jobs.UsageAggregator do
     |> Sparkline.Repo.all()
   rescue
     e in Postgrex.Error ->
-      if e.postgres[:code] == :undefined_table do
+      if Map.get(e.postgres || %{}, :code) == :undefined_table do
         Logger.warning("[UsageAggregator] workspaces table does not exist, skipping")
         []
       else

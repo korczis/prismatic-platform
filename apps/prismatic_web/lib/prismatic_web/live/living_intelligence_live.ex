@@ -41,7 +41,7 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
        fitness_score: initial_state[:fitness_score] || 0.5,
        evolution_generation: initial_state[:evolution_generation] || 0,
        continuous_mode: initial_state[:continuous_mode] || false,
-       subsystems: normalize_subsystems(initial_state[:active_subsystems]),
+       subsystems: normalize_subsystems(Map.get(initial_state, :active_subsystems)),
        stats: initial_state[:stats] || %{},
        execution_history: [],
        last_execution: nil,
@@ -540,7 +540,7 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
                 </span>
               </div>
               <div class="flex items-center gap-2">
-                <%= if entry[:consciousness_level] do %>
+                <%= if Map.get(entry, :consciousness_level) do %>
                   <span class="text-purple-400 text-xs">C: {Float.round(entry.consciousness_level, 3)}</span>
                 <% end %>
                 <span class="text-gray-500 text-xs">{format_time(entry.timestamp)}</span>

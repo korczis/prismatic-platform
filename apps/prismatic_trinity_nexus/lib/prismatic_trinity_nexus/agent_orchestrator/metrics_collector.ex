@@ -277,10 +277,10 @@ defmodule PrismaticTrinityNexus.AgentOrchestrator.MetricsCollector do
     memory_usage = :erlang.memory()
 
     %{
-      total_memory_bytes: memory_usage[:total],
-      process_memory_bytes: memory_usage[:processes],
-      system_memory_bytes: memory_usage[:system],
-      atom_memory_bytes: memory_usage[:atom],
+      total_memory_bytes: Keyword.get(memory_usage, :total),
+      process_memory_bytes: Keyword.get(memory_usage, :processes),
+      system_memory_bytes: Keyword.get(memory_usage, :system),
+      atom_memory_bytes: Keyword.get(memory_usage, :atom),
       process_count: :erlang.system_info(:process_count),
       port_count: :erlang.system_info(:port_count)
     }
@@ -716,7 +716,7 @@ defmodule PrismaticTrinityNexus.AgentOrchestrator.MetricsCollector do
   defp calculate_agent_success_rate(agent_metrics) do
     if length(agent_metrics) > 0 do
       successful = Enum.count(agent_metrics, fn metric ->
-        metric.metadata[:status] == :success
+        Map.get(metric.metadata, :status) == :success
       end)
       successful / length(agent_metrics)
     else
@@ -726,7 +726,7 @@ defmodule PrismaticTrinityNexus.AgentOrchestrator.MetricsCollector do
 
   defp calculate_average_processing_time(agent_metrics) do
     processing_times = Enum.map(agent_metrics, fn metric ->
-      metric.metadata[:processing_time_ms] || 1000
+      Map.get(metric.metadata, :processing_time_ms, 1000)
     end)
 
     if length(processing_times) > 0 do

@@ -393,11 +393,11 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
 
     # Build investigation map matching AgentDiscovery.recommend_agents/2 API
     investigation = %{
-      subject: case_data[:subject] || "",
-      subject_type: case_data[:subject_type] || :organization,
-      type: case_data[:investigation_type] || "due_diligence",
-      findings: case_data[:findings] || [],
-      priority: case_data[:priority] || :normal
+      subject: Map.get(case_data, :subject, ""),
+      subject_type: Map.get(case_data, :subject_type, :organization),
+      type: Map.get(case_data, :investigation_type, "due_diligence"),
+      findings: Map.get(case_data, :findings, []),
+      priority: Map.get(case_data, :priority, :normal)
     }
 
     recommended_agents = AgentDiscovery.recommend_agents(investigation, limit: 15)
@@ -460,11 +460,11 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
             current_state = socket.assigns.active_agents[agent.id] || %{}
 
             Map.merge(agent, %{
-              status: current_state[:status] || :idle,
-              progress: current_state[:progress],
-              status_message: current_state[:status_message],
-              error_message: current_state[:error_message],
-              results_count: current_state[:results_count]
+              status: Map.get(current_state, :status, :idle),
+              progress: Map.get(current_state, :progress),
+              status_message: Map.get(current_state, :status_message),
+              error_message: Map.get(current_state, :error_message),
+              results_count: Map.get(current_state, :results_count)
             })
           end)
 
@@ -507,7 +507,7 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
   defp clear_completed_agents(socket) do
     active_agents =
       socket.assigns.active_agents
-      |> Enum.reject(fn {_id, state} -> state[:status] == :completed end)
+      |> Enum.reject(fn {_id, state} -> Map.get(state, :status) == :completed end)
       |> Map.new()
 
     assign(socket, :active_agents, active_agents)

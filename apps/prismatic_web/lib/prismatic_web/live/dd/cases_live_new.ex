@@ -29,6 +29,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       |> assign(:search_query, "")
       |> assign(:sort_by, :updated_at)
       |> assign(:sort_dir, :desc)
+      |> assign(:case_entities, [])  # Default to empty list to prevent KeyError
+      |> assign(:digital_footprint_aggregate, %{contributing_entities: []})  # Default value
       |> load_cases()
 
     {:ok, socket}
