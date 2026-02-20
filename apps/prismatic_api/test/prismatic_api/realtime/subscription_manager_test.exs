@@ -82,10 +82,6 @@ defmodule PrismaticApi.Realtime.SubscriptionManagerTest do
       assert :ok = SubscriptionManager.unsubscribe(self(), "never:subscribed")
     end
 
-    @tag :skip
-    # KNOWN BUG: unsubscribe/2 does not correctly delete subscriptions from ETS
-    # The ets.delete_object uses partial map matching which doesn't work
-    # TODO: Fix the implementation in subscription_manager.ex
     test "unsubscribes only the specified pattern" do
       # First clean up any existing subscriptions for this process
       SubscriptionManager.unsubscribe_all(self())

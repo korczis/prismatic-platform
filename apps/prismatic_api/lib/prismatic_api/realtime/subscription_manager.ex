@@ -197,10 +197,12 @@ defmodule PrismaticApi.Realtime.SubscriptionManager do
     # Remove specific subscription
     subscriptions = :ets.lookup(@ets_table, pid)
 
+    # Find and delete the exact matching subscription
     subscriptions
     |> Enum.filter(fn {_pid, sub} -> sub.pattern == pattern end)
-    |> Enum.each(fn {pid, _sub} ->
-      :ets.delete_object(@ets_table, {pid, %{pattern: pattern}})
+    |> Enum.each(fn {pid, sub} ->
+      # Delete the exact object (not partial match)
+      :ets.delete_object(@ets_table, {pid, sub})
     end)
 
     :ets.delete_object(@pattern_ets_table, {pattern, pid})
