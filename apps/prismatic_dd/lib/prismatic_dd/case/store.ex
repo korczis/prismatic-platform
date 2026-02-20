@@ -161,10 +161,21 @@ defmodule PrismaticDd.Case.Store do
     # Create ETS table
     :ets.new(@ets_table, [:set, :public, :named_table, read_concurrency: true])
 
-    # Case priority: PostgreSQL (if enabled) > Disk
-    load_cases()
+    # Defer loading to handle_continue to avoid blocking startup
+    # and to allow handling cases where Prismatic.Repo is not yet started
+    {:ok, %{}, {:continue, :load_cases}}
+  end
 
-    {:ok, %{}}
+  @impl true
+  def handle_continue(:load_cases, state) do
+    attempt_load_cases()
+    {:noreply, state}
+  end
+
+  @impl true
+  def handle_info(:retry_load_cases, state) do
+    attempt_load_cases()
+    {:noreply, state}
   end
 
   @impl true
@@ -225,7 +236,7 @@ defmodule PrismaticDd.Case.Store do
     :ets.delete_all_objects(@ets_table)
 
     # Reload cases
-    load_cases()
+    attempt_load_cases()
 
     {:reply, :ok, state}
   end
@@ -357,25 +368,44 @@ defmodule PrismaticDd.Case.Store do
     end
   end
 
-  defp load_cases do
+  defp attempt_load_cases do
     alias PrismaticDd.Persistence.WriteThrough
 
     if WriteThrough.enabled?() do
-      case WriteThrough.load_all_cases() do
-        [] ->
-          # If DB is empty, try loading from disk and migrate
-          Logger.info("[CaseStore] PostgreSQL is empty, loading from disk...")
-          load_all_from_disk()
-          migrate_to_postgres()
-
-        sql_cases ->
-          Logger.info("[CaseStore] Loaded #{length(sql_cases)} cases from PostgreSQL")
-          Enum.each(sql_cases, fn case_data ->
-            :ets.insert(@ets_table, {case_data.id, case_data})
-          end)
+      # Check if Repo is available as it might be in an app starting later
+      if Process.whereis(Prismatic.Repo) do
+        try do
+          do_load_from_postgres()
+        rescue
+          e ->
+            Logger.error("[CaseStore] Error loading from PostgreSQL: #{inspect(e)}")
+            Logger.info("[CaseStore] Falling back to disk load due to DB error")
+            load_all_from_disk()
+        end
+      else
+        Logger.info("[CaseStore] Prismatic.Repo not ready. Retrying case load in 1s...")
+        Process.send_after(self(), :retry_load_cases, 1000)
       end
     else
       load_all_from_disk()
+    end
+  end
+
+  defp do_load_from_postgres do
+    alias PrismaticDd.Persistence.WriteThrough
+
+    case WriteThrough.load_all_cases() do
+      [] ->
+        # If DB is empty, try loading from disk and migrate
+        Logger.info("[CaseStore] PostgreSQL is empty, loading from disk...")
+        load_all_from_disk()
+        migrate_to_postgres()
+
+      sql_cases ->
+        Logger.info("[CaseStore] Loaded #{length(sql_cases)} cases from PostgreSQL")
+        Enum.each(sql_cases, fn case_data ->
+          :ets.insert(@ets_table, {case_data.id, case_data})
+        end)
     end
   end
 
