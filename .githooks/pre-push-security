@@ -64,7 +64,7 @@ echo ""
 # =============================================================================
 # PHASE 1: SOBELOW FULL SCAN
 # =============================================================================
-echo -e "${YELLOW}[1/3] Sobelow Security Scan${NC}"
+echo -e "${YELLOW}[1/4] Sobelow Security Scan${NC}"
 echo "────────────────────────────────────────────────────"
 
 if mix help sobelow >/dev/null 2>&1; then
@@ -103,7 +103,7 @@ fi
 # PHASE 2: DEPENDENCY AUDIT
 # =============================================================================
 echo ""
-echo -e "${YELLOW}[2/3] Dependency Vulnerability Audit${NC}"
+echo -e "${YELLOW}[2/4] Dependency Vulnerability Audit${NC}"
 echo "────────────────────────────────────────────────────"
 
 if mix help deps.audit >/dev/null 2>&1; then
@@ -124,7 +124,7 @@ fi
 # PHASE 3: HEX AUDIT
 # =============================================================================
 echo ""
-echo -e "${YELLOW}[3/3] Hex Package Audit${NC}"
+echo -e "${YELLOW}[3/4] Hex Package Audit${NC}"
 echo "────────────────────────────────────────────────────"
 
 if mix hex.audit 2>&1 | tail -5; then
@@ -135,6 +135,27 @@ if mix hex.audit 2>&1 | tail -5; then
         echo -e "${YELLOW}  Some packages have issues${NC}"
         WARNINGS=$((WARNINGS + 1))
     fi
+fi
+
+# =============================================================================
+# PHASE 4: RATE LIMITING CONFIGURATION CHECK
+# =============================================================================
+echo ""
+echo -e "${YELLOW}[4/4] Rate Limiting Configuration${NC}"
+echo "────────────────────────────────────────────────────"
+
+# Quick check: verify rate limiter BEAM module exists in _build
+RATE_LIMITER_FOUND=0
+if [ -d "_build/dev/lib" ]; then
+    if find _build/dev/lib -name "*.beam" -path "*rate_limit*" 2>/dev/null | head -1 | grep -q "."; then
+        RATE_LIMITER_FOUND=1
+        echo -e "${GREEN}  Rate limiter module found in compiled artifacts${NC}"
+    fi
+fi
+
+if [ "$RATE_LIMITER_FOUND" -eq 0 ]; then
+    echo -e "${YELLOW}  No rate limiter module found - consider adding rate limiting${NC}"
+    WARNINGS=$((WARNINGS + 1))
 fi
 
 # =============================================================================
