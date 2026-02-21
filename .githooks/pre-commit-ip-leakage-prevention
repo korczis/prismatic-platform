@@ -203,7 +203,7 @@ for file in $STAGED_FILES; do
 done
 
 if [ $CONFIG_VIOLATIONS -gt 0 ]; then
-    echo -e "${YELLOW}  ⚠️  $CONFIG_VIOLATIONS configuration issues (warnings)${NC}"
+    echo -e "${YELLOW}  ⚠️  $CONFIG_VIOLATIONS configuration issues - review recommended${NC}"
     WARNINGS=$((WARNINGS + CONFIG_VIOLATIONS))
 else
     echo -e "${GREEN}  ✅ Configuration files appear safe${NC}"
@@ -234,7 +234,7 @@ for file in $STAGED_FILES; do
 done
 
 if [ $FILE_ISSUES -gt 0 ]; then
-    echo -e "${YELLOW}  ⚠️  $FILE_ISSUES file issues (warnings)${NC}"
+    echo -e "${YELLOW}  ⚠️  $FILE_ISSUES file issues - review recommended${NC}"
     WARNINGS=$((WARNINGS + FILE_ISSUES))
 else
     echo -e "${GREEN}  ✅ File types and sizes appear safe${NC}"
