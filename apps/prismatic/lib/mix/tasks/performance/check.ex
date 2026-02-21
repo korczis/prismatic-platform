@@ -126,10 +126,16 @@ defmodule Mix.Tasks.Performance.Check do
 
   @spec benchmark_routes(list({String.t(), pos_integer(), atom()})) :: list(map())
   defp benchmark_routes(target_routes) do
+    # Global warmup: Hit all routes once to initialize lazy-loaded subsystems
+    IO.puts("\n🔥 Warming up application (global initialization)...")
+    Enum.each(target_routes, fn {path, _, _} -> measure_route(path) end)
+
+    # Per-route measurement with minimal additional warmup
     Enum.map(target_routes, fn {path, budget_ms, category} ->
-      # Warmup iteration to avoid cold-start bias (JIT, ETS cache, process init)
+      # Single warmup iteration for per-route stabilization
       measure_route(path)
 
+      # Actual measurement (single run after warmup)
       {time_us, _result} = measure_route(path)
       time_ms = time_us / 1_000
 
