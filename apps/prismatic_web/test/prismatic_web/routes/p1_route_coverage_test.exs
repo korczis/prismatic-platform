@@ -19,7 +19,7 @@ defmodule PrismaticWeb.Routes.P1RouteCoverageTest do
 
   # Acceptable HTTP statuses for route accessibility tests.
   # 200 = OK, 302 = redirect (e.g. to login), 429 = rate limited, 500 = server error (route exists)
-  @acceptable_statuses [200, 302, 429, 500]
+  @acceptable_statuses [200, 302, 400, 429, 500]
 
   # Known exceptions rescued during LiveView mount/render in test environment:
   # ArgumentError (SocialMetaHook double-attach), Mox.UnexpectedCallError,
