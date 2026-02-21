@@ -99,6 +99,14 @@ defmodule Prismatic.MCP.Application do
           # Connection Pool - HTTP client pool for external MCP servers
           connection_pool_spec(),
 
+          # === Claude 4.6 Enhancement Layer ===
+
+          # Claude 4.6 Capabilities - Multi-modal, computer use, 200K context
+          {Prismatic.MCP.Claude46Capabilities, []},
+
+          # Semantic Router - ML-based agent selection with hybrid 4-factor scoring
+          {Prismatic.MCP.SemanticRouter, []},
+
           # === Background Services (Sync/Coop Enhancement) ===
 
           # Background Task Queue - Priority-based async task processing
@@ -120,6 +128,9 @@ defmodule Prismatic.MCP.Application do
 
           # Health Aggregator - Unified health monitoring across all servers
           {Prismatic.MCP.HealthAggregator, []},
+
+          # Stream Supervisor - DynamicSupervisor for collaboration streams
+          {Prismatic.MCP.StreamSupervisor, []},
 
           # Auto-Boot Orchestrator - 4-phase startup coordination
           {Prismatic.MCP.AutoBootOrchestrator, []}
