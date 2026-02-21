@@ -123,7 +123,7 @@
     <link rel="canonical" href="{{ current_url | default(value=config.base_url ~ '/') }}">
 
     {# Atom Feed discovery #}
-    <link rel="alternate" type="application/atom+xml" title="Prismatic Platform Feed" href="{{ config.base_url }}/atom.xml">
+    <link rel="alternate" type="application/atom+xml" title="Prismatic Platform Feed" href="/atom.xml">
 
     {# JSON-LD Structured Data - WebSite #}
     <script type="application/ld+json">
@@ -225,8 +225,8 @@
     {% endif %}
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="{{ config.base_url }}/favicon.svg">
-    <link rel="apple-touch-icon" href="{{ config.base_url }}/images/apple-touch-icon.png">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
 
     <!-- Additional Meta -->
     <meta name="theme-color" content="#3b82f6">
@@ -237,8 +237,8 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src 'none';">
 
     <!-- Pre-compiled TailwindCSS + Flowbite (zero CDN dependency) -->
-    <link rel="stylesheet" href="{{ config.base_url }}/css/tailwind.css">
-    <link rel="stylesheet" href="{{ config.base_url }}/css/flowbite.min.css">
+    <link rel="stylesheet" href="/css/tailwind.css">
+    <link rel="stylesheet" href="/css/flowbite.min.css">
     <script defer src="{{ config.base_url }}/js/vendor/alpine.min.js"></script>
 
     <!-- Fonts -->
@@ -249,13 +249,13 @@
         rel="stylesheet">
 
     <!-- Custom Prose Styles for Markdown -->
-    <link rel="stylesheet" href="{{ config.base_url }}/css/prose.css">
+    <link rel="stylesheet" href="/css/prose.css">
 
     <!-- Zola/Giallo Server-Side Syntax Highlighting -->
-    <link rel="stylesheet" href="{{ config.base_url }}/giallo.css">
+    <link rel="stylesheet" href="/giallo.css">
 
     <!-- Diagram Toggle (Mermaid Source/Interactive) -->
-    <link rel="stylesheet" href="{{ config.base_url }}/css/diagram-toggle.css">
+    <link rel="stylesheet" href="/css/diagram-toggle.css">
 
     <style>
         body {
@@ -299,35 +299,39 @@
             <div class="items-center justify-between hidden w-full lg:flex lg:w-auto lg:order-1" id="navbar-menu">
                 <ul class="flex flex-col p-4 lg:p-0 mt-4 font-medium rounded-lg bg-gray-900 lg:space-x-1 lg:flex-row lg:mt-0 lg:border-0 lg:bg-transparent border-gray-800 text-sm">
                     <li>
-                        <a href="{{ config.base_url }}/developers/"
+                        <a href="/executive/"
+                            class="block py-2 px-3 text-purple-400 font-semibold rounded-lg hover:text-purple-300 hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Executive</a>
+                    </li>
+                    <li>
+                        <a href="/developers/"
                             class="block py-2 px-3 text-blue-400 font-semibold rounded-lg hover:text-blue-300 hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Developers</a>
                     </li>
                     <li>
-                        <a href="{{ config.base_url }}/dd/"
+                        <a href="/dd/"
                             class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Due Diligence</a>
                     </li>
                     <li>
-                        <a href="{{ config.base_url }}/osint/"
+                        <a href="/osint/"
                             class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">OSINT</a>
                     </li>
                     <li>
-                        <a href="{{ config.base_url }}/lab/"
+                        <a href="/lab/"
                             class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Interactive Labs</a>
                     </li>
                     <li>
-                        <a href="{{ config.base_url }}/academy/"
+                        <a href="/academy/"
                             class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Academy</a>
                     </li>
                     <li>
-                        <a href="{{ config.base_url }}/agents/"
+                        <a href="/agents/"
                             class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Agents</a>
                     </li>
                     <li>
-                        <a href="{{ config.base_url }}/apps/"
+                        <a href="/apps/"
                             class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Apps</a>
                     </li>
                     <li>
-                        <a href="{{ config.base_url }}/api/"
+                        <a href="/api/"
                             class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">API</a>
                     </li>
                     <!-- More dropdown -->
@@ -347,22 +351,22 @@
                             x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95"
                             class="absolute right-0 mt-2 w-full sm:w-56 bg-gray-900 rounded-xl shadow-2xl border border-white/10 py-2 z-50"
                             x-cloak>
-                            <a href="{{ config.base_url }}/capabilities/"
+                            <a href="/capabilities/"
                                 class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Capabilities</a>
-                            <a href="{{ config.base_url }}/architecture/"
+                            <a href="/architecture/"
                                 class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Architecture</a>
-                            <a href="{{ config.base_url }}/technologies/"
+                            <a href="/technologies/"
                                 class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Technologies</a>
-                            <a href="{{ config.base_url }}/teams/"
+                            <a href="/teams/"
                                 class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Color Teams</a>
-                            <a href="{{ config.base_url }}/commands/"
+                            <a href="/commands/"
                                 class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Commands</a>
-                            <a href="{{ config.base_url }}/registry/"
+                            <a href="/registry/"
                                 class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Registry</a>
                             <div class="my-1 border-t border-white/5"></div>
-                            <a href="{{ config.base_url }}/glossary/"
+                            <a href="/glossary/"
                                 class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Glossary</a>
-                            <a href="{{ config.base_url }}/faq/"
+                            <a href="/faq/"
                                 class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">FAQ</a>
                         </div>
                     </li>
@@ -381,7 +385,7 @@
     <!-- Footer -->
     <footer class="bg-gray-950 border-t border-white/5">
         <div class="max-w-screen-xl px-4 py-12 mx-auto">
-            <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+            <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-5">
                 <!-- Brand -->
                 <div class="lg:col-span-2">
                     <a href="{{ config.base_url }}" class="flex items-center space-x-3 mb-4">
@@ -400,19 +404,34 @@
                     </p>
                 </div>
 
-                <!-- Interactive -->
+                <!-- Executive -->
+                <div>
+                    <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-4">Executive</h3>
+                    <ul class="space-y-3">
+                        <li><a href="/executive/"
+                                class="text-gray-400 hover:text-white transition-colors">Value Proposition</a></li>
+                        <li><a href="/executive/roi-calculator/"
+                                class="text-gray-400 hover:text-white transition-colors">ROI Calculator</a></li>
+                        <li><a href="/executive/competitive-analysis/"
+                                class="text-gray-400 hover:text-white transition-colors">Competitive Analysis</a></li>
+                        <li><a href="/executive/case-studies/"
+                                class="text-gray-400 hover:text-white transition-colors">Case Studies</a></li>
+                    </ul>
+                </div>
+
+                <!-- Intelligence -->
                 <div>
                     <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-4">Intelligence</h3>
                     <ul class="space-y-3">
-                        <li><a href="{{ config.base_url }}/dd/"
+                        <li><a href="/dd/"
                                 class="text-gray-400 hover:text-white transition-colors">Due Diligence</a></li>
-                        <li><a href="{{ config.base_url }}/osint/"
+                        <li><a href="/osint/"
                                 class="text-gray-400 hover:text-white transition-colors">OSINT Sources (121+)</a></li>
-                        <li><a href="{{ config.base_url }}/lab/"
+                        <li><a href="/lab/"
                                 class="text-gray-400 hover:text-white transition-colors">Interactive Labs</a></li>
-                        <li><a href="{{ config.base_url }}/academy/"
+                        <li><a href="/academy/"
                                 class="text-gray-400 hover:text-white transition-colors">Academy</a></li>
-                        <li><a href="{{ config.base_url }}/api/"
+                        <li><a href="/api/"
                                 class="text-gray-400 hover:text-white transition-colors">API Reference</a></li>
                     </ul>
                 </div>
@@ -421,21 +440,21 @@
                 <div>
                     <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-4">Platform</h3>
                     <ul class="space-y-3">
-                        <li><a href="{{ config.base_url }}/capabilities/"
+                        <li><a href="/capabilities/"
                                 class="text-gray-400 hover:text-white transition-colors">Capabilities</a></li>
-                        <li><a href="{{ config.base_url }}/agents/"
+                        <li><a href="/agents/"
                                 class="text-gray-400 hover:text-white transition-colors">Agents ({{
                                 config.extra.agent_count }})</a></li>
-                        <li><a href="{{ config.base_url }}/apps/"
+                        <li><a href="/apps/"
                                 class="text-gray-400 hover:text-white transition-colors">Applications ({{
                                 config.extra.app_count }}+)</a></li>
-                        <li><a href="{{ config.base_url }}/architecture/"
+                        <li><a href="/architecture/"
                                 class="text-gray-400 hover:text-white transition-colors">Architecture</a></li>
-                        <li><a href="{{ config.base_url }}/technologies/"
+                        <li><a href="/technologies/"
                                 class="text-gray-400 hover:text-white transition-colors">Technologies</a></li>
-                        <li><a href="{{ config.base_url }}/teams/"
+                        <li><a href="/teams/"
                                 class="text-gray-400 hover:text-white transition-colors">Color Teams</a></li>
-                        <li><a href="{{ config.base_url }}/glossary/"
+                        <li><a href="/glossary/"
                                 class="text-gray-400 hover:text-white transition-colors">Glossary</a></li>
                     </ul>
                 </div>
@@ -443,9 +462,9 @@
 
             <div class="mt-12 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center">
                 <p class="text-sm text-gray-500">
-                    &copy; 2026 Prismatic Platform. Built with <a href="{{ config.base_url }}/capabilities/no-mercy/"
+                    &copy; 2026 Prismatic Platform. Built with <a href="/capabilities/no-mercy/"
                         class="text-gray-400 hover:text-white">NO MERCY</a>, <a
-                        href="{{ config.base_url }}/capabilities/no-doubts/"
+                        href="/capabilities/no-doubts/"
                         class="text-gray-400 hover:text-white">NO DOUBTS</a>.
                 </p>
                 <div class="flex items-center space-x-4 mt-4 md:mt-0">

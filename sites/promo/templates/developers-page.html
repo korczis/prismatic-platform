@@ -111,11 +111,11 @@
                     {% endif %}
 
                     {% if page.extra.npm_package %}
-                    <a href="https://www.npmjs.com/package/{{ page.extra.npm_package }}" class="text-lg font-semibold leading-6 text-gray-300 hover:text-white transition-colors">
+                    <a href="//www.npmjs.com/package/{{ page.extra.npm_package }}" class="text-lg font-semibold leading-6 text-gray-300 hover:text-white transition-colors">
                         npm install <span aria-hidden="true">→</span>
                     </a>
                     {% elif page.extra.pypi_package %}
-                    <a href="https://pypi.org/project/{{ page.extra.pypi_package }}/" class="text-lg font-semibold leading-6 text-gray-300 hover:text-white transition-colors">
+                    <a href="//pypi.org/project/{{ page.extra.pypi_package }}/" class="text-lg font-semibold leading-6 text-gray-300 hover:text-white transition-colors">
                         pip install <span aria-hidden="true">→</span>
                     </a>
                     {% endif %}
@@ -156,7 +156,7 @@
                                 {% endif %}
 
                                 {% if page.extra.npm_package %}
-                                <a href="https://www.npmjs.com/package/{{ page.extra.npm_package }}" class="flex items-center text-sm text-gray-300 hover:text-white transition-colors">
+                                <a href="//www.npmjs.com/package/{{ page.extra.npm_package }}" class="flex items-center text-sm text-gray-300 hover:text-white transition-colors">
                                     <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24">
                                         <path d="M0 7v10l6 0v1l4 0v-1l14 0V7H0zM12 16l-2 0V9l2 0V16zM22 16l-2 0V9l2 0V16z"/>
                                     </svg>
@@ -165,7 +165,7 @@
                                 {% endif %}
 
                                 {% if page.extra.pypi_package %}
-                                <a href="https://pypi.org/project/{{ page.extra.pypi_package }}/" class="flex items-center text-sm text-gray-300 hover:text-white transition-colors">
+                                <a href="//pypi.org/project/{{ page.extra.pypi_package }}/" class="flex items-center text-sm text-gray-300 hover:text-white transition-colors">
                                     <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24">
                                         <path d="M12.1 0C5.4 0 0 5.4 0 12.1s5.4 12.1 12.1 12.1 12.1-5.4 12.1-12.1S18.8 0 12.1 0zM3.2 12.1c0-4.9 4-8.9 8.9-8.9s8.9 4 8.9 8.9-4 8.9-8.9 8.9-8.9-4-8.9-8.9z"/>
                                         <path d="M14.2 6.4h-4.3v11.3h4.3c3.1 0 5.7-2.5 5.7-5.7s-2.5-5.6-5.7-5.6zm0 8.9h-2v-6.6h2c1.8 0 3.3 1.5 3.3 3.3s-1.5 3.3-3.3 3.3z"/>
