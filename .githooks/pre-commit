@@ -281,6 +281,31 @@ else
 fi
 
 # =============================================================================
+# PHASE 7.5: IP LEAKAGE PREVENTION CHECK (COSMIC CLEARANCE - ABSOLUTE)
+# =============================================================================
+
+echo -e "\n${YELLOW}🔒 PHASE 7.5: IP LEAKAGE PREVENTION${NC}"
+echo "────────────────────────────────────────────────"
+
+# Run IP leakage prevention hook if available
+if [ -x "$SCRIPT_DIR/pre-commit-ip-leakage-prevention" ]; then
+    if "$SCRIPT_DIR/pre-commit-ip-leakage-prevention" 2>&1; then
+        check_result "IP Leakage Prevention" "PASS" "No critical IP leakage risks"
+    else
+        EXIT_CODE=$?
+        if [ $EXIT_CODE -eq 1 ]; then
+            check_result "IP Leakage Prevention" "FAIL" "CRITICAL: IP leakage detected - BLOCKED"
+            echo -e "${RED}    Proprietary content must be removed before committing${NC}"
+            echo -e "${RED}    Authority: COSMIC CLEARANCE - ABSOLUTE SUPREME${NC}"
+        else
+            check_result "IP Leakage Prevention" "WARN" "IP leakage warnings detected"
+        fi
+    fi
+else
+    check_result "IP Leakage Prevention" "WARN" "IP leakage prevention hook not found"
+fi
+
+# =============================================================================
 # PHASE 8: FORBIDDEN PATTERNS CHECK (mocks, stubs, placeholders)
 # =============================================================================
 echo -e "\n${YELLOW}🚫 PHASE 8: FORBIDDEN PATTERNS${NC}"
