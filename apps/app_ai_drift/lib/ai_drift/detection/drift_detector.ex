@@ -31,9 +31,10 @@ defmodule AppAiDrift.Detection.DriftDetector do
           stats: map()
         }
 
-  # Configuration
+  # Configuration - P0 HOTFIX: Make thresholds configurable with same defaults
   @window_size 1000
-  @detection_threshold 0.95
+  @detection_threshold Application.compile_env(:app_ai_drift, :detection_threshold, 0.95)
+  @significance_level Application.compile_env(:app_ai_drift, :significance_level, 0.05)
   @min_samples 100
 
   # Client API
@@ -95,8 +96,9 @@ defmodule AppAiDrift.Detection.DriftDetector do
         window_size: @window_size,
         detection_threshold: @detection_threshold,
         min_samples: @min_samples,
-        algorithms: [:ks_test, :anderson_darling, :cramer_von_mises, :psi, :js_divergence],
-        significance_level: 0.05
+        # P0 HOTFIX: Remove dead algorithms (PSI/JS always return 0.0)
+        algorithms: [:ks_test, :anderson_darling, :cramer_von_mises],
+        significance_level: @significance_level
       },
       stats: %{
         detections_performed: 0,
@@ -369,13 +371,12 @@ defmodule AppAiDrift.Detection.DriftDetector do
   end
 
   defp aggregate_multivariate_detections(per_feature_results, config, _features) do
-    # Weights for different test types
+    # P0 HOTFIX: Remove dead weights (PSI/JS always return 0.0)
+    # Redistributed weights sum to 1.0: 0.33 + 0.37 + 0.30 = 1.00
     weights = %{
-      ks_test: 0.25,
-      anderson_darling: 0.30,
-      cramer_von_mises: 0.25,
-      psi: 0.10,
-      js_divergence: 0.10
+      ks_test: 0.33,
+      anderson_darling: 0.37,
+      cramer_von_mises: 0.30
     }
 
     # Collect all p-values across features and tests
