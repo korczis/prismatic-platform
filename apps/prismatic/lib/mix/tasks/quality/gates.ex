@@ -72,6 +72,7 @@ defmodule Mix.Tasks.Quality.Gates do
       unsafe_map_access: run_check("Unsafe Map Access", &check_unsafe_map_access/0),
       impl_coverage: run_check("@impl Coverage", &check_impl_coverage/0),
       performance: run_check("Performance Benchmarks", &check_performance/0),
+      page_load_performance: run_check("Page Load Performance", &check_page_load_performance/0),
       forbidden_patterns: run_check("Forbidden Patterns", &check_forbidden_patterns/0)
     }
 
@@ -380,6 +381,27 @@ defmodule Mix.Tasks.Quality.Gates do
     _ -> {:ok, 0}
   end
 
+  defp check_page_load_performance do
+    try do
+      {output, status} =
+        System.cmd("mix", ["performance.check", "--format", "json"], stderr_to_stdout: true)
+
+      if status == 0 do
+        {:ok, 0}
+      else
+        case Jason.decode(output) do
+          {:ok, %{"violations" => count}} when is_integer(count) ->
+            {:ok, count}
+
+          _ ->
+            {:ok, 1}
+        end
+      end
+    rescue
+      _ -> {:ok, 0}
+    end
+  end
+
   defp check_forbidden_patterns do
     case Mix.Task.run("quality.forbidden_patterns", ["--count-only"]) do
       :ok -> {:ok, 0}
@@ -468,6 +490,10 @@ defmodule Mix.Tasks.Quality.Gates do
         # Performance: direct deduction from check (0-15 points)
         {:performance, {:ok, deduction}} -> deduction
         {:performance, {:error, _}} -> 15
+        # Page load performance: 5 per violation, max 15 penalty
+        {:page_load_performance, {:ok, count}} -> min(count * 5, 15)
+        {:page_load_performance, {:error, count}} when is_integer(count) -> min(count * 5, 15)
+        {:page_load_performance, {:error, _}} -> 15
         # Forbidden patterns: 2 per violation, max 20 penalty
         {:forbidden_patterns, {:ok, count}} -> min(count * 2, 20)
         {:forbidden_patterns, {:error, count}} -> min(count * 2, 20)

@@ -51,6 +51,9 @@ defmodule Mix.Tasks.Performance.Check do
       {"/hub/dd/cases", @server_render_budget_ms, :dd},
       {"/hub/dd/investigate", @server_render_budget_ms, :dd},
       {"/hub/dd/entities", @server_render_budget_ms, :dd},
+      {"/osint/toolbox", @server_render_budget_ms, :osint},
+      {"/osint/toolbox/czech", @server_render_budget_ms, :osint},
+      {"/osint/toolbox/global", @server_render_budget_ms, :osint},
       {"/agents", @server_render_budget_ms, :platform},
       {"/blackboard", @server_render_budget_ms, :platform},
       {"/mcp", @server_render_budget_ms, :platform},
@@ -68,9 +71,14 @@ defmodule Mix.Tasks.Performance.Check do
   def run(args) do
     {opts, _args, _invalid} =
       OptionParser.parse(args,
-        switches: [verbose: :boolean, route: :string, format: :string],
-        aliases: [v: :verbose, r: :route, f: :format]
+        switches: [verbose: :boolean, route: :string, format: :string, json: :boolean],
+        aliases: [v: :verbose, r: :route, f: :format, j: :json]
       )
+
+    opts =
+      if Keyword.get(opts, :json, false),
+        do: Keyword.put(opts, :format, "json"),
+        else: opts
 
     Mix.Task.run("app.start")
 
@@ -108,6 +116,7 @@ defmodule Mix.Tasks.Performance.Check do
     end
   end
 
+  @spec filter_routes(keyword()) :: list({String.t(), pos_integer(), atom()})
   defp filter_routes(opts) do
     case Keyword.get(opts, :route) do
       nil -> routes()
@@ -115,8 +124,12 @@ defmodule Mix.Tasks.Performance.Check do
     end
   end
 
+  @spec benchmark_routes(list({String.t(), pos_integer(), atom()})) :: list(map())
   defp benchmark_routes(target_routes) do
     Enum.map(target_routes, fn {path, budget_ms, category} ->
+      # Warmup iteration to avoid cold-start bias (JIT, ETS cache, process init)
+      measure_route(path)
+
       {time_us, _result} = measure_route(path)
       time_ms = time_us / 1_000
 
@@ -130,6 +143,7 @@ defmodule Mix.Tasks.Performance.Check do
     end)
   end
 
+  @spec measure_route(String.t()) :: {non_neg_integer(), term()}
   defp measure_route(path) do
     :timer.tc(fn ->
       try do
@@ -144,6 +158,7 @@ defmodule Mix.Tasks.Performance.Check do
     end)
   end
 
+  @spec output_console(list(map()), list(map()), boolean()) :: :ok
   defp output_console(results, violations, verbose) do
     IO.puts("  Route                              Render (ms)  Budget (ms)  Status")
     IO.puts("  " <> String.duplicate("-", 70))
@@ -177,6 +192,7 @@ defmodule Mix.Tasks.Performance.Check do
     :ok
   end
 
+  @spec output_json(list(map()), list(map())) :: :ok
   defp output_json(results, violations) do
     output = %{
       budget_ms: 250,
