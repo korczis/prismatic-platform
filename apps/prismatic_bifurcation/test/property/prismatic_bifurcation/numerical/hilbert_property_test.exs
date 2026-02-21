@@ -30,7 +30,6 @@ defmodule PrismaticBifurcation.Numerical.HilbertPropertyTest do
     end
   end
 
-
   @tag :property
   property "analytic_signal/1 satisfies properties" do
     check all signal <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule PrismaticBifurcation.Numerical.HilbertPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "instantaneous_amplitude/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule PrismaticBifurcation.Numerical.HilbertPropertyTest do
     end
   end
 
-
   @tag :property
   property "instantaneous_phase/1 satisfies properties" do
     check all analytic <- StreamData.term() do
@@ -63,7 +60,6 @@ defmodule PrismaticBifurcation.Numerical.HilbertPropertyTest do
     end
   end
 
-
   @tag :property
   property "unwrap_phase/1 satisfies properties" do
     check all phase <- StreamData.term() do
@@ -73,7 +69,6 @@ defmodule PrismaticBifurcation.Numerical.HilbertPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "instantaneous_frequency/2 satisfies properties" do
@@ -86,7 +81,6 @@ defmodule PrismaticBifurcation.Numerical.HilbertPropertyTest do
     end
   end
 
-
   @tag :property
   property "phase_coherence/2 satisfies properties" do
     check all signal1 <- StreamData.term(),
@@ -97,7 +91,6 @@ defmodule PrismaticBifurcation.Numerical.HilbertPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "phase_locking_value/2 satisfies properties" do
@@ -110,7 +103,6 @@ defmodule PrismaticBifurcation.Numerical.HilbertPropertyTest do
     end
   end
 
-
   @tag :property
   property "detect_phase_slips/2 satisfies properties" do
     check all signal <- StreamData.term(),
@@ -122,7 +114,6 @@ defmodule PrismaticBifurcation.Numerical.HilbertPropertyTest do
     end
   end
 
-
   @tag :property
   property "phase_statistics/1 satisfies properties" do
     check all phase_signal <- StreamData.term() do
@@ -132,7 +123,6 @@ defmodule PrismaticBifurcation.Numerical.HilbertPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "amplitude_modulation/1 satisfies properties" do

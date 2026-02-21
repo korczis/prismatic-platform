@@ -30,7 +30,6 @@ defmodule EpRun.ArtifactPropertyTest do
     end
   end
 
-
   @tag :property
   property "new/1 satisfies properties (variant 2)" do
     check all _attrs <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule EpRun.ArtifactPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "markdown/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule EpRun.ArtifactPropertyTest do
     end
   end
 
-
   @tag :property
   property "json/2 satisfies properties" do
     check all name <- non_empty_string(),
@@ -64,7 +61,6 @@ defmodule EpRun.ArtifactPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "binary/2 satisfies properties" do
@@ -77,7 +73,6 @@ defmodule EpRun.ArtifactPropertyTest do
     end
   end
 
-
   @tag :property
   property "size/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -87,7 +82,6 @@ defmodule EpRun.ArtifactPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "size/1 satisfies properties (variant 2)" do
@@ -99,7 +93,6 @@ defmodule EpRun.ArtifactPropertyTest do
     end
   end
 
-
   @tag :property
   property "size/1 satisfies properties (variant 3)" do
     check all arg <- StreamData.term() do
@@ -109,7 +102,6 @@ defmodule EpRun.ArtifactPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "serializable?/1 satisfies properties" do
@@ -121,7 +113,6 @@ defmodule EpRun.ArtifactPropertyTest do
     end
   end
 
-
   @tag :property
   property "serializable?/1 satisfies properties (variant 2)" do
     check all arg <- StreamData.term() do
@@ -132,7 +123,6 @@ defmodule EpRun.ArtifactPropertyTest do
     end
   end
 
-
   @tag :property
   property "serializable?/1 satisfies properties (variant 3)" do
     check all arg <- StreamData.term() do
@@ -142,7 +132,6 @@ defmodule EpRun.ArtifactPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "serializable?/1 satisfies properties (variant 4)" do

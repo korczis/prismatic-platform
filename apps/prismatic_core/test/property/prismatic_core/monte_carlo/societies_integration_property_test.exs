@@ -32,7 +32,6 @@ defmodule PrismaticCore.MonteCarlo.SocietiesIntegrationPropertyTest do
     end
   end
 
-
   @tag :property
   property "add_discussion_point/3 satisfies properties" do
     check all deliberation <- StreamData.float(min: 0.0, max: 1.0),
@@ -42,10 +41,8 @@ defmodule PrismaticCore.MonteCarlo.SocietiesIntegrationPropertyTest do
       result = PrismaticCore.MonteCarlo.SocietiesIntegration.add_discussion_point(deliberation, agent_id, point)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "finalize_deliberation/1 satisfies properties" do
@@ -56,7 +53,6 @@ defmodule PrismaticCore.MonteCarlo.SocietiesIntegrationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_society_config/1 satisfies properties" do

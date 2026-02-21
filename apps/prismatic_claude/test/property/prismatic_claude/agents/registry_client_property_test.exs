@@ -36,7 +36,6 @@ defmodule PrismaticClaude.Agents.RegistryClientPropertyTest do
     end
   end
 
-
   @tag :property
   property "find_by_capability/1 satisfies properties" do
     check all capability <- StreamData.term() do
@@ -53,7 +52,6 @@ defmodule PrismaticClaude.Agents.RegistryClientPropertyTest do
     end
   end
 
-
   @tag :property
   property "find_by_hierarchy/1 satisfies properties" do
     check all level <- StreamData.term() do
@@ -69,7 +67,6 @@ defmodule PrismaticClaude.Agents.RegistryClientPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "find_by_domain/1 satisfies properties" do

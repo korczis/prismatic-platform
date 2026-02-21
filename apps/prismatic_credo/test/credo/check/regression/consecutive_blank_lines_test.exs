@@ -258,7 +258,6 @@ defmodule Credo.Check.Regression.ConsecutiveBlankLinesTest do
           :ok
         end
 
-
         def two do
           :ok
         end

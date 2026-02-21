@@ -32,7 +32,6 @@ defmodule PrismaticBifurcation.DecisionPropertyTest do
     end
   end
 
-
   @tag :property
   property "branching_scenarios/2 satisfies properties" do
     check all decision_state <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticBifurcation.DecisionPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "trajectory_collapse?/2 satisfies properties" do
@@ -56,7 +54,6 @@ defmodule PrismaticBifurcation.DecisionPropertyTest do
     end
   end
 
-
   @tag :property
   property "monte_carlo_analysis/2 satisfies properties" do
     check all decision_state <- StreamData.term(),
@@ -67,7 +64,6 @@ defmodule PrismaticBifurcation.DecisionPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "complexity_metrics/2 satisfies properties" do

@@ -31,7 +31,6 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
     end
   end
 
-
   @tag :property
   property "equilibria/2 satisfies properties (variant 2)" do
     check all mu <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "equilibria/2 satisfies properties (variant 3)" do
@@ -55,7 +53,6 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
     end
   end
 
-
   @tag :property
   property "equilibria/2 satisfies properties (variant 4)" do
     check all _ignored_3_0 <- StreamData.term(),
@@ -66,7 +63,6 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "stability/3 satisfies properties" do
@@ -80,7 +76,6 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
     end
   end
 
-
   @tag :property
   property "stability/3 satisfies properties (variant 2)" do
     check all x <- StreamData.term(),
@@ -92,7 +87,6 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "stability/3 satisfies properties (variant 3)" do
@@ -106,7 +100,6 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
     end
   end
 
-
   @tag :property
   property "analyze/2 satisfies properties" do
     check all mu <- StreamData.term(),
@@ -118,7 +111,6 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
     end
   end
 
-
   @tag :property
   property "analyze/2 satisfies properties (variant 2)" do
     check all mu <- StreamData.term(),
@@ -129,7 +121,6 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "vector_field/3 satisfies properties" do
@@ -143,7 +134,6 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
     end
   end
 
-
   @tag :property
   property "vector_field/3 satisfies properties (variant 2)" do
     check all x <- StreamData.term(),
@@ -155,7 +145,6 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "vector_field/3 satisfies properties (variant 3)" do
@@ -169,7 +158,6 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
     end
   end
 
-
   @tag :property
   property "polarization_index/2 satisfies properties" do
     check all mu <- StreamData.term(),
@@ -181,7 +169,6 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
     end
   end
 
-
   @tag :property
   property "polarization_index/2 satisfies properties (variant 2)" do
     check all mu <- StreamData.term(),
@@ -192,7 +179,6 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "polarization_index/2 satisfies properties (variant 3)" do

@@ -30,7 +30,6 @@ defmodule Pvm.CostModelPropertyTest do
     end
   end
 
-
   @tag :property
   property "estimate_program/1 satisfies properties" do
     check all program <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule Pvm.CostModelPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "breakdown_by_category/1 satisfies properties" do
@@ -58,7 +56,6 @@ defmodule Pvm.CostModelPropertyTest do
     end
   end
 
-
   @tag :property
   property "estimate_with_confidence/2 satisfies properties" do
     check all estimate <- StreamData.term(),
@@ -70,7 +67,6 @@ defmodule Pvm.CostModelPropertyTest do
     end
   end
 
-
   @tag :property
   property "compare_estimate/2 satisfies properties" do
     check all estimated <- StreamData.term(),
@@ -81,7 +77,6 @@ defmodule Pvm.CostModelPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "summary/1 satisfies properties" do

@@ -32,7 +32,6 @@ defmodule PrismaticPropertyIntelligence.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "get/1 satisfies properties" do
     check all key <- StreamData.term() do
@@ -43,7 +42,6 @@ defmodule PrismaticPropertyIntelligence.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "delete/1 satisfies properties" do
     check all key <- StreamData.term() do
@@ -53,7 +51,6 @@ defmodule PrismaticPropertyIntelligence.StoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list/1 satisfies properties" do

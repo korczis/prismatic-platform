@@ -19,7 +19,7 @@ defmodule CerDeploymentTestDemo do
 
   def run(args \\ []) do
     base_url = if "--production" in args or "--prod" in args do
-      "https://prismatic-prod.fly.dev"
+      "      "https://#{System.get_env("FLY_APP_NAME", "prismatic-prod")}.fly.dev""
     else
       "http://localhost:4000"
     end

@@ -35,7 +35,6 @@ defmodule PrismaticCore.Behaviour.LlmPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_config/2 satisfies properties" do
     check all config <- StreamData.term(),
@@ -46,7 +45,6 @@ defmodule PrismaticCore.Behaviour.LlmPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "time_operation/4 satisfies properties" do
@@ -61,7 +59,6 @@ defmodule PrismaticCore.Behaviour.LlmPropertyTest do
     end
   end
 
-
   @tag :property
   property "extract_usage/1 satisfies properties" do
     check all map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term()) do
@@ -71,7 +68,6 @@ defmodule PrismaticCore.Behaviour.LlmPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "extract_usage/1 satisfies properties (variant 2)" do
@@ -83,7 +79,6 @@ defmodule PrismaticCore.Behaviour.LlmPropertyTest do
     end
   end
 
-
   @tag :property
   property "estimate_tokens/1 satisfies properties" do
     check all text <- StreamData.string(:alphanumeric) do
@@ -93,7 +88,6 @@ defmodule PrismaticCore.Behaviour.LlmPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "build_error/2 satisfies properties" do
@@ -105,7 +99,6 @@ defmodule PrismaticCore.Behaviour.LlmPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "parse_stream_chunk/2 satisfies properties" do

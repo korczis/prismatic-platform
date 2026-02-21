@@ -30,7 +30,6 @@ defmodule PrismaticStorage.Duckdb.AdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "put/4 satisfies properties" do
     check all _adapter <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule PrismaticStorage.Duckdb.AdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "get/3 satisfies properties" do
     check all _adapter <- StreamData.term(),
@@ -56,7 +54,6 @@ defmodule PrismaticStorage.Duckdb.AdapterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "delete/3 satisfies properties" do
@@ -70,7 +67,6 @@ defmodule PrismaticStorage.Duckdb.AdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_keys/2 satisfies properties" do
     check all _adapter <- StreamData.term(),
@@ -81,7 +77,6 @@ defmodule PrismaticStorage.Duckdb.AdapterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "exists?/2 satisfies properties" do
@@ -94,7 +89,6 @@ defmodule PrismaticStorage.Duckdb.AdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_agent/1 satisfies properties" do
     check all name <- non_empty_string() do
@@ -105,7 +99,6 @@ defmodule PrismaticStorage.Duckdb.AdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_agents/1 satisfies properties" do
     check all filters <- StreamData.term() do
@@ -115,7 +108,6 @@ defmodule PrismaticStorage.Duckdb.AdapterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "find_agents_by_capability/1 satisfies properties" do
@@ -133,7 +125,6 @@ defmodule PrismaticStorage.Duckdb.AdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_command/1 satisfies properties" do
     check all name <- non_empty_string() do
@@ -143,7 +134,6 @@ defmodule PrismaticStorage.Duckdb.AdapterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "search/1 satisfies properties" do

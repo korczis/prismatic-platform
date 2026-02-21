@@ -31,7 +31,6 @@ defmodule Pvm.IntegratedExecutorPropertyTest do
     end
   end
 
-
   @tag :property
   property "execute/2 satisfies properties" do
     check all execution_id <- non_empty_string(),
@@ -43,7 +42,6 @@ defmodule Pvm.IntegratedExecutorPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_stats/1 satisfies properties" do
     check all executor <- StreamData.term() do
@@ -53,7 +51,6 @@ defmodule Pvm.IntegratedExecutorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_stats/1 satisfies properties" do
@@ -65,7 +62,6 @@ defmodule Pvm.IntegratedExecutorPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_performance_breakdown/1 satisfies properties" do
     check all executor <- StreamData.term() do
@@ -75,7 +71,6 @@ defmodule Pvm.IntegratedExecutorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_performance_breakdown/1 satisfies properties" do
@@ -87,7 +82,6 @@ defmodule Pvm.IntegratedExecutorPropertyTest do
     end
   end
 
-
   @tag :property
   property "stop/1 satisfies properties" do
     check all executor <- StreamData.term() do
@@ -97,7 +91,6 @@ defmodule Pvm.IntegratedExecutorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "stop/1 satisfies properties" do

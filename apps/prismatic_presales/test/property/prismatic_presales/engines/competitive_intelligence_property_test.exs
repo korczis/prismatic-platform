@@ -31,7 +31,6 @@ defmodule PrismaticPresales.Engines.CompetitiveIntelligencePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_competitor/1 satisfies properties" do
     check all name <- non_empty_string() do
@@ -42,7 +41,6 @@ defmodule PrismaticPresales.Engines.CompetitiveIntelligencePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_alerts/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -52,7 +50,6 @@ defmodule PrismaticPresales.Engines.CompetitiveIntelligencePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_trends/1 satisfies properties" do

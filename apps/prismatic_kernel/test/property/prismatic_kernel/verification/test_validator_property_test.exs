@@ -31,7 +31,6 @@ defmodule PrismaticKernel.Verification.TestValidatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "run_test_suite/2 satisfies properties" do
     check all test_pattern <- StreamData.term(),

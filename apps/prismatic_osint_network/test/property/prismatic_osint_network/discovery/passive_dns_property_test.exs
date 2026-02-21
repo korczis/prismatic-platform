@@ -31,7 +31,6 @@ defmodule PrismaticOsintNetwork.Discovery.PassiveDnsPropertyTest do
     end
   end
 
-
   @tag :property
   property "certificate_transparency_search/2 satisfies properties" do
     check all domain <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule PrismaticOsintNetwork.Discovery.PassiveDnsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_dns_records/2 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule PrismaticOsintNetwork.Discovery.PassiveDnsPropertyTest do
     end
   end
 
-
   @tag :property
   property "historical_dns_data/2 satisfies properties" do
     check all domain <- StreamData.term(),
@@ -66,7 +63,6 @@ defmodule PrismaticOsintNetwork.Discovery.PassiveDnsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "whois_intelligence/2 satisfies properties" do
@@ -79,7 +75,6 @@ defmodule PrismaticOsintNetwork.Discovery.PassiveDnsPropertyTest do
     end
   end
 
-
   @tag :property
   property "search_engine_discovery/2 satisfies properties" do
     check all domain <- StreamData.term(),
@@ -90,7 +85,6 @@ defmodule PrismaticOsintNetwork.Discovery.PassiveDnsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "find_associated_domains/2 satisfies properties" do

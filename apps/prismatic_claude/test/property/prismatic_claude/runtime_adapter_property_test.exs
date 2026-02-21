@@ -31,7 +31,6 @@ defmodule PrismaticClaude.RuntimeAdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "health_check/1 satisfies properties" do
     check all runtime <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule PrismaticClaude.RuntimeAdapterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_metrics/1 satisfies properties" do

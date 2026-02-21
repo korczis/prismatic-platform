@@ -30,7 +30,6 @@ defmodule Ir.NodePropertyTest do
     end
   end
 
-
   @tag :property
   property "source_node?/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule Ir.NodePropertyTest do
     end
   end
 
-
   @tag :property
   property "source_node?/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -51,7 +49,6 @@ defmodule Ir.NodePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "sink_node?/2 satisfies properties" do
@@ -63,7 +60,6 @@ defmodule Ir.NodePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "artifacts/1 satisfies properties" do

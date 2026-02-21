@@ -30,7 +30,6 @@ defmodule PrismaticTooling.QualityPropertyTest do
     end
   end
 
-
   @tag :property
   property "check_compilation/1 satisfies properties" do
     check all env <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule PrismaticTooling.QualityPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "calculate_score/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule PrismaticTooling.QualityPropertyTest do
     end
   end
 
-
   @tag :property
   property "verdict/1 satisfies properties" do
     check all results <- StreamData.term() do
@@ -62,7 +59,6 @@ defmodule PrismaticTooling.QualityPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "health_status/1 satisfies properties" do

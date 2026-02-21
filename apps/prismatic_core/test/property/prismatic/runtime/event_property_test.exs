@@ -30,7 +30,6 @@ defmodule Prismatic.Runtime.EventPropertyTest do
     end
   end
 
-
   @tag :property
   property "run/3 satisfies properties" do
     check all event <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule Prismatic.Runtime.EventPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "step/4 satisfies properties" do
@@ -57,7 +55,6 @@ defmodule Prismatic.Runtime.EventPropertyTest do
     end
   end
 
-
   @tag :property
   property "command_result/3 satisfies properties" do
     check all command_id <- non_empty_string(),
@@ -70,7 +67,6 @@ defmodule Prismatic.Runtime.EventPropertyTest do
     end
   end
 
-
   @tag :property
   property "mendel_policy/2 satisfies properties" do
     check all policy_type <- StreamData.term(),
@@ -81,7 +77,6 @@ defmodule Prismatic.Runtime.EventPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "publish/2 satisfies properties" do
@@ -94,7 +89,6 @@ defmodule Prismatic.Runtime.EventPropertyTest do
     end
   end
 
-
   @tag :property
   property "build_payload/1 satisfies properties" do
     check all data <- StreamData.term() do
@@ -104,7 +98,6 @@ defmodule Prismatic.Runtime.EventPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "with_agent/3 satisfies properties" do
@@ -117,7 +110,6 @@ defmodule Prismatic.Runtime.EventPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "extract_metadata/1 satisfies properties" do

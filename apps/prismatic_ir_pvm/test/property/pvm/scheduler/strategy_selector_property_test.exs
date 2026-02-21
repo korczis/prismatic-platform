@@ -32,7 +32,6 @@ defmodule Pvm.Scheduler.StrategySelectorPropertyTest do
     end
   end
 
-
   @tag :property
   property "evaluate_all_strategies/3 satisfies properties" do
     check all conditions <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule Pvm.Scheduler.StrategySelectorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "record_outcome/3 satisfies properties" do
@@ -58,7 +56,6 @@ defmodule Pvm.Scheduler.StrategySelectorPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_recommendations/3 satisfies properties" do
     check all conditions <- StreamData.term(),
@@ -70,7 +67,6 @@ defmodule Pvm.Scheduler.StrategySelectorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "record_strategy_change/2 satisfies properties" do

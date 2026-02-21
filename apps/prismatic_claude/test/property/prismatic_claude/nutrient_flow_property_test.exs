@@ -32,7 +32,6 @@ defmodule PrismaticClaude.NutrientFlowPropertyTest do
     end
   end
 
-
   @tag :property
   property "complete/2 satisfies properties" do
     check all flow_id <- non_empty_string(),
@@ -43,7 +42,6 @@ defmodule PrismaticClaude.NutrientFlowPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_flow/1 satisfies properties" do

@@ -216,7 +216,6 @@ defmodule PVM.Learning.PatternClassifier do
     Enum.flat_map(state.models, fn {pattern_type, model} ->
       score = calculate_pattern_score(features, model)
 
-
       if score >= model.threshold and score >= state.config.confidence_threshold do
         [%{
           pattern_type: pattern_type,

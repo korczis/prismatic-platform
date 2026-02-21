@@ -30,7 +30,6 @@ defmodule PrismaticHawkeye.Enrichment.IpinfoClientPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_company/1 satisfies properties" do
     check all arg <- StreamData.string(:alphanumeric) do
@@ -41,7 +40,6 @@ defmodule PrismaticHawkeye.Enrichment.IpinfoClientPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_company/1 satisfies properties" do
     check all domain <- StreamData.term() do
@@ -51,7 +49,6 @@ defmodule PrismaticHawkeye.Enrichment.IpinfoClientPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_ip_info/1 satisfies properties" do

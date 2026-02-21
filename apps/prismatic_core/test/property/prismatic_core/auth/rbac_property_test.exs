@@ -32,7 +32,6 @@ defmodule PrismaticCore.Auth.RbacPropertyTest do
     end
   end
 
-
   @tag :property
   property "assign_role/2 satisfies properties" do
     check all user_id <- non_empty_string(),
@@ -43,7 +42,6 @@ defmodule PrismaticCore.Auth.RbacPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "revoke_role/2 satisfies properties" do
@@ -56,7 +54,6 @@ defmodule PrismaticCore.Auth.RbacPropertyTest do
     end
   end
 
-
   @tag :property
   property "grant_permission/2 satisfies properties" do
     check all user_id <- non_empty_string(),
@@ -67,7 +64,6 @@ defmodule PrismaticCore.Auth.RbacPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "revoke_permission/2 satisfies properties" do
@@ -80,7 +76,6 @@ defmodule PrismaticCore.Auth.RbacPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_user_roles/1 satisfies properties" do
     check all user_id <- non_empty_string() do
@@ -90,7 +85,6 @@ defmodule PrismaticCore.Auth.RbacPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_user_permissions/1 satisfies properties" do
@@ -102,7 +96,6 @@ defmodule PrismaticCore.Auth.RbacPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_role/1 satisfies properties" do
     check all role <- StreamData.term() do
@@ -112,7 +105,6 @@ defmodule PrismaticCore.Auth.RbacPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "code_change/3 satisfies properties" do

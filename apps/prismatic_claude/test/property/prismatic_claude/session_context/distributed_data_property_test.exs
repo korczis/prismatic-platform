@@ -33,7 +33,6 @@ defmodule PrismaticClaude.SessionContext.DistributedDataPropertyTest do
     end
   end
 
-
   @tag :property
   property "get/3 satisfies properties" do
     check all partition_key <- StreamData.term(),
@@ -46,7 +45,6 @@ defmodule PrismaticClaude.SessionContext.DistributedDataPropertyTest do
     end
   end
 
-
   @tag :property
   property "delete/2 satisfies properties" do
     check all partition_key <- StreamData.term(),
@@ -57,7 +55,6 @@ defmodule PrismaticClaude.SessionContext.DistributedDataPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "replicate_to_region/2 satisfies properties" do
@@ -70,7 +67,6 @@ defmodule PrismaticClaude.SessionContext.DistributedDataPropertyTest do
     end
   end
 
-
   @tag :property
   property "sync_partitions/2 satisfies properties" do
     check all source_partition <- StreamData.term(),
@@ -82,7 +78,6 @@ defmodule PrismaticClaude.SessionContext.DistributedDataPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_sync_status/1 satisfies properties" do
     check all partition_key <- StreamData.term() do
@@ -92,7 +87,6 @@ defmodule PrismaticClaude.SessionContext.DistributedDataPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "resolve_conflicts/1 satisfies properties" do
@@ -104,7 +98,6 @@ defmodule PrismaticClaude.SessionContext.DistributedDataPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_partition_stats/1 satisfies properties" do
     check all partition_key <- StreamData.term() do
@@ -115,7 +108,6 @@ defmodule PrismaticClaude.SessionContext.DistributedDataPropertyTest do
     end
   end
 
-
   @tag :property
   property "accept_write/1 satisfies properties" do
     check all write_data <- StreamData.term() do
@@ -125,7 +117,6 @@ defmodule PrismaticClaude.SessionContext.DistributedDataPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_local_data/2 satisfies properties" do

@@ -31,7 +31,6 @@ defmodule Llm.PromptsPropertyTest do
     end
   end
 
-
   @tag :property
   property "user_prompt/1 satisfies properties" do
     check all workflow_description <- StreamData.term() do
@@ -42,7 +41,6 @@ defmodule Llm.PromptsPropertyTest do
     end
   end
 
-
   @tag :property
   property "validation_feedback/1 satisfies properties" do
     check all errors <- StreamData.term() do
@@ -52,7 +50,6 @@ defmodule Llm.PromptsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "refinement_prompt/2 satisfies properties" do

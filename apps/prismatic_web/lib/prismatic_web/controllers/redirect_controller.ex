@@ -40,24 +40,34 @@ defmodule PrismaticWeb.API.RedirectController do
     |> send_resp(307, "")
   end
   @doc """
-  Redirects legacy /dd to /hub/dd.
+  Redirects /hub/dd to actual DD dashboard at /dd.
+
+  Fixes broken navbar navigation where sidebar links point to /hub/dd
+  but actual LiveView routes are at /dd.
   """
   @spec dd_hub_redirect(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def dd_hub_redirect(conn, _params) do
-    redirect(conn, to: "/hub/dd")
+    redirect(conn, to: "/dd")
   end
 
   @doc """
-  Redirects legacy /dd/* sub-routes to /hub/dd/*.
+  Redirects /hub/dd/* sub-routes to actual DD routes at /dd/*.
 
-  Preserves the full sub-path and query string for backward compatibility
-  after the /hub prefix migration.
+  Fixes broken navbar navigation where sidebar links point to /hub/dd/*
+  but actual DD LiveView routes are at /dd/*.
+
+  Examples:
+  - /hub/dd/entities → /dd/entities (DD.EntitiesLive)
+  - /hub/dd/cases → /dd/cases (DD.CasesLiveNew)
+  - /hub/dd/investigate → /dd/investigate (DD.QuickInvestigateLive)
+
+  Preserves the full sub-path and query string for correct routing.
   """
   @spec dd_sub_redirect(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def dd_sub_redirect(conn, %{"path" => path_segments}) do
     sub_path = Enum.join(path_segments, "/")
     query = if conn.query_string != "", do: "?#{conn.query_string}", else: ""
-    redirect(conn, to: "/hub/dd/#{sub_path}#{query}")
+    redirect(conn, to: "/dd/#{sub_path}#{query}")
   end
 
   @doc """
@@ -93,5 +103,37 @@ defmodule PrismaticWeb.API.RedirectController do
     sub_path = Enum.join(path_segments, "/")
     query = if conn.query_string != "", do: "?#{conn.query_string}", else: ""
     redirect(conn, to: "/academy/#{sub_path}#{query}")
+  end
+
+  @doc """
+  Redirects /hub/osint to the main OSINT page at /osint.
+
+  Fixes broken navbar navigation where sidebar links point to /hub/osint
+  but actual OSINT LiveView routes are at /osint/*.
+  """
+  @spec osint_redirect(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def osint_redirect(conn, _params) do
+    query = if conn.query_string != "", do: "?#{conn.query_string}", else: ""
+    redirect(conn, to: "/osint#{query}")
+  end
+
+  @doc """
+  Redirects /hub/osint/* sub-routes to actual OSINT routes at /osint/*.
+
+  Fixes broken navbar navigation where sidebar links point to /hub/osint/*
+  but actual OSINT LiveView routes are at /osint/*.
+
+  Examples:
+  - /hub/osint/analyze → /osint/analyze (OsintAnalyzeLive)
+  - /hub/osint/cases → /osint/cases (OsintCasesLive)
+  - /hub/osint/investigations → /osint/investigations (Osint.InvestigationLive)
+
+  Preserves the full sub-path and query string for correct routing.
+  """
+  @spec osint_sub_redirect(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def osint_sub_redirect(conn, %{"path" => path_segments}) do
+    sub_path = Enum.join(path_segments, "/")
+    query = if conn.query_string != "", do: "?#{conn.query_string}", else: ""
+    redirect(conn, to: "/osint/#{sub_path}#{query}")
   end
 end

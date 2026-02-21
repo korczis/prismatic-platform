@@ -958,7 +958,6 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
     end
   end
 
-
   defp calculate_insights_for_period(state, period_start, period_end, include_trends) do
 
     # Get health history from MonitoringContext for the specified period

@@ -31,7 +31,6 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfilerPropertyTest do
     end
   end
 
-
   @tag :property
   property "profile_with_observer/2 satisfies properties" do
     check all fun <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfilerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_monitor_stats/1 satisfies properties" do
     check all name <- non_empty_string() do
@@ -53,7 +51,6 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfilerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "compare/2 satisfies properties" do
@@ -66,7 +63,6 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfilerPropertyTest do
     end
   end
 
-
   @tag :property
   property "profile_distribution/3 satisfies properties" do
     check all distribution <- StreamData.term(),
@@ -78,7 +74,6 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfilerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "profile_simulation/3 satisfies properties" do

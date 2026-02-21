@@ -31,7 +31,6 @@ defmodule IrPipeline.BlackboardAdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_graph/1 satisfies properties" do
     check all graph_id <- non_empty_string() do
@@ -41,7 +40,6 @@ defmodule IrPipeline.BlackboardAdapterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "query_by_complexity/1 satisfies properties" do
@@ -59,7 +57,6 @@ defmodule IrPipeline.BlackboardAdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "query_by_domain/1 satisfies properties" do
     check all domain <- StreamData.term() do
@@ -75,7 +72,6 @@ defmodule IrPipeline.BlackboardAdapterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "query_by_node_count/2 satisfies properties" do
@@ -93,7 +89,6 @@ defmodule IrPipeline.BlackboardAdapterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "find_similar_graphs/2 satisfies properties" do

@@ -31,7 +31,6 @@ defmodule PrismaticCore.Schema.ValidationChainPropertyTest do
     end
   end
 
-
   @tag :property
   property "complete_chain_changeset/4 satisfies properties" do
     check all chain <- StreamData.term(),

@@ -30,7 +30,6 @@ defmodule Pvm.BenchmarkPropertyTest do
     end
   end
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all category <- StreamData.term(),
@@ -42,6 +41,16 @@ defmodule Pvm.BenchmarkPropertyTest do
     end
   end
 
+  @tag :property
+  property "run/2 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric),
+            opts <- StreamData.keyword_of(StreamData.term()) do
+      # Type preservation: function returns without crashing
+      result = PVM.Benchmark.run(arg, opts)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "run/2 satisfies properties" do
@@ -54,6 +63,16 @@ defmodule Pvm.BenchmarkPropertyTest do
     end
   end
 
+  @tag :property
+  property "run/2 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric),
+            opts <- StreamData.keyword_of(StreamData.term()) do
+      # Type preservation: function returns without crashing
+      result = PVM.Benchmark.run(arg, opts)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "run/2 satisfies properties" do
@@ -66,7 +85,6 @@ defmodule Pvm.BenchmarkPropertyTest do
     end
   end
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric),
@@ -78,7 +96,6 @@ defmodule Pvm.BenchmarkPropertyTest do
     end
   end
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric),
@@ -89,31 +106,6 @@ defmodule Pvm.BenchmarkPropertyTest do
 
     end
   end
-
-
-  @tag :property
-  property "run/2 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PVM.Benchmark.run(arg, opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "run/2 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PVM.Benchmark.run(arg, opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "generate_report/1 satisfies properties" do

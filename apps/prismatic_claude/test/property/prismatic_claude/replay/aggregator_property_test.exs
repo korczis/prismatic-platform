@@ -30,7 +30,6 @@ defmodule PrismaticClaude.Replay.AggregatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "compare_runs/1 satisfies properties" do
     check all run_ids <- non_empty_string() do
@@ -40,7 +39,6 @@ defmodule PrismaticClaude.Replay.AggregatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "compare_runs/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule PrismaticClaude.Replay.AggregatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "analyze_trends/2 satisfies properties" do
     check all society_id <- non_empty_string(),
@@ -63,7 +60,6 @@ defmodule PrismaticClaude.Replay.AggregatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "detect_collaboration_patterns/1 satisfies properties" do

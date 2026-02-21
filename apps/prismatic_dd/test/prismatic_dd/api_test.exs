@@ -5,7 +5,6 @@ defmodule PrismaticDd.ApiTest do
   """
   use ExUnit.Case
 
-
   setup do
     # Clean relationships first (before entities, since delete_entity also cleans rels)
     Enum.each(PrismaticDd.list_relationships(), fn r -> PrismaticDd.delete_relationship(r.id) end)

@@ -31,7 +31,6 @@ defmodule IrPvm.ArchitectureHardeningPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_timestamp_provenance/1 satisfies properties" do
     check all record <- StreamData.term() do
@@ -42,7 +41,6 @@ defmodule IrPvm.ArchitectureHardeningPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_timestamp_provenance/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -52,7 +50,6 @@ defmodule IrPvm.ArchitectureHardeningPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "enrich_metadata/3 satisfies properties" do
@@ -66,7 +63,6 @@ defmodule IrPvm.ArchitectureHardeningPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_current_metadata/1 satisfies properties" do
     check all map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term()) do
@@ -77,7 +73,6 @@ defmodule IrPvm.ArchitectureHardeningPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_current_metadata/1 satisfies properties" do
     check all map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term()) do
@@ -87,7 +82,6 @@ defmodule IrPvm.ArchitectureHardeningPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_current_metadata/1 satisfies properties" do
@@ -98,7 +92,6 @@ defmodule IrPvm.ArchitectureHardeningPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "store_session_context/3 satisfies properties" do
@@ -112,7 +105,6 @@ defmodule IrPvm.ArchitectureHardeningPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_session_context/1 satisfies properties" do
     check all session_id <- non_empty_string() do
@@ -122,7 +114,6 @@ defmodule IrPvm.ArchitectureHardeningPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "generate_blackboard_key/3 satisfies properties" do
@@ -136,7 +127,6 @@ defmodule IrPvm.ArchitectureHardeningPropertyTest do
     end
   end
 
-
   @tag :property
   property "parse_blackboard_key/1 satisfies properties" do
     check all key <- StreamData.term() do
@@ -146,7 +136,6 @@ defmodule IrPvm.ArchitectureHardeningPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "track_mcp_call/4 satisfies properties" do
@@ -161,7 +150,6 @@ defmodule IrPvm.ArchitectureHardeningPropertyTest do
     end
   end
 
-
   @tag :property
   property "record_mcp_result/4 satisfies properties" do
     check all execution_id <- non_empty_string(),
@@ -175,7 +163,6 @@ defmodule IrPvm.ArchitectureHardeningPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_provenance_chain/2 satisfies properties" do
     check all execution_id <- non_empty_string(),
@@ -186,7 +173,6 @@ defmodule IrPvm.ArchitectureHardeningPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "verify_replay_checksum/3 satisfies properties" do
@@ -200,7 +186,6 @@ defmodule IrPvm.ArchitectureHardeningPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_execution_checksums/1 satisfies properties" do
     check all execution_id <- non_empty_string() do
@@ -210,7 +195,6 @@ defmodule IrPvm.ArchitectureHardeningPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_context_manifest/1 satisfies properties" do
@@ -222,7 +206,6 @@ defmodule IrPvm.ArchitectureHardeningPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_manifest_integrity/1 satisfies properties" do
     check all _manifest <- StreamData.term() do
@@ -232,7 +215,6 @@ defmodule IrPvm.ArchitectureHardeningPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_execution_manifests/1 satisfies properties" do

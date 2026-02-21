@@ -31,7 +31,6 @@ defmodule Darwinization.Mendel.GeneticIrEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "evolve_until_converged/2 satisfies properties" do
     check all task_type <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule Darwinization.Mendel.GeneticIrEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "crossover/3 satisfies properties" do
@@ -56,7 +54,6 @@ defmodule Darwinization.Mendel.GeneticIrEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "mutate/2 satisfies properties" do
     check all genome <- StreamData.term(),
@@ -67,7 +64,6 @@ defmodule Darwinization.Mendel.GeneticIrEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_history/1 satisfies properties" do

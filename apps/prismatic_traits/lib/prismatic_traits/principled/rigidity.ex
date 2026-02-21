@@ -86,36 +86,19 @@ defmodule PrismaticTraits.Principled.Rigidity do
 
   @doc """
 
-
   Handles the structured_decision event and updates trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %PrismaticTraits.Principled.Rigidity{}
-
 
       iex> event = %{type: :structured_decision}
 
-
       iex> updated_state = PrismaticTraits.Principled.Rigidity.handle_event(state, event)
-
 
       iex> is_struct(updated_state, PrismaticTraits.Principled.Rigidity)
 
-
       true
-
-
-
-
 
   """
 
@@ -158,48 +141,25 @@ defmodule PrismaticTraits.Principled.Rigidity do
 
   @doc """
 
-
   Generates dynamic prompt instructions based on current trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %{}
 
-
       iex> instructions = PrismaticTraits.Principled.Rigidity.prompt_instructions(state)
-
 
       iex> is_binary(instructions)
 
-
       true
-
-
-
-
 
       iex> state = %{some_field: 0.8}
 
-
       iex> instructions = PrismaticTraits.Principled.Rigidity.prompt_instructions(state)
-
 
       iex> String.length(instructions) > 0
 
-
       true
-
-
-
-
 
   """
 

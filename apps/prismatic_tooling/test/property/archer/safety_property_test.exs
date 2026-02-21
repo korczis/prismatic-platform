@@ -32,7 +32,6 @@ defmodule Archer.SafetyPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_compilation/1 satisfies properties" do
     check all files <- StreamData.term() do
@@ -42,7 +41,6 @@ defmodule Archer.SafetyPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "verify_reduction/1 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule Archer.SafetyPropertyTest do
     end
   end
 
-
   @tag :property
   property "commit_checkpoint/2 satisfies properties" do
     check all checkpoint <- StreamData.term(),
@@ -65,7 +62,6 @@ defmodule Archer.SafetyPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "rollback/1 satisfies properties" do

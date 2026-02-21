@@ -30,7 +30,6 @@ defmodule PrismaticCore.MonteCarlo.GenStagePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_statistics/1 satisfies properties" do
     check all consumer <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule PrismaticCore.MonteCarlo.GenStagePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "pipeline/1 satisfies properties" do

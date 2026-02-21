@@ -30,7 +30,6 @@ defmodule Llm.ProviderProfileExecutorPropertyTest do
     end
   end
 
-
   @tag :property
   property "execute_stream/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -40,7 +39,6 @@ defmodule Llm.ProviderProfileExecutorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_workflow_runs/1 satisfies properties" do

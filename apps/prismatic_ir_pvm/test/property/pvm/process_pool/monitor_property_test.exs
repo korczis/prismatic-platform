@@ -30,7 +30,6 @@ defmodule Pvm.ProcessPool.MonitorPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_metrics/1 satisfies properties" do
     check all pool_name <- non_empty_string() do
@@ -41,7 +40,6 @@ defmodule Pvm.ProcessPool.MonitorPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_workers/1 satisfies properties" do
     check all pool_name <- non_empty_string() do
@@ -51,7 +49,6 @@ defmodule Pvm.ProcessPool.MonitorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "adjust_pool_size/2 satisfies properties" do
@@ -64,7 +61,6 @@ defmodule Pvm.ProcessPool.MonitorPropertyTest do
     end
   end
 
-
   @tag :property
   property "force_health_check/1 satisfies properties" do
     check all pool_name <- non_empty_string() do
@@ -74,7 +70,6 @@ defmodule Pvm.ProcessPool.MonitorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "report_task_complete/3 satisfies properties" do
@@ -88,7 +83,6 @@ defmodule Pvm.ProcessPool.MonitorPropertyTest do
     end
   end
 
-
   @tag :property
   property "report_task_failed/3 satisfies properties" do
     check all pool_name <- non_empty_string(),
@@ -101,7 +95,6 @@ defmodule Pvm.ProcessPool.MonitorPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_anomalies/1 satisfies properties" do
     check all pool_name <- non_empty_string() do
@@ -111,7 +104,6 @@ defmodule Pvm.ProcessPool.MonitorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "reset_circuit_breaker/1 satisfies properties" do

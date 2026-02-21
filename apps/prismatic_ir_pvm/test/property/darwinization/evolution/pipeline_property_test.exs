@@ -31,7 +31,6 @@ defmodule Darwinization.Evolution.PipelinePropertyTest do
     end
   end
 
-
   @tag :property
   property "history/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do

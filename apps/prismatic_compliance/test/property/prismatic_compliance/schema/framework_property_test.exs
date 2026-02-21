@@ -30,7 +30,6 @@ defmodule PrismaticCompliance.Schema.FrameworkPropertyTest do
     end
   end
 
-
   @tag :property
   property "load/1 satisfies properties" do
     check all framework_id <- non_empty_string() do
@@ -40,7 +39,6 @@ defmodule PrismaticCompliance.Schema.FrameworkPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "requirement_count/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule PrismaticCompliance.Schema.FrameworkPropertyTest do
     end
   end
 
-
   @tag :property
   property "find_requirement/2 satisfies properties" do
     check all arg <- StreamData.term(),
@@ -63,7 +60,6 @@ defmodule PrismaticCompliance.Schema.FrameworkPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "group_by_category/1 satisfies properties" do

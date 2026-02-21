@@ -27,7 +27,6 @@ defmodule PrismaticClaude.TranslatorPropertyTest do
       result = PrismaticClaude.Translator.to_canonical(items)
       assert result != nil or is_nil(result)
 
-
       # Identity: empty input handling
       empty_result = PrismaticClaude.Translator.to_canonical([])
       assert empty_result == [] or is_tuple(empty_result)

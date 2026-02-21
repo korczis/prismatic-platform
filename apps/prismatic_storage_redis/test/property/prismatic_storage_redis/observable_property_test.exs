@@ -29,7 +29,6 @@ defmodule PrismaticStorageRedis.ObservablePropertyTest do
     end
   end
 
-
   @tag :property
   property "unobserve/3 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -41,7 +40,6 @@ defmodule PrismaticStorageRedis.ObservablePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "emit/4 satisfies properties" do
@@ -56,7 +54,6 @@ defmodule PrismaticStorageRedis.ObservablePropertyTest do
     end
   end
 
-
   @tag :property
   property "observe_pattern/4 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -70,7 +67,6 @@ defmodule PrismaticStorageRedis.ObservablePropertyTest do
     end
   end
 
-
   @tag :property
   property "subscriber_count/3 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -83,7 +79,6 @@ defmodule PrismaticStorageRedis.ObservablePropertyTest do
     end
   end
 
-
   @tag :property
   property "active_channels/2 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -94,7 +89,6 @@ defmodule PrismaticStorageRedis.ObservablePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "broadcast/4 satisfies properties" do
@@ -108,7 +102,6 @@ defmodule PrismaticStorageRedis.ObservablePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "register_observer/5 satisfies properties" do
@@ -124,7 +117,6 @@ defmodule PrismaticStorageRedis.ObservablePropertyTest do
     end
   end
 
-
   @tag :property
   property "unregister_observer/4 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -137,7 +129,6 @@ defmodule PrismaticStorageRedis.ObservablePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "listen_once/3 satisfies properties" do

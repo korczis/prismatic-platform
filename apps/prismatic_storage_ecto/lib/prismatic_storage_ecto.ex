@@ -498,7 +498,6 @@ defmodule PrismaticStorageEcto do
     end
   end
 
-
   defp serialize_value(value, serializer) do
     case serializer.encode(value) do
       {:ok, json} -> json
@@ -532,5 +531,4 @@ defmodule PrismaticStorageEcto do
     Process.put({:metrics, id}, updated)
   end
 end
-
 

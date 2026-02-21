@@ -30,7 +30,6 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReportsPropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_detailed_report/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -40,7 +39,6 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReportsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "generate_predictive_report/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReportsPropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_quality_report/1 satisfies properties" do
     check all _opts <- StreamData.keyword_of(StreamData.term()) do
@@ -63,6 +60,16 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReportsPropertyTest do
     end
   end
 
+  @tag :property
+  property "export_report/2 satisfies properties" do
+    check all report <- StreamData.term(),
+            arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IntelligenceReports.export_report(report, arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "export_report/2 satisfies properties" do
@@ -75,7 +82,6 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReportsPropertyTest do
     end
   end
 
-
   @tag :property
   property "export_report/2 satisfies properties" do
     check all report <- StreamData.term(),
@@ -87,7 +93,6 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReportsPropertyTest do
     end
   end
 
-
   @tag :property
   property "export_report/2 satisfies properties" do
     check all report <- StreamData.term(),
@@ -98,19 +103,6 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReportsPropertyTest do
 
     end
   end
-
-
-  @tag :property
-  property "export_report/2 satisfies properties" do
-    check all report <- StreamData.term(),
-            arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IntelligenceReports.export_report(report, arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "export_to_html/1 satisfies properties" do
@@ -122,7 +114,6 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReportsPropertyTest do
     end
   end
 
-
   @tag :property
   property "export_to_pdf/1 satisfies properties" do
     check all report <- StreamData.term() do
@@ -133,7 +124,6 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReportsPropertyTest do
     end
   end
 
-
   @tag :property
   property "export_to_csv/1 satisfies properties" do
     check all report <- StreamData.term() do
@@ -143,7 +133,6 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReportsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "schedule_report/1 satisfies properties" do

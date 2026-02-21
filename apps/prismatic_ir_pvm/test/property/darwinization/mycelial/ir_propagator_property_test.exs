@@ -30,7 +30,6 @@ defmodule Darwinization.Mycelial.IrPropagatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "record_evolution_event/1 satisfies properties" do
     check all event <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule Darwinization.Mycelial.IrPropagatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_patterns_for_task/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule Darwinization.Mycelial.IrPropagatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "apply_pattern/2 satisfies properties" do
     check all pattern_id <- non_empty_string(),
@@ -64,7 +61,6 @@ defmodule Darwinization.Mycelial.IrPropagatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_evolution_trajectory/1 satisfies properties" do

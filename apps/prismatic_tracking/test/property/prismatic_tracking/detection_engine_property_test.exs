@@ -31,7 +31,6 @@ defmodule PrismaticTracking.DetectionEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "analyze_trackers/2 satisfies properties" do
     check all session_id <- non_empty_string(),
@@ -42,7 +41,6 @@ defmodule PrismaticTracking.DetectionEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "comprehensive_analysis/3 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule PrismaticTracking.DetectionEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_comprehensive_results/1 satisfies properties" do

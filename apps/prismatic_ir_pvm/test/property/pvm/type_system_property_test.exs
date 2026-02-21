@@ -30,7 +30,6 @@ defmodule Pvm.TypeSystemPropertyTest do
     end
   end
 
-
   @tag :property
   property "infer_instruction_type/2 satisfies properties" do
     check all instruction <- StreamData.term(),
@@ -41,7 +40,6 @@ defmodule Pvm.TypeSystemPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "validate_register_types/2 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule Pvm.TypeSystemPropertyTest do
     end
   end
 
-
   @tag :property
   property "infer_register_types/1 satisfies properties" do
     check all instructions <- StreamData.term() do
@@ -65,7 +62,6 @@ defmodule Pvm.TypeSystemPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_required_input_types/1 satisfies properties" do
     check all op <- StreamData.term() do
@@ -75,7 +71,6 @@ defmodule Pvm.TypeSystemPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_output_type/2 satisfies properties" do
@@ -88,7 +83,6 @@ defmodule Pvm.TypeSystemPropertyTest do
     end
   end
 
-
   @tag :property
   property "can_convert?/2 satisfies properties" do
     check all from_type <- StreamData.term(),
@@ -99,7 +93,6 @@ defmodule Pvm.TypeSystemPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "is_subtype?/2 satisfies properties" do

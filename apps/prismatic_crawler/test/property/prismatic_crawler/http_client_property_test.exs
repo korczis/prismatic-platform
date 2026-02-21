@@ -32,7 +32,6 @@ defmodule PrismaticCrawler.HttpClientPropertyTest do
     end
   end
 
-
   @tag :property
   property "post/4 satisfies properties" do
     check all url <- StreamData.constant("https://example.com"),
@@ -45,7 +44,6 @@ defmodule PrismaticCrawler.HttpClientPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "delete/3 satisfies properties" do

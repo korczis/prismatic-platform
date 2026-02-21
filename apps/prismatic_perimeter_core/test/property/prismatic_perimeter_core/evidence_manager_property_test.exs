@@ -29,10 +29,8 @@ defmodule PrismaticPerimeterCore.EvidenceManagerPropertyTest do
       result = PrismaticPerimeterCore.EvidenceManager.add_evidence(evidence_id, data, metadata)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "validate_chain/1 satisfies properties" do
@@ -44,7 +42,6 @@ defmodule PrismaticPerimeterCore.EvidenceManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_chain/1 satisfies properties" do
     check all evidence_id <- non_empty_string() do
@@ -54,7 +51,6 @@ defmodule PrismaticPerimeterCore.EvidenceManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_entry/2 satisfies properties" do
@@ -67,7 +63,6 @@ defmodule PrismaticPerimeterCore.EvidenceManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "seal_chain/1 satisfies properties" do
     check all evidence_id <- non_empty_string() do
@@ -77,7 +72,6 @@ defmodule PrismaticPerimeterCore.EvidenceManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_workspace_chains/1 satisfies properties" do

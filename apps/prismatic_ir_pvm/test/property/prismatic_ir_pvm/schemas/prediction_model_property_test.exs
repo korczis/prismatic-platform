@@ -31,7 +31,6 @@ defmodule PrismaticIrPvm.Schemas.PredictionModelPropertyTest do
     end
   end
 
-
   @tag :property
   property "deploy_changeset/1 satisfies properties" do
     check all model <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule PrismaticIrPvm.Schemas.PredictionModelPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "deprecate_changeset/1 satisfies properties" do

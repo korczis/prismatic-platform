@@ -85,36 +85,19 @@ defmodule PrismaticTraits.Personality.Introversion do
 
   @doc """
 
-
   Handles the quiet_time event and updates trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %PrismaticTraits.Personality.Introversion{}
-
 
       iex> event = %{type: :quiet_time}
 
-
       iex> updated_state = PrismaticTraits.Personality.Introversion.handle_event(state, event)
-
 
       iex> is_struct(updated_state, PrismaticTraits.Personality.Introversion)
 
-
       true
-
-
-
-
 
   """
 
@@ -158,48 +141,25 @@ defmodule PrismaticTraits.Personality.Introversion do
 
   @doc """
 
-
   Generates dynamic prompt instructions based on current trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %{}
 
-
       iex> instructions = PrismaticTraits.Personality.Introversion.prompt_instructions(state)
-
 
       iex> is_binary(instructions)
 
-
       true
-
-
-
-
 
       iex> state = %{some_field: 0.8}
 
-
       iex> instructions = PrismaticTraits.Personality.Introversion.prompt_instructions(state)
-
 
       iex> String.length(instructions) > 0
 
-
       true
-
-
-
-
 
   """
 

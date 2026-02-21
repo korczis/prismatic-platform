@@ -102,7 +102,6 @@ defmodule PrismaticPerimeter.Application do
     end
   end
 
-
   @impl true
   @spec stop(map() | term()) :: term()
   def stop(_state) do

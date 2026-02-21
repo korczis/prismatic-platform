@@ -31,7 +31,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaborationPropertyTest do
     end
   end
 
-
   @tag :property
   property "create/1 satisfies properties" do
     check all attrs <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaborationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "update/2 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaborationPropertyTest do
     end
   end
 
-
   @tag :property
   property "delete/1 satisfies properties" do
     check all collaboration <- StreamData.float(min: 0.0, max: 1.0) do
@@ -65,7 +62,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaborationPropertyTest do
     end
   end
 
-
   @tag :property
   property "get!/1 satisfies properties" do
     check all id <- non_empty_string() do
@@ -75,7 +71,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaborationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_by_session_id/1 satisfies properties" do
@@ -93,7 +88,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaborationPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_by_participant/1 satisfies properties" do
     check all user_id <- non_empty_string() do
@@ -110,7 +104,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaborationPropertyTest do
     end
   end
 
-
   @tag :property
   property "add_edit/2 satisfies properties" do
     check all collaboration <- StreamData.float(min: 0.0, max: 1.0),
@@ -119,10 +112,8 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaborationPropertyTest do
       result = PrismaticIrPvm.Schemas.SessionCollaboration.add_edit(collaboration, edit_event)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "propose_decision/2 satisfies properties" do
@@ -135,7 +126,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaborationPropertyTest do
     end
   end
 
-
   @tag :property
   property "add_vote/4 satisfies properties" do
     check all collaboration <- StreamData.float(min: 0.0, max: 1.0),
@@ -146,10 +136,8 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaborationPropertyTest do
       result = PrismaticIrPvm.Schemas.SessionCollaboration.add_vote(collaboration, decision_id, user_id, vote)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "finalize_decision/2 satisfies properties" do
@@ -162,7 +150,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaborationPropertyTest do
     end
   end
 
-
   @tag :property
   property "add_annotation/2 satisfies properties" do
     check all collaboration <- StreamData.float(min: 0.0, max: 1.0),
@@ -171,10 +158,8 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaborationPropertyTest do
       result = PrismaticIrPvm.Schemas.SessionCollaboration.add_annotation(collaboration, annotation_data)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "lock_section/4 satisfies properties" do
@@ -189,7 +174,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaborationPropertyTest do
     end
   end
 
-
   @tag :property
   property "unlock_section/3 satisfies properties" do
     check all collaboration <- StreamData.float(min: 0.0, max: 1.0),
@@ -202,7 +186,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaborationPropertyTest do
     end
   end
 
-
   @tag :property
   property "add_conflict/2 satisfies properties" do
     check all collaboration <- StreamData.float(min: 0.0, max: 1.0),
@@ -211,10 +194,8 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaborationPropertyTest do
       result = PrismaticIrPvm.Schemas.SessionCollaboration.add_conflict(collaboration, conflict_data)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "resolve_conflict/3 satisfies properties" do
@@ -228,7 +209,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaborationPropertyTest do
     end
   end
 
-
   @tag :property
   property "end_collaboration/2 satisfies properties" do
     check all collaboration <- StreamData.float(min: 0.0, max: 1.0),
@@ -240,7 +220,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaborationPropertyTest do
     end
   end
 
-
   @tag :property
   property "calculate_consensus_score/1 satisfies properties" do
     check all collaboration <- StreamData.float(min: 0.0, max: 1.0) do
@@ -251,7 +230,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaborationPropertyTest do
     end
   end
 
-
   @tag :property
   property "active?/1 satisfies properties" do
     check all collaboration <- StreamData.float(min: 0.0, max: 1.0) do
@@ -261,7 +239,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaborationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_stats/1 satisfies properties" do

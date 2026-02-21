@@ -31,7 +31,6 @@ defmodule PrismaticHawkeye.MultiTenant.TenantPropertyTest do
     end
   end
 
-
   @tag :property
   property "status_changeset/2 satisfies properties" do
     check all tenant <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticHawkeye.MultiTenant.TenantPropertyTest do
     end
   end
 
-
   @tag :property
   property "create/1 satisfies properties" do
     check all attrs <- StreamData.term() do
@@ -54,7 +52,6 @@ defmodule PrismaticHawkeye.MultiTenant.TenantPropertyTest do
     end
   end
 
-
   @tag :property
   property "get/1 satisfies properties" do
     check all id <- non_empty_string() do
@@ -64,7 +61,6 @@ defmodule PrismaticHawkeye.MultiTenant.TenantPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_by_slug/1 satisfies properties" do
@@ -82,7 +78,6 @@ defmodule PrismaticHawkeye.MultiTenant.TenantPropertyTest do
     end
   end
 
-
   @tag :property
   property "update/2 satisfies properties" do
     check all id <- non_empty_string(),
@@ -94,7 +89,6 @@ defmodule PrismaticHawkeye.MultiTenant.TenantPropertyTest do
     end
   end
 
-
   @tag :property
   property "delete/1 satisfies properties" do
     check all id <- non_empty_string() do
@@ -104,7 +98,6 @@ defmodule PrismaticHawkeye.MultiTenant.TenantPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list/1 satisfies properties" do

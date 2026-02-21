@@ -32,7 +32,6 @@ defmodule Pvm.ProcessPool.WorkerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_stats/1 satisfies properties" do
     check all worker <- StreamData.term() do
@@ -43,7 +42,6 @@ defmodule Pvm.ProcessPool.WorkerPropertyTest do
     end
   end
 
-
   @tag :property
   property "warmup/1 satisfies properties" do
     check all worker <- StreamData.term() do
@@ -53,7 +51,6 @@ defmodule Pvm.ProcessPool.WorkerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "reset/1 satisfies properties" do

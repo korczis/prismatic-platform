@@ -101,15 +101,15 @@ defmodule PrismaticWeb.Components.Navigation do
           <%!-- Primary Navigation Links with active states --%>
           <div class="hidden lg:flex items-center space-x-1">
             <.link
-              navigate="/hub/dd"
-              class={topbar_link_classes(assigns, "/hub/dd", [:dd, :due_diligence])}
+              navigate="/dd"
+              class={topbar_link_classes(assigns, "/dd", [:dd, :due_diligence])}
             >
               <.icon name="hero-document-magnifying-glass" class="w-4 h-4" />
               <span>DD</span>
             </.link>
             <.link
-              navigate="/hub/osint"
-              class={topbar_link_classes(assigns, "/hub/osint", [:osint])}
+              navigate="/osint"
+              class={topbar_link_classes(assigns, "/osint", [:osint])}
             >
               <.icon name="hero-eye" class="w-4 h-4" />
               <span>OSINT</span>
@@ -129,15 +129,15 @@ defmodule PrismaticWeb.Components.Navigation do
               <span>Labs</span>
             </.link>
             <.link
-              navigate="/hub/llm/dashboard"
-              class={topbar_link_classes(assigns, "/hub/llm", [:llm])}
+              navigate="/mcp"
+              class={topbar_link_classes(assigns, "/mcp", [:mcp])}
             >
               <.icon name="hero-cpu-chip" class="w-4 h-4" />
-              <span>LLM</span>
+              <span>MCP</span>
             </.link>
             <.link
-              navigate="/hub/ops/center"
-              class={topbar_link_classes(assigns, "/hub/ops", [:ops, :ops_center])}
+              navigate="/ops/center"
+              class={topbar_link_classes(assigns, "/ops/center", [:ops, :ops_center])}
             >
               <.icon name="hero-cog-6-tooth" class="w-4 h-4" />
               <span>Ops</span>
@@ -150,8 +150,8 @@ defmodule PrismaticWeb.Components.Navigation do
               <span>Health</span>
             </.link>
             <.link
-              navigate="/hub/dashboard"
-              class={topbar_link_classes(assigns, "/hub/dashboard", [:dashboard])}
+              navigate="/dashboard"
+              class={topbar_link_classes(assigns, "/dashboard", [:dashboard])}
             >
               <.icon name="hero-squares-2x2" class="w-4 h-4" />
               <span>Apps</span>
@@ -160,15 +160,15 @@ defmodule PrismaticWeb.Components.Navigation do
           <%!-- Condensed nav for medium screens --%>
           <div class="hidden md:flex lg:hidden items-center space-x-1">
             <.link
-              navigate="/hub/dd"
-              class={topbar_link_classes(assigns, "/hub/dd", [:dd, :due_diligence])}
+              navigate="/dd"
+              class={topbar_link_classes(assigns, "/dd", [:dd, :due_diligence])}
             >
               <.icon name="hero-document-magnifying-glass" class="w-4 h-4" />
               <span>DD</span>
             </.link>
             <.link
-              navigate="/hub/osint"
-              class={topbar_link_classes(assigns, "/hub/osint", [:osint])}
+              navigate="/osint"
+              class={topbar_link_classes(assigns, "/osint", [:osint])}
             >
               <.icon name="hero-eye" class="w-4 h-4" />
               <span>OSINT</span>
@@ -181,15 +181,15 @@ defmodule PrismaticWeb.Components.Navigation do
               <span>Perimeter</span>
             </.link>
             <.link
-              navigate="/hub/ops/center"
-              class={topbar_link_classes(assigns, "/hub/ops", [:ops])}
+              navigate="/ops/center"
+              class={topbar_link_classes(assigns, "/ops/center", [:ops])}
             >
               <.icon name="hero-cog-6-tooth" class="w-4 h-4" />
               <span>Ops</span>
             </.link>
             <.link
-              navigate="/hub/dashboard"
-              class={topbar_link_classes(assigns, "/hub/dashboard", [:dashboard])}
+              navigate="/dashboard"
+              class={topbar_link_classes(assigns, "/dashboard", [:dashboard])}
             >
               <.icon name="hero-squares-2x2" class="w-4 h-4" />
               <span>Apps</span>
@@ -252,7 +252,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
     ~H"""
     <.link
-      navigate="/hub/mcp"
+      navigate="/mcp"
       class="relative p-2 text-gray-400 hover:text-white rounded-lg hover:bg-white/5 transition-colors"
       title="MCP Dashboard"
     >

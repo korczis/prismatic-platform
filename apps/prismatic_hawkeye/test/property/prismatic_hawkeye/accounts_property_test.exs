@@ -36,7 +36,6 @@ defmodule PrismaticHawkeye.AccountsPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_user_by_email_and_password/2 satisfies properties" do
     check all email <- StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> "@example.com" end),
@@ -54,7 +53,6 @@ defmodule PrismaticHawkeye.AccountsPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_user!/1 satisfies properties" do
     check all id <- non_empty_string() do
@@ -65,7 +63,6 @@ defmodule PrismaticHawkeye.AccountsPropertyTest do
     end
   end
 
-
   @tag :property
   property "register_user/1 satisfies properties" do
     check all attrs <- StreamData.term() do
@@ -75,7 +72,6 @@ defmodule PrismaticHawkeye.AccountsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "change_user_registration/2 satisfies properties" do
@@ -88,7 +84,6 @@ defmodule PrismaticHawkeye.AccountsPropertyTest do
     end
   end
 
-
   @tag :property
   property "change_user_email/2 satisfies properties" do
     check all user <- StreamData.term(),
@@ -99,7 +94,6 @@ defmodule PrismaticHawkeye.AccountsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "change_user_password/2 satisfies properties" do
@@ -112,7 +106,6 @@ defmodule PrismaticHawkeye.AccountsPropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_user_session_token/1 satisfies properties" do
     check all _user <- StreamData.term() do
@@ -122,7 +115,6 @@ defmodule PrismaticHawkeye.AccountsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_user_by_session_token/1 satisfies properties" do
@@ -139,7 +131,6 @@ defmodule PrismaticHawkeye.AccountsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "confirm_user/1 satisfies properties" do

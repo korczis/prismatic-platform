@@ -30,7 +30,6 @@ defmodule Pvm.CompilerPropertyTest do
     end
   end
 
-
   @tag :property
   property "topological_sort/1 satisfies properties" do
     check all struct <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule Pvm.CompilerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "detect_parallel_groups/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule Pvm.CompilerPropertyTest do
     end
   end
 
-
   @tag :property
   property "allocate_registers/1 satisfies properties" do
     check all struct <- StreamData.term() do
@@ -64,7 +61,6 @@ defmodule Pvm.CompilerPropertyTest do
     end
   end
 
-
   @tag :property
   property "compile_with_estimate/1 satisfies properties" do
     check all ir_case <- StreamData.term() do
@@ -74,7 +70,6 @@ defmodule Pvm.CompilerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "validate_budget/2 satisfies properties" do

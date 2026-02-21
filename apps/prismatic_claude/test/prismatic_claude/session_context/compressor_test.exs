@@ -607,14 +607,9 @@ defmodule PrismaticClaude.SessionContext.CompressorTest do
 
       ## Objective
 
-
-
       ## Actions
 
-
-
       ## Decisions
-
 
       """
 

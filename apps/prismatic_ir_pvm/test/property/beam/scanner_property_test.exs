@@ -30,7 +30,6 @@ defmodule Beam.ScannerPropertyTest do
     end
   end
 
-
   @tag :property
   property "scan_modules/2 satisfies properties" do
     check all modules <- StreamData.term(),
@@ -41,7 +40,6 @@ defmodule Beam.ScannerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "scan_module/3 satisfies properties" do

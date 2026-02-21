@@ -30,7 +30,6 @@ defmodule EpRun.EventPropertyTest do
     end
   end
 
-
   @tag :property
   property "new/1 satisfies properties (variant 2)" do
     check all _attrs <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule EpRun.EventPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "now/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule EpRun.EventPropertyTest do
     end
   end
 
-
   @tag :property
   property "now/1 satisfies properties (variant 2)" do
     check all stage <- StreamData.term() do
@@ -62,7 +59,6 @@ defmodule EpRun.EventPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "now/1 satisfies properties (variant 3)" do
@@ -74,7 +70,6 @@ defmodule EpRun.EventPropertyTest do
     end
   end
 
-
   @tag :property
   property "timeline_valid?/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -84,7 +79,6 @@ defmodule EpRun.EventPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "timeline_valid?/1 satisfies properties (variant 2)" do
@@ -96,7 +90,6 @@ defmodule EpRun.EventPropertyTest do
     end
   end
 
-
   @tag :property
   property "timeline_valid?/1 satisfies properties (variant 3)" do
     check all events <- StreamData.term() do
@@ -107,7 +100,6 @@ defmodule EpRun.EventPropertyTest do
     end
   end
 
-
   @tag :property
   property "timeline_valid?/1 satisfies properties (variant 4)" do
     check all _ignored_6_0 <- StreamData.term() do
@@ -117,7 +109,6 @@ defmodule EpRun.EventPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "sort_by_time/1 satisfies properties" do
@@ -140,7 +131,6 @@ defmodule EpRun.EventPropertyTest do
     end
   end
 
-
   @tag :property
   property "duration_ms/2 satisfies properties" do
     check all arg <- StreamData.term(),
@@ -151,7 +141,6 @@ defmodule EpRun.EventPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "before?/2 satisfies properties" do
@@ -164,7 +153,6 @@ defmodule EpRun.EventPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_transitions/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -174,7 +162,6 @@ defmodule EpRun.EventPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_transitions/1 satisfies properties (variant 2)" do
@@ -186,7 +173,6 @@ defmodule EpRun.EventPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_transitions/1 satisfies properties (variant 3)" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -196,7 +182,6 @@ defmodule EpRun.EventPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_transitions/1 satisfies properties (variant 4)" do
@@ -208,7 +193,6 @@ defmodule EpRun.EventPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_transitions/1 satisfies properties (variant 5)" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -218,7 +202,6 @@ defmodule EpRun.EventPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_transitions/1 satisfies properties (variant 6)" do
@@ -230,7 +213,6 @@ defmodule EpRun.EventPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_transitions/1 satisfies properties (variant 7)" do
     check all _ignored_12_0 <- StreamData.term() do
@@ -240,7 +222,6 @@ defmodule EpRun.EventPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_transition?/2 satisfies properties" do

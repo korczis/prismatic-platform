@@ -66,7 +66,6 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapter do
 
   """
 
-
   @typedoc "Chunk processing options"
   @type chunk_opts :: [
           chunk_size: pos_integer(),

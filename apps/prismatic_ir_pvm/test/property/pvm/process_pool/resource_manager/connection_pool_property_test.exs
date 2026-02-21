@@ -30,7 +30,6 @@ defmodule Pvm.ProcessPool.ResourceManager.ConnectionPoolPropertyTest do
     end
   end
 
-
   @tag :property
   property "checkin/2 satisfies properties" do
     check all pool <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule Pvm.ProcessPool.ResourceManager.ConnectionPoolPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_stats/1 satisfies properties" do
     check all pool <- StreamData.term() do
@@ -52,7 +50,6 @@ defmodule Pvm.ProcessPool.ResourceManager.ConnectionPoolPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_utilization/1 satisfies properties" do
@@ -64,7 +61,6 @@ defmodule Pvm.ProcessPool.ResourceManager.ConnectionPoolPropertyTest do
     end
   end
 
-
   @tag :property
   property "health_check/1 satisfies properties" do
     check all pool <- StreamData.term() do
@@ -74,7 +70,6 @@ defmodule Pvm.ProcessPool.ResourceManager.ConnectionPoolPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "stop/1 satisfies properties" do

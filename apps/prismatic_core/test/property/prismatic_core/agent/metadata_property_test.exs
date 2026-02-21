@@ -31,7 +31,6 @@ defmodule PrismaticCore.Agent.MetadataPropertyTest do
     end
   end
 
-
   @tag :property
   property "get/1 satisfies properties" do
     check all agent_id <- non_empty_string() do
@@ -41,7 +40,6 @@ defmodule PrismaticCore.Agent.MetadataPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "delete/1 satisfies properties" do

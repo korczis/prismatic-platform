@@ -31,7 +31,6 @@ defmodule PrismaticCompliance.IncidentContextPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_incidents/2 satisfies properties" do
     check all server <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule PrismaticCompliance.IncidentContextPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "assign_incident/3 satisfies properties" do
@@ -56,7 +54,6 @@ defmodule PrismaticCompliance.IncidentContextPropertyTest do
     end
   end
 
-
   @tag :property
   property "add_note/3 satisfies properties" do
     check all server <- StreamData.term(),
@@ -66,10 +63,8 @@ defmodule PrismaticCompliance.IncidentContextPropertyTest do
       result = PrismaticCompliance.IncidentContext.add_note(server, incident_id, note)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "cleanup_incidents/1 satisfies properties" do

@@ -31,7 +31,6 @@ defmodule Darwinization.Mendel.GenomeCompressorPropertyTest do
     end
   end
 
-
   @tag :property
   property "decompress/2 satisfies properties" do
     check all compressed <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule Darwinization.Mendel.GenomeCompressorPropertyTest do
     end
   end
 
-
   @tag :property
   property "compress_delta/3 satisfies properties" do
     check all genome <- StreamData.term(),
@@ -53,10 +51,8 @@ defmodule Darwinization.Mendel.GenomeCompressorPropertyTest do
       result = Darwinization.Mendel.GenomeCompressor.compress_delta(genome, arg, opts)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "compress_delta/3 satisfies properties" do
@@ -67,10 +63,8 @@ defmodule Darwinization.Mendel.GenomeCompressorPropertyTest do
       result = Darwinization.Mendel.GenomeCompressor.compress_delta(genome, parent, opts)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "decompress_delta/3 satisfies properties" do
@@ -84,7 +78,6 @@ defmodule Darwinization.Mendel.GenomeCompressorPropertyTest do
     end
   end
 
-
   @tag :property
   property "decompress_delta/3 satisfies properties" do
     check all delta <- StreamData.term(),
@@ -97,7 +90,6 @@ defmodule Darwinization.Mendel.GenomeCompressorPropertyTest do
     end
   end
 
-
   @tag :property
   property "compress_batch/2 satisfies properties" do
     check all genomes <- StreamData.term(),
@@ -106,10 +98,8 @@ defmodule Darwinization.Mendel.GenomeCompressorPropertyTest do
       result = Darwinization.Mendel.GenomeCompressor.compress_batch(genomes, opts)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "compression_stats/1 satisfies properties" do
@@ -120,7 +110,6 @@ defmodule Darwinization.Mendel.GenomeCompressorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "estimate_ratio/1 satisfies properties" do

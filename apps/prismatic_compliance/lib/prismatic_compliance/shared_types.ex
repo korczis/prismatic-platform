@@ -545,4 +545,3 @@ defmodule PrismaticCompliance.SharedTypes do
   defp regulatory_framework_violation?(_), do: false
 end
 
-

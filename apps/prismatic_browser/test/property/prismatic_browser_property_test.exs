@@ -29,7 +29,6 @@ defmodule PrismaticBrowserPropertyTest do
     end
   end
 
-
   @tag :property
   property "search_person/3 satisfies properties" do
     check all first_name <- non_empty_string(),
@@ -42,7 +41,6 @@ defmodule PrismaticBrowserPropertyTest do
     end
   end
 
-
   @tag :property
   property "search_legal_proceedings/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -52,7 +50,6 @@ defmodule PrismaticBrowserPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "search_properties/1 satisfies properties" do
@@ -64,7 +61,6 @@ defmodule PrismaticBrowserPropertyTest do
     end
   end
 
-
   @tag :property
   property "search_trade_register/2 satisfies properties" do
     check all ico <- StreamData.term(),
@@ -75,7 +71,6 @@ defmodule PrismaticBrowserPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "download_financial_statements/2 satisfies properties" do

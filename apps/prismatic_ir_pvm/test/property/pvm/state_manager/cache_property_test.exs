@@ -31,7 +31,6 @@ defmodule Pvm.StateManager.CachePropertyTest do
     end
   end
 
-
   @tag :property
   property "put/3 satisfies properties" do
     check all cache <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule Pvm.StateManager.CachePropertyTest do
     end
   end
 
-
   @tag :property
   property "delete/2 satisfies properties" do
     check all cache <- StreamData.term(),
@@ -56,7 +54,6 @@ defmodule Pvm.StateManager.CachePropertyTest do
     end
   end
 
-
   @tag :property
   property "clear/1 satisfies properties" do
     check all cache <- StreamData.term() do
@@ -67,7 +64,6 @@ defmodule Pvm.StateManager.CachePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_stats/1 satisfies properties" do
     check all cache <- StreamData.term() do
@@ -77,7 +73,6 @@ defmodule Pvm.StateManager.CachePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "stop/1 satisfies properties" do

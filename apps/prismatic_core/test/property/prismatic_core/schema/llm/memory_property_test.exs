@@ -31,7 +31,6 @@ defmodule PrismaticCore.Schema.Llm.MemoryPropertyTest do
     end
   end
 
-
   @tag :property
   property "score_changeset/2 satisfies properties" do
     check all memory <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule PrismaticCore.Schema.Llm.MemoryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "calculate_similarity/2 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule PrismaticCore.Schema.Llm.MemoryPropertyTest do
     end
   end
 
-
   @tag :property
   property "expired?/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -65,7 +62,6 @@ defmodule PrismaticCore.Schema.Llm.MemoryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "expired?/1 satisfies properties (variant 2)" do
@@ -77,7 +73,6 @@ defmodule PrismaticCore.Schema.Llm.MemoryPropertyTest do
     end
   end
 
-
   @tag :property
   property "default_ttl/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -87,7 +82,6 @@ defmodule PrismaticCore.Schema.Llm.MemoryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "default_ttl/1 satisfies properties (variant 2)" do
@@ -99,7 +93,6 @@ defmodule PrismaticCore.Schema.Llm.MemoryPropertyTest do
     end
   end
 
-
   @tag :property
   property "default_ttl/1 satisfies properties (variant 3)" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -109,7 +102,6 @@ defmodule PrismaticCore.Schema.Llm.MemoryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "default_ttl/1 satisfies properties (variant 4)" do

@@ -31,7 +31,6 @@ defmodule PrismaticTracking.Storage.ManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "retrieve/1 satisfies properties" do
     check all key <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule PrismaticTracking.Storage.ManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "delete/1 satisfies properties" do

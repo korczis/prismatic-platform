@@ -31,7 +31,6 @@ defmodule PrismaticClaude.Bridges.IrcBridgePropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_anti_loop_token/1 satisfies properties" do
     check all session_id <- non_empty_string() do
@@ -41,7 +40,6 @@ defmodule PrismaticClaude.Bridges.IrcBridgePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "verify_anti_loop_token/2 satisfies properties" do

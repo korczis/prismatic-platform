@@ -869,4 +869,3 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
   end
 end
 
-

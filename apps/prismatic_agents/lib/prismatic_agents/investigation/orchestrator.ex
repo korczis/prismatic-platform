@@ -20,7 +20,6 @@ defmodule PrismaticAgents.Investigation.Orchestrator do
 
   @type investigation_id :: String.t()
 
-
   # --- Client API ---
 
   @doc """

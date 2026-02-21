@@ -31,7 +31,6 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceSchedulerPropertyTest do
     end
   end
 
-
   @tag :property
   property "run_task/2 satisfies properties" do
     check all type <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceSchedulerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_task_history/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -53,7 +51,6 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceSchedulerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "cancel_task/1 satisfies properties" do

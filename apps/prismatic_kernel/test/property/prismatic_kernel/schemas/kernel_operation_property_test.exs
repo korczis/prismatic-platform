@@ -31,7 +31,6 @@ defmodule PrismaticKernel.Schemas.KernelOperationPropertyTest do
     end
   end
 
-
   @tag :property
   property "status_changeset/2 satisfies properties" do
     check all operation <- StreamData.float(min: 0.0, max: 1.0),
@@ -43,7 +42,6 @@ defmodule PrismaticKernel.Schemas.KernelOperationPropertyTest do
     end
   end
 
-
   @tag :property
   property "completion_changeset/2 satisfies properties" do
     check all operation <- StreamData.float(min: 0.0, max: 1.0),
@@ -54,7 +52,6 @@ defmodule PrismaticKernel.Schemas.KernelOperationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "approval_changeset/2 satisfies properties" do

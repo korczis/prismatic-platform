@@ -31,7 +31,6 @@ defmodule Pvm.StateManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_register/2 satisfies properties" do
     check all manager_pid <- non_empty_string(),
@@ -42,7 +41,6 @@ defmodule Pvm.StateManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "put_register/3 satisfies properties" do
@@ -56,7 +54,6 @@ defmodule Pvm.StateManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "put_register/3 satisfies properties" do
     check all manager_pid <- non_empty_string(),
@@ -69,7 +66,6 @@ defmodule Pvm.StateManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "batch_update/2 satisfies properties" do
     check all manager_or_id <- non_empty_string(),
@@ -80,7 +76,6 @@ defmodule Pvm.StateManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "batch_update/2 satisfies properties" do
@@ -93,7 +88,6 @@ defmodule Pvm.StateManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "restore_snapshot/2 satisfies properties" do
     check all manager_or_id <- non_empty_string(),
@@ -104,7 +98,6 @@ defmodule Pvm.StateManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "restore_snapshot/2 satisfies properties" do
@@ -117,7 +110,6 @@ defmodule Pvm.StateManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_metrics/1 satisfies properties" do
     check all manager_or_id <- non_empty_string() do
@@ -127,7 +119,6 @@ defmodule Pvm.StateManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_metrics/1 satisfies properties" do
@@ -139,7 +130,6 @@ defmodule Pvm.StateManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "stop/1 satisfies properties" do
     check all manager_or_id <- non_empty_string() do
@@ -149,7 +139,6 @@ defmodule Pvm.StateManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "stop/1 satisfies properties" do

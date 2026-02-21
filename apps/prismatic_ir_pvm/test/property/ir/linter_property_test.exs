@@ -30,7 +30,6 @@ defmodule Ir.LinterPropertyTest do
     end
   end
 
-
   @tag :property
   property "lint/2 satisfies properties" do
     check all ir_case <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule Ir.LinterPropertyTest do
     end
   end
 
-
   @tag :property
   property "lint_file/1 satisfies properties" do
     check all path <- non_empty_string() do
@@ -53,6 +51,15 @@ defmodule Ir.LinterPropertyTest do
     end
   end
 
+  @tag :property
+  property "rule_description/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = IR.Linter.rule_description(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "rule_description/1 satisfies properties" do
@@ -64,7 +71,6 @@ defmodule Ir.LinterPropertyTest do
     end
   end
 
-
   @tag :property
   property "rule_description/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -75,7 +81,6 @@ defmodule Ir.LinterPropertyTest do
     end
   end
 
-
   @tag :property
   property "rule_description/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -85,18 +90,6 @@ defmodule Ir.LinterPropertyTest do
 
     end
   end
-
-
-  @tag :property
-  property "rule_description/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = IR.Linter.rule_description(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "rule_description/1 satisfies properties" do

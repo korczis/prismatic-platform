@@ -30,7 +30,6 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraphPropertyTest do
     end
   end
 
-
   @tag :property
   property "add_session_to_graph/2 satisfies properties" do
     check all graph_id <- non_empty_string(),
@@ -39,10 +38,8 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraphPropertyTest do
       result = PrismaticClaude.SessionContext.KnowledgeGraph.add_session_to_graph(graph_id, session_id)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "find_dependencies/1 satisfies properties" do
@@ -54,7 +51,6 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraphPropertyTest do
     end
   end
 
-
   @tag :property
   property "find_impact_of_file/1 satisfies properties" do
     check all file_path <- non_empty_string() do
@@ -64,7 +60,6 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraphPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "query_graph/2 satisfies properties" do
@@ -77,7 +72,6 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraphPropertyTest do
     end
   end
 
-
   @tag :property
   property "find_session_sequence/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -88,7 +82,6 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraphPropertyTest do
     end
   end
 
-
   @tag :property
   property "find_common_files/1 satisfies properties" do
     check all session_ids <- non_empty_string() do
@@ -98,7 +91,6 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraphPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "find_decision_chains/1 satisfies properties" do

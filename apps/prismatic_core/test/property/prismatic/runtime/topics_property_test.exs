@@ -30,7 +30,6 @@ defmodule Prismatic.Runtime.TopicsPropertyTest do
     end
   end
 
-
   @tag :property
   property "run/1 satisfies properties (variant 2)" do
     check all event <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule Prismatic.Runtime.TopicsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "step/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule Prismatic.Runtime.TopicsPropertyTest do
     end
   end
 
-
   @tag :property
   property "step/1 satisfies properties (variant 2)" do
     check all event <- StreamData.term() do
@@ -62,7 +59,6 @@ defmodule Prismatic.Runtime.TopicsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_topic?/1 satisfies properties" do
@@ -74,7 +70,6 @@ defmodule Prismatic.Runtime.TopicsPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_topic?/1 satisfies properties (variant 2)" do
     check all _ignored_3_0 <- StreamData.term() do
@@ -84,7 +79,6 @@ defmodule Prismatic.Runtime.TopicsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "extract_event/1 satisfies properties" do
@@ -96,7 +90,6 @@ defmodule Prismatic.Runtime.TopicsPropertyTest do
     end
   end
 
-
   @tag :property
   property "run_topic?/1 satisfies properties" do
     check all topic <- StreamData.term() do
@@ -106,7 +99,6 @@ defmodule Prismatic.Runtime.TopicsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "step_topic?/1 satisfies properties" do
@@ -118,7 +110,6 @@ defmodule Prismatic.Runtime.TopicsPropertyTest do
     end
   end
 
-
   @tag :property
   property "heartbeat_topic?/1 satisfies properties" do
     check all topic <- StreamData.term() do
@@ -129,7 +120,6 @@ defmodule Prismatic.Runtime.TopicsPropertyTest do
     end
   end
 
-
   @tag :property
   property "command_topic?/1 satisfies properties" do
     check all topic <- StreamData.term() do
@@ -139,7 +129,6 @@ defmodule Prismatic.Runtime.TopicsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "mendel_topic?/1 satisfies properties" do

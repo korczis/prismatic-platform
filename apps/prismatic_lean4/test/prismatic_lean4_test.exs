@@ -2,7 +2,6 @@ defmodule PrismaticLean4Test do
   use ExUnit.Case
   doctest PrismaticLean4
 
-
   describe "PrismaticLean4 module" do
     test "version/0 returns current version" do
       assert PrismaticLean4.version() == "1.0.0"

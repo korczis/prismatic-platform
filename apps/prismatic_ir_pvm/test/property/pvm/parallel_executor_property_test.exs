@@ -32,7 +32,6 @@ defmodule Pvm.ParallelExecutorPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_status/1 satisfies properties" do
     check all executor <- StreamData.term() do
@@ -42,7 +41,6 @@ defmodule Pvm.ParallelExecutorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "stop/1 satisfies properties" do

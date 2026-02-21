@@ -30,7 +30,6 @@ defmodule Mir.PlanPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate/1 satisfies properties" do
     check all plan <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule Mir.PlanPropertyTest do
     end
   end
 
-
   @tag :property
   property "compile_to_lir/1 satisfies properties" do
     check all plan <- StreamData.term() do
@@ -51,7 +49,6 @@ defmodule Mir.PlanPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "operations_in_phase/2 satisfies properties" do
@@ -64,7 +61,6 @@ defmodule Mir.PlanPropertyTest do
     end
   end
 
-
   @tag :property
   property "phases_in_order/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -74,7 +70,6 @@ defmodule Mir.PlanPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "critical_path_time/1 satisfies properties" do

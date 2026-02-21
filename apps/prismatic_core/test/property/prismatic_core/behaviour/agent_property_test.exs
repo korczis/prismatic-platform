@@ -30,7 +30,6 @@ defmodule PrismaticCore.Behaviour.AgentPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_task/1 satisfies properties (variant 2)" do
     check all _task <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule PrismaticCore.Behaviour.AgentPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "build_response/5 satisfies properties" do
@@ -56,7 +54,6 @@ defmodule PrismaticCore.Behaviour.AgentPropertyTest do
     end
   end
 
-
   @tag :property
   property "time_task/3 satisfies properties" do
     check all fun <- StreamData.term(),
@@ -68,7 +65,6 @@ defmodule PrismaticCore.Behaviour.AgentPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "register_agent/4 satisfies properties" do
@@ -83,7 +79,6 @@ defmodule PrismaticCore.Behaviour.AgentPropertyTest do
     end
   end
 
-
   @tag :property
   property "unregister_agent/1 satisfies properties" do
     check all name <- non_empty_string() do
@@ -93,7 +88,6 @@ defmodule PrismaticCore.Behaviour.AgentPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "find_agents_by_capability/1 satisfies properties" do
@@ -111,7 +105,6 @@ defmodule PrismaticCore.Behaviour.AgentPropertyTest do
     end
   end
 
-
   @tag :property
   property "find_agents_by_type/1 satisfies properties" do
     check all type <- StreamData.term() do
@@ -127,7 +120,6 @@ defmodule PrismaticCore.Behaviour.AgentPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "supports_capability?/2 satisfies properties" do

@@ -30,7 +30,6 @@ defmodule PrismaticPropertyIntelligence.ValuationAgentPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_comparables/2 satisfies properties" do
     check all property_data <- StreamData.term(),
@@ -41,7 +40,6 @@ defmodule PrismaticPropertyIntelligence.ValuationAgentPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "calculate_location_premium/1 satisfies properties" do

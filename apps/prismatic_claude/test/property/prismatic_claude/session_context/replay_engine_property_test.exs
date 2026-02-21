@@ -31,7 +31,6 @@ defmodule PrismaticClaude.SessionContext.ReplayEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "replay_until/2 satisfies properties" do
     check all session_id <- non_empty_string(),
@@ -42,7 +41,6 @@ defmodule PrismaticClaude.SessionContext.ReplayEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "replay_from_to/2 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule PrismaticClaude.SessionContext.ReplayEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_replay_state/1 satisfies properties" do
     check all replay_id <- non_empty_string() do
@@ -65,7 +62,6 @@ defmodule PrismaticClaude.SessionContext.ReplayEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "pause/1 satisfies properties" do
@@ -77,7 +73,6 @@ defmodule PrismaticClaude.SessionContext.ReplayEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "resume/1 satisfies properties" do
     check all replay_id <- non_empty_string() do
@@ -87,7 +82,6 @@ defmodule PrismaticClaude.SessionContext.ReplayEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "stop/1 satisfies properties" do
@@ -99,7 +93,6 @@ defmodule PrismaticClaude.SessionContext.ReplayEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "wait_for_completion/2 satisfies properties" do
     check all replay_id <- non_empty_string(),
@@ -110,7 +103,6 @@ defmodule PrismaticClaude.SessionContext.ReplayEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_history/1 satisfies properties" do

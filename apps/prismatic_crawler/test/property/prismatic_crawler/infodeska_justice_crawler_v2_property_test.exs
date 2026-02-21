@@ -30,7 +30,6 @@ defmodule PrismaticCrawler.InfodeskaJusticeCrawlerV2PropertyTest do
     end
   end
 
-
   @tag :property
   property "get_statistics/1 satisfies properties" do
     check all session_id <- non_empty_string() do

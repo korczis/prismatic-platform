@@ -514,4 +514,3 @@ defmodule PrismaticStorageEcto.AdapterPropertyTest do
   end
 end
 
-

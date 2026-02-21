@@ -32,7 +32,6 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingPropertyTest do
     end
   end
 
-
   @tag :property
   property "retry_with_backoff/2 satisfies properties" do
     check all fun <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "check_subsystem_health/2 satisfies properties" do
@@ -56,7 +54,6 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingPropertyTest do
     end
   end
 
-
   @tag :property
   property "classify_error/2 satisfies properties" do
     check all error <- StreamData.term(),
@@ -67,7 +64,6 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "enable_degraded_mode/3 satisfies properties" do
@@ -80,7 +76,6 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "disable_degraded_mode/1 satisfies properties" do

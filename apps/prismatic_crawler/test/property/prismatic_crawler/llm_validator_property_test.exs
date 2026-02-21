@@ -32,7 +32,6 @@ defmodule PrismaticCrawler.LlmValidatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "is_valid?/3 satisfies properties" do
     check all data <- StreamData.term(),

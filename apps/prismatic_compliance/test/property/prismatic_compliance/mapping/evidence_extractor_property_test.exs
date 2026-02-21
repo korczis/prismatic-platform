@@ -31,7 +31,6 @@ defmodule PrismaticCompliance.Mapping.EvidenceExtractorPropertyTest do
     end
   end
 
-
   @tag :property
   property "extract_single/1 satisfies properties" do
     check all ir_result <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule PrismaticCompliance.Mapping.EvidenceExtractorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "group_by_type/1 satisfies properties" do
@@ -59,7 +57,6 @@ defmodule PrismaticCompliance.Mapping.EvidenceExtractorPropertyTest do
     end
   end
 
-
   @tag :property
   property "group_by_agent/1 satisfies properties" do
     check all evidence <- non_empty_string() do
@@ -75,7 +72,6 @@ defmodule PrismaticCompliance.Mapping.EvidenceExtractorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "best_by_type/1 satisfies properties" do
@@ -93,14 +89,12 @@ defmodule PrismaticCompliance.Mapping.EvidenceExtractorPropertyTest do
     end
   end
 
-
   @tag :property
   property "merge_by_source/1 satisfies properties" do
     check all evidence <- non_empty_string() do
       # Type preservation: function returns without crashing
       result = PrismaticCompliance.Mapping.EvidenceExtractor.merge_by_source(evidence)
       assert result != nil or is_nil(result)
-
 
       # Ordering: result is sorted
       result = PrismaticCompliance.Mapping.EvidenceExtractor.merge_by_source(evidence)

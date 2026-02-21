@@ -30,7 +30,6 @@ defmodule Pvm.PhoenixHealthDashboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_system_status/1 satisfies properties" do
     check all execution_id <- non_empty_string() do
@@ -40,7 +39,6 @@ defmodule Pvm.PhoenixHealthDashboardPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_component_health/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule Pvm.PhoenixHealthDashboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_component_health/2 satisfies properties" do
     check all execution_id <- non_empty_string(),
@@ -65,7 +62,6 @@ defmodule Pvm.PhoenixHealthDashboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_alerts/1 satisfies properties" do
     check all dashboard <- StreamData.term() do
@@ -75,7 +71,6 @@ defmodule Pvm.PhoenixHealthDashboardPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_alerts/1 satisfies properties" do
@@ -87,7 +82,6 @@ defmodule Pvm.PhoenixHealthDashboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_metrics/1 satisfies properties" do
     check all dashboard <- StreamData.term() do
@@ -97,7 +91,6 @@ defmodule Pvm.PhoenixHealthDashboardPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_metrics/1 satisfies properties" do
@@ -109,7 +102,6 @@ defmodule Pvm.PhoenixHealthDashboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "production_ready?/1 satisfies properties" do
     check all dashboard <- StreamData.term() do
@@ -119,7 +111,6 @@ defmodule Pvm.PhoenixHealthDashboardPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "production_ready?/1 satisfies properties" do
@@ -131,7 +122,6 @@ defmodule Pvm.PhoenixHealthDashboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "establish_baseline/1 satisfies properties" do
     check all dashboard <- StreamData.term() do
@@ -141,7 +131,6 @@ defmodule Pvm.PhoenixHealthDashboardPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "establish_baseline/1 satisfies properties" do
@@ -153,7 +142,6 @@ defmodule Pvm.PhoenixHealthDashboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_health_report/1 satisfies properties" do
     check all dashboard <- StreamData.term() do
@@ -163,7 +151,6 @@ defmodule Pvm.PhoenixHealthDashboardPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "generate_health_report/1 satisfies properties" do

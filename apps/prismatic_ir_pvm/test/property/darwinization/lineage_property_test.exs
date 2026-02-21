@@ -30,7 +30,6 @@ defmodule Darwinization.LineagePropertyTest do
     end
   end
 
-
   @tag :property
   property "validate/1 satisfies properties" do
     check all lineage <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule Darwinization.LineagePropertyTest do
     end
   end
 
-
   @tag :property
   property "touch/1 satisfies properties" do
     check all lineage <- StreamData.term() do
@@ -51,7 +49,6 @@ defmodule Darwinization.LineagePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "derive/3 satisfies properties" do

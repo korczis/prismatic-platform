@@ -31,7 +31,6 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_trend/2 satisfies properties" do
     check all domain <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "compare/2 satisfies properties" do

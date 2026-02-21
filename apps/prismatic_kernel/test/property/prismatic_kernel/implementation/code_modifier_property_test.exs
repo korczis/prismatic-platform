@@ -31,7 +31,6 @@ defmodule PrismaticKernel.Implementation.CodeModifierPropertyTest do
     end
   end
 
-
   @tag :property
   property "modify_file/3 satisfies properties" do
     check all file_path <- non_empty_string(),
@@ -44,7 +43,6 @@ defmodule PrismaticKernel.Implementation.CodeModifierPropertyTest do
     end
   end
 
-
   @tag :property
   property "execute_command/2 satisfies properties" do
     check all command <- StreamData.term(),
@@ -55,7 +53,6 @@ defmodule PrismaticKernel.Implementation.CodeModifierPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "restore_file/2 satisfies properties" do

@@ -31,7 +31,6 @@ defmodule PrismaticAudit.Changeset.InterceptorPropertyTest do
     end
   end
 
-
   @tag :property
   property "update/2 satisfies properties" do
     check all changeset <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule PrismaticAudit.Changeset.InterceptorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "delete/2 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule PrismaticAudit.Changeset.InterceptorPropertyTest do
     end
   end
 
-
   @tag :property
   property "delete/2 satisfies properties" do
     check all model <- StreamData.term(),
@@ -66,7 +63,6 @@ defmodule PrismaticAudit.Changeset.InterceptorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "restore/3 satisfies properties" do

@@ -30,7 +30,6 @@ defmodule PrismaticModalities.ModalityBehaviourPropertyTest do
     end
   end
 
-
   @tag :property
   property "batch_translate/3 satisfies properties" do
     check all modules <- StreamData.term(),

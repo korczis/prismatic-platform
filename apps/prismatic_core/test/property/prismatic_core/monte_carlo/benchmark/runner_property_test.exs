@@ -30,7 +30,6 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.RunnerPropertyTest do
     end
   end
 
-
   @tag :property
   property "discover_benchmarks/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -40,7 +39,6 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.RunnerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "generate_recommendations/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.RunnerPropertyTest do
     end
   end
 
-
   @tag :property
   property "detect_memory_leaks/2 satisfies properties" do
     check all benchmark_fn <- StreamData.term(),
@@ -63,7 +60,6 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.RunnerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "run_isolated/2 satisfies properties" do

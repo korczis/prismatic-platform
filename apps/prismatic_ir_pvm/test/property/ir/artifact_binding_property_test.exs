@@ -31,7 +31,6 @@ defmodule Ir.ArtifactBindingPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_bindings/1 satisfies properties" do
     check all ir_case <- StreamData.term() do
@@ -42,7 +41,6 @@ defmodule Ir.ArtifactBindingPropertyTest do
     end
   end
 
-
   @tag :property
   property "resolve_dataflow/1 satisfies properties" do
     check all ir_case <- StreamData.term() do
@@ -52,7 +50,6 @@ defmodule Ir.ArtifactBindingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "check_type_compatibility/2 satisfies properties" do

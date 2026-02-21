@@ -30,7 +30,6 @@ defmodule PrismaticClaude.Bridges.McpConnectorPropertyTest do
     end
   end
 
-
   @tag :property
   property "exec_tool/3 satisfies properties" do
     check all tool_name <- non_empty_string(),
@@ -42,7 +41,6 @@ defmodule PrismaticClaude.Bridges.McpConnectorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "subscribe_events/1 satisfies properties" do

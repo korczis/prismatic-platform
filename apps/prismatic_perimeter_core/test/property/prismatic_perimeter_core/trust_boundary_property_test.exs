@@ -32,7 +32,6 @@ defmodule PrismaticPerimeterCore.TrustBoundaryPropertyTest do
     end
   end
 
-
   @tag :property
   property "execute_in_sandbox/3 satisfies properties" do
     check all sandbox_id <- non_empty_string(),
@@ -45,7 +44,6 @@ defmodule PrismaticPerimeterCore.TrustBoundaryPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_sandbox_status/1 satisfies properties" do
     check all sandbox_id <- non_empty_string() do
@@ -56,7 +54,6 @@ defmodule PrismaticPerimeterCore.TrustBoundaryPropertyTest do
     end
   end
 
-
   @tag :property
   property "destroy_sandbox/1 satisfies properties" do
     check all sandbox_id <- non_empty_string() do
@@ -66,7 +63,6 @@ defmodule PrismaticPerimeterCore.TrustBoundaryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "emergency_shutdown/1 satisfies properties" do

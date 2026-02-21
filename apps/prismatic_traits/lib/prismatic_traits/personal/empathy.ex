@@ -85,39 +85,17 @@ defmodule PrismaticTraits.Personal.Empathy do
 
   @doc """
 
-
-
   Handles the positive_interaction event and updates trait state.
-
-
-
-
-
-
 
   ## Examples
 
-
-
-
-
-
-
       iex> state = %PrismaticTraits.Personal.Empathy{}
-
-
 
       iex> event = %{type: :positive_interaction}
 
-
-
       iex> updated_state = PrismaticTraits.Personal.Empathy.handle_event(state, event)
 
-
-
       iex> is_struct(updated_state, PrismaticTraits.Personal.Empathy)
-
-
 
       trueGenerates dynamic prompt instructions.
   """

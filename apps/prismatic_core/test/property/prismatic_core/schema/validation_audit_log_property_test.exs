@@ -31,7 +31,6 @@ defmodule PrismaticCore.Schema.ValidationAuditLogPropertyTest do
     end
   end
 
-
   @tag :property
   property "log_request_created/5 satisfies properties" do
     check all request_id <- non_empty_string(),
@@ -46,7 +45,6 @@ defmodule PrismaticCore.Schema.ValidationAuditLogPropertyTest do
     end
   end
 
-
   @tag :property
   property "log_validation_started/3 satisfies properties" do
     check all request_id <- non_empty_string(),
@@ -59,7 +57,6 @@ defmodule PrismaticCore.Schema.ValidationAuditLogPropertyTest do
     end
   end
 
-
   @tag :property
   property "log_validation_completed/3 satisfies properties" do
     check all request_id <- non_empty_string(),
@@ -71,7 +68,6 @@ defmodule PrismaticCore.Schema.ValidationAuditLogPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "log_validation_failed/3 satisfies properties" do

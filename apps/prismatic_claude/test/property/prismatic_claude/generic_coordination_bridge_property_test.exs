@@ -30,7 +30,6 @@ defmodule PrismaticClaude.GenericCoordinationBridgePropertyTest do
     end
   end
 
-
   @tag :property
   property "register_coordination_tool/1 satisfies properties" do
     check all tool_spec <- StreamData.term() do

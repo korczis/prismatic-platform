@@ -31,7 +31,6 @@ defmodule PrismaticCore.Schema.Llm.AgentPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_memory_policy_data/1 satisfies properties" do
     check all policy <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule PrismaticCore.Schema.Llm.AgentPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "default_memory_policy/1 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticCore.Schema.Llm.AgentPropertyTest do
     end
   end
 
-
   @tag :property
   property "default_memory_policy/1 satisfies properties (variant 2)" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -63,7 +60,6 @@ defmodule PrismaticCore.Schema.Llm.AgentPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "default_memory_policy/1 satisfies properties (variant 3)" do
@@ -75,7 +71,6 @@ defmodule PrismaticCore.Schema.Llm.AgentPropertyTest do
     end
   end
 
-
   @tag :property
   property "default_memory_policy/1 satisfies properties (variant 4)" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -85,7 +80,6 @@ defmodule PrismaticCore.Schema.Llm.AgentPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "default_provider_config/1 satisfies properties" do
@@ -97,7 +91,6 @@ defmodule PrismaticCore.Schema.Llm.AgentPropertyTest do
     end
   end
 
-
   @tag :property
   property "default_provider_config/1 satisfies properties (variant 2)" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -108,7 +101,6 @@ defmodule PrismaticCore.Schema.Llm.AgentPropertyTest do
     end
   end
 
-
   @tag :property
   property "default_provider_config/1 satisfies properties (variant 3)" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -118,7 +110,6 @@ defmodule PrismaticCore.Schema.Llm.AgentPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "default_provider_config/1 satisfies properties (variant 4)" do

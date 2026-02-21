@@ -30,7 +30,6 @@ defmodule EpRun.MetricsPropertyTest do
     end
   end
 
-
   @tag :property
   property "new/1 satisfies properties (variant 2)" do
     check all _attrs <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule EpRun.MetricsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "time_to_truth/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule EpRun.MetricsPropertyTest do
     end
   end
 
-
   @tag :property
   property "calculate_drift/2 satisfies properties" do
     check all initial_confidence <- non_empty_string(),
@@ -64,7 +61,6 @@ defmodule EpRun.MetricsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "calculate_coverage/2 satisfies properties" do
@@ -77,7 +73,6 @@ defmodule EpRun.MetricsPropertyTest do
     end
   end
 
-
   @tag :property
   property "calculate_coverage/2 satisfies properties (variant 2)" do
     check all arg <- StreamData.integer(),
@@ -89,7 +84,6 @@ defmodule EpRun.MetricsPropertyTest do
     end
   end
 
-
   @tag :property
   property "calculate_coverage/2 satisfies properties (variant 3)" do
     check all scored_count <- non_neg_integer(),
@@ -100,7 +94,6 @@ defmodule EpRun.MetricsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "from_run_data/5 satisfies properties" do
@@ -116,7 +109,6 @@ defmodule EpRun.MetricsPropertyTest do
     end
   end
 
-
   @tag :property
   property "from_run_data/5 satisfies properties (variant 2)" do
     check all timeline <- StreamData.term(),
@@ -130,7 +122,6 @@ defmodule EpRun.MetricsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "from_run_data/5 satisfies properties (variant 3)" do
@@ -146,7 +137,6 @@ defmodule EpRun.MetricsPropertyTest do
     end
   end
 
-
   @tag :property
   property "meets_thresholds?/2 satisfies properties" do
     check all metrics <- StreamData.term(),
@@ -157,7 +147,6 @@ defmodule EpRun.MetricsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "meets_thresholds?/2 satisfies properties (variant 2)" do

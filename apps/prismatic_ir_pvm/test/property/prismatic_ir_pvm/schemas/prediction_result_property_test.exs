@@ -31,7 +31,6 @@ defmodule PrismaticIrPvm.Schemas.PredictionResultPropertyTest do
     end
   end
 
-
   @tag :property
   property "verification_changeset/2 satisfies properties" do
     check all result <- StreamData.term(),

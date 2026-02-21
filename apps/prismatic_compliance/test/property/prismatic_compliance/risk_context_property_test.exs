@@ -31,7 +31,6 @@ defmodule PrismaticCompliance.RiskContextPropertyTest do
     end
   end
 
-
   @tag :property
   property "assess_risk/3 satisfies properties" do
     check all server <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule PrismaticCompliance.RiskContextPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_risks/2 satisfies properties" do
     check all server <- StreamData.term(),
@@ -55,7 +53,6 @@ defmodule PrismaticCompliance.RiskContextPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "assign_risk/3 satisfies properties" do
@@ -68,7 +65,6 @@ defmodule PrismaticCompliance.RiskContextPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "link_to_incident/4 satisfies properties" do
@@ -83,7 +79,6 @@ defmodule PrismaticCompliance.RiskContextPropertyTest do
     end
   end
 
-
   @tag :property
   property "add_mitigation_action/3 satisfies properties" do
     check all server <- StreamData.term(),
@@ -93,10 +88,8 @@ defmodule PrismaticCompliance.RiskContextPropertyTest do
       result = PrismaticCompliance.RiskContext.add_mitigation_action(server, risk_id, action_attrs)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "cleanup_risks/1 satisfies properties" do
@@ -107,7 +100,6 @@ defmodule PrismaticCompliance.RiskContextPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_risk_statistics/1 satisfies properties" do

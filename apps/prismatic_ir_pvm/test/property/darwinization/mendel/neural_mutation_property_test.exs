@@ -32,7 +32,6 @@ defmodule Darwinization.Mendel.NeuralMutationPropertyTest do
     end
   end
 
-
   @tag :property
   property "gradient_mutate/2 satisfies properties" do
     check all genome <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule Darwinization.Mendel.NeuralMutationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "hotspot_mutate/2 satisfies properties" do
@@ -56,7 +54,6 @@ defmodule Darwinization.Mendel.NeuralMutationPropertyTest do
     end
   end
 
-
   @tag :property
   property "recommend_mutations/2 satisfies properties" do
     check all genome <- StreamData.term(),
@@ -67,7 +64,6 @@ defmodule Darwinization.Mendel.NeuralMutationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "record_mutation/3 satisfies properties" do
@@ -81,7 +77,6 @@ defmodule Darwinization.Mendel.NeuralMutationPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_adaptive_rate/1 satisfies properties" do
     check all task_type <- StreamData.term() do
@@ -91,7 +86,6 @@ defmodule Darwinization.Mendel.NeuralMutationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_hotspots/1 satisfies properties" do

@@ -30,7 +30,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotationPropertyTest do
     end
   end
 
-
   @tag :property
   property "symbols_by_category/1 satisfies properties" do
     check all category <- StreamData.term() do
@@ -47,7 +46,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotationPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_latex?/1 satisfies properties" do
     check all formula <- StreamData.term() do
@@ -58,7 +56,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotationPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate/1 satisfies properties" do
     check all formula <- StreamData.term() do
@@ -68,7 +65,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "render_formula/2 satisfies properties" do
@@ -81,7 +77,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotationPropertyTest do
     end
   end
 
-
   @tag :property
   property "formula_template/1 satisfies properties" do
     check all distribution <- StreamData.term() do
@@ -91,7 +86,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "inline/1 satisfies properties" do
@@ -103,7 +97,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotationPropertyTest do
     end
   end
 
-
   @tag :property
   property "display/1 satisfies properties" do
     check all formula <- StreamData.term() do
@@ -113,7 +106,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "text/1 satisfies properties" do
@@ -125,7 +117,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotationPropertyTest do
     end
   end
 
-
   @tag :property
   property "frac/2 satisfies properties" do
     check all numerator <- StreamData.term(),
@@ -136,7 +127,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "sum/3 satisfies properties" do
@@ -150,7 +140,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotationPropertyTest do
     end
   end
 
-
   @tag :property
   property "integral/2 satisfies properties" do
     check all from <- StreamData.term(),
@@ -162,7 +151,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotationPropertyTest do
     end
   end
 
-
   @tag :property
   property "sqrt/1 satisfies properties" do
     check all content <- StreamData.term() do
@@ -172,7 +160,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "exp/2 satisfies properties" do
@@ -184,7 +171,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "subscript/2 satisfies properties" do

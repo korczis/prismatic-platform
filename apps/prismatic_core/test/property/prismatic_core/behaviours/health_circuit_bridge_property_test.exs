@@ -30,7 +30,6 @@ defmodule PrismaticCore.Behaviours.HealthCircuitBridgePropertyTest do
     end
   end
 
-
   @tag :property
   property "execute/3 satisfies properties" do
     check all module <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticCore.Behaviours.HealthCircuitBridgePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_state/1 satisfies properties" do
     check all module <- StreamData.term() do
@@ -53,7 +51,6 @@ defmodule PrismaticCore.Behaviours.HealthCircuitBridgePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "aggregate_health/1 satisfies properties" do
@@ -65,7 +62,6 @@ defmodule PrismaticCore.Behaviours.HealthCircuitBridgePropertyTest do
     end
   end
 
-
   @tag :property
   property "all_circuits_closed?/1 satisfies properties" do
     check all modules <- StreamData.term() do
@@ -75,7 +71,6 @@ defmodule PrismaticCore.Behaviours.HealthCircuitBridgePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "any_circuit_open?/1 satisfies properties" do

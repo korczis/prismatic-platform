@@ -31,7 +31,6 @@ defmodule PrismaticCore.Schema.NablaConfidenceScorePropertyTest do
     end
   end
 
-
   @tag :property
   property "success_changeset/5 satisfies properties" do
     check all result_id <- non_empty_string(),

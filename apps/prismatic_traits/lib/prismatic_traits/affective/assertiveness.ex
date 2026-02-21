@@ -85,36 +85,19 @@ defmodule PrismaticTraits.Affective.Assertiveness do
 
   @doc """
 
-
   Handles the positive_feedback event and updates trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %PrismaticTraits.Affective.Assertiveness{}
-
 
       iex> event = %{type: :positive_feedback}
 
-
       iex> updated_state = PrismaticTraits.Affective.Assertiveness.handle_event(state, event)
-
 
       iex> is_struct(updated_state, PrismaticTraits.Affective.Assertiveness)
 
-
       true
-
-
-
-
 
   """
 
@@ -163,48 +146,25 @@ defmodule PrismaticTraits.Affective.Assertiveness do
 
   @doc """
 
-
   Generates dynamic prompt instructions based on current trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %{}
 
-
       iex> instructions = PrismaticTraits.Affective.Assertiveness.prompt_instructions(state)
-
 
       iex> is_binary(instructions)
 
-
       true
-
-
-
-
 
       iex> state = %{some_field: 0.8}
 
-
       iex> instructions = PrismaticTraits.Affective.Assertiveness.prompt_instructions(state)
-
 
       iex> String.length(instructions) > 0
 
-
       true
-
-
-
-
 
   """
 

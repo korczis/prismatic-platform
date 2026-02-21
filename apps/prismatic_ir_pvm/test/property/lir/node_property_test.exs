@@ -30,7 +30,6 @@ defmodule Lir.NodePropertyTest do
     end
   end
 
-
   @tag :property
   property "to_ir_node/1 satisfies properties" do
     check all node <- StreamData.term() do
@@ -38,10 +37,8 @@ defmodule Lir.NodePropertyTest do
       result = LIR.Node.to_ir_node(node)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "from_ir_node/1 satisfies properties" do

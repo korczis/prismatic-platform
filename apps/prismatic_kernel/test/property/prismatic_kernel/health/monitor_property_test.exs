@@ -30,7 +30,6 @@ defmodule PrismaticKernel.Health.MonitorPropertyTest do
     end
   end
 
-
   @tag :property
   property "set_auto_check/1 satisfies properties" do
     check all enabled <- StreamData.boolean() do
@@ -40,7 +39,6 @@ defmodule PrismaticKernel.Health.MonitorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "set_enabled_checks/1 satisfies properties" do

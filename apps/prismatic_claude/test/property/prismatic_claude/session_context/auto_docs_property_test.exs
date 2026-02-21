@@ -31,7 +31,6 @@ defmodule PrismaticClaude.SessionContext.AutoDocsPropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_decision_record/2 satisfies properties" do
     check all decision_data <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule PrismaticClaude.SessionContext.AutoDocsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "build_knowledge_base/2 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule PrismaticClaude.SessionContext.AutoDocsPropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_runbook/2 satisfies properties" do
     check all session_ids <- non_empty_string(),
@@ -67,7 +64,6 @@ defmodule PrismaticClaude.SessionContext.AutoDocsPropertyTest do
     end
   end
 
-
   @tag :property
   property "generate/2 satisfies properties" do
     check all session_content <- StreamData.term(),
@@ -78,7 +74,6 @@ defmodule PrismaticClaude.SessionContext.AutoDocsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "generate/2 satisfies properties" do
@@ -91,7 +86,6 @@ defmodule PrismaticClaude.SessionContext.AutoDocsPropertyTest do
     end
   end
 
-
   @tag :property
   property "generate/2 satisfies properties" do
     check all session_content <- StreamData.term(),
@@ -103,7 +97,6 @@ defmodule PrismaticClaude.SessionContext.AutoDocsPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate/1 satisfies properties" do
     check all doc <- StreamData.term() do
@@ -114,7 +107,6 @@ defmodule PrismaticClaude.SessionContext.AutoDocsPropertyTest do
     end
   end
 
-
   @tag :property
   property "from_session/1 satisfies properties" do
     check all session_content <- StreamData.term() do
@@ -124,7 +116,6 @@ defmodule PrismaticClaude.SessionContext.AutoDocsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "generate_from_template/3 satisfies properties" do
@@ -138,6 +129,17 @@ defmodule PrismaticClaude.SessionContext.AutoDocsPropertyTest do
     end
   end
 
+  @tag :property
+  property "generate_from_template/3 satisfies properties" do
+    check all session_content <- StreamData.term(),
+            arg <- StreamData.atom(:alphanumeric),
+            opts <- StreamData.keyword_of(StreamData.term()) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.AutoDocs.generate_from_template(session_content, arg, opts)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "generate_from_template/3 satisfies properties" do
@@ -151,7 +153,6 @@ defmodule PrismaticClaude.SessionContext.AutoDocsPropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_from_template/3 satisfies properties" do
     check all session_content <- StreamData.term(),
@@ -163,20 +164,6 @@ defmodule PrismaticClaude.SessionContext.AutoDocsPropertyTest do
 
     end
   end
-
-
-  @tag :property
-  property "generate_from_template/3 satisfies properties" do
-    check all session_content <- StreamData.term(),
-            arg <- StreamData.atom(:alphanumeric),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.AutoDocs.generate_from_template(session_content, arg, opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "generate_from_template/3 satisfies properties" do

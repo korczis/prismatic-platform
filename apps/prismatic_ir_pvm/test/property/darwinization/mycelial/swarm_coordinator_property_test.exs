@@ -30,7 +30,6 @@ defmodule Darwinization.Mycelial.SwarmCoordinatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "add_agent/1 satisfies properties" do
     check all genome <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule Darwinization.Mycelial.SwarmCoordinatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "set_algorithm/1 satisfies properties" do
     check all algorithm <- StreamData.term() do
@@ -51,7 +49,6 @@ defmodule Darwinization.Mycelial.SwarmCoordinatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "set_algorithm/1 satisfies properties" do

@@ -31,7 +31,6 @@ defmodule PrismaticCrawler.PodnikatelCrawlerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_progress/1 satisfies properties" do
     check all company_name <- non_empty_string() do
@@ -41,7 +40,6 @@ defmodule PrismaticCrawler.PodnikatelCrawlerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_companies/1 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticCrawler.PodnikatelCrawlerPropertyTest do
     end
   end
 
-
   @tag :property
   property "pause_search/1 satisfies properties" do
     check all company_name <- non_empty_string() do
@@ -63,7 +60,6 @@ defmodule PrismaticCrawler.PodnikatelCrawlerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "resume_search/1 satisfies properties" do

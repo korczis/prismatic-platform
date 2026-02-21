@@ -31,7 +31,6 @@ defmodule PrismaticClaude.AutoHealing.HealingEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_healing_history/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -42,7 +41,6 @@ defmodule PrismaticClaude.AutoHealing.HealingEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "reset_circuit_breaker/1 satisfies properties" do
     check all service <- StreamData.term() do
@@ -52,7 +50,6 @@ defmodule PrismaticClaude.AutoHealing.HealingEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "register_circuit_breaker/2 satisfies properties" do
@@ -65,7 +62,6 @@ defmodule PrismaticClaude.AutoHealing.HealingEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "record_failure/2 satisfies properties" do
     check all service <- StreamData.term(),
@@ -76,7 +72,6 @@ defmodule PrismaticClaude.AutoHealing.HealingEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "service_available?/1 satisfies properties" do

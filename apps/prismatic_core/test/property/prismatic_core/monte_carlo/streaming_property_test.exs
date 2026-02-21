@@ -30,7 +30,6 @@ defmodule PrismaticCore.MonteCarlo.StreamingPropertyTest do
     end
   end
 
-
   @tag :property
   property "resume_stream/1 satisfies properties" do
     check all stream_id <- non_empty_string() do
@@ -40,7 +39,6 @@ defmodule PrismaticCore.MonteCarlo.StreamingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_stream_state/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule PrismaticCore.MonteCarlo.StreamingPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_statistics/1 satisfies properties" do
     check all stream_id <- non_empty_string() do
@@ -63,7 +60,6 @@ defmodule PrismaticCore.MonteCarlo.StreamingPropertyTest do
     end
   end
 
-
   @tag :property
   property "subscribe/1 satisfies properties" do
     check all stream_id <- non_empty_string() do
@@ -73,7 +69,6 @@ defmodule PrismaticCore.MonteCarlo.StreamingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "unsubscribe/1 satisfies properties" do

@@ -31,7 +31,6 @@ defmodule PrismaticIrPvm.WorkflowsPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_workflow/2 satisfies properties" do
     check all tenant_id <- non_empty_string(),
@@ -42,7 +41,6 @@ defmodule PrismaticIrPvm.WorkflowsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "search_workflows/2 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule PrismaticIrPvm.WorkflowsPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_statistics/1 satisfies properties" do
     check all tenant_id <- non_empty_string() do
@@ -65,7 +62,6 @@ defmodule PrismaticIrPvm.WorkflowsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_executions/2 satisfies properties" do
@@ -78,7 +74,6 @@ defmodule PrismaticIrPvm.WorkflowsPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_active_executions/1 satisfies properties" do
     check all tenant_id <- non_empty_string() do
@@ -89,7 +84,6 @@ defmodule PrismaticIrPvm.WorkflowsPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_execution/1 satisfies properties" do
     check all execution_id <- non_empty_string() do
@@ -99,7 +93,6 @@ defmodule PrismaticIrPvm.WorkflowsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_recent_executions/3 satisfies properties" do
@@ -113,7 +106,6 @@ defmodule PrismaticIrPvm.WorkflowsPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_execution_statistics/1 satisfies properties" do
     check all tenant_id <- non_empty_string() do
@@ -124,7 +116,6 @@ defmodule PrismaticIrPvm.WorkflowsPropertyTest do
     end
   end
 
-
   @tag :property
   property "invalidate_workflow_cache/1 satisfies properties" do
     check all tenant_id <- non_empty_string() do
@@ -134,7 +125,6 @@ defmodule PrismaticIrPvm.WorkflowsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "invalidate_workflow_cache/2 satisfies properties" do
@@ -147,7 +137,6 @@ defmodule PrismaticIrPvm.WorkflowsPropertyTest do
     end
   end
 
-
   @tag :property
   property "invalidate_execution_cache_for_tenant/1 satisfies properties" do
     check all tenant_id <- non_empty_string() do
@@ -157,7 +146,6 @@ defmodule PrismaticIrPvm.WorkflowsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "invalidate_execution_cache_for_execution/1 satisfies properties" do

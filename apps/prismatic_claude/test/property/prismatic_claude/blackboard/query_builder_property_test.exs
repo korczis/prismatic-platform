@@ -33,7 +33,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
     end
   end
 
-
   @tag :property
   property "where/4 satisfies properties" do
     check all query <- StreamData.term(),
@@ -46,7 +45,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "where/4 satisfies properties" do
@@ -61,7 +59,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
     end
   end
 
-
   @tag :property
   property "and_where/4 satisfies properties" do
     check all query <- StreamData.term(),
@@ -74,7 +71,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "and_where/4 satisfies properties" do
@@ -89,7 +85,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
     end
   end
 
-
   @tag :property
   property "and_where/4 satisfies properties" do
     check all query <- StreamData.term(),
@@ -103,7 +98,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
     end
   end
 
-
   @tag :property
   property "or_where/2 satisfies properties" do
     check all query <- StreamData.term(),
@@ -114,7 +108,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "not_where/4 satisfies properties" do
@@ -129,7 +122,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
     end
   end
 
-
   @tag :property
   property "memory_tier/2 satisfies properties" do
     check all query <- StreamData.term(),
@@ -140,7 +132,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "memory_tiers/2 satisfies properties" do
@@ -153,7 +144,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
     end
   end
 
-
   @tag :property
   property "within_hours/2 satisfies properties" do
     check all query <- StreamData.term(),
@@ -164,7 +154,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "within_days/2 satisfies properties" do
@@ -177,7 +166,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
     end
   end
 
-
   @tag :property
   property "since/2 satisfies properties" do
     check all query <- StreamData.term(),
@@ -189,7 +177,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
     end
   end
 
-
   @tag :property
   property "until/2 satisfies properties" do
     check all query <- StreamData.term(),
@@ -200,7 +187,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "search/3 satisfies properties" do
@@ -214,7 +200,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
     end
   end
 
-
   @tag :property
   property "min_score/2 satisfies properties" do
     check all query <- StreamData.term(),
@@ -225,7 +210,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "order_by/3 satisfies properties" do
@@ -245,7 +229,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
     end
   end
 
-
   @tag :property
   property "limit/2 satisfies properties" do
     check all query <- StreamData.term(),
@@ -256,7 +239,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "offset/2 satisfies properties" do
@@ -269,7 +251,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
     end
   end
 
-
   @tag :property
   property "group_by/2 satisfies properties" do
     check all query <- StreamData.term(),
@@ -280,7 +261,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "group_by/2 satisfies properties" do
@@ -293,7 +273,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
     end
   end
 
-
   @tag :property
   property "count/1 satisfies properties" do
     check all query <- StreamData.term() do
@@ -303,7 +282,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "avg/2 satisfies properties" do
@@ -316,7 +294,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
     end
   end
 
-
   @tag :property
   property "sum/2 satisfies properties" do
     check all query <- StreamData.term(),
@@ -327,7 +304,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "max/2 satisfies properties" do
@@ -340,7 +316,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
     end
   end
 
-
   @tag :property
   property "min/2 satisfies properties" do
     check all query <- StreamData.term(),
@@ -351,7 +326,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "having/4 satisfies properties" do
@@ -366,7 +340,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
     end
   end
 
-
   @tag :property
   property "select/2 satisfies properties" do
     check all query <- StreamData.term(),
@@ -377,7 +350,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "join/4 satisfies properties" do
@@ -392,7 +364,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
     end
   end
 
-
   @tag :property
   property "compile/1 satisfies properties" do
     check all query <- StreamData.term() do
@@ -402,7 +373,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "validate/1 satisfies properties" do

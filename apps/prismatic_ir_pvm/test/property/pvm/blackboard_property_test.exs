@@ -33,7 +33,6 @@ defmodule Pvm.BlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "share_result/4 satisfies properties" do
     check all exec_id <- non_empty_string(),
@@ -47,7 +46,6 @@ defmodule Pvm.BlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_cached_result/2 satisfies properties" do
     check all exec_id <- non_empty_string(),
@@ -59,7 +57,6 @@ defmodule Pvm.BlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "allocate_agents/2 satisfies properties" do
     check all exec_id <- non_empty_string(),
@@ -70,7 +67,6 @@ defmodule Pvm.BlackboardPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "propagate_signal/3 satisfies properties" do
@@ -84,7 +80,6 @@ defmodule Pvm.BlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "subscribe_to_signals/3 satisfies properties" do
     check all exec_id <- non_empty_string(),
@@ -96,7 +91,6 @@ defmodule Pvm.BlackboardPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "track_resource_usage/4 satisfies properties" do
@@ -111,7 +105,6 @@ defmodule Pvm.BlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_resource_usage/1 satisfies properties" do
     check all exec_id <- non_empty_string() do
@@ -122,7 +115,6 @@ defmodule Pvm.BlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_progress/1 satisfies properties" do
     check all exec_id <- non_empty_string() do
@@ -132,7 +124,6 @@ defmodule Pvm.BlackboardPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "cleanup_execution/2 satisfies properties" do

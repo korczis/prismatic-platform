@@ -30,7 +30,6 @@ defmodule Pvm.TracerPropertyTest do
     end
   end
 
-
   @tag :property
   property "disable/1 satisfies properties" do
     check all runtime <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule Pvm.TracerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "record_step/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule Pvm.TracerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_trace/1 satisfies properties" do
     check all runtime <- StreamData.term() do
@@ -63,7 +60,6 @@ defmodule Pvm.TracerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "export_trace/1 satisfies properties" do
@@ -75,7 +71,6 @@ defmodule Pvm.TracerPropertyTest do
     end
   end
 
-
   @tag :property
   property "import_trace/1 satisfies properties" do
     check all json <- StreamData.term() do
@@ -85,7 +80,6 @@ defmodule Pvm.TracerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "verify_determinism/2 satisfies properties" do
@@ -98,7 +92,6 @@ defmodule Pvm.TracerPropertyTest do
     end
   end
 
-
   @tag :property
   property "find_trace_differences/2 satisfies properties" do
     check all trace1 <- StreamData.term(),
@@ -110,7 +103,6 @@ defmodule Pvm.TracerPropertyTest do
     end
   end
 
-
   @tag :property
   property "summarize_trace/1 satisfies properties" do
     check all trace <- StreamData.term() do
@@ -120,7 +112,6 @@ defmodule Pvm.TracerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "calculate_trace_stats/1 satisfies properties" do

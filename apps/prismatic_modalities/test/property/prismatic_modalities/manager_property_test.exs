@@ -30,7 +30,6 @@ defmodule PrismaticModalities.ManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "from_traits/2 satisfies properties" do
     check all trait_profile <- StreamData.term(),
@@ -41,7 +40,6 @@ defmodule PrismaticModalities.ManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "add_modality/2 satisfies properties" do
@@ -55,10 +53,8 @@ defmodule PrismaticModalities.ManagerPropertyTest do
       empty_result = PrismaticModalities.Manager.add_modality([])
       assert empty_result == [] or is_tuple(empty_result)
 
-
     end
   end
-
 
   @tag :property
   property "express/2 satisfies properties" do
@@ -75,7 +71,6 @@ defmodule PrismaticModalities.ManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "dominant_modality/1 satisfies properties" do
     check all collection <- StreamData.term() do
@@ -90,7 +85,6 @@ defmodule PrismaticModalities.ManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "dominant_modality/1 satisfies properties" do
     check all collection <- StreamData.term() do
@@ -104,7 +98,6 @@ defmodule PrismaticModalities.ManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "by_category/2 satisfies properties" do
@@ -121,7 +114,6 @@ defmodule PrismaticModalities.ManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "behavioral_profile/1 satisfies properties" do
     check all collection <- StreamData.term() do
@@ -136,7 +128,6 @@ defmodule PrismaticModalities.ManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "to_behavioral_prompt/2 satisfies properties" do
     check all collection <- StreamData.term(),
@@ -145,14 +136,12 @@ defmodule PrismaticModalities.ManagerPropertyTest do
       result = PrismaticModalities.Manager.to_behavioral_prompt(collection, opts)
       assert result != nil or is_nil(result)
 
-
       # Identity: empty input handling
       empty_result = PrismaticModalities.Manager.to_behavioral_prompt([])
       assert empty_result == [] or is_tuple(empty_result)
 
     end
   end
-
 
   @tag :property
   property "stats/1 satisfies properties" do

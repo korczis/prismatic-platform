@@ -30,7 +30,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.GeneratorPropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_distribution/2 satisfies properties" do
     check all distribution_name <- non_empty_string(),

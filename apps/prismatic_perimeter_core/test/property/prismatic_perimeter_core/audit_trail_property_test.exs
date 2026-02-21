@@ -31,7 +31,6 @@ defmodule PrismaticPerimeterCore.AuditTrailPropertyTest do
     end
   end
 
-
   @tag :property
   property "log_workspace_destruction/1 satisfies properties" do
     check all workspace_id <- non_empty_string() do
@@ -41,7 +40,6 @@ defmodule PrismaticPerimeterCore.AuditTrailPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "log_workspace_suspension/2 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule PrismaticPerimeterCore.AuditTrailPropertyTest do
     end
   end
 
-
   @tag :property
   property "log_workspace_resume/2 satisfies properties" do
     check all workspace_id <- non_empty_string(),
@@ -65,7 +62,6 @@ defmodule PrismaticPerimeterCore.AuditTrailPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "log_evidence_init/3 satisfies properties" do
@@ -79,7 +75,6 @@ defmodule PrismaticPerimeterCore.AuditTrailPropertyTest do
     end
   end
 
-
   @tag :property
   property "log_evidence_addition/2 satisfies properties" do
     check all evidence_id <- non_empty_string(),
@@ -90,7 +85,6 @@ defmodule PrismaticPerimeterCore.AuditTrailPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "log_evidence_sealing/2 satisfies properties" do
@@ -103,7 +97,6 @@ defmodule PrismaticPerimeterCore.AuditTrailPropertyTest do
     end
   end
 
-
   @tag :property
   property "log_trust_boundary_execution/2 satisfies properties" do
     check all workspace_id <- non_empty_string(),
@@ -114,7 +107,6 @@ defmodule PrismaticPerimeterCore.AuditTrailPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "log_sandbox_creation/4 satisfies properties" do
@@ -129,7 +121,6 @@ defmodule PrismaticPerimeterCore.AuditTrailPropertyTest do
     end
   end
 
-
   @tag :property
   property "log_sandbox_execution/2 satisfies properties" do
     check all sandbox_id <- non_empty_string(),
@@ -140,7 +131,6 @@ defmodule PrismaticPerimeterCore.AuditTrailPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "log_sandbox_destruction/2 satisfies properties" do
@@ -153,7 +143,6 @@ defmodule PrismaticPerimeterCore.AuditTrailPropertyTest do
     end
   end
 
-
   @tag :property
   property "log_emergency_shutdown/2 satisfies properties" do
     check all sandbox_id <- non_empty_string(),
@@ -164,7 +153,6 @@ defmodule PrismaticPerimeterCore.AuditTrailPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "log_security_violation/3 satisfies properties" do
@@ -178,7 +166,6 @@ defmodule PrismaticPerimeterCore.AuditTrailPropertyTest do
     end
   end
 
-
   @tag :property
   property "log_config_change/3 satisfies properties" do
     check all component <- StreamData.term(),
@@ -191,7 +178,6 @@ defmodule PrismaticPerimeterCore.AuditTrailPropertyTest do
     end
   end
 
-
   @tag :property
   property "query/1 satisfies properties" do
     check all filters <- StreamData.term() do
@@ -202,7 +188,6 @@ defmodule PrismaticPerimeterCore.AuditTrailPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_entry/1 satisfies properties" do
     check all entry_id <- non_empty_string() do
@@ -212,7 +197,6 @@ defmodule PrismaticPerimeterCore.AuditTrailPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "export_compliance/1 satisfies properties" do

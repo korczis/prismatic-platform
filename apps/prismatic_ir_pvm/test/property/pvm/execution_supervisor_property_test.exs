@@ -30,7 +30,6 @@ defmodule Pvm.ExecutionSupervisorPropertyTest do
     end
   end
 
-
   @tag :property
   property "restart_child/1 satisfies properties" do
     check all child_id <- non_empty_string() do

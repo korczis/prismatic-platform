@@ -32,7 +32,6 @@ defmodule PrismaticCore.Behaviours.UniversalConvergencePropertyTest do
     end
   end
 
-
   @tag :property
   property "all_converged?/1 satisfies properties" do
     check all detectors <- StreamData.term() do
@@ -43,7 +42,6 @@ defmodule PrismaticCore.Behaviours.UniversalConvergencePropertyTest do
     end
   end
 
-
   @tag :property
   property "any_converged?/1 satisfies properties" do
     check all detectors <- StreamData.term() do
@@ -53,7 +51,6 @@ defmodule PrismaticCore.Behaviours.UniversalConvergencePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "aggregate_confidence/2 satisfies properties" do
@@ -66,7 +63,6 @@ defmodule PrismaticCore.Behaviours.UniversalConvergencePropertyTest do
     end
   end
 
-
   @tag :property
   property "converging_stream/3 satisfies properties" do
     check all module <- StreamData.term(),
@@ -78,7 +74,6 @@ defmodule PrismaticCore.Behaviours.UniversalConvergencePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "monitor_status/1 satisfies properties" do

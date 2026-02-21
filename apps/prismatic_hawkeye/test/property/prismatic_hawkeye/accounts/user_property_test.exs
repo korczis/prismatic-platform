@@ -32,7 +32,6 @@ defmodule PrismaticHawkeye.Accounts.UserPropertyTest do
     end
   end
 
-
   @tag :property
   property "password_changeset/3 satisfies properties" do
     check all user <- StreamData.term(),
@@ -45,7 +44,6 @@ defmodule PrismaticHawkeye.Accounts.UserPropertyTest do
     end
   end
 
-
   @tag :property
   property "confirm_changeset/1 satisfies properties" do
     check all user <- StreamData.term() do
@@ -55,7 +53,6 @@ defmodule PrismaticHawkeye.Accounts.UserPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_password?/2 satisfies properties" do
@@ -68,7 +65,6 @@ defmodule PrismaticHawkeye.Accounts.UserPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_password?/2 satisfies properties" do
     check all _ <- StreamData.term(),
@@ -80,7 +76,6 @@ defmodule PrismaticHawkeye.Accounts.UserPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_current_password/2 satisfies properties" do
     check all changeset <- StreamData.term(),
@@ -91,7 +86,6 @@ defmodule PrismaticHawkeye.Accounts.UserPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "changeset/2 satisfies properties" do

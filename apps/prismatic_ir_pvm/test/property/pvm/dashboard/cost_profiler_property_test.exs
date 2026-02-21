@@ -31,7 +31,6 @@ defmodule Pvm.Dashboard.CostProfilerPropertyTest do
     end
   end
 
-
   @tag :property
   property "record_costs/2 satisfies properties" do
     check all server <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule Pvm.Dashboard.CostProfilerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_cost_summary/2 satisfies properties" do
     check all server <- StreamData.term(),
@@ -54,7 +52,6 @@ defmodule Pvm.Dashboard.CostProfilerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_cost_breakdown/3 satisfies properties" do
@@ -68,7 +65,6 @@ defmodule Pvm.Dashboard.CostProfilerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_optimization_recommendations/2 satisfies properties" do
     check all server <- StreamData.term(),
@@ -79,7 +75,6 @@ defmodule Pvm.Dashboard.CostProfilerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_dashboard_data/2 satisfies properties" do
@@ -92,7 +87,6 @@ defmodule Pvm.Dashboard.CostProfilerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_budget_status/1 satisfies properties" do
     check all server <- StreamData.term() do
@@ -102,7 +96,6 @@ defmodule Pvm.Dashboard.CostProfilerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_cost_forecast/2 satisfies properties" do
@@ -115,7 +108,6 @@ defmodule Pvm.Dashboard.CostProfilerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_stats/1 satisfies properties" do
     check all server <- StreamData.term() do
@@ -126,7 +118,6 @@ defmodule Pvm.Dashboard.CostProfilerPropertyTest do
     end
   end
 
-
   @tag :property
   property "clear_data/1 satisfies properties" do
     check all server <- StreamData.term() do
@@ -136,7 +127,6 @@ defmodule Pvm.Dashboard.CostProfilerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "export_data/2 satisfies properties" do
@@ -149,7 +139,6 @@ defmodule Pvm.Dashboard.CostProfilerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_realtime_metrics/1 satisfies properties" do
     check all server <- StreamData.term() do
@@ -159,7 +148,6 @@ defmodule Pvm.Dashboard.CostProfilerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "sync_integrations/1 satisfies properties" do

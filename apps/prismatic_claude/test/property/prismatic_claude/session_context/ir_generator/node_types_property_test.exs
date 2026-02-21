@@ -27,10 +27,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
@@ -39,10 +37,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
@@ -51,10 +47,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
@@ -63,10 +57,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
@@ -75,10 +67,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
@@ -87,10 +77,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
@@ -99,10 +87,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
@@ -111,10 +97,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
@@ -123,10 +107,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
@@ -135,10 +117,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
@@ -147,10 +127,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
@@ -159,10 +137,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
@@ -171,10 +147,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
@@ -183,10 +157,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "to_operation/1 satisfies properties" do
@@ -195,10 +167,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_operation(node_type)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "default_constraints/1 satisfies properties" do
@@ -210,6 +180,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "default_constraints/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "default_constraints/1 satisfies properties" do
@@ -221,6 +200,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "default_constraints/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "default_constraints/1 satisfies properties" do
@@ -232,6 +220,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "default_constraints/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "default_constraints/1 satisfies properties" do
@@ -243,6 +240,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "default_constraints/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "default_constraints/1 satisfies properties" do
@@ -254,6 +260,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "default_constraints/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "default_constraints/1 satisfies properties" do
@@ -265,6 +280,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "default_constraints/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "default_constraints/1 satisfies properties" do
@@ -276,7 +300,6 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "default_constraints/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -287,72 +310,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
     end
   end
 
-
   @tag :property
-  property "default_constraints/1 satisfies properties" do
+  property "default_tags/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
+      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
       assert result != nil or is_nil(result)
 
     end
   end
-
-
-  @tag :property
-  property "default_constraints/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "default_constraints/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "default_constraints/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "default_constraints/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "default_constraints/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "default_tags/1 satisfies properties" do
@@ -364,6 +330,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "default_tags/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "default_tags/1 satisfies properties" do
@@ -375,6 +350,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "default_tags/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "default_tags/1 satisfies properties" do
@@ -386,6 +370,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "default_tags/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "default_tags/1 satisfies properties" do
@@ -397,6 +390,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "default_tags/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "default_tags/1 satisfies properties" do
@@ -408,6 +410,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "default_tags/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "default_tags/1 satisfies properties" do
@@ -419,7 +430,6 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "default_tags/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -430,7 +440,6 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "default_tags/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -440,73 +449,6 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
 
     end
   end
-
-
-  @tag :property
-  property "default_tags/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "default_tags/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "default_tags/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "default_tags/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "default_tags/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "default_tags/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "source_node?/1 satisfies properties" do
@@ -518,7 +460,6 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "source_node?/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -528,7 +469,6 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "source_node?/1 satisfies properties" do
@@ -540,7 +480,6 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "sink_node?/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -551,7 +490,6 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "sink_node?/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -561,7 +499,6 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "sink_node?/1 satisfies properties" do

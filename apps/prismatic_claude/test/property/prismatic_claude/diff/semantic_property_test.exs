@@ -32,7 +32,6 @@ defmodule PrismaticClaude.Diff.SemanticPropertyTest do
     end
   end
 
-
   @tag :property
   property "merge/3 satisfies properties" do
     check all _base <- StreamData.term(),
@@ -45,7 +44,6 @@ defmodule PrismaticClaude.Diff.SemanticPropertyTest do
     end
   end
 
-
   @tag :property
   property "diff/2 satisfies properties" do
     check all old <- StreamData.term(),
@@ -57,7 +55,6 @@ defmodule PrismaticClaude.Diff.SemanticPropertyTest do
     end
   end
 
-
   @tag :property
   property "apply_patches/2 satisfies properties" do
     check all base <- StreamData.term(),
@@ -68,7 +65,6 @@ defmodule PrismaticClaude.Diff.SemanticPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "preview/2 satisfies properties" do

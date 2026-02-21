@@ -30,7 +30,6 @@ defmodule PrismaticClaude.Stubs.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "query/3 satisfies properties" do
     check all _adapter <- StreamData.term(),

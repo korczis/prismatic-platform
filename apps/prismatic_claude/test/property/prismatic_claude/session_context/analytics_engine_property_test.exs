@@ -30,7 +30,6 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "forecast_metrics/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -40,7 +39,6 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "detect_anomalies/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_intelligence_report/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -63,7 +60,6 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_cached_analytics/1 satisfies properties" do
     check all key <- StreamData.term() do
@@ -73,7 +69,6 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "invalidate_cache/1 satisfies properties" do

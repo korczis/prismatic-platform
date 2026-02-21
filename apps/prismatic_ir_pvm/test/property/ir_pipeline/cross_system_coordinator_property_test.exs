@@ -31,7 +31,6 @@ defmodule IrPipeline.CrossSystemCoordinatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_status/1 satisfies properties" do
     check all coord_id <- non_empty_string() do
@@ -42,7 +41,6 @@ defmodule IrPipeline.CrossSystemCoordinatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "complete_coordination/1 satisfies properties" do
     check all coord_id <- non_empty_string() do
@@ -52,7 +50,6 @@ defmodule IrPipeline.CrossSystemCoordinatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "cancel_coordination/2 satisfies properties" do

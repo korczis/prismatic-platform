@@ -31,7 +31,6 @@ defmodule Darwinization.Schemas.FitnessStatsSchemaPropertyTest do
     end
   end
 
-
   @tag :property
   property "to_domain/1 satisfies properties" do
     check all record <- StreamData.term() do
@@ -39,10 +38,8 @@ defmodule Darwinization.Schemas.FitnessStatsSchemaPropertyTest do
       result = Darwinization.Schemas.FitnessStatsSchema.to_domain(record)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "from_domain/2 satisfies properties" do
@@ -54,7 +51,6 @@ defmodule Darwinization.Schemas.FitnessStatsSchemaPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "empty_attrs/1 satisfies properties" do

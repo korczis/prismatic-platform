@@ -32,7 +32,6 @@ defmodule Pvm.CheckpointPropertyTest do
     end
   end
 
-
   @tag :property
   property "restore/2 satisfies properties" do
     check all server <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule Pvm.CheckpointPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_checkpoints/2 satisfies properties" do
@@ -56,7 +54,6 @@ defmodule Pvm.CheckpointPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_metadata/2 satisfies properties" do
     check all server <- StreamData.term(),
@@ -67,7 +64,6 @@ defmodule Pvm.CheckpointPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "delete/2 satisfies properties" do
@@ -80,7 +76,6 @@ defmodule Pvm.CheckpointPropertyTest do
     end
   end
 
-
   @tag :property
   property "prune/3 satisfies properties" do
     check all server <- StreamData.term(),
@@ -92,7 +87,6 @@ defmodule Pvm.CheckpointPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_stats/1 satisfies properties" do

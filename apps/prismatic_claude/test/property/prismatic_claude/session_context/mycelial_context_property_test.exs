@@ -30,7 +30,6 @@ defmodule PrismaticClaude.SessionContext.MycelialContextPropertyTest do
     end
   end
 
-
   @tag :property
   property "compress_old_sessions/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -38,10 +37,8 @@ defmodule PrismaticClaude.SessionContext.MycelialContextPropertyTest do
       result = PrismaticClaude.SessionContext.MycelialContext.compress_old_sessions(opts)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "list_sessions/1 satisfies properties" do
@@ -52,7 +49,6 @@ defmodule PrismaticClaude.SessionContext.MycelialContextPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "search_sessions/1 satisfies properties" do

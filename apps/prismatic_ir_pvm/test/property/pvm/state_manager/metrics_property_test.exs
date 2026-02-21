@@ -32,7 +32,6 @@ defmodule Pvm.StateManager.MetricsPropertyTest do
     end
   end
 
-
   @tag :property
   property "record_cache/2 satisfies properties" do
     check all execution_id <- non_empty_string(),
@@ -44,7 +43,6 @@ defmodule Pvm.StateManager.MetricsPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_current/1 satisfies properties" do
     check all execution_id <- non_empty_string() do
@@ -54,7 +52,6 @@ defmodule Pvm.StateManager.MetricsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "cleanup/1 satisfies properties" do

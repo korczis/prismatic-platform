@@ -32,7 +32,6 @@ defmodule Darwinization.Mendel.Island.MigrationPropertyTest do
     end
   end
 
-
   @tag :property
   property "execute/2 satisfies properties" do
     check all plans <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule Darwinization.Mendel.Island.MigrationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "adaptive_migration/3 satisfies properties" do
@@ -56,7 +54,6 @@ defmodule Darwinization.Mendel.Island.MigrationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_stats/1 satisfies properties" do

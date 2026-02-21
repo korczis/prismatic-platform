@@ -30,7 +30,6 @@ defmodule Ir.EdgeInvariantsPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_no_self_loops/1 satisfies properties" do
     check all struct <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule Ir.EdgeInvariantsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "validate_valid_endpoints/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule Ir.EdgeInvariantsPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_artifact_existence/1 satisfies properties" do
     check all struct <- StreamData.term() do
@@ -62,7 +59,6 @@ defmodule Ir.EdgeInvariantsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "validate_type_compatibility/1 satisfies properties" do
@@ -74,7 +70,6 @@ defmodule Ir.EdgeInvariantsPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_acyclic/1 satisfies properties" do
     check all struct <- StreamData.term() do
@@ -85,6 +80,15 @@ defmodule Ir.EdgeInvariantsPropertyTest do
     end
   end
 
+  @tag :property
+  property "describe_invariant/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = Violation.describe_invariant(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "describe_invariant/1 satisfies properties" do
@@ -96,7 +100,6 @@ defmodule Ir.EdgeInvariantsPropertyTest do
     end
   end
 
-
   @tag :property
   property "describe_invariant/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -107,7 +110,6 @@ defmodule Ir.EdgeInvariantsPropertyTest do
     end
   end
 
-
   @tag :property
   property "describe_invariant/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -117,18 +119,6 @@ defmodule Ir.EdgeInvariantsPropertyTest do
 
     end
   end
-
-
-  @tag :property
-  property "describe_invariant/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = Violation.describe_invariant(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "describe_invariant/1 satisfies properties" do

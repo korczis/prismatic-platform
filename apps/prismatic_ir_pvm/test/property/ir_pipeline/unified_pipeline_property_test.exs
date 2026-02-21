@@ -31,7 +31,6 @@ defmodule IrPipeline.UnifiedPipelinePropertyTest do
     end
   end
 
-
   @tag :property
   property "compile_full/2 satisfies properties" do
     check all workflow <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule IrPipeline.UnifiedPipelinePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "compile_to_mir/2 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule IrPipeline.UnifiedPipelinePropertyTest do
     end
   end
 
-
   @tag :property
   property "compile_to_lir/2 satisfies properties" do
     check all plan <- StreamData.term(),
@@ -66,7 +63,6 @@ defmodule IrPipeline.UnifiedPipelinePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "compile_to_pvm/2 satisfies properties" do
@@ -79,7 +75,6 @@ defmodule IrPipeline.UnifiedPipelinePropertyTest do
     end
   end
 
-
   @tag :property
   property "execute_pvm/2 satisfies properties" do
     check all program <- StreamData.term(),
@@ -90,7 +85,6 @@ defmodule IrPipeline.UnifiedPipelinePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_cached_artifacts/2 satisfies properties" do
@@ -103,7 +97,6 @@ defmodule IrPipeline.UnifiedPipelinePropertyTest do
     end
   end
 
-
   @tag :property
   property "clear_cached_artifacts/2 satisfies properties" do
     check all workflow_id <- non_empty_string(),
@@ -114,7 +107,6 @@ defmodule IrPipeline.UnifiedPipelinePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "stats/1 satisfies properties" do

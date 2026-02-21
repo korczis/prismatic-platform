@@ -33,7 +33,6 @@ defmodule PrismaticClaude.Api.RequestOrchestratorPropertyTest do
     end
   end
 
-
   @tag :property
   property "embeddings/4 satisfies properties" do
     check all tenant <- StreamData.term(),
@@ -47,7 +46,6 @@ defmodule PrismaticClaude.Api.RequestOrchestratorPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_models/2 satisfies properties" do
     check all _tenant <- StreamData.term(),
@@ -58,7 +56,6 @@ defmodule PrismaticClaude.Api.RequestOrchestratorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "route_via_mcp/1 satisfies properties" do

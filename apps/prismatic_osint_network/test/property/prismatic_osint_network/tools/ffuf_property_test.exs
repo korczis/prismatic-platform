@@ -31,7 +31,6 @@ defmodule PrismaticOsintNetwork.Tools.FfufPropertyTest do
     end
   end
 
-
   @tag :property
   property "vhost/2 satisfies properties" do
     check all domain <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticOsintNetwork.Tools.FfufPropertyTest do
     end
   end
 
-
   @tag :property
   property "parse_output/1 satisfies properties" do
     check all output <- StreamData.term() do
@@ -53,7 +51,6 @@ defmodule PrismaticOsintNetwork.Tools.FfufPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "report/1 satisfies properties" do

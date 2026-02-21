@@ -31,7 +31,6 @@ defmodule PrismaticCrawler.CzechRegistryCrawlerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_status/1 satisfies properties" do
     check all investigation_id <- non_empty_string() do
@@ -41,7 +40,6 @@ defmodule PrismaticCrawler.CzechRegistryCrawlerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_report/1 satisfies properties" do

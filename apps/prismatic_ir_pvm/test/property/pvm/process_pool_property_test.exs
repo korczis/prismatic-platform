@@ -32,7 +32,6 @@ defmodule Pvm.ProcessPoolPropertyTest do
     end
   end
 
-
   @tag :property
   property "execute_batch/3 satisfies properties" do
     check all pool_name <- non_empty_string(),
@@ -44,7 +43,6 @@ defmodule Pvm.ProcessPoolPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "execute_pipeline/4 satisfies properties" do
@@ -59,7 +57,6 @@ defmodule Pvm.ProcessPoolPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_stats/1 satisfies properties" do
     check all pool_name <- non_empty_string() do
@@ -69,7 +66,6 @@ defmodule Pvm.ProcessPoolPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_info/1 satisfies properties" do
@@ -81,7 +77,6 @@ defmodule Pvm.ProcessPoolPropertyTest do
     end
   end
 
-
   @tag :property
   property "adjust_pool_size/2 satisfies properties" do
     check all pool_name <- non_empty_string(),
@@ -92,7 +87,6 @@ defmodule Pvm.ProcessPoolPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "stop/1 satisfies properties" do

@@ -30,7 +30,6 @@ defmodule PrismaticClaude.SessionSyncPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_sessions/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -40,7 +39,6 @@ defmodule PrismaticClaude.SessionSyncPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "record_file_change/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule PrismaticClaude.SessionSyncPropertyTest do
     end
   end
 
-
   @tag :property
   property "record_git_commit/1 satisfies properties" do
     check all commit_sha <- StreamData.term() do
@@ -62,7 +59,6 @@ defmodule PrismaticClaude.SessionSyncPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "set_description/1 satisfies properties" do

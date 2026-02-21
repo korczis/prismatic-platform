@@ -549,7 +549,6 @@ defmodule Prismatic.Investigations do
   @doc """
   Cancel a run gracefully.
 
-
   Sets status to :cancelled and records completion time. Unlike fail_run,
   this indicates user-initiated cancellation rather than system failure.
 

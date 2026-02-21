@@ -32,7 +32,6 @@ defmodule PrismaticKernel.Core.DecisionEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_analysis_status/1 satisfies properties" do
     check all operation_id <- non_empty_string() do
@@ -43,7 +42,6 @@ defmodule PrismaticKernel.Core.DecisionEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_decision_history/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -53,7 +51,6 @@ defmodule PrismaticKernel.Core.DecisionEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "set_confidence_threshold/1 satisfies properties" do

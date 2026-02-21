@@ -1882,4 +1882,3 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
   end
 end
 
-

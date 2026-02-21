@@ -32,7 +32,6 @@ defmodule PrismaticIrPvmWebWeb.Live.ExecutionLive.ShowPropertyTest do
     end
   end
 
-
   @tag :property
   property "render/1 satisfies properties" do
     check all assigns <- StreamData.term() do

@@ -30,7 +30,6 @@ defmodule PrismaticCore.Utils.UuidPropertyTest do
     end
   end
 
-
   @tag :property
   property "from_osint_path/1 satisfies properties" do
     check all path <- non_empty_string() do
@@ -40,7 +39,6 @@ defmodule PrismaticCore.Utils.UuidPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "from_prompt/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticCore.Utils.UuidPropertyTest do
     end
   end
 
-
   @tag :property
   property "from_agent/2 satisfies properties" do
     check all name <- non_empty_string(),
@@ -64,7 +61,6 @@ defmodule PrismaticCore.Utils.UuidPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "from_adapter/2 satisfies properties" do
@@ -77,7 +73,6 @@ defmodule PrismaticCore.Utils.UuidPropertyTest do
     end
   end
 
-
   @tag :property
   property "uuid_to_string/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -87,7 +82,6 @@ defmodule PrismaticCore.Utils.UuidPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_uuid?/1 satisfies properties" do
@@ -99,7 +93,6 @@ defmodule PrismaticCore.Utils.UuidPropertyTest do
     end
   end
 
-
   @tag :property
   property "batch_generate/2 satisfies properties" do
     check all inputs <- StreamData.term(),
@@ -110,7 +103,6 @@ defmodule PrismaticCore.Utils.UuidPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "from_domain/2 satisfies properties" do

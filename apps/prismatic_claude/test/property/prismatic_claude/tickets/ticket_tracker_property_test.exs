@@ -31,7 +31,6 @@ defmodule PrismaticClaude.Tickets.TicketTrackerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_status/1 satisfies properties" do
     check all ticket_id <- non_empty_string() do

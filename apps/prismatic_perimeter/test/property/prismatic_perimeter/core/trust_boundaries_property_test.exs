@@ -31,7 +31,6 @@ defmodule PrismaticPerimeter.Core.TrustBoundariesPropertyTest do
     end
   end
 
-
   @tag :property
   property "verify_evidence/1 satisfies properties" do
     check all evidence <- non_empty_string() do
@@ -42,7 +41,6 @@ defmodule PrismaticPerimeter.Core.TrustBoundariesPropertyTest do
     end
   end
 
-
   @tag :property
   property "replay_snapshot/1 satisfies properties" do
     check all snapshot <- StreamData.term() do
@@ -52,7 +50,6 @@ defmodule PrismaticPerimeter.Core.TrustBoundariesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_violations/2 satisfies properties" do
@@ -65,7 +62,6 @@ defmodule PrismaticPerimeter.Core.TrustBoundariesPropertyTest do
     end
   end
 
-
   @tag :property
   property "register_resource/3 satisfies properties" do
     check all tenant_id <- non_empty_string(),
@@ -77,7 +73,6 @@ defmodule PrismaticPerimeter.Core.TrustBoundariesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_last_evidence_hash/1 satisfies properties" do

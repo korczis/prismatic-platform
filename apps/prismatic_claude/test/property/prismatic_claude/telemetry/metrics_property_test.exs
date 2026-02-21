@@ -31,7 +31,6 @@ defmodule PrismaticClaude.Telemetry.MetricsPropertyTest do
     end
   end
 
-
   @tag :property
   property "record_storage_op/3 satisfies properties" do
     check all operation <- StreamData.float(min: 0.0, max: 1.0),
@@ -43,7 +42,6 @@ defmodule PrismaticClaude.Telemetry.MetricsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "record_ab_result/4 satisfies properties" do

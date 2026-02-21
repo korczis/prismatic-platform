@@ -31,7 +31,6 @@ defmodule PrismaticBifurcation.AttractorPropertyTest do
     end
   end
 
-
   @tag :property
   property "classify_type/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule PrismaticBifurcation.AttractorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "basin_size/2 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule PrismaticBifurcation.AttractorPropertyTest do
     end
   end
 
-
   @tag :property
   property "robustness/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -64,7 +61,6 @@ defmodule PrismaticBifurcation.AttractorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "compare/2 satisfies properties" do
@@ -77,7 +73,6 @@ defmodule PrismaticBifurcation.AttractorPropertyTest do
     end
   end
 
-
   @tag :property
   property "correlation_dimension/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -87,7 +82,6 @@ defmodule PrismaticBifurcation.AttractorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "chaotic?/1 satisfies properties" do

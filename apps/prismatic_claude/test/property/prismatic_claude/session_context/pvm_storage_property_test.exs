@@ -30,7 +30,6 @@ defmodule PrismaticClaude.SessionContext.PvmStoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "compress_ir_to_pvm/3 satisfies properties" do
     check all ir_case <- StreamData.term(),
@@ -40,10 +39,8 @@ defmodule PrismaticClaude.SessionContext.PvmStoragePropertyTest do
       result = PrismaticClaude.SessionContext.PVMStorage.compress_ir_to_pvm(ir_case, path, opts)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "get_metadata/1 satisfies properties" do
@@ -55,7 +52,6 @@ defmodule PrismaticClaude.SessionContext.PvmStoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "compression_stats/1 satisfies properties" do
     check all path <- non_empty_string() do
@@ -65,7 +61,6 @@ defmodule PrismaticClaude.SessionContext.PvmStoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "verify_checksum/1 satisfies properties" do
@@ -77,7 +72,6 @@ defmodule PrismaticClaude.SessionContext.PvmStoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "get/1 satisfies properties" do
     check all _session_id <- non_empty_string() do
@@ -87,7 +81,6 @@ defmodule PrismaticClaude.SessionContext.PvmStoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "put/2 satisfies properties" do
@@ -99,7 +92,6 @@ defmodule PrismaticClaude.SessionContext.PvmStoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "store/2 satisfies properties" do

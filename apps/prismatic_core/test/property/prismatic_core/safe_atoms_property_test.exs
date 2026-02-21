@@ -31,7 +31,6 @@ defmodule PrismaticCore.SafeAtomsPropertyTest do
     end
   end
 
-
   @tag :property
   property "safe_config_atom/3 satisfies properties" do
     check all config_str <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule PrismaticCore.SafeAtomsPropertyTest do
     end
   end
 
-
   @tag :property
   property "safe_config_atoms/2 satisfies properties" do
     check all config_map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term()),
@@ -56,7 +54,6 @@ defmodule PrismaticCore.SafeAtomsPropertyTest do
     end
   end
 
-
   @tag :property
   property "safe_cli_param_atom/2 satisfies properties" do
     check all param_str <- StreamData.term(),
@@ -67,7 +64,6 @@ defmodule PrismaticCore.SafeAtomsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "safe_cli_param_atom/3 satisfies properties" do
@@ -81,7 +77,6 @@ defmodule PrismaticCore.SafeAtomsPropertyTest do
     end
   end
 
-
   @tag :property
   property "safe_cli_command_atom/2 satisfies properties" do
     check all command_str <- StreamData.term(),
@@ -92,7 +87,6 @@ defmodule PrismaticCore.SafeAtomsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "safe_cli_command_atom/3 satisfies properties" do
@@ -106,7 +100,6 @@ defmodule PrismaticCore.SafeAtomsPropertyTest do
     end
   end
 
-
   @tag :property
   property "safe_agent_atom/2 satisfies properties" do
     check all agent_name <- non_empty_string(),
@@ -117,7 +110,6 @@ defmodule PrismaticCore.SafeAtomsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "safe_agent_atom/3 satisfies properties" do
@@ -131,7 +123,6 @@ defmodule PrismaticCore.SafeAtomsPropertyTest do
     end
   end
 
-
   @tag :property
   property "safe_agent_atom_with_registry/1 satisfies properties" do
     check all agent_name <- non_empty_string() do
@@ -142,7 +133,6 @@ defmodule PrismaticCore.SafeAtomsPropertyTest do
     end
   end
 
-
   @tag :property
   property "safe_agent_atom_with_registry/1 satisfies properties (variant 2)" do
     check all agent_name <- non_empty_string() do
@@ -152,7 +142,6 @@ defmodule PrismaticCore.SafeAtomsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "safe_enum_atom/2 satisfies properties" do
@@ -165,7 +154,6 @@ defmodule PrismaticCore.SafeAtomsPropertyTest do
     end
   end
 
-
   @tag :property
   property "safe_enum_atom/3 satisfies properties" do
     check all enum_str <- StreamData.term(),
@@ -177,7 +165,6 @@ defmodule PrismaticCore.SafeAtomsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "safe_enum_atoms/2 satisfies properties" do

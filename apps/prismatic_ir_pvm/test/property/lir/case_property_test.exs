@@ -30,7 +30,6 @@ defmodule Lir.CasePropertyTest do
     end
   end
 
-
   @tag :property
   property "validate/1 satisfies properties" do
     check all lir_case <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule Lir.CasePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "compile_to_pvm/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule Lir.CasePropertyTest do
     end
   end
 
-
   @tag :property
   property "to_ir_case/1 satisfies properties" do
     check all lir_case <- StreamData.term() do
@@ -60,10 +57,8 @@ defmodule Lir.CasePropertyTest do
       result = LIR.Case.to_ir_case(lir_case)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "from_ir_case/1 satisfies properties" do

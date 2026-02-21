@@ -30,7 +30,6 @@ defmodule PrismaticPropertyIntelligence.MarketDataPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_market_trends/2 satisfies properties" do
     check all municipality <- StreamData.term(),
@@ -41,7 +40,6 @@ defmodule PrismaticPropertyIntelligence.MarketDataPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_average_price_per_sqm/3 satisfies properties" do

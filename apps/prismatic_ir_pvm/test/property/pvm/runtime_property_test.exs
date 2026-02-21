@@ -30,7 +30,6 @@ defmodule Pvm.RuntimePropertyTest do
     end
   end
 
-
   @tag :property
   property "start/1 satisfies properties" do
     check all runtime <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule Pvm.RuntimePropertyTest do
     end
   end
 
-
   @tag :property
   property "complete/1 satisfies properties" do
     check all runtime <- StreamData.term() do
@@ -51,7 +49,6 @@ defmodule Pvm.RuntimePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "fail/2 satisfies properties" do
@@ -64,7 +61,6 @@ defmodule Pvm.RuntimePropertyTest do
     end
   end
 
-
   @tag :property
   property "execute/1 satisfies properties" do
     check all program <- StreamData.term() do
@@ -75,7 +71,6 @@ defmodule Pvm.RuntimePropertyTest do
     end
   end
 
-
   @tag :property
   property "execute/1 satisfies properties" do
     check all runtime <- StreamData.term() do
@@ -85,7 +80,6 @@ defmodule Pvm.RuntimePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_register/2 satisfies properties" do
@@ -98,7 +92,6 @@ defmodule Pvm.RuntimePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_registers/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -108,7 +101,6 @@ defmodule Pvm.RuntimePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "set_register/3 satisfies properties" do
@@ -122,7 +114,6 @@ defmodule Pvm.RuntimePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_register_optimized/2 satisfies properties" do
     check all arg <- StreamData.term(),
@@ -133,7 +124,6 @@ defmodule Pvm.RuntimePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "set_register_optimized/3 satisfies properties" do
@@ -147,7 +137,6 @@ defmodule Pvm.RuntimePropertyTest do
     end
   end
 
-
   @tag :property
   property "advance_pointer/1 satisfies properties" do
     check all runtime <- StreamData.term() do
@@ -158,7 +147,6 @@ defmodule Pvm.RuntimePropertyTest do
     end
   end
 
-
   @tag :property
   property "current_instruction/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -168,7 +156,6 @@ defmodule Pvm.RuntimePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "log_event/2 satisfies properties" do
@@ -181,7 +168,6 @@ defmodule Pvm.RuntimePropertyTest do
     end
   end
 
-
   @tag :property
   property "complete_event/2 satisfies properties" do
     check all instruction <- StreamData.term(),
@@ -192,7 +178,6 @@ defmodule Pvm.RuntimePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "fail_event/3 satisfies properties" do
@@ -205,7 +190,6 @@ defmodule Pvm.RuntimePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "stats/1 satisfies properties" do

@@ -81,36 +81,19 @@ defmodule PrismaticTraits.Affective.Aggressiveness do
 
   @doc """
 
-
   Handles the encounter_challenge event and updates trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %PrismaticTraits.Affective.Aggressiveness{}
-
 
       iex> event = %{type: :encounter_challenge}
 
-
       iex> updated_state = PrismaticTraits.Affective.Aggressiveness.handle_event(state, event)
-
 
       iex> is_struct(updated_state, PrismaticTraits.Affective.Aggressiveness)
 
-
       true
-
-
-
-
 
   """
 
@@ -155,48 +138,25 @@ defmodule PrismaticTraits.Affective.Aggressiveness do
 
   @doc """
 
-
   Generates dynamic prompt instructions based on current trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %{}
 
-
       iex> instructions = PrismaticTraits.Affective.Aggressiveness.prompt_instructions(state)
-
 
       iex> is_binary(instructions)
 
-
       true
-
-
-
-
 
       iex> state = %{some_field: 0.8}
 
-
       iex> instructions = PrismaticTraits.Affective.Aggressiveness.prompt_instructions(state)
-
 
       iex> String.length(instructions) > 0
 
-
       true
-
-
-
-
 
   """
 

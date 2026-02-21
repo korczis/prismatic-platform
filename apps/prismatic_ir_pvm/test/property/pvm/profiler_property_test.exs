@@ -31,7 +31,6 @@ defmodule Pvm.ProfilerPropertyTest do
     end
   end
 
-
   @tag :property
   property "profile_silent/2 satisfies properties" do
     check all name <- non_empty_string(),
@@ -42,7 +41,6 @@ defmodule Pvm.ProfilerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "profile_process/3 satisfies properties" do
@@ -56,7 +54,6 @@ defmodule Pvm.ProfilerPropertyTest do
     end
   end
 
-
   @tag :property
   property "profile_ets/3 satisfies properties" do
     check all profiler <- StreamData.term(),
@@ -69,7 +66,6 @@ defmodule Pvm.ProfilerPropertyTest do
     end
   end
 
-
   @tag :property
   property "attach_telemetry/1 satisfies properties" do
     check all events <- StreamData.term() do
@@ -79,7 +75,6 @@ defmodule Pvm.ProfilerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_report/1 satisfies properties" do
@@ -91,7 +86,6 @@ defmodule Pvm.ProfilerPropertyTest do
     end
   end
 
-
   @tag :property
   property "reset/1 satisfies properties" do
     check all profiler <- StreamData.term() do
@@ -101,7 +95,6 @@ defmodule Pvm.ProfilerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "generate_flame_graph/2 satisfies properties" do
@@ -114,7 +107,6 @@ defmodule Pvm.ProfilerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_stats/1 satisfies properties" do
     check all profiler <- StreamData.term() do
@@ -124,7 +116,6 @@ defmodule Pvm.ProfilerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "stop/1 satisfies properties" do

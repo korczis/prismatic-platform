@@ -30,7 +30,6 @@ defmodule PrismaticPresalesPropertyTest do
     end
   end
 
-
   @tag :property
   property "analyze/2 satisfies properties" do
     check all case_id <- non_empty_string(),
@@ -41,7 +40,6 @@ defmodule PrismaticPresalesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "research_competitors/2 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule PrismaticPresalesPropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_pricing/2 satisfies properties" do
     check all case_id <- non_empty_string(),
@@ -66,7 +63,6 @@ defmodule PrismaticPresalesPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_cases/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -76,7 +72,6 @@ defmodule PrismaticPresalesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "case_status/1 satisfies properties" do

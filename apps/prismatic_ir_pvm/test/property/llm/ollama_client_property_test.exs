@@ -31,7 +31,6 @@ defmodule Llm.OllamaClientPropertyTest do
     end
   end
 
-
   @tag :property
   property "test_connection/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -41,7 +40,6 @@ defmodule Llm.OllamaClientPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "model_available?/2 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule Llm.OllamaClientPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_models/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -64,7 +61,6 @@ defmodule Llm.OllamaClientPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "pull_model/2 satisfies properties" do

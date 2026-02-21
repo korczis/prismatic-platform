@@ -30,7 +30,6 @@ defmodule PrismaticPropertyIntelligence.CuzkClientPropertyTest do
     end
   end
 
-
   @tag :property
   property "search_address/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -40,7 +39,6 @@ defmodule PrismaticPropertyIntelligence.CuzkClientPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_property/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticPropertyIntelligence.CuzkClientPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_history/2 satisfies properties" do
     check all lv_number <- StreamData.integer(),
@@ -64,7 +61,6 @@ defmodule PrismaticPropertyIntelligence.CuzkClientPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "search_parcel/2 satisfies properties" do

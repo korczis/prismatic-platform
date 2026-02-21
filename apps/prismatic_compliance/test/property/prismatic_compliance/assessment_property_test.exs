@@ -33,7 +33,6 @@ defmodule PrismaticCompliance.AssessmentPropertyTest do
     end
   end
 
-
   @tag :property
   property "findings_by_status/2 satisfies properties" do
     check all arg <- StreamData.term(),
@@ -51,7 +50,6 @@ defmodule PrismaticCompliance.AssessmentPropertyTest do
     end
   end
 
-
   @tag :property
   property "overall_status/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -61,7 +59,6 @@ defmodule PrismaticCompliance.AssessmentPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "compliance_score/1 satisfies properties" do
@@ -73,7 +70,6 @@ defmodule PrismaticCompliance.AssessmentPropertyTest do
     end
   end
 
-
   @tag :property
   property "all_gaps/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -83,7 +79,6 @@ defmodule PrismaticCompliance.AssessmentPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "all_recommendations/1 satisfies properties" do
@@ -95,7 +90,6 @@ defmodule PrismaticCompliance.AssessmentPropertyTest do
     end
   end
 
-
   @tag :property
   property "evidence_for_compliance/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -105,7 +99,6 @@ defmodule PrismaticCompliance.AssessmentPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "findings_by_category/1 satisfies properties" do
@@ -123,7 +116,6 @@ defmodule PrismaticCompliance.AssessmentPropertyTest do
     end
   end
 
-
   @tag :property
   property "findings_by_severity/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -139,7 +131,6 @@ defmodule PrismaticCompliance.AssessmentPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "summary/1 satisfies properties" do

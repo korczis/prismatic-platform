@@ -31,7 +31,6 @@ defmodule PrismaticIrPvm.CachePropertyTest do
     end
   end
 
-
   @tag :property
   property "put/4 satisfies properties" do
     check all namespace <- non_empty_string(),
@@ -45,7 +44,6 @@ defmodule PrismaticIrPvm.CachePropertyTest do
     end
   end
 
-
   @tag :property
   property "delete/2 satisfies properties" do
     check all namespace <- non_empty_string(),
@@ -56,7 +54,6 @@ defmodule PrismaticIrPvm.CachePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "fetch/4 satisfies properties" do
@@ -70,7 +67,6 @@ defmodule PrismaticIrPvm.CachePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "invalidate_pattern/1 satisfies properties" do

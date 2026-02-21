@@ -30,7 +30,6 @@ defmodule PrismaticClaude.SessionContext.RecommendationsPropertyTest do
     end
   end
 
-
   @tag :property
   property "recommend_agents/2 satisfies properties" do
     check all task_description <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule PrismaticClaude.SessionContext.RecommendationsPropertyTest do
     end
   end
 
-
   @tag :property
   property "estimate_timeline/2 satisfies properties" do
     check all session_goals <- StreamData.term(),
@@ -53,7 +51,6 @@ defmodule PrismaticClaude.SessionContext.RecommendationsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "recommend_resources/1 satisfies properties" do

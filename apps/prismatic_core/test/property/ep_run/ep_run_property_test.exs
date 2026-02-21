@@ -30,7 +30,6 @@ defmodule EpRun.EpRunPropertyTest do
     end
   end
 
-
   @tag :property
   property "new/1 satisfies properties (variant 2)" do
     check all _attrs <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule EpRun.EpRunPropertyTest do
     end
   end
 
-
   @tag :property
   property "add_artifact/2 satisfies properties" do
     check all run <- StreamData.term(),
@@ -50,10 +48,8 @@ defmodule EpRun.EpRunPropertyTest do
       result = EpRun.V1.add_artifact(run, artifact)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "add_artifact/2 satisfies properties (variant 2)" do
@@ -63,10 +59,8 @@ defmodule EpRun.EpRunPropertyTest do
       result = EpRun.V1.add_artifact(arg, _artifact)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "current_stage/1 satisfies properties" do
@@ -78,7 +72,6 @@ defmodule EpRun.EpRunPropertyTest do
     end
   end
 
-
   @tag :property
   property "current_stage/1 satisfies properties (variant 2)" do
     check all arg <- StreamData.term() do
@@ -88,7 +81,6 @@ defmodule EpRun.EpRunPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "total_duration_ms/1 satisfies properties" do
@@ -100,7 +92,6 @@ defmodule EpRun.EpRunPropertyTest do
     end
   end
 
-
   @tag :property
   property "total_duration_ms/1 satisfies properties (variant 2)" do
     check all arg <- StreamData.term() do
@@ -110,7 +101,6 @@ defmodule EpRun.EpRunPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "meets_quality_criteria?/2 satisfies properties" do
@@ -122,7 +112,6 @@ defmodule EpRun.EpRunPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "meets_quality_criteria?/2 satisfies properties (variant 2)" do

@@ -32,7 +32,6 @@ defmodule PrismaticCore.Utils.TelemetryPropertyTest do
     end
   end
 
-
   @tag :property
   property "span/3 satisfies properties" do
     check all event_prefix <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule PrismaticCore.Utils.TelemetryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "increment/3 satisfies properties" do
@@ -58,7 +56,6 @@ defmodule PrismaticCore.Utils.TelemetryPropertyTest do
     end
   end
 
-
   @tag :property
   property "gauge/3 satisfies properties" do
     check all event_name <- non_empty_string(),
@@ -70,7 +67,6 @@ defmodule PrismaticCore.Utils.TelemetryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "histogram/3 satisfies properties" do
@@ -84,7 +80,6 @@ defmodule PrismaticCore.Utils.TelemetryPropertyTest do
     end
   end
 
-
   @tag :property
   property "attach/3 satisfies properties" do
     check all handler_id <- non_empty_string(),
@@ -96,7 +91,6 @@ defmodule PrismaticCore.Utils.TelemetryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "attach_many/3 satisfies properties" do
@@ -110,7 +104,6 @@ defmodule PrismaticCore.Utils.TelemetryPropertyTest do
     end
   end
 
-
   @tag :property
   property "detach/1 satisfies properties" do
     check all handler_id <- non_empty_string() do
@@ -120,7 +113,6 @@ defmodule PrismaticCore.Utils.TelemetryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "middleware/2 satisfies properties" do

@@ -30,7 +30,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
     end
   end
 
-
   @tag :property
   property "independent_t/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -40,7 +39,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "paired_t/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
     end
   end
 
-
   @tag :property
   property "chi_squared/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -62,7 +59,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "shapiro_wilk/1 satisfies properties" do
@@ -74,7 +70,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
     end
   end
 
-
   @tag :property
   property "kolmogorov_smirnov/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -84,7 +79,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "mann_whitney/1 satisfies properties" do
@@ -96,7 +90,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
     end
   end
 
-
   @tag :property
   property "wilcoxon/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -106,7 +99,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "test/2 satisfies properties" do
@@ -118,7 +110,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "test_two_samples/3 satisfies properties" do
@@ -132,7 +123,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
     end
   end
 
-
   @tag :property
   property "execute_test/2 satisfies properties" do
     check all samples <- StreamData.term(),
@@ -143,7 +133,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "execute_two_sample_test/3 satisfies properties" do
@@ -157,7 +146,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
     end
   end
 
-
   @tag :property
   property "correct_multiple/2 satisfies properties" do
     check all p_values <- StreamData.term(),
@@ -168,7 +156,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "correct_multiple/2 satisfies properties (variant 2)" do
@@ -181,7 +168,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
     end
   end
 
-
   @tag :property
   property "correct_multiple/2 satisfies properties (variant 3)" do
     check all p_values <- StreamData.term(),
@@ -192,7 +178,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "cohens_d/2 satisfies properties" do
@@ -205,7 +190,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
     end
   end
 
-
   @tag :property
   property "hedges_g/2 satisfies properties" do
     check all sample1 <- StreamData.term(),
@@ -216,7 +200,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "glass_delta/2 satisfies properties" do
@@ -229,7 +212,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
     end
   end
 
-
   @tag :property
   property "eta_squared/2 satisfies properties" do
     check all ss_between <- StreamData.term(),
@@ -240,7 +222,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "omega_squared/4 satisfies properties" do
@@ -255,7 +236,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
     end
   end
 
-
   @tag :property
   property "compute_power/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -265,7 +245,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "required_sample_size/1 satisfies properties" do

@@ -31,7 +31,6 @@ defmodule PrismaticPresales.Ma.DealPropertyTest do
     end
   end
 
-
   @tag :property
   property "new/1 satisfies properties" do
     check all attrs <- StreamData.term() do

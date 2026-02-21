@@ -31,7 +31,6 @@ defmodule PrismaticPerimeter.ThreatIntelligence.AggregatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "query_ioc/3 satisfies properties" do
     check all type <- StreamData.term(),

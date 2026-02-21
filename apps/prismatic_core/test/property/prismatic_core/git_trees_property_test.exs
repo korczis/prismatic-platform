@@ -31,7 +31,6 @@ defmodule PrismaticCore.GitTreesPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_dir/2 satisfies properties" do
     check all path <- non_empty_string(),
@@ -42,7 +41,6 @@ defmodule PrismaticCore.GitTreesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "count_files/2 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule PrismaticCore.GitTreesPropertyTest do
     end
   end
 
-
   @tag :property
   property "find_files/2 satisfies properties" do
     check all path <- non_empty_string(),
@@ -67,7 +64,6 @@ defmodule PrismaticCore.GitTreesPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_subdirs/1 satisfies properties" do
     check all path <- non_empty_string() do
@@ -78,7 +74,6 @@ defmodule PrismaticCore.GitTreesPropertyTest do
     end
   end
 
-
   @tag :property
   property "exists?/1 satisfies properties" do
     check all path <- non_empty_string() do
@@ -88,7 +83,6 @@ defmodule PrismaticCore.GitTreesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_files_batch/2 satisfies properties" do
@@ -101,7 +95,6 @@ defmodule PrismaticCore.GitTreesPropertyTest do
     end
   end
 
-
   @tag :property
   property "find_batch/2 satisfies properties" do
     check all patterns <- StreamData.term(),
@@ -112,7 +105,6 @@ defmodule PrismaticCore.GitTreesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "find_patterns_batch/2 satisfies properties" do
@@ -125,7 +117,6 @@ defmodule PrismaticCore.GitTreesPropertyTest do
     end
   end
 
-
   @tag :property
   property "count_files_batch/2 satisfies properties" do
     check all paths <- non_empty_string(),
@@ -136,7 +127,6 @@ defmodule PrismaticCore.GitTreesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "find_by_extensions/2 satisfies properties" do
@@ -155,7 +145,6 @@ defmodule PrismaticCore.GitTreesPropertyTest do
     end
   end
 
-
   @tag :property
   property "build_ast_cache/2 satisfies properties" do
     check all path <- non_empty_string(),
@@ -166,7 +155,6 @@ defmodule PrismaticCore.GitTreesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "semantic_search/3 satisfies properties" do
@@ -180,7 +168,6 @@ defmodule PrismaticCore.GitTreesPropertyTest do
     end
   end
 
-
   @tag :property
   property "detect_quality_patterns/2 satisfies properties" do
     check all cache <- StreamData.term(),
@@ -191,7 +178,6 @@ defmodule PrismaticCore.GitTreesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "instant_lookup/3 satisfies properties" do

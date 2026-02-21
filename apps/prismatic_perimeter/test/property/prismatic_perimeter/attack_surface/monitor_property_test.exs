@@ -31,7 +31,6 @@ defmodule PrismaticPerimeter.AttackSurface.MonitorPropertyTest do
     end
   end
 
-
   @tag :property
   property "stop/1 satisfies properties" do
     check all monitor_id <- non_empty_string() do
@@ -41,7 +40,6 @@ defmodule PrismaticPerimeter.AttackSurface.MonitorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "status/1 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticPerimeter.AttackSurface.MonitorPropertyTest do
     end
   end
 
-
   @tag :property
   property "discover/2 satisfies properties" do
     check all domain <- StreamData.term(),
@@ -64,7 +61,6 @@ defmodule PrismaticPerimeter.AttackSurface.MonitorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_current/1 satisfies properties" do

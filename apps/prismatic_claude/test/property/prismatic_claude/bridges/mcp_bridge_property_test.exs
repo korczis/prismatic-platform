@@ -31,7 +31,6 @@ defmodule PrismaticClaude.Bridges.McpBridgePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_evidence_status/1 satisfies properties" do
     check all session_id <- non_empty_string() do
@@ -41,7 +40,6 @@ defmodule PrismaticClaude.Bridges.McpBridgePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "verify_evidence_provenance/1 satisfies properties" do

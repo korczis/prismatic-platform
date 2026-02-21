@@ -30,7 +30,6 @@ defmodule PrismaticClaude.AiadHotReloadPropertyTest do
     end
   end
 
-
   @tag :property
   property "reload_components/2 satisfies properties" do
     check all components <- StreamData.term(),

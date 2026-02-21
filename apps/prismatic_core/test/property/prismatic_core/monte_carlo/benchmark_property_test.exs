@@ -30,7 +30,6 @@ defmodule PrismaticCore.MonteCarlo.BenchmarkPropertyTest do
     end
   end
 
-
   @tag :property
   property "run_distribution_benchmarks/1 satisfies properties" do
     check all distributions <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule PrismaticCore.MonteCarlo.BenchmarkPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "run_regression_suite/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule PrismaticCore.MonteCarlo.BenchmarkPropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_performance_report/1 satisfies properties" do
     check all results <- StreamData.term() do
@@ -62,7 +59,6 @@ defmodule PrismaticCore.MonteCarlo.BenchmarkPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "run_ci_suite/1 satisfies properties" do

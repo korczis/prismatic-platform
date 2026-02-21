@@ -33,7 +33,6 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithmsPropertyTest do
     end
   end
 
-
   @tag :property
   property "all_paths/4 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -46,7 +45,6 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithmsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "k_shortest_paths/4 satisfies properties" do
@@ -61,7 +59,6 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithmsPropertyTest do
     end
   end
 
-
   @tag :property
   property "find_cycles/3 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -74,7 +71,6 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithmsPropertyTest do
     end
   end
 
-
   @tag :property
   property "detect_all_cycles/2 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -85,7 +81,6 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithmsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "pattern_match/3 satisfies properties" do
@@ -99,7 +94,6 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithmsPropertyTest do
     end
   end
 
-
   @tag :property
   property "multi_pattern_match/3 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -111,7 +105,6 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithmsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "centrality_measures/4 satisfies properties" do
@@ -126,7 +119,6 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithmsPropertyTest do
     end
   end
 
-
   @tag :property
   property "detect_communities/2 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -137,7 +129,6 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithmsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "graph_statistics/2 satisfies properties" do

@@ -13,7 +13,7 @@ defmodule CerDeploymentTest do
   require Logger
 
   @default_base_url "http://localhost:4000"
-  @production_url "https://prismatic-prod.fly.dev"
+  @production_url "https://#{System.get_env("FLY_APP_NAME", "prismatic-prod")}.fly.dev"
   @timeout 5_000 # 5 seconds max per request
 
   # Color codes for output
@@ -392,7 +392,7 @@ if "--help" in args do
     elixir cer_deployment_test.exs [options]
 
   Options:
-    --production, --prod    Test against production (prismatic-prod.fly.dev)
+    --production, --prod    Test against production (uses FLY_APP_NAME env var)
     --url <URL>            Test against custom URL
     --help                 Show this help message
 

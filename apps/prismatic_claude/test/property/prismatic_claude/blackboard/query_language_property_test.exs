@@ -32,7 +32,6 @@ defmodule PrismaticClaude.Blackboard.QueryLanguagePropertyTest do
     end
   end
 
-
   @tag :property
   property "parse/2 satisfies properties" do
     check all query_string <- StreamData.string(:alphanumeric),
@@ -44,7 +43,6 @@ defmodule PrismaticClaude.Blackboard.QueryLanguagePropertyTest do
     end
   end
 
-
   @tag :property
   property "explain/2 satisfies properties" do
     check all query <- StreamData.term(),
@@ -55,7 +53,6 @@ defmodule PrismaticClaude.Blackboard.QueryLanguagePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_query_stats/2 satisfies properties" do

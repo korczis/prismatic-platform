@@ -30,7 +30,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.UniformPropertyTest do
     end
   end
 
-
   @tag :property
   property "sample_n/2 satisfies properties" do
     check all n <- StreamData.term(),
@@ -41,7 +40,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.UniformPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "pdf/2 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.UniformPropertyTest do
     end
   end
 
-
   @tag :property
   property "log_pdf/2 satisfies properties" do
     check all x <- StreamData.term(),
@@ -65,7 +62,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.UniformPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "cdf/2 satisfies properties" do
@@ -78,7 +74,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.UniformPropertyTest do
     end
   end
 
-
   @tag :property
   property "quantile/2 satisfies properties" do
     check all p <- StreamData.term(),
@@ -90,7 +85,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.UniformPropertyTest do
     end
   end
 
-
   @tag :property
   property "mean/1 satisfies properties" do
     check all params <- StreamData.term() do
@@ -100,7 +94,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.UniformPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "variance/1 satisfies properties" do
@@ -112,7 +105,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.UniformPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate/1 satisfies properties" do
     check all params <- StreamData.term() do
@@ -122,7 +114,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.UniformPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "skewness/1 satisfies properties" do
@@ -134,7 +125,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.UniformPropertyTest do
     end
   end
 
-
   @tag :property
   property "kurtosis/1 satisfies properties" do
     check all _params <- StreamData.term() do
@@ -144,7 +134,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.UniformPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "mode/1 satisfies properties" do
@@ -156,7 +145,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.UniformPropertyTest do
     end
   end
 
-
   @tag :property
   property "entropy/1 satisfies properties" do
     check all params <- StreamData.term() do
@@ -166,7 +154,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.UniformPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "support/1 satisfies properties" do
@@ -178,7 +165,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.UniformPropertyTest do
     end
   end
 
-
   @tag :property
   property "new/2 satisfies properties" do
     check all min <- StreamData.term(),
@@ -189,7 +175,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.UniformPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "range/1 satisfies properties" do

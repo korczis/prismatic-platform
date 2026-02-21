@@ -31,7 +31,6 @@ defmodule PrismaticCompliance.ComplianceContextPropertyTest do
     end
   end
 
-
   @tag :property
   property "assess_compliance/4 satisfies properties" do
     check all server <- StreamData.term(),
@@ -45,7 +44,6 @@ defmodule PrismaticCompliance.ComplianceContextPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_assessments/2 satisfies properties" do
     check all server <- StreamData.term(),
@@ -56,7 +54,6 @@ defmodule PrismaticCompliance.ComplianceContextPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_findings/3 satisfies properties" do
@@ -70,7 +67,6 @@ defmodule PrismaticCompliance.ComplianceContextPropertyTest do
     end
   end
 
-
   @tag :property
   property "link_to_risk/4 satisfies properties" do
     check all server <- StreamData.term(),
@@ -83,7 +79,6 @@ defmodule PrismaticCompliance.ComplianceContextPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "link_finding_to_incident/5 satisfies properties" do
@@ -99,7 +94,6 @@ defmodule PrismaticCompliance.ComplianceContextPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_compliance_dashboard/2 satisfies properties" do
     check all server <- StreamData.term(),
@@ -110,7 +104,6 @@ defmodule PrismaticCompliance.ComplianceContextPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_regulatory_deadlines/2 satisfies properties" do
@@ -123,7 +116,6 @@ defmodule PrismaticCompliance.ComplianceContextPropertyTest do
     end
   end
 
-
   @tag :property
   property "cleanup_assessments/1 satisfies properties" do
     check all server <- StreamData.term() do
@@ -133,7 +125,6 @@ defmodule PrismaticCompliance.ComplianceContextPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_compliance_statistics/1 satisfies properties" do

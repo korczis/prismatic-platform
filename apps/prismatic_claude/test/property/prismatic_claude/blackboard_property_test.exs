@@ -30,7 +30,6 @@ defmodule PrismaticClaude.BlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "record_routing_decision/2 satisfies properties" do
     check all context <- StreamData.string(:alphanumeric),
@@ -41,7 +40,6 @@ defmodule PrismaticClaude.BlackboardPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "record_agent_trace/5 satisfies properties" do
@@ -57,7 +55,6 @@ defmodule PrismaticClaude.BlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "record_response_archive/3 satisfies properties" do
     check all task_uuid <- non_empty_string(),
@@ -69,7 +66,6 @@ defmodule PrismaticClaude.BlackboardPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "record_evolution_log/4 satisfies properties" do
@@ -84,7 +80,6 @@ defmodule PrismaticClaude.BlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "record_pattern_emergence/3 satisfies properties" do
     check all pattern_type <- StreamData.term(),
@@ -97,7 +92,6 @@ defmodule PrismaticClaude.BlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "record_system_vitals/1 satisfies properties" do
     check all vitals <- StreamData.term() do
@@ -107,7 +101,6 @@ defmodule PrismaticClaude.BlackboardPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_memories/2 satisfies properties" do
@@ -120,7 +113,6 @@ defmodule PrismaticClaude.BlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "search_patterns/2 satisfies properties" do
     check all pattern_type <- StreamData.term(),
@@ -131,7 +123,6 @@ defmodule PrismaticClaude.BlackboardPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "replay_memory_pattern/2 satisfies properties" do

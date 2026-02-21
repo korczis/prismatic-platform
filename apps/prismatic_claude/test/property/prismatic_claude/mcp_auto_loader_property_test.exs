@@ -30,7 +30,6 @@ defmodule PrismaticClaude.McpAutoLoaderPropertyTest do
     end
   end
 
-
   @tag :property
   property "load_server/1 satisfies properties" do
     check all server_name <- non_empty_string() do
@@ -40,7 +39,6 @@ defmodule PrismaticClaude.McpAutoLoaderPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "toggle_server/2 satisfies properties" do

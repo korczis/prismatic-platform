@@ -32,7 +32,6 @@ defmodule Darwinization.Mendel.AdvancedCrossoverPropertyTest do
     end
   end
 
-
   @tag :property
   property "structural_crossover/3 satisfies properties" do
     check all parent1 <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule Darwinization.Mendel.AdvancedCrossoverPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "adaptive_crossover/3 satisfies properties" do
@@ -58,7 +56,6 @@ defmodule Darwinization.Mendel.AdvancedCrossoverPropertyTest do
     end
   end
 
-
   @tag :property
   property "multipoint_crossover/3 satisfies properties" do
     check all parent1 <- StreamData.term(),
@@ -70,7 +67,6 @@ defmodule Darwinization.Mendel.AdvancedCrossoverPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "order_preserving_crossover/3 satisfies properties" do
@@ -90,7 +86,6 @@ defmodule Darwinization.Mendel.AdvancedCrossoverPropertyTest do
     end
   end
 
-
   @tag :property
   property "uniform_crossover/3 satisfies properties" do
     check all parent1 <- StreamData.term(),
@@ -103,7 +98,6 @@ defmodule Darwinization.Mendel.AdvancedCrossoverPropertyTest do
     end
   end
 
-
   @tag :property
   property "single_point_crossover/3 satisfies properties" do
     check all parent1 <- StreamData.term(),
@@ -115,7 +109,6 @@ defmodule Darwinization.Mendel.AdvancedCrossoverPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_crossover_stats/3 satisfies properties" do

@@ -32,7 +32,6 @@ defmodule PrismaticCore.Auth.RateLimiterPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_rate_limit_status/3 satisfies properties" do
     check all identifier <- non_empty_string(),
@@ -45,7 +44,6 @@ defmodule PrismaticCore.Auth.RateLimiterPropertyTest do
     end
   end
 
-
   @tag :property
   property "clear_rate_limit/2 satisfies properties" do
     check all identifier <- non_empty_string(),
@@ -56,7 +54,6 @@ defmodule PrismaticCore.Auth.RateLimiterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "code_change/3 satisfies properties" do

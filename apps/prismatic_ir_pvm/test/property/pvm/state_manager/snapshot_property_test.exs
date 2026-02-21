@@ -30,7 +30,6 @@ defmodule Pvm.StateManager.SnapshotPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate/1 satisfies properties" do
     check all snapshot <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule Pvm.StateManager.SnapshotPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "validate/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule Pvm.StateManager.SnapshotPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_registers/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -63,7 +60,6 @@ defmodule Pvm.StateManager.SnapshotPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_registers/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -73,7 +69,6 @@ defmodule Pvm.StateManager.SnapshotPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "serialize/1 satisfies properties" do
@@ -85,7 +80,6 @@ defmodule Pvm.StateManager.SnapshotPropertyTest do
     end
   end
 
-
   @tag :property
   property "deserialize/1 satisfies properties" do
     check all binary <- StreamData.term() do
@@ -95,7 +89,6 @@ defmodule Pvm.StateManager.SnapshotPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "deserialize/1 satisfies properties" do
@@ -107,6 +100,15 @@ defmodule Pvm.StateManager.SnapshotPropertyTest do
     end
   end
 
+  @tag :property
+  property "compress/1 satisfies properties" do
+    check all snapshot <- StreamData.term() do
+      # Type preservation: function returns without crashing
+      result = PVM.StateManager.Snapshot.compress(snapshot)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "compress/1 satisfies properties" do
@@ -118,18 +120,6 @@ defmodule Pvm.StateManager.SnapshotPropertyTest do
     end
   end
 
-
-  @tag :property
-  property "compress/1 satisfies properties" do
-    check all snapshot <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PVM.StateManager.Snapshot.compress(snapshot)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
   @tag :property
   property "decompress/1 satisfies properties" do
     check all snapshot <- StreamData.term() do
@@ -140,7 +130,6 @@ defmodule Pvm.StateManager.SnapshotPropertyTest do
     end
   end
 
-
   @tag :property
   property "decompress/1 satisfies properties" do
     check all snapshot <- StreamData.term() do
@@ -150,7 +139,6 @@ defmodule Pvm.StateManager.SnapshotPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "size_info/1 satisfies properties" do
@@ -161,7 +149,6 @@ defmodule Pvm.StateManager.SnapshotPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "diff/2 satisfies properties" do

@@ -31,7 +31,6 @@ defmodule PrismaticCore.Auth.JwtPropertyTest do
     end
   end
 
-
   @tag :property
   property "verify_token/1 satisfies properties" do
     check all token <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule PrismaticCore.Auth.JwtPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "refresh_token/1 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticCore.Auth.JwtPropertyTest do
     end
   end
 
-
   @tag :property
   property "revoke_token/1 satisfies properties" do
     check all token <- StreamData.term() do
@@ -63,7 +60,6 @@ defmodule PrismaticCore.Auth.JwtPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "blacklisted?/1 satisfies properties" do

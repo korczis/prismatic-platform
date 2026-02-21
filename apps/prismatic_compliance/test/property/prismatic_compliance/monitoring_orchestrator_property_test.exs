@@ -31,7 +31,6 @@ defmodule PrismaticCompliance.MonitoringOrchestratorPropertyTest do
     end
   end
 
-
   @tag :property
   property "unregister_workflow/2 satisfies properties" do
     check all server <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticCompliance.MonitoringOrchestratorPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_workflows/1 satisfies properties" do
     check all server <- StreamData.term() do
@@ -53,7 +51,6 @@ defmodule PrismaticCompliance.MonitoringOrchestratorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_insights/2 satisfies properties" do
@@ -65,7 +62,6 @@ defmodule PrismaticCompliance.MonitoringOrchestratorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_insights/3 satisfies properties" do
@@ -79,7 +75,6 @@ defmodule PrismaticCompliance.MonitoringOrchestratorPropertyTest do
     end
   end
 
-
   @tag :property
   property "evaluate_workflows/1 satisfies properties" do
     check all server <- StreamData.term() do
@@ -89,7 +84,6 @@ defmodule PrismaticCompliance.MonitoringOrchestratorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "evaluate_workflows/2 satisfies properties" do
@@ -101,7 +95,6 @@ defmodule PrismaticCompliance.MonitoringOrchestratorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_execution_history/2 satisfies properties" do

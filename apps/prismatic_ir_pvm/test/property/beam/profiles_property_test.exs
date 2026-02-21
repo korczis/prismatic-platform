@@ -30,7 +30,6 @@ defmodule Beam.ProfilesPropertyTest do
     end
   end
 
-
   @tag :property
   property "new/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -41,7 +40,6 @@ defmodule Beam.ProfilesPropertyTest do
     end
   end
 
-
   @tag :property
   property "new/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -51,7 +49,6 @@ defmodule Beam.ProfilesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "allows_execution?/2 satisfies properties" do

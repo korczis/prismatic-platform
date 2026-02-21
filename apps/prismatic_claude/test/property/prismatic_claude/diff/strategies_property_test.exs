@@ -30,7 +30,6 @@ defmodule PrismaticClaude.Diff.StrategiesPropertyTest do
     end
   end
 
-
   @tag :property
   property "apply_batch_diff/2 satisfies properties" do
     check all batch_id <- non_empty_string(),
@@ -41,7 +40,6 @@ defmodule PrismaticClaude.Diff.StrategiesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_conflict_details/2 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule PrismaticClaude.Diff.StrategiesPropertyTest do
     end
   end
 
-
   @tag :property
   property "rollback_batch_diff/1 satisfies properties" do
     check all batch_id <- non_empty_string() do
@@ -64,7 +61,6 @@ defmodule PrismaticClaude.Diff.StrategiesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_pending_diffs/1 satisfies properties" do

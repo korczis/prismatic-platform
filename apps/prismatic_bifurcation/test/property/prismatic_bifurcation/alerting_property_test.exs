@@ -31,7 +31,6 @@ defmodule PrismaticBifurcation.AlertingPropertyTest do
     end
   end
 
-
   @tag :property
   property "recommend_interventions/3 satisfies properties" do
     check all detection_result <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule PrismaticBifurcation.AlertingPropertyTest do
     end
   end
 
-
   @tag :property
   property "time_to_bifurcation/2 satisfies properties" do
     check all detection_result <- StreamData.term(),
@@ -55,7 +53,6 @@ defmodule PrismaticBifurcation.AlertingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "format_alert_summary/1 satisfies properties" do

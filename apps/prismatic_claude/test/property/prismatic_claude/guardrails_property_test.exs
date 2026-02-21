@@ -31,7 +31,6 @@ defmodule PrismaticClaude.GuardrailsPropertyTest do
     end
   end
 
-
   @tag :property
   property "check_mcp/2 satisfies properties" do
     check all operation <- StreamData.float(min: 0.0, max: 1.0),

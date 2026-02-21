@@ -30,7 +30,6 @@ defmodule Beam.RegistryPropertyTest do
     end
   end
 
-
   @tag :property
   property "register_batch/1 satisfies properties" do
     check all capabilities <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule Beam.RegistryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "lookup/3 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule Beam.RegistryPropertyTest do
     end
   end
 
-
   @tag :property
   property "exists?/3 satisfies properties" do
     check all module <- StreamData.term(),
@@ -67,7 +64,6 @@ defmodule Beam.RegistryPropertyTest do
     end
   end
 
-
   @tag :property
   property "by_domain/1 satisfies properties" do
     check all domain <- StreamData.term() do
@@ -77,7 +73,6 @@ defmodule Beam.RegistryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "by_category/1 satisfies properties" do
@@ -89,7 +84,6 @@ defmodule Beam.RegistryPropertyTest do
     end
   end
 
-
   @tag :property
   property "by_performance_class/1 satisfies properties" do
     check all performance_class <- StreamData.term() do
@@ -99,7 +93,6 @@ defmodule Beam.RegistryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "query/1 satisfies properties" do

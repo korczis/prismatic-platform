@@ -48,7 +48,6 @@ defmodule PrismaticPerimeter.Core.TrustBoundaries do
   use GenServer
   require Logger
 
-
   # =============================================================================
   # Types
   # =============================================================================

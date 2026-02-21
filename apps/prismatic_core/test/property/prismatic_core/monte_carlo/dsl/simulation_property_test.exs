@@ -31,7 +31,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SimulationPropertyTest do
     end
   end
 
-
   @tag :property
   property "scenarios/2 satisfies properties" do
     check all name <- non_empty_string(),
@@ -42,7 +41,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SimulationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "sensitivity/2 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SimulationPropertyTest do
     end
   end
 
-
   @tag :property
   property "ensemble/2 satisfies properties" do
     check all name <- non_empty_string(),
@@ -67,7 +64,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SimulationPropertyTest do
     end
   end
 
-
   @tag :property
   property "execute_simulation/1 satisfies properties" do
     check all config <- StreamData.term() do
@@ -77,7 +73,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SimulationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "execute_scenarios/1 satisfies properties" do
@@ -89,7 +84,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SimulationPropertyTest do
     end
   end
 
-
   @tag :property
   property "execute_sensitivity/1 satisfies properties" do
     check all config <- StreamData.term() do
@@ -99,7 +93,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SimulationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "execute_ensemble/1 satisfies properties" do

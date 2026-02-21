@@ -30,7 +30,6 @@ defmodule PrismaticKernel.Core.KernelPropertyTest do
     end
   end
 
-
   @tag :property
   property "approve_operation/2 satisfies properties" do
     check all operation_id <- non_empty_string(),
@@ -41,7 +40,6 @@ defmodule PrismaticKernel.Core.KernelPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "reject_operation/2 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule PrismaticKernel.Core.KernelPropertyTest do
     end
   end
 
-
   @tag :property
   property "provide_input/2 satisfies properties" do
     check all operation_id <- non_empty_string(),
@@ -66,7 +63,6 @@ defmodule PrismaticKernel.Core.KernelPropertyTest do
     end
   end
 
-
   @tag :property
   property "select_option/2 satisfies properties" do
     check all operation_id <- non_empty_string(),
@@ -77,7 +73,6 @@ defmodule PrismaticKernel.Core.KernelPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "cancel_operation/1 satisfies properties" do

@@ -31,7 +31,6 @@ defmodule PrismaticCore.Bifurcation.HopfPropertyTest do
     end
   end
 
-
   @tag :property
   property "period/3 satisfies properties" do
     check all omega <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticCore.Bifurcation.HopfPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "analyze/3 satisfies properties" do
@@ -57,7 +55,6 @@ defmodule PrismaticCore.Bifurcation.HopfPropertyTest do
     end
   end
 
-
   @tag :property
   property "eigenvalues/2 satisfies properties" do
     check all mu <- StreamData.term(),
@@ -69,7 +66,6 @@ defmodule PrismaticCore.Bifurcation.HopfPropertyTest do
     end
   end
 
-
   @tag :property
   property "type_from_lyapunov/1 satisfies properties" do
     check all l1 <- StreamData.term() do
@@ -79,7 +75,6 @@ defmodule PrismaticCore.Bifurcation.HopfPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "vector_field/4 satisfies properties" do
@@ -93,7 +88,6 @@ defmodule PrismaticCore.Bifurcation.HopfPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "jacobian/4 satisfies properties" do

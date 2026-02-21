@@ -84,36 +84,19 @@ defmodule PrismaticTraits.Moral.Altruism do
 
   @doc """
 
-
   Handles the act_of_kindness event and updates trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %PrismaticTraits.Moral.Altruism{}
-
 
       iex> event = %{type: :act_of_kindness}
 
-
       iex> updated_state = PrismaticTraits.Moral.Altruism.handle_event(state, event)
-
 
       iex> is_struct(updated_state, PrismaticTraits.Moral.Altruism)
 
-
       true
-
-
-
-
 
   """
 
@@ -158,48 +141,25 @@ defmodule PrismaticTraits.Moral.Altruism do
 
   @doc """
 
-
   Generates dynamic prompt instructions based on current trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %{}
 
-
       iex> instructions = PrismaticTraits.Moral.Altruism.prompt_instructions(state)
-
 
       iex> is_binary(instructions)
 
-
       true
-
-
-
-
 
       iex> state = %{some_field: 0.8}
 
-
       iex> instructions = PrismaticTraits.Moral.Altruism.prompt_instructions(state)
-
 
       iex> String.length(instructions) > 0
 
-
       true
-
-
-
-
 
   """
 

@@ -31,6 +31,15 @@ defmodule PrismaticClaude.Runtime.AdapterPropertyTest do
     end
   end
 
+  @tag :property
+  property "build_request/1 satisfies properties" do
+    check all p <- StreamData.term() do
+      # Type preservation: function returns without crashing
+      result = Anthropic.build_request(p)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "build_request/1 satisfies properties" do
@@ -42,7 +51,6 @@ defmodule PrismaticClaude.Runtime.AdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "build_request/1 satisfies properties" do
     check all p <- StreamData.term() do
@@ -53,7 +61,6 @@ defmodule PrismaticClaude.Runtime.AdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "build_request/1 satisfies properties" do
     check all p <- StreamData.term() do
@@ -63,18 +70,6 @@ defmodule PrismaticClaude.Runtime.AdapterPropertyTest do
 
     end
   end
-
-
-  @tag :property
-  property "build_request/1 satisfies properties" do
-    check all p <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = Anthropic.build_request(p)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "dry_run/2 satisfies properties" do
@@ -87,7 +82,6 @@ defmodule PrismaticClaude.Runtime.AdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all agent <- StreamData.term(),
@@ -99,7 +93,6 @@ defmodule PrismaticClaude.Runtime.AdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "build/1 satisfies properties" do
     check all p <- StreamData.term() do
@@ -109,7 +102,6 @@ defmodule PrismaticClaude.Runtime.AdapterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "base_payload/1 satisfies properties" do
@@ -121,7 +113,6 @@ defmodule PrismaticClaude.Runtime.AdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "prompt/1 satisfies properties" do
     check all p <- StreamData.term() do
@@ -131,7 +122,6 @@ defmodule PrismaticClaude.Runtime.AdapterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "render_user/2 satisfies properties" do
@@ -144,7 +134,6 @@ defmodule PrismaticClaude.Runtime.AdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "call/1 satisfies properties" do
     check all req <- StreamData.term() do
@@ -155,7 +144,6 @@ defmodule PrismaticClaude.Runtime.AdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "build/1 satisfies properties" do
     check all p <- StreamData.term() do
@@ -165,7 +153,6 @@ defmodule PrismaticClaude.Runtime.AdapterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "call/1 satisfies properties" do
@@ -177,7 +164,6 @@ defmodule PrismaticClaude.Runtime.AdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "build/1 satisfies properties" do
     check all p <- StreamData.term() do
@@ -187,7 +173,6 @@ defmodule PrismaticClaude.Runtime.AdapterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "call/1 satisfies properties" do
@@ -199,7 +184,6 @@ defmodule PrismaticClaude.Runtime.AdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "build/1 satisfies properties" do
     check all p <- StreamData.term() do
@@ -210,7 +194,6 @@ defmodule PrismaticClaude.Runtime.AdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "call/1 satisfies properties" do
     check all _req <- StreamData.term() do
@@ -220,7 +203,6 @@ defmodule PrismaticClaude.Runtime.AdapterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "http_post_json/3 satisfies properties" do

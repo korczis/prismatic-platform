@@ -30,7 +30,6 @@ defmodule Ir.InvariantsPropertyTest do
     end
   end
 
-
   @tag :property
   property "check_structural/1 satisfies properties" do
     check all ir_case <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule Ir.InvariantsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "check_semantic/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule Ir.InvariantsPropertyTest do
     end
   end
 
-
   @tag :property
   property "check_flow/1 satisfies properties" do
     check all ir_case <- StreamData.term() do
@@ -62,7 +59,6 @@ defmodule Ir.InvariantsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "acyclic?/1 satisfies properties" do
@@ -74,7 +70,6 @@ defmodule Ir.InvariantsPropertyTest do
     end
   end
 
-
   @tag :property
   property "well_typed?/1 satisfies properties" do
     check all ir_case <- StreamData.term() do
@@ -84,7 +79,6 @@ defmodule Ir.InvariantsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "no_dangling_refs?/1 satisfies properties" do
@@ -96,7 +90,6 @@ defmodule Ir.InvariantsPropertyTest do
     end
   end
 
-
   @tag :property
   property "no_dead_nodes?/1 satisfies properties" do
     check all ir_case <- StreamData.term() do
@@ -106,7 +99,6 @@ defmodule Ir.InvariantsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "all_inputs_satisfied?/1 satisfies properties" do
@@ -118,6 +110,15 @@ defmodule Ir.InvariantsPropertyTest do
     end
   end
 
+  @tag :property
+  property "describe_invariant/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = IR.Invariants.describe_invariant(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "describe_invariant/1 satisfies properties" do
@@ -129,6 +130,15 @@ defmodule Ir.InvariantsPropertyTest do
     end
   end
 
+  @tag :property
+  property "describe_invariant/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = IR.Invariants.describe_invariant(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "describe_invariant/1 satisfies properties" do
@@ -140,6 +150,15 @@ defmodule Ir.InvariantsPropertyTest do
     end
   end
 
+  @tag :property
+  property "describe_invariant/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = IR.Invariants.describe_invariant(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "describe_invariant/1 satisfies properties" do
@@ -151,7 +170,6 @@ defmodule Ir.InvariantsPropertyTest do
     end
   end
 
-
   @tag :property
   property "describe_invariant/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -162,7 +180,6 @@ defmodule Ir.InvariantsPropertyTest do
     end
   end
 
-
   @tag :property
   property "describe_invariant/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -172,40 +189,6 @@ defmodule Ir.InvariantsPropertyTest do
 
     end
   end
-
-
-  @tag :property
-  property "describe_invariant/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = IR.Invariants.describe_invariant(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "describe_invariant/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = IR.Invariants.describe_invariant(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "describe_invariant/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = IR.Invariants.describe_invariant(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "describe_invariant/1 satisfies properties" do

@@ -30,7 +30,6 @@ defmodule Pvm.Scheduler.CostBudgetPropertyTest do
     end
   end
 
-
   @tag :property
   property "check_instruction/2 satisfies properties" do
     check all budget <- StreamData.term(),
@@ -41,7 +40,6 @@ defmodule Pvm.Scheduler.CostBudgetPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "record_cost/2 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule Pvm.Scheduler.CostBudgetPropertyTest do
     end
   end
 
-
   @tag :property
   property "remaining_percentage/1 satisfies properties" do
     check all budget <- StreamData.term() do
@@ -64,7 +61,6 @@ defmodule Pvm.Scheduler.CostBudgetPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "calculate_priority_modifier/2 satisfies properties" do
@@ -76,7 +72,6 @@ defmodule Pvm.Scheduler.CostBudgetPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "reorder_by_cost_efficiency/2 satisfies properties" do
@@ -94,7 +89,6 @@ defmodule Pvm.Scheduler.CostBudgetPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "status/1 satisfies properties" do

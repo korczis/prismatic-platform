@@ -30,7 +30,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.PerformanceChartsPropertyTest d
     end
   end
 
-
   @tag :property
   property "convergence_chart/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -40,7 +39,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.PerformanceChartsPropertyTest d
 
     end
   end
-
 
   @tag :property
   property "distribution_chart/1 satisfies properties" do

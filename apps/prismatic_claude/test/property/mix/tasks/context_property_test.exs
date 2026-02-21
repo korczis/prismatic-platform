@@ -30,6 +30,15 @@ defmodule Mix.Tasks.ContextPropertyTest do
     end
   end
 
+  @tag :property
+  property "run/1 satisfies properties" do
+    check all args <- StreamData.term() do
+      # Type preservation: function returns without crashing
+      result = Mix.Tasks.Context.Benchmark.run(args)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "run/1 satisfies properties" do
@@ -41,6 +50,15 @@ defmodule Mix.Tasks.ContextPropertyTest do
     end
   end
 
+  @tag :property
+  property "run/1 satisfies properties" do
+    check all args <- StreamData.term() do
+      # Type preservation: function returns without crashing
+      result = Mix.Tasks.Context.Benchmark.run(args)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "run/1 satisfies properties" do
@@ -52,7 +70,6 @@ defmodule Mix.Tasks.ContextPropertyTest do
     end
   end
 
-
   @tag :property
   property "run/1 satisfies properties" do
     check all args <- StreamData.term() do
@@ -62,29 +79,6 @@ defmodule Mix.Tasks.ContextPropertyTest do
 
     end
   end
-
-
-  @tag :property
-  property "run/1 satisfies properties" do
-    check all args <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = Mix.Tasks.Context.Benchmark.run(args)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "run/1 satisfies properties" do
-    check all args <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = Mix.Tasks.Context.Benchmark.run(args)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "run/1 satisfies properties" do

@@ -31,7 +31,6 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessorPropertyTest do
     end
   end
 
-
   @tag :property
   property "select_edge_node/1 satisfies properties" do
     check all client_location <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "sync_to_global/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_sync_status/1 satisfies properties" do

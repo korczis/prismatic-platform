@@ -28,7 +28,6 @@ defmodule PrismaticBrowser.EvidencePropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_evidence_report/1 satisfies properties" do
     check all case_id <- non_empty_string() do

@@ -31,7 +31,6 @@ defmodule Pvm.ProcessPool.ResourceManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "release_resource/3 satisfies properties" do
     check all pool_name <- non_empty_string(),
@@ -44,7 +43,6 @@ defmodule Pvm.ProcessPool.ResourceManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_usage/1 satisfies properties" do
     check all pool_name <- non_empty_string() do
@@ -54,7 +52,6 @@ defmodule Pvm.ProcessPool.ResourceManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_health/1 satisfies properties" do
@@ -66,7 +63,6 @@ defmodule Pvm.ProcessPool.ResourceManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "add_resource_pool/3 satisfies properties" do
     check all pool_name <- non_empty_string(),
@@ -76,10 +72,8 @@ defmodule Pvm.ProcessPool.ResourceManagerPropertyTest do
       result = State.add_resource_pool(pool_name, resource_type, config)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "with_resource/3 satisfies properties" do

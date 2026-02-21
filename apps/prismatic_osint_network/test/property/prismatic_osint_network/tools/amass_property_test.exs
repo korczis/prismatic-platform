@@ -31,7 +31,6 @@ defmodule PrismaticOsintNetwork.Tools.AmassPropertyTest do
     end
   end
 
-
   @tag :property
   property "enum/2 satisfies properties" do
     check all domain <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule PrismaticOsintNetwork.Tools.AmassPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "intel/2 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule PrismaticOsintNetwork.Tools.AmassPropertyTest do
     end
   end
 
-
   @tag :property
   property "parse_output/1 satisfies properties" do
     check all output <- StreamData.term() do
@@ -65,7 +62,6 @@ defmodule PrismaticOsintNetwork.Tools.AmassPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "report/1 satisfies properties" do

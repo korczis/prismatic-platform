@@ -32,7 +32,6 @@ defmodule PrismaticPerimeterCore.TelemetryPropertyTest do
     end
   end
 
-
   @tag :property
   property "emit/3 satisfies properties" do
     check all event_name <- non_empty_string(),
@@ -45,7 +44,6 @@ defmodule PrismaticPerimeterCore.TelemetryPropertyTest do
     end
   end
 
-
   @tag :property
   property "execute/3 satisfies properties" do
     check all event_name <- non_empty_string(),
@@ -58,7 +56,6 @@ defmodule PrismaticPerimeterCore.TelemetryPropertyTest do
     end
   end
 
-
   @tag :property
   property "execute/3 satisfies properties" do
     check all event_name <- non_empty_string(),
@@ -70,7 +67,6 @@ defmodule PrismaticPerimeterCore.TelemetryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "register_metric/1 satisfies properties" do
@@ -82,7 +78,6 @@ defmodule PrismaticPerimeterCore.TelemetryPropertyTest do
     end
   end
 
-
   @tag :property
   property "increment_counter/2 satisfies properties" do
     check all metric_name <- non_empty_string(),
@@ -93,7 +88,6 @@ defmodule PrismaticPerimeterCore.TelemetryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "set_gauge/3 satisfies properties" do
@@ -107,7 +101,6 @@ defmodule PrismaticPerimeterCore.TelemetryPropertyTest do
     end
   end
 
-
   @tag :property
   property "timing/3 satisfies properties" do
     check all metric_name <- non_empty_string(),
@@ -119,7 +112,6 @@ defmodule PrismaticPerimeterCore.TelemetryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "histogram/3 satisfies properties" do
@@ -133,7 +125,6 @@ defmodule PrismaticPerimeterCore.TelemetryPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_metrics/1 satisfies properties" do
     check all metric_name <- non_empty_string() do
@@ -143,7 +134,6 @@ defmodule PrismaticPerimeterCore.TelemetryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "register_handler/3 satisfies properties" do
@@ -156,7 +146,6 @@ defmodule PrismaticPerimeterCore.TelemetryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "unregister_handler/1 satisfies properties" do

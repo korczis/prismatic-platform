@@ -31,7 +31,6 @@ defmodule PrismaticPresales.Ma.ValuationEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "calculate_dcf/3 satisfies properties" do
     check all financial_data <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule PrismaticPresales.Ma.ValuationEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "calculate_multiples_valuation/1 satisfies properties" do
     check all financial_data <- StreamData.term() do
@@ -55,7 +53,6 @@ defmodule PrismaticPresales.Ma.ValuationEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "calculate_precedent_transactions/1 satisfies properties" do
     check all financial_data <- StreamData.term() do
@@ -65,7 +62,6 @@ defmodule PrismaticPresales.Ma.ValuationEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "sensitivity_analysis/2 satisfies properties" do

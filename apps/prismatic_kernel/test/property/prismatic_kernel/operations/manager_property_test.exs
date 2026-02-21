@@ -30,7 +30,6 @@ defmodule PrismaticKernel.Operations.ManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_operation_history/1 satisfies properties" do
     check all limit <- positive_integer() do
@@ -41,7 +40,6 @@ defmodule PrismaticKernel.Operations.ManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "cancel_operation/1 satisfies properties" do
     check all operation_id <- non_empty_string() do
@@ -51,7 +49,6 @@ defmodule PrismaticKernel.Operations.ManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "approve_operation/2 satisfies properties" do

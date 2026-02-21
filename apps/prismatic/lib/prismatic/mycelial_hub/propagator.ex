@@ -587,7 +587,6 @@ defmodule Prismatic.MycelialHub.Propagator do
           required: false
           type: "string"
 
-
       metadata:
         category: "mcp_generated"
         priority: "normal"
@@ -606,13 +605,11 @@ defmodule Prismatic.MycelialHub.Propagator do
 
     - **$1** (arg1): Optional argument for command execution
 
-
     ## Usage Examples
 
     ```bash
     #{command_name} "Execute operation"
     ```
-
 
     ## Original Documentation
 

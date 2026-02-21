@@ -32,7 +32,6 @@ defmodule PrismaticStorage.Duckdb.TelemetryPropertyTest do
     end
   end
 
-
   @tag :property
   property "instrument_api_operation/3 satisfies properties" do
     check all operation <- StreamData.float(min: 0.0, max: 1.0),
@@ -44,7 +43,6 @@ defmodule PrismaticStorage.Duckdb.TelemetryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "instrument_search/2 satisfies properties" do

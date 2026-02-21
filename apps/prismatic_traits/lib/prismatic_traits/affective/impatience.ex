@@ -85,36 +85,19 @@ defmodule PrismaticTraits.Affective.Impatience do
 
   @doc """
 
-
   Handles the quick_resolution_needed event and updates trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %PrismaticTraits.Affective.Impatience{}
-
 
       iex> event = %{type: :quick_resolution_needed}
 
-
       iex> updated_state = PrismaticTraits.Affective.Impatience.handle_event(state, event)
-
 
       iex> is_struct(updated_state, PrismaticTraits.Affective.Impatience)
 
-
       true
-
-
-
-
 
   """
 
@@ -159,48 +142,25 @@ defmodule PrismaticTraits.Affective.Impatience do
 
   @doc """
 
-
   Generates dynamic prompt instructions based on current trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %{}
 
-
       iex> instructions = PrismaticTraits.Affective.Impatience.prompt_instructions(state)
-
 
       iex> is_binary(instructions)
 
-
       true
-
-
-
-
 
       iex> state = %{some_field: 0.8}
 
-
       iex> instructions = PrismaticTraits.Affective.Impatience.prompt_instructions(state)
-
 
       iex> String.length(instructions) > 0
 
-
       true
-
-
-
-
 
   """
 

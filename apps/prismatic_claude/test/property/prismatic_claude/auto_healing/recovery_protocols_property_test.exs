@@ -31,7 +31,6 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocolsPropertyTest do
     end
   end
 
-
   @tag :property
   property "recoverable?/1 satisfies properties" do
     check all component <- StreamData.term() do
@@ -42,7 +41,6 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocolsPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_success_rate/1 satisfies properties" do
     check all component <- StreamData.term() do
@@ -52,7 +50,6 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocolsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "register_protocol/2 satisfies properties" do

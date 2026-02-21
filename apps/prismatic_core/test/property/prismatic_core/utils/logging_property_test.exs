@@ -32,7 +32,6 @@ defmodule PrismaticCore.Utils.LoggingPropertyTest do
     end
   end
 
-
   @tag :property
   property "warn/2 satisfies properties" do
     check all msg <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticCore.Utils.LoggingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "error/2 satisfies properties" do
@@ -56,7 +54,6 @@ defmodule PrismaticCore.Utils.LoggingPropertyTest do
     end
   end
 
-
   @tag :property
   property "info/2 satisfies properties" do
     check all msg <- StreamData.term(),
@@ -67,7 +64,6 @@ defmodule PrismaticCore.Utils.LoggingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "debug/2 satisfies properties" do
@@ -80,7 +76,6 @@ defmodule PrismaticCore.Utils.LoggingPropertyTest do
     end
   end
 
-
   @tag :property
   property "with_context/2 satisfies properties" do
     check all context <- StreamData.string(:alphanumeric),
@@ -91,7 +86,6 @@ defmodule PrismaticCore.Utils.LoggingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "measure/2 satisfies properties" do
@@ -104,7 +98,6 @@ defmodule PrismaticCore.Utils.LoggingPropertyTest do
     end
   end
 
-
   @tag :property
   property "log_exception/3 satisfies properties" do
     check all exception <- StreamData.term(),
@@ -116,7 +109,6 @@ defmodule PrismaticCore.Utils.LoggingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "log_operation/3 satisfies properties" do

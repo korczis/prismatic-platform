@@ -30,6 +30,16 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
     end
   end
 
+  @tag :property
+  property "all/2 satisfies properties" do
+    check all queryable <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term()) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.Repo.all(queryable, opts)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "all/2 satisfies properties" do
@@ -42,7 +52,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
     end
   end
 
-
   @tag :property
   property "all/2 satisfies properties" do
     check all queryable <- StreamData.term(),
@@ -54,18 +63,16 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
     end
   end
 
-
   @tag :property
-  property "all/2 satisfies properties" do
+  property "one/2 satisfies properties" do
     check all queryable <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticClaude.Repo.all(queryable, opts)
+      result = PrismaticClaude.Repo.one(queryable, opts)
       assert result != nil or is_nil(result)
 
     end
   end
-
 
   @tag :property
   property "one/2 satisfies properties" do
@@ -78,7 +85,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
     end
   end
 
-
   @tag :property
   property "one/2 satisfies properties" do
     check all queryable <- StreamData.term(),
@@ -89,19 +95,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
 
     end
   end
-
-
-  @tag :property
-  property "one/2 satisfies properties" do
-    check all queryable <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.Repo.one(queryable, opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "get/3 satisfies properties" do
@@ -115,7 +108,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
     end
   end
 
-
   @tag :property
   property "get/3 satisfies properties" do
     check all queryable <- StreamData.term(),
@@ -128,7 +120,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
     end
   end
 
-
   @tag :property
   property "get/3 satisfies properties" do
     check all queryable <- StreamData.term(),
@@ -140,7 +131,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get!/3 satisfies properties" do
@@ -154,6 +144,17 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
     end
   end
 
+  @tag :property
+  property "get_by/3 satisfies properties" do
+    check all queryable <- StreamData.term(),
+            clauses <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term()) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.Repo.get_by(queryable, clauses, opts)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "get_by/3 satisfies properties" do
@@ -167,7 +168,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_by/3 satisfies properties" do
     check all queryable <- StreamData.term(),
@@ -179,20 +179,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
 
     end
   end
-
-
-  @tag :property
-  property "get_by/3 satisfies properties" do
-    check all queryable <- StreamData.term(),
-            clauses <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.Repo.get_by(queryable, clauses, opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "insert/2 satisfies properties" do
@@ -205,7 +191,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
     end
   end
 
-
   @tag :property
   property "insert/2 satisfies properties" do
     check all struct_or_changeset <- StreamData.term(),
@@ -216,7 +201,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "insert!/2 satisfies properties" do
@@ -229,7 +213,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
     end
   end
 
-
   @tag :property
   property "update/2 satisfies properties" do
     check all changeset <- StreamData.term(),
@@ -241,7 +224,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
     end
   end
 
-
   @tag :property
   property "update/2 satisfies properties" do
     check all changeset <- StreamData.term(),
@@ -252,7 +234,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "update!/2 satisfies properties" do
@@ -265,7 +246,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
     end
   end
 
-
   @tag :property
   property "delete/2 satisfies properties" do
     check all struct_or_changeset <- StreamData.term(),
@@ -277,7 +257,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
     end
   end
 
-
   @tag :property
   property "delete/2 satisfies properties" do
     check all struct_or_changeset <- StreamData.term(),
@@ -288,7 +267,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "delete!/2 satisfies properties" do
@@ -301,6 +279,17 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
     end
   end
 
+  @tag :property
+  property "aggregate/3 satisfies properties" do
+    check all queryable <- StreamData.term(),
+            aggregate <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term()) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.Repo.aggregate(queryable, aggregate, opts)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "aggregate/3 satisfies properties" do
@@ -314,7 +303,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
     end
   end
 
-
   @tag :property
   property "aggregate/3 satisfies properties" do
     check all queryable <- StreamData.term(),
@@ -326,20 +314,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
 
     end
   end
-
-
-  @tag :property
-  property "aggregate/3 satisfies properties" do
-    check all queryable <- StreamData.term(),
-            aggregate <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.Repo.aggregate(queryable, aggregate, opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "transaction/2 satisfies properties" do
@@ -352,7 +326,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
     end
   end
 
-
   @tag :property
   property "transaction/2 satisfies properties" do
     check all fun <- StreamData.term(),
@@ -363,7 +336,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "transaction/2 satisfies properties" do
@@ -376,6 +348,17 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
     end
   end
 
+  @tag :property
+  property "preload/3 satisfies properties" do
+    check all struct_or_structs <- StreamData.term(),
+            preloads <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term()) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.Repo.preload(struct_or_structs, preloads, opts)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "preload/3 satisfies properties" do
@@ -389,20 +372,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
     end
   end
 
-
-  @tag :property
-  property "preload/3 satisfies properties" do
-    check all struct_or_structs <- StreamData.term(),
-            preloads <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.Repo.preload(struct_or_structs, preloads, opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
   @tag :property
   property "exists?/2 satisfies properties" do
     check all queryable <- StreamData.term(),
@@ -414,7 +383,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
     end
   end
 
-
   @tag :property
   property "exists?/2 satisfies properties" do
     check all queryable <- StreamData.term(),
@@ -425,7 +393,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeRepoPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "exists?/2 satisfies properties" do

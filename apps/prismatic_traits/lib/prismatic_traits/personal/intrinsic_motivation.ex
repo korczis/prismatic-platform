@@ -84,36 +84,19 @@ defmodule PrismaticTraits.Personal.IntrinsicMotivation do
 
   @doc """
 
-
   Handles the success_achievement event and updates trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %PrismaticTraits.Personal.IntrinsicMotivation{}
-
 
       iex> event = %{type: :success_achievement}
 
-
       iex> updated_state = PrismaticTraits.Personal.IntrinsicMotivation.handle_event(state, event)
-
 
       iex> is_struct(updated_state, PrismaticTraits.Personal.IntrinsicMotivation)
 
-
       true
-
-
-
-
 
   """
 
@@ -158,48 +141,25 @@ defmodule PrismaticTraits.Personal.IntrinsicMotivation do
 
   @doc """
 
-
   Generates dynamic prompt instructions based on current trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %{}
 
-
       iex> instructions = PrismaticTraits.Personal.IntrinsicMotivation.prompt_instructions(state)
-
 
       iex> is_binary(instructions)
 
-
       true
-
-
-
-
 
       iex> state = %{some_field: 0.8}
 
-
       iex> instructions = PrismaticTraits.Personal.IntrinsicMotivation.prompt_instructions(state)
-
 
       iex> String.length(instructions) > 0
 
-
       true
-
-
-
-
 
   """
 

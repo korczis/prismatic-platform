@@ -30,7 +30,6 @@ defmodule PrismaticClaude.SessionContext.TransparentLoaderPropertyTest do
     end
   end
 
-
   @tag :property
   property "save/3 satisfies properties" do
     check all session_id <- non_empty_string(),
@@ -43,7 +42,6 @@ defmodule PrismaticClaude.SessionContext.TransparentLoaderPropertyTest do
     end
   end
 
-
   @tag :property
   property "metadata/1 satisfies properties" do
     check all session_id <- non_empty_string() do
@@ -54,7 +52,6 @@ defmodule PrismaticClaude.SessionContext.TransparentLoaderPropertyTest do
     end
   end
 
-
   @tag :property
   property "list/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -64,7 +61,6 @@ defmodule PrismaticClaude.SessionContext.TransparentLoaderPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "preload_cache/1 satisfies properties" do

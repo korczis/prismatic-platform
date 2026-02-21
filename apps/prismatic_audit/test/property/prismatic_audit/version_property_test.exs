@@ -31,7 +31,6 @@ defmodule PrismaticAudit.VersionPropertyTest do
     end
   end
 
-
   @tag :property
   property "build/3 satisfies properties" do
     check all changeset <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule PrismaticAudit.VersionPropertyTest do
     end
   end
 
-
   @tag :property
   property "build_delete/2 satisfies properties" do
     check all model <- StreamData.term(),
@@ -56,7 +54,6 @@ defmodule PrismaticAudit.VersionPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_versions/1 satisfies properties" do
     check all model <- StreamData.term() do
@@ -66,7 +63,6 @@ defmodule PrismaticAudit.VersionPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_version/1 satisfies properties" do
@@ -78,7 +74,6 @@ defmodule PrismaticAudit.VersionPropertyTest do
     end
   end
 
-
   @tag :property
   property "first_version/1 satisfies properties" do
     check all model <- StreamData.term() do
@@ -89,7 +84,6 @@ defmodule PrismaticAudit.VersionPropertyTest do
     end
   end
 
-
   @tag :property
   property "current_version/1 satisfies properties" do
     check all model <- StreamData.term() do
@@ -99,7 +93,6 @@ defmodule PrismaticAudit.VersionPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "version_at/2 satisfies properties" do
@@ -112,7 +105,6 @@ defmodule PrismaticAudit.VersionPropertyTest do
     end
   end
 
-
   @tag :property
   property "query_versions/2 satisfies properties" do
     check all schema <- StreamData.term(),
@@ -123,7 +115,6 @@ defmodule PrismaticAudit.VersionPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "audit_trail/2 satisfies properties" do
@@ -136,7 +127,6 @@ defmodule PrismaticAudit.VersionPropertyTest do
     end
   end
 
-
   @tag :property
   property "diff/2 satisfies properties" do
     check all v1 <- StreamData.term(),
@@ -148,14 +138,12 @@ defmodule PrismaticAudit.VersionPropertyTest do
     end
   end
 
-
   @tag :property
   property "to_map/1 satisfies properties" do
     check all version <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = PrismaticAudit.Version.to_map(version)
       assert result != nil or is_nil(result)
-
 
     end
   end

@@ -30,7 +30,6 @@ defmodule PrismaticTracking.Privacy.AnalyzerPropertyTest do
     end
   end
 
-
   @tag :property
   property "evaluate_privacy_protection/1 satisfies properties" do
     check all session_id <- non_empty_string() do
@@ -41,7 +40,6 @@ defmodule PrismaticTracking.Privacy.AnalyzerPropertyTest do
     end
   end
 
-
   @tag :property
   property "detect_vpn_leaks/1 satisfies properties" do
     check all session_id <- non_empty_string() do
@@ -51,7 +49,6 @@ defmodule PrismaticTracking.Privacy.AnalyzerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "test_dns_leaks/1 satisfies properties" do

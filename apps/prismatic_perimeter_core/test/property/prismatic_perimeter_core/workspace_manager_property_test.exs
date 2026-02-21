@@ -30,7 +30,6 @@ defmodule PrismaticPerimeterCore.WorkspaceManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_status/1 satisfies properties" do
     check all workspace_id <- non_empty_string() do
@@ -40,7 +39,6 @@ defmodule PrismaticPerimeterCore.WorkspaceManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "suspend/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule PrismaticPerimeterCore.WorkspaceManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "resume/1 satisfies properties" do
     check all workspace_id <- non_empty_string() do
@@ -63,7 +60,6 @@ defmodule PrismaticPerimeterCore.WorkspaceManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "destroy/1 satisfies properties" do
     check all workspace_id <- non_empty_string() do
@@ -73,7 +69,6 @@ defmodule PrismaticPerimeterCore.WorkspaceManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "replay_session/2 satisfies properties" do

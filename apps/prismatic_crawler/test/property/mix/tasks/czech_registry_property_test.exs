@@ -30,7 +30,6 @@ defmodule Mix.Tasks.CzechRegistryPropertyTest do
     end
   end
 
-
   @tag :property
   property "run/1 satisfies properties" do
     check all arg <- StreamData.list_of(StreamData.term()) do
@@ -40,7 +39,6 @@ defmodule Mix.Tasks.CzechRegistryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "run/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule Mix.Tasks.CzechRegistryPropertyTest do
     end
   end
 
-
   @tag :property
   property "run/1 satisfies properties" do
     check all arg <- StreamData.list_of(StreamData.term()) do
@@ -62,7 +59,6 @@ defmodule Mix.Tasks.CzechRegistryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "run/1 satisfies properties" do
@@ -74,7 +70,6 @@ defmodule Mix.Tasks.CzechRegistryPropertyTest do
     end
   end
 
-
   @tag :property
   property "run/1 satisfies properties" do
     check all arg <- StreamData.list_of(StreamData.term()) do
@@ -85,7 +80,6 @@ defmodule Mix.Tasks.CzechRegistryPropertyTest do
     end
   end
 
-
   @tag :property
   property "run/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -95,7 +89,6 @@ defmodule Mix.Tasks.CzechRegistryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "run/1 satisfies properties" do

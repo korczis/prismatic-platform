@@ -32,7 +32,6 @@ defmodule Prismatic.Kernel.EventStorePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_event/1 satisfies properties" do
     check all event_id <- non_empty_string() do
@@ -42,7 +41,6 @@ defmodule Prismatic.Kernel.EventStorePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_events/1 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule Prismatic.Kernel.EventStorePropertyTest do
     end
   end
 
-
   @tag :property
   property "count_events/1 satisfies properties" do
     check all filter <- StreamData.term() do
@@ -64,7 +61,6 @@ defmodule Prismatic.Kernel.EventStorePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "stream_events/1 satisfies properties" do

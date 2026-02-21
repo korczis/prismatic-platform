@@ -32,7 +32,6 @@ defmodule PrismaticClaude.MendelPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_fitness_data/1 satisfies properties" do
     check all gene_id <- non_empty_string() do
@@ -43,7 +42,6 @@ defmodule PrismaticClaude.MendelPropertyTest do
     end
   end
 
-
   @tag :property
   property "add_experimental_gene/2 satisfies properties" do
     check all gene_type <- StreamData.term(),
@@ -52,10 +50,8 @@ defmodule PrismaticClaude.MendelPropertyTest do
       result = PrismaticClaude.Mendel.add_experimental_gene(gene_type, gene_data)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "get_best_gene/1 satisfies properties" do
@@ -66,7 +62,6 @@ defmodule PrismaticClaude.MendelPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_genes_by_type/1 satisfies properties" do
@@ -84,7 +79,6 @@ defmodule PrismaticClaude.MendelPropertyTest do
     end
   end
 
-
   @tag :property
   property "evolve_prompt/2 satisfies properties" do
     check all original_prompt <- StreamData.term(),
@@ -96,7 +90,6 @@ defmodule PrismaticClaude.MendelPropertyTest do
     end
   end
 
-
   @tag :property
   property "suggest_routing_strategy/1 satisfies properties" do
     check all task_context <- StreamData.string(:alphanumeric) do
@@ -106,7 +99,6 @@ defmodule PrismaticClaude.MendelPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_evolved_parameters/1 satisfies properties" do

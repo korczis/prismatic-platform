@@ -186,7 +186,6 @@ defmodule PrismaticPerimeterPropertyTest do
     end
   end
 
-
   describe "dashboard_metrics/1" do
     @tag :property
     property "returns valid metrics structure for tenant IDs" do

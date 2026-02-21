@@ -30,7 +30,6 @@ defmodule PrismaticKernel.Core.ModeManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "set_mode/2 satisfies properties" do
     check all new_mode <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule PrismaticKernel.Core.ModeManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_mode_config/1 satisfies properties" do
     check all mode <- StreamData.term() do
@@ -53,7 +51,6 @@ defmodule PrismaticKernel.Core.ModeManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_mode_history/1 satisfies properties" do
     check all limit <- positive_integer() do
@@ -63,7 +60,6 @@ defmodule PrismaticKernel.Core.ModeManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "validate_transition/2 satisfies properties" do

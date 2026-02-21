@@ -31,7 +31,6 @@ defmodule PrismaticCore.Mcp.Tools.BlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "execute_tool/2 satisfies properties (variant 2)" do
     check all tool_name <- non_empty_string(),
@@ -43,7 +42,6 @@ defmodule PrismaticCore.Mcp.Tools.BlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "tool_available?/1 satisfies properties" do
     check all tool_name <- non_empty_string() do
@@ -53,7 +51,6 @@ defmodule PrismaticCore.Mcp.Tools.BlackboardPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "validate_params/2 satisfies properties" do

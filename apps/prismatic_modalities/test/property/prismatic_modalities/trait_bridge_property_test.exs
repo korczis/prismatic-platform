@@ -30,7 +30,6 @@ defmodule PrismaticModalities.TraitBridgePropertyTest do
     end
   end
 
-
   @tag :property
   property "translate_to_modalities/2 satisfies properties" do
     check all traits <- StreamData.term(),
@@ -41,7 +40,6 @@ defmodule PrismaticModalities.TraitBridgePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "behavioral_description/3 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule PrismaticModalities.TraitBridgePropertyTest do
     end
   end
 
-
   @tag :property
   property "dominant_modalities/3 satisfies properties" do
     check all traits <- StreamData.term(),
@@ -68,7 +65,6 @@ defmodule PrismaticModalities.TraitBridgePropertyTest do
     end
   end
 
-
   @tag :property
   property "behavioral_profile/2 satisfies properties" do
     check all traits <- StreamData.term(),
@@ -79,7 +75,6 @@ defmodule PrismaticModalities.TraitBridgePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "express_in_situation/2 satisfies properties" do

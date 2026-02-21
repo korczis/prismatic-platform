@@ -31,7 +31,6 @@ defmodule Pvm.FaultModelPropertyTest do
     end
   end
 
-
   @tag :property
   property "classify_error/2 satisfies properties" do
     check all error_msg <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule Pvm.FaultModelPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "classify_error/2 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule Pvm.FaultModelPropertyTest do
     end
   end
 
-
   @tag :property
   property "recovery_strategy/1 satisfies properties" do
     check all map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term()) do
@@ -65,7 +62,6 @@ defmodule Pvm.FaultModelPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "recover/3 satisfies properties" do
@@ -79,7 +75,6 @@ defmodule Pvm.FaultModelPropertyTest do
     end
   end
 
-
   @tag :property
   property "calculate_backoff/2 satisfies properties" do
     check all retry_count <- non_neg_integer(),
@@ -91,7 +86,6 @@ defmodule Pvm.FaultModelPropertyTest do
     end
   end
 
-
   @tag :property
   property "recoverable?/1 satisfies properties" do
     check all map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term()) do
@@ -101,7 +95,6 @@ defmodule Pvm.FaultModelPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "fault_stats/1 satisfies properties" do

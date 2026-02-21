@@ -30,7 +30,6 @@ defmodule PrismaticCore.SessionContext.IrBridgePropertyTest do
     end
   end
 
-
   @tag :property
   property "snapshot_graph/3 satisfies properties" do
     check all ctx <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticCore.SessionContext.IrBridgePropertyTest do
     end
   end
 
-
   @tag :property
   property "list_snapshots/1 satisfies properties" do
     check all ctx <- StreamData.term() do
@@ -53,7 +51,6 @@ defmodule PrismaticCore.SessionContext.IrBridgePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "restore_snapshot/2 satisfies properties" do
@@ -66,7 +63,6 @@ defmodule PrismaticCore.SessionContext.IrBridgePropertyTest do
     end
   end
 
-
   @tag :property
   property "add_execution_trace/2 satisfies properties" do
     check all ctx <- StreamData.term(),
@@ -75,10 +71,8 @@ defmodule PrismaticCore.SessionContext.IrBridgePropertyTest do
       result = PrismaticCore.SessionContext.IRBridge.add_execution_trace(ctx, trace_data)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "get_execution_timeline/1 satisfies properties" do
@@ -90,7 +84,6 @@ defmodule PrismaticCore.SessionContext.IrBridgePropertyTest do
     end
   end
 
-
   @tag :property
   property "export_reasoning_audit/1 satisfies properties" do
     check all ctx <- StreamData.term() do
@@ -101,7 +94,6 @@ defmodule PrismaticCore.SessionContext.IrBridgePropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_serialization/1 satisfies properties" do
     check all ir_context <- StreamData.string(:alphanumeric) do
@@ -111,7 +103,6 @@ defmodule PrismaticCore.SessionContext.IrBridgePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "benchmark_performance/1 satisfies properties" do

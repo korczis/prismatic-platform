@@ -31,7 +31,6 @@ defmodule Llm.LmStudioClientPropertyTest do
     end
   end
 
-
   @tag :property
   property "test_connection/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -41,7 +40,6 @@ defmodule Llm.LmStudioClientPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_models/1 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule Llm.LmStudioClientPropertyTest do
     end
   end
 
-
   @tag :property
   property "current_model/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -64,7 +61,6 @@ defmodule Llm.LmStudioClientPropertyTest do
     end
   end
 
-
   @tag :property
   property "server_running?/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -74,7 +70,6 @@ defmodule Llm.LmStudioClientPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "model_loaded?/2 satisfies properties" do

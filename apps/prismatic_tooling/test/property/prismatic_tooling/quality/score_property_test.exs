@@ -30,7 +30,6 @@ defmodule PrismaticTooling.Quality.ScorePropertyTest do
     end
   end
 
-
   @tag :property
   property "calculate_gate_penalty/2 satisfies properties" do
     check all gate <- StreamData.term(),

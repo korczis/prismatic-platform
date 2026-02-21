@@ -31,7 +31,6 @@ defmodule PrismaticCrawler.Examples.LlmExtractionExamplePropertyTest do
     end
   end
 
-
   @tag :property
   property "extract_custom/3 satisfies properties" do
     check all html <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule PrismaticCrawler.Examples.LlmExtractionExamplePropertyTest do
     end
   end
 
-
   @tag :property
   property "batch_extract_ares/2 satisfies properties" do
     check all icos <- StreamData.term(),
@@ -55,7 +53,6 @@ defmodule PrismaticCrawler.Examples.LlmExtractionExamplePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "extract_with_validation/2 satisfies properties" do

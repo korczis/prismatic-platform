@@ -30,7 +30,6 @@ defmodule PrismaticCrawler.TokenBucketRateLimiterPropertyTest do
     end
   end
 
-
   @tag :property
   property "acquire_token_with_timeout/2 satisfies properties" do
     check all registry <- StreamData.term(),
@@ -41,7 +40,6 @@ defmodule PrismaticCrawler.TokenBucketRateLimiterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_status/1 satisfies properties" do

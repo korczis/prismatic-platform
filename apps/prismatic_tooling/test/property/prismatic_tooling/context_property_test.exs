@@ -30,7 +30,6 @@ defmodule PrismaticTooling.ContextPropertyTest do
     end
   end
 
-
   @tag :property
   property "check_staleness/1 satisfies properties" do
     check all context <- StreamData.string(:alphanumeric) do
@@ -41,7 +40,6 @@ defmodule PrismaticTooling.ContextPropertyTest do
     end
   end
 
-
   @tag :property
   property "restore_from_snapshot/1 satisfies properties" do
     check all snapshot <- StreamData.term() do
@@ -51,7 +49,6 @@ defmodule PrismaticTooling.ContextPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "validate_context/1 satisfies properties" do

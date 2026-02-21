@@ -86,47 +86,19 @@ defmodule PrismaticTraits.Adaptive.Flexibility do
 
   @doc """
 
-
-
   Handles the environment_change event and updates trait state.
-
-
-
-
-
-
 
   ## Examples
 
-
-
-
-
-
-
       iex> state = %PrismaticTraits.Adaptive.Flexibility{}
-
-
 
       iex> event = %{type: :environment_change}
 
-
-
       iex> updated_state = PrismaticTraits.Adaptive.Flexibility.handle_event(state, event)
-
-
 
       iex> is_struct(updated_state, PrismaticTraits.Adaptive.Flexibility)
 
-
-
       true
-
-
-
-
-
-
 
   """
 
@@ -168,63 +140,25 @@ defmodule PrismaticTraits.Adaptive.Flexibility do
 
   @doc """
 
-
-
   Generates dynamic prompt instructions based on current trait state.
-
-
-
-
-
-
 
   ## Examples
 
-
-
-
-
-
-
       iex> state = %{}
 
-
-
       iex> instructions = PrismaticTraits.Adaptive.Flexibility.prompt_instructions(state)
-
-
 
       iex> is_binary(instructions)
 
-
-
       true
-
-
-
-
-
-
 
       iex> state = %{some_field: 0.8}
 
-
-
       iex> instructions = PrismaticTraits.Adaptive.Flexibility.prompt_instructions(state)
-
-
 
       iex> String.length(instructions) > 0
 
-
-
       true
-
-
-
-
-
-
 
   """
 

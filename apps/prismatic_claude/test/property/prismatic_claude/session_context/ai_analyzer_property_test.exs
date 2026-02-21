@@ -31,7 +31,6 @@ defmodule PrismaticClaude.SessionContext.AiAnalyzerPropertyTest do
     end
   end
 
-
   @tag :property
   property "analyze_session_quality/1 satisfies properties" do
     check all session_id <- non_empty_string() do
@@ -41,7 +40,6 @@ defmodule PrismaticClaude.SessionContext.AiAnalyzerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "generate_smart_summary/2 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule PrismaticClaude.SessionContext.AiAnalyzerPropertyTest do
     end
   end
 
-
   @tag :property
   property "extract_key_insights/1 satisfies properties" do
     check all analysis <- StreamData.term() do
@@ -64,7 +61,6 @@ defmodule PrismaticClaude.SessionContext.AiAnalyzerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "extract_key_insights/1 satisfies properties" do

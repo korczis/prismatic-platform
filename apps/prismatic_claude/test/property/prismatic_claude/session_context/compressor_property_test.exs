@@ -31,7 +31,6 @@ defmodule PrismaticClaude.SessionContext.CompressorPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_preservation/3 satisfies properties" do
     check all original <- StreamData.term(),

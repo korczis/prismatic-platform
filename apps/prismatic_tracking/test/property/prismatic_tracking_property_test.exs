@@ -31,7 +31,6 @@ defmodule PrismaticTrackingPropertyTest do
     end
   end
 
-
   @tag :property
   property "detect_trackers/2 satisfies properties" do
     check all session_id <- non_empty_string(),
@@ -43,7 +42,6 @@ defmodule PrismaticTrackingPropertyTest do
     end
   end
 
-
   @tag :property
   property "calculate_privacy_score/1 satisfies properties" do
     check all session_id <- non_empty_string() do
@@ -54,7 +52,6 @@ defmodule PrismaticTrackingPropertyTest do
     end
   end
 
-
   @tag :property
   property "assess_osint_risk/1 satisfies properties" do
     check all session_id <- non_empty_string() do
@@ -64,7 +61,6 @@ defmodule PrismaticTrackingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_session_results/1 satisfies properties" do

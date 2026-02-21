@@ -30,7 +30,6 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessorPropertyTest do
     end
   end
 
-
   @tag :property
   property "process_session/1 satisfies properties" do
     check all session_data <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "migrate_session/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessorPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_node_load/1 satisfies properties" do
     check all node_id <- non_empty_string() do
@@ -63,7 +60,6 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "add_nodes/1 satisfies properties" do
@@ -75,7 +71,6 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessorPropertyTest do
     end
   end
 
-
   @tag :property
   property "process_session_remote/1 satisfies properties" do
     check all session_data <- StreamData.term() do
@@ -86,7 +81,6 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessorPropertyTest do
     end
   end
 
-
   @tag :property
   property "accept_migrated_session/1 satisfies properties" do
     check all migration_data <- StreamData.float(min: 0.0, max: 1.0) do
@@ -96,7 +90,6 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "migrate_sessions_to/2 satisfies properties" do

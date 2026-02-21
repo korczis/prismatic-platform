@@ -31,7 +31,6 @@ defmodule PrismaticClaude.Api.ReplayPropertyTest do
     end
   end
 
-
   @tag :property
   property "frame/2 satisfies properties" do
     check all request_id <- non_empty_string(),
@@ -42,7 +41,6 @@ defmodule PrismaticClaude.Api.ReplayPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "finish/2 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule PrismaticClaude.Api.ReplayPropertyTest do
     end
   end
 
-
   @tag :property
   property "get/1 satisfies properties" do
     check all request_id <- non_empty_string() do
@@ -66,7 +63,6 @@ defmodule PrismaticClaude.Api.ReplayPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_recent/1 satisfies properties" do
     check all _opts <- StreamData.keyword_of(StreamData.term()) do
@@ -76,7 +72,6 @@ defmodule PrismaticClaude.Api.ReplayPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "analyze/1 satisfies properties" do

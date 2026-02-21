@@ -33,7 +33,6 @@ defmodule PrismaticBifurcation.EpistemicPropertyTest do
     end
   end
 
-
   @tag :property
   property "confidence_collapse?/2 satisfies properties" do
     check all trajectory <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule PrismaticBifurcation.EpistemicPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "identify_frameworks/3 satisfies properties" do
@@ -58,7 +56,6 @@ defmodule PrismaticBifurcation.EpistemicPropertyTest do
     end
   end
 
-
   @tag :property
   property "narrative_coherence/3 satisfies properties" do
     check all narrative <- StreamData.term(),
@@ -70,7 +67,6 @@ defmodule PrismaticBifurcation.EpistemicPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "uncertainty_propagation/3 satisfies properties" do

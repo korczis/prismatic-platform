@@ -30,7 +30,6 @@ defmodule Darwinization.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_lineage/1 satisfies properties" do
     check all lineage_id <- non_empty_string() do
@@ -41,7 +40,6 @@ defmodule Darwinization.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "list_lineages/1 satisfies properties" do
     check all filters <- StreamData.term() do
@@ -51,7 +49,6 @@ defmodule Darwinization.StoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "put_fitness_stats/2 satisfies properties" do
@@ -64,7 +61,6 @@ defmodule Darwinization.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_fitness_stats/1 satisfies properties" do
     check all lineage_id <- non_empty_string() do
@@ -74,7 +70,6 @@ defmodule Darwinization.StoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_fitness_stats/1 satisfies properties" do

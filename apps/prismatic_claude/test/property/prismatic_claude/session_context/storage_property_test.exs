@@ -30,7 +30,6 @@ defmodule PrismaticClaude.SessionContext.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_session_by_path/1 satisfies properties" do
     check all file_path <- non_empty_string() do
@@ -47,7 +46,6 @@ defmodule PrismaticClaude.SessionContext.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "list_sessions/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -57,7 +55,6 @@ defmodule PrismaticClaude.SessionContext.StoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_sessions_by_date_range/2 satisfies properties" do
@@ -76,7 +73,6 @@ defmodule PrismaticClaude.SessionContext.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "list_sessions_by_level/1 satisfies properties" do
     check all level <- StreamData.term() do
@@ -92,7 +88,6 @@ defmodule PrismaticClaude.SessionContext.StoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_sessions_by_tags/1 satisfies properties" do
@@ -110,7 +105,6 @@ defmodule PrismaticClaude.SessionContext.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "list_sessions_by_quality/1 satisfies properties" do
     check all min_score <- StreamData.term() do
@@ -127,7 +121,6 @@ defmodule PrismaticClaude.SessionContext.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "promote_to_level_2/2 satisfies properties" do
     check all session_metadata <- StreamData.term(),
@@ -138,7 +131,6 @@ defmodule PrismaticClaude.SessionContext.StoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "promote_to_level_3/2 satisfies properties" do
@@ -151,7 +143,6 @@ defmodule PrismaticClaude.SessionContext.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "promote_to_level_4/2 satisfies properties" do
     check all session_metadata <- StreamData.term(),
@@ -163,7 +154,6 @@ defmodule PrismaticClaude.SessionContext.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_path_for_level/2 satisfies properties" do
     check all session_metadata <- StreamData.term(),
@@ -174,7 +164,6 @@ defmodule PrismaticClaude.SessionContext.StoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "generate_path_for_level/3 satisfies properties" do
@@ -188,7 +177,6 @@ defmodule PrismaticClaude.SessionContext.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_directory_for_level/1 satisfies properties" do
     check all level <- StreamData.term() do
@@ -198,7 +186,6 @@ defmodule PrismaticClaude.SessionContext.StoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "store_ir/2 satisfies properties" do
@@ -210,7 +197,6 @@ defmodule PrismaticClaude.SessionContext.StoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "load_ir/1 satisfies properties" do

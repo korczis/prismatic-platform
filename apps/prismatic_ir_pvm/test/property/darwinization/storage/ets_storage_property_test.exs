@@ -30,7 +30,6 @@ defmodule Darwinization.Storage.EtsStoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "shutdown/1 satisfies properties" do
     check all _state <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule Darwinization.Storage.EtsStoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "put_lineage/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule Darwinization.Storage.EtsStoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_lineage/2 satisfies properties" do
     check all lineage_id <- non_empty_string(),
@@ -65,7 +62,6 @@ defmodule Darwinization.Storage.EtsStoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "list_lineages/2 satisfies properties" do
     check all filters <- StreamData.term(),
@@ -76,7 +72,6 @@ defmodule Darwinization.Storage.EtsStoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "put_fitness_stats/3 satisfies properties" do
@@ -90,7 +85,6 @@ defmodule Darwinization.Storage.EtsStoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_fitness_stats/2 satisfies properties" do
     check all lineage_id <- non_empty_string(),
@@ -101,7 +95,6 @@ defmodule Darwinization.Storage.EtsStoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_fitness_stats/2 satisfies properties" do
@@ -114,7 +107,6 @@ defmodule Darwinization.Storage.EtsStoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "record_sample/2 satisfies properties" do
     check all sample <- StreamData.term(),
@@ -125,7 +117,6 @@ defmodule Darwinization.Storage.EtsStoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_samples/3 satisfies properties" do
@@ -139,7 +130,6 @@ defmodule Darwinization.Storage.EtsStoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "info/1 satisfies properties" do
     check all state <- StreamData.term() do
@@ -149,7 +139,6 @@ defmodule Darwinization.Storage.EtsStoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "count/3 satisfies properties" do
@@ -163,7 +152,6 @@ defmodule Darwinization.Storage.EtsStoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "batch_put_lineages/2 satisfies properties" do
     check all lineages <- StreamData.term(),
@@ -174,7 +162,6 @@ defmodule Darwinization.Storage.EtsStoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "batch_delete_lineages/2 satisfies properties" do

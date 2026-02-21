@@ -31,7 +31,6 @@ defmodule PrismaticModalities.VerbalCommunication.VocabularyComplexityPropertyTe
     end
   end
 
-
   @tag :property
   property "express/2 satisfies properties" do
     check all state <- StreamData.term(),

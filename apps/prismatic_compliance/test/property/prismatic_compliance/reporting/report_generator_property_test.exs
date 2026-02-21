@@ -31,7 +31,6 @@ defmodule PrismaticCompliance.Reporting.ReportGeneratorPropertyTest do
     end
   end
 
-
   @tag :property
   property "summary/2 satisfies properties" do
     check all assessment <- StreamData.term(),

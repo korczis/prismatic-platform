@@ -679,4 +679,3 @@ defmodule PrismaticCompliance.ComplianceContextTest do
   end
 end
 
-

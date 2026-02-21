@@ -31,7 +31,6 @@ defmodule Llm.IrGeneratorPropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_with_refinement/2 satisfies properties" do
     check all workflow_description <- StreamData.term(),

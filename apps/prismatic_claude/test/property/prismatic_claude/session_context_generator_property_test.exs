@@ -30,7 +30,6 @@ defmodule PrismaticClaude.SessionContextGeneratorPropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_minimal/1 satisfies properties" do
     check all params <- StreamData.term() do

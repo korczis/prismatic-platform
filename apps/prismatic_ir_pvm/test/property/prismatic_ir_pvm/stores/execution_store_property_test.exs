@@ -31,7 +31,6 @@ defmodule PrismaticIrPvm.Stores.ExecutionStorePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_execution!/3 satisfies properties" do
     check all id <- non_empty_string(),
@@ -43,7 +42,6 @@ defmodule PrismaticIrPvm.Stores.ExecutionStorePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_execution_by_execution_id/3 satisfies properties" do
@@ -63,7 +61,6 @@ defmodule PrismaticIrPvm.Stores.ExecutionStorePropertyTest do
     end
   end
 
-
   @tag :property
   property "change_execution/2 satisfies properties" do
     check all execution <- StreamData.term(),
@@ -75,7 +72,6 @@ defmodule PrismaticIrPvm.Stores.ExecutionStorePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_execution_stats/1 satisfies properties" do
     check all tenant_id <- non_empty_string() do
@@ -85,7 +81,6 @@ defmodule PrismaticIrPvm.Stores.ExecutionStorePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_executions_live/2 satisfies properties" do
@@ -98,7 +93,6 @@ defmodule PrismaticIrPvm.Stores.ExecutionStorePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_execution_detailed/1 satisfies properties" do
     check all execution_id <- non_empty_string() do
@@ -109,7 +103,6 @@ defmodule PrismaticIrPvm.Stores.ExecutionStorePropertyTest do
     end
   end
 
-
   @tag :property
   property "list_active_executions/1 satisfies properties" do
     check all tenant_id <- non_empty_string() do
@@ -119,7 +112,6 @@ defmodule PrismaticIrPvm.Stores.ExecutionStorePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_recent_for_case/3 satisfies properties" do

@@ -30,7 +30,6 @@ defmodule PrismaticClaude.SessionContext.DataAggregatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "aggregate_agents/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -40,7 +39,6 @@ defmodule PrismaticClaude.SessionContext.DataAggregatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "aggregate_quality_debt/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule PrismaticClaude.SessionContext.DataAggregatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_time_series/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -62,7 +59,6 @@ defmodule PrismaticClaude.SessionContext.DataAggregatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "aggregate_custom/1 satisfies properties" do

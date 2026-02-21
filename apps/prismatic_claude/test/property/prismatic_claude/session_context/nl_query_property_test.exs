@@ -31,7 +31,6 @@ defmodule PrismaticClaude.SessionContext.NlQueryPropertyTest do
     end
   end
 
-
   @tag :property
   property "parse_query/1 satisfies properties" do
     check all natural_query <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule PrismaticClaude.SessionContext.NlQueryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "explain_results/2 satisfies properties" do

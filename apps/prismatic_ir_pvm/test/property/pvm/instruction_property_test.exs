@@ -30,7 +30,6 @@ defmodule Pvm.InstructionPropertyTest do
     end
   end
 
-
   @tag :property
   property "from_map/1 satisfies properties" do
     check all map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term()) do
@@ -40,7 +39,6 @@ defmodule Pvm.InstructionPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "category/1 satisfies properties" do
@@ -52,6 +50,15 @@ defmodule Pvm.InstructionPropertyTest do
     end
   end
 
+  @tag :property
+  property "control_flow?/1 satisfies properties" do
+    check all arg <- StreamData.term() do
+      # Type preservation: function returns without crashing
+      result = PVM.Instruction.control_flow?(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "control_flow?/1 satisfies properties" do
@@ -63,17 +70,15 @@ defmodule Pvm.InstructionPropertyTest do
     end
   end
 
-
   @tag :property
-  property "control_flow?/1 satisfies properties" do
+  property "side_effect?/1 satisfies properties" do
     check all arg <- StreamData.term() do
       # Type preservation: function returns without crashing
-      result = PVM.Instruction.control_flow?(arg)
+      result = PVM.Instruction.side_effect?(arg)
       assert result != nil or is_nil(result)
 
     end
   end
-
 
   @tag :property
   property "side_effect?/1 satisfies properties" do
@@ -85,17 +90,15 @@ defmodule Pvm.InstructionPropertyTest do
     end
   end
 
-
   @tag :property
-  property "side_effect?/1 satisfies properties" do
+  property "parallelizable?/1 satisfies properties" do
     check all arg <- StreamData.term() do
       # Type preservation: function returns without crashing
-      result = PVM.Instruction.side_effect?(arg)
+      result = PVM.Instruction.parallelizable?(arg)
       assert result != nil or is_nil(result)
 
     end
   end
-
 
   @tag :property
   property "parallelizable?/1 satisfies properties" do
@@ -107,17 +110,15 @@ defmodule Pvm.InstructionPropertyTest do
     end
   end
 
-
   @tag :property
-  property "parallelizable?/1 satisfies properties" do
+  property "network_access?/1 satisfies properties" do
     check all arg <- StreamData.term() do
       # Type preservation: function returns without crashing
-      result = PVM.Instruction.parallelizable?(arg)
+      result = PVM.Instruction.network_access?(arg)
       assert result != nil or is_nil(result)
 
     end
   end
-
 
   @tag :property
   property "network_access?/1 satisfies properties" do
@@ -129,18 +130,6 @@ defmodule Pvm.InstructionPropertyTest do
     end
   end
 
-
-  @tag :property
-  property "network_access?/1 satisfies properties" do
-    check all arg <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PVM.Instruction.network_access?(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
   @tag :property
   property "data_transformation?/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -151,7 +140,6 @@ defmodule Pvm.InstructionPropertyTest do
     end
   end
 
-
   @tag :property
   property "data_transformation?/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -161,7 +149,6 @@ defmodule Pvm.InstructionPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "validate/1 satisfies properties" do
@@ -172,7 +159,6 @@ defmodule Pvm.InstructionPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "describe/1 satisfies properties" do

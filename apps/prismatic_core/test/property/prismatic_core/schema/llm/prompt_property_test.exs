@@ -31,7 +31,6 @@ defmodule PrismaticCore.Schema.Llm.PromptPropertyTest do
     end
   end
 
-
   @tag :property
   property "version_changeset/2 satisfies properties" do
     check all base_prompt <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule PrismaticCore.Schema.Llm.PromptPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "render/2 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule PrismaticCore.Schema.Llm.PromptPropertyTest do
     end
   end
 
-
   @tag :property
   property "extract_variables/1 satisfies properties" do
     check all template <- StreamData.term() do
@@ -66,7 +63,6 @@ defmodule PrismaticCore.Schema.Llm.PromptPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_variables_schema_data/1 satisfies properties" do
     check all variables <- StreamData.term() do
@@ -76,7 +72,6 @@ defmodule PrismaticCore.Schema.Llm.PromptPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "deterministic_id/2 satisfies properties" do

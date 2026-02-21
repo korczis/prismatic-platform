@@ -30,7 +30,6 @@ defmodule PrismaticCompliance.Schema.RequirementPropertyTest do
     end
   end
 
-
   @tag :property
   property "control_count/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule PrismaticCompliance.Schema.RequirementPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "has_satisfied_control?/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticCompliance.Schema.RequirementPropertyTest do
     end
   end
 
-
   @tag :property
   property "satisfied_controls/2 satisfies properties" do
     check all arg <- StreamData.term(),
@@ -64,7 +61,6 @@ defmodule PrismaticCompliance.Schema.RequirementPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "compliance_score/2 satisfies properties" do

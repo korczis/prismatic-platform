@@ -30,7 +30,6 @@ defmodule Hir.WorkflowPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate/1 satisfies properties" do
     check all workflow <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule Hir.WorkflowPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "compile_to_mir/1 satisfies properties" do

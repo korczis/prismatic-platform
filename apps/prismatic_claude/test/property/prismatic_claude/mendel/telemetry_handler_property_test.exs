@@ -33,7 +33,6 @@ defmodule PrismaticClaude.Mendel.TelemetryHandlerPropertyTest do
     end
   end
 
-
   @tag :property
   property "handle/4 satisfies properties" do
     check all arg <- StreamData.list_of(StreamData.term()),
@@ -46,7 +45,6 @@ defmodule PrismaticClaude.Mendel.TelemetryHandlerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "handle/4 satisfies properties" do

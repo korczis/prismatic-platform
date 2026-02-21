@@ -30,7 +30,6 @@ defmodule PrismaticCompliance.Schema.ControlPropertyTest do
     end
   end
 
-
   @tag :property
   property "satisfied_by?/2 satisfies properties" do
     check all control <- StreamData.term(),
@@ -41,7 +40,6 @@ defmodule PrismaticCompliance.Schema.ControlPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "matching_evidence/2 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule PrismaticCompliance.Schema.ControlPropertyTest do
     end
   end
 
-
   @tag :property
   property "match_score/2 satisfies properties" do
     check all arg <- StreamData.term(),
@@ -65,7 +62,6 @@ defmodule PrismaticCompliance.Schema.ControlPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "automatable?/1 satisfies properties" do

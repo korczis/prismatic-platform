@@ -31,7 +31,6 @@ defmodule PrismaticCore.Schema.ValidationResultPropertyTest do
     end
   end
 
-
   @tag :property
   property "success_changeset/7 satisfies properties" do
     check all request_id <- non_empty_string(),
@@ -48,7 +47,6 @@ defmodule PrismaticCore.Schema.ValidationResultPropertyTest do
     end
   end
 
-
   @tag :property
   property "failure_changeset/6 satisfies properties" do
     check all request_id <- non_empty_string(),
@@ -63,7 +61,6 @@ defmodule PrismaticCore.Schema.ValidationResultPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "partial_changeset/8 satisfies properties" do

@@ -30,7 +30,6 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
     end
   end
 
-
   @tag :property
   property "session_instruction?/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -41,6 +40,17 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
     end
   end
 
+  @tag :property
+  property "compile_session_node/3 satisfies properties" do
+    check all node <- StreamData.term(),
+            index <- non_neg_integer(),
+            registers <- StreamData.term() do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.compile_session_node(node, index, registers)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "compile_session_node/3 satisfies properties" do
@@ -54,6 +64,17 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
     end
   end
 
+  @tag :property
+  property "compile_session_node/3 satisfies properties" do
+    check all node <- StreamData.term(),
+            index <- non_neg_integer(),
+            registers <- StreamData.term() do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.compile_session_node(node, index, registers)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "compile_session_node/3 satisfies properties" do
@@ -67,6 +88,17 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
     end
   end
 
+  @tag :property
+  property "compile_session_node/3 satisfies properties" do
+    check all node <- StreamData.term(),
+            index <- non_neg_integer(),
+            registers <- StreamData.term() do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.compile_session_node(node, index, registers)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "compile_session_node/3 satisfies properties" do
@@ -80,6 +112,17 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
     end
   end
 
+  @tag :property
+  property "compile_session_node/3 satisfies properties" do
+    check all node <- StreamData.term(),
+            index <- non_neg_integer(),
+            registers <- StreamData.term() do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.compile_session_node(node, index, registers)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "compile_session_node/3 satisfies properties" do
@@ -93,6 +136,17 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
     end
   end
 
+  @tag :property
+  property "compile_session_node/3 satisfies properties" do
+    check all node <- StreamData.term(),
+            index <- non_neg_integer(),
+            registers <- StreamData.term() do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.compile_session_node(node, index, registers)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "compile_session_node/3 satisfies properties" do
@@ -106,6 +160,17 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
     end
   end
 
+  @tag :property
+  property "compile_session_node/3 satisfies properties" do
+    check all node <- StreamData.term(),
+            index <- non_neg_integer(),
+            registers <- StreamData.term() do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.compile_session_node(node, index, registers)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "compile_session_node/3 satisfies properties" do
@@ -119,6 +184,17 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
     end
   end
 
+  @tag :property
+  property "compile_session_node/3 satisfies properties" do
+    check all node <- StreamData.term(),
+            index <- non_neg_integer(),
+            registers <- StreamData.term() do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.compile_session_node(node, index, registers)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "compile_session_node/3 satisfies properties" do
@@ -132,6 +208,17 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
     end
   end
 
+  @tag :property
+  property "compile_session_node/3 satisfies properties" do
+    check all node <- StreamData.term(),
+            index <- non_neg_integer(),
+            registers <- StreamData.term() do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.compile_session_node(node, index, registers)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "compile_session_node/3 satisfies properties" do
@@ -145,7 +232,6 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
     end
   end
 
-
   @tag :property
   property "compile_session_node/3 satisfies properties" do
     check all node <- StreamData.term(),
@@ -158,7 +244,6 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
     end
   end
 
-
   @tag :property
   property "compile_session_node/3 satisfies properties" do
     check all node <- StreamData.term(),
@@ -170,111 +255,6 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
 
     end
   end
-
-
-  @tag :property
-  property "compile_session_node/3 satisfies properties" do
-    check all node <- StreamData.term(),
-            index <- non_neg_integer(),
-            registers <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.compile_session_node(node, index, registers)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "compile_session_node/3 satisfies properties" do
-    check all node <- StreamData.term(),
-            index <- non_neg_integer(),
-            registers <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.compile_session_node(node, index, registers)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "compile_session_node/3 satisfies properties" do
-    check all node <- StreamData.term(),
-            index <- non_neg_integer(),
-            registers <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.compile_session_node(node, index, registers)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "compile_session_node/3 satisfies properties" do
-    check all node <- StreamData.term(),
-            index <- non_neg_integer(),
-            registers <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.compile_session_node(node, index, registers)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "compile_session_node/3 satisfies properties" do
-    check all node <- StreamData.term(),
-            index <- non_neg_integer(),
-            registers <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.compile_session_node(node, index, registers)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "compile_session_node/3 satisfies properties" do
-    check all node <- StreamData.term(),
-            index <- non_neg_integer(),
-            registers <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.compile_session_node(node, index, registers)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "compile_session_node/3 satisfies properties" do
-    check all node <- StreamData.term(),
-            index <- non_neg_integer(),
-            registers <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.compile_session_node(node, index, registers)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "compile_session_node/3 satisfies properties" do
-    check all node <- StreamData.term(),
-            index <- non_neg_integer(),
-            registers <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.compile_session_node(node, index, registers)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "operation_to_op/1 satisfies properties" do
@@ -286,6 +266,15 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
     end
   end
 
+  @tag :property
+  property "operation_to_op/1 satisfies properties" do
+    check all arg <- StreamData.string(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.operation_to_op(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "operation_to_op/1 satisfies properties" do
@@ -297,6 +286,15 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
     end
   end
 
+  @tag :property
+  property "operation_to_op/1 satisfies properties" do
+    check all arg <- StreamData.string(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.operation_to_op(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "operation_to_op/1 satisfies properties" do
@@ -308,6 +306,15 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
     end
   end
 
+  @tag :property
+  property "operation_to_op/1 satisfies properties" do
+    check all arg <- StreamData.string(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.operation_to_op(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "operation_to_op/1 satisfies properties" do
@@ -319,6 +326,15 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
     end
   end
 
+  @tag :property
+  property "operation_to_op/1 satisfies properties" do
+    check all arg <- StreamData.string(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.operation_to_op(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "operation_to_op/1 satisfies properties" do
@@ -330,6 +346,15 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
     end
   end
 
+  @tag :property
+  property "operation_to_op/1 satisfies properties" do
+    check all arg <- StreamData.string(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.operation_to_op(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "operation_to_op/1 satisfies properties" do
@@ -341,6 +366,15 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
     end
   end
 
+  @tag :property
+  property "operation_to_op/1 satisfies properties" do
+    check all arg <- StreamData.string(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.operation_to_op(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "operation_to_op/1 satisfies properties" do
@@ -352,6 +386,15 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
     end
   end
 
+  @tag :property
+  property "operation_to_op/1 satisfies properties" do
+    check all arg <- StreamData.string(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.operation_to_op(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "operation_to_op/1 satisfies properties" do
@@ -363,7 +406,6 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
     end
   end
 
-
   @tag :property
   property "operation_to_op/1 satisfies properties" do
     check all arg <- StreamData.string(:alphanumeric) do
@@ -374,7 +416,6 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
     end
   end
 
-
   @tag :property
   property "operation_to_op/1 satisfies properties" do
     check all arg <- StreamData.string(:alphanumeric) do
@@ -384,84 +425,6 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
 
     end
   end
-
-
-  @tag :property
-  property "operation_to_op/1 satisfies properties" do
-    check all arg <- StreamData.string(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.operation_to_op(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "operation_to_op/1 satisfies properties" do
-    check all arg <- StreamData.string(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.operation_to_op(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "operation_to_op/1 satisfies properties" do
-    check all arg <- StreamData.string(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.operation_to_op(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "operation_to_op/1 satisfies properties" do
-    check all arg <- StreamData.string(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.operation_to_op(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "operation_to_op/1 satisfies properties" do
-    check all arg <- StreamData.string(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.operation_to_op(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "operation_to_op/1 satisfies properties" do
-    check all arg <- StreamData.string(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.operation_to_op(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "operation_to_op/1 satisfies properties" do
-    check all arg <- StreamData.string(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.PVMCompiler.Instructions.operation_to_op(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "operation_to_op/1 satisfies properties" do

@@ -31,7 +31,6 @@ defmodule PrismaticPropertyIntelligence.Ml.ValuationModelPropertyTest do
     end
   end
 
-
   @tag :property
   property "predict/2 satisfies properties" do
     check all feature_tensor <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule PrismaticPropertyIntelligence.Ml.ValuationModelPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "predict_batch/2 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule PrismaticPropertyIntelligence.Ml.ValuationModelPropertyTest do
     end
   end
 
-
   @tag :property
   property "train/2 satisfies properties" do
     check all training_data <- StreamData.term(),
@@ -66,7 +63,6 @@ defmodule PrismaticPropertyIntelligence.Ml.ValuationModelPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "load_model/1 satisfies properties" do

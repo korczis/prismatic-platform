@@ -31,7 +31,6 @@ defmodule PrismaticClaude.Mendel.LauncherPropertyTest do
     end
   end
 
-
   @tag :property
   property "launch/2 satisfies properties" do
     check all full <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticClaude.Mendel.LauncherPropertyTest do
     end
   end
 
-
   @tag :property
   property "launch/2 satisfies properties" do
     check all full <- StreamData.term(),
@@ -54,7 +52,6 @@ defmodule PrismaticClaude.Mendel.LauncherPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "launch/2 satisfies properties" do

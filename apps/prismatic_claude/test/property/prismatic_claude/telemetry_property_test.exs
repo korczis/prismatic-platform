@@ -30,7 +30,6 @@ defmodule PrismaticClaude.TelemetryPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_recent_alerts/1 satisfies properties" do
     check all limit <- positive_integer() do
@@ -40,7 +39,6 @@ defmodule PrismaticClaude.TelemetryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "record_metric/3 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticClaude.TelemetryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_metric_history/2 satisfies properties" do

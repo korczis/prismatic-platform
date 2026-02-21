@@ -31,7 +31,6 @@ defmodule PrismaticIrPvm.Schemas.TrainingDatasetPropertyTest do
     end
   end
 
-
   @tag :property
   property "add_session_changeset/4 satisfies properties" do
     check all dataset <- StreamData.term(),
@@ -41,7 +40,6 @@ defmodule PrismaticIrPvm.Schemas.TrainingDatasetPropertyTest do
       # Type preservation: function returns without crashing
       result = PrismaticIrPvm.Schemas.TrainingDataset.add_session_changeset(dataset, session_id, features, labels)
       assert result != nil or is_nil(result)
-
 
     end
   end

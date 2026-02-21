@@ -31,7 +31,6 @@ defmodule PrismaticOsintNetwork.Discovery.MethodologyPropertyTest do
     end
   end
 
-
   @tag :property
   property "passive_dns_enum/2 satisfies properties" do
     check all domain <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticOsintNetwork.Discovery.MethodologyPropertyTest do
     end
   end
 
-
   @tag :property
   property "fingerprint_services/2 satisfies properties" do
     check all hosts <- StreamData.term(),
@@ -54,7 +52,6 @@ defmodule PrismaticOsintNetwork.Discovery.MethodologyPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "calculate_attack_surface/1 satisfies properties" do

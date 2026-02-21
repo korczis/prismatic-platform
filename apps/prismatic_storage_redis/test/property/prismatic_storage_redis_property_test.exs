@@ -28,7 +28,6 @@ defmodule PrismaticStorageRedisPropertyTest do
     end
   end
 
-
   @tag :property
   property "get/3 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -40,7 +39,6 @@ defmodule PrismaticStorageRedisPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "put/4 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule PrismaticStorageRedisPropertyTest do
     end
   end
 
-
   @tag :property
   property "delete/3 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -68,7 +65,6 @@ defmodule PrismaticStorageRedisPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_key/1 satisfies properties" do
     check all key <- StreamData.term() do
@@ -79,9 +75,7 @@ defmodule PrismaticStorageRedisPropertyTest do
     end
   end
 
-
   # Removed duplicate validate_key/1 property test
-
 
   @tag :property
   property "normalize_key/1 satisfies properties" do
@@ -100,7 +94,6 @@ defmodule PrismaticStorageRedisPropertyTest do
 
   # Removed duplicate normalize_key/1 property test
 
-
   @tag :property
   property "query/2 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -111,7 +104,6 @@ defmodule PrismaticStorageRedisPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "query/3 satisfies properties" do
@@ -124,7 +116,6 @@ defmodule PrismaticStorageRedisPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "query/3 with command satisfies properties" do
@@ -140,7 +131,6 @@ defmodule PrismaticStorageRedisPropertyTest do
 
   # Removed duplicate query/3 property test
 
-
   @tag :property
   property "publish/4 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -153,7 +143,6 @@ defmodule PrismaticStorageRedisPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "subscribe/4 satisfies properties" do
@@ -168,7 +157,6 @@ defmodule PrismaticStorageRedisPropertyTest do
     end
   end
 
-
   @tag :property
   property "unsubscribe/3 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -180,7 +168,6 @@ defmodule PrismaticStorageRedisPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "lpush/4 satisfies properties" do
@@ -195,7 +182,6 @@ defmodule PrismaticStorageRedisPropertyTest do
     end
   end
 
-
   @tag :property
   property "lpop/3 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -208,7 +194,6 @@ defmodule PrismaticStorageRedisPropertyTest do
     end
   end
 
-
   @tag :property
   property "llen/3 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -220,7 +205,6 @@ defmodule PrismaticStorageRedisPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "sadd/4 satisfies properties" do
@@ -235,7 +219,6 @@ defmodule PrismaticStorageRedisPropertyTest do
     end
   end
 
-
   @tag :property
   property "smembers/3 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -248,7 +231,6 @@ defmodule PrismaticStorageRedisPropertyTest do
     end
   end
 
-
   @tag :property
   property "count/2 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -260,7 +242,6 @@ defmodule PrismaticStorageRedisPropertyTest do
     end
   end
 
-
   @tag :property
   property "stream/2 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -271,7 +252,6 @@ defmodule PrismaticStorageRedisPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "stream_into/3 satisfies properties" do
@@ -285,7 +265,6 @@ defmodule PrismaticStorageRedisPropertyTest do
     end
   end
 
-
   @tag :property
   property "transaction/3 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -298,7 +277,6 @@ defmodule PrismaticStorageRedisPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_metrics/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -308,7 +286,6 @@ defmodule PrismaticStorageRedisPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "health_check/1 satisfies properties" do

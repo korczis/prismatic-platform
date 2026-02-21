@@ -30,7 +30,6 @@ defmodule PrismaticKernel.Adr.ManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_adrs/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do

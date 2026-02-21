@@ -33,7 +33,6 @@ defmodule PrismaticTooling.Quality.CheckPropertyTest do
     end
   end
 
-
   @tag :property
   property "run_compilation/1 satisfies properties" do
     check all env <- StreamData.term() do

@@ -31,7 +31,6 @@ defmodule Archer.Patterns.UnusedAliasPropertyTest do
     end
   end
 
-
   @tag :property
   property "extract_alias_name/1 satisfies properties" do
     check all warning <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule Archer.Patterns.UnusedAliasPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "validate_fix/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule Archer.Patterns.UnusedAliasPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "fix_report/1 satisfies properties" do

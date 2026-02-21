@@ -31,7 +31,6 @@ defmodule IrPipeline.MyceliumCoordinatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "track_execution/3 satisfies properties" do
     check all lir <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule IrPipeline.MyceliumCoordinatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "complete_investigation/2 satisfies properties" do
     check all results <- StreamData.term(),
@@ -55,7 +53,6 @@ defmodule IrPipeline.MyceliumCoordinatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_resource_allocation/1 satisfies properties" do

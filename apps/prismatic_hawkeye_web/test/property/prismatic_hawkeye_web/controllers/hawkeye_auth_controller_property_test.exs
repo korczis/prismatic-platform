@@ -31,7 +31,6 @@ defmodule PrismaticHawkeyeWeb.Controllers.HawkeyeAuthControllerPropertyTest do
     end
   end
 
-
   @tag :property
   property "register/2 satisfies properties" do
     check all conn <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule PrismaticHawkeyeWeb.Controllers.HawkeyeAuthControllerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "logout/2 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule PrismaticHawkeyeWeb.Controllers.HawkeyeAuthControllerPropertyTest do
     end
   end
 
-
   @tag :property
   property "fetch_current_hawkeye_user/2 satisfies properties" do
     check all conn <- StreamData.term(),
@@ -67,7 +64,6 @@ defmodule PrismaticHawkeyeWeb.Controllers.HawkeyeAuthControllerPropertyTest do
     end
   end
 
-
   @tag :property
   property "require_hawkeye_user_auth/2 satisfies properties" do
     check all conn <- StreamData.term(),
@@ -78,7 +74,6 @@ defmodule PrismaticHawkeyeWeb.Controllers.HawkeyeAuthControllerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "redirect_if_hawkeye_user_is_authenticated/2 satisfies properties" do

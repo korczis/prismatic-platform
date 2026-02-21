@@ -32,7 +32,6 @@ defmodule Pvm.Scheduler.PriorityQueuePropertyTest do
     end
   end
 
-
   @tag :property
   property "dequeue/1 satisfies properties" do
     check all pq <- StreamData.term() do
@@ -42,7 +41,6 @@ defmodule Pvm.Scheduler.PriorityQueuePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "size/1 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule Pvm.Scheduler.PriorityQueuePropertyTest do
     end
   end
 
-
   @tag :property
   property "priority_breakdown/1 satisfies properties" do
     check all pq <- StreamData.term() do
@@ -64,7 +61,6 @@ defmodule Pvm.Scheduler.PriorityQueuePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "boost_waiting_tasks/1 satisfies properties" do

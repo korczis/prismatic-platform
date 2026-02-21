@@ -34,7 +34,6 @@ defmodule Pvm.CostModel.HistoryPropertyTest do
     end
   end
 
-
   @tag :property
   property "record_batch/1 satisfies properties" do
     check all records <- StreamData.term() do
@@ -44,7 +43,6 @@ defmodule Pvm.CostModel.HistoryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_average_cost/1 satisfies properties" do
@@ -56,7 +54,6 @@ defmodule Pvm.CostModel.HistoryPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_calibration_factor/1 satisfies properties" do
     check all instruction_op <- StreamData.term() do
@@ -66,7 +63,6 @@ defmodule Pvm.CostModel.HistoryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_history/2 satisfies properties" do

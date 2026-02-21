@@ -30,7 +30,6 @@ defmodule Llm.OsintIrGeneratorPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_osint_ir/1 satisfies properties" do
     check all ir_case <- StreamData.term() do

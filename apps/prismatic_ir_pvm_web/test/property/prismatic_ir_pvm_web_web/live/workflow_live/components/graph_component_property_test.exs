@@ -30,7 +30,6 @@ defmodule PrismaticIrPvmWebWeb.Live.WorkflowLive.Components.GraphComponentProper
     end
   end
 
-
   @tag :property
   property "update/2 satisfies properties" do
     check all assigns <- StreamData.term(),

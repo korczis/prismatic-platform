@@ -31,7 +31,6 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizerPropertyTest do
     end
   end
 
-
   @tag :property
   property "set_predictive_scaling/1 satisfies properties" do
     check all enabled <- StreamData.boolean() do
@@ -41,7 +40,6 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_historical_metrics/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "record_latency/1 satisfies properties" do

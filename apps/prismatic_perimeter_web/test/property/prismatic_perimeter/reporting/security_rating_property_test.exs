@@ -31,7 +31,6 @@ defmodule PrismaticPerimeterWeb.Reporting.SecurityRatingPropertyTest do
     end
   end
 
-
   @tag :property
   property "compare/2 satisfies properties" do
     check all domains <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule PrismaticPerimeterWeb.Reporting.SecurityRatingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "industry_benchmarks/1 satisfies properties" do

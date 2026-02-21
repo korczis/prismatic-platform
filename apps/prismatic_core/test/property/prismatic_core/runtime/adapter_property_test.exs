@@ -34,7 +34,6 @@ defmodule PrismaticCore.Runtime.AdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "step_started/5 satisfies properties" do
     check all agent_id <- non_empty_string(),
@@ -48,7 +47,6 @@ defmodule PrismaticCore.Runtime.AdapterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "step_finished/7 satisfies properties" do
@@ -66,7 +64,6 @@ defmodule PrismaticCore.Runtime.AdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "step_failed/6 satisfies properties" do
     check all agent_id <- non_empty_string(),
@@ -81,7 +78,6 @@ defmodule PrismaticCore.Runtime.AdapterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "step_retry/7 satisfies properties" do

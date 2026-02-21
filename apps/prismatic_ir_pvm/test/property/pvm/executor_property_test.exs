@@ -31,7 +31,6 @@ defmodule Pvm.ExecutorPropertyTest do
     end
   end
 
-
   @tag :property
   property "execute_with_mcp/2 satisfies properties" do
     check all program <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule Pvm.ExecutorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "dispatch_instruction/3 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule Pvm.ExecutorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "execute_mcp_call/3 satisfies properties" do

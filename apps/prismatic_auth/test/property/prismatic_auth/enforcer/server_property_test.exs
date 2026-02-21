@@ -32,7 +32,6 @@ defmodule PrismaticAuth.Enforcer.ServerPropertyTest do
     end
   end
 
-
   @tag :property
   property "add_policy/3 satisfies properties" do
     check all server <- StreamData.term(),
@@ -42,10 +41,8 @@ defmodule PrismaticAuth.Enforcer.ServerPropertyTest do
       result = PrismaticAuth.Enforcer.Server.add_policy(server, policy_type, rule)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "get_policies/2 satisfies properties" do
@@ -58,7 +55,6 @@ defmodule PrismaticAuth.Enforcer.ServerPropertyTest do
     end
   end
 
-
   @tag :property
   property "clear_policies/1 satisfies properties" do
     check all server <- StreamData.term() do
@@ -69,7 +65,6 @@ defmodule PrismaticAuth.Enforcer.ServerPropertyTest do
     end
   end
 
-
   @tag :property
   property "add_grouping/3 satisfies properties" do
     check all server <- StreamData.term(),
@@ -79,10 +74,8 @@ defmodule PrismaticAuth.Enforcer.ServerPropertyTest do
       result = PrismaticAuth.Enforcer.Server.add_grouping(server, group_type, members)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "has_grouping/3 satisfies properties" do
@@ -96,7 +89,6 @@ defmodule PrismaticAuth.Enforcer.ServerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_groupings/3 satisfies properties" do
     check all server <- StreamData.term(),
@@ -109,7 +101,6 @@ defmodule PrismaticAuth.Enforcer.ServerPropertyTest do
     end
   end
 
-
   @tag :property
   property "set_model/2 satisfies properties" do
     check all server <- StreamData.term(),
@@ -121,7 +112,6 @@ defmodule PrismaticAuth.Enforcer.ServerPropertyTest do
     end
   end
 
-
   @tag :property
   property "add_function/2 satisfies properties" do
     check all server <- StreamData.term(),
@@ -129,7 +119,6 @@ defmodule PrismaticAuth.Enforcer.ServerPropertyTest do
       # Type preservation: function returns without crashing
       result = PrismaticAuth.Enforcer.Server.add_function(server, arg)
       assert result != nil or is_nil(result)
-
 
     end
   end

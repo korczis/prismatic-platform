@@ -30,7 +30,6 @@ defmodule PrismaticLean4.VerificationPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_evidence/2 satisfies properties" do
     check all component <- StreamData.term(),

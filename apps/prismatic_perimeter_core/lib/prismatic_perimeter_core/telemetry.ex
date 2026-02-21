@@ -38,7 +38,6 @@ defmodule PrismaticPerimeterCore.Telemetry do
 
   require Logger
 
-
   # Client API module attribute
   @name __MODULE__
 
@@ -56,7 +55,6 @@ defmodule PrismaticPerimeterCore.Telemetry do
     [:prismatic_perimeter_core, :audit_trail],
     [:prismatic_perimeter_core, :system]
   ]
-
 
   @type event_name :: [atom()]
   @type measurements :: map()

@@ -31,7 +31,6 @@ defmodule PrismaticCore.Schema.Agent.ExecutionPropertyTest do
     end
   end
 
-
   @tag :property
   property "complete_changeset/4 satisfies properties" do
     check all execution <- StreamData.term(),
@@ -45,7 +44,6 @@ defmodule PrismaticCore.Schema.Agent.ExecutionPropertyTest do
     end
   end
 
-
   @tag :property
   property "fail_changeset/3 satisfies properties" do
     check all execution <- StreamData.term(),
@@ -58,7 +56,6 @@ defmodule PrismaticCore.Schema.Agent.ExecutionPropertyTest do
     end
   end
 
-
   @tag :property
   property "cancel_changeset/2 satisfies properties" do
     check all execution <- StreamData.term(),
@@ -69,7 +66,6 @@ defmodule PrismaticCore.Schema.Agent.ExecutionPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "create/5 satisfies properties" do
@@ -85,7 +81,6 @@ defmodule PrismaticCore.Schema.Agent.ExecutionPropertyTest do
     end
   end
 
-
   @tag :property
   property "duration_ms/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -95,7 +90,6 @@ defmodule PrismaticCore.Schema.Agent.ExecutionPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "duration_ms/1 satisfies properties (variant 2)" do
@@ -107,7 +101,6 @@ defmodule PrismaticCore.Schema.Agent.ExecutionPropertyTest do
     end
   end
 
-
   @tag :property
   property "duration_ms/1 satisfies properties (variant 3)" do
     check all arg <- StreamData.term() do
@@ -117,7 +110,6 @@ defmodule PrismaticCore.Schema.Agent.ExecutionPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "terminal?/1 satisfies properties" do
@@ -129,7 +121,6 @@ defmodule PrismaticCore.Schema.Agent.ExecutionPropertyTest do
     end
   end
 
-
   @tag :property
   property "active?/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -139,7 +130,6 @@ defmodule PrismaticCore.Schema.Agent.ExecutionPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "deterministic_id/1 satisfies properties" do

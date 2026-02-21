@@ -30,7 +30,6 @@ defmodule PrismaticClaude.SessionContext.PredictorPropertyTest do
     end
   end
 
-
   @tag :property
   property "predict_session_success/1 satisfies properties" do
     check all session_context <- StreamData.string(:alphanumeric) do
@@ -41,7 +40,6 @@ defmodule PrismaticClaude.SessionContext.PredictorPropertyTest do
     end
   end
 
-
   @tag :property
   property "predict_session_quality/1 satisfies properties" do
     check all session_data <- StreamData.term() do
@@ -51,7 +49,6 @@ defmodule PrismaticClaude.SessionContext.PredictorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "early_warning_check/1 satisfies properties" do

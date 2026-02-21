@@ -30,7 +30,6 @@ defmodule Ir.ValidatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_acyclic/1 satisfies properties" do
     check all struct <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule Ir.ValidatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "source_nodes/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule Ir.ValidatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "sink_nodes/1 satisfies properties" do
     check all struct <- StreamData.term() do
@@ -62,7 +59,6 @@ defmodule Ir.ValidatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "validate_reachability/1 satisfies properties" do
@@ -74,7 +70,6 @@ defmodule Ir.ValidatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_type_consistency/1 satisfies properties" do
     check all struct <- StreamData.term() do
@@ -85,7 +80,6 @@ defmodule Ir.ValidatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_guards/1 satisfies properties" do
     check all struct <- StreamData.term() do
@@ -95,7 +89,6 @@ defmodule Ir.ValidatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "validate_comprehensive/1 satisfies properties" do

@@ -30,7 +30,6 @@ defmodule PrismaticModalitiesPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_category/1 satisfies properties" do
     check all _category <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule PrismaticModalitiesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticModalitiesPropertyTest do
     end
   end
 
-
   @tag :property
   property "exists?/2 satisfies properties" do
     check all category <- StreamData.term(),
@@ -65,7 +62,6 @@ defmodule PrismaticModalitiesPropertyTest do
     end
   end
 
-
   @tag :property
   property "search/1 satisfies properties" do
     check all query <- StreamData.term() do
@@ -75,7 +71,6 @@ defmodule PrismaticModalitiesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "translate_traits/2 satisfies properties" do

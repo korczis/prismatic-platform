@@ -31,7 +31,6 @@ defmodule PrismaticClaude.EnergyPropertyTest do
     end
   end
 
-
   @tag :property
   property "consume/3 satisfies properties" do
     check all component <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule PrismaticClaude.EnergyPropertyTest do
     end
   end
 
-
   @tag :property
   property "produce/2 satisfies properties" do
     check all amount <- StreamData.float(min: 0.0),
@@ -56,7 +54,6 @@ defmodule PrismaticClaude.EnergyPropertyTest do
     end
   end
 
-
   @tag :property
   property "available/1 satisfies properties" do
     check all component <- StreamData.term() do
@@ -66,7 +63,6 @@ defmodule PrismaticClaude.EnergyPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_component_budget/1 satisfies properties" do

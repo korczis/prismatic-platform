@@ -31,7 +31,6 @@ defmodule PrismaticTracking.ApplicationPropertyTest do
     end
   end
 
-
   @tag :property
   property "prep_stop/1 satisfies properties" do
     check all _state <- StreamData.term() do

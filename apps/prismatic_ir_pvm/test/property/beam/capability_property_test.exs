@@ -33,7 +33,6 @@ defmodule Beam.CapabilityPropertyTest do
     end
   end
 
-
   @tag :property
   property "registry_key/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -43,7 +42,6 @@ defmodule Beam.CapabilityPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "touch/1 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule Beam.CapabilityPropertyTest do
     end
   end
 
-
   @tag :property
   property "merge_metadata/2 satisfies properties" do
     check all capability <- StreamData.term(),
@@ -64,11 +61,8 @@ defmodule Beam.CapabilityPropertyTest do
       result = Prismatic.IR.BEAM.Capability.merge_metadata(capability, new_metadata)
       assert result != nil or is_nil(result)
 
-
-
     end
   end
-
 
   @tag :property
   property "valid?/1 satisfies properties" do
@@ -80,7 +74,6 @@ defmodule Beam.CapabilityPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid?/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -91,7 +84,6 @@ defmodule Beam.CapabilityPropertyTest do
     end
   end
 
-
   @tag :property
   property "to_map/1 satisfies properties" do
     check all capability <- StreamData.term() do
@@ -99,10 +91,8 @@ defmodule Beam.CapabilityPropertyTest do
       result = Prismatic.IR.BEAM.Capability.to_map(capability)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "from_map/1 satisfies properties" do

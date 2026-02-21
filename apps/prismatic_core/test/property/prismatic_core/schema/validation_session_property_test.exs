@@ -31,7 +31,6 @@ defmodule PrismaticCore.Schema.ValidationSessionPropertyTest do
     end
   end
 
-
   @tag :property
   property "complete_session_changeset/2 satisfies properties" do
     check all session <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule PrismaticCore.Schema.ValidationSessionPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "fail_session_changeset/2 satisfies properties" do

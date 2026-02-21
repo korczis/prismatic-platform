@@ -30,7 +30,6 @@ defmodule PrismaticClaude.McpPropertyTest do
     end
   end
 
-
   @tag :property
   property "analyze_and_plan/1 satisfies properties" do
     check all context <- StreamData.string(:alphanumeric) do
@@ -40,7 +39,6 @@ defmodule PrismaticClaude.McpPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "execute_routing_plan/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticClaude.McpPropertyTest do
     end
   end
 
-
   @tag :property
   property "execute_agent/2 satisfies properties" do
     check all agent_spec <- StreamData.term(),
@@ -65,7 +62,6 @@ defmodule PrismaticClaude.McpPropertyTest do
     end
   end
 
-
   @tag :property
   property "route_to_agent/2 satisfies properties" do
     check all context <- StreamData.string(:alphanumeric),
@@ -76,7 +72,6 @@ defmodule PrismaticClaude.McpPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "maybe_switch_model/2 satisfies properties" do

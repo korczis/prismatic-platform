@@ -31,7 +31,6 @@ defmodule Pvm.CircuitBreakerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_state/1 satisfies properties" do
     check all breaker <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule Pvm.CircuitBreakerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_stats/1 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule Pvm.CircuitBreakerPropertyTest do
     end
   end
 
-
   @tag :property
   property "reset/1 satisfies properties" do
     check all breaker <- StreamData.term() do
@@ -63,7 +60,6 @@ defmodule Pvm.CircuitBreakerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "open/1 satisfies properties" do
@@ -75,7 +71,6 @@ defmodule Pvm.CircuitBreakerPropertyTest do
     end
   end
 
-
   @tag :property
   property "health_check/2 satisfies properties" do
     check all breaker <- StreamData.term(),
@@ -86,7 +81,6 @@ defmodule Pvm.CircuitBreakerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "stop/1 satisfies properties" do

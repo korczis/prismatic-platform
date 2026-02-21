@@ -31,7 +31,6 @@ defmodule Pvm.Mycelium.OrchestratorPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_progress/1 satisfies properties" do
     check all exec_id <- non_empty_string() do
@@ -41,7 +40,6 @@ defmodule Pvm.Mycelium.OrchestratorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "pause_execution/1 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule Pvm.Mycelium.OrchestratorPropertyTest do
     end
   end
 
-
   @tag :property
   property "resume_execution/1 satisfies properties" do
     check all exec_id <- non_empty_string() do
@@ -64,7 +61,6 @@ defmodule Pvm.Mycelium.OrchestratorPropertyTest do
     end
   end
 
-
   @tag :property
   property "cancel_execution/1 satisfies properties" do
     check all exec_id <- non_empty_string() do
@@ -74,7 +70,6 @@ defmodule Pvm.Mycelium.OrchestratorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "coordinate_agents/2 satisfies properties" do
@@ -87,7 +82,6 @@ defmodule Pvm.Mycelium.OrchestratorPropertyTest do
     end
   end
 
-
   @tag :property
   property "release_agents/1 satisfies properties" do
     check all exec_id <- non_empty_string() do
@@ -97,7 +91,6 @@ defmodule Pvm.Mycelium.OrchestratorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "propagate_signal/3 satisfies properties" do
@@ -111,7 +104,6 @@ defmodule Pvm.Mycelium.OrchestratorPropertyTest do
     end
   end
 
-
   @tag :property
   property "subscribe_to_signals/2 satisfies properties" do
     check all exec_id <- non_empty_string(),
@@ -122,7 +114,6 @@ defmodule Pvm.Mycelium.OrchestratorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "track_resource_usage/4 satisfies properties" do
@@ -136,7 +127,6 @@ defmodule Pvm.Mycelium.OrchestratorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "recommend_resources/1 satisfies properties" do

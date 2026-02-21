@@ -30,7 +30,6 @@ defmodule Darwinization.FitnessStatsPropertyTest do
     end
   end
 
-
   @tag :property
   property "success_rate/1 satisfies properties" do
     check all stats <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule Darwinization.FitnessStatsPropertyTest do
     end
   end
 
-
   @tag :property
   property "failure_rate/1 satisfies properties" do
     check all stats <- StreamData.term() do
@@ -51,7 +49,6 @@ defmodule Darwinization.FitnessStatsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "sufficient_samples?/2 satisfies properties" do

@@ -31,7 +31,6 @@ defmodule PrismaticAuditPropertyTest do
     end
   end
 
-
   @tag :property
   property "insert!/2 satisfies properties" do
     check all changeset <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule PrismaticAuditPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "update/2 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule PrismaticAuditPropertyTest do
     end
   end
 
-
   @tag :property
   property "update!/2 satisfies properties" do
     check all changeset <- StreamData.term(),
@@ -66,7 +63,6 @@ defmodule PrismaticAuditPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "delete/2 satisfies properties" do
@@ -79,7 +75,6 @@ defmodule PrismaticAuditPropertyTest do
     end
   end
 
-
   @tag :property
   property "delete!/2 satisfies properties" do
     check all model_or_changeset <- StreamData.term(),
@@ -91,7 +86,6 @@ defmodule PrismaticAuditPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_versions/1 satisfies properties" do
     check all model <- StreamData.term() do
@@ -101,7 +95,6 @@ defmodule PrismaticAuditPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_version/1 satisfies properties" do
@@ -113,7 +106,6 @@ defmodule PrismaticAuditPropertyTest do
     end
   end
 
-
   @tag :property
   property "first_version/1 satisfies properties" do
     check all model <- StreamData.term() do
@@ -123,7 +115,6 @@ defmodule PrismaticAuditPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "current_version/1 satisfies properties" do
@@ -135,7 +126,6 @@ defmodule PrismaticAuditPropertyTest do
     end
   end
 
-
   @tag :property
   property "version_at/2 satisfies properties" do
     check all model <- StreamData.term(),
@@ -146,7 +136,6 @@ defmodule PrismaticAuditPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "restore/3 satisfies properties" do
@@ -160,7 +149,6 @@ defmodule PrismaticAuditPropertyTest do
     end
   end
 
-
   @tag :property
   property "diff/2 satisfies properties" do
     check all v1 <- StreamData.term(),
@@ -172,7 +160,6 @@ defmodule PrismaticAuditPropertyTest do
     end
   end
 
-
   @tag :property
   property "changes/1 satisfies properties" do
     check all version <- StreamData.term() do
@@ -182,7 +169,6 @@ defmodule PrismaticAuditPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "query_versions/2 satisfies properties" do
@@ -195,7 +181,6 @@ defmodule PrismaticAuditPropertyTest do
     end
   end
 
-
   @tag :property
   property "audit_trail/2 satisfies properties" do
     check all originator <- StreamData.term(),
@@ -206,7 +191,6 @@ defmodule PrismaticAuditPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "export_versions/1 satisfies properties" do

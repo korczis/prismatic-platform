@@ -31,7 +31,6 @@ defmodule PrismaticPresales.PricingEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "calculate_cost/1 satisfies properties" do
     check all scope <- StreamData.term() do

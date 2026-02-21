@@ -30,7 +30,6 @@ defmodule PrismaticHawkeye.MultiTenant.SchemaManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "drop_schema/1 satisfies properties" do
     check all tenant_id <- non_empty_string() do
@@ -40,7 +39,6 @@ defmodule PrismaticHawkeye.MultiTenant.SchemaManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "drop_schema_with_name/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticHawkeye.MultiTenant.SchemaManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "schema_name_for_tenant/1 satisfies properties" do
     check all tenant_id <- non_empty_string() do
@@ -63,7 +60,6 @@ defmodule PrismaticHawkeye.MultiTenant.SchemaManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "schema_exists?/1 satisfies properties" do
@@ -75,7 +71,6 @@ defmodule PrismaticHawkeye.MultiTenant.SchemaManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "set_search_path/1 satisfies properties" do
     check all schema_name <- non_empty_string() do
@@ -85,7 +80,6 @@ defmodule PrismaticHawkeye.MultiTenant.SchemaManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_schema_size/1 satisfies properties" do

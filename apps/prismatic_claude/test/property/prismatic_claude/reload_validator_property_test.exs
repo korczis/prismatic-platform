@@ -31,7 +31,6 @@ defmodule PrismaticClaude.ReloadValidatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_runtime/2 satisfies properties" do
     check all reload_process <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticClaude.ReloadValidatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_post_reload/2 satisfies properties" do
     check all reload_result <- StreamData.term(),
@@ -54,7 +52,6 @@ defmodule PrismaticClaude.ReloadValidatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "validate_rollback_readiness/1 satisfies properties" do

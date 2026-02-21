@@ -31,7 +31,6 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.QueryPropertyTest do
     end
   end
 
-
   @tag :property
   property "where_agent/2 satisfies properties" do
     check all query <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.QueryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "where_status/2 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.QueryPropertyTest do
     end
   end
 
-
   @tag :property
   property "where_file_changed/2 satisfies properties" do
     check all query <- StreamData.term(),
@@ -66,7 +63,6 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.QueryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "where_date_range/3 satisfies properties" do
@@ -80,7 +76,6 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.QueryPropertyTest do
     end
   end
 
-
   @tag :property
   property "where_field/3 satisfies properties" do
     check all query <- StreamData.term(),
@@ -92,7 +87,6 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.QueryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "order_by/3 satisfies properties" do
@@ -112,7 +106,6 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.QueryPropertyTest do
     end
   end
 
-
   @tag :property
   property "limit/2 satisfies properties" do
     check all query <- StreamData.term(),
@@ -123,7 +116,6 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.QueryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "offset/2 satisfies properties" do
@@ -136,7 +128,6 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.QueryPropertyTest do
     end
   end
 
-
   @tag :property
   property "execute/1 satisfies properties" do
     check all query <- StreamData.term() do
@@ -147,7 +138,6 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.QueryPropertyTest do
     end
   end
 
-
   @tag :property
   property "count/1 satisfies properties" do
     check all query <- StreamData.term() do
@@ -157,7 +147,6 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.QueryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "exists?/1 satisfies properties" do

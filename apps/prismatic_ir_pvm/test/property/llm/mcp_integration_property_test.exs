@@ -31,7 +31,6 @@ defmodule Llm.McpIntegrationPropertyTest do
     end
   end
 
-
   @tag :property
   property "extract_server_name/1 satisfies properties" do
     check all struct <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule Llm.McpIntegrationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "extract_tool_name/1 satisfies properties" do

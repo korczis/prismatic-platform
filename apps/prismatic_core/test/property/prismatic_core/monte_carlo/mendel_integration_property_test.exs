@@ -32,7 +32,6 @@ defmodule PrismaticCore.MonteCarlo.MendelIntegrationPropertyTest do
     end
   end
 
-
   @tag :property
   property "optimize_for_metric/4 satisfies properties" do
     check all base_params <- StreamData.term(),
@@ -45,7 +44,6 @@ defmodule PrismaticCore.MonteCarlo.MendelIntegrationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "multi_objective_optimize/4 satisfies properties" do

@@ -30,7 +30,6 @@ defmodule PrismaticCore.Bifurcation.StabilityPropertyTest do
     end
   end
 
-
   @tag :property
   property "compute_eigenvalues/1 satisfies properties" do
     check all arg <- StreamData.list_of(StreamData.term()) do
@@ -40,7 +39,6 @@ defmodule PrismaticCore.Bifurcation.StabilityPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "compute_eigenvalues/1 satisfies properties (variant 2)" do
@@ -52,7 +50,6 @@ defmodule PrismaticCore.Bifurcation.StabilityPropertyTest do
     end
   end
 
-
   @tag :property
   property "compute_eigenvalues/1 satisfies properties (variant 3)" do
     check all matrix <- StreamData.term() do
@@ -63,7 +60,6 @@ defmodule PrismaticCore.Bifurcation.StabilityPropertyTest do
     end
   end
 
-
   @tag :property
   property "margin/1 satisfies properties" do
     check all jacobian <- StreamData.term() do
@@ -73,7 +69,6 @@ defmodule PrismaticCore.Bifurcation.StabilityPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "detect_bifurcation/2 satisfies properties" do
@@ -86,7 +81,6 @@ defmodule PrismaticCore.Bifurcation.StabilityPropertyTest do
     end
   end
 
-
   @tag :property
   property "at_bifurcation?/2 satisfies properties" do
     check all jacobian <- StreamData.term(),
@@ -98,7 +92,6 @@ defmodule PrismaticCore.Bifurcation.StabilityPropertyTest do
     end
   end
 
-
   @tag :property
   property "spectral_abscissa/1 satisfies properties" do
     check all jacobian <- StreamData.term() do
@@ -108,7 +101,6 @@ defmodule PrismaticCore.Bifurcation.StabilityPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "spectral_radius/1 satisfies properties" do

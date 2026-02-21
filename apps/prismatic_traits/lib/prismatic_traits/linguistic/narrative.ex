@@ -85,36 +85,19 @@ defmodule PrismaticTraits.Linguistic.Narrative do
 
   @doc """
 
-
   Handles the positive_feedback event and updates trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %PrismaticTraits.Linguistic.Narrative{}
-
 
       iex> event = %{type: :positive_feedback}
 
-
       iex> updated_state = PrismaticTraits.Linguistic.Narrative.handle_event(state, event)
-
 
       iex> is_struct(updated_state, PrismaticTraits.Linguistic.Narrative)
 
-
       true
-
-
-
-
 
   """
 
@@ -164,48 +147,25 @@ defmodule PrismaticTraits.Linguistic.Narrative do
 
   @doc """
 
-
   Generates dynamic prompt instructions based on current trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %{}
 
-
       iex> instructions = PrismaticTraits.Linguistic.Narrative.prompt_instructions(state)
-
 
       iex> is_binary(instructions)
 
-
       true
-
-
-
-
 
       iex> state = %{some_field: 0.8}
 
-
       iex> instructions = PrismaticTraits.Linguistic.Narrative.prompt_instructions(state)
-
 
       iex> String.length(instructions) > 0
 
-
       true
-
-
-
-
 
   """
 

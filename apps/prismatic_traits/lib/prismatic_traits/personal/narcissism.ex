@@ -75,36 +75,19 @@ defmodule PrismaticTraits.Personal.Narcissism do
 
   @doc """
 
-
   Handles the receive_praise event and updates trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %PrismaticTraits.Personal.Narcissism{}
-
 
       iex> event = %{type: :receive_praise}
 
-
       iex> updated_state = PrismaticTraits.Personal.Narcissism.handle_event(state, event)
-
 
       iex> is_struct(updated_state, PrismaticTraits.Personal.Narcissism)
 
-
       true
-
-
-
-
 
   """
 
@@ -149,48 +132,25 @@ defmodule PrismaticTraits.Personal.Narcissism do
 
   @doc """
 
-
   Generates dynamic prompt instructions based on current trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %{}
 
-
       iex> instructions = PrismaticTraits.Personal.Narcissism.prompt_instructions(state)
-
 
       iex> is_binary(instructions)
 
-
       true
-
-
-
-
 
       iex> state = %{some_field: 0.8}
 
-
       iex> instructions = PrismaticTraits.Personal.Narcissism.prompt_instructions(state)
-
 
       iex> String.length(instructions) > 0
 
-
       true
-
-
-
-
 
   """
 

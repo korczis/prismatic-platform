@@ -31,7 +31,6 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.GraphBuilderPropertyTest do
     end
   end
 
-
   @tag :property
   property "extract_node_contexts/1 satisfies properties" do
     check all sections <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.GraphBuilderPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "topological_sort/2 satisfies properties" do

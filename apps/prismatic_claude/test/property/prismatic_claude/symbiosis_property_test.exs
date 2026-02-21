@@ -30,7 +30,6 @@ defmodule PrismaticClaude.SymbiosisPropertyTest do
     end
   end
 
-
   @tag :property
   property "optimize_mutualism/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule PrismaticClaude.SymbiosisPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "record_interaction/3 satisfies properties" do

@@ -18,7 +18,6 @@ defmodule Credo.Check.Regression.ConsecutiveBlankLines do
         :ok
       end
 
-
       def function_two do  # ❌ Two blank lines above
         :ok
       end

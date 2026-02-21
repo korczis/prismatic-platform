@@ -30,7 +30,6 @@ defmodule PrismaticCompliance.Behaviours.IrContext.MockPropertyTest do
     end
   end
 
-
   @tag :property
   property "fetch_case/1 satisfies properties" do
     check all case_id <- non_empty_string() do
@@ -41,7 +40,6 @@ defmodule PrismaticCompliance.Behaviours.IrContext.MockPropertyTest do
     end
   end
 
-
   @tag :property
   property "fetch_run/1 satisfies properties" do
     check all run_id <- non_empty_string() do
@@ -51,7 +49,6 @@ defmodule PrismaticCompliance.Behaviours.IrContext.MockPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "fetch_results_by_type/2 satisfies properties" do
@@ -70,7 +67,6 @@ defmodule PrismaticCompliance.Behaviours.IrContext.MockPropertyTest do
     end
   end
 
-
   @tag :property
   property "fetch_results_by_agent/2 satisfies properties" do
     check all investigation_id <- non_empty_string(),
@@ -87,7 +83,6 @@ defmodule PrismaticCompliance.Behaviours.IrContext.MockPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_investigations/1 satisfies properties" do

@@ -31,7 +31,6 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraphPropertyTest do
     end
   end
 
-
   @tag :property
   property "risk_paths/2 satisfies properties" do
     check all graph <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraphPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "explain_finding/2 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraphPropertyTest do
     end
   end
 
-
   @tag :property
   property "aggregate_confidence/2 satisfies properties" do
     check all graph <- StreamData.term(),
@@ -66,7 +63,6 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraphPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "connected_nodes/2 satisfies properties" do
@@ -79,7 +75,6 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraphPropertyTest do
     end
   end
 
-
   @tag :property
   property "graph_risk_score/1 satisfies properties" do
     check all graph <- StreamData.term() do
@@ -90,14 +85,12 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraphPropertyTest do
     end
   end
 
-
   @tag :property
   property "to_visualization/1 satisfies properties" do
     check all graph <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = PrismaticPerimeter.Risk.EvidenceGraph.to_visualization(graph)
       assert result != nil or is_nil(result)
-
 
     end
   end

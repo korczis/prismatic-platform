@@ -30,7 +30,6 @@ defmodule PrismaticHawkeye.MultiTenant.ContextPropertyTest do
     end
   end
 
-
   @tag :property
   property "with_tenant/2 satisfies properties" do
     check all tenant_id <- non_empty_string(),
@@ -41,7 +40,6 @@ defmodule PrismaticHawkeye.MultiTenant.ContextPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "verify_tenant/1 satisfies properties" do

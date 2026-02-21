@@ -27,10 +27,8 @@ defmodule Ir.SerializerPropertyTest do
       result = IR.Serializer.to_json(ir_case)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "to_json/1 satisfies properties" do
@@ -39,10 +37,8 @@ defmodule Ir.SerializerPropertyTest do
       result = IR.Serializer.to_json(_)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "from_json/1 satisfies properties" do
@@ -54,7 +50,6 @@ defmodule Ir.SerializerPropertyTest do
     end
   end
 
-
   @tag :property
   property "from_json/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -64,7 +59,6 @@ defmodule Ir.SerializerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "validate_json/1 satisfies properties" do
@@ -76,7 +70,6 @@ defmodule Ir.SerializerPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_json/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -87,7 +80,6 @@ defmodule Ir.SerializerPropertyTest do
     end
   end
 
-
   @tag :property
   property "serialize_async/1 satisfies properties" do
     check all ir_case <- StreamData.term() do
@@ -95,10 +87,8 @@ defmodule Ir.SerializerPropertyTest do
       result = IR.Serializer.serialize_async(ir_case)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "deserialize_async/1 satisfies properties" do
@@ -110,7 +100,6 @@ defmodule Ir.SerializerPropertyTest do
     end
   end
 
-
   @tag :property
   property "roundtrip_safe?/1 satisfies properties" do
     check all ir_case <- StreamData.term() do
@@ -121,14 +110,12 @@ defmodule Ir.SerializerPropertyTest do
     end
   end
 
-
   @tag :property
   property "to_json_pretty/1 satisfies properties" do
     check all ir_case <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = IR.Serializer.to_json_pretty(ir_case)
       assert result != nil or is_nil(result)
-
 
     end
   end

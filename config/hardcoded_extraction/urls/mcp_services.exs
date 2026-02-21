@@ -22,15 +22,15 @@ config :prismatic, :urls_mcp,
 
   # Environment-specific MCP service URLs
   prod: %{
-    mcp_base_url: System.get_env("MCP_URL") || "https://mcp.prismatic-prod.fly.dev",
-    sse_base_url: System.get_env("MCP_URL") || "https://mcp.prismatic-prod.fly.dev",
-    blackboard_base_url: System.get_env("BLACKBOARD_URL") || "https://blackboard.prismatic-prod.fly.dev"
+    mcp_base_url: System.get_env("MCP_URL") || "https://mcp.#{System.get_env("FLY_APP_NAME", "localhost")}.fly.dev",
+    sse_base_url: System.get_env("MCP_URL") || "https://mcp.#{System.get_env("FLY_APP_NAME", "localhost")}.fly.dev",
+    blackboard_base_url: System.get_env("BLACKBOARD_URL") || "https://blackboard.#{System.get_env("FLY_APP_NAME", "localhost")}.fly.dev"
   },
 
   staging: %{
-    mcp_base_url: System.get_env("MCP_URL") || "https://mcp-staging.prismatic-prod.fly.dev",
-    sse_base_url: System.get_env("MCP_URL") || "https://mcp-staging.prismatic-prod.fly.dev",
-    blackboard_base_url: System.get_env("BLACKBOARD_URL") || "https://blackboard-staging.prismatic-prod.fly.dev"
+    mcp_base_url: System.get_env("MCP_URL") || "https://mcp-staging.#{System.get_env("FLY_APP_NAME", "localhost")}.fly.dev",
+    sse_base_url: System.get_env("MCP_URL") || "https://mcp-staging.#{System.get_env("FLY_APP_NAME", "localhost")}.fly.dev",
+    blackboard_base_url: System.get_env("BLACKBOARD_URL") || "https://blackboard-staging.#{System.get_env("FLY_APP_NAME", "localhost")}.fly.dev"
   },
 
   dev: %{

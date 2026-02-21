@@ -33,7 +33,6 @@ defmodule PrismaticClaude.Api.BlackboardAdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "get/3 satisfies properties" do
     check all scope <- StreamData.term(),
@@ -45,7 +44,6 @@ defmodule PrismaticClaude.Api.BlackboardAdapterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "exists?/2 satisfies properties" do

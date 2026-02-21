@@ -31,7 +31,6 @@ defmodule PrismaticTracking.Tracking.DetectorPropertyTest do
     end
   end
 
-
   @tag :property
   property "detect_fingerprinting/2 satisfies properties" do
     check all session_id <- non_empty_string(),
@@ -42,7 +41,6 @@ defmodule PrismaticTracking.Tracking.DetectorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "identify_third_party_trackers/2 satisfies properties" do

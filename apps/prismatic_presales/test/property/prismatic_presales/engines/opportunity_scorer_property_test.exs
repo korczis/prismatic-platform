@@ -30,7 +30,6 @@ defmodule PrismaticPresales.Engines.OpportunityScorerPropertyTest do
     end
   end
 
-
   @tag :property
   property "calculate_tech_fit/1 satisfies properties" do
     check all tech_stack <- StreamData.term() do

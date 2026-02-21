@@ -33,7 +33,6 @@ defmodule PrismaticIrPvm.WorkflowExecutorPropertyTest do
     end
   end
 
-
   @tag :property
   property "execute_workflow_with_mcp/4 satisfies properties" do
     check all tenant_id <- non_empty_string(),
@@ -47,7 +46,6 @@ defmodule PrismaticIrPvm.WorkflowExecutorPropertyTest do
     end
   end
 
-
   @tag :property
   property "execute_program_direct/3 satisfies properties" do
     check all program_schema <- StreamData.term(),
@@ -59,7 +57,6 @@ defmodule PrismaticIrPvm.WorkflowExecutorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "recompile_workflow/2 satisfies properties" do

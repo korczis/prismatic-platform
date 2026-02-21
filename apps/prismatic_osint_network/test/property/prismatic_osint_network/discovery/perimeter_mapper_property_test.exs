@@ -31,7 +31,6 @@ defmodule PrismaticOsintNetwork.Discovery.PerimeterMapperPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_current_map/1 satisfies properties" do
     check all organization <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule PrismaticOsintNetwork.Discovery.PerimeterMapperPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "compare_maps/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticOsintNetwork.Discovery.PerimeterMapperPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "export_map/2 satisfies properties" do

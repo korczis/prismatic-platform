@@ -31,7 +31,6 @@ defmodule PrismaticCore.ApplicationPropertyTest do
     end
   end
 
-
   @tag :property
   property "stop/1 satisfies properties" do
     check all _state <- StreamData.term() do

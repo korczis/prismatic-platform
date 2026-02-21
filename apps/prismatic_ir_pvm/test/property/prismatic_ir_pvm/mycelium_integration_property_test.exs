@@ -32,7 +32,6 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
     end
   end
 
-
   @tag :property
   property "claim_agent/3 satisfies properties" do
     check all agent_id <- non_empty_string(),
@@ -45,7 +44,6 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
     end
   end
 
-
   @tag :property
   property "release_agent/3 satisfies properties" do
     check all agent_id <- non_empty_string(),
@@ -57,7 +55,6 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "report_resource_usage/3 satisfies properties" do

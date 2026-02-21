@@ -31,7 +31,6 @@ defmodule PrismaticClaude.SessionContext.TrendAnalyzerPropertyTest do
     end
   end
 
-
   @tag :property
   property "predict_quality_debt_growth/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -41,7 +40,6 @@ defmodule PrismaticClaude.SessionContext.TrendAnalyzerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "analyze_performance_trends/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticClaude.SessionContext.TrendAnalyzerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "detect_usage_patterns/2 satisfies properties" do

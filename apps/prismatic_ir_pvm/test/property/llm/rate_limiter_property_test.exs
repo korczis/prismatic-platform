@@ -30,7 +30,6 @@ defmodule Llm.RateLimiterPropertyTest do
     end
   end
 
-
   @tag :property
   property "record_request/1 satisfies properties" do
     check all client_type <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule Llm.RateLimiterPropertyTest do
     end
   end
 
-
   @tag :property
   property "stats/1 satisfies properties" do
     check all client_type <- StreamData.term() do
@@ -51,7 +49,6 @@ defmodule Llm.RateLimiterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "reset/1 satisfies properties" do

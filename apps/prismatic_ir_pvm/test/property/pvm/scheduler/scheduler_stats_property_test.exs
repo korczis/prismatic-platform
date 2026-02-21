@@ -31,7 +31,6 @@ defmodule Pvm.Scheduler.SchedulerStatsPropertyTest do
     end
   end
 
-
   @tag :property
   property "record_batch_schedule/3 satisfies properties" do
     check all stats <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule Pvm.Scheduler.SchedulerStatsPropertyTest do
     end
   end
 
-
   @tag :property
   property "record_dequeue/2 satisfies properties" do
     check all stats <- StreamData.term(),
@@ -55,7 +53,6 @@ defmodule Pvm.Scheduler.SchedulerStatsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "record_completion/2 satisfies properties" do
@@ -68,7 +65,6 @@ defmodule Pvm.Scheduler.SchedulerStatsPropertyTest do
     end
   end
 
-
   @tag :property
   property "record_work_steal/2 satisfies properties" do
     check all stats <- StreamData.term(),
@@ -80,7 +76,6 @@ defmodule Pvm.Scheduler.SchedulerStatsPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_current/1 satisfies properties" do
     check all stats <- StreamData.term() do
@@ -90,7 +85,6 @@ defmodule Pvm.Scheduler.SchedulerStatsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "collect_periodic_stats/1 satisfies properties" do

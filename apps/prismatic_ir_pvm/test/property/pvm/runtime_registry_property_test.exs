@@ -31,7 +31,6 @@ defmodule Pvm.RuntimeRegistryPropertyTest do
     end
   end
 
-
   @tag :property
   property "unregister/1 satisfies properties" do
     check all execution_id <- non_empty_string() do
@@ -42,7 +41,6 @@ defmodule Pvm.RuntimeRegistryPropertyTest do
     end
   end
 
-
   @tag :property
   property "lookup/1 satisfies properties" do
     check all execution_id <- non_empty_string() do
@@ -52,7 +50,6 @@ defmodule Pvm.RuntimeRegistryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_metadata/1 satisfies properties" do

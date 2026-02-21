@@ -31,7 +31,6 @@ defmodule Darwinization.RuntimeIntegrationPropertyTest do
     end
   end
 
-
   @tag :property
   property "record_request_outcome/3 satisfies properties" do
     check all arg <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule Darwinization.RuntimeIntegrationPropertyTest do
     end
   end
 
-
   @tag :property
   property "determine_task_type/2 satisfies properties" do
     check all context <- StreamData.string(:alphanumeric),
@@ -55,7 +53,6 @@ defmodule Darwinization.RuntimeIntegrationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "replay_lineage_decision/2 satisfies properties" do

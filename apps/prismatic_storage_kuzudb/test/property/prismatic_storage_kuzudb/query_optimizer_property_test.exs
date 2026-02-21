@@ -32,7 +32,6 @@ defmodule PrismaticStorageKuzudb.QueryOptimizerPropertyTest do
     end
   end
 
-
   @tag :property
   property "recommend_indexes/2 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticStorageKuzudb.QueryOptimizerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "cached_query/3 satisfies properties" do
@@ -57,7 +55,6 @@ defmodule PrismaticStorageKuzudb.QueryOptimizerPropertyTest do
     end
   end
 
-
   @tag :property
   property "invalidate_cache/1 satisfies properties" do
     check all pattern <- StreamData.term() do
@@ -67,7 +64,6 @@ defmodule PrismaticStorageKuzudb.QueryOptimizerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "batch_queries/3 satisfies properties" do
@@ -81,7 +77,6 @@ defmodule PrismaticStorageKuzudb.QueryOptimizerPropertyTest do
     end
   end
 
-
   @tag :property
   property "batch_get_nodes/3 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -93,7 +88,6 @@ defmodule PrismaticStorageKuzudb.QueryOptimizerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "batch_get_relationships/4 satisfies properties" do
@@ -107,7 +101,6 @@ defmodule PrismaticStorageKuzudb.QueryOptimizerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "optimize_query/1 satisfies properties" do

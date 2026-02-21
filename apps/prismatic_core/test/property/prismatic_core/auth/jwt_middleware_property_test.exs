@@ -31,7 +31,6 @@ defmodule PrismaticCore.Auth.JwtMiddlewarePropertyTest do
     end
   end
 
-
   @tag :property
   property "authenticated?/1 satisfies properties" do
     check all conn <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule PrismaticCore.Auth.JwtMiddlewarePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "current_user_id/1 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticCore.Auth.JwtMiddlewarePropertyTest do
     end
   end
 
-
   @tag :property
   property "current_user_role/1 satisfies properties" do
     check all conn <- StreamData.term() do
@@ -63,7 +60,6 @@ defmodule PrismaticCore.Auth.JwtMiddlewarePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "has_role?/2 satisfies properties" do
@@ -76,7 +72,6 @@ defmodule PrismaticCore.Auth.JwtMiddlewarePropertyTest do
     end
   end
 
-
   @tag :property
   property "has_any_role?/2 satisfies properties" do
     check all conn <- StreamData.term(),
@@ -88,7 +83,6 @@ defmodule PrismaticCore.Auth.JwtMiddlewarePropertyTest do
     end
   end
 
-
   @tag :property
   property "require_auth!/1 satisfies properties" do
     check all conn <- StreamData.term() do
@@ -98,7 +92,6 @@ defmodule PrismaticCore.Auth.JwtMiddlewarePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "require_role!/2 satisfies properties" do

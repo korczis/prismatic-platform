@@ -31,7 +31,6 @@ defmodule PrismaticPropertyIntelligence.PropertyCrawlerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_status/1 satisfies properties" do
     check all job_id <- non_empty_string() do
@@ -41,7 +40,6 @@ defmodule PrismaticPropertyIntelligence.PropertyCrawlerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "pause/1 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticPropertyIntelligence.PropertyCrawlerPropertyTest do
     end
   end
 
-
   @tag :property
   property "resume/1 satisfies properties" do
     check all job_id <- non_empty_string() do
@@ -63,7 +60,6 @@ defmodule PrismaticPropertyIntelligence.PropertyCrawlerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "stop/1 satisfies properties" do

@@ -30,7 +30,6 @@ defmodule PrismaticCompliance.Schema.EvidencePropertyTest do
     end
   end
 
-
   @tag :property
   property "from_ir_result/1 satisfies properties" do
     check all ir_result <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule PrismaticCompliance.Schema.EvidencePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "meets_confidence_threshold?/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticCompliance.Schema.EvidencePropertyTest do
     end
   end
 
-
   @tag :property
   property "from_agent?/2 satisfies properties" do
     check all arg <- StreamData.term(),
@@ -65,7 +62,6 @@ defmodule PrismaticCompliance.Schema.EvidencePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_data_field/2 satisfies properties" do
     check all arg <- StreamData.term(),
@@ -76,7 +72,6 @@ defmodule PrismaticCompliance.Schema.EvidencePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "compare_timestamp/2 satisfies properties" do

@@ -30,7 +30,6 @@ defmodule Mix.Tasks.Prismatic.claude.importPropertyTest do
     end
   end
 
-
   @tag :property
   property "run/1 satisfies properties" do
     check all _ <- StreamData.term() do

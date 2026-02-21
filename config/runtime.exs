@@ -152,7 +152,7 @@ if is_prod do
   # Session Secret - Optional for staging, required for production
   # HTTP binding configuration for Fly.io (required to listen on 0.0.0.0:8080)
   port = String.to_integer(System.get_env("PORT") || "8080")
-  host = System.get_env("PHX_HOST") || "prismatic-prod.fly.dev"
+  host = System.get_env("PHX_HOST") || System.get_env("FLY_APP_NAME", "localhost") <> ".fly.dev"
 
   # Use PHX_SERVER env var to enable/disable the server
   # This is the standard Phoenix way for releases

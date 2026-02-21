@@ -28,7 +28,6 @@ defmodule PrismaticBrowser.TelemetryPropertyTest do
     end
   end
 
-
   @tag :property
   property "span/3 satisfies properties" do
     check all operation <- StreamData.float(min: 0.0, max: 1.0),

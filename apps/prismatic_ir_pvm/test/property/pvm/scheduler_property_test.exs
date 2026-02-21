@@ -32,7 +32,6 @@ defmodule Pvm.SchedulerPropertyTest do
     end
   end
 
-
   @tag :property
   property "schedule_batch/3 satisfies properties" do
     check all scheduler <- StreamData.term(),
@@ -45,7 +44,6 @@ defmodule Pvm.SchedulerPropertyTest do
     end
   end
 
-
   @tag :property
   property "next/2 satisfies properties" do
     check all scheduler <- StreamData.term(),
@@ -56,7 +54,6 @@ defmodule Pvm.SchedulerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "complete/3 satisfies properties" do
@@ -70,7 +67,6 @@ defmodule Pvm.SchedulerPropertyTest do
     end
   end
 
-
   @tag :property
   property "register_worker/3 satisfies properties" do
     check all scheduler <- StreamData.term(),
@@ -83,7 +79,6 @@ defmodule Pvm.SchedulerPropertyTest do
     end
   end
 
-
   @tag :property
   property "unregister_worker/2 satisfies properties" do
     check all scheduler <- StreamData.term(),
@@ -95,7 +90,6 @@ defmodule Pvm.SchedulerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_stats/1 satisfies properties" do
     check all scheduler <- StreamData.term() do
@@ -105,7 +99,6 @@ defmodule Pvm.SchedulerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_queue_info/1 satisfies properties" do
@@ -117,7 +110,6 @@ defmodule Pvm.SchedulerPropertyTest do
     end
   end
 
-
   @tag :property
   property "set_strategy/2 satisfies properties" do
     check all scheduler <- StreamData.term(),
@@ -128,7 +120,6 @@ defmodule Pvm.SchedulerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "steal_work/3 satisfies properties" do

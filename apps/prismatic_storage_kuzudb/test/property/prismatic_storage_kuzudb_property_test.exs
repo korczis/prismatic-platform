@@ -30,7 +30,6 @@ defmodule PrismaticStorageKuzudbPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_batch/3 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticStorageKuzudbPropertyTest do
     end
   end
 
-
   @tag :property
   property "get/3 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -55,7 +53,6 @@ defmodule PrismaticStorageKuzudbPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "put/4 satisfies properties" do
@@ -70,7 +67,6 @@ defmodule PrismaticStorageKuzudbPropertyTest do
     end
   end
 
-
   @tag :property
   property "delete/3 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -83,7 +79,6 @@ defmodule PrismaticStorageKuzudbPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_key/1 satisfies properties" do
     check all key <- StreamData.term() do
@@ -93,7 +88,6 @@ defmodule PrismaticStorageKuzudbPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "normalize_key/1 satisfies properties" do
@@ -110,7 +104,6 @@ defmodule PrismaticStorageKuzudbPropertyTest do
     end
   end
 
-
   @tag :property
   property "query/2 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -121,7 +114,6 @@ defmodule PrismaticStorageKuzudbPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "query/3 satisfies properties" do
@@ -134,7 +126,6 @@ defmodule PrismaticStorageKuzudbPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "find_relationships/4 satisfies properties" do
@@ -149,7 +140,6 @@ defmodule PrismaticStorageKuzudbPropertyTest do
     end
   end
 
-
   @tag :property
   property "count/2 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -161,7 +151,6 @@ defmodule PrismaticStorageKuzudbPropertyTest do
     end
   end
 
-
   @tag :property
   property "stream/2 satisfies properties" do
     check all arg <- StreamData.term(),
@@ -172,7 +161,6 @@ defmodule PrismaticStorageKuzudbPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "stream_into/3 satisfies properties" do
@@ -186,7 +174,6 @@ defmodule PrismaticStorageKuzudbPropertyTest do
     end
   end
 
-
   @tag :property
   property "transaction/3 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -199,7 +186,6 @@ defmodule PrismaticStorageKuzudbPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_metrics/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -209,7 +195,6 @@ defmodule PrismaticStorageKuzudbPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "health_check/1 satisfies properties" do

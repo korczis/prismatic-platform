@@ -16,7 +16,6 @@ defmodule PrismaticPerimeter.Security.RateLimiter do
   use GenServer
   require Logger
 
-
   @table_name :prismatic_perimeter_rate_limiter_buckets
   @cleanup_interval :timer.minutes(5)
   @default_ttl :timer.hours(1)

@@ -30,7 +30,6 @@ defmodule PrismaticCompliance.IrContext.RealImplementationPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_investigations/1 satisfies properties" do
     check all criteria <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule PrismaticCompliance.IrContext.RealImplementationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_investigation_artifacts/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule PrismaticCompliance.IrContext.RealImplementationPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_pvm_execution_data/1 satisfies properties" do
     check all investigation_id <- non_empty_string() do
@@ -62,7 +59,6 @@ defmodule PrismaticCompliance.IrContext.RealImplementationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_compliance_events/2 satisfies properties" do
@@ -74,7 +70,6 @@ defmodule PrismaticCompliance.IrContext.RealImplementationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "search_investigations/2 satisfies properties" do

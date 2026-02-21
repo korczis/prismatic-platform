@@ -31,7 +31,6 @@ defmodule PrismaticCore.ArcherSupreme.ReportTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "build/2 satisfies properties (variant 2)" do
     check all arg <- StreamData.atom(:alphanumeric),
@@ -42,7 +41,6 @@ defmodule PrismaticCore.ArcherSupreme.ReportTypesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "build/2 satisfies properties (variant 3)" do
@@ -55,7 +53,6 @@ defmodule PrismaticCore.ArcherSupreme.ReportTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "build/2 satisfies properties (variant 4)" do
     check all arg <- StreamData.atom(:alphanumeric),
@@ -66,7 +63,6 @@ defmodule PrismaticCore.ArcherSupreme.ReportTypesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "build/2 satisfies properties (variant 5)" do
@@ -79,7 +75,6 @@ defmodule PrismaticCore.ArcherSupreme.ReportTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "build/2 satisfies properties (variant 6)" do
     check all arg <- StreamData.atom(:alphanumeric),
@@ -90,7 +85,6 @@ defmodule PrismaticCore.ArcherSupreme.ReportTypesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "build/2 satisfies properties (variant 7)" do
@@ -103,7 +97,6 @@ defmodule PrismaticCore.ArcherSupreme.ReportTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "build/2 satisfies properties (variant 8)" do
     check all arg <- StreamData.atom(:alphanumeric),
@@ -115,7 +108,6 @@ defmodule PrismaticCore.ArcherSupreme.ReportTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "build/2 satisfies properties (variant 9)" do
     check all arg <- StreamData.atom(:alphanumeric),
@@ -126,7 +118,6 @@ defmodule PrismaticCore.ArcherSupreme.ReportTypesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "build/2 satisfies properties (variant 10)" do

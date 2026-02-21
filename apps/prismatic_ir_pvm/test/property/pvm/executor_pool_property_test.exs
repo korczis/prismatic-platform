@@ -30,7 +30,6 @@ defmodule Pvm.ExecutorPoolPropertyTest do
     end
   end
 
-
   @tag :property
   property "stats/1 satisfies properties" do
     check all pool <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule Pvm.ExecutorPoolPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_connection/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule Pvm.ExecutorPoolPropertyTest do
     end
   end
 
-
   @tag :property
   property "return_connection/2 satisfies properties" do
     check all data_source <- StreamData.term(),
@@ -64,7 +61,6 @@ defmodule Pvm.ExecutorPoolPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "batch_write/3 satisfies properties" do
@@ -78,7 +74,6 @@ defmodule Pvm.ExecutorPoolPropertyTest do
     end
   end
 
-
   @tag :property
   property "async_io/3 satisfies properties" do
     check all operation <- StreamData.float(min: 0.0, max: 1.0),
@@ -90,7 +85,6 @@ defmodule Pvm.ExecutorPoolPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "execute_instruction/3 satisfies properties" do

@@ -32,7 +32,6 @@ defmodule Pvm.RuntimeEtsPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_register/2 satisfies properties" do
     check all execution_id <- non_empty_string(),
@@ -43,7 +42,6 @@ defmodule Pvm.RuntimeEtsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "batch_put/2 satisfies properties" do
@@ -56,7 +54,6 @@ defmodule Pvm.RuntimeEtsPropertyTest do
     end
   end
 
-
   @tag :property
   property "batch_get/2 satisfies properties" do
     check all execution_id <- non_empty_string(),
@@ -68,7 +65,6 @@ defmodule Pvm.RuntimeEtsPropertyTest do
     end
   end
 
-
   @tag :property
   property "checkpoint/1 satisfies properties" do
     check all execution_id <- non_empty_string() do
@@ -78,7 +74,6 @@ defmodule Pvm.RuntimeEtsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "restore/2 satisfies properties" do
@@ -91,7 +86,6 @@ defmodule Pvm.RuntimeEtsPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_registers/1 satisfies properties" do
     check all execution_id <- non_empty_string() do
@@ -102,7 +96,6 @@ defmodule Pvm.RuntimeEtsPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_stats/1 satisfies properties" do
     check all execution_id <- non_empty_string() do
@@ -112,7 +105,6 @@ defmodule Pvm.RuntimeEtsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "set_register/3 satisfies properties" do
@@ -125,7 +117,6 @@ defmodule Pvm.RuntimeEtsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "stop/1 satisfies properties" do

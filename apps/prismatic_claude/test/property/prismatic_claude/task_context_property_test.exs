@@ -33,7 +33,6 @@ defmodule PrismaticClaude.TaskContextPropertyTest do
     end
   end
 
-
   @tag :property
   property "add_trace/4 satisfies properties" do
     check all context <- StreamData.string(:alphanumeric),
@@ -44,10 +43,8 @@ defmodule PrismaticClaude.TaskContextPropertyTest do
       result = PrismaticClaude.TaskContext.add_trace(context, stage, agent_id, data)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "mark_processing/1 satisfies properties" do
@@ -59,7 +56,6 @@ defmodule PrismaticClaude.TaskContextPropertyTest do
     end
   end
 
-
   @tag :property
   property "mark_completed/1 satisfies properties" do
     check all context <- StreamData.string(:alphanumeric) do
@@ -70,7 +66,6 @@ defmodule PrismaticClaude.TaskContextPropertyTest do
     end
   end
 
-
   @tag :property
   property "processing_time/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -81,7 +76,6 @@ defmodule PrismaticClaude.TaskContextPropertyTest do
     end
   end
 
-
   @tag :property
   property "processing_time/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -91,7 +85,6 @@ defmodule PrismaticClaude.TaskContextPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "entropy/1 satisfies properties" do
@@ -103,7 +96,6 @@ defmodule PrismaticClaude.TaskContextPropertyTest do
     end
   end
 
-
   @tag :property
   property "suggest_agents/1 satisfies properties" do
     check all context <- StreamData.string(:alphanumeric) do
@@ -114,7 +106,6 @@ defmodule PrismaticClaude.TaskContextPropertyTest do
     end
   end
 
-
   @tag :property
   property "to_blackboard_entry/1 satisfies properties" do
     check all context <- StreamData.string(:alphanumeric) do
@@ -122,10 +113,8 @@ defmodule PrismaticClaude.TaskContextPropertyTest do
       result = PrismaticClaude.TaskContext.to_blackboard_entry(context)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "minimal/3 satisfies properties" do
@@ -139,6 +128,17 @@ defmodule PrismaticClaude.TaskContextPropertyTest do
     end
   end
 
+  @tag :property
+  property "from_api_params/3 satisfies properties" do
+    check all params <- StreamData.term(),
+            arg <- StreamData.string(:alphanumeric),
+            arg <- StreamData.string(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.TaskContext.from_api_params(params, arg, arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "from_api_params/3 satisfies properties" do
@@ -152,7 +152,6 @@ defmodule PrismaticClaude.TaskContextPropertyTest do
     end
   end
 
-
   @tag :property
   property "from_api_params/3 satisfies properties" do
     check all params <- StreamData.term(),
@@ -164,20 +163,6 @@ defmodule PrismaticClaude.TaskContextPropertyTest do
 
     end
   end
-
-
-  @tag :property
-  property "from_api_params/3 satisfies properties" do
-    check all params <- StreamData.term(),
-            arg <- StreamData.string(:alphanumeric),
-            arg <- StreamData.string(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.TaskContext.from_api_params(params, arg, arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "from_api_params/3 satisfies properties" do
@@ -190,7 +175,6 @@ defmodule PrismaticClaude.TaskContextPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "from_api_params/3 satisfies properties" do

@@ -30,7 +30,6 @@ defmodule PrismaticPropertyIntelligence.RateLimiterPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_status/1 satisfies properties" do
     check all service <- StreamData.term() do

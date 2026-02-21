@@ -30,7 +30,6 @@ defmodule PrismaticCrawler.ExtractionJobPropertyTest do
     end
   end
 
-
   @tag :property
   property "execute_async/1 satisfies properties" do
     check all job <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule PrismaticCrawler.ExtractionJobPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "execute_batch/2 satisfies properties" do

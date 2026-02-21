@@ -32,7 +32,6 @@ defmodule PrismaticBifurcation.DetectionPropertyTest do
     end
   end
 
-
   @tag :property
   property "multi_detect/3 satisfies properties" do
     check all detectors <- StreamData.term(),
@@ -45,7 +44,6 @@ defmodule PrismaticBifurcation.DetectionPropertyTest do
     end
   end
 
-
   @tag :property
   property "weak_signals/2 satisfies properties" do
     check all time_series <- StreamData.term(),
@@ -56,7 +54,6 @@ defmodule PrismaticBifurcation.DetectionPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "adaptive_thresholds/3 satisfies properties" do
@@ -69,7 +66,6 @@ defmodule PrismaticBifurcation.DetectionPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "validate_result/1 satisfies properties" do

@@ -30,7 +30,6 @@ defmodule Pvm.Scheduler.FairSchedulerPropertyTest do
     end
   end
 
-
   @tag :property
   property "enqueue/3 satisfies properties" do
     check all fs <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule Pvm.Scheduler.FairSchedulerPropertyTest do
     end
   end
 
-
   @tag :property
   property "dequeue/2 satisfies properties" do
     check all fs <- StreamData.term(),
@@ -55,7 +53,6 @@ defmodule Pvm.Scheduler.FairSchedulerPropertyTest do
     end
   end
 
-
   @tag :property
   property "size/1 satisfies properties" do
     check all fs <- StreamData.term() do
@@ -65,7 +62,6 @@ defmodule Pvm.Scheduler.FairSchedulerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "register_worker/3 satisfies properties" do

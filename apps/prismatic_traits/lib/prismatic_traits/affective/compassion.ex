@@ -86,36 +86,19 @@ defmodule PrismaticTraits.Affective.Compassion do
 
   @doc """
 
-
   Handles the witness_suffering event and updates trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %PrismaticTraits.Affective.Compassion{}
-
 
       iex> event = %{type: :witness_suffering}
 
-
       iex> updated_state = PrismaticTraits.Affective.Compassion.handle_event(state, event)
-
 
       iex> is_struct(updated_state, PrismaticTraits.Affective.Compassion)
 
-
       true
-
-
-
-
 
   """
 
@@ -161,48 +144,25 @@ defmodule PrismaticTraits.Affective.Compassion do
 
   @doc """
 
-
   Generates dynamic prompt instructions based on current trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %{}
 
-
       iex> instructions = PrismaticTraits.Affective.Compassion.prompt_instructions(state)
-
 
       iex> is_binary(instructions)
 
-
       true
-
-
-
-
 
       iex> state = %{some_field: 0.8}
 
-
       iex> instructions = PrismaticTraits.Affective.Compassion.prompt_instructions(state)
-
 
       iex> String.length(instructions) > 0
 
-
       true
-
-
-
-
 
   """
 

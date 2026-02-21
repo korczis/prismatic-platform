@@ -30,6 +30,15 @@ defmodule Llm.ConfigPropertyTest do
     end
   end
 
+  @tag :property
+  property "get/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = LLM.Config.get(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "get/1 satisfies properties" do
@@ -41,17 +50,15 @@ defmodule Llm.ConfigPropertyTest do
     end
   end
 
-
   @tag :property
-  property "get/1 satisfies properties" do
+  property "get_api_key/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
-      result = LLM.Config.get(arg)
+      result = LLM.Config.get_api_key(arg)
       assert result != nil or is_nil(result)
 
     end
   end
-
 
   @tag :property
   property "get_api_key/1 satisfies properties" do
@@ -63,18 +70,6 @@ defmodule Llm.ConfigPropertyTest do
     end
   end
 
-
-  @tag :property
-  property "get_api_key/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = LLM.Config.get_api_key(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
   @tag :property
   property "validate_api_key/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -85,7 +80,6 @@ defmodule Llm.ConfigPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_api_key/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -95,7 +89,6 @@ defmodule Llm.ConfigPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "validate_api_key/1 satisfies properties" do

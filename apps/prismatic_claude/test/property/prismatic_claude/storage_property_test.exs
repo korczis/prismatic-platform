@@ -32,7 +32,6 @@ defmodule PrismaticClaude.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "read/2 satisfies properties" do
     check all scope <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticClaude.StoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "exists?/2 satisfies properties" do
@@ -56,7 +54,6 @@ defmodule PrismaticClaude.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "list_keys/1 satisfies properties" do
     check all scope <- StreamData.term() do
@@ -66,7 +63,6 @@ defmodule PrismaticClaude.StoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "delete/2 satisfies properties" do
@@ -79,7 +75,6 @@ defmodule PrismaticClaude.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "store_plan/2 satisfies properties" do
     check all run_id <- non_empty_string(),
@@ -91,7 +86,6 @@ defmodule PrismaticClaude.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "load_plan/1 satisfies properties" do
     check all run_id <- non_empty_string() do
@@ -101,7 +95,6 @@ defmodule PrismaticClaude.StoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "store_eval/2 satisfies properties" do
@@ -114,7 +107,6 @@ defmodule PrismaticClaude.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "load_eval/1 satisfies properties" do
     check all run_id <- non_empty_string() do
@@ -124,7 +116,6 @@ defmodule PrismaticClaude.StoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "store_result/2 satisfies properties" do
@@ -137,7 +128,6 @@ defmodule PrismaticClaude.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "load_result/1 satisfies properties" do
     check all run_id <- non_empty_string() do
@@ -147,7 +137,6 @@ defmodule PrismaticClaude.StoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "store_artifact/3 satisfies properties" do
@@ -161,7 +150,6 @@ defmodule PrismaticClaude.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "load_artifact/2 satisfies properties" do
     check all run_id <- non_empty_string(),
@@ -172,7 +160,6 @@ defmodule PrismaticClaude.StoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get/2 satisfies properties" do
@@ -185,7 +172,6 @@ defmodule PrismaticClaude.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "get/2 satisfies properties" do
     check all scope <- StreamData.term(),
@@ -197,7 +183,6 @@ defmodule PrismaticClaude.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "get/2 satisfies properties" do
     check all key <- StreamData.term(),
@@ -208,7 +193,6 @@ defmodule PrismaticClaude.StoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "put/3 satisfies properties" do
@@ -222,7 +206,6 @@ defmodule PrismaticClaude.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "append/3 satisfies properties" do
     check all _key <- StreamData.term(),
@@ -235,7 +218,6 @@ defmodule PrismaticClaude.StoragePropertyTest do
     end
   end
 
-
   @tag :property
   property "clear_scope/1 satisfies properties" do
     check all scope <- StreamData.term() do
@@ -245,7 +227,6 @@ defmodule PrismaticClaude.StoragePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list/2 satisfies properties" do

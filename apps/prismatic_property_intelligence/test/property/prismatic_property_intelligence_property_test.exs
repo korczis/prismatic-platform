@@ -36,7 +36,6 @@ defmodule PrismaticPropertyIntelligencePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_property_details/1 satisfies properties" do
     check all lv_number <- StreamData.integer() do
@@ -46,7 +45,6 @@ defmodule PrismaticPropertyIntelligencePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "search_by_address/1 satisfies properties" do
@@ -64,7 +62,6 @@ defmodule PrismaticPropertyIntelligencePropertyTest do
     end
   end
 
-
   @tag :property
   property "estimate_value/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -74,7 +71,6 @@ defmodule PrismaticPropertyIntelligencePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "crawl_and_update/2 satisfies properties" do
@@ -87,7 +83,6 @@ defmodule PrismaticPropertyIntelligencePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_ownership_history/2 satisfies properties" do
     check all lv_number <- StreamData.integer(),
@@ -98,7 +93,6 @@ defmodule PrismaticPropertyIntelligencePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "verify_ownership/2 satisfies properties" do

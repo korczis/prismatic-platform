@@ -31,7 +31,6 @@ defmodule Pvm.ProcessPool.ResourceManager.LoadBalancerPropertyTest do
     end
   end
 
-
   @tag :property
   property "record_response_time/3 satisfies properties" do
     check all balancer <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule Pvm.ProcessPool.ResourceManager.LoadBalancerPropertyTest do
     end
   end
 
-
   @tag :property
   property "set_strategy/2 satisfies properties" do
     check all balancer <- StreamData.term(),
@@ -55,7 +53,6 @@ defmodule Pvm.ProcessPool.ResourceManager.LoadBalancerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_stats/1 satisfies properties" do

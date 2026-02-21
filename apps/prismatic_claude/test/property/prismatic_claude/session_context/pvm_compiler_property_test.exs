@@ -31,7 +31,6 @@ defmodule PrismaticClaude.SessionContext.PvmCompilerPropertyTest do
     end
   end
 
-
   @tag :property
   property "compile_optimized/1 satisfies properties" do
     check all ir_case <- StreamData.term() do
@@ -42,7 +41,6 @@ defmodule PrismaticClaude.SessionContext.PvmCompilerPropertyTest do
     end
   end
 
-
   @tag :property
   property "topological_sort/1 satisfies properties" do
     check all ir_case <- StreamData.term() do
@@ -52,7 +50,6 @@ defmodule PrismaticClaude.SessionContext.PvmCompilerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "detect_parallel_groups/3 satisfies properties" do
@@ -66,7 +63,6 @@ defmodule PrismaticClaude.SessionContext.PvmCompilerPropertyTest do
     end
   end
 
-
   @tag :property
   property "allocate_registers/1 satisfies properties" do
     check all ir_case <- StreamData.term() do
@@ -76,7 +72,6 @@ defmodule PrismaticClaude.SessionContext.PvmCompilerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "eliminate_dead_code/1 satisfies properties" do
@@ -88,7 +83,6 @@ defmodule PrismaticClaude.SessionContext.PvmCompilerPropertyTest do
     end
   end
 
-
   @tag :property
   property "combine_instructions/1 satisfies properties" do
     check all instructions <- StreamData.term() do
@@ -96,10 +90,8 @@ defmodule PrismaticClaude.SessionContext.PvmCompilerPropertyTest do
       result = PrismaticClaude.SessionContext.PVMCompiler.combine_instructions(instructions)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "coalesce_registers/1 satisfies properties" do

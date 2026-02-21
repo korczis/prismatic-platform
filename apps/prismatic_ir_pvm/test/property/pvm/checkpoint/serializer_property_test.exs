@@ -31,7 +31,6 @@ defmodule Pvm.Checkpoint.SerializerPropertyTest do
     end
   end
 
-
   @tag :property
   property "deserialize/1 satisfies properties" do
     check all binary <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule Pvm.Checkpoint.SerializerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "deserialize/1 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule Pvm.Checkpoint.SerializerPropertyTest do
     end
   end
 
-
   @tag :property
   property "to_json/1 satisfies properties" do
     check all state <- StreamData.term() do
@@ -61,10 +58,8 @@ defmodule Pvm.Checkpoint.SerializerPropertyTest do
       result = PVM.Checkpoint.Serializer.to_json(state)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "from_json/1 satisfies properties" do
@@ -76,7 +71,6 @@ defmodule Pvm.Checkpoint.SerializerPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid?/1 satisfies properties" do
     check all binary <- StreamData.term() do
@@ -86,7 +80,6 @@ defmodule Pvm.Checkpoint.SerializerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid?/1 satisfies properties" do
@@ -98,7 +91,6 @@ defmodule Pvm.Checkpoint.SerializerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_format_info/1 satisfies properties" do
     check all binary <- StreamData.term() do
@@ -109,7 +101,6 @@ defmodule Pvm.Checkpoint.SerializerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_format_info/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -119,7 +110,6 @@ defmodule Pvm.Checkpoint.SerializerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "migrate/2 satisfies properties" do

@@ -31,7 +31,6 @@ defmodule IrPipeline.SessionContextAdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "restore_state/1 satisfies properties" do
     check all session_id <- non_empty_string() do
@@ -41,7 +40,6 @@ defmodule IrPipeline.SessionContextAdapterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "sync_progress/2 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule IrPipeline.SessionContextAdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "checkpoint_graph/3 satisfies properties" do
     check all graph <- StreamData.term(),
@@ -66,7 +63,6 @@ defmodule IrPipeline.SessionContextAdapterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "rollback_to_checkpoint/2 satisfies properties" do

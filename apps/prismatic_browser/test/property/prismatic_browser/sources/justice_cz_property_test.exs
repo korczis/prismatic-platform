@@ -28,7 +28,6 @@ defmodule PrismaticBrowser.Sources.JusticeCzPropertyTest do
     end
   end
 
-
   @tag :property
   property "search_person/4 satisfies properties" do
     check all session <- StreamData.term(),
@@ -41,7 +40,6 @@ defmodule PrismaticBrowser.Sources.JusticeCzPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "download_financial_statements/3 satisfies properties" do

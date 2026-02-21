@@ -30,7 +30,6 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorPropertyTest do
     end
   end
 
-
   @tag :property
   property "find_similar_sessions/2 satisfies properties" do
     check all session_id <- non_empty_string(),
@@ -42,7 +41,6 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorPropertyTest do
     end
   end
 
-
   @tag :property
   property "recommend_next_action/1 satisfies properties" do
     check all context <- StreamData.string(:alphanumeric) do
@@ -52,7 +50,6 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "store_pattern/1 satisfies properties" do
@@ -64,7 +61,6 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorPropertyTest do
     end
   end
 
-
   @tag :property
   property "load_pattern/1 satisfies properties" do
     check all pattern_id <- non_empty_string() do
@@ -74,7 +70,6 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_pattern_evolution/1 satisfies properties" do

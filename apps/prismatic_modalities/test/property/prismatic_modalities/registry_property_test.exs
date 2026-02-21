@@ -30,7 +30,6 @@ defmodule PrismaticModalities.RegistryPropertyTest do
     end
   end
 
-
   @tag :property
   property "get/2 satisfies properties" do
     check all category <- StreamData.term(),
@@ -41,7 +40,6 @@ defmodule PrismaticModalities.RegistryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "search/1 satisfies properties" do

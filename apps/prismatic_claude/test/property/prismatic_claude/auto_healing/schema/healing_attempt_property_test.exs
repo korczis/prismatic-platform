@@ -31,7 +31,6 @@ defmodule PrismaticClaude.AutoHealing.Schema.HealingAttemptPropertyTest do
     end
   end
 
-
   @tag :property
   property "from_healing_engine/2 satisfies properties" do
     check all healing_attempt <- StreamData.term(),

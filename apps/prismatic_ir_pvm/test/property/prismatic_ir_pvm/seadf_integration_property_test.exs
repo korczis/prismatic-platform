@@ -30,7 +30,6 @@ defmodule PrismaticIrPvm.SeadfIntegrationPropertyTest do
     end
   end
 
-
   @tag :property
   property "investigate_subsystem/2 satisfies properties" do
     check all subsystem <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule PrismaticIrPvm.SeadfIntegrationPropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_cross_domain_ir/2 satisfies properties" do
     check all patterns <- StreamData.term(),
@@ -53,7 +51,6 @@ defmodule PrismaticIrPvm.SeadfIntegrationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "generate_autonomous_reporting_ir/1 satisfies properties" do

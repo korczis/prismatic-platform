@@ -30,7 +30,6 @@ defmodule Ir.FlowAnalysisPropertyTest do
     end
   end
 
-
   @tag :property
   property "topological_order/1 satisfies properties" do
     check all ir_case <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule Ir.FlowAnalysisPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "find_dead_nodes/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule Ir.FlowAnalysisPropertyTest do
     end
   end
 
-
   @tag :property
   property "trace_dependencies/2 satisfies properties" do
     check all ir_case <- StreamData.term(),
@@ -63,7 +60,6 @@ defmodule Ir.FlowAnalysisPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "analyze/1 satisfies properties" do

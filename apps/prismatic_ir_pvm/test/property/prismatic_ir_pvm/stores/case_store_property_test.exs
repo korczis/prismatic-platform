@@ -31,7 +31,6 @@ defmodule PrismaticIrPvm.Stores.CaseStorePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_case!/3 satisfies properties" do
     check all id <- non_empty_string(),
@@ -43,7 +42,6 @@ defmodule PrismaticIrPvm.Stores.CaseStorePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_case_by_case_id/3 satisfies properties" do
@@ -63,7 +61,6 @@ defmodule PrismaticIrPvm.Stores.CaseStorePropertyTest do
     end
   end
 
-
   @tag :property
   property "change_case/2 satisfies properties" do
     check all ir_case <- StreamData.term(),
@@ -74,7 +71,6 @@ defmodule PrismaticIrPvm.Stores.CaseStorePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_cases_paginated/2 satisfies properties" do
@@ -87,7 +83,6 @@ defmodule PrismaticIrPvm.Stores.CaseStorePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_case_detailed/2 satisfies properties" do
     check all tenant_id <- non_empty_string(),
@@ -99,7 +94,6 @@ defmodule PrismaticIrPvm.Stores.CaseStorePropertyTest do
     end
   end
 
-
   @tag :property
   property "search_cases/2 satisfies properties" do
     check all tenant_id <- non_empty_string(),
@@ -110,7 +104,6 @@ defmodule PrismaticIrPvm.Stores.CaseStorePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_statistics/1 satisfies properties" do

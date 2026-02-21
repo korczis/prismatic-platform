@@ -30,7 +30,6 @@ defmodule Darwinization.FitnessSamplePropertyTest do
     end
   end
 
-
   @tag :property
   property "success/4 satisfies properties" do
     check all lineage_id <- non_empty_string(),
@@ -43,7 +42,6 @@ defmodule Darwinization.FitnessSamplePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "failure/4 satisfies properties" do
@@ -58,7 +56,6 @@ defmodule Darwinization.FitnessSamplePropertyTest do
     end
   end
 
-
   @tag :property
   property "validate/1 satisfies properties" do
     check all sample <- StreamData.term() do
@@ -69,7 +66,6 @@ defmodule Darwinization.FitnessSamplePropertyTest do
     end
   end
 
-
   @tag :property
   property "to_map/1 satisfies properties" do
     check all sample <- StreamData.term() do
@@ -77,10 +73,8 @@ defmodule Darwinization.FitnessSamplePropertyTest do
       result = Darwinization.FitnessSample.to_map(sample)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "from_map/1 satisfies properties" do

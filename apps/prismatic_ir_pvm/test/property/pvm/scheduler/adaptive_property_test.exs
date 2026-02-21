@@ -32,7 +32,6 @@ defmodule Pvm.Scheduler.AdaptivePropertyTest do
     end
   end
 
-
   @tag :property
   property "next/2 satisfies properties" do
     check all scheduler <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule Pvm.Scheduler.AdaptivePropertyTest do
     end
   end
 
-
   @tag :property
   property "adapt_strategy/1 satisfies properties" do
     check all scheduler <- StreamData.term() do
@@ -55,7 +53,6 @@ defmodule Pvm.Scheduler.AdaptivePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_metrics/1 satisfies properties" do
     check all scheduler <- StreamData.term() do
@@ -65,7 +62,6 @@ defmodule Pvm.Scheduler.AdaptivePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "set_budget/2 satisfies properties" do
@@ -78,7 +74,6 @@ defmodule Pvm.Scheduler.AdaptivePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_budget_status/1 satisfies properties" do
     check all scheduler <- StreamData.term() do
@@ -88,7 +83,6 @@ defmodule Pvm.Scheduler.AdaptivePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "clear_budget/1 satisfies properties" do

@@ -256,7 +256,6 @@ defmodule PrismaticClaude.SessionContext.NLQuery do
     end
   end
 
-
   @spec build_ecto_query(map(), boolean(), boolean()) :: {:ok, Ecto.Query.t()} | {:error, term()}
   defp build_ecto_query(parsed_query, include_analysis, _include_metadata) do
     base_query = if include_analysis do

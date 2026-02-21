@@ -32,7 +32,6 @@ defmodule Pvm.ProcessPool.StatsPropertyTest do
     end
   end
 
-
   @tag :property
   property "record_execution/4 satisfies properties" do
     check all pool_name <- non_empty_string(),
@@ -45,7 +44,6 @@ defmodule Pvm.ProcessPool.StatsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "record_execution/5 satisfies properties" do
@@ -61,7 +59,6 @@ defmodule Pvm.ProcessPool.StatsPropertyTest do
     end
   end
 
-
   @tag :property
   property "record_worker_termination/3 satisfies properties" do
     check all pool_name <- non_empty_string(),
@@ -74,7 +71,6 @@ defmodule Pvm.ProcessPool.StatsPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_stats/1 satisfies properties" do
     check all pool_name <- non_empty_string() do
@@ -84,7 +80,6 @@ defmodule Pvm.ProcessPool.StatsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_performance_summary/1 satisfies properties" do
@@ -96,7 +91,6 @@ defmodule Pvm.ProcessPool.StatsPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_performance_history/1 satisfies properties" do
     check all pool_name <- non_empty_string() do
@@ -106,7 +100,6 @@ defmodule Pvm.ProcessPool.StatsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "reset_stats/1 satisfies properties" do

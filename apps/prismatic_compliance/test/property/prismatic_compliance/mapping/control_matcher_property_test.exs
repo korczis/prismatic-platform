@@ -32,7 +32,6 @@ defmodule PrismaticCompliance.Mapping.ControlMatcherPropertyTest do
     end
   end
 
-
   @tag :property
   property "match_requirement/3 satisfies properties" do
     check all requirement <- StreamData.term(),
@@ -45,7 +44,6 @@ defmodule PrismaticCompliance.Mapping.ControlMatcherPropertyTest do
     end
   end
 
-
   @tag :property
   property "evaluate_control/2 satisfies properties" do
     check all control <- StreamData.term(),
@@ -56,7 +54,6 @@ defmodule PrismaticCompliance.Mapping.ControlMatcherPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "match_details/2 satisfies properties" do

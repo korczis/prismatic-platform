@@ -32,7 +32,6 @@ defmodule PrismaticCompliancePropertyTest do
     end
   end
 
-
   @tag :property
   property "list_findings/3 satisfies properties" do
     check all target <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule PrismaticCompliancePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_control_result/4 satisfies properties" do
@@ -59,7 +57,6 @@ defmodule PrismaticCompliancePropertyTest do
     end
   end
 
-
   @tag :property
   property "assess/3 satisfies properties" do
     check all ir_results <- StreamData.term(),
@@ -72,7 +69,6 @@ defmodule PrismaticCompliancePropertyTest do
     end
   end
 
-
   @tag :property
   property "load_framework/1 satisfies properties" do
     check all framework_id <- non_empty_string() do
@@ -82,7 +78,6 @@ defmodule PrismaticCompliancePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "summarize/1 satisfies properties" do
@@ -94,7 +89,6 @@ defmodule PrismaticCompliancePropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_ir_results/1 satisfies properties" do
     check all ir_results <- StreamData.term() do
@@ -104,7 +98,5 @@ defmodule PrismaticCompliancePropertyTest do
 
     end
   end
-
-
 
 end

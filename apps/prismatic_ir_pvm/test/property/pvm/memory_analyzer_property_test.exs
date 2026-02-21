@@ -31,7 +31,6 @@ defmodule Pvm.MemoryAnalyzerPropertyTest do
     end
   end
 
-
   @tag :property
   property "analyze_process/1 satisfies properties" do
     check all pid <- non_empty_string() do
@@ -42,7 +41,6 @@ defmodule Pvm.MemoryAnalyzerPropertyTest do
     end
   end
 
-
   @tag :property
   property "analyze_ets_tables/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -52,7 +50,6 @@ defmodule Pvm.MemoryAnalyzerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "detect_leaks/2 satisfies properties" do
@@ -65,7 +62,6 @@ defmodule Pvm.MemoryAnalyzerPropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_report/1 satisfies properties" do
     check all analyzer <- StreamData.term() do
@@ -75,7 +71,6 @@ defmodule Pvm.MemoryAnalyzerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "compare_snapshots/2 satisfies properties" do
@@ -88,7 +83,6 @@ defmodule Pvm.MemoryAnalyzerPropertyTest do
     end
   end
 
-
   @tag :property
   property "reset/1 satisfies properties" do
     check all analyzer <- StreamData.term() do
@@ -98,7 +92,6 @@ defmodule Pvm.MemoryAnalyzerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "stop/1 satisfies properties" do

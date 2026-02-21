@@ -31,7 +31,6 @@ defmodule Darwinization.DarwinEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "record_outcome/1 satisfies properties" do
     check all sample <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule Darwinization.DarwinEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "derive_lineage/3 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule Darwinization.DarwinEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "promote_lineage/1 satisfies properties" do
     check all lineage_id <- non_empty_string() do
@@ -65,7 +62,6 @@ defmodule Darwinization.DarwinEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "deprecate_lineage/1 satisfies properties" do
@@ -77,7 +73,6 @@ defmodule Darwinization.DarwinEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "list_lineages/1 satisfies properties" do
     check all filters <- StreamData.term() do
@@ -87,7 +82,6 @@ defmodule Darwinization.DarwinEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_lineage/1 satisfies properties" do
@@ -99,7 +93,6 @@ defmodule Darwinization.DarwinEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_stats/1 satisfies properties" do
     check all lineage_id <- non_empty_string() do
@@ -109,7 +102,6 @@ defmodule Darwinization.DarwinEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "evolve_once/2 satisfies properties" do

@@ -30,7 +30,6 @@ defmodule PrismaticPerimeterCorePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_workspace_status/1 satisfies properties" do
     check all workspace_id <- non_empty_string() do
@@ -41,7 +40,6 @@ defmodule PrismaticPerimeterCorePropertyTest do
     end
   end
 
-
   @tag :property
   property "add_evidence/3 satisfies properties" do
     check all evidence_id <- non_empty_string(),
@@ -51,10 +49,8 @@ defmodule PrismaticPerimeterCorePropertyTest do
       result = PrismaticPerimeterCore.add_evidence(evidence_id, data, metadata)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "validate_evidence_chain/1 satisfies properties" do
@@ -66,7 +62,6 @@ defmodule PrismaticPerimeterCorePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_evidence_chain/1 satisfies properties" do
     check all evidence_id <- non_empty_string() do
@@ -76,7 +71,6 @@ defmodule PrismaticPerimeterCorePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "execute_in_trust_boundary/3 satisfies properties" do
@@ -89,7 +83,6 @@ defmodule PrismaticPerimeterCorePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "replay_session/2 satisfies properties" do

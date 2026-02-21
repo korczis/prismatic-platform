@@ -31,7 +31,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeBlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "plan/1 satisfies properties" do
     check all query <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeBlackboardPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "execute/3 satisfies properties" do

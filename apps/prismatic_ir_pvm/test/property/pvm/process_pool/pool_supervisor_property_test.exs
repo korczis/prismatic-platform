@@ -30,7 +30,6 @@ defmodule Pvm.ProcessPool.PoolSupervisorPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_workers/1 satisfies properties" do
     check all pool_name <- non_empty_string() do

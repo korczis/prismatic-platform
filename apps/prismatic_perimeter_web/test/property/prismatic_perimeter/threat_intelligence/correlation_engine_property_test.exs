@@ -32,7 +32,6 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.CorrelationEnginePropertyTest
     end
   end
 
-
   @tag :property
   property "temporal_overlap?/2 satisfies properties" do
     check all asset_timestamp <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.CorrelationEnginePropertyTest
 
     end
   end
-
 
   @tag :property
   property "correlation_freshness/2 satisfies properties" do
@@ -56,7 +54,6 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.CorrelationEnginePropertyTest
     end
   end
 
-
   @tag :property
   property "is_ioc_valid?/1 satisfies properties" do
     check all ioc <- StreamData.term() do
@@ -66,7 +63,6 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.CorrelationEnginePropertyTest
 
     end
   end
-
 
   @tag :property
   property "build_correlation_graph/2 satisfies properties" do

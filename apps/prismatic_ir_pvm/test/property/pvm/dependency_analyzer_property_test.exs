@@ -31,7 +31,6 @@ defmodule Pvm.DependencyAnalyzerPropertyTest do
     end
   end
 
-
   @tag :property
   property "find_parallel_groups/1 satisfies properties" do
     check all nodes <- StreamData.term() do
@@ -42,7 +41,6 @@ defmodule Pvm.DependencyAnalyzerPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_dag/1 satisfies properties" do
     check all dag <- StreamData.term() do
@@ -52,7 +50,6 @@ defmodule Pvm.DependencyAnalyzerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_stats/1 satisfies properties" do

@@ -30,6 +30,16 @@ defmodule PrismaticPresales.Ma.RiskEnginePropertyTest do
     end
   end
 
+  @tag :property
+  property "assess_risk_category/2 satisfies properties" do
+    check all deal_data <- StreamData.term(),
+            arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticPresales.MA.RiskEngine.assess_risk_category(deal_data, arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "assess_risk_category/2 satisfies properties" do
@@ -42,6 +52,16 @@ defmodule PrismaticPresales.Ma.RiskEnginePropertyTest do
     end
   end
 
+  @tag :property
+  property "assess_risk_category/2 satisfies properties" do
+    check all deal_data <- StreamData.term(),
+            arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticPresales.MA.RiskEngine.assess_risk_category(deal_data, arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "assess_risk_category/2 satisfies properties" do
@@ -54,7 +74,6 @@ defmodule PrismaticPresales.Ma.RiskEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "assess_risk_category/2 satisfies properties" do
     check all deal_data <- StreamData.term(),
@@ -65,31 +84,6 @@ defmodule PrismaticPresales.Ma.RiskEnginePropertyTest do
 
     end
   end
-
-
-  @tag :property
-  property "assess_risk_category/2 satisfies properties" do
-    check all deal_data <- StreamData.term(),
-            arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticPresales.MA.RiskEngine.assess_risk_category(deal_data, arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "assess_risk_category/2 satisfies properties" do
-    check all deal_data <- StreamData.term(),
-            arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticPresales.MA.RiskEngine.assess_risk_category(deal_data, arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "assess_risk_category/2 satisfies properties" do

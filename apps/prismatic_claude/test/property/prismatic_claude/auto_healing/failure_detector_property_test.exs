@@ -30,7 +30,6 @@ defmodule PrismaticClaude.AutoHealing.FailureDetectorPropertyTest do
     end
   end
 
-
   @tag :property
   property "report_failure/3 satisfies properties" do
     check all component <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticClaude.AutoHealing.FailureDetectorPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_failure_history/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -54,7 +52,6 @@ defmodule PrismaticClaude.AutoHealing.FailureDetectorPropertyTest do
     end
   end
 
-
   @tag :property
   property "is_cascading_failure?/1 satisfies properties" do
     check all failure_id <- non_empty_string() do
@@ -64,7 +61,6 @@ defmodule PrismaticClaude.AutoHealing.FailureDetectorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_component_baseline/1 satisfies properties" do

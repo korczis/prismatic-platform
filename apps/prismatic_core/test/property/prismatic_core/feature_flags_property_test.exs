@@ -31,7 +31,6 @@ defmodule PrismaticCore.FeatureFlagsPropertyTest do
     end
   end
 
-
   @tag :property
   property "enable/1 satisfies properties" do
     check all feature <- StreamData.term() do
@@ -42,7 +41,6 @@ defmodule PrismaticCore.FeatureFlagsPropertyTest do
     end
   end
 
-
   @tag :property
   property "disable/1 satisfies properties" do
     check all feature <- StreamData.term() do
@@ -52,7 +50,6 @@ defmodule PrismaticCore.FeatureFlagsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "set_rollout/2 satisfies properties" do
@@ -65,7 +62,6 @@ defmodule PrismaticCore.FeatureFlagsPropertyTest do
     end
   end
 
-
   @tag :property
   property "set_rollout/2 satisfies properties (variant 2)" do
     check all _feature <- StreamData.term(),
@@ -76,7 +72,6 @@ defmodule PrismaticCore.FeatureFlagsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "set_user_override/3 satisfies properties" do
@@ -90,7 +85,6 @@ defmodule PrismaticCore.FeatureFlagsPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_config/1 satisfies properties" do
     check all feature <- StreamData.term() do
@@ -100,7 +94,6 @@ defmodule PrismaticCore.FeatureFlagsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "code_change/3 satisfies properties" do

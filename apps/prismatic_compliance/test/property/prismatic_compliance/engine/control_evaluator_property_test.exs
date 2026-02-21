@@ -32,7 +32,6 @@ defmodule PrismaticCompliance.Engine.ControlEvaluatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "evaluate_control/3 satisfies properties" do
     check all control <- StreamData.term(),
@@ -45,7 +44,6 @@ defmodule PrismaticCompliance.Engine.ControlEvaluatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "evaluate_controls/3 satisfies properties" do
     check all controls <- StreamData.term(),
@@ -57,7 +55,6 @@ defmodule PrismaticCompliance.Engine.ControlEvaluatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "quick_check/3 satisfies properties" do

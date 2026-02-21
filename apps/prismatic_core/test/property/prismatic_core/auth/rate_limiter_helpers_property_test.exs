@@ -32,7 +32,6 @@ defmodule PrismaticCore.Auth.RateLimiterHelpersPropertyTest do
     end
   end
 
-
   @tag :property
   property "rate_limit_ip/3 satisfies properties" do
     check all conn <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule PrismaticCore.Auth.RateLimiterHelpersPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "rate_limit_custom/3 satisfies properties" do
@@ -58,7 +56,6 @@ defmodule PrismaticCore.Auth.RateLimiterHelpersPropertyTest do
     end
   end
 
-
   @tag :property
   property "rate_limit_request/3 satisfies properties" do
     check all conn <- StreamData.term(),
@@ -70,7 +67,6 @@ defmodule PrismaticCore.Auth.RateLimiterHelpersPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_rate_limit_status/3 satisfies properties" do
@@ -84,7 +80,6 @@ defmodule PrismaticCore.Auth.RateLimiterHelpersPropertyTest do
     end
   end
 
-
   @tag :property
   property "rate_limit_headers/3 satisfies properties" do
     check all conn <- StreamData.term(),
@@ -96,7 +91,6 @@ defmodule PrismaticCore.Auth.RateLimiterHelpersPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "rate_limit_plug/2 satisfies properties" do

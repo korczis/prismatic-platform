@@ -31,7 +31,6 @@ defmodule Pvm.Learning.ExecutionAnalyzerPropertyTest do
     end
   end
 
-
   @tag :property
   property "analyze_performance/3 satisfies properties" do
     check all server <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule Pvm.Learning.ExecutionAnalyzerPropertyTest do
     end
   end
 
-
   @tag :property
   property "detect_patterns/2 satisfies properties" do
     check all server <- StreamData.term(),
@@ -55,7 +53,6 @@ defmodule Pvm.Learning.ExecutionAnalyzerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_recommendations/2 satisfies properties" do
@@ -68,7 +65,6 @@ defmodule Pvm.Learning.ExecutionAnalyzerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_analysis_report/2 satisfies properties" do
     check all server <- StreamData.term(),
@@ -80,7 +76,6 @@ defmodule Pvm.Learning.ExecutionAnalyzerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_stats/1 satisfies properties" do
     check all server <- StreamData.term() do
@@ -90,7 +85,6 @@ defmodule Pvm.Learning.ExecutionAnalyzerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "clear_data/1 satisfies properties" do
@@ -102,7 +96,6 @@ defmodule Pvm.Learning.ExecutionAnalyzerPropertyTest do
     end
   end
 
-
   @tag :property
   property "export_data/1 satisfies properties" do
     check all server <- StreamData.term() do
@@ -112,7 +105,6 @@ defmodule Pvm.Learning.ExecutionAnalyzerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "import_data/2 satisfies properties" do
@@ -124,7 +116,6 @@ defmodule Pvm.Learning.ExecutionAnalyzerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "run_pattern_analysis/1 satisfies properties" do

@@ -30,7 +30,6 @@ defmodule PrismaticCrawler.IngestionPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_by_status/1 satisfies properties" do
     check all status <- StreamData.term() do
@@ -46,7 +45,6 @@ defmodule PrismaticCrawler.IngestionPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "cancel_job/1 satisfies properties" do

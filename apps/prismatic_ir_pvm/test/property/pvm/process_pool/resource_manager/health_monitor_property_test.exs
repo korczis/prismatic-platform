@@ -31,7 +31,6 @@ defmodule Pvm.ProcessPool.ResourceManager.HealthMonitorPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_all_health/1 satisfies properties" do
     check all monitor <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule Pvm.ProcessPool.ResourceManager.HealthMonitorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_health_history/2 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule Pvm.ProcessPool.ResourceManager.HealthMonitorPropertyTest do
     end
   end
 
-
   @tag :property
   property "trigger_recovery/2 satisfies properties" do
     check all monitor <- StreamData.term(),
@@ -65,7 +62,6 @@ defmodule Pvm.ProcessPool.ResourceManager.HealthMonitorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "set_alert_threshold/3 satisfies properties" do

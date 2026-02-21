@@ -30,7 +30,6 @@ defmodule Lir.EdgePropertyTest do
     end
   end
 
-
   @tag :property
   property "to_ir_edge/1 satisfies properties" do
     check all edge <- StreamData.term() do
@@ -38,10 +37,8 @@ defmodule Lir.EdgePropertyTest do
       result = LIR.Edge.to_ir_edge(edge)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "from_ir_edge/1 satisfies properties" do

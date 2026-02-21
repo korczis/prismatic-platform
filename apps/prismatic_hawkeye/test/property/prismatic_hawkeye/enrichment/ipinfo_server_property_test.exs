@@ -31,7 +31,6 @@ defmodule PrismaticHawkeye.Enrichment.IpinfoServerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_ip_info/2 satisfies properties" do
     check all ip_address <- StreamData.term(),

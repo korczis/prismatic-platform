@@ -421,4 +421,3 @@ defmodule PrismaticCompliance.MonitoringContextTest do
   end
 end
 
-

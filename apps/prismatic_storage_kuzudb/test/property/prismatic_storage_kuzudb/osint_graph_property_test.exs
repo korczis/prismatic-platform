@@ -32,7 +32,6 @@ defmodule PrismaticStorageKuzudb.OsintGraphPropertyTest do
     end
   end
 
-
   @tag :property
   property "expand_network/3 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -45,7 +44,6 @@ defmodule PrismaticStorageKuzudb.OsintGraphPropertyTest do
     end
   end
 
-
   @tag :property
   property "detect_suspicious_patterns/3 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -57,7 +55,6 @@ defmodule PrismaticStorageKuzudb.OsintGraphPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "detect_pattern/4 satisfies properties" do
@@ -72,7 +69,6 @@ defmodule PrismaticStorageKuzudb.OsintGraphPropertyTest do
     end
   end
 
-
   @tag :property
   property "calculate_influence_score/3 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -84,7 +80,6 @@ defmodule PrismaticStorageKuzudb.OsintGraphPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "rank_by_influence/2 satisfies properties" do
@@ -103,7 +98,6 @@ defmodule PrismaticStorageKuzudb.OsintGraphPropertyTest do
     end
   end
 
-
   @tag :property
   property "find_common_connections/4 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -116,7 +110,6 @@ defmodule PrismaticStorageKuzudb.OsintGraphPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "find_shortest_connection/4 satisfies properties" do
@@ -131,7 +124,6 @@ defmodule PrismaticStorageKuzudb.OsintGraphPropertyTest do
     end
   end
 
-
   @tag :property
   property "analyze_relationship_strength/4 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -144,7 +136,6 @@ defmodule PrismaticStorageKuzudb.OsintGraphPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "trace_beneficial_owners/3 satisfies properties" do

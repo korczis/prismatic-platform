@@ -32,7 +32,6 @@ defmodule PrismaticTelemetryPropertyTest do
     end
   end
 
-
   @tag :property
   property "counter/3 satisfies properties" do
     check all event_name <- non_empty_string(),
@@ -44,7 +43,6 @@ defmodule PrismaticTelemetryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "timing/3 satisfies properties" do
@@ -58,7 +56,6 @@ defmodule PrismaticTelemetryPropertyTest do
     end
   end
 
-
   @tag :property
   property "gauge/3 satisfies properties" do
     check all event_name <- non_empty_string(),
@@ -70,7 +67,6 @@ defmodule PrismaticTelemetryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "measure/3 satisfies properties" do

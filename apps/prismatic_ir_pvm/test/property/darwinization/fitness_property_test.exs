@@ -30,7 +30,6 @@ defmodule Darwinization.FitnessPropertyTest do
     end
   end
 
-
   @tag :property
   property "score_components/1 satisfies properties" do
     check all stats <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule Darwinization.FitnessPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "compute_success_rate_score/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule Darwinization.FitnessPropertyTest do
     end
   end
 
-
   @tag :property
   property "compute_performance_score/1 satisfies properties" do
     check all stats <- StreamData.term() do
@@ -62,7 +59,6 @@ defmodule Darwinization.FitnessPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "compute_cost_score/1 satisfies properties" do
@@ -74,7 +70,6 @@ defmodule Darwinization.FitnessPropertyTest do
     end
   end
 
-
   @tag :property
   property "compute_quality_score/1 satisfies properties" do
     check all stats <- StreamData.term() do
@@ -84,7 +79,6 @@ defmodule Darwinization.FitnessPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "rank_lineages/1 satisfies properties" do
@@ -102,7 +96,6 @@ defmodule Darwinization.FitnessPropertyTest do
     end
   end
 
-
   @tag :property
   property "reliable_score?/2 satisfies properties" do
     check all stats <- StreamData.term(),
@@ -113,7 +106,6 @@ defmodule Darwinization.FitnessPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "compare_lineages/2 satisfies properties" do
@@ -126,7 +118,6 @@ defmodule Darwinization.FitnessPropertyTest do
     end
   end
 
-
   @tag :property
   property "compute_effective_fitness/1 satisfies properties" do
     check all stats <- StreamData.term() do
@@ -136,7 +127,6 @@ defmodule Darwinization.FitnessPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "compute_confidence_factor/1 satisfies properties" do
@@ -148,7 +138,6 @@ defmodule Darwinization.FitnessPropertyTest do
     end
   end
 
-
   @tag :property
   property "normalize/2 satisfies properties" do
     check all value <- StreamData.term(),
@@ -159,7 +148,6 @@ defmodule Darwinization.FitnessPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "normalize_latency/2 satisfies properties" do
@@ -176,7 +164,6 @@ defmodule Darwinization.FitnessPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "normalize_cost/2 satisfies properties" do

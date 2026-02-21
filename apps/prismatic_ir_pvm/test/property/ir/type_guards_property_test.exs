@@ -30,7 +30,6 @@ defmodule Ir.TypeGuardsPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_node?/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule Ir.TypeGuardsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_node_id?/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule Ir.TypeGuardsPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_node_id?/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -62,7 +59,6 @@ defmodule Ir.TypeGuardsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_node_kind?/1 satisfies properties" do
@@ -74,7 +70,6 @@ defmodule Ir.TypeGuardsPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_node_kind?/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -84,7 +79,6 @@ defmodule Ir.TypeGuardsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_node_name?/1 satisfies properties" do
@@ -96,7 +90,6 @@ defmodule Ir.TypeGuardsPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_node_name?/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -106,7 +99,6 @@ defmodule Ir.TypeGuardsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_operation?/1 satisfies properties" do
@@ -118,7 +110,6 @@ defmodule Ir.TypeGuardsPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_operation?/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -128,7 +119,6 @@ defmodule Ir.TypeGuardsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_artifact_name?/1 satisfies properties" do
@@ -140,7 +130,6 @@ defmodule Ir.TypeGuardsPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_artifact_name?/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -150,7 +139,6 @@ defmodule Ir.TypeGuardsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_constraints?/1 satisfies properties" do
@@ -162,7 +150,6 @@ defmodule Ir.TypeGuardsPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_constraints?/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -172,7 +159,6 @@ defmodule Ir.TypeGuardsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_tags?/1 satisfies properties" do
@@ -184,7 +170,6 @@ defmodule Ir.TypeGuardsPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_tags?/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -194,7 +179,6 @@ defmodule Ir.TypeGuardsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_node_tag?/1 satisfies properties" do
@@ -206,7 +190,6 @@ defmodule Ir.TypeGuardsPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_node_tag?/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -216,7 +199,6 @@ defmodule Ir.TypeGuardsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_edge?/1 satisfies properties" do
@@ -228,7 +210,6 @@ defmodule Ir.TypeGuardsPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_edge?/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -238,7 +219,6 @@ defmodule Ir.TypeGuardsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_edge_kind?/1 satisfies properties" do
@@ -250,7 +230,6 @@ defmodule Ir.TypeGuardsPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_edge_kind?/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -260,7 +239,6 @@ defmodule Ir.TypeGuardsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_conditions?/1 satisfies properties" do
@@ -272,7 +250,6 @@ defmodule Ir.TypeGuardsPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_conditions?/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -282,7 +259,6 @@ defmodule Ir.TypeGuardsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_conditions?/1 satisfies properties" do
@@ -294,7 +270,6 @@ defmodule Ir.TypeGuardsPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_conditions?/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -304,7 +279,6 @@ defmodule Ir.TypeGuardsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_case?/1 satisfies properties" do
@@ -316,7 +290,6 @@ defmodule Ir.TypeGuardsPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_case?/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -326,7 +299,6 @@ defmodule Ir.TypeGuardsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_case_id?/1 satisfies properties" do
@@ -338,7 +310,6 @@ defmodule Ir.TypeGuardsPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_case_id?/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -348,7 +319,6 @@ defmodule Ir.TypeGuardsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_version?/1 satisfies properties" do
@@ -360,7 +330,6 @@ defmodule Ir.TypeGuardsPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_version?/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -370,7 +339,6 @@ defmodule Ir.TypeGuardsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_pilot_scenario?/1 satisfies properties" do
@@ -382,7 +350,6 @@ defmodule Ir.TypeGuardsPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_pilot_scenario?/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -392,7 +359,6 @@ defmodule Ir.TypeGuardsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_created_at?/1 satisfies properties" do
@@ -404,7 +370,6 @@ defmodule Ir.TypeGuardsPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_created_at?/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -414,7 +379,6 @@ defmodule Ir.TypeGuardsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_artifact_type?/1 satisfies properties" do
@@ -426,7 +390,6 @@ defmodule Ir.TypeGuardsPropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_artifact_type?/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -436,7 +399,6 @@ defmodule Ir.TypeGuardsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "all_valid_nodes?/1 satisfies properties" do
@@ -448,7 +410,6 @@ defmodule Ir.TypeGuardsPropertyTest do
     end
   end
 
-
   @tag :property
   property "all_valid_nodes?/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -459,7 +420,6 @@ defmodule Ir.TypeGuardsPropertyTest do
     end
   end
 
-
   @tag :property
   property "all_valid_edges?/1 satisfies properties" do
     check all edges <- StreamData.term() do
@@ -469,7 +429,6 @@ defmodule Ir.TypeGuardsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "all_valid_edges?/1 satisfies properties" do

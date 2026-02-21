@@ -30,7 +30,6 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "transfer_leadership/1 satisfies properties" do
     check all target_node_id <- non_empty_string() do
@@ -40,7 +39,6 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "submit_work/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "receive_heartbeat/1 satisfies properties" do
     check all heartbeat_message <- StreamData.term() do
@@ -62,7 +59,6 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "accept_leadership/1 satisfies properties" do
@@ -74,7 +70,6 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "execute_work/1 satisfies properties" do
     check all work_message <- StreamData.term() do
@@ -84,7 +79,6 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "receive_topology/1 satisfies properties" do

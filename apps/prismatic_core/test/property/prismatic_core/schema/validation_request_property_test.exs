@@ -31,7 +31,6 @@ defmodule PrismaticCore.Schema.ValidationRequestPropertyTest do
     end
   end
 
-
   @tag :property
   property "complete_request_changeset/2 satisfies properties" do
     check all request <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticCore.Schema.ValidationRequestPropertyTest do
     end
   end
 
-
   @tag :property
   property "fail_request_changeset/2 satisfies properties" do
     check all request <- StreamData.term(),
@@ -54,7 +52,6 @@ defmodule PrismaticCore.Schema.ValidationRequestPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "cancel_request_changeset/2 satisfies properties" do

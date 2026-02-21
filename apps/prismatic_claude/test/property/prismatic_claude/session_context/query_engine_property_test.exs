@@ -31,7 +31,6 @@ defmodule PrismaticClaude.SessionContext.QueryEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "query_pvm_files/2 satisfies properties" do
     check all query_string <- StreamData.string(:alphanumeric),
@@ -42,7 +41,6 @@ defmodule PrismaticClaude.SessionContext.QueryEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "find_by_agent/1 satisfies properties" do
@@ -59,7 +57,6 @@ defmodule PrismaticClaude.SessionContext.QueryEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "find_by_date_range/2 satisfies properties" do
@@ -78,7 +75,6 @@ defmodule PrismaticClaude.SessionContext.QueryEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "find_by_tag/1 satisfies properties" do
     check all tag <- StreamData.term() do
@@ -94,7 +90,6 @@ defmodule PrismaticClaude.SessionContext.QueryEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "find_by_file_changed/1 satisfies properties" do
@@ -112,7 +107,6 @@ defmodule PrismaticClaude.SessionContext.QueryEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "find_high_impact_decisions/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -123,7 +117,6 @@ defmodule PrismaticClaude.SessionContext.QueryEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "find_quality_failures/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -133,7 +126,6 @@ defmodule PrismaticClaude.SessionContext.QueryEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "find_tickets_by_status/2 satisfies properties" do

@@ -31,7 +31,6 @@ defmodule Archer.Patterns.UnusedVariablePropertyTest do
     end
   end
 
-
   @tag :property
   property "extract_variable_name/1 satisfies properties" do
     check all warning <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule Archer.Patterns.UnusedVariablePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "prefix_variable/2 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule Archer.Patterns.UnusedVariablePropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_fix/2 satisfies properties" do
     check all fixed_code <- StreamData.term(),
@@ -66,7 +63,6 @@ defmodule Archer.Patterns.UnusedVariablePropertyTest do
     end
   end
 
-
   @tag :property
   property "fix_report/1 satisfies properties" do
     check all warning <- StreamData.term() do
@@ -76,7 +72,6 @@ defmodule Archer.Patterns.UnusedVariablePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "alternative_fix/2 satisfies properties" do

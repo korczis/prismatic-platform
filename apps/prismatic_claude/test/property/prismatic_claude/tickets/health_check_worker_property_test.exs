@@ -30,7 +30,6 @@ defmodule PrismaticClaude.Tickets.HealthCheckWorkerPropertyTest do
     end
   end
 
-
   @tag :property
   property "perform/1 satisfies properties" do
     check all _job <- StreamData.term() do

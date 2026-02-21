@@ -30,7 +30,6 @@ defmodule PrismaticClaude.SessionContext.DebriefPropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_markdown/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -40,7 +39,6 @@ defmodule PrismaticClaude.SessionContext.DebriefPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "startup_message/1 satisfies properties" do

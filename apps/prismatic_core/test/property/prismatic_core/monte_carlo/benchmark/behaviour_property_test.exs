@@ -30,7 +30,6 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.BehaviourPropertyTest do
     end
   end
 
-
   @tag :property
   property "run_benchmark/2 satisfies properties" do
     check all benchmark_module <- StreamData.term(),
@@ -41,7 +40,6 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.BehaviourPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "run_all/1 satisfies properties" do

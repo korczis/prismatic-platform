@@ -30,7 +30,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.TutorialSystemPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_learning_path/1 satisfies properties" do
     check all track <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.TutorialSystemPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "generate_all/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.TutorialSystemPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate_exercise/2 satisfies properties" do
     check all exercise_id <- non_empty_string(),
@@ -63,7 +60,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.TutorialSystemPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_exercise_hints/2 satisfies properties" do

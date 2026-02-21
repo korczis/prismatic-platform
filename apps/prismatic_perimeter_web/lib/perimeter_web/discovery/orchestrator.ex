@@ -249,7 +249,6 @@ defmodule PrismaticPerimeterWeb.Discovery.Orchestrator do
     end
   end
 
-
   @spec build_assets_from_network_data(map(), String.t()) :: [map()]
   defp build_assets_from_network_data(network_data, _domain) do
     extract_assets(network_data)

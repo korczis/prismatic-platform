@@ -300,7 +300,6 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
     end)
   end
 
-
   @spec extract_tls_info(port()) :: map()
   defp extract_tls_info(socket) do
     case :ssl.connection_information(socket) do
@@ -472,6 +471,5 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
   rescue
     _ -> nil
   end
-
 
 end

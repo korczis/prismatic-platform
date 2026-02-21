@@ -31,7 +31,6 @@ defmodule Darwinization.Mendel.Island.EvolutionPropertyTest do
     end
   end
 
-
   @tag :property
   property "evolve_island/3 satisfies properties" do
     check all island_id <- non_empty_string(),
@@ -44,7 +43,6 @@ defmodule Darwinization.Mendel.Island.EvolutionPropertyTest do
     end
   end
 
-
   @tag :property
   property "trigger_migration/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -54,7 +52,6 @@ defmodule Darwinization.Mendel.Island.EvolutionPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "set_specialization/2 satisfies properties" do

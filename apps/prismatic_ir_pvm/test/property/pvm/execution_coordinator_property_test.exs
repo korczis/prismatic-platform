@@ -32,7 +32,6 @@ defmodule Pvm.ExecutionCoordinatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_execution_status/2 satisfies properties" do
     check all coordinator <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule Pvm.ExecutionCoordinatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_execution_info/2 satisfies properties" do
@@ -56,7 +54,6 @@ defmodule Pvm.ExecutionCoordinatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "cancel_execution/2 satisfies properties" do
     check all coordinator <- StreamData.term(),
@@ -68,7 +65,6 @@ defmodule Pvm.ExecutionCoordinatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_executions/1 satisfies properties" do
     check all coordinator <- StreamData.term() do
@@ -78,7 +74,6 @@ defmodule Pvm.ExecutionCoordinatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_stats/1 satisfies properties" do
@@ -90,7 +85,6 @@ defmodule Pvm.ExecutionCoordinatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "force_cleanup/1 satisfies properties" do
     check all coordinator <- StreamData.term() do
@@ -101,7 +95,6 @@ defmodule Pvm.ExecutionCoordinatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "health_check/1 satisfies properties" do
     check all coordinator <- StreamData.term() do
@@ -111,7 +104,6 @@ defmodule Pvm.ExecutionCoordinatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "stop/1 satisfies properties" do

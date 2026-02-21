@@ -1418,7 +1418,6 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
     """
   end
 
-
   attr :title, :string, required: true
   attr :count, :string, required: true
   attr :description, :string, required: true

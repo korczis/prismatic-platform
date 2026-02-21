@@ -414,7 +414,6 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
     }
   }
 
-
   @doc """
   Infer the organizational role of a visitor based on behavioral patterns.
 

@@ -31,7 +31,6 @@ defmodule PrismaticClaude.Stubs.PrismaticMcpPropertyTest do
     end
   end
 
-
   @tag :property
   property "get/1 satisfies properties" do
     check all key <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule PrismaticClaude.Stubs.PrismaticMcpPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "delete/1 satisfies properties" do
@@ -53,6 +51,18 @@ defmodule PrismaticClaude.Stubs.PrismaticMcpPropertyTest do
     end
   end
 
+  @tag :property
+  property "put/4 satisfies properties" do
+    check all frame <- StreamData.term(),
+            key <- StreamData.term(),
+            value <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term()) do
+      # Type preservation: function returns without crashing
+      result = PrismaticMCP.Blackboard.put(frame, key, value, opts)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "put/4 satisfies properties" do
@@ -67,21 +77,6 @@ defmodule PrismaticClaude.Stubs.PrismaticMcpPropertyTest do
     end
   end
 
-
-  @tag :property
-  property "put/4 satisfies properties" do
-    check all frame <- StreamData.term(),
-            key <- StreamData.term(),
-            value <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticMCP.Blackboard.put(frame, key, value, opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
   @tag :property
   property "get/2 satisfies properties" do
     check all frame <- StreamData.term(),
@@ -93,7 +88,6 @@ defmodule PrismaticClaude.Stubs.PrismaticMcpPropertyTest do
     end
   end
 
-
   @tag :property
   property "get/2 satisfies properties" do
     check all frame <- StreamData.term(),
@@ -104,7 +98,6 @@ defmodule PrismaticClaude.Stubs.PrismaticMcpPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get/3 satisfies properties" do
@@ -118,6 +111,16 @@ defmodule PrismaticClaude.Stubs.PrismaticMcpPropertyTest do
     end
   end
 
+  @tag :property
+  property "delete/2 satisfies properties" do
+    check all frame <- StreamData.term(),
+            key <- StreamData.term() do
+      # Type preservation: function returns without crashing
+      result = PrismaticMCP.Blackboard.delete(frame, key)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "delete/2 satisfies properties" do
@@ -130,18 +133,15 @@ defmodule PrismaticClaude.Stubs.PrismaticMcpPropertyTest do
     end
   end
 
-
   @tag :property
-  property "delete/2 satisfies properties" do
-    check all frame <- StreamData.term(),
-            key <- StreamData.term() do
+  property "list_keys/1 satisfies properties" do
+    check all frame <- StreamData.term() do
       # Type preservation: function returns without crashing
-      result = PrismaticMCP.Blackboard.delete(frame, key)
+      result = PrismaticMCP.Blackboard.list_keys(frame)
       assert result != nil or is_nil(result)
 
     end
   end
-
 
   @tag :property
   property "list_keys/1 satisfies properties" do
@@ -153,17 +153,15 @@ defmodule PrismaticClaude.Stubs.PrismaticMcpPropertyTest do
     end
   end
 
-
   @tag :property
-  property "list_keys/1 satisfies properties" do
+  property "clear_frame/1 satisfies properties" do
     check all frame <- StreamData.term() do
       # Type preservation: function returns without crashing
-      result = PrismaticMCP.Blackboard.list_keys(frame)
+      result = PrismaticMCP.Blackboard.clear_frame(frame)
       assert result != nil or is_nil(result)
 
     end
   end
-
 
   @tag :property
   property "clear_frame/1 satisfies properties" do
@@ -175,18 +173,6 @@ defmodule PrismaticClaude.Stubs.PrismaticMcpPropertyTest do
     end
   end
 
-
-  @tag :property
-  property "clear_frame/1 satisfies properties" do
-    check all frame <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticMCP.Blackboard.clear_frame(frame)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
   @tag :property
   property "frame_stats/1 satisfies properties" do
     check all frame <- StreamData.term() do
@@ -197,7 +183,6 @@ defmodule PrismaticClaude.Stubs.PrismaticMcpPropertyTest do
     end
   end
 
-
   @tag :property
   property "frame_stats/1 satisfies properties" do
     check all frame <- StreamData.term() do
@@ -207,7 +192,6 @@ defmodule PrismaticClaude.Stubs.PrismaticMcpPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "query/2 satisfies properties" do
@@ -220,7 +204,6 @@ defmodule PrismaticClaude.Stubs.PrismaticMcpPropertyTest do
     end
   end
 
-
   @tag :property
   property "query/2 satisfies properties" do
     check all frame <- StreamData.term(),
@@ -231,7 +214,6 @@ defmodule PrismaticClaude.Stubs.PrismaticMcpPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "put_batch/3 satisfies properties" do
@@ -245,7 +227,6 @@ defmodule PrismaticClaude.Stubs.PrismaticMcpPropertyTest do
     end
   end
 
-
   @tag :property
   property "put_batch/3 satisfies properties" do
     check all frame <- StreamData.term(),
@@ -258,7 +239,6 @@ defmodule PrismaticClaude.Stubs.PrismaticMcpPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_batch/2 satisfies properties" do
     check all frame <- StreamData.term(),
@@ -270,7 +250,6 @@ defmodule PrismaticClaude.Stubs.PrismaticMcpPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_batch/2 satisfies properties" do
     check all frame <- StreamData.term(),
@@ -281,7 +260,6 @@ defmodule PrismaticClaude.Stubs.PrismaticMcpPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "update/3 satisfies properties" do

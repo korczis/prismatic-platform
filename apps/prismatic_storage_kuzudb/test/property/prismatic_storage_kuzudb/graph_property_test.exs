@@ -33,7 +33,6 @@ defmodule PrismaticStorageKuzudb.GraphPropertyTest do
     end
   end
 
-
   @tag :property
   property "neighborhood/4 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -46,7 +45,6 @@ defmodule PrismaticStorageKuzudb.GraphPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "common_neighbors/4 satisfies properties" do
@@ -61,7 +59,6 @@ defmodule PrismaticStorageKuzudb.GraphPropertyTest do
     end
   end
 
-
   @tag :property
   property "find_cycles/3 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -73,7 +70,6 @@ defmodule PrismaticStorageKuzudb.GraphPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "node_degree/3 satisfies properties" do
@@ -87,7 +83,6 @@ defmodule PrismaticStorageKuzudb.GraphPropertyTest do
     end
   end
 
-
   @tag :property
   property "find_hubs/3 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -100,7 +95,6 @@ defmodule PrismaticStorageKuzudb.GraphPropertyTest do
     end
   end
 
-
   @tag :property
   property "graph_density/2 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -111,7 +105,6 @@ defmodule PrismaticStorageKuzudb.GraphPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "topological_sort/2 satisfies properties" do
@@ -124,7 +117,6 @@ defmodule PrismaticStorageKuzudb.GraphPropertyTest do
     end
   end
 
-
   @tag :property
   property "connected_components/2 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -135,7 +127,6 @@ defmodule PrismaticStorageKuzudb.GraphPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "induce_subgraph/3 satisfies properties" do
@@ -148,7 +139,6 @@ defmodule PrismaticStorageKuzudb.GraphPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "depth_first_search/4 satisfies properties" do
@@ -163,7 +153,6 @@ defmodule PrismaticStorageKuzudb.GraphPropertyTest do
     end
   end
 
-
   @tag :property
   property "breadth_first_search/4 satisfies properties" do
     check all adapter <- StreamData.term(),
@@ -176,7 +165,6 @@ defmodule PrismaticStorageKuzudb.GraphPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "find_bridges/2 satisfies properties" do

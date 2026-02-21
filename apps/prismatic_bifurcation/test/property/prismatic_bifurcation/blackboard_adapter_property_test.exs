@@ -30,7 +30,6 @@ defmodule PrismaticBifurcation.BlackboardAdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "audit_trail/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do

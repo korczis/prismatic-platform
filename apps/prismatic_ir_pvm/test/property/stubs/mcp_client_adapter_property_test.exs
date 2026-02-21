@@ -32,7 +32,6 @@ defmodule Stubs.McpClientAdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "retrieve/2 satisfies properties" do
     check all key <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule Stubs.McpClientAdapterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "query/2 satisfies properties" do
@@ -56,7 +54,6 @@ defmodule Stubs.McpClientAdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "delete/2 satisfies properties" do
     check all key <- StreamData.term(),
@@ -67,7 +64,6 @@ defmodule Stubs.McpClientAdapterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "update/3 satisfies properties" do
@@ -80,7 +76,6 @@ defmodule Stubs.McpClientAdapterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "store_batch/2 satisfies properties" do
@@ -97,7 +92,6 @@ defmodule Stubs.McpClientAdapterPropertyTest do
     end
   end
 
-
   @tag :property
   property "call_tool/2 satisfies properties" do
     check all tool_name <- non_empty_string(),
@@ -108,7 +102,6 @@ defmodule Stubs.McpClientAdapterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "call_tool_with_timeout/3 satisfies properties" do

@@ -32,7 +32,6 @@ defmodule Darwinization.Mendel.FitnessEvaluatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "evaluate_objectives/2 satisfies properties" do
     check all ir_case <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule Darwinization.Mendel.FitnessEvaluatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "pareto_rank/2 satisfies properties" do
@@ -56,7 +54,6 @@ defmodule Darwinization.Mendel.FitnessEvaluatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "evaluate_with_history/2 satisfies properties" do
     check all ir_case <- StreamData.term(),
@@ -67,7 +64,6 @@ defmodule Darwinization.Mendel.FitnessEvaluatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "adapt_weights/2 satisfies properties" do
@@ -80,7 +76,6 @@ defmodule Darwinization.Mendel.FitnessEvaluatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_fitness_function/1 satisfies properties" do
     check all task_type <- StreamData.term() do
@@ -90,7 +85,6 @@ defmodule Darwinization.Mendel.FitnessEvaluatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "compare/3 satisfies properties" do
@@ -104,7 +98,6 @@ defmodule Darwinization.Mendel.FitnessEvaluatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "evaluate_structure/2 satisfies properties" do
     check all ir_case <- StreamData.term(),
@@ -115,7 +108,6 @@ defmodule Darwinization.Mendel.FitnessEvaluatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "evaluate_performance/2 satisfies properties" do
@@ -128,7 +120,6 @@ defmodule Darwinization.Mendel.FitnessEvaluatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "evaluate_quality/1 satisfies properties" do
     check all ir_case <- StreamData.term() do
@@ -138,7 +129,6 @@ defmodule Darwinization.Mendel.FitnessEvaluatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "evaluate_cost/2 satisfies properties" do

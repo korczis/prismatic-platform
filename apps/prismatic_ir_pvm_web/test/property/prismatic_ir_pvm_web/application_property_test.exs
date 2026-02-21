@@ -31,7 +31,6 @@ defmodule PrismaticIrPvmWeb.ApplicationPropertyTest do
     end
   end
 
-
   @tag :property
   property "config_change/3 satisfies properties" do
     check all changed <- StreamData.term(),

@@ -31,7 +31,6 @@ defmodule PrismaticCore.MonteCarlo.AiadIntegrationPropertyTest do
     end
   end
 
-
   @tag :property
   property "subscribe_to_progress/1 satisfies properties" do
     check all workflow_id <- non_empty_string() do
@@ -42,7 +41,6 @@ defmodule PrismaticCore.MonteCarlo.AiadIntegrationPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_blackboard_state/1 satisfies properties" do
     check all blackboard_key <- StreamData.term() do
@@ -52,7 +50,6 @@ defmodule PrismaticCore.MonteCarlo.AiadIntegrationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "validate_workflow/1 satisfies properties" do

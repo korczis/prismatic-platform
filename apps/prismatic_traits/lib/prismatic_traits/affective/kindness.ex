@@ -87,36 +87,19 @@ defmodule PrismaticTraits.Affective.Kindness do
 
   @doc """
 
-
   Handles the positive_interaction event and updates trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %PrismaticTraits.Affective.Kindness{}
-
 
       iex> event = %{type: :positive_interaction}
 
-
       iex> updated_state = PrismaticTraits.Affective.Kindness.handle_event(state, event)
-
 
       iex> is_struct(updated_state, PrismaticTraits.Affective.Kindness)
 
-
       true
-
-
-
-
 
   """
 
@@ -161,48 +144,25 @@ defmodule PrismaticTraits.Affective.Kindness do
 
   @doc """
 
-
   Generates dynamic prompt instructions based on current trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %{}
 
-
       iex> instructions = PrismaticTraits.Affective.Kindness.prompt_instructions(state)
-
 
       iex> is_binary(instructions)
 
-
       true
-
-
-
-
 
       iex> state = %{some_field: 0.8}
 
-
       iex> instructions = PrismaticTraits.Affective.Kindness.prompt_instructions(state)
-
 
       iex> String.length(instructions) > 0
 
-
       true
-
-
-
-
 
   """
 

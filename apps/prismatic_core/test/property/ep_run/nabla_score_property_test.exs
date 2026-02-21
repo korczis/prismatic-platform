@@ -30,7 +30,6 @@ defmodule EpRun.NablaScorePropertyTest do
     end
   end
 
-
   @tag :property
   property "new/1 satisfies properties (variant 2)" do
     check all _attrs <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule EpRun.NablaScorePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "with_confidence/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule EpRun.NablaScorePropertyTest do
     end
   end
 
-
   @tag :property
   property "with_confidence/2 satisfies properties (variant 2)" do
     check all arg <- StreamData.term(),
@@ -65,7 +62,6 @@ defmodule EpRun.NablaScorePropertyTest do
     end
   end
 
-
   @tag :property
   property "valid_confidence?/1 satisfies properties" do
     check all confidence <- non_empty_string() do
@@ -75,7 +71,6 @@ defmodule EpRun.NablaScorePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "valid_confidence?/1 satisfies properties (variant 2)" do

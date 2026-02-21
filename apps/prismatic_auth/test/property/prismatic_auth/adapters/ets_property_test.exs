@@ -30,7 +30,6 @@ defmodule PrismaticAuth.Adapters.EtsPropertyTest do
     end
   end
 
-
   @tag :property
   property "load_groupings/1 satisfies properties" do
     check all state <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule PrismaticAuth.Adapters.EtsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "clear_all/1 satisfies properties" do

@@ -31,7 +31,6 @@ defmodule PrismaticClaude.McpCircuitBreakerPropertyTest do
     end
   end
 
-
   @tag :property
   property "force_recovery/1 satisfies properties" do
     check all server_name <- non_empty_string() do

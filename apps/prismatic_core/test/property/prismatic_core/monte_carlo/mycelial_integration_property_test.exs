@@ -32,7 +32,6 @@ defmodule PrismaticCore.MonteCarlo.MycelialIntegrationPropertyTest do
     end
   end
 
-
   @tag :property
   property "propagate_simulation_pattern/3 satisfies properties" do
     check all pattern_id <- non_empty_string(),
@@ -45,7 +44,6 @@ defmodule PrismaticCore.MonteCarlo.MycelialIntegrationPropertyTest do
     end
   end
 
-
   @tag :property
   property "harvest_patterns/2 satisfies properties" do
     check all domain <- StreamData.term(),
@@ -56,7 +54,6 @@ defmodule PrismaticCore.MonteCarlo.MycelialIntegrationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "apply_pattern/3 satisfies properties" do

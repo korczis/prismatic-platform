@@ -4,7 +4,6 @@ defmodule PrismaticDdTest do
   """
   use ExUnit.Case
 
-
   setup do
     # Clean up before each test
     Enum.each(PrismaticDd.list_cases(), fn c -> PrismaticDd.delete_case(c.id) end)

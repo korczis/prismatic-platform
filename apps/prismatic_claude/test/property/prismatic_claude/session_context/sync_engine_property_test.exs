@@ -31,7 +31,6 @@ defmodule PrismaticClaude.SessionContext.SyncEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "resolve_conflicts/2 satisfies properties" do
     check all session_id <- non_empty_string(),
@@ -42,7 +41,6 @@ defmodule PrismaticClaude.SessionContext.SyncEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "resolve_conflicts/3 satisfies properties" do
@@ -56,7 +54,6 @@ defmodule PrismaticClaude.SessionContext.SyncEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "merge_parallel_edits/2 satisfies properties" do
     check all session_id <- non_empty_string(),
@@ -65,11 +62,8 @@ defmodule PrismaticClaude.SessionContext.SyncEnginePropertyTest do
       result = PrismaticClaude.SessionContext.SyncEngine.merge_parallel_edits(session_id, opts)
       assert result != nil or is_nil(result)
 
-
-
     end
   end
-
 
   @tag :property
   property "lock_session_section/4 satisfies properties" do
@@ -84,7 +78,6 @@ defmodule PrismaticClaude.SessionContext.SyncEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "lock_session_section/4 satisfies properties" do
     check all session_id <- non_empty_string(),
@@ -97,7 +90,6 @@ defmodule PrismaticClaude.SessionContext.SyncEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "lock_session_section/4 satisfies properties" do
@@ -112,7 +104,6 @@ defmodule PrismaticClaude.SessionContext.SyncEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "unlock_session_section/3 satisfies properties" do
     check all session_id <- non_empty_string(),
@@ -124,7 +115,6 @@ defmodule PrismaticClaude.SessionContext.SyncEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "generate_diff/3 satisfies properties" do
@@ -138,7 +128,6 @@ defmodule PrismaticClaude.SessionContext.SyncEnginePropertyTest do
     end
   end
 
-
   @tag :property
   property "release_lock/3 satisfies properties" do
     check all session_id <- non_empty_string(),
@@ -150,7 +139,6 @@ defmodule PrismaticClaude.SessionContext.SyncEnginePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "release_user_locks/2 satisfies properties" do

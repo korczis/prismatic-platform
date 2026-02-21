@@ -30,6 +30,15 @@ defmodule Mix.Tasks.TicketsPropertyTest do
     end
   end
 
+  @tag :property
+  property "run/1 satisfies properties" do
+    check all arg <- StreamData.list_of(StreamData.term()) do
+      # Type preservation: function returns without crashing
+      result = Mix.Tasks.Tickets.ScheduleCompression.run(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "run/1 satisfies properties" do
@@ -41,6 +50,15 @@ defmodule Mix.Tasks.TicketsPropertyTest do
     end
   end
 
+  @tag :property
+  property "run/1 satisfies properties" do
+    check all arg <- StreamData.list_of(StreamData.term()) do
+      # Type preservation: function returns without crashing
+      result = Mix.Tasks.Tickets.ScheduleCompression.run(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "run/1 satisfies properties" do
@@ -52,7 +70,6 @@ defmodule Mix.Tasks.TicketsPropertyTest do
     end
   end
 
-
   @tag :property
   property "run/1 satisfies properties" do
     check all arg <- StreamData.list_of(StreamData.term()) do
@@ -62,29 +79,6 @@ defmodule Mix.Tasks.TicketsPropertyTest do
 
     end
   end
-
-
-  @tag :property
-  property "run/1 satisfies properties" do
-    check all arg <- StreamData.list_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = Mix.Tasks.Tickets.ScheduleCompression.run(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "run/1 satisfies properties" do
-    check all arg <- StreamData.list_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = Mix.Tasks.Tickets.ScheduleCompression.run(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "run/1 satisfies properties" do
@@ -96,7 +90,6 @@ defmodule Mix.Tasks.TicketsPropertyTest do
     end
   end
 
-
   @tag :property
   property "run/1 satisfies properties" do
     check all _args <- StreamData.term() do
@@ -106,7 +99,6 @@ defmodule Mix.Tasks.TicketsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "run/1 satisfies properties" do
@@ -118,7 +110,6 @@ defmodule Mix.Tasks.TicketsPropertyTest do
     end
   end
 
-
   @tag :property
   property "run/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -128,7 +119,6 @@ defmodule Mix.Tasks.TicketsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "run/1 satisfies properties" do
@@ -140,7 +130,6 @@ defmodule Mix.Tasks.TicketsPropertyTest do
     end
   end
 
-
   @tag :property
   property "run/1 satisfies properties" do
     check all arg <- StreamData.list_of(StreamData.term()) do
@@ -151,7 +140,6 @@ defmodule Mix.Tasks.TicketsPropertyTest do
     end
   end
 
-
   @tag :property
   property "run/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -161,7 +149,6 @@ defmodule Mix.Tasks.TicketsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "run/1 satisfies properties" do
@@ -172,7 +159,6 @@ defmodule Mix.Tasks.TicketsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "run/1 satisfies properties" do

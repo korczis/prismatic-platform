@@ -30,7 +30,6 @@ defmodule PrismaticClaude.LauncherPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_run_status/1 satisfies properties" do
     check all run_id <- non_empty_string() do
@@ -40,7 +39,6 @@ defmodule PrismaticClaude.LauncherPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_runs_by_status/1 satisfies properties" do
@@ -57,7 +55,6 @@ defmodule PrismaticClaude.LauncherPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_runs_by_agent/1 satisfies properties" do

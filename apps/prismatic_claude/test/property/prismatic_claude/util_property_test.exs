@@ -30,7 +30,6 @@ defmodule PrismaticClaude.UtilPropertyTest do
     end
   end
 
-
   @tag :property
   property "slug/1 satisfies properties" do
     check all s <- StreamData.term() do

@@ -32,7 +32,6 @@ defmodule PrismaticKernel.Implementation.FixGeneratorPropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_options/3 satisfies properties" do
     check all operation_id <- non_empty_string(),

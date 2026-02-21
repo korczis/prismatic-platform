@@ -33,7 +33,6 @@ defmodule PrismaticCompliance.SharedTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "calculate_risk_score/2 satisfies properties" do
     check all impact <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule PrismaticCompliance.SharedTypesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "calculate_risk_score/2 satisfies properties" do
@@ -57,6 +55,15 @@ defmodule PrismaticCompliance.SharedTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "risk_score_to_level/1 satisfies properties" do
+    check all score <- StreamData.term() do
+      # Type preservation: function returns without crashing
+      result = RegulatoryContext.risk_score_to_level(score)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "risk_score_to_level/1 satisfies properties" do
@@ -68,6 +75,15 @@ defmodule PrismaticCompliance.SharedTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "risk_score_to_level/1 satisfies properties" do
+    check all score <- StreamData.term() do
+      # Type preservation: function returns without crashing
+      result = RegulatoryContext.risk_score_to_level(score)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "risk_score_to_level/1 satisfies properties" do
@@ -79,7 +95,6 @@ defmodule PrismaticCompliance.SharedTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "risk_score_to_level/1 satisfies properties" do
     check all score <- StreamData.term() do
@@ -89,29 +104,6 @@ defmodule PrismaticCompliance.SharedTypesPropertyTest do
 
     end
   end
-
-
-  @tag :property
-  property "risk_score_to_level/1 satisfies properties" do
-    check all score <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = RegulatoryContext.risk_score_to_level(score)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "risk_score_to_level/1 satisfies properties" do
-    check all score <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = RegulatoryContext.risk_score_to_level(score)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "risk_score_to_level/1 satisfies properties" do
@@ -122,7 +114,6 @@ defmodule PrismaticCompliance.SharedTypesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "requires_regulatory_reporting?/3 satisfies properties" do
@@ -136,7 +127,6 @@ defmodule PrismaticCompliance.SharedTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "requires_regulatory_reporting?/3 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric),
@@ -148,7 +138,6 @@ defmodule PrismaticCompliance.SharedTypesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "requires_regulatory_reporting?/3 satisfies properties" do
@@ -162,7 +151,6 @@ defmodule PrismaticCompliance.SharedTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "requires_regulatory_reporting?/3 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric),
@@ -174,7 +162,6 @@ defmodule PrismaticCompliance.SharedTypesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "requires_regulatory_reporting?/3 satisfies properties" do
@@ -188,7 +175,6 @@ defmodule PrismaticCompliance.SharedTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "calculate_reporting_deadline/3 satisfies properties" do
     check all entity_type <- StreamData.term(),
@@ -201,7 +187,6 @@ defmodule PrismaticCompliance.SharedTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "calculate_reporting_deadline/3 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric),
@@ -214,7 +199,6 @@ defmodule PrismaticCompliance.SharedTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "calculate_reporting_deadline/3 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric),
@@ -226,7 +210,6 @@ defmodule PrismaticCompliance.SharedTypesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "calculate_reporting_deadline/3 satisfies properties" do
@@ -240,7 +223,6 @@ defmodule PrismaticCompliance.SharedTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "calculate_reporting_deadline/3 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric),
@@ -252,7 +234,6 @@ defmodule PrismaticCompliance.SharedTypesPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "calculate_reporting_deadline/3 satisfies properties" do

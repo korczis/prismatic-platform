@@ -30,7 +30,6 @@ defmodule EpRun.ClaimPropertyTest do
     end
   end
 
-
   @tag :property
   property "new/1 satisfies properties (variant 2)" do
     check all _attrs <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule EpRun.ClaimPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "with_confidence/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule EpRun.ClaimPropertyTest do
     end
   end
 
-
   @tag :property
   property "with_confidence/2 satisfies properties (variant 2)" do
     check all arg <- StreamData.term(),
@@ -65,7 +62,6 @@ defmodule EpRun.ClaimPropertyTest do
     end
   end
 
-
   @tag :property
   property "add_source/2 satisfies properties" do
     check all claim <- StreamData.term(),
@@ -74,10 +70,8 @@ defmodule EpRun.ClaimPropertyTest do
       result = Claim.V1.add_source(claim, source)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "add_source/2 satisfies properties (variant 2)" do
@@ -87,10 +81,8 @@ defmodule EpRun.ClaimPropertyTest do
       result = Claim.V1.add_source(arg, source)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "add_source/2 satisfies properties (variant 3)" do
@@ -100,10 +92,8 @@ defmodule EpRun.ClaimPropertyTest do
       result = Claim.V1.add_source(arg, _source)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "unique_ids?/1 satisfies properties" do
@@ -120,7 +110,6 @@ defmodule EpRun.ClaimPropertyTest do
     end
   end
 
-
   @tag :property
   property "unique_ids?/1 satisfies properties (variant 2)" do
     check all _claims <- StreamData.term() do
@@ -135,7 +124,6 @@ defmodule EpRun.ClaimPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "sort_by_confidence/1 satisfies properties" do

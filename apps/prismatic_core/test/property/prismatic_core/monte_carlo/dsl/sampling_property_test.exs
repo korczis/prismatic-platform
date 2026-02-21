@@ -30,7 +30,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SamplingPropertyTest do
     end
   end
 
-
   @tag :property
   property "beta/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -40,7 +39,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SamplingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "uniform/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SamplingPropertyTest do
     end
   end
 
-
   @tag :property
   property "exponential/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -62,7 +59,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SamplingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "poisson/1 satisfies properties" do
@@ -74,7 +70,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SamplingPropertyTest do
     end
   end
 
-
   @tag :property
   property "bernoulli/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -84,7 +79,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SamplingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "gamma/1 satisfies properties" do
@@ -96,7 +90,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SamplingPropertyTest do
     end
   end
 
-
   @tag :property
   property "lognormal/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -106,7 +99,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SamplingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "students_t/1 satisfies properties" do
@@ -118,7 +110,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SamplingPropertyTest do
     end
   end
 
-
   @tag :property
   property "categorical/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -128,7 +119,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SamplingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "sample/2 satisfies properties" do
@@ -141,7 +131,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SamplingPropertyTest do
     end
   end
 
-
   @tag :property
   property "sample/2 satisfies properties (variant 2)" do
     check all dist <- StreamData.term(),
@@ -152,7 +141,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SamplingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "take/2 satisfies properties" do
@@ -165,7 +153,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SamplingPropertyTest do
     end
   end
 
-
   @tag :property
   property "sample_batch/2 satisfies properties" do
     check all distributions <- StreamData.term(),
@@ -176,7 +163,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SamplingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "sample_correlated/3 satisfies properties" do
@@ -189,7 +175,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SamplingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "sample_correlated_n/4 satisfies properties" do
@@ -204,7 +189,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SamplingPropertyTest do
     end
   end
 
-
   @tag :property
   property "mixture/1 satisfies properties" do
     check all components <- StreamData.term() do
@@ -214,7 +198,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SamplingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "truncated/2 satisfies properties" do
@@ -226,7 +209,6 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SamplingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "empirical/1 satisfies properties" do

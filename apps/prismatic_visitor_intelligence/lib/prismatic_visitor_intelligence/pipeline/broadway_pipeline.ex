@@ -467,7 +467,6 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
     :ok
   end
 
-
   defp generate_event_id do
     "evt_" <> Base.encode32(:crypto.strong_rand_bytes(12), padding: false, case: :lower)
   end

@@ -30,7 +30,6 @@ defmodule PrismaticCore.BlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "read_frame/1 satisfies properties" do
     check all frame_id <- non_empty_string() do
@@ -40,7 +39,6 @@ defmodule PrismaticCore.BlackboardPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_frames_detailed/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule PrismaticCore.BlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "clear_frame/1 satisfies properties" do
     check all frame_id <- non_empty_string() do
@@ -62,7 +59,6 @@ defmodule PrismaticCore.BlackboardPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "subscribe/1 satisfies properties" do
@@ -74,7 +70,6 @@ defmodule PrismaticCore.BlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "unsubscribe/1 satisfies properties" do
     check all subscription_id <- non_empty_string() do
@@ -85,7 +80,6 @@ defmodule PrismaticCore.BlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "add_dependency/2 satisfies properties" do
     check all dependent_key <- StreamData.term(),
@@ -94,10 +88,8 @@ defmodule PrismaticCore.BlackboardPropertyTest do
       result = Prismatic.Blackboard.add_dependency(dependent_key, dependency_key)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "get_frames_by_type/1 satisfies properties" do
@@ -115,7 +107,6 @@ defmodule PrismaticCore.BlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "register_ks/1 satisfies properties" do
     check all module <- StreamData.term() do
@@ -125,7 +116,6 @@ defmodule PrismaticCore.BlackboardPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "unregister_ks/1 satisfies properties" do
@@ -137,7 +127,6 @@ defmodule PrismaticCore.BlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "search_frames/1 satisfies properties" do
     check all filter_fn <- StreamData.term() do
@@ -147,7 +136,6 @@ defmodule PrismaticCore.BlackboardPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "post_frame/1 satisfies properties" do
@@ -159,7 +147,6 @@ defmodule PrismaticCore.BlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "post_frame/1 satisfies properties (variant 2)" do
     check all _invalid_frame <- non_empty_string() do
@@ -169,7 +156,6 @@ defmodule PrismaticCore.BlackboardPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_frame/1 satisfies properties" do
@@ -181,7 +167,6 @@ defmodule PrismaticCore.BlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_frame/1 satisfies properties (variant 2)" do
     check all _invalid_frame_id <- non_empty_string() do
@@ -191,7 +176,6 @@ defmodule PrismaticCore.BlackboardPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_frames/1 satisfies properties" do
@@ -203,7 +187,6 @@ defmodule PrismaticCore.BlackboardPropertyTest do
     end
   end
 
-
   @tag :property
   property "get/2 satisfies properties" do
     check all namespace <- non_empty_string(),
@@ -214,7 +197,6 @@ defmodule PrismaticCore.BlackboardPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "put/3 satisfies properties" do

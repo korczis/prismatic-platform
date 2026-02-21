@@ -31,7 +31,6 @@ defmodule Pvm.Optimizer.EarlyTerminatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "request_termination/3 satisfies properties" do
     check all server <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule Pvm.Optimizer.EarlyTerminatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "report_outcome/3 satisfies properties" do
@@ -57,7 +55,6 @@ defmodule Pvm.Optimizer.EarlyTerminatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "cancel_termination/2 satisfies properties" do
     check all server <- StreamData.term(),
@@ -69,7 +66,6 @@ defmodule Pvm.Optimizer.EarlyTerminatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_stats/1 satisfies properties" do
     check all server <- StreamData.term() do
@@ -80,7 +76,6 @@ defmodule Pvm.Optimizer.EarlyTerminatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_thresholds/1 satisfies properties" do
     check all server <- StreamData.term() do
@@ -90,7 +85,6 @@ defmodule Pvm.Optimizer.EarlyTerminatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "reset/1 satisfies properties" do

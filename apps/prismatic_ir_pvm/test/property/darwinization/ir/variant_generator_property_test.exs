@@ -31,7 +31,6 @@ defmodule Darwinization.Ir.VariantGeneratorPropertyTest do
     end
   end
 
-
   @tag :property
   property "mutate/2 satisfies properties" do
     check all ir_case <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule Darwinization.Ir.VariantGeneratorPropertyTest do
     end
   end
 
-
   @tag :property
   property "available_mutations/1 satisfies properties" do
     check all ir_case <- StreamData.term() do
@@ -53,7 +51,6 @@ defmodule Darwinization.Ir.VariantGeneratorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "validate_mutation/2 satisfies properties" do

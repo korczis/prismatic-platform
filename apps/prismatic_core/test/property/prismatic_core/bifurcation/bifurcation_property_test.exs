@@ -33,7 +33,6 @@ defmodule PrismaticCore.Bifurcation.BifurcationPropertyTest do
     end
   end
 
-
   @tag :property
   property "find_equilibria/4 satisfies properties" do
     check all dynamics_fn <- StreamData.term(),
@@ -47,7 +46,6 @@ defmodule PrismaticCore.Bifurcation.BifurcationPropertyTest do
     end
   end
 
-
   @tag :property
   property "linspace/3 satisfies properties" do
     check all start <- StreamData.term(),
@@ -59,7 +57,6 @@ defmodule PrismaticCore.Bifurcation.BifurcationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "linspace/3 satisfies properties (variant 2)" do

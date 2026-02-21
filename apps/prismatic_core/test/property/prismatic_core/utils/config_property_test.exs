@@ -32,7 +32,6 @@ defmodule PrismaticCore.Utils.ConfigPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_required/2 satisfies properties" do
     check all app <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticCore.Utils.ConfigPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "put/3 satisfies properties" do
@@ -57,7 +55,6 @@ defmodule PrismaticCore.Utils.ConfigPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate/3 satisfies properties" do
     check all context <- StreamData.string(:alphanumeric),
@@ -70,7 +67,6 @@ defmodule PrismaticCore.Utils.ConfigPropertyTest do
     end
   end
 
-
   @tag :property
   property "from_env/2 satisfies properties" do
     check all prefix <- StreamData.term(),
@@ -81,7 +77,6 @@ defmodule PrismaticCore.Utils.ConfigPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "merge/2 satisfies properties" do
@@ -94,7 +89,6 @@ defmodule PrismaticCore.Utils.ConfigPropertyTest do
     end
   end
 
-
   @tag :property
   property "env?/1 satisfies properties" do
     check all environment <- StreamData.term() do
@@ -104,7 +98,6 @@ defmodule PrismaticCore.Utils.ConfigPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "subscribe_to_changes/1 satisfies properties" do

@@ -30,7 +30,6 @@ defmodule PrismaticAuth.Policy.ModelPropertyTest do
     end
   end
 
-
   @tag :property
   property "parse_file/1 satisfies properties" do
     check all path <- non_empty_string() do
@@ -40,7 +39,6 @@ defmodule PrismaticAuth.Policy.ModelPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_attributes/3 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticAuth.Policy.ModelPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "has_role_definition?/1 satisfies properties" do

@@ -31,7 +31,6 @@ defmodule Pvm.Learning.PatternClassifierPropertyTest do
     end
   end
 
-
   @tag :property
   property "predict_performance/2 satisfies properties" do
     check all server <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule Pvm.Learning.PatternClassifierPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "train_models/2 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule Pvm.Learning.PatternClassifierPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_model_stats/1 satisfies properties" do
     check all server <- StreamData.term() do
@@ -65,7 +62,6 @@ defmodule Pvm.Learning.PatternClassifierPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "adaptive_threshold_update/3 satisfies properties" do

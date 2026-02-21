@@ -31,7 +31,6 @@ defmodule IrPipeline.NextGenPipelinePropertyTest do
     end
   end
 
-
   @tag :property
   property "evolve_best_case/2 satisfies properties" do
     check all task_type <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule IrPipeline.NextGenPipelinePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "propagate_pattern/2 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule IrPipeline.NextGenPipelinePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_status/1 satisfies properties" do
     check all server <- StreamData.term() do
@@ -66,7 +63,6 @@ defmodule IrPipeline.NextGenPipelinePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_evolution_trajectory/1 satisfies properties" do
     check all task_type <- StreamData.term() do
@@ -76,7 +72,6 @@ defmodule IrPipeline.NextGenPipelinePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "coordinate_agents/2 satisfies properties" do

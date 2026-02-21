@@ -765,7 +765,6 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
     GenServer.call(__MODULE__, {:migrate_sessions_to, target_node_id, count}, 60_000)
   end
 
-
   @spec fetch_cluster_status() :: {:ok, cluster_status()} | {:error, term()}
   defp fetch_cluster_status do
     import Ecto.Query

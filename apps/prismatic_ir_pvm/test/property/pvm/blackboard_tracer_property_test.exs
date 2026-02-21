@@ -32,7 +32,6 @@ defmodule Pvm.BlackboardTracerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_traces/1 satisfies properties" do
     check all session_id <- non_empty_string() do
@@ -42,7 +41,6 @@ defmodule Pvm.BlackboardTracerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "query_by_performance/1 satisfies properties" do
@@ -60,7 +58,6 @@ defmodule Pvm.BlackboardTracerPropertyTest do
     end
   end
 
-
   @tag :property
   property "analyze_patterns/1 satisfies properties" do
     check all session_id <- non_empty_string() do
@@ -70,7 +67,6 @@ defmodule Pvm.BlackboardTracerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "flush/1 satisfies properties" do

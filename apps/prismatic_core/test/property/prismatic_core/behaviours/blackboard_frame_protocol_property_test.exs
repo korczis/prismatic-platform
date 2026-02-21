@@ -30,7 +30,6 @@ defmodule PrismaticCore.Behaviours.BlackboardFrameProtocolPropertyTest do
     end
   end
 
-
   @tag :property
   property "build/3 satisfies properties" do
     check all domain <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticCore.Behaviours.BlackboardFrameProtocolPropertyTest do
     end
   end
 
-
   @tag :property
   property "version_compatible?/2 satisfies properties" do
     check all v1 <- StreamData.term(),
@@ -55,7 +53,6 @@ defmodule PrismaticCore.Behaviours.BlackboardFrameProtocolPropertyTest do
     end
   end
 
-
   @tag :property
   property "correlation_chain/1 satisfies properties" do
     check all frame <- StreamData.term() do
@@ -65,7 +62,6 @@ defmodule PrismaticCore.Behaviours.BlackboardFrameProtocolPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "pipeline/2 satisfies properties" do
@@ -78,7 +74,6 @@ defmodule PrismaticCore.Behaviours.BlackboardFrameProtocolPropertyTest do
     end
   end
 
-
   @tag :property
   property "filter/2 satisfies properties" do
     check all frames <- StreamData.term(),
@@ -90,7 +85,6 @@ defmodule PrismaticCore.Behaviours.BlackboardFrameProtocolPropertyTest do
     end
   end
 
-
   @tag :property
   property "aggregate_stats/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -100,7 +94,6 @@ defmodule PrismaticCore.Behaviours.BlackboardFrameProtocolPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "aggregate_stats/1 satisfies properties (variant 2)" do

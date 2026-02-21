@@ -31,7 +31,6 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisionsPropertyTest do
     end
   end
 
-
   @tag :property
   property "cast_vote/3 satisfies properties" do
     check all session_id <- non_empty_string(),
@@ -44,7 +43,6 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisionsPropertyTest do
     end
   end
 
-
   @tag :property
   property "finalize_decision/2 satisfies properties" do
     check all session_id <- non_empty_string(),
@@ -55,7 +53,6 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisionsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "cancel_decision/3 satisfies properties" do
@@ -69,7 +66,6 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisionsPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_decision_history/2 satisfies properties" do
     check all session_id <- non_empty_string(),
@@ -81,7 +77,6 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisionsPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_decision_stats/1 satisfies properties" do
     check all session_id <- non_empty_string() do
@@ -91,7 +86,6 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisionsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "cast_vote/4 satisfies properties" do

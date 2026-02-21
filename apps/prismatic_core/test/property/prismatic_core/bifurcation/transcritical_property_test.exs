@@ -30,7 +30,6 @@ defmodule PrismaticCore.Bifurcation.TranscriticalPropertyTest do
     end
   end
 
-
   @tag :property
   property "equilibria/1 satisfies properties (variant 2)" do
     check all _ignored_1_0 <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule PrismaticCore.Bifurcation.TranscriticalPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "stability/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticCore.Bifurcation.TranscriticalPropertyTest do
     end
   end
 
-
   @tag :property
   property "analyze/1 satisfies properties" do
     check all mu <- StreamData.term() do
@@ -63,7 +60,6 @@ defmodule PrismaticCore.Bifurcation.TranscriticalPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "vector_field/2 satisfies properties" do
@@ -76,7 +72,6 @@ defmodule PrismaticCore.Bifurcation.TranscriticalPropertyTest do
     end
   end
 
-
   @tag :property
   property "jacobian/2 satisfies properties" do
     check all x <- StreamData.term(),
@@ -87,7 +82,6 @@ defmodule PrismaticCore.Bifurcation.TranscriticalPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "epidemic_analysis/3 satisfies properties" do

@@ -32,7 +32,6 @@ defmodule PrismaticPerimeter.Reporting.ComplianceMatrixPropertyTest do
     end
   end
 
-
   @tag :property
   property "gap_analysis/2 satisfies properties" do
     check all domain <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticPerimeter.Reporting.ComplianceMatrixPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "remediation_roadmap/2 satisfies properties" do
@@ -56,7 +54,6 @@ defmodule PrismaticPerimeter.Reporting.ComplianceMatrixPropertyTest do
     end
   end
 
-
   @tag :property
   property "executive_summary/2 satisfies properties" do
     check all domain <- StreamData.term(),
@@ -67,7 +64,6 @@ defmodule PrismaticPerimeter.Reporting.ComplianceMatrixPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "export/2 satisfies properties" do

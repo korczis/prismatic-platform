@@ -31,7 +31,6 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerPropertyTest do
     end
   end
 
-
   @tag :property
   property "fast_discovery/2 satisfies properties" do
     check all target <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "deep_analysis/2 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerPropertyTest do
     end
   end
 
-
   @tag :property
   property "full_assessment/2 satisfies properties" do
     check all target <- StreamData.term(),
@@ -66,7 +63,6 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "vulnerability_scan/3 satisfies properties" do

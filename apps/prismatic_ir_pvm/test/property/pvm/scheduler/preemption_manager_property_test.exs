@@ -30,7 +30,6 @@ defmodule Pvm.Scheduler.PreemptionManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "end_execution/2 satisfies properties" do
     check all pm <- StreamData.term(),
@@ -41,7 +40,6 @@ defmodule Pvm.Scheduler.PreemptionManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "should_preempt?/2 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule Pvm.Scheduler.PreemptionManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "trigger_preemption/2 satisfies properties" do
     check all pm <- StreamData.term(),
@@ -65,7 +62,6 @@ defmodule Pvm.Scheduler.PreemptionManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_stats/1 satisfies properties" do

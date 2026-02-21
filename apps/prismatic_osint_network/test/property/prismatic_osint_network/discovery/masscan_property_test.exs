@@ -31,7 +31,6 @@ defmodule PrismaticOsintNetwork.Discovery.MasscanPropertyTest do
     end
   end
 
-
   @tag :property
   property "scan_async/2 satisfies properties" do
     check all target <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule PrismaticOsintNetwork.Discovery.MasscanPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "scan_multiple/2 satisfies properties" do

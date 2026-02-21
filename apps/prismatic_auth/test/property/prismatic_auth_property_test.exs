@@ -32,7 +32,6 @@ defmodule PrismaticAuthPropertyTest do
     end
   end
 
-
   @tag :property
   property "can?/4 satisfies properties" do
     check all user <- StreamData.term(),
@@ -46,7 +45,6 @@ defmodule PrismaticAuthPropertyTest do
     end
   end
 
-
   @tag :property
   property "can_all?/3 satisfies properties" do
     check all user <- StreamData.term(),
@@ -58,7 +56,6 @@ defmodule PrismaticAuthPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "can_any?/3 satisfies properties" do
@@ -72,7 +69,6 @@ defmodule PrismaticAuthPropertyTest do
     end
   end
 
-
   @tag :property
   property "has_role?/2 satisfies properties" do
     check all user <- StreamData.term(),
@@ -84,7 +80,6 @@ defmodule PrismaticAuthPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_roles/1 satisfies properties" do
     check all user <- StreamData.term() do
@@ -95,7 +90,6 @@ defmodule PrismaticAuthPropertyTest do
     end
   end
 
-
   @tag :property
   property "add_role/2 satisfies properties" do
     check all user <- StreamData.term(),
@@ -104,10 +98,8 @@ defmodule PrismaticAuthPropertyTest do
       result = PrismaticAuth.add_role(user, role)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "add_policy/2 satisfies properties" do
@@ -117,10 +109,8 @@ defmodule PrismaticAuthPropertyTest do
       result = PrismaticAuth.add_policy(policy_type, rule)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "list_policies/1 satisfies properties" do
@@ -132,7 +122,6 @@ defmodule PrismaticAuthPropertyTest do
     end
   end
 
-
   @tag :property
   property "load_model/1 satisfies properties" do
     check all model_config <- StreamData.term() do
@@ -142,7 +131,6 @@ defmodule PrismaticAuthPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "load_model_file/1 satisfies properties" do
@@ -154,7 +142,6 @@ defmodule PrismaticAuthPropertyTest do
     end
   end
 
-
   @tag :property
   property "add_function/2 satisfies properties" do
     check all name <- non_empty_string(),
@@ -162,7 +149,6 @@ defmodule PrismaticAuthPropertyTest do
       # Type preservation: function returns without crashing
       result = PrismaticAuth.add_function(name, fun)
       assert result != nil or is_nil(result)
-
 
     end
   end

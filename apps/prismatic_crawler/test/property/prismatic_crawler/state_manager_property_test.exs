@@ -30,7 +30,6 @@ defmodule PrismaticCrawler.StateManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "mark_visited/2 satisfies properties" do
     check all session_id <- non_empty_string(),
@@ -41,7 +40,6 @@ defmodule PrismaticCrawler.StateManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "visited?/2 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule PrismaticCrawler.StateManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "add_retry/4 satisfies properties" do
     check all session_id <- non_empty_string(),
@@ -65,10 +62,8 @@ defmodule PrismaticCrawler.StateManagerPropertyTest do
       result = PrismaticCrawler.StateManager.add_retry(session_id, url, error, attempt)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "get_retry_queue/1 satisfies properties" do
@@ -80,7 +75,6 @@ defmodule PrismaticCrawler.StateManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_investigation_status/1 satisfies properties" do
     check all investigation_id <- non_empty_string() do
@@ -90,7 +84,6 @@ defmodule PrismaticCrawler.StateManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_investigation_report/1 satisfies properties" do

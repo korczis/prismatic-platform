@@ -31,7 +31,6 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
     end
   end
 
-
   @tag :property
   property "sample/2 satisfies properties (variant 2)" do
     check all arg <- StreamData.atom(:alphanumeric),
@@ -42,7 +41,6 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "sample/2 satisfies properties (variant 3)" do
@@ -55,7 +53,6 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
     end
   end
 
-
   @tag :property
   property "sample/2 satisfies properties (variant 4)" do
     check all arg <- StreamData.atom(:alphanumeric),
@@ -66,7 +63,6 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "sample/2 satisfies properties (variant 5)" do
@@ -79,7 +75,6 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
     end
   end
 
-
   @tag :property
   property "sample/2 satisfies properties (variant 6)" do
     check all arg <- StreamData.atom(:alphanumeric),
@@ -90,7 +85,6 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "sample/2 satisfies properties (variant 7)" do
@@ -103,7 +97,6 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
     end
   end
 
-
   @tag :property
   property "sample/2 satisfies properties (variant 8)" do
     check all arg <- StreamData.term(),
@@ -114,7 +107,6 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "sample_n/3 satisfies properties" do
@@ -128,7 +120,6 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
     end
   end
 
-
   @tag :property
   property "simulate/3 satisfies properties" do
     check all simulation_fn <- StreamData.term(),
@@ -141,7 +132,6 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
     end
   end
 
-
   @tag :property
   property "simulate_until_converged/3 satisfies properties" do
     check all simulation_fn <- StreamData.term(),
@@ -153,7 +143,6 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "simulate_ensemble/4 satisfies properties" do
@@ -168,7 +157,6 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
     end
   end
 
-
   @tag :property
   property "compute_statistics/1 satisfies properties" do
     check all samples <- StreamData.term() do
@@ -178,7 +166,6 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "histogram/2 satisfies properties" do
@@ -191,7 +178,6 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
     end
   end
 
-
   @tag :property
   property "value_at_risk/2 satisfies properties" do
     check all samples <- StreamData.term(),
@@ -203,7 +189,6 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
     end
   end
 
-
   @tag :property
   property "expected_shortfall/2 satisfies properties" do
     check all samples <- StreamData.term(),
@@ -214,7 +199,6 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "sensitivity_analysis/5 satisfies properties" do
@@ -229,7 +213,6 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "set_seed/1 satisfies properties" do

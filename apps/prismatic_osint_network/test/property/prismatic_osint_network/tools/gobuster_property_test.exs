@@ -31,7 +31,6 @@ defmodule PrismaticOsintNetwork.Tools.GobusterPropertyTest do
     end
   end
 
-
   @tag :property
   property "dir/2 satisfies properties" do
     check all url <- StreamData.constant("https://example.com"),
@@ -42,7 +41,6 @@ defmodule PrismaticOsintNetwork.Tools.GobusterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "dns/2 satisfies properties" do
@@ -55,7 +53,6 @@ defmodule PrismaticOsintNetwork.Tools.GobusterPropertyTest do
     end
   end
 
-
   @tag :property
   property "vhost/2 satisfies properties" do
     check all url <- StreamData.constant("https://example.com"),
@@ -67,7 +64,6 @@ defmodule PrismaticOsintNetwork.Tools.GobusterPropertyTest do
     end
   end
 
-
   @tag :property
   property "parse_output/1 satisfies properties" do
     check all output <- StreamData.term() do
@@ -77,7 +73,6 @@ defmodule PrismaticOsintNetwork.Tools.GobusterPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "report/1 satisfies properties" do

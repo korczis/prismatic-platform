@@ -30,7 +30,6 @@ defmodule Pvm.ProgramPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate/1 satisfies properties" do
     check all program <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule Pvm.ProgramPropertyTest do
     end
   end
 
-
   @tag :property
   property "instruction_count/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -51,7 +49,6 @@ defmodule Pvm.ProgramPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_parallel_group/2 satisfies properties" do
@@ -64,7 +61,6 @@ defmodule Pvm.ProgramPropertyTest do
     end
   end
 
-
   @tag :property
   property "all_registers/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -74,7 +70,6 @@ defmodule Pvm.ProgramPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_register/2 satisfies properties" do
@@ -87,7 +82,6 @@ defmodule Pvm.ProgramPropertyTest do
     end
   end
 
-
   @tag :property
   property "stats/1 satisfies properties" do
     check all program <- StreamData.term() do
@@ -97,7 +91,6 @@ defmodule Pvm.ProgramPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "summary/1 satisfies properties" do

@@ -84,36 +84,19 @@ defmodule PrismaticTraits.Personality.Dependability do
 
   @doc """
 
-
   Handles the receive_positive_feedback event and updates trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %PrismaticTraits.Personality.Dependability{}
-
 
       iex> event = %{type: :receive_positive_feedback}
 
-
       iex> updated_state = PrismaticTraits.Personality.Dependability.handle_event(state, event)
-
 
       iex> is_struct(updated_state, PrismaticTraits.Personality.Dependability)
 
-
       true
-
-
-
-
 
   """
 
@@ -158,48 +141,25 @@ defmodule PrismaticTraits.Personality.Dependability do
 
   @doc """
 
-
   Generates dynamic prompt instructions based on current trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %{}
 
-
       iex> instructions = PrismaticTraits.Personality.Dependability.prompt_instructions(state)
-
 
       iex> is_binary(instructions)
 
-
       true
-
-
-
-
 
       iex> state = %{some_field: 0.8}
 
-
       iex> instructions = PrismaticTraits.Personality.Dependability.prompt_instructions(state)
-
 
       iex> String.length(instructions) > 0
 
-
       true
-
-
-
-
 
   """
 

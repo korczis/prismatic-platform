@@ -30,7 +30,6 @@ defmodule Ir.CasePropertyTest do
     end
   end
 
-
   @tag :property
   property "validate/1 satisfies properties" do
     check all ir_case <- StreamData.term() do

@@ -32,7 +32,6 @@ defmodule PrismaticClaude.Blackboard.TelemetryPropertyTest do
     end
   end
 
-
   @tag :property
   property "measure/3 satisfies properties" do
     check all event <- StreamData.term(),
@@ -44,7 +43,6 @@ defmodule PrismaticClaude.Blackboard.TelemetryPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "configure_sampling/1 satisfies properties" do

@@ -86,36 +86,19 @@ defmodule PrismaticTraits.Personality.Passive do
 
   @doc """
 
-
   Handles the supportive_interaction event and updates trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %PrismaticTraits.Personality.Passive{}
-
 
       iex> event = %{type: :supportive_interaction}
 
-
       iex> updated_state = PrismaticTraits.Personality.Passive.handle_event(state, event)
-
 
       iex> is_struct(updated_state, PrismaticTraits.Personality.Passive)
 
-
       true
-
-
-
-
 
   """
 
@@ -160,48 +143,25 @@ defmodule PrismaticTraits.Personality.Passive do
 
   @doc """
 
-
   Generates dynamic prompt instructions based on current trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %{}
 
-
       iex> instructions = PrismaticTraits.Personality.Passive.prompt_instructions(state)
-
 
       iex> is_binary(instructions)
 
-
       true
-
-
-
-
 
       iex> state = %{some_field: 0.8}
 
-
       iex> instructions = PrismaticTraits.Personality.Passive.prompt_instructions(state)
-
 
       iex> String.length(instructions) > 0
 
-
       true
-
-
-
-
 
   """
 

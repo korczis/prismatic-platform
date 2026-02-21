@@ -30,7 +30,6 @@ defmodule PrismaticIrPvmWebWeb.Components.CoreComponentsPropertyTest do
     end
   end
 
-
   @tag :property
   property "flash_group/1 satisfies properties" do
     check all assigns <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule PrismaticIrPvmWebWeb.Components.CoreComponentsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "modal/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule PrismaticIrPvmWebWeb.Components.CoreComponentsPropertyTest do
     end
   end
 
-
   @tag :property
   property "button/1 satisfies properties" do
     check all assigns <- StreamData.term() do
@@ -62,7 +59,6 @@ defmodule PrismaticIrPvmWebWeb.Components.CoreComponentsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "simple_form/1 satisfies properties" do
@@ -74,6 +70,15 @@ defmodule PrismaticIrPvmWebWeb.Components.CoreComponentsPropertyTest do
     end
   end
 
+  @tag :property
+  property "input/1 satisfies properties" do
+    check all assigns <- StreamData.term() do
+      # Type preservation: function returns without crashing
+      result = PrismaticIrPvmWebWeb.CoreComponents.input(assigns)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "input/1 satisfies properties" do
@@ -85,6 +90,15 @@ defmodule PrismaticIrPvmWebWeb.Components.CoreComponentsPropertyTest do
     end
   end
 
+  @tag :property
+  property "input/1 satisfies properties" do
+    check all assigns <- StreamData.term() do
+      # Type preservation: function returns without crashing
+      result = PrismaticIrPvmWebWeb.CoreComponents.input(assigns)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "input/1 satisfies properties" do
@@ -96,7 +110,6 @@ defmodule PrismaticIrPvmWebWeb.Components.CoreComponentsPropertyTest do
     end
   end
 
-
   @tag :property
   property "input/1 satisfies properties" do
     check all assigns <- StreamData.term() do
@@ -106,29 +119,6 @@ defmodule PrismaticIrPvmWebWeb.Components.CoreComponentsPropertyTest do
 
     end
   end
-
-
-  @tag :property
-  property "input/1 satisfies properties" do
-    check all assigns <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticIrPvmWebWeb.CoreComponents.input(assigns)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "input/1 satisfies properties" do
-    check all assigns <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticIrPvmWebWeb.CoreComponents.input(assigns)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "label/1 satisfies properties" do
@@ -140,7 +130,6 @@ defmodule PrismaticIrPvmWebWeb.Components.CoreComponentsPropertyTest do
     end
   end
 
-
   @tag :property
   property "error/1 satisfies properties" do
     check all assigns <- StreamData.term() do
@@ -151,7 +140,6 @@ defmodule PrismaticIrPvmWebWeb.Components.CoreComponentsPropertyTest do
     end
   end
 
-
   @tag :property
   property "icon/1 satisfies properties" do
     check all assigns <- StreamData.term() do
@@ -161,7 +149,6 @@ defmodule PrismaticIrPvmWebWeb.Components.CoreComponentsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "show/2 satisfies properties" do
@@ -174,7 +161,6 @@ defmodule PrismaticIrPvmWebWeb.Components.CoreComponentsPropertyTest do
     end
   end
 
-
   @tag :property
   property "hide/2 satisfies properties" do
     check all js <- StreamData.term(),
@@ -185,7 +171,6 @@ defmodule PrismaticIrPvmWebWeb.Components.CoreComponentsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "show_modal/2 satisfies properties" do
@@ -198,7 +183,6 @@ defmodule PrismaticIrPvmWebWeb.Components.CoreComponentsPropertyTest do
     end
   end
 
-
   @tag :property
   property "hide_modal/2 satisfies properties" do
     check all js <- StreamData.term(),
@@ -210,7 +194,6 @@ defmodule PrismaticIrPvmWebWeb.Components.CoreComponentsPropertyTest do
     end
   end
 
-
   @tag :property
   property "translate_error/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -221,7 +204,6 @@ defmodule PrismaticIrPvmWebWeb.Components.CoreComponentsPropertyTest do
     end
   end
 
-
   @tag :property
   property "translate_error/1 satisfies properties" do
     check all msg <- StreamData.term() do
@@ -231,7 +213,6 @@ defmodule PrismaticIrPvmWebWeb.Components.CoreComponentsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "translate_errors/2 satisfies properties" do

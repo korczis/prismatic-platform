@@ -30,7 +30,6 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CiPropertyTest do
     end
   end
 
-
   @tag :property
   property "compare_branches/3 satisfies properties" do
     check all base_branch <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CiPropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_badge/1 satisfies properties" do
     check all ci_result <- StreamData.term() do
@@ -53,7 +51,6 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CiPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "check_budgets/1 satisfies properties" do

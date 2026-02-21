@@ -31,7 +31,6 @@ defmodule IrPipelinePropertyTest do
     end
   end
 
-
   @tag :property
   property "compile_intent_to_hir/2 satisfies properties" do
     check all intent_text <- StreamData.string(:alphanumeric),
@@ -43,7 +42,6 @@ defmodule IrPipelinePropertyTest do
     end
   end
 
-
   @tag :property
   property "compile_hir_to_mir/1 satisfies properties" do
     check all hir <- StreamData.term() do
@@ -53,7 +51,6 @@ defmodule IrPipelinePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "compile_mir_to_lir/1 satisfies properties" do
@@ -65,7 +62,6 @@ defmodule IrPipelinePropertyTest do
     end
   end
 
-
   @tag :property
   property "compile_lir_to_pvm/1 satisfies properties" do
     check all lir <- StreamData.term() do
@@ -75,7 +71,6 @@ defmodule IrPipelinePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "execute_pvm/2 satisfies properties" do
@@ -88,7 +83,6 @@ defmodule IrPipelinePropertyTest do
     end
   end
 
-
   @tag :property
   property "execute_ir_case/2 satisfies properties" do
     check all ir_case <- StreamData.term(),
@@ -99,7 +93,6 @@ defmodule IrPipelinePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "compile_only/2 satisfies properties" do
@@ -112,7 +105,6 @@ defmodule IrPipelinePropertyTest do
     end
   end
 
-
   @tag :property
   property "estimate/2 satisfies properties" do
     check all intent_text <- StreamData.string(:alphanumeric),
@@ -124,7 +116,6 @@ defmodule IrPipelinePropertyTest do
     end
   end
 
-
   @tag :property
   property "execute_with_mycelium/2 satisfies properties" do
     check all intent_text <- StreamData.string(:alphanumeric),
@@ -135,7 +126,6 @@ defmodule IrPipelinePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "execute_pvm_with_mycelium/2 satisfies properties" do

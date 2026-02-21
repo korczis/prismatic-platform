@@ -31,7 +31,6 @@ defmodule PrismaticCompliance.IrContext.InMemoryImplementationPropertyTest do
     end
   end
 
-
   @tag :property
   property "reset/1 satisfies properties" do
     check all server <- StreamData.term() do
@@ -42,7 +41,6 @@ defmodule PrismaticCompliance.IrContext.InMemoryImplementationPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_investigation/1 satisfies properties" do
     check all investigation_id <- non_empty_string() do
@@ -52,7 +50,6 @@ defmodule PrismaticCompliance.IrContext.InMemoryImplementationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_investigation/2 satisfies properties" do
@@ -65,7 +62,6 @@ defmodule PrismaticCompliance.IrContext.InMemoryImplementationPropertyTest do
     end
   end
 
-
   @tag :property
   property "list_investigations/1 satisfies properties" do
     check all criteria <- StreamData.term() do
@@ -75,7 +71,6 @@ defmodule PrismaticCompliance.IrContext.InMemoryImplementationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_investigations/2 satisfies properties" do
@@ -88,7 +83,6 @@ defmodule PrismaticCompliance.IrContext.InMemoryImplementationPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_investigation_artifacts/1 satisfies properties" do
     check all investigation_id <- non_empty_string() do
@@ -98,7 +92,6 @@ defmodule PrismaticCompliance.IrContext.InMemoryImplementationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_investigation_artifacts/2 satisfies properties" do
@@ -111,7 +104,6 @@ defmodule PrismaticCompliance.IrContext.InMemoryImplementationPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_pvm_execution_data/1 satisfies properties" do
     check all investigation_id <- non_empty_string() do
@@ -121,7 +113,6 @@ defmodule PrismaticCompliance.IrContext.InMemoryImplementationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_pvm_execution_data/2 satisfies properties" do
@@ -134,7 +125,6 @@ defmodule PrismaticCompliance.IrContext.InMemoryImplementationPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_system_health/1 satisfies properties" do
     check all server <- StreamData.term() do
@@ -144,7 +134,6 @@ defmodule PrismaticCompliance.IrContext.InMemoryImplementationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_compliance_events/2 satisfies properties" do
@@ -156,7 +145,6 @@ defmodule PrismaticCompliance.IrContext.InMemoryImplementationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_compliance_events/3 satisfies properties" do
@@ -170,7 +158,6 @@ defmodule PrismaticCompliance.IrContext.InMemoryImplementationPropertyTest do
     end
   end
 
-
   @tag :property
   property "search_investigations/2 satisfies properties" do
     check all query <- StreamData.term(),
@@ -181,7 +168,6 @@ defmodule PrismaticCompliance.IrContext.InMemoryImplementationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "search_investigations/3 satisfies properties" do

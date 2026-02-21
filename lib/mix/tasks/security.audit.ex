@@ -46,15 +46,22 @@ defmodule Mix.Tasks.Security.Audit do
           output: :string,
           ci: :boolean,
           verbose: :boolean,
+          json: :boolean,
           skip_deps: :boolean,
           skip_sobelow: :boolean
         ],
         aliases: [
           f: :format,
           o: :output,
-          v: :verbose
+          v: :verbose,
+          j: :json
         ]
       )
+
+    opts =
+      if Keyword.get(opts, :json, false),
+        do: Keyword.put(opts, :format, "json"),
+        else: opts
 
     Mix.shell().info("")
     Mix.shell().info("=" |> String.duplicate(70))
@@ -71,7 +78,8 @@ defmodule Mix.Tasks.Security.Audit do
       sobelow: unless(opts[:skip_sobelow], do: run_sobelow_audit(opts), else: :skipped),
       mix_audit: unless(opts[:skip_deps], do: run_mix_audit(opts), else: :skipped),
       hex_audit: unless(opts[:skip_deps], do: run_hex_audit(opts), else: :skipped),
-      secrets_scan: run_secrets_scan(opts)
+      secrets_scan: run_secrets_scan(opts),
+      rate_limiting: run_rate_limiting_validation(opts)
     }
 
     end_time = System.monotonic_time(:millisecond)
@@ -107,7 +115,8 @@ defmodule Mix.Tasks.Security.Audit do
   # Sobelow Audit
   # ---------------------------------------------------------------------------
 
-  defp run_sobelow_audit(opts) do
+  @spec run_sobelow_audit(keyword()) :: map()
+  defp run_sobelow_audit(_opts) do
     Mix.shell().info("Running Sobelow static analysis...")
 
     {output, exit_code} = System.cmd("mix", ["sobelow", "--config", "--format", "json"],
@@ -125,6 +134,7 @@ defmodule Mix.Tasks.Security.Audit do
     }
   end
 
+  @spec parse_sobelow_output(String.t()) :: list()
   defp parse_sobelow_output(output) do
     case Jason.decode(output) do
       {:ok, %{"findings" => findings}} -> findings
@@ -137,7 +147,8 @@ defmodule Mix.Tasks.Security.Audit do
   # Mix Audit
   # ---------------------------------------------------------------------------
 
-  defp run_mix_audit(opts) do
+  @spec run_mix_audit(keyword()) :: map()
+  defp run_mix_audit(_opts) do
     Mix.shell().info("Running Mix dependency audit...")
 
     {output, exit_code} = System.cmd("mix", ["deps.audit"],
@@ -155,6 +166,7 @@ defmodule Mix.Tasks.Security.Audit do
     }
   end
 
+  @spec parse_mix_audit_output(String.t()) :: list()
   defp parse_mix_audit_output(output) do
     # Parse mix_audit output format
     output
@@ -167,7 +179,8 @@ defmodule Mix.Tasks.Security.Audit do
   # Hex Audit
   # ---------------------------------------------------------------------------
 
-  defp run_hex_audit(opts) do
+  @spec run_hex_audit(keyword()) :: map()
+  defp run_hex_audit(_opts) do
     Mix.shell().info("Running Hex package audit...")
 
     {output, exit_code} = System.cmd("mix", ["hex.audit"],
@@ -185,6 +198,7 @@ defmodule Mix.Tasks.Security.Audit do
     }
   end
 
+  @spec parse_hex_audit_output(String.t()) :: list()
   defp parse_hex_audit_output(output) do
     if String.contains?(output, "All dependencies are up to date") do
       []
@@ -200,6 +214,7 @@ defmodule Mix.Tasks.Security.Audit do
   # Secrets Scan
   # ---------------------------------------------------------------------------
 
+  @spec run_secrets_scan(keyword()) :: map()
   defp run_secrets_scan(_opts) do
     Mix.shell().info("Scanning for exposed secrets...")
 
@@ -254,6 +269,7 @@ defmodule Mix.Tasks.Security.Audit do
     }
   end
 
+  @spec find_matching_lines(String.t(), Regex.t()) :: list(pos_integer())
   defp find_matching_lines(content, pattern) do
     content
     |> String.split("\n")
@@ -263,9 +279,71 @@ defmodule Mix.Tasks.Security.Audit do
   end
 
   # ---------------------------------------------------------------------------
+  # Rate Limiting Validation
+  # ---------------------------------------------------------------------------
+
+  @spec run_rate_limiting_validation(keyword()) :: map()
+  defp run_rate_limiting_validation(_opts) do
+    Mix.shell().info("Validating rate limiting configuration...")
+
+    findings = []
+
+    # Check 1: Rate limiter module exists
+    findings =
+      if Code.ensure_loaded?(PrismaticPerimeter.Security.RateLimiter) or
+           Code.ensure_loaded?(PrismaticCore.Auth.RateLimiter) do
+        findings
+      else
+        [%{type: "missing_module", detail: "No rate limiter module found"} | findings]
+      end
+
+    # Check 2: Router files have rate limiting plugs for API routes
+    router_files = Path.wildcard("apps/*/lib/**/*router*.ex")
+
+    api_routes_without_rate_limit =
+      Enum.flat_map(router_files, fn file ->
+        content = File.read!(file)
+
+        if String.contains?(content, "pipe_through") and String.contains?(content, ":api") and
+             not String.contains?(content, "rate_limit") do
+          [%{type: "missing_plug", detail: "API routes in #{file} lack rate limiting plug"}]
+        else
+          []
+        end
+      end)
+
+    findings = findings ++ api_routes_without_rate_limit
+
+    # Check 3: Rate limit config exists in endpoint or config
+    config_files =
+      Path.wildcard("config/*.exs") ++ Path.wildcard("apps/*/config/*.exs")
+
+    has_rate_config =
+      Enum.any?(config_files, fn file ->
+        content = File.read!(file)
+        String.contains?(content, "rate_limit") or String.contains?(content, "throttle")
+      end)
+
+    findings =
+      if has_rate_config do
+        findings
+      else
+        [%{type: "missing_config", detail: "No rate limiting configuration found"} | findings]
+      end
+
+    %{
+      tool: "rate_limiting",
+      findings: findings,
+      count: length(findings),
+      passed: Enum.empty?(findings)
+    }
+  end
+
+  # ---------------------------------------------------------------------------
   # Aggregation
   # ---------------------------------------------------------------------------
 
+  @spec aggregate_results(map()) :: map()
   defp aggregate_results(results) do
     total_findings = Enum.reduce(results, 0, fn
       {_, :skipped}, acc -> acc
@@ -288,6 +366,7 @@ defmodule Mix.Tasks.Security.Audit do
     }
   end
 
+  @spec count_severity(map(), atom()) :: non_neg_integer()
   defp count_severity(results, severity) do
     case results[:sobelow] do
       :skipped -> 0
@@ -308,6 +387,7 @@ defmodule Mix.Tasks.Security.Audit do
   # Display
   # ---------------------------------------------------------------------------
 
+  @spec display_summary(map(), map(), non_neg_integer(), keyword()) :: :ok
   defp display_summary(results, aggregate, duration, _opts) do
     Mix.shell().info("")
     Mix.shell().info("-" |> String.duplicate(70))
@@ -346,6 +426,7 @@ defmodule Mix.Tasks.Security.Audit do
   # Report
   # ---------------------------------------------------------------------------
 
+  @spec save_audit_report(map(), map(), non_neg_integer(), keyword()) :: :ok
   defp save_audit_report(results, aggregate, duration, opts) do
     output_path = opts[:output]
     output_path |> Path.dirname() |> File.mkdir_p!()
@@ -375,6 +456,7 @@ defmodule Mix.Tasks.Security.Audit do
   # Exit Code
   # ---------------------------------------------------------------------------
 
+  @spec determine_exit_code(map(), keyword()) :: 0 | 1 | 2 | 3
   defp determine_exit_code(aggregate, opts) do
     cond do
       aggregate.critical_count > 0 -> 3

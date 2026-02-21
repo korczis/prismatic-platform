@@ -31,7 +31,6 @@ defmodule PrismaticTracking.Fingerprint.CanvasPropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_canvas_hash/1 satisfies properties" do
     check all test_results <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule PrismaticTracking.Fingerprint.CanvasPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "detect_spoofing/2 satisfies properties" do

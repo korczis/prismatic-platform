@@ -27,10 +27,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
@@ -39,10 +37,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
@@ -51,10 +47,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
@@ -63,10 +57,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
@@ -75,10 +67,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
@@ -87,10 +77,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
@@ -99,10 +87,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
@@ -111,10 +97,8 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
       result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "weight/1 satisfies properties" do
@@ -126,6 +110,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "weight/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.weight(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "weight/1 satisfies properties" do
@@ -137,6 +130,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "weight/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.weight(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "weight/1 satisfies properties" do
@@ -148,6 +150,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "weight/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.weight(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "weight/1 satisfies properties" do
@@ -159,7 +170,6 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "weight/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -170,39 +180,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
     end
   end
 
-
   @tag :property
-  property "weight/1 satisfies properties" do
+  property "critical?/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.weight(arg)
+      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.critical?(arg)
       assert result != nil or is_nil(result)
 
     end
   end
-
-
-  @tag :property
-  property "weight/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.weight(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "weight/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.weight(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "critical?/1 satisfies properties" do
@@ -214,6 +200,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "critical?/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.critical?(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "critical?/1 satisfies properties" do
@@ -225,6 +220,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "critical?/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.critical?(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "critical?/1 satisfies properties" do
@@ -236,6 +240,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "critical?/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.critical?(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "critical?/1 satisfies properties" do
@@ -247,50 +260,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
     end
   end
 
-
   @tag :property
-  property "critical?/1 satisfies properties" do
+  property "directionality/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.critical?(arg)
+      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.directionality(arg)
       assert result != nil or is_nil(result)
 
     end
   end
-
-
-  @tag :property
-  property "critical?/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.critical?(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "critical?/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.critical?(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "critical?/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.critical?(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "directionality/1 satisfies properties" do
@@ -302,6 +280,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "directionality/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.directionality(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "directionality/1 satisfies properties" do
@@ -313,6 +300,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "directionality/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.directionality(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "directionality/1 satisfies properties" do
@@ -324,6 +320,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "directionality/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.directionality(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "directionality/1 satisfies properties" do
@@ -335,50 +340,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
     end
   end
 
-
   @tag :property
-  property "directionality/1 satisfies properties" do
+  property "default_artifact/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.directionality(arg)
+      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.default_artifact(arg)
       assert result != nil or is_nil(result)
 
     end
   end
-
-
-  @tag :property
-  property "directionality/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.directionality(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "directionality/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.directionality(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "directionality/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.directionality(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "default_artifact/1 satisfies properties" do
@@ -390,6 +360,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "default_artifact/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.default_artifact(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "default_artifact/1 satisfies properties" do
@@ -401,6 +380,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "default_artifact/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.default_artifact(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "default_artifact/1 satisfies properties" do
@@ -412,7 +400,6 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "default_artifact/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -423,7 +410,6 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "default_artifact/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -433,40 +419,6 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
 
     end
   end
-
-
-  @tag :property
-  property "default_artifact/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.default_artifact(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "default_artifact/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.default_artifact(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "default_artifact/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.default_artifact(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "description/1 satisfies properties" do
@@ -478,6 +430,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "description/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.description(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "description/1 satisfies properties" do
@@ -489,6 +450,15 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
     end
   end
 
+  @tag :property
+  property "description/1 satisfies properties" do
+    check all arg <- StreamData.atom(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.description(arg)
+      assert result != nil or is_nil(result)
+
+    end
+  end
 
   @tag :property
   property "description/1 satisfies properties" do
@@ -500,7 +470,6 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "description/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -511,7 +480,6 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
     end
   end
 
-
   @tag :property
   property "description/1 satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -521,29 +489,6 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.EdgeTypesPropertyTest do
 
     end
   end
-
-
-  @tag :property
-  property "description/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.description(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "description/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticClaude.SessionContext.IRGenerator.EdgeTypes.description(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "description/1 satisfies properties" do

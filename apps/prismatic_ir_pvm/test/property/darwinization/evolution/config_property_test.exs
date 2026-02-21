@@ -30,7 +30,6 @@ defmodule Darwinization.Evolution.ConfigPropertyTest do
     end
   end
 
-
   @tag :property
   property "merge/2 satisfies properties" do
     check all config <- StreamData.term(),
@@ -41,7 +40,6 @@ defmodule Darwinization.Evolution.ConfigPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "merge/2 satisfies properties" do

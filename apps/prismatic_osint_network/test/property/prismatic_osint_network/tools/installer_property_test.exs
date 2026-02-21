@@ -30,7 +30,6 @@ defmodule PrismaticOsintNetwork.Tools.InstallerPropertyTest do
     end
   end
 
-
   @tag :property
   property "check/1 satisfies properties" do
     check all name <- non_empty_string() do
@@ -40,7 +39,6 @@ defmodule PrismaticOsintNetwork.Tools.InstallerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "install_command/2 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticOsintNetwork.Tools.InstallerPropertyTest do
     end
   end
 
-
   @tag :property
   property "install/2 satisfies properties" do
     check all name <- non_empty_string(),
@@ -64,7 +61,6 @@ defmodule PrismaticOsintNetwork.Tools.InstallerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "generate_install_script/2 satisfies properties" do

@@ -30,7 +30,6 @@ defmodule PrismaticCompliance.Schema.FindingPropertyTest do
     end
   end
 
-
   @tag :property
   property "compliant/3 satisfies properties" do
     check all requirement_id <- non_empty_string(),
@@ -43,7 +42,6 @@ defmodule PrismaticCompliance.Schema.FindingPropertyTest do
     end
   end
 
-
   @tag :property
   property "non_compliant/2 satisfies properties" do
     check all requirement_id <- non_empty_string(),
@@ -54,7 +52,6 @@ defmodule PrismaticCompliance.Schema.FindingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "partial/3 satisfies properties" do
@@ -68,7 +65,6 @@ defmodule PrismaticCompliance.Schema.FindingPropertyTest do
     end
   end
 
-
   @tag :property
   property "not_assessed/2 satisfies properties" do
     check all requirement_id <- non_empty_string(),
@@ -80,7 +76,6 @@ defmodule PrismaticCompliance.Schema.FindingPropertyTest do
     end
   end
 
-
   @tag :property
   property "compliant?/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -90,7 +85,6 @@ defmodule PrismaticCompliance.Schema.FindingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "compliant?/1 satisfies properties" do
@@ -102,7 +96,6 @@ defmodule PrismaticCompliance.Schema.FindingPropertyTest do
     end
   end
 
-
   @tag :property
   property "non_compliant?/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -112,7 +105,6 @@ defmodule PrismaticCompliance.Schema.FindingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "non_compliant?/1 satisfies properties" do
@@ -124,7 +116,6 @@ defmodule PrismaticCompliance.Schema.FindingPropertyTest do
     end
   end
 
-
   @tag :property
   property "evidence_count/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -135,7 +126,6 @@ defmodule PrismaticCompliance.Schema.FindingPropertyTest do
     end
   end
 
-
   @tag :property
   property "gap_count/1 satisfies properties" do
     check all arg <- StreamData.term() do
@@ -145,7 +135,6 @@ defmodule PrismaticCompliance.Schema.FindingPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "severity_score/1 satisfies properties" do

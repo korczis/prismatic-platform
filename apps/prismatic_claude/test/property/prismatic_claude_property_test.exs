@@ -30,7 +30,6 @@ defmodule PrismaticClaudePropertyTest do
     end
   end
 
-
   @tag :property
   property "to_canonical/1 satisfies properties" do
     check all valid_items <- non_empty_string() do
@@ -38,10 +37,8 @@ defmodule PrismaticClaudePropertyTest do
       result = PrismaticClaude.to_canonical(valid_items)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "export_canonical/2 satisfies properties" do

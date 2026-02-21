@@ -30,7 +30,6 @@ defmodule PrismaticCore.MonteCarlo.DistributionPropertyTest do
     end
   end
 
-
   @tag :property
   property "standard_normal_quantile/1 satisfies properties" do
     check all p <- StreamData.term() do
@@ -40,7 +39,6 @@ defmodule PrismaticCore.MonteCarlo.DistributionPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "standard_normal_quantile/1 satisfies properties (variant 2)" do
@@ -52,7 +50,6 @@ defmodule PrismaticCore.MonteCarlo.DistributionPropertyTest do
     end
   end
 
-
   @tag :property
   property "standard_normal_quantile/1 satisfies properties (variant 3)" do
     check all p <- StreamData.term() do
@@ -62,7 +59,6 @@ defmodule PrismaticCore.MonteCarlo.DistributionPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "gamma/1 satisfies properties" do
@@ -74,7 +70,6 @@ defmodule PrismaticCore.MonteCarlo.DistributionPropertyTest do
     end
   end
 
-
   @tag :property
   property "gamma/1 satisfies properties (variant 2)" do
     check all x <- StreamData.term() do
@@ -85,7 +80,6 @@ defmodule PrismaticCore.MonteCarlo.DistributionPropertyTest do
     end
   end
 
-
   @tag :property
   property "log_gamma/1 satisfies properties" do
     check all x <- StreamData.term() do
@@ -95,7 +89,6 @@ defmodule PrismaticCore.MonteCarlo.DistributionPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "beta/2 satisfies properties" do
@@ -108,7 +101,6 @@ defmodule PrismaticCore.MonteCarlo.DistributionPropertyTest do
     end
   end
 
-
   @tag :property
   property "log_beta/2 satisfies properties" do
     check all a <- StreamData.term(),
@@ -119,7 +111,6 @@ defmodule PrismaticCore.MonteCarlo.DistributionPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "incomplete_beta/3 satisfies properties" do
@@ -132,7 +123,6 @@ defmodule PrismaticCore.MonteCarlo.DistributionPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "incomplete_gamma/2 satisfies properties" do

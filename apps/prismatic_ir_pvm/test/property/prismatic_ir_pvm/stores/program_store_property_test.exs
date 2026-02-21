@@ -31,7 +31,6 @@ defmodule PrismaticIrPvm.Stores.ProgramStorePropertyTest do
     end
   end
 
-
   @tag :property
   property "get_program!/3 satisfies properties" do
     check all id <- non_empty_string(),
@@ -43,7 +42,6 @@ defmodule PrismaticIrPvm.Stores.ProgramStorePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_program_by_program_id/3 satisfies properties" do
@@ -62,7 +60,6 @@ defmodule PrismaticIrPvm.Stores.ProgramStorePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "change_program/2 satisfies properties" do

@@ -31,7 +31,6 @@ defmodule Darwinization.ConfigPropertyTest do
     end
   end
 
-
   @tag :property
   property "put/2 satisfies properties" do
     check all keys <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule Darwinization.ConfigPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "validate_config/1 satisfies properties" do

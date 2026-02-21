@@ -85,36 +85,19 @@ defmodule PrismaticTraits.Personal.Confidence do
 
   @doc """
 
-
   Handles the achievement event and updates trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %PrismaticTraits.Personal.Confidence{}
-
 
       iex> event = %{type: :achievement}
 
-
       iex> updated_state = PrismaticTraits.Personal.Confidence.handle_event(state, event)
-
 
       iex> is_struct(updated_state, PrismaticTraits.Personal.Confidence)
 
-
       true
-
-
-
-
 
   """
 
@@ -159,48 +142,25 @@ defmodule PrismaticTraits.Personal.Confidence do
 
   @doc """
 
-
   Generates dynamic prompt instructions based on current trait state.
-
-
-
-
 
   ## Examples
 
-
-
-
-
       iex> state = %{}
 
-
       iex> instructions = PrismaticTraits.Personal.Confidence.prompt_instructions(state)
-
 
       iex> is_binary(instructions)
 
-
       true
-
-
-
-
 
       iex> state = %{some_field: 0.8}
 
-
       iex> instructions = PrismaticTraits.Personal.Confidence.prompt_instructions(state)
-
 
       iex> String.length(instructions) > 0
 
-
       true
-
-
-
-
 
   """
 

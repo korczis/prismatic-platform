@@ -32,7 +32,6 @@ defmodule Pvm.Optimizer.BranchPredictorPropertyTest do
     end
   end
 
-
   @tag :property
   property "record_outcome/3 satisfies properties" do
     check all server <- StreamData.term(),
@@ -45,7 +44,6 @@ defmodule Pvm.Optimizer.BranchPredictorPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_branch_stats/2 satisfies properties" do
     check all server <- StreamData.term(),
@@ -57,7 +55,6 @@ defmodule Pvm.Optimizer.BranchPredictorPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_stats/1 satisfies properties" do
     check all server <- StreamData.term() do
@@ -68,7 +65,6 @@ defmodule Pvm.Optimizer.BranchPredictorPropertyTest do
     end
   end
 
-
   @tag :property
   property "reset/1 satisfies properties" do
     check all server <- StreamData.term() do
@@ -78,7 +74,6 @@ defmodule Pvm.Optimizer.BranchPredictorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "validate_prediction/3 satisfies properties" do
@@ -92,7 +87,6 @@ defmodule Pvm.Optimizer.BranchPredictorPropertyTest do
     end
   end
 
-
   @tag :property
   property "accuracy/1 satisfies properties" do
     check all server <- StreamData.term() do
@@ -103,7 +97,6 @@ defmodule Pvm.Optimizer.BranchPredictorPropertyTest do
     end
   end
 
-
   @tag :property
   property "export_state/1 satisfies properties" do
     check all server <- StreamData.term() do
@@ -113,7 +106,6 @@ defmodule Pvm.Optimizer.BranchPredictorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "import_state/2 satisfies properties" do

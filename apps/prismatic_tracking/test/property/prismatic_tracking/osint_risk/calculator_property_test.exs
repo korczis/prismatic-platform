@@ -30,7 +30,6 @@ defmodule PrismaticTracking.OsintRisk.CalculatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "calculate_attribution_risk/1 satisfies properties" do
     check all session_id <- non_empty_string() do
@@ -40,7 +39,6 @@ defmodule PrismaticTracking.OsintRisk.CalculatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "evaluate_operational_exposure/1 satisfies properties" do
@@ -52,7 +50,6 @@ defmodule PrismaticTracking.OsintRisk.CalculatorPropertyTest do
     end
   end
 
-
   @tag :property
   property "analyze_behavioral_patterns/1 satisfies properties" do
     check all session_id <- non_empty_string() do
@@ -62,7 +59,6 @@ defmodule PrismaticTracking.OsintRisk.CalculatorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "calculate_identity_correlation_risk/1 satisfies properties" do

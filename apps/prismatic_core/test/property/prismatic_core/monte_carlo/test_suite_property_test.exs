@@ -31,7 +31,6 @@ defmodule PrismaticCore.MonteCarlo.TestSuitePropertyTest do
     end
   end
 
-
   @tag :property
   property "run_unit_tests/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -41,7 +40,6 @@ defmodule PrismaticCore.MonteCarlo.TestSuitePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "run_integration_tests/1 satisfies properties" do
@@ -53,7 +51,6 @@ defmodule PrismaticCore.MonteCarlo.TestSuitePropertyTest do
     end
   end
 
-
   @tag :property
   property "run_performance_tests/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -63,7 +60,6 @@ defmodule PrismaticCore.MonteCarlo.TestSuitePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "run_fuzz_tests/1 satisfies properties" do
@@ -75,7 +71,6 @@ defmodule PrismaticCore.MonteCarlo.TestSuitePropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_coverage_report/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -85,7 +80,6 @@ defmodule PrismaticCore.MonteCarlo.TestSuitePropertyTest do
 
     end
   end
-
 
   @tag :property
   property "verify_test_quality/1 satisfies properties" do

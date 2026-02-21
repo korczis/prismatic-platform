@@ -30,7 +30,6 @@ defmodule PrismaticCore.Mcp.ClaudeClientPropertyTest do
     end
   end
 
-
   @tag :property
   property "execute_tool/2 satisfies properties" do
     check all tool_name <- non_empty_string(),
@@ -41,7 +40,6 @@ defmodule PrismaticCore.Mcp.ClaudeClientPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "execute_self_check/1 satisfies properties" do

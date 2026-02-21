@@ -31,7 +31,6 @@ defmodule PrismaticPresales.CaseManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "list/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do
@@ -42,7 +41,6 @@ defmodule PrismaticPresales.CaseManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "status/1 satisfies properties" do
     check all case_id <- non_empty_string() do
@@ -52,7 +50,6 @@ defmodule PrismaticPresales.CaseManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "analyze/2 satisfies properties" do
@@ -65,7 +62,6 @@ defmodule PrismaticPresales.CaseManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "update/2 satisfies properties" do
     check all case_id <- non_empty_string(),
@@ -77,7 +73,6 @@ defmodule PrismaticPresales.CaseManagerPropertyTest do
     end
   end
 
-
   @tag :property
   property "close/2 satisfies properties" do
     check all case_id <- non_empty_string(),
@@ -88,7 +83,6 @@ defmodule PrismaticPresales.CaseManagerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "list_investigations/1 satisfies properties" do

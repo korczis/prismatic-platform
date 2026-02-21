@@ -32,7 +32,6 @@ defmodule PrismaticCore.MonteCarlo.FlowPropertyTest do
     end
   end
 
-
   @tag :property
   property "windowed_simulate/3 satisfies properties" do
     check all simulation_fn <- StreamData.term(),
@@ -45,7 +44,6 @@ defmodule PrismaticCore.MonteCarlo.FlowPropertyTest do
     end
   end
 
-
   @tag :property
   property "reduce_simulate/5 satisfies properties" do
     check all simulation_fn <- StreamData.term(),
@@ -57,10 +55,8 @@ defmodule PrismaticCore.MonteCarlo.FlowPropertyTest do
       result = PrismaticCore.MonteCarlo.Flow.reduce_simulate(simulation_fn, params, reducer, initial, opts)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "sensitivity_analysis/5 satisfies properties" do
@@ -75,7 +71,6 @@ defmodule PrismaticCore.MonteCarlo.FlowPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "stream/3 satisfies properties" do

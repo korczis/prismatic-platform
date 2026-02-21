@@ -31,7 +31,6 @@ defmodule EpRun.ErrorPropertyTest do
     end
   end
 
-
   @tag :property
   property "upstream/2 satisfies properties" do
     check all module <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule EpRun.ErrorPropertyTest do
     end
   end
 
-
   @tag :property
   property "format/1 satisfies properties" do
     check all arg <- StreamData.tuple({StreamData.term(), StreamData.term(), StreamData.term()}) do
@@ -53,7 +51,6 @@ defmodule EpRun.ErrorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "format/1 satisfies properties (variant 2)" do
@@ -65,7 +62,6 @@ defmodule EpRun.ErrorPropertyTest do
     end
   end
 
-
   @tag :property
   property "format/1 satisfies properties (variant 3)" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -76,7 +72,6 @@ defmodule EpRun.ErrorPropertyTest do
     end
   end
 
-
   @tag :property
   property "format/1 satisfies properties (variant 4)" do
     check all arg <- StreamData.atom(:alphanumeric) do
@@ -86,7 +81,6 @@ defmodule EpRun.ErrorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "format/1 satisfies properties (variant 5)" do

@@ -139,7 +139,7 @@ create_prismatic_app() {
     
     # Update fly.toml with new app name and service URLs
     sed -i.bak "s/app = 'prismatic'/app = '$PRISMATIC_APP'/" fly.toml
-    sed -i.bak "s/PHX_HOST = 'prismatic-prod.fly.dev'/PHX_HOST = '$PRISMATIC_APP.fly.dev'/" fly.toml
+    sed -i.bak "s/PHX_HOST = '.fly.dev'/PHX_HOST = '$PRISMATIC_APP.fly.dev'/" fly.toml
     sed -i.bak "s/MEILISEARCH_URL = 'http:\/\/prismatic-meilisearch.internal:7700'/MEILISEARCH_URL = 'http:\/\/$MEILISEARCH_APP.internal:7700'/" fly.toml
     
     # Create the Prismatic app

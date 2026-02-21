@@ -31,7 +31,6 @@ defmodule PrismaticOsintNetwork.Discovery.NmapPropertyTest do
     end
   end
 
-
   @tag :property
   property "quick_scan/1 satisfies properties" do
     check all target <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule PrismaticOsintNetwork.Discovery.NmapPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "service_scan/2 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule PrismaticOsintNetwork.Discovery.NmapPropertyTest do
     end
   end
 
-
   @tag :property
   property "os_scan/2 satisfies properties" do
     check all target <- StreamData.term(),
@@ -65,7 +62,6 @@ defmodule PrismaticOsintNetwork.Discovery.NmapPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "script_scan/3 satisfies properties" do
@@ -79,7 +75,6 @@ defmodule PrismaticOsintNetwork.Discovery.NmapPropertyTest do
     end
   end
 
-
   @tag :property
   property "stealth_scan/2 satisfies properties" do
     check all target <- StreamData.term(),
@@ -90,7 +85,6 @@ defmodule PrismaticOsintNetwork.Discovery.NmapPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "scan_multiple/2 satisfies properties" do

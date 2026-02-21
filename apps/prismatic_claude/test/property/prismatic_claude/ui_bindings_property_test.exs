@@ -30,7 +30,6 @@ defmodule PrismaticClaude.UiBindingsPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate/1 satisfies properties" do
     check all _plan <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule PrismaticClaude.UiBindingsPropertyTest do
     end
   end
 
-
   @tag :property
   property "validate/1 satisfies properties" do
     check all _ <- StreamData.term() do
@@ -51,7 +49,6 @@ defmodule PrismaticClaude.UiBindingsPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "push_events_from_plan/1 satisfies properties" do

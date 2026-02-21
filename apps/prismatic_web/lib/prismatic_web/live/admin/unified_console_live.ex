@@ -768,7 +768,6 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     _ -> :degraded
   end
 
-
   defp get_agents_status do
     case AgentRegistry.list_agents() do
       agents when is_list(agents) ->
@@ -894,9 +893,6 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
       %{type: "STORAGE", timestamp: DateTime.utc_now(), message: "DuckDB persistence sync completed in 12ms."}
     ]
   end
-
-
-
 
   defp get_active_alerts do
     # Aggregate alerts from all platform subsystems

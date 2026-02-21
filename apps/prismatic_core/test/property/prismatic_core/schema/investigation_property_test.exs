@@ -31,7 +31,6 @@ defmodule PrismaticCore.Schema.InvestigationPropertyTest do
     end
   end
 
-
   @tag :property
   property "complete_investigation_changeset/3 satisfies properties" do
     check all investigation <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticCore.Schema.InvestigationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "fail_investigation_changeset/3 satisfies properties" do
@@ -57,7 +55,6 @@ defmodule PrismaticCore.Schema.InvestigationPropertyTest do
     end
   end
 
-
   @tag :property
   property "archive_changeset/2 satisfies properties" do
     check all investigation <- StreamData.term(),
@@ -69,7 +66,6 @@ defmodule PrismaticCore.Schema.InvestigationPropertyTest do
     end
   end
 
-
   @tag :property
   property "soft_delete_changeset/2 satisfies properties" do
     check all investigation <- StreamData.term(),
@@ -80,7 +76,6 @@ defmodule PrismaticCore.Schema.InvestigationPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "version_changeset/3 satisfies properties" do

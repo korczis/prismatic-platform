@@ -30,7 +30,6 @@ defmodule PrismaticBifurcation.Detectors.HopfPropertyTest do
     end
   end
 
-
   @tag :property
   property "detect/3 satisfies properties" do
     check all detector <- StreamData.term(),
@@ -43,7 +42,6 @@ defmodule PrismaticBifurcation.Detectors.HopfPropertyTest do
     end
   end
 
-
   @tag :property
   property "supported_bifurcations/1 satisfies properties" do
     check all _detector <- StreamData.term() do
@@ -53,7 +51,6 @@ defmodule PrismaticBifurcation.Detectors.HopfPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "validate/1 satisfies properties" do

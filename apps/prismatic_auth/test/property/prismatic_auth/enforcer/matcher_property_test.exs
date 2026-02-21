@@ -35,7 +35,6 @@ defmodule PrismaticAuth.Enforcer.MatcherPropertyTest do
     end
   end
 
-
   @tag :property
   property "evaluate_single/6 satisfies properties" do
     check all matcher <- StreamData.term(),

@@ -31,7 +31,6 @@ defmodule PrismaticClaude.SessionContext.IrGeneratorPropertyTest do
     end
   end
 
-
   @tag :property
   property "generate_from_markdown/1 satisfies properties" do
     check all markdown <- StreamData.term() do
@@ -41,7 +40,6 @@ defmodule PrismaticClaude.SessionContext.IrGeneratorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "from_summary/2 satisfies properties" do
@@ -54,7 +52,6 @@ defmodule PrismaticClaude.SessionContext.IrGeneratorPropertyTest do
     end
   end
 
-
   @tag :property
   property "from_sections/2 satisfies properties" do
     check all sections <- StreamData.term(),
@@ -66,7 +63,6 @@ defmodule PrismaticClaude.SessionContext.IrGeneratorPropertyTest do
     end
   end
 
-
   @tag :property
   property "from_file/2 satisfies properties" do
     check all file_path <- non_empty_string(),
@@ -77,7 +73,6 @@ defmodule PrismaticClaude.SessionContext.IrGeneratorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "batch_generate/2 satisfies properties" do

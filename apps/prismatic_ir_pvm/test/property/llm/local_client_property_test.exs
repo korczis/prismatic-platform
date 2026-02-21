@@ -31,7 +31,6 @@ defmodule Llm.LocalClientPropertyTest do
     end
   end
 
-
   @tag :property
   property "test_connection/1 satisfies properties" do
     check all opts <- StreamData.keyword_of(StreamData.term()) do

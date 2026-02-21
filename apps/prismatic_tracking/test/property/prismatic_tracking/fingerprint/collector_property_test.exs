@@ -31,7 +31,6 @@ defmodule PrismaticTracking.Fingerprint.CollectorPropertyTest do
     end
   end
 
-
   @tag :property
   property "collect_vector/3 satisfies properties" do
     check all session_id <- non_empty_string(),
@@ -44,7 +43,6 @@ defmodule PrismaticTracking.Fingerprint.CollectorPropertyTest do
     end
   end
 
-
   @tag :property
   property "calculate_uniqueness_score/1 satisfies properties" do
     check all vectors <- StreamData.term() do
@@ -54,7 +52,6 @@ defmodule PrismaticTracking.Fingerprint.CollectorPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "estimate_anonymity_set_size/1 satisfies properties" do

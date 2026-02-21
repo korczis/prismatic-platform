@@ -28,10 +28,8 @@ defmodule Pvm.Visualization.TimelineVisualizerPropertyTest do
       result = PVM.Visualization.TimelineVisualizer.add_execution(server, execution_data)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "add_executions/2 satisfies properties" do
@@ -41,10 +39,8 @@ defmodule Pvm.Visualization.TimelineVisualizerPropertyTest do
       result = PVM.Visualization.TimelineVisualizer.add_executions(server, executions)
       assert result != nil or is_nil(result)
 
-
     end
   end
-
 
   @tag :property
   property "get_timeline_data/2 satisfies properties" do
@@ -56,7 +52,6 @@ defmodule Pvm.Visualization.TimelineVisualizerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "get_timeline_segment/3 satisfies properties" do
@@ -70,7 +65,6 @@ defmodule Pvm.Visualization.TimelineVisualizerPropertyTest do
     end
   end
 
-
   @tag :property
   property "clear_timeline/1 satisfies properties" do
     check all server <- StreamData.term() do
@@ -81,7 +75,6 @@ defmodule Pvm.Visualization.TimelineVisualizerPropertyTest do
     end
   end
 
-
   @tag :property
   property "get_performance_summary/1 satisfies properties" do
     check all server <- StreamData.term() do
@@ -91,7 +84,6 @@ defmodule Pvm.Visualization.TimelineVisualizerPropertyTest do
 
     end
   end
-
 
   @tag :property
   property "export_timeline/2 satisfies properties" do

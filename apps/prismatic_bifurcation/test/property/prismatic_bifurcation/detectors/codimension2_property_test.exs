@@ -30,7 +30,6 @@ defmodule PrismaticBifurcation.Detectors.Codimension2PropertyTest do
     end
   end
 
-
   @tag :property
   property "detect/3 satisfies properties" do
     check all detector <- StreamData.term(),
@@ -42,7 +41,6 @@ defmodule PrismaticBifurcation.Detectors.Codimension2PropertyTest do
 
     end
   end
-
 
   @tag :property
   property "supported_bifurcations/1 satisfies properties" do
