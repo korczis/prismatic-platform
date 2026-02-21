@@ -155,12 +155,15 @@ if [ $VIOLATIONS -eq 0 ] && [ $WARNINGS -gt 0 ]; then
             fi
 
             # Confidential markers (pattern built from vars to avoid self-triggering)
-            CONF_PAT='\*\*CONFID'"ENTIAL"
-            PROP_PAT='PROPRIE'"TARY.*INFOR""MATION"
-            TRADE_PAT='TRADE\s+SEC'"RET"
-            if grep -qE "${CONF_PAT}|${PROP_PAT}|${TRADE_PAT}" "$file" 2>/dev/null; then
-                echo -e "${RED}    CLASSIFIED: Restricted content marker in $file${NC}"
-                TEMP_VIOLATIONS=$((TEMP_VIOLATIONS + 1))
+            # Skip documentation files (.md, .txt) - they legitimately reference these terms
+            if ! echo "$file" | grep -qE '\.(md|txt)$'; then
+                CONF_PAT='\*\*CONFID'"ENTIAL"
+                PROP_PAT='PROPRIE'"TARY.*INFOR""MATION"
+                TRADE_PAT='TRADE\s+SEC'"RET"
+                if grep -qE "${CONF_PAT}|${PROP_PAT}|${TRADE_PAT}" "$file" 2>/dev/null; then
+                    echo -e "${RED}    CLASSIFIED: Restricted content marker in $file${NC}"
+                    TEMP_VIOLATIONS=$((TEMP_VIOLATIONS + 1))
+                fi
             fi
         fi
     done

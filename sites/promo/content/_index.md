@@ -19,7 +19,7 @@ last_enhanced = "2026-02-21"
 quality_score = 95
 glossary_terms = ["AIAD", "OTP", "3NL", "NABLA", "EASM", "SDK", "Open Source"]
 see_also = ["developers", "architecture", "apps", "agents", "capabilities"]
-total_apps = 111
+total_apps = 115
 total_agents = 532
 total_commands = 214
 total_loc_millions = "2.8"
@@ -42,7 +42,7 @@ Prismatic Platform bridges the gap between open source innovation and enterprise
 
 ## Platform Overview
 
-Prismatic Platform is a large-scale, self-evolving intelligence infrastructure built on Elixir/OTP. The platform comprises 111 OTP applications organized within a Phoenix umbrella architecture, coordinated by 532 autonomous agents operating across 16 specialized domains. At approximately 2.8 million lines of code spanning 48,000+ files, it represents a convergence of open-source intelligence (OSINT) collection, external attack surface management (EASM), corporate due diligence automation, and AI-driven drift monitoring -- unified under a single deterministic, event-sourced runtime.
+Prismatic Platform is a large-scale, self-evolving intelligence infrastructure built on Elixir/OTP. The platform comprises 115 OTP applications organized within a Phoenix umbrella architecture, coordinated by 532 autonomous agents operating across 16 specialized domains. At approximately 2.8 million lines of code spanning 48,000+ files, it represents a convergence of open-source intelligence (OSINT) collection, external attack surface management (EASM), corporate due diligence automation, and AI-driven drift monitoring -- unified under a single deterministic, event-sourced runtime.
 
 The system maintains a verified quality score of 100 out of 100 across 13 independent quality domains, achieved through an autonomous self-evolution mechanism currently at Generation 18 with a fitness score of 0.999. Its epistemic reasoning is governed by the NABLA Infinity framework, a formally verified belief management system enforcing seven non-negotiable axioms through a four-layer Trinity Gate. Security operations are conducted by 20 specialized agents organized into six color-coded teams performing continuous adversarial-defensive synthesis.
 
@@ -104,7 +104,7 @@ This strategy creates a **sustainable development ecosystem** where:
 
 ### 2.1 Umbrella Design and OTP Supervision
 
-Prismatic Platform is structured as an Elixir umbrella project containing 111 OTP applications. Each application owns its supervision tree, configuration, dependencies, and test suite. The umbrella architecture provides strong boundary enforcement between subsystems while enabling shared compilation, coordinated releases, and cross-application protocol contracts.
+Prismatic Platform is structured as an Elixir umbrella project containing 115 OTP applications. Each application owns its supervision tree, configuration, dependencies, and test suite. The umbrella architecture provides strong boundary enforcement between subsystems while enabling shared compilation, coordinated releases, and cross-application protocol contracts.
 
 The supervision hierarchy follows a defense-in-depth model. Top-level supervisors manage critical infrastructure services -- database connections, cache layers, telemetry pipelines, and the agent runtime. Mid-level supervisors isolate domain-specific subsystems such as OSINT collection, perimeter scanning, and due diligence workflows. Leaf-level supervisors manage individual workers, ensuring that a failure in any single intelligence task cannot cascade to affect unrelated operations.
 
@@ -402,7 +402,7 @@ The following table summarizes the current scale of the Prismatic Platform as of
 
 The Prismatic Platform documentation is organized into several major sections, each accessible from the site navigation:
 
-- **[Applications](/apps/)** -- Detailed documentation for each of the 111 OTP applications, including their purpose, API surface, configuration options, and inter-application dependencies
+- **[Applications](/apps/)** -- Detailed documentation for each of the 115 OTP applications, including their purpose, API surface, configuration options, and inter-application dependencies
 - **[Agents](/agents/)** -- Complete registry of all 532 AIAD agents organized by operational domain, with capability descriptions, permission matrices, and interaction protocols
 - **[OSINT Sources](/osint/)** -- Documentation for the 121+ intelligence source adapters, including supported query types, rate limits, response formats, and confidence scoring methodology
 - **[Architecture](/architecture/)** -- Deep technical documentation of the 3NL framework, supervision tree design, event sourcing model, and cross-cutting concerns

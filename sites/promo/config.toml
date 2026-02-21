@@ -19,7 +19,7 @@ build_timestamp = ""
 # Centralized platform counts - update here, reference via config.extra in templates
 agent_count = 532
 command_count = 214
-app_count = 111
+app_count = 115
 loc_millions = "2.8"
 
 [markdown]
