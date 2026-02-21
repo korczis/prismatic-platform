@@ -33,4 +33,19 @@ defmodule AppAiDrift.Evidence.CanonicalJson do
 
   defp sort_keys(data) when is_list(data), do: Enum.map(data, &sort_keys/1)
   defp sort_keys(data), do: data
+
+  @doc """
+  Round float to 9 decimal places for deterministic output.
+  """
+  @spec round_to_9dp(float()) :: float()
+  def round_to_9dp(float) when is_float(float), do: Float.round(float, 9)
+  def round_to_9dp(0), do: 0.0
+  def round_to_9dp(n) when is_integer(n), do: round_to_9dp(n * 1.0)
+
+  @doc """
+  Version string for canonical JSON encoding format.
+  Used for deterministic run ID derivation.
+  """
+  @spec canonical_json_version() :: String.t()
+  def canonical_json_version, do: "1.0.0"
 end

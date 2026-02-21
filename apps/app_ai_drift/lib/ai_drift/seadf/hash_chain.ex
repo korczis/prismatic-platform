@@ -70,4 +70,46 @@ defmodule AppAiDrift.SEADF.HashChain do
   end
 
   defp chain_valid?([]), do: true
+
+  @doc """
+  Rebuild hash chain from run data in history directory.
+  """
+  @spec rebuild_chain(String.t()) :: {:ok, non_neg_integer()} | {:error, term()}
+  def rebuild_chain(history_root) do
+    runs_path = Path.join(history_root, "runs.json")
+    chain_path = Path.join(history_root, "chain.json")
+
+    case File.read(runs_path) do
+      {:ok, content} ->
+        runs = Jason.decode!(content)
+
+        # Build chain entries with proper hashes
+        {chain_entries, _} =
+          runs
+          |> Enum.sort_by(& &1["timestamp"])
+          |> Enum.reduce({[], @genesis_hash}, fn run, {entries, prev_hash} ->
+            entry = %{
+              run_id: Map.get(run, "run_id", "unknown"),
+              timestamp: Map.get(run, "timestamp"),
+              prev_hash: prev_hash
+            }
+
+            entry_hash = compute_entry_hash(entry)
+            entry_with_hash = Map.put(entry, :hash, entry_hash)
+            {[entry_with_hash | entries], entry_hash}
+          end)
+
+        chain_json = chain_entries |> Enum.reverse() |> Jason.encode!(pretty: true)
+        File.write!(chain_path, chain_json)
+        {:ok, length(chain_entries)}
+
+      {:error, :enoent} ->
+        {:ok, 0}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  rescue
+    e -> {:error, {:rebuild_error, Exception.message(e)}}
+  end
 end

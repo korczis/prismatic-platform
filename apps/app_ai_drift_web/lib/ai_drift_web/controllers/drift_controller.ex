@@ -134,15 +134,18 @@ defmodule AppAiDriftWeb.DriftController do
     with {:ok, validated_params} <- validate_detect_params(params),
          {:ok, detection_result} <- perform_stateless_detection(validated_params) do
       response = %{
-        detected: detection_result.drift_detected,
-        magnitude: detection_result.confidence,
-        confidence: detection_result.confidence,
-        algorithm: to_string(detection_result.drift_type),
-        details: %{
-          baseline_size: length(validated_params.baseline_values),
-          current_size: length(validated_params.current_values),
-          algorithms: detection_result.algorithms_used,
-          metrics: detection_result.metrics
+        detection: %{
+          detected: detection_result.drift_detected,
+          confidence: detection_result.confidence,
+          magnitude: detection_result.confidence,
+          combined_p_value: Map.get(detection_result, :combined_p_value, 1.0),
+          algorithm: to_string(detection_result.drift_type),
+          details: %{
+            baseline_size: length(validated_params.baseline_values),
+            current_size: length(validated_params.current_values),
+            algorithms: detection_result.algorithms_used,
+            metrics: detection_result.metrics
+          }
         }
       }
 
@@ -163,11 +166,23 @@ defmodule AppAiDriftWeb.DriftController do
       current_values = params["current_values"]
 
       cond do
-        not is_list(baseline_values) or length(baseline_values) < 10 ->
-          {:error, "baseline_values must be array with at least 10 values"}
+        not is_list(baseline_values) ->
+          {:error, "baseline_values must be an array"}
 
-        not is_list(current_values) or length(current_values) < 10 ->
-          {:error, "current_values must be array with at least 10 values"}
+        length(baseline_values) == 0 ->
+          {:error, "baseline_values array is empty - minimum 3 values required"}
+
+        length(baseline_values) < 3 ->
+          {:error, "baseline_values has insufficient length - minimum 3 values required"}
+
+        not is_list(current_values) ->
+          {:error, "current_values must be an array"}
+
+        length(current_values) == 0 ->
+          {:error, "current_values array is empty - minimum 3 values required"}
+
+        length(current_values) < 3 ->
+          {:error, "current_values has insufficient length - minimum 3 values required"}
 
         not Enum.all?(baseline_values, &is_number/1) ->
           {:error, "baseline_values must contain only numeric values"}
@@ -549,10 +564,10 @@ defmodule AppAiDriftWeb.DriftController do
 
   defp parse_time(datetime), do: datetime
 
-  defp format_error(reason) when is_binary(reason), do: reason
-  defp format_error(reason) when is_atom(reason), do: to_string(reason)
-  defp format_error({:database_error, msg}), do: "Database error: #{msg}"
-  defp format_error(_reason), do: "An unexpected error occurred"
+  defp format_error(reason) when is_binary(reason), do: %{message: reason, details: %{}}
+  defp format_error(reason) when is_atom(reason), do: %{message: to_string(reason), details: %{}}
+  defp format_error({:database_error, msg}), do: %{message: "Database error: #{msg}", details: %{}}
+  defp format_error(_reason), do: %{message: "An unexpected error occurred", details: %{}}
 
   operation(:index,
     summary: "List drift detections",

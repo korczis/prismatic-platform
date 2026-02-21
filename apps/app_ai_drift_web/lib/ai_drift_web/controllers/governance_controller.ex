@@ -31,8 +31,8 @@ defmodule AppAiDriftWeb.GovernanceController do
     case Governance.DecisionRegistry.list_systems(tenant_id) do
       {:ok, systems} ->
         json(conn, %{
-          data: systems,
-          meta: %{count: length(systems)}
+          decisions: systems,
+          total: length(systems)
         })
 
       {:error, reason} ->
