@@ -433,7 +433,6 @@ defmodule PrismaticWeb.Router do
       # Keep old landing pages for reference
       live "/old-landing", LandingLive, :index
       live "/singularity", SingularityLive, :index
-      live "/dashboard", DashboardLive, :index
 
       # Real-time Intelligence Dashboard - Live intelligence from RealtimeIntelligenceGenerator
       live "/intelligence", IntelligenceDashboardLive, :index
