@@ -1,0 +1,64 @@
+{
+  "name": "prismatic-ui",
+  "version": "0.1.0",
+  "description": "A comprehensive Phoenix LiveView component library built on TailwindCSS and Flowbite",
+  "main": "assets/js/index.js",
+  "types": "assets/js/index.d.ts",
+  "files": [
+    "assets/",
+    "lib/",
+    "priv/",
+    "mix.exs"
+  ],
+  "keywords": [
+    "phoenix",
+    "liveview",
+    "components",
+    "tailwindcss",
+    "flowbite",
+    "elixir",
+    "ui",
+    "charts",
+    "tables",
+    "dashboard",
+    "investigation",
+    "osint"
+  ],
+  "author": {
+    "name": "Tomas Korcak",
+    "email": "tomas@korczis.com"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/korczis/prismatic-ui.git"
+  },
+  "bugs": {
+    "url": "https://github.com/korczis/prismatic-ui/issues"
+  },
+  "homepage": "https://github.com/korczis/prismatic-ui#readme",
+  "peerDependencies": {
+    "chart.js": "^4.4.0",
+    "flowbite": "^2.2.0"
+  },
+  "devDependencies": {
+    "@types/phoenix_live_view": "^0.20.0",
+    "typescript": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "npm run build:js && npm run build:types",
+    "build:js": "rollup -c",
+    "build:types": "tsc --declaration --emitDeclarationOnly --outDir assets/js",
+    "dev": "rollup -c --watch",
+    "test": "echo 'JavaScript tests not implemented yet'",
+    "lint": "eslint assets/js --ext .js,.ts",
+    "format": "prettier --write assets/js/**/*.{js,ts}"
+  },
+  "browserslist": [
+    "defaults",
+    "not IE 11"
+  ]
+}
