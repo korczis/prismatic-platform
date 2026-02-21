@@ -169,7 +169,7 @@ if [ $VIOLATIONS -eq 0 ] && [ $WARNINGS -gt 0 ]; then
         echo -e "${GREEN}  ✅ No critical patterns in fallback check${NC}"
     fi
 else
-    echo -e "\n${BLUE}[2/4] Skipping fallback checks (main scan completed)${NC}"
+    echo -e "\n${BLUE}[2/4] Skipping fallback checks - main scan completed${NC}"
 fi
 
 # =============================================================================
@@ -250,7 +250,7 @@ if [ $VIOLATIONS -gt 0 ]; then
     echo -e "${RED}❌ COMMIT BLOCKED: IP LEAKAGE PREVENTION${NC}"
     echo ""
     echo -e "${RED}CRITICAL ISSUES DETECTED:${NC}"
-    echo -e "${RED}$VIOLATIONS violation(s) must be resolved before committing${NC}"
+    echo -e "${RED}$VIOLATIONS violations must be resolved before committing${NC}"
     echo ""
     echo -e "${CYAN}REQUIRED ACTIONS:${NC}"
     echo "1. Remove or sanitize flagged sensitive content"
@@ -266,7 +266,7 @@ if [ $VIOLATIONS -gt 0 ]; then
 elif [ $WARNINGS -gt 0 ]; then
     echo -e "${YELLOW}⚠️  COMMIT ALLOWED WITH WARNINGS${NC}"
     echo ""
-    echo -e "${YELLOW}$WARNINGS warning(s) detected - review recommended${NC}"
+    echo -e "${YELLOW}$WARNINGS warnings detected - review recommended${NC}"
     echo ""
     echo -e "${BLUE}For detailed analysis, run:${NC}"
     echo "  mix security.ip_leakage_scan"
