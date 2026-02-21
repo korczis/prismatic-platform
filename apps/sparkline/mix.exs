@@ -123,9 +123,9 @@ defmodule Sparkline.MixProject do
 
       # Deployment & Monitoring
       # {:distillery, "~> 2.1", runtime: false},  # Switched to Mix Release
-      {:prometheus_ex, "~> 3.1"},
-      {:prometheus_plugs, "~> 1.1"},
-      {:prometheus_ecto, "~> 1.4"},
+      # NOTE: prometheus_ex/plugs/ecto replaced by telemetry_metrics (prometheus 4.x retired)
+      # Telemetry-based metrics are already available via :telemetry_metrics_prometheus_core
+      # in prismatic_osint_monitoring. Sparkline uses Phoenix.Telemetry natively.
 
       # OpenAPI Documentation
       {:open_api_spex, "~> 3.12"},

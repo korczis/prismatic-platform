@@ -36,9 +36,9 @@ meta_evolution:
   plugin_ecosystem: true  # Plugin Kit framework - 2026-02-21
   ip_leakage_prevention: true  # 4-phase pre-commit scanning - 2026-02
 
-  # ACTUAL ECOSYSTEM METRICS (2026-02-21)
+  # ACTUAL ECOSYSTEM METRICS (2026-02-21, post Phase 1 stabilization)
   ecosystem_metrics:
-    agents: 532
+    agents: 530  # 532 - 2 duplicates removed in Phase 1 audit
     commands: 214
     umbrella_apps: 115
     garden_repos: 120
