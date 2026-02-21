@@ -302,8 +302,8 @@ defmodule PrismaticSDK.Client do
 
   defp make_request(client, method, path, body, params, headers, timeout, _pool) do
     url = build_url(client.base_url, path, params)
-    request_headers = build_headers(client, headers)
-    request_body = encode_body(body, request_headers["content-type"])
+    {content_type, request_headers} = build_headers(client, headers)
+    request_body = encode_body(body, content_type)
 
     _options = [
       timeout: timeout,
@@ -340,11 +340,13 @@ defmodule PrismaticSDK.Client do
       "content-type" => "application/json"
     }
 
-    base_headers
-    |> Map.merge(client.headers)
-    |> Map.merge(additional_headers)
-    |> Map.merge(Auth.headers(client.auth))
-    |> Map.to_list()
+    merged =
+      base_headers
+      |> Map.merge(client.headers)
+      |> Map.merge(additional_headers)
+      |> Map.merge(Auth.headers(client.auth))
+
+    {Map.get(merged, "content-type", "application/json"), Map.to_list(merged)}
   end
 
   defp encode_body(nil, _content_type), do: ""
@@ -457,7 +459,10 @@ defmodule PrismaticSDK.Client do
   end
 
   defp all_checks_pass?(health) do
-    Enum.all?(Map.values(health), fn
+    health
+    |> Map.drop([:status])
+    |> Map.values()
+    |> Enum.all?(fn
       :ok -> true
       :valid -> true
       :closed -> true
