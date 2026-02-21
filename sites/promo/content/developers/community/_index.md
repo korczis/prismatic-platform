@@ -6,7 +6,7 @@ sort_by = "weight"
 template = "developers-section.html"
 
 [extra]
-author = "Prismatic Platform Team"
+author = "Tomáš Korcak (korczis)"
 reading_time = "12 min"
 word_count = 2400
 difficulty = "beginner"

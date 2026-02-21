@@ -10,7 +10,7 @@ color = "indigo"
 description = "End-to-end M&A due diligence workflow from target identification through comprehensive investigation to deal assessment and post-deal monitoring"
 category = "workflow"
 status = "active"
-author = "Prismatic Platform Team"
+author = "Tomáš Korcak (korczis)"
 reading_time = "14 min"
 word_count = 2500
 difficulty = "advanced"
@@ -284,7 +284,9 @@ The M&A due diligence workflow demonstrates the Prismatic Platform's ability to 
 
 ---
 
-**CONFIDENTIAL AND PROPRIETARY**
-*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+## Connect & Contribute
 
-[GHL License](../../../../docs/ghl/README.md)
+**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

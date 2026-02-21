@@ -4,7 +4,7 @@ date = 2026-02-19
 description = "A technical breakdown of how Prismatic Perimeter computes security ratings (A-F), discovers external assets, and assesses NIS2/ZKB compliance. Transparent methodology with evidence-based scoring."
 
 [extra]
-author = "Prismatic Platform Team"
+author = "Tomáš Korcak (korczis)"
 category = "product"
 tags = ["easm", "security-ratings", "perimeter", "nis2", "compliance", "attack-surface"]
 reading_time = "8 min"

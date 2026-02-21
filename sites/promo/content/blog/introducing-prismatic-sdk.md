@@ -4,7 +4,7 @@ date = 2026-02-21
 description = "Prismatic SDK is now available as an open-source, MIT-licensed client library for TypeScript, Python, Elixir, and Go. Build intelligence applications with type-safe APIs, built-in retry logic, and streaming support."
 
 [extra]
-author = "Prismatic Platform Team"
+author = "Tomáš Korcak (korczis)"
 category = "announcement"
 tags = ["sdk", "open-source", "typescript", "python", "elixir", "developer-tools"]
 reading_time = "5 min"

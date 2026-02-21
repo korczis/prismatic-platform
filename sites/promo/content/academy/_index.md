@@ -12,6 +12,7 @@ icon = "book"
 course_count = 15
 learning_paths = 3
 total_duration = "40+ hours"
+author = "Tomas Korcak (korczis)"
 
 # SEO & Social
 image = "/images/sections/academy.png"
@@ -306,7 +307,9 @@ The Academy's goal is not merely to document the platform but to accelerate mast
 
 ---
 
-**CONFIDENTIAL AND PROPRIETARY**
-*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+## Connect & Contribute
 
-[GHL License](../../../../docs/ghl/README.md)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

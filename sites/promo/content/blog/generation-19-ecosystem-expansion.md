@@ -4,7 +4,7 @@ date = 2026-02-21
 description = "Prismatic Platform reaches Generation 19 with 0.9995 fitness score, 530 autonomous agents, and a new open-source ecosystem. Learn about the evolution that powers continuous platform improvement."
 
 [extra]
-author = "Prismatic Platform Team"
+author = "Tomáš Korcak (korczis)"
 category = "engineering"
 tags = ["evolution", "gen-19", "autonomous-agents", "self-evolving", "platform-update"]
 reading_time = "7 min"

@@ -4,7 +4,7 @@ date = 2026-02-20
 description = "Step-by-step guide to building production-grade OSINT adapters using Elixir, OTP supervision, and the Prismatic Plugin Kit. Covers rate limiting, error recovery, and confidence scoring."
 
 [extra]
-author = "Prismatic Platform Team"
+author = "Tomáš Korcak (korczis)"
 category = "tutorial"
 tags = ["elixir", "osint", "adapters", "plugin-kit", "otp", "tutorial"]
 reading_time = "10 min"
