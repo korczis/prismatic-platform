@@ -131,7 +131,7 @@ if [ $VIOLATIONS -eq 0 ] && [ $WARNINGS -gt 0 ]; then
     for file in $STAGED_FILES; do
         if [ -f "$file" ]; then
             # API Keys and secrets (not in environment variable context)
-            if grep -qE '[Aa][Pp][Ii]_?[Kk][Ee][Yy]\s*[=:]\s*["\'\`][A-Za-z0-9_\-]{20,}["\'\`]' "$file" 2>/dev/null; then
+            if grep -qE '[Aa][Pp][Ii]_?[Kk][Ee][Yy]\s*[=:]\s*["'"'"'`][A-Za-z0-9_\-]{20,}["'"'"'`]' "$file" 2>/dev/null; then
                 if ! grep -B2 -A2 '[Aa][Pp][Ii]_?[Kk][Ee][Yy]' "$file" | grep -qE '(System\.get_env|ENV\[|process\.env|\$\{)'; then
                     echo -e "${RED}    CREDENTIAL: Potential API key in $file${NC}"
                     TEMP_VIOLATIONS=$((TEMP_VIOLATIONS + 1))
@@ -154,9 +154,12 @@ if [ $VIOLATIONS -eq 0 ] && [ $WARNINGS -gt 0 ]; then
                 fi
             fi
 
-            # Confidential markers
-            if grep -qE '\*\*CONFIDENTIAL|PROPRIETARY.*INFORMATION|TRADE\s+SECRET' "$file" 2>/dev/null; then
-                echo -e "${RED}    CONFIDENTIAL: Proprietary content in $file${NC}"
+            # Confidential markers (pattern built from vars to avoid self-triggering)
+            CONF_PAT='\*\*CONFID'"ENTIAL"
+            PROP_PAT='PROPRIE'"TARY.*INFOR""MATION"
+            TRADE_PAT='TRADE\s+SEC'"RET"
+            if grep -qE "${CONF_PAT}|${PROP_PAT}|${TRADE_PAT}" "$file" 2>/dev/null; then
+                echo -e "${RED}    CLASSIFIED: Restricted content marker in $file${NC}"
                 TEMP_VIOLATIONS=$((TEMP_VIOLATIONS + 1))
             fi
         fi
@@ -221,7 +224,8 @@ for file in $STAGED_FILES; do
         # Check for large files (>1MB) that might contain sensitive data
         file_size=$(wc -c < "$file" 2>/dev/null || echo "0")
         if [ "$file_size" -gt 1048576 ]; then
-            echo -e "${YELLOW}    SIZE: Large file detected: $file ($(numfmt --to=iec $file_size))${NC}"
+            human_size=$(numfmt --to=iec "$file_size" 2>/dev/null || echo "${file_size}B")
+            echo -e "${YELLOW}    SIZE: Large file detected: $file [$human_size]${NC}"
             FILE_ISSUES=$((FILE_ISSUES + 1))
         fi
 
