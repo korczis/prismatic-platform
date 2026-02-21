@@ -215,7 +215,7 @@ verify:production-health:
     - |
       FAILED=0
 
-      for endpoint in "https://prismatic-prod.fly.dev/health" "https://prismatic-prod.fly.dev/api/health"; do
+      for endpoint in "https://${FLY_APP_NAME:-prismatic-prod}.fly.dev/health" "https://${FLY_APP_NAME:-prismatic-prod}.fly.dev/api/health"; do
         echo "Checking $endpoint..."
 
         # Retry up to 5 times with exponential backoff
@@ -245,7 +245,7 @@ verify:production-health:
       echo "All production health checks passed"
   environment:
     name: production
-    url: https://prismatic-prod.fly.dev
+    url: https://${FLY_APP_NAME:-prismatic-prod}.fly.dev
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: on_success

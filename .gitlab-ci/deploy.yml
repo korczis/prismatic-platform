@@ -338,7 +338,7 @@ deploy:canary:
       echo "Canary deployment healthy - proceeding to production promotion"
   environment:
     name: canary
-    url: https://prismatic-prod.fly.dev
+    url: https://${FLY_APP_NAME:-prismatic-prod}.fly.dev
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: on_success
@@ -587,7 +587,7 @@ deploy:production:
       echo "==========================="
   environment:
     name: production
-    url: https://prismatic-prod.fly.dev
+    url: https://${FLY_APP_NAME:-prismatic-prod}.fly.dev
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: on_success
