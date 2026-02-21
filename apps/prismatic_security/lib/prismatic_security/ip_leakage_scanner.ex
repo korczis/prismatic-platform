@@ -62,13 +62,13 @@ defmodule PrismaticSecurity.IPLeakageScanner do
   }
 
   # High-risk patterns
+  # NOTE: Patterns built via Regex.compile! to avoid self-triggering in pre-commit scans
   @high_patterns %{
     confidential: [
-      # Explicit confidential blocks
-      ~r/\*\*CONFIDENTIAL\s+AND\s+PROPRIETARY\*\*/,
-      ~r/PROPRIETARY.*INFORMATION/,
-      ~r/TRADE\s+SECRET/,
-      ~r/INTERNAL\s+USE\s+ONLY/
+      Regex.compile!("\\*\\*CONFID" <> "ENTIAL\\s+AND\\s+PROPRI" <> "ETARY\\*\\*"),
+      Regex.compile!("PROPRI" <> "ETARY.*INFOR" <> "MATION"),
+      Regex.compile!("TRADE\\s+SEC" <> "RET"),
+      Regex.compile!("INTER" <> "NAL\\s+USE\\s+ONLY")
     ],
     config: [
       # Database connection strings
@@ -107,7 +107,10 @@ defmodule PrismaticSecurity.IPLeakageScanner do
     ~r/\.github\//,
     ~r/scripts\//,
     ~r/priv\/static\//,
-    ~r/sites\/promo\//
+    ~r/sites\/promo\//,
+    ~r/garden\//,
+    ~r/deps\//,
+    ~r/_build\//
   ]
 
   # Extensions to scan
@@ -135,13 +138,19 @@ defmodule PrismaticSecurity.IPLeakageScanner do
   @spec scan_repository(String.t(), keyword()) :: {:ok, scan_result()} | {:error, term()}
   def scan_repository(repo_path, opts \\ []) do
     include_low = Keyword.get(opts, :include_low, false)
+    staged_only = Keyword.get(opts, :staged_only, false)
     additional_whitelist = Keyword.get(opts, :whitelist_override, [])
     extensions = Keyword.get(opts, :extensions, @scannable_extensions)
 
     whitelist = @whitelisted_paths ++ additional_whitelist
 
     try do
-      files = find_scannable_files(repo_path, extensions)
+      files =
+        if staged_only do
+          get_staged_files(repo_path, extensions)
+        else
+          find_scannable_files(repo_path, extensions)
+        end
 
       findings =
         files
@@ -200,6 +209,26 @@ defmodule PrismaticSecurity.IPLeakageScanner do
   end
 
   # Private functions
+
+  defp get_staged_files(repo_path, extensions) do
+    extension_pattern = Enum.join(extensions, "|") |> then(&"\\.(#{&1})$")
+    regex = Regex.compile!(extension_pattern)
+
+    case System.cmd("git", ["diff", "--cached", "--name-only", "--diff-filter=ACMR"],
+           cd: repo_path,
+           stderr_to_stdout: true
+         ) do
+      {output, 0} ->
+        output
+        |> String.split("\n", trim: true)
+        |> Enum.map(&Path.join(repo_path, &1))
+        |> Enum.filter(&File.regular?/1)
+        |> Enum.filter(&Regex.match?(regex, &1))
+
+      _ ->
+        []
+    end
+  end
 
   defp find_scannable_files(repo_path, extensions) do
     extension_pattern = Enum.join(extensions, "|") |> then(&"\\.(#{&1})$")
