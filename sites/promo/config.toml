@@ -17,9 +17,9 @@ enable_analytics = false
 enable_comments = false
 build_timestamp = ""
 # Centralized platform counts - update here, reference via config.extra in templates
-agent_count = 430
-command_count = 212
-app_count = 89
+agent_count = 532
+command_count = 214
+app_count = 111
 loc_millions = "2.8"
 
 [markdown]
