@@ -90,7 +90,7 @@ Unlike utility commands that perform a single function, `/archer-supreme-dx` ope
 | **Status** | Production |
 | **Usage Frequency** | Medium |
 | **Category** | Framework / Developer Experience |
-| **Model** | claude-opus-4-5-20251101 |
+| **Model** | claude-opus-4-6 |
 | **Tools** | Task, Bash, Grep, Glob, Read, Edit, Write |
 | **Shell Integration** | zsh, bash |
 | **Editor Support** | VS Code, Zed, Aide, Neovim |

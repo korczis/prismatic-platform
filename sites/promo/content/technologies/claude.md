@@ -5,7 +5,7 @@ weight = 41
 category = "ai-ml"
 description = "Advanced AI assistant from Anthropic for code generation, analysis, reasoning, and autonomous agent operations"
 url = "https://www.anthropic.com"
-version = "Opus 4.5"
+version = "Opus 4.6"
 icon = "claude"
 color = "orange"
 status = "active"
@@ -14,7 +14,7 @@ reading_time = "9 min"
 
 ## Overview
 
-Claude is the primary frontier AI model powering the Prismatic Platform's most sophisticated operations. Developed by Anthropic, Claude Opus 4.5 provides the reasoning, code generation, and analysis capabilities that drive the platform's autonomous agent system, quality enforcement, and self-evolution mechanisms. Claude is not merely an API integration -- it is the cognitive engine behind the platform's most ambitious capabilities, from autonomous code generation to epistemic verification.
+Claude is the primary frontier AI model powering the Prismatic Platform's most sophisticated operations. Developed by Anthropic, Claude Opus 4.6 provides the reasoning, code generation, and analysis capabilities that drive the platform's autonomous agent system, quality enforcement, and self-evolution mechanisms. Claude is not merely an API integration -- it is the cognitive engine behind the platform's most ambitious capabilities, from autonomous code generation to epistemic verification.
 
 The Prismatic Platform integrates Claude through its Agent SDK for interactive development sessions, code review and generation, architecture analysis, and complex problem-solving. Claude serves as the "brain" behind the platform's most advanced operations -- from the ARCHER SUPREME tactical commander to the quality DNA evolution system. Every line of platform code written with Claude assistance passes through the same [NO MERCY](@/capabilities/no-mercy.md) quality gates as manually written code, ensuring AI-generated output meets production standards.
 
@@ -162,7 +162,7 @@ Claude integration is configured through the application environment with model 
 
 ```elixir
 config :prismatic_claude,
-  model: "claude-opus-4-5-20251101",
+  model: "claude-opus-4-6",
   max_tokens: 8192,
   session_context_path: ".claude/session-context/",
   stack_conversation_enabled: true,
@@ -196,7 +196,7 @@ The platform enforces specific practices for Claude integration to ensure AI-ass
 
 Claude was selected as the platform's primary AI model after evaluating multiple frontier models on Elixir code generation quality, reasoning depth, and tool use reliability. Its understanding of OTP patterns and supervision tree design makes it particularly effective for Elixir-specific architecture recommendations.
 
-| Criterion | Claude (Opus 4.5) | GPT-4 | Gemini | Local (Ollama) |
+| Criterion | Claude (Opus 4.6) | GPT-4 | Gemini | Local (Ollama) |
 |-----------|-------------------|-------|--------|----------------|
 | Elixir code quality | Excellent | Good | Good | Moderate |
 | Long context | 200K tokens | 128K tokens | 1M tokens | 8-32K tokens |
