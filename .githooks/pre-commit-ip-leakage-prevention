@@ -57,32 +57,32 @@ if mix help security.ip_leakage_scan > /dev/null 2>&1; then
         # Parse JSON results
         if command -v jq > /dev/null 2>&1; then
             STATUS=$(jq -r '.status' "$SCAN_RESULT" 2>/dev/null || echo "unknown")
-            CRITICAL_COUNT=$(jq -r '.summary.critical_count' "$SCAN_RESULT" 2>/dev/null || echo "0")
-            HIGH_COUNT=$(jq -r '.summary.high_count' "$SCAN_RESULT" 2>/dev/null || echo "0")
+            CRITICAL_COUNT=$(jq -r '.critical_count // 0' "$SCAN_RESULT" 2>/dev/null || echo "0")
+            HIGH_COUNT=$(jq -r '.high_count // 0' "$SCAN_RESULT" 2>/dev/null || echo "0")
 
             case "$STATUS" in
-                "blocked")
+                "unsafe")
                     echo -e "${RED}  ❌ CRITICAL: $CRITICAL_COUNT critical findings detected${NC}"
 
                     # Show critical findings details
-                    if [ "$CRITICAL_COUNT" -gt 0 ]; then
+                    if [ "$CRITICAL_COUNT" != "0" ] && [ "$CRITICAL_COUNT" != "null" ]; then
                         echo -e "${RED}  Critical findings:${NC}"
-                        jq -r '.findings[] | select(.severity == "critical") | "    • \(.category) in \(.file_path):\(.line_number) - \(.recommendation)"' "$SCAN_RESULT" 2>/dev/null || echo "    Details unavailable"
+                        jq -r '.findings[] | select(.severity == "critical") | "    • \(.file):\(.line)"' "$SCAN_RESULT" 2>/dev/null || echo "    Details unavailable"
                     fi
 
                     VIOLATIONS=$((VIOLATIONS + 1))
                     ;;
-                "warning")
+                "warnings")
                     echo -e "${YELLOW}  ⚠️  WARNING: $HIGH_COUNT high-severity findings${NC}"
                     WARNINGS=$((WARNINGS + 1))
 
                     # Show high findings details
-                    if [ "$HIGH_COUNT" -gt 0 ]; then
+                    if [ "$HIGH_COUNT" != "0" ] && [ "$HIGH_COUNT" != "null" ]; then
                         echo -e "${YELLOW}  High-severity findings:${NC}"
-                        jq -r '.findings[] | select(.severity == "high") | "    • \(.category) in \(.file_path):\(.line_number)"' "$SCAN_RESULT" 2>/dev/null || echo "    Details unavailable"
+                        jq -r '.findings[] | select(.severity == "high") | "    • \(.file):\(.line)"' "$SCAN_RESULT" 2>/dev/null || echo "    Details unavailable"
                     fi
                     ;;
-                "pass")
+                "safe")
                     echo -e "${GREEN}  ✅ No critical IP leakage risks detected${NC}"
                     ;;
                 *)

@@ -82,12 +82,12 @@ defmodule Mix.Tasks.Security.IpLeakageScan do
         # Set exit code based on scan status
         case result.status do
           :unsafe -> System.halt(1)
-          :warnings -> System.halt(0)  # Warnings don't fail the build
+          :warnings -> System.halt(0)
           :safe -> System.halt(0)
         end
 
       {:error, reason} ->
-        Mix.shell().error("Scan failed: #{reason}")
+        Mix.shell().error("Scan failed: #{inspect(reason)}")
         System.halt(2)
     end
   end
@@ -121,9 +121,12 @@ defmodule Mix.Tasks.Security.IpLeakageScan do
   defp output_json(result) do
     json_output = %{
       status: result.status,
-      scan_id: result.scan_id,
-      duration_ms: result.duration_ms,
-      summary: result.summary,
+      total_findings: result.total_findings,
+      scanned_files: result.scanned_files,
+      critical_count: result.critical_count,
+      high_count: result.high_count,
+      medium_count: result.medium_count,
+      low_count: result.low_count,
       findings: Enum.map(result.findings, &format_finding_for_json/1)
     }
 
@@ -133,20 +136,18 @@ defmodule Mix.Tasks.Security.IpLeakageScan do
   defp output_human_readable(result) do
     IO.puts("\n🔒 IP LEAKAGE PREVENTION SCAN RESULTS")
     IO.puts("═══════════════════════════════════════════════════")
-    IO.puts("Scan ID: #{result.scan_id}")
-    IO.puts("Duration: #{result.duration_ms}ms")
-    IO.puts("Files Scanned: #{result.summary.files_scanned}")
+    IO.puts("Files Scanned: #{result.scanned_files}")
 
     status_icon = case result.status do
-      :blocked -> "❌"
-      :warning -> "⚠️ "
-      :pass -> "✅"
+      :unsafe -> "❌"
+      :warnings -> "⚠️ "
+      :safe -> "✅"
     end
 
     status_text = case result.status do
-      :blocked -> "BLOCKED - Critical issues must be resolved"
-      :warning -> "WARNING - Review recommended"
-      :pass -> "PASSED - No critical issues detected"
+      :unsafe -> "BLOCKED - Critical issues must be resolved"
+      :warnings -> "WARNING - Review recommended"
+      :safe -> "PASSED - No critical issues detected"
     end
 
     IO.puts("Status: #{status_icon} #{status_text}")
@@ -154,10 +155,10 @@ defmodule Mix.Tasks.Security.IpLeakageScan do
     # Summary by severity
     IO.puts("\nFINDINGS SUMMARY:")
     IO.puts("─────────────────")
-    IO.puts("Critical: #{result.summary.critical_count}")
-    IO.puts("High:     #{result.summary.high_count}")
-    IO.puts("Medium:   #{result.summary.medium_count}")
-    IO.puts("Low:      #{result.summary.low_count}")
+    IO.puts("Critical: #{result.critical_count}")
+    IO.puts("High:     #{result.high_count}")
+    IO.puts("Medium:   #{result.medium_count}")
+    IO.puts("Low:      #{result.low_count}")
 
     # Detailed findings
     if length(result.findings) > 0 do
@@ -171,7 +172,7 @@ defmodule Mix.Tasks.Security.IpLeakageScan do
     end
 
     # Recommendations
-    if result.status == :blocked do
+    if result.status == :unsafe do
       IO.puts("\n⚠️  IMMEDIATE ACTION REQUIRED:")
       IO.puts("Critical security issues detected. These MUST be resolved before")
       IO.puts("any open source release. Review each finding above and either:")
@@ -185,13 +186,11 @@ defmodule Mix.Tasks.Security.IpLeakageScan do
 
   defp format_finding_for_json(finding) do
     %{
-      category: finding.category,
       severity: finding.severity,
-      file_path: finding.file_path,
-      line_number: finding.line_number,
-      context: finding.context,
-      confidence: finding.confidence,
-      recommendation: finding.recommendation
+      file: finding.file,
+      line: finding.line,
+      pattern: inspect(finding.pattern),
+      content: finding.content
     }
   end
 
@@ -215,19 +214,10 @@ defmodule Mix.Tasks.Security.IpLeakageScan do
     IO.puts("\n#{severity_icon} #{String.upcase(to_string(severity))} (#{length(findings)})")
 
     Enum.each(findings, fn finding ->
-      category_icon = case finding.category do
-        :credentials -> "🔑"
-        :infrastructure -> "🏗️ "
-        :confidential -> "🔒"
-        :config -> "⚙️ "
-      end
+      file_location = "#{Path.relative_to_cwd(finding.file)}:#{finding.line}"
 
-      file_location = "#{Path.relative_to_cwd(finding.file_path)}:#{finding.line_number}"
-      confidence_pct = round(finding.confidence * 100)
-
-      IO.puts("  #{category_icon} #{file_location} (#{confidence_pct}% confidence)")
-      IO.puts("     Context: #{finding.context}")
-      IO.puts("     Action:  #{finding.recommendation}")
+      IO.puts("  #{file_location}")
+      IO.puts("     Content: #{String.slice(finding.content, 0, 120)}")
       IO.puts("")
     end)
   end
