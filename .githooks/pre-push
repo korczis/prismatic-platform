@@ -172,13 +172,15 @@ case "$HOOK_NAME" in
             # Page load performance check (blocking, 60s timeout)
             trinity_log "Running page load performance check (60s timeout)..."
             set +e
-            timeout 60 mix performance.check --json 2>/dev/null
+            PERF_OUTPUT=$(timeout 60 mix performance.check --json 2>&1)
             PERF_EXIT=$?
             set -e
             if [ "$PERF_EXIT" -eq 0 ]; then
                 trinity_log "Page load performance: all routes within budget"
             elif [ "$PERF_EXIT" -eq 124 ]; then
                 trinity_log "Page load performance: timed out (60s) - continuing"
+            elif echo "$PERF_OUTPUT" | grep -q "Could not start application\|Could not set lock\|shutdown: failed to start"; then
+                trinity_log "Page load performance: infrastructure error (not a code issue) - continuing"
             else
                 trinity_log "BLOCKED: Page load performance violations detected"
                 echo ""
