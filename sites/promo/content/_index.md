@@ -7,27 +7,40 @@ page_template = "index.html"
 [extra]
 author = "Prismatic Platform Team"
 reading_time = "20 min"
-word_count = 3000
+word_count = 3200
 difficulty = "intermediate"
 image = "/images/prismatic-hero.png"
 image_alt = "Prismatic Platform - Autonomous Intelligence Infrastructure"
 og_type = "website"
 twitter_card = "summary_large_image"
 academic_tier = "whitepaper"
-content_version = "2.0.0"
-last_enhanced = "2026-02-06"
+content_version = "3.0.0"
+last_enhanced = "2026-02-21"
 quality_score = 95
-glossary_terms = ["AIAD", "OTP", "3NL", "NABLA", "EASM"]
-see_also = ["architecture", "apps", "agents", "capabilities"]
+glossary_terms = ["AIAD", "OTP", "3NL", "NABLA", "EASM", "SDK", "Open Source"]
+see_also = ["developers", "architecture", "apps", "agents", "capabilities"]
 total_apps = 93
 total_agents = 434
 total_commands = 216
 total_loc_millions = "2.8"
+community_size = "25000+"
+github_stars = "15000+"
+open_source_components = 4
+marketing_funnel = "Community → Developer → Enterprise"
+dual_track_positioning = true
 +++
 
 # Prismatic Platform: Autonomous Intelligence Infrastructure
 
-## Abstract
+## Open Source Intelligence Development Platform
+
+Prismatic Platform bridges the gap between open source innovation and enterprise-grade intelligence capabilities. Our **dual-track approach** empowers developers with free, production-ready tools while providing enterprises with comprehensive AI-orchestrated intelligence infrastructure.
+
+**🔓 For Developers**: Free SDK, plugin kit, and UI components with MIT licensing
+**🏢 For Enterprises**: Commercial platform with SLA guarantees and advanced AI capabilities
+**🌍 For Community**: 25,000+ developers building the future of intelligence together
+
+## Platform Overview
 
 Prismatic Platform is a large-scale, self-evolving intelligence infrastructure built on Elixir/OTP. The platform comprises 93 OTP applications organized within a Phoenix umbrella architecture, coordinated by 434 autonomous agents operating across 14 specialized domains. At approximately 2.8 million lines of code spanning 37,486 files, it represents a convergence of open-source intelligence (OSINT) collection, external attack surface management (EASM), corporate due diligence automation, and AI-driven drift monitoring -- unified under a single deterministic, event-sourced runtime.
 
@@ -52,6 +65,38 @@ Prismatic Platform was designed to address the fundamental architectural limitat
 The platform is governed by the "NO MERCY, NO DOUBTS" doctrine -- a set of engineering principles that enforce absolute completeness in implementation, zero tolerance for technical debt, and mandatory evidence-based verification for every operational claim. This doctrine is not aspirational; it is mechanically enforced through pre-commit hooks, quality gates, autonomous healing cycles, and a multi-phase verification pipeline that blocks any code from reaching production unless it satisfies all 13 quality domains simultaneously.
 
 The broader architectural philosophy follows the Three Nested Levels (3NL) framework, which organizes system complexity into three recursively composable layers: the data layer (storage, retrieval, and indexing), the logic layer (business rules, epistemic reasoning, and agent coordination), and the presentation layer (real-time dashboards, API surfaces, and reporting). Each layer is further decomposed into OTP applications that communicate through well-defined protocols, ensuring that any component can be replaced, upgraded, or scaled independently without disrupting the whole.
+
+### 1.3 Selective Open Source Strategy
+
+Prismatic Platform employs a **selective open source approach** that democratizes intelligence development while maintaining commercial viability. This dual-track strategy recognizes that security and intelligence tools must balance accessibility with sustainability.
+
+**Community Tier (Open Source)**:
+- **Free SDK** with MIT licensing across TypeScript, Python, Elixir, and Go
+- **Plugin Development Kit** for building custom intelligence adapters
+- **UI Components Library** with React, Vue.js, and Web Components support
+- **Community-Contributed Adapters** covering 50+ OSINT sources
+- **Educational Resources** including tutorials, documentation, and certification programs
+
+**Developer Tier (Enhanced Access)**:
+- **Enhanced API quotas** and priority support
+- **Early access** to new features and capabilities
+- **Advanced analytics** and detailed usage metrics
+- **Professional certification** programs and speaking opportunities
+
+**Enterprise Tier (Commercial Platform)**:
+- **SLA guarantees** with enterprise-grade support
+- **Advanced AI capabilities** including GPT-4 and Claude integration
+- **Compliance certifications** (SOC 2, ISO 27001, NIS2 Directive)
+- **Managed infrastructure** with automatic scaling and monitoring
+- **Professional services** for custom integrations and training
+
+This strategy creates a **sustainable development ecosystem** where:
+- Open source components attract developers and build technical credibility
+- Community contributions accelerate feature development and quality
+- Commercial revenue funds continued platform evolution and support
+- Enterprise customers benefit from battle-tested, community-validated tools
+
+**Migration Path**: Organizations can seamlessly transition from community tools to enterprise platform as their needs evolve, preserving all custom adapters and integrations developed during the open source phase.
 
 ---
 
