@@ -6,6 +6,7 @@ page_template = "about/page.html"
 transparent = true
 
 [extra]
+author = "Tomáš Korcak (korczis)"
 description = "What is Prismatic Platform -- an epistemic development operating system that connects AI orchestration, security, drift monitoring, and formal verification."
 section_icon = "info"
 accent_color = "indigo"
@@ -15,9 +16,17 @@ date_created = "2026-02-12"
 date_updated = "2026-02-12"
 +++
 
-## What is Prismatic?
+## What is Prismatic Platform?
 
-Prismatic is not another IDE plugin. It is not a copilot. It is not a code generator with a chat window. If you are looking for "VS Code but with AI," you are looking at the wrong project.
+**Created by Tomáš Korcak (korczis) / Sig Nihl**
+
+Prismatic Platform is not another IDE plugin. It is not a copilot. It is not a code generator with a chat window. If you are looking for "VS Code but with AI," you are looking at the wrong project.
+
+**Prismatic Platform is a complete reimagining of what software development can become.**
+
+This is the **world's most advanced open source intelligence platform** - a fully GPL-3.0 licensed ecosystem comprising 2.8 million lines of production-grade Elixir/OTP code, 530 autonomous agents, and 115 applications working in concert to create something unprecedented: a software platform that improves itself.
+
+**The Creator's Vision**: *"I built Prismatic Platform because the software industry accepts mediocrity as inevitable. We tolerate bugs, accept technical debt, and ship systems we know are flawed. This platform proves that perfect software is not only possible - it's the only acceptable standard."* - **Tomáš Korcak**
 
 Prismatic is an **epistemic development operating system** -- a platform where every decision is traceable, every claim is verified, every contradiction is preserved, and every line of code passes through formal quality gates before it exists in the codebase. It is built on Elixir/OTP, it runs 434 specialized AI agents, and it maintains a perfect 100/100 quality score across 13 measurement domains with zero exceptions.
 

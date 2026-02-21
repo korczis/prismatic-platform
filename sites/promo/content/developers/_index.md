@@ -7,7 +7,7 @@ template = "developers-index.html"
 page_template = "developers-page.html"
 
 [extra]
-author = "Prismatic Platform Team"
+author = "Tomáš Korcak (korczis)"
 reading_time = "25 min"
 word_count = 4500
 difficulty = "intermediate"
@@ -25,12 +25,10 @@ open_source_components = ["prismatic-sdk", "prismatic-plugin-kit", "prismatic-ui
 target_audience = ["developers", "technical_architects", "open_source_contributors"]
 learning_objectives = ["SDK integration", "plugin development", "UI component usage", "community contribution"]
 see_also = ["apps", "api", "architecture", "technologies"]
-community_links = {
-    github = "https://github.com/prismatic-platform",
-    discord = "https://discord.gg/prismatic-platform",
-    docs = "https://docs.prismatic-platform.org",
-    npm = "https://www.npmjs.com/org/prismatic-platform"
-}
+community_links_github = "https://github.com/prismatic-platform"
+community_links_discord = "https://discord.gg/prismatic-platform"
+community_links_docs = "https://docs.prismatic-platform.org"
+community_links_npm = "https://www.npmjs.com/org/prismatic-platform"
 marketing_funnel = "Community → Developer → Enterprise"
 positioning = "dual_track"
 +++
@@ -39,15 +37,47 @@ positioning = "dual_track"
 
 ## Welcome to the Future of AI-Orchestrated Development
 
-The Prismatic Platform Developer Portal is your gateway to building next-generation intelligence applications. Through our selective open source strategy, we provide developers with production-ready tooling while maintaining the commercial platform's enterprise-grade capabilities.
+The Prismatic Platform Developer Portal is your gateway to the world's most advanced **open source intelligence platform**. Created by **Tomáš Korcak (korczis)**, this is a fully GPL-3.0 licensed platform that democratizes access to enterprise-grade AI orchestration capabilities.
 
-### Dual-Track Positioning: Technical Excellence Meets Business Value
+### Complete Open Source: No Barriers, No Limits
 
-Our approach bridges the gap between open source innovation and commercial deployment:
+**Tomáš Korcak's Vision**: *"Every developer deserves access to the most sophisticated intelligence tools ever built. By removing all barriers - commercial, technical, and intellectual - we accelerate innovation and create a more transparent world."*
 
-- **For Developers**: Free, open source SDK, plugin kit, and UI components with MIT licensing
-- **For Enterprises**: Commercial platform with SLA guarantees, enterprise support, and advanced intelligence features
-- **For Community**: Collaborative ecosystem driving the evolution of AI-orchestrated development
+**What Sets Us Apart**:
+- **Full Source Access**: Complete access to 2.8M+ lines of production-grade Elixir/OTP code
+- **Zero Vendor Lock-in**: Own your infrastructure, modify at will, contribute back to the community
+- **Battle-Tested Architecture**: 530 autonomous agents, 115 applications, proven at scale
+- **Author-Led Community**: Direct access to the creator and core architectural decisions
+- **Transparent Quality**: 100/100 quality score with public validation methods
+
+### Connect with the Creator
+
+**Tomáš Korcak (korczis)** actively mentors developers in the community:
+- **📧 Direct Contact**: [korczis@gmail.com](mailto:korczis@gmail.com) - Open door policy for technical discussions
+- **🔗 Professional Network**: [LinkedIn](https://linkedin.com/in/korczis) - Industry insights and career guidance
+- **💻 Code Reviews**: [GitHub](https://github.com/korczis) - Public code reviews and architectural discussions
+- **🚀 Project Collaboration**: [GitLab](https://gitlab.com/korczis) - Active collaboration on platform evolution
+
+---
+
+## 🔗 Essential Developer Resources
+
+**Platform Deep Dive**:
+- **🏗️ [Architecture Overview](/architecture/)** - System design and component relationships
+- **🤖 [Agent System](/agents/)** - 530 autonomous agents and their capabilities
+- **📊 [OSINT Sources](/osint/)** - 121+ intelligence collection adapters
+- **⚡ [Performance & Quality](/capabilities/)** - 100/100 quality score methodology
+
+**Author's Insights**:
+- **👤 [Meet the Creator](/about/author/)** - Tomáš Korcak's vision and philosophy
+- **📝 [Technical Blog](/blog/)** - Architectural decisions and platform evolution
+- **❓ [FAQ](/faq/)** - Common questions about the platform and its creator
+
+**Community & Support**:
+- **📧 [Direct Support](mailto:korczis@gmail.com)** - Email Tomáš directly with technical questions
+- **💬 [Discussion Forums](https://github.com/korczis/prismatic-platform/discussions)** - Community Q&A
+- **🐛 [Issue Tracking](https://github.com/korczis/prismatic-platform/issues)** - Bug reports and feature requests
+- **🔄 [Contributing Guide](https://github.com/korczis/prismatic-platform/blob/main/CONTRIBUTING.md)** - Join the development effort
 
 ---
 

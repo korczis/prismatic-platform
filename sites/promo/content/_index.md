@@ -5,7 +5,7 @@ template = "index.html"
 page_template = "index.html"
 
 [extra]
-author = "Prismatic Platform Team"
+author = "Tomáš Korcak (korczis)"
 reading_time = "20 min"
 word_count = 3200
 difficulty = "intermediate"
@@ -34,11 +34,29 @@ dual_track_positioning = true
 
 ## Open Source Intelligence Development Platform
 
-Prismatic Platform bridges the gap between open source innovation and enterprise-grade intelligence capabilities. Our **dual-track approach** empowers developers with free, production-ready tools while providing enterprises with comprehensive AI-orchestrated intelligence infrastructure.
+Prismatic Platform is a **fully open source** AI-orchestrated intelligence infrastructure built by the community, for the community. Released under GHL (General Honest License), this platform represents the largest open source intelligence toolkit ever created, with complete source code access and transparent development.
 
-**💼 For Executives**: 800-2400% ROI with $50M+ risk mitigation value. 90% faster due diligence, full NIS2/GDPR compliance
-**🔓 For Developers**: Zero vendor lock-in architecture. Trait-based storage abstraction with full source access
-**🌍 For Community**: Open-source intelligence tools with 25,000+ developers building tomorrow's capabilities
+**🔓 For Developers**: Complete source access, zero vendor lock-in, trait-based architecture you can extend and modify
+**🌍 For Community**: 25,000+ developers collaborating on the future of intelligence tools. Your contributions welcome!
+**💼 For Enterprises**: Production-ready platform with optional commercial support and professional services available
+
+**Created by [Tomáš Korcak (korczis)](/about/author/)** | **Alter Ego: Sig Nihl** | **Community-Driven** | **[GHL Licensed](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)**
+
+---
+
+## 🚀 Quick Start & Community Links
+
+**New to Prismatic Platform?** Start here:
+- **📖 [Developer Portal](/developers/)** - Build with the platform
+- **🏗️ [Architecture Guide](/architecture/)** - Understand the system design
+- **🤖 [Agent Registry](/agents/)** - Explore 530+ autonomous agents
+- **💬 [Connect with the Creator](/about/author/)** - Meet Tomáš Korcak (korczis)
+
+**Join the Community**:
+- **🐙 GitHub**: [korczis/prismatic-platform](https://github.com/korczis/prismatic-platform)
+- **🦊 GitLab**: [korczis/prismatic-platform](https://gitlab.com/korczis/prismatic-platform)
+- **💼 LinkedIn**: [Connect with Tomáš](https://linkedin.com/in/korczis)
+- **📧 Direct Contact**: [korczis@gmail.com](mailto:korczis@gmail.com)
 
 ## Platform Overview
 
@@ -47,6 +65,51 @@ Prismatic Platform is a large-scale, self-evolving intelligence infrastructure b
 The system maintains a verified quality score of 100 out of 100 across 13 independent quality domains, achieved through an autonomous self-evolution mechanism currently at Generation 19 with a fitness score of 0.9995. Its epistemic reasoning is governed by the NABLA Infinity framework, a formally verified belief management system enforcing seven non-negotiable axioms through a four-layer Trinity Gate. Security operations are conducted by 20 specialized agents organized into six color-coded teams performing continuous adversarial-defensive synthesis.
 
 This document provides a comprehensive technical overview of the platform's architecture, capabilities, operational doctrine, and the engineering principles that distinguish it from conventional intelligence and security platforms.
+
+---
+
+## About the Creator: Tomáš Korcak (korczis) / Sig Nihl
+
+**Visionary Architect Behind the Future of Open Source Intelligence**
+
+**Tomáš Korcak** (known in the developer community as **korczis**, alter ego **Sig Nihl**) is the principal architect and creator of Prismatic Platform. With over 20 years of experience in building large-scale, mission-critical systems, Tomáš represents a unique confluence of technical excellence, open source philosophy, and intelligence domain expertise.
+
+### Professional Legacy
+
+- **🏗️ System Architect**: Designed and deployed distributed systems handling millions of transactions across financial, intelligence, and enterprise domains
+- **🔓 Open Source Advocate**: Lifelong commitment to democratizing access to enterprise-grade tools and technologies
+- **🧠 Intelligence Expert**: Deep domain expertise in OSINT, EASM, due diligence, and adversarial security methodologies
+- **⚡ Performance Engineer**: Pioneer in sub-millisecond latency systems and zero-downtime architectures
+- **🎯 Quality Obsessive**: Architect of the "NO MERCY, NO DOUBTS" doctrine - absolute quality standards with zero compromise
+
+### The Sig Nihl Persona
+
+**Sig Nihl** embodies the relentless pursuit of technical perfection and systematic elimination of mediocrity in software systems. This alter ego represents:
+
+- **🛡️ Zero-Tolerance Quality**: 100/100 quality score across 13 domains, maintained through autonomous evolution
+- **⚔️ Adversarial Mindset**: 6-color-team security architecture that assumes compromise and prepares accordingly
+- **🔬 Epistemic Rigor**: NABLA Infinity framework ensuring every belief is traceable to verifiable evidence
+- **🤖 Autonomous Evolution**: Self-improving systems that advance through 19 generations of refinement
+
+### Why Open Source? The Korcak Philosophy
+
+*"Proprietary intelligence tools create information asymmetries that benefit the powerful at the expense of transparency and innovation. By open sourcing the most advanced intelligence platform ever created, we level the playing field and accelerate collective progress in security, due diligence, and decision-making."*
+
+**Core Beliefs**:
+- **Information Asymmetry is Violence**: Hoarding intelligence capabilities perpetuates inequality
+- **Transparency Breeds Trust**: Open algorithms and auditable reasoning build confidence in outputs
+- **Community > Corporation**: Collective intelligence exceeds any single organization's capabilities
+- **Quality is Non-Negotiable**: Mediocre tools cause real harm in security and intelligence domains
+
+### Connect with the Creator
+
+**Professional Presence**:
+- **GitHub**: [@korczis](https://github.com/korczis) - 2.8M+ lines of open source code and counting
+- **GitLab**: [@korczis](https://gitlab.com/korczis) - Primary development hub with full project history
+- **LinkedIn**: [/in/korczis](https://linkedin.com/in/korczis) - Professional network and industry insights
+- **Twitter**: [@korczis](https://twitter.com/korczis) - Technical insights and platform updates
+
+**Consulting & Speaking**: Tomáš is available for architecture consulting, platform implementation guidance, and conference speaking on topics including large-scale system design, intelligence platform architecture, and open source sustainability.
 
 ---
 
@@ -66,37 +129,35 @@ The platform is governed by the "NO MERCY, NO DOUBTS" doctrine -- a set of engin
 
 The broader architectural philosophy follows the Three Nested Levels (3NL) framework, which organizes system complexity into three recursively composable layers: the data layer (storage, retrieval, and indexing), the logic layer (business rules, epistemic reasoning, and agent coordination), and the presentation layer (real-time dashboards, API surfaces, and reporting). Each layer is further decomposed into OTP applications that communicate through well-defined protocols, ensuring that any component can be replaced, upgraded, or scaled independently without disrupting the whole.
 
-### 1.3 Selective Open Source Strategy
+### 1.3 Full Open Source Strategy
 
-Prismatic Platform employs a **selective open source approach** that democratizes intelligence development while maintaining commercial viability. This dual-track strategy recognizes that security and intelligence tools must balance accessibility with sustainability.
+Prismatic Platform is **completely open source** under GHL (General Honest License), representing a new paradigm in intelligence platform development. Created by **Tomáš Korcak (korczis)**, a visionary architect with over 20 years of experience building large-scale systems, this platform democratizes access to enterprise-grade intelligence capabilities.
 
-**Community Tier (Open Source)**:
-- **Free SDK** with MIT licensing across TypeScript, Python, Elixir, and Go
-- **Plugin Development Kit** for building custom intelligence adapters
-- **UI Components Library** with React, Vue.js, and Web Components support
-- **Community-Contributed Adapters** covering 50+ OSINT sources
-- **Educational Resources** including tutorials, documentation, and certification programs
+**Author's Vision**: *"Intelligence tools should not be locked behind corporate walls. Every developer, researcher, and organization deserves access to the most advanced intelligence infrastructure ever built. By open sourcing the entire platform, we accelerate innovation and create transparency in a field that desperately needs it."* - **Tomáš Korcak (korczis)**
 
-**Developer Tier (Enhanced Access)**:
-- **Enhanced API quotas** and priority support
-- **Early access** to new features and capabilities
-- **Advanced analytics** and detailed usage metrics
-- **Professional certification** programs and speaking opportunities
+**Core Philosophy**:
+- **Complete Transparency**: Full source code access to all 2.8M+ lines of code
+- **Community Ownership**: No vendor lock-in, no proprietary components, no hidden algorithms
+- **Collaborative Evolution**: 530 agents and 115 applications developed openly with community input
+- **Professional Quality**: Zero-compromise approach with 100/100 quality score across 13 domains
 
-**Enterprise Tier (Commercial Platform)**:
-- **SLA guarantees** with enterprise-grade support
-- **Advanced AI capabilities** including GPT-4 and Claude integration
-- **Compliance certifications** (SOC 2, ISO 27001, NIS2 Directive)
-- **Managed infrastructure** with automatic scaling and monitoring
-- **Professional services** for custom integrations and training
+**What's Included (100% Open Source)**:
+- **Full Platform Source**: All 115 Elixir/OTP applications with complete supervision trees
+- **530 AIAD Agents**: Every autonomous agent with full reasoning logic exposed
+- **121+ OSINT Adapters**: Complete collection of intelligence source integrations
+- **Storage Layer**: Trait-based abstraction supporting PostgreSQL, ETS, Redis, Meilisearch, KuzuDB
+- **LiveView Dashboards**: Real-time intelligence visualizations and management interfaces
+- **Color-Team Security**: 6-team adversarial security testing framework
+- **NABLA Infinity Framework**: Epistemic reasoning system with formal verification
+- **Self-Evolution Engine**: Autonomous platform improvement and generation advancement
 
-This strategy creates a **sustainable development ecosystem** where:
-- Open source components attract developers and build technical credibility
-- Community contributions accelerate feature development and quality
-- Commercial revenue funds continued platform evolution and support
-- Enterprise customers benefit from battle-tested, community-validated tools
+**Commercial Ecosystem**:
+- **Consulting Services**: Tomáš Korcak (korczis) available for platform implementation and customization
+- **Training & Certification**: Deep-dive workshops on intelligence platform architecture
+- **Professional Support**: SLA-backed support for production deployments
+- **Custom Development**: Specialized agent and adapter development services
 
-**Migration Path**: Organizations can seamlessly transition from community tools to enterprise platform as their needs evolve, preserving all custom adapters and integrations developed during the open source phase.
+**Author's Commitment**: Tomáš Korcak (korczis) personally commits to maintaining this platform as a public good while building a sustainable ecosystem around open source intelligence innovation.
 
 ---
 
