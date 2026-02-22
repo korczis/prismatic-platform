@@ -1,9 +1,13 @@
-# AI Drift Configuration
+# AI Drift Configuration - DISABLED
+# Apps not yet implemented - commenting out to prevent startup warnings
 #
 # This configuration uses environment variables for sensitive values.
 # All secrets should be provided via environment variables in production.
 
 import Config
+
+# AI DRIFT CONFIGURATION DISABLED - UNCOMMENT WHEN APPS ARE IMPLEMENTED
+if false do
 
 # Base configuration for AI Drift
 config :app_ai_drift,
@@ -75,3 +79,5 @@ if config_env() == :test do
     # Test database
     database_url: "postgres://postgres:postgres@localhost/ai_drift_test"
 end
+
+end # End of disabled AI drift configuration

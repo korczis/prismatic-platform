@@ -3,21 +3,21 @@ import Config
 alias Ecto.Adapters.SQL.Sandbox
 
 # ============================================================================
-# AI DRIFT TEST CONFIGURATION
+# AI DRIFT TEST CONFIGURATION - DISABLED until apps implemented
 # ============================================================================
-config :app_ai_drift, AppAiDrift.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: System.get_env("POSTGRES_HOST") || "localhost",
-  database: "ai_drift_test#{System.get_env("MIX_TEST_PARTITION")}",
-  pool: Sandbox,
-  pool_size: System.schedulers_online() * 2,
-  ownership_timeout: 120_000,
-  timeout: 60_000
+# config :app_ai_drift, AppAiDrift.Repo,
+#   username: "postgres",
+#   password: "postgres",
+#   hostname: System.get_env("POSTGRES_HOST") || "localhost",
+#   database: "ai_drift_test#{System.get_env("MIX_TEST_PARTITION")}",
+#   pool: Sandbox,
+#   pool_size: System.schedulers_online() * 2,
+#   ownership_timeout: 120_000,
+#   timeout: 60_000
 
 # Configure AI Drift with ecto_repos for migrations
-config :app_ai_drift,
-  ecto_repos: [AppAiDrift.Repo]
+# config :app_ai_drift,
+#   ecto_repos: [AppAiDrift.Repo]
 
 # ============================================================================
 # APP IDE TEST CONFIGURATION

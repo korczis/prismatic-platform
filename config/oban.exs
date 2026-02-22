@@ -20,38 +20,38 @@ to_timeout = fn
   [{:hour, value}] -> value * 3_600_000
 end
 
-# Configure Oban for ai_drift (AI Drift Detection Jobs)
-# Background maintenance, cleanup, and monitoring jobs
-config :app_ai_drift, Oban,
-  repo: AppAiDrift.Repo,
-  plugins: [
-    # Error handling and retries
-    {Lifeline, rescue_after: to_timeout.(minute: 30)},
-
-    # Pruning old jobs (keep 7 days of completed jobs)
-    {Pruner, max_age: 60 * 60 * 24 * 7}
-
-    # Periodic jobs with cron schedule (DISABLED for DD testing)
-    # {Oban.Plugins.Cron,
-    #  crontab: [
-    #    # TTL cleanup job - runs daily at 2 AM
-    #    {"0 2 * * *", AppAiDrift.Jobs.TTLCleanup},
-    #    # Baseline recomputation - runs every hour
-    #    {"0 * * * *", AppAiDrift.Jobs.BaselineComputer},
-    #    # Partition management - runs monthly on the 1st at 3 AM
-    #    {"0 3 1 * *", AppAiDrift.Jobs.PartitionManager}
-    #  ]}
-  ],
-  queues: [
-    # Default queue for general jobs
-    default: [limit: 10, paused: false],
-
-    # Maintenance queue for cleanup and partition jobs
-    maintenance: [limit: 5, paused: false],
-
-    # Critical queue for high-priority jobs
-    critical: [limit: 20, paused: false]
-  ]
+# Configure Oban for ai_drift (AI Drift Detection Jobs) - DISABLED
+# Background maintenance, cleanup, and monitoring jobs - DISABLED until apps implemented
+# config :app_ai_drift, Oban,
+#   repo: AppAiDrift.Repo,
+#   plugins: [
+#     # Error handling and retries
+#     {Lifeline, rescue_after: to_timeout.(minute: 30)},
+#
+#     # Pruning old jobs (keep 7 days of completed jobs)
+#     {Pruner, max_age: 60 * 60 * 24 * 7}
+#
+#     # Periodic jobs with cron schedule (DISABLED for DD testing)
+#     # {Oban.Plugins.Cron,
+#     #  crontab: [
+#     #    # TTL cleanup job - runs daily at 2 AM
+#     #    {"0 2 * * *", AppAiDrift.Jobs.TTLCleanup},
+#     #    # Baseline recomputation - runs every hour
+#     #    {"0 * * * *", AppAiDrift.Jobs.BaselineComputer},
+#     #    # Partition management - runs monthly on the 1st at 3 AM
+#     #    {"0 3 1 * *", AppAiDrift.Jobs.PartitionManager}
+#     #  ]}
+#   ],
+#   queues: [
+#     # Default queue for general jobs
+#     default: [limit: 10, paused: false],
+#
+#     # Maintenance queue for cleanup and partition jobs
+#     maintenance: [limit: 5, paused: false],
+#
+#     # Critical queue for high-priority jobs
+#     critical: [limit: 20, paused: false]
+#   ]
 
 # Configure Oban for prismatic_czech_courts (Czech Crawler Jobs)
 # PLAT-1222: Oban supervisor for crawlers
@@ -111,12 +111,12 @@ config :prismatic_web, Oban,
   ]
 
 if config_env() == :dev do
-  config :app_ai_drift, Oban,
-    queues: [
-      default: [limit: 3],
-      maintenance: [limit: 2],
-      critical: [limit: 5]
-    ]
+  # config :app_ai_drift, Oban,
+  #   queues: [
+  #     default: [limit: 3],
+  #     maintenance: [limit: 2],
+  #     critical: [limit: 5]
+  #   ]
 
   # Reduce concurrency in development
   config :prismatic_czech_courts, Oban,
@@ -138,10 +138,10 @@ end
 
 # Test environment overrides
 if config_env() == :test do
-  config :app_ai_drift, Oban,
-    name: AppAiDrift.Oban,
-    repo: AppAiDrift.Repo,
-    testing: :manual
+  # config :app_ai_drift, Oban,
+  #   name: AppAiDrift.Oban,
+  #   repo: AppAiDrift.Repo,
+  #   testing: :manual
 
   # Use :manual testing mode for proper test isolation (doesn't start Oban processes)
   # name: ensures unique Oban instances to avoid conflicts between apps
@@ -158,12 +158,12 @@ if config_env() == :test do
 end
 
 if config_env() == :prod do
-  config :app_ai_drift, Oban,
-    queues: [
-      default: [limit: 15],
-      maintenance: [limit: 8],
-      critical: [limit: 25]
-    ]
+  # config :app_ai_drift, Oban,
+  #   queues: [
+  #     default: [limit: 15],
+  #     maintenance: [limit: 8],
+  #     critical: [limit: 25]
+  #   ]
 
   # Production gets more aggressive concurrency
   config :prismatic_czech_courts, Oban,

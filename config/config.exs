@@ -35,8 +35,9 @@ import_config "hawkeye_circuit_breakers.exs"
 # ============================================================================
 # Base ecto_repos declaration ensures repo is discoverable in all environments.
 # Environment-specific database connection details are in dev.exs/test.exs/runtime.exs.
-config :app_ai_drift,
-  ecto_repos: [AppAiDrift.Repo]
+# AI Drift configuration disabled - apps not yet implemented
+# config :app_ai_drift,
+#   ecto_repos: [AppAiDrift.Repo]
 
 # Import MCP coordination configuration
 # import_config "mcp_coordination.exs"  # TEMPORARILY DISABLED - causing recursive import

@@ -1,30 +1,30 @@
 import Config
 
-# AI Drift database configuration
-config :app_ai_drift, AppAiDrift.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: "localhost",
-  database: "ai_drift_dev",
-  stacktrace: true,
-  show_sensitive_data_on_connection_error: true,
-  log: false,
-  pool_size: 10,
-  queue_target: 500,
-  queue_interval: 5000,
-  timeout: 30_000,
-  ownership_timeout: 60_000,
-  prepare: :named,
-  parameters: [
-    application_name: "ai_drift_dev",
-    tcp_keepalives_idle: "600",
-    tcp_keepalives_interval: "30",
-    tcp_keepalives_count: "3"
-  ]
+# AI Drift database configuration - DISABLED until apps implemented
+# config :app_ai_drift, AppAiDrift.Repo,
+#   username: "postgres",
+#   password: "postgres",
+#   hostname: "localhost",
+#   database: "ai_drift_dev",
+#   stacktrace: true,
+#   show_sensitive_data_on_connection_error: true,
+#   log: false,
+#   pool_size: 10,
+#   queue_target: 500,
+#   queue_interval: 5000,
+#   timeout: 30_000,
+#   ownership_timeout: 60_000,
+#   prepare: :named,
+#   parameters: [
+#     application_name: "ai_drift_dev",
+#     tcp_keepalives_idle: "600",
+#     tcp_keepalives_interval: "30",
+#     tcp_keepalives_count: "3"
+#   ]
 
 # Configure AI Drift with ecto_repos for migrations
-config :app_ai_drift,
-  ecto_repos: [AppAiDrift.Repo]
+# config :app_ai_drift,
+#   ecto_repos: [AppAiDrift.Repo]
 
 # ✨ Console backend configuration with rich metadata
 config :logger, :console,
@@ -454,18 +454,18 @@ if System.get_env("STANDALONE") == "true" do
   config :sparkline, SparklineWeb.Endpoint, server: false
 end
 
-# AI Drift Web configuration
-config :app_ai_drift_web, AppAiDriftWeb.Endpoint,
-  http: [ip: {127, 0, 0, 1}, port: 4003],
-  server: true,
-  debug_errors: true,
-  code_reloader: false,
-  check_origin: false,
-  watchers: []
+# AI Drift Web configuration - DISABLED until apps implemented
+# config :app_ai_drift_web, AppAiDriftWeb.Endpoint,
+#   http: [ip: {127, 0, 0, 1}, port: 4003],
+#   server: true,
+#   debug_errors: true,
+#   code_reloader: false,
+#   check_origin: false,
+#   watchers: []
 
 # Disable dev plugs for AI Drift standalone mode (performance optimization)
-config :app_ai_drift_web,
-  enable_dev_plugs: false
+# config :app_ai_drift_web,
+#   enable_dev_plugs: false
 
 # AppIde development configuration
 config :app_ide, AppIdeWeb.Endpoint,
