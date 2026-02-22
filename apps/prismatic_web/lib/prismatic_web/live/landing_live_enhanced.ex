@@ -47,6 +47,7 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
       |> assign(:session_id, session_id)
       |> assign(:carousel_active_index, 0)
       |> assign(:carousel_items, build_carousel_items())
+      |> assign(:product_cards, build_product_cards())
       |> assign(:auto_rotate, true)
       |> assign(:circuit_breaker_status, :closed)
       |> assign(:mission_start, System.monotonic_time(:millisecond))
@@ -193,6 +194,36 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
       })
 
       {:noreply, socket}
+    end)
+  end
+
+  @impl true
+  @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("product_click", %{"product" => product_id}, socket) do
+    with_circuit_breaker(socket, :product_click, fn ->
+      emit_telemetry(:product_interaction, socket, %{product_id: product_id})
+
+      broadcast_carousel_event(socket, :product_click, %{product_id: product_id})
+
+      # Update Blackboard with product engagement data
+      update_mission_intelligence(socket, %{
+        last_product_click: DateTime.truncate(DateTime.utc_now(), :second),
+        product_id: product_id
+      })
+
+      # Navigate to product-specific functionality based on product_id
+      case product_id do
+        "sdk" ->
+          {:noreply, redirect(socket, to: "/sdk")}
+        "plugin-kit" ->
+          {:noreply, redirect(socket, to: "/plugin-kit")}
+        "ui-components" ->
+          {:noreply, redirect(socket, to: "/ui-components")}
+        "security-framework" ->
+          {:noreply, redirect(socket, to: "/security")}
+        _ ->
+          {:noreply, put_flash(socket, :info, "Product page coming soon!")}
+      end
     end)
   end
 
@@ -479,8 +510,69 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
   end
 
   # ============================================================================
-  # Carousel Data
+  # Product Cards & Carousel Data
   # ============================================================================
+
+  defp build_product_cards do
+    [
+      %{
+        id: "sdk",
+        version: "v0.8.0",
+        title: "Prismatic SDK",
+        subtitle: "Type-safe client libraries for TypeScript, Python, Elixir, and Go",
+        description: "Complete SDK package with auto-generated API clients, type definitions, authentication handling, and comprehensive documentation.",
+        status: "active",
+        languages: ["TypeScript", "Python", "Elixir", "Go"],
+        features: ["Type Safety", "Auto-generated", "Auth Handling", "Full Documentation"],
+        icon: "hero-code-bracket",
+        color_class: "from-blue-600 to-indigo-600",
+        cta_primary: "Download SDK",
+        cta_secondary: "View Docs"
+      },
+      %{
+        id: "plugin-kit",
+        version: "v0.3.0",
+        title: "Plugin Kit",
+        subtitle: "Build custom intelligence adapters with scaffolding, testing, and validation",
+        description: "Plugin development framework with CLI tooling, adapter templates, testing framework, and seamless platform integration.",
+        status: "active",
+        languages: ["Elixir", "JavaScript", "Python"],
+        features: ["CLI Tooling", "Templates", "Testing", "Validation"],
+        icon: "hero-puzzle-piece",
+        color_class: "from-emerald-600 to-teal-600",
+        cta_primary: "Get Started",
+        cta_secondary: "Examples"
+      },
+      %{
+        id: "ui-components",
+        version: "v0.6.0",
+        title: "UI Components",
+        subtitle: "React, Vue, and Web Components for intelligence dashboards",
+        description: "Comprehensive component library with charts, data tables, forms, navigation, theming, and responsive design patterns.",
+        status: "active",
+        languages: ["React", "Vue", "Web Components"],
+        features: ["Charts", "Tables", "Forms", "Theming"],
+        icon: "hero-squares-2x2",
+        color_class: "from-purple-600 to-pink-600",
+        cta_primary: "Browse Components",
+        cta_secondary: "Storybook"
+      },
+      %{
+        id: "security-framework",
+        version: "Active",
+        title: "Security Framework",
+        subtitle: "IP protection, secret scanning, and security validation tools",
+        description: "Enterprise security suite with IP leak protection, credential scanning, vulnerability detection, and automated compliance checks.",
+        status: "active",
+        languages: ["Security", "Compliance"],
+        features: ["IP Protection", "Secret Scanning", "Compliance", "Automation"],
+        icon: "hero-shield-check",
+        color_class: "from-red-600 to-orange-600",
+        cta_primary: "Security Suite",
+        cta_secondary: "Compliance"
+      }
+    ]
+  end
 
   defp build_carousel_items do
     [

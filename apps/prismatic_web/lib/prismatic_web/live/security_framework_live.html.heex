@@ -1,0 +1,384 @@
+<div class="min-h-screen bg-gray-950">
+  <!-- Hero Section -->
+  <section class="py-16 bg-gradient-to-br from-red-600 via-orange-600 to-amber-600">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center">
+        <h1 class="text-4xl font-bold text-white mb-6">
+          Security Framework
+        </h1>
+        <p class="text-xl text-white/90 mb-8 max-w-3xl mx-auto">
+          Enterprise security suite with IP protection, secret scanning, and compliance automation.
+          Comprehensive threat detection, vulnerability management, and policy enforcement in real-time.
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+          <button
+            phx-click="run_scan"
+            phx-value-type="vulnerability"
+            class="px-8 py-3 bg-white text-red-600 rounded-lg font-semibold hover:bg-white/90 transition-colors shadow-xl"
+          >
+            Run Security Scan
+          </button>
+          <button
+            phx-click="download_report"
+            phx-value-type="security"
+            class="px-8 py-3 bg-white/10 backdrop-blur-sm text-white border-2 border-white rounded-lg font-semibold hover:bg-white/20 transition-colors"
+          >
+            Download Security Report
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Security Dashboard Overview -->
+  <section class="py-12 bg-gray-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-8">
+        <h2 class="text-3xl font-bold text-white mb-4">Security Dashboard</h2>
+        <p class="text-lg text-gray-400">Real-time security metrics and threat monitoring</p>
+      </div>
+
+      <!-- Real-time Metrics -->
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+        <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-medium text-gray-400">Threat Level</h3>
+            <div class={"w-3 h-3 rounded-full #{if @security_metrics.threat_level == "low", do: "bg-green-500", else: "bg-red-500"}"}>
+            </div>
+          </div>
+          <div class="text-2xl font-bold text-white">{String.upcase(@security_metrics.threat_level)}</div>
+        </div>
+
+        <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+          <h3 class="text-sm font-medium text-gray-400 mb-2">Threats Blocked Today</h3>
+          <div class="text-2xl font-bold text-green-400">{@security_metrics.threats_blocked_today}</div>
+          <div class="text-xs text-gray-500 mt-1">+{rem(@security_metrics.threats_blocked_today, 10)} in last hour</div>
+        </div>
+
+        <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+          <h3 class="text-sm font-medium text-gray-400 mb-2">Compliance Score</h3>
+          <div class="flex items-center">
+            <div class="text-2xl font-bold text-blue-400">{@security_metrics.compliance_score}%</div>
+            <div class="ml-2 text-xs text-green-500">↑ 2%</div>
+          </div>
+        </div>
+
+        <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+          <h3 class="text-sm font-medium text-gray-400 mb-2">System Uptime</h3>
+          <div class="text-2xl font-bold text-emerald-400">{@security_metrics.uptime}%</div>
+          <div class="text-xs text-gray-500 mt-1">Last 30 days</div>
+        </div>
+      </div>
+
+      <!-- Threat Level Breakdown -->
+      <div class="bg-gray-800 rounded-lg p-6 border border-gray-700 mb-8">
+        <h3 class="text-lg font-semibold text-white mb-4">Current Threats</h3>
+        <div class="grid grid-cols-5 gap-4">
+          <%= for threat <- @threat_levels do %>
+            <div class="text-center">
+              <div class={"text-2xl font-bold text-#{threat.color}-400 mb-1"}>{threat.count}</div>
+              <div class="text-sm text-gray-400 capitalize">{threat.level}</div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Security Modules -->
+  <section class="py-16 bg-gray-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold text-white mb-4">Security Modules</h2>
+        <p class="text-lg text-gray-400">Comprehensive protection across all attack vectors</p>
+      </div>
+
+      <!-- Module Selection -->
+      <div class="flex flex-wrap justify-center gap-2 mb-8">
+        <%= for module <- @security_modules do %>
+          <button
+            phx-click="select_module"
+            phx-value-module={module.id}
+            class={"px-4 py-2 rounded-lg font-medium transition-colors #{if @selected_module == module.id, do: "bg-#{module.color}-600 text-white", else: "bg-gray-800 text-gray-300 hover:bg-gray-700"}"}
+          >
+            <.icon name={module.icon} class="w-4 h-4 inline mr-2" />
+            {module.name}
+          </button>
+        <% end %>
+      </div>
+
+      <%= if @selected_module do %>
+        <% selected = Enum.find(@security_modules, &(&1.id == @selected_module)) %>
+        <div class="grid lg:grid-cols-2 gap-12">
+          <!-- Module Details -->
+          <div>
+            <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+              <div class="flex items-center gap-4 mb-6">
+                <div class={"w-16 h-16 rounded-lg bg-#{selected.color}-500/20 flex items-center justify-center"}>
+                  <.icon name={selected.icon} class={"w-8 h-8 text-#{selected.color}-400"} />
+                </div>
+                <div>
+                  <h3 class="text-2xl font-bold text-white">{selected.name}</h3>
+                  <p class="text-gray-400">{selected.description}</p>
+                  <span class={"inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-#{selected.color}-500/10 text-#{selected.color}-400 border border-#{selected.color}-500/20 mt-2"}>
+                    {String.upcase(selected.status)}
+                  </span>
+                </div>
+              </div>
+
+              <h4 class="text-lg font-semibold text-white mb-4">Key Features</h4>
+              <div class="grid grid-cols-2 gap-3">
+                <%= for feature <- selected.features do %>
+                  <div class="flex items-center text-sm text-gray-300">
+                    <.icon name="hero-check-circle" class={"w-4 h-4 text-#{selected.color}-500 mr-2 flex-shrink-0"} />
+                    {feature}
+                  </div>
+                <% end %>
+              </div>
+
+              <div class="mt-6 pt-6 border-t border-gray-700">
+                <div class="flex gap-3">
+                  <button
+                    phx-click="run_scan"
+                    phx-value-type={String.replace(selected.id, "-", "_")}
+                    class={"px-4 py-2 rounded-lg font-medium transition-colors bg-#{selected.color}-600 text-white hover:bg-#{selected.color}-700"}
+                  >
+                    Run Scan
+                  </button>
+                  <button
+                    phx-click="configure_policy"
+                    phx-value-policy={selected.name}
+                    class="px-4 py-2 rounded-lg font-medium transition-colors border border-gray-600 text-gray-300 hover:border-gray-500 hover:text-white"
+                  >
+                    Configure
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Module Metrics -->
+          <div>
+            <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+              <h4 class="text-lg font-semibold text-white mb-4">Live Metrics</h4>
+
+              <div class="space-y-4">
+                <%= for {key, value} <- selected.metrics do %>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-400 capitalize">{String.replace(to_string(key), "_", " ")}</span>
+                    <span class="text-sm font-medium text-white">{value}</span>
+                  </div>
+                <% end %>
+              </div>
+
+              <!-- Visual Metrics -->
+              <%= if selected.id == "threat-detection" do %>
+                <div class="mt-6 pt-6 border-t border-gray-700">
+                  <h5 class="text-sm font-medium text-gray-300 mb-3">Threat Activity (Last 24h)</h5>
+                  <div class="h-32 bg-gray-900 rounded border border-gray-800 flex items-end justify-center p-4">
+                    <!-- Simplified chart visualization -->
+                    <div class="flex items-end gap-1 h-full">
+                      <%= for i <- 1..12 do %>
+                        <div class={"bg-red-500/#{rem(i * 7, 100)} w-3 rounded-t"}
+                             style={"height: #{rem(i * 13, 60) + 20}%"}>
+                        </div>
+                      <% end %>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+
+              <%= if selected.id == "ip-protection" do %>
+                <div class="mt-6 pt-6 border-t border-gray-700">
+                  <h5 class="text-sm font-medium text-gray-300 mb-3">Geographic Blocks</h5>
+                  <div class="grid grid-cols-3 gap-2 text-xs">
+                    <div class="bg-gray-900 rounded p-2 text-center">
+                      <div class="text-red-400 font-medium">CN</div>
+                      <div class="text-gray-500">China</div>
+                    </div>
+                    <div class="bg-gray-900 rounded p-2 text-center">
+                      <div class="text-red-400 font-medium">RU</div>
+                      <div class="text-gray-500">Russia</div>
+                    </div>
+                    <div class="bg-gray-900 rounded p-2 text-center">
+                      <div class="text-red-400 font-medium">IR</div>
+                      <div class="text-gray-500">Iran</div>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <!-- Compliance Dashboard -->
+  <section class="py-16 bg-gray-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold text-white mb-4">Compliance Dashboard</h2>
+        <p class="text-lg text-gray-400">Regulatory compliance monitoring and reporting</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <%= for framework <- @compliance_frameworks do %>
+          <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-semibold text-white">{framework.name}</h3>
+              <span class={"inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium #{if framework.status == "compliant", do: "bg-green-500/10 text-green-400 border border-green-500/20", else: "bg-amber-500/10 text-amber-400 border border-amber-500/20"}"}>
+                {String.upcase(framework.status)}
+              </span>
+            </div>
+
+            <p class="text-sm text-gray-400 mb-4">{framework.description}</p>
+
+            <!-- Compliance Score -->
+            <div class="mb-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm text-gray-300">Compliance Score</span>
+                <span class="text-sm font-medium text-white">{framework.compliance}%</span>
+              </div>
+              <div class="w-full bg-gray-700 rounded-full h-2">
+                <div
+                  class={"h-2 rounded-full #{if framework.compliance >= 95, do: "bg-green-500", else: if framework.compliance >= 85, do: "bg-amber-500", else: "bg-red-500"}"}
+                  style={"width: #{framework.compliance}%"}>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2 text-sm">
+              <div class="flex justify-between">
+                <span class="text-gray-400">Last Audit</span>
+                <span class="text-gray-300">{framework.last_audit}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-400">Violations</span>
+                <span class={"font-medium #{if framework.violations == 0, do: "text-green-400", else: "text-amber-400"}"}>{framework.violations}</span>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <!-- Security Scan Results -->
+  <section class="py-16 bg-gray-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold text-white mb-4">Recent Scans</h2>
+        <p class="text-lg text-gray-400">Automated security scanning results</p>
+      </div>
+
+      <div class="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
+        <table class="w-full">
+          <thead class="bg-gray-700">
+            <tr>
+              <th class="px-6 py-4 text-left text-sm font-medium text-gray-300">Scan Type</th>
+              <th class="px-6 py-4 text-center text-sm font-medium text-gray-300">Status</th>
+              <th class="px-6 py-4 text-center text-sm font-medium text-gray-300">Items Checked</th>
+              <th class="px-6 py-4 text-center text-sm font-medium text-gray-300">Issues</th>
+              <th class="px-6 py-4 text-center text-sm font-medium text-gray-300">Last Scan</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-700">
+            <%= for result <- @scan_results do %>
+              <tr class="hover:bg-gray-700/50">
+                <td class="px-6 py-4 text-sm font-medium text-white">{result.type}</td>
+                <td class="px-6 py-4 text-center">
+                  <span class={"inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium #{if result.status == "passed", do: "bg-green-500/10 text-green-400", else: "bg-amber-500/10 text-amber-400"}"}>
+                    {String.upcase(result.status)}
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-center text-sm text-gray-300">
+                  {cond do
+                    Map.has_key?(result, :files_scanned) -> result.files_scanned
+                    Map.has_key?(result, :dependencies_checked) -> result.dependencies_checked
+                    Map.has_key?(result, :endpoints_tested) -> result.endpoints_tested
+                    Map.has_key?(result, :policies_checked) -> result.policies_checked
+                    true -> "N/A"
+                  end}
+                </td>
+                <td class="px-6 py-4 text-center text-sm">
+                  <span class={"font-medium #{if result.issues_found == 0, do: "text-green-400", else: "text-amber-400"}"}>{result.issues_found}</span>
+                </td>
+                <td class="px-6 py-4 text-center text-sm text-gray-400">{result.last_scan}</td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-6 flex justify-center gap-4">
+        <button
+          phx-click="run_scan"
+          phx-value-type="credential"
+          class="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+        >
+          Run All Scans
+        </button>
+        <button
+          phx-click="download_report"
+          phx-value-type="comprehensive"
+          class="px-4 py-2 border border-gray-600 text-gray-300 rounded-lg font-medium hover:border-gray-500 hover:text-white transition-colors"
+        >
+          Generate Report
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Call to Action -->
+  <section class="py-16 bg-gradient-to-br from-red-600 via-orange-600 to-amber-600">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h2 class="text-3xl font-bold text-white mb-6">Secure Your Infrastructure</h2>
+      <p class="text-xl text-white/90 mb-8">
+        Comprehensive enterprise security with automated threat detection and compliance monitoring
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <button
+          phx-click="run_scan"
+          phx-value-type="comprehensive"
+          class="px-8 py-4 bg-white text-red-600 rounded-lg font-semibold text-lg hover:bg-white/90 transition-colors shadow-xl"
+        >
+          Start Security Assessment
+        </button>
+        <button
+          phx-click="download_report"
+          phx-value-type="executive"
+          class="px-8 py-4 bg-white/10 backdrop-blur-sm text-white border-2 border-white rounded-lg font-semibold text-lg hover:bg-white/20 transition-colors"
+        >
+          Executive Summary
+        </button>
+      </div>
+
+      <div class="mt-8 text-white/80">
+        <p class="text-sm">
+          Questions about security? <a href="/security/docs" class="underline hover:text-white">View documentation</a> or
+          <a href="/security/contact" class="underline hover:text-white">contact our security team</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Real-time Status Indicator (Dev only) -->
+  <%= if Application.get_env(:prismatic_web, :env) == :dev do %>
+    <div class="fixed bottom-4 left-4 bg-gray-900 text-white rounded-lg shadow-xl p-3 text-xs z-50">
+      <div class="font-bold text-sm mb-1 text-red-400">Security Status</div>
+      <div class="space-y-1">
+        <div class="flex items-center gap-2">
+          <div class={"w-2 h-2 rounded-full #{if @security_metrics.threat_level == "low", do: "bg-green-500", else: "bg-red-500"}"}>
+          </div>
+          <span>Threat Level: {String.upcase(@security_metrics.threat_level)}</span>
+        </div>
+        <div class="text-gray-400">
+          Last Update: {Calendar.strftime(@security_metrics.last_update, "%H:%M:%S")}
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

@@ -242,6 +242,12 @@ defmodule PrismaticWeb.Router do
       live "/", LandingLiveEnhanced, :index
       live "/landing-enhanced", LandingLiveEnhanced, :index
 
+      # Product Pages - Developer Tools
+      live "/sdk", SdkLive, :index
+      live "/plugin-kit", PluginKitLive, :index
+      live "/ui-components", UiComponentsLive, :index
+      live "/security", SecurityFrameworkLive, :index
+
       # Product Landing Pages - Customer Acquisition (Days 6-8)
       # OSINT Deep Dossier - Private investigators, security firms, law firms
       live "/osint-dossier", Landing.OsintDossierLive, :index
@@ -344,6 +350,10 @@ defmodule PrismaticWeb.Router do
 
     # Prometheus metrics endpoint for monitoring (less strict rate limiting)
     get "/metrics", MetricsController, :index
+
+    # Version and release information endpoints
+    get "/api/version", HealthController, :version
+    get "/api/releases/changelog", HealthController, :changelog
   end
 
   # Monitoring routes
@@ -389,6 +399,10 @@ defmodule PrismaticWeb.Router do
       # Visitor Intelligence Dashboard with Recent Company Visitors Panel
       live "/visitor-intelligence", Live.VisitorIntelligence.DashboardLive, :index
       live "/visitor-intelligence/:session_id", Live.VisitorIntelligence.DashboardLive, :show
+
+      # Release Management Dashboard
+      live "/releases", ReleasesLive, :index
+      live "/releases/:version", ReleasesLive, :show
 
       # Block B - Observability Dashboard
       live "/observability", ObservabilityLive, :index
