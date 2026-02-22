@@ -20,8 +20,8 @@ defmodule PrismaticWeb.Components.Navigation do
   alias Prismatic.MCP.Blackboard
   alias PrismaticWeb.RoutingContext
 
-  # Platform version for navigation display
-  @platform_version "8.0.0"
+  @doc false
+  def platform_version, do: "8.0.0"
 
   # ---------------------------------------------------------------------------
   # Main Navbar
@@ -263,7 +263,7 @@ defmodule PrismaticWeb.Components.Navigation do
               <span class="hidden sm:inline text-sm">GitHub</span>
             </a>
             <span class="hidden md:inline-flex items-center px-2.5 py-1 text-xs font-semibold text-emerald-400 bg-emerald-900/20 rounded-full border border-emerald-500/20">
-              v<%= @platform_version %>
+              v<%= platform_version() %>
             </span>
           </div>
 

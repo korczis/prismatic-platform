@@ -6,14 +6,23 @@ description = "The highest tier of strategic decision-making authority within th
 category = "leadership"
 related_terms = ["archer-supreme", "supreme-commander", "strategic-command", "strategic-advising", "authority-level", "chain-of-command", "agent-tier", "nm-nd", "trinity-gate", "agent-orchestration"]
 keywords = ["strategic supreme authority", "AIAD highest authority level", "platform strategic decision-making", "supreme agent tier", "cross-domain strategic synthesis", "irreversible architectural decisions", "Elixir platform leadership", "agent hierarchy supreme level", "cosmic clearance authority", "strategic command structure"]
-tags = ["strategic-supreme", "leadership", "aiad", "authority"]
+tags = ["strategic-supreme", "leadership", "aiad", "authority", "decision-making", "cosmic-clearance", "cross-domain"]
 status = "active"
 author = "Tomas Korcak (korczis)"
-reading_time = "12 min"
+reading_time = "16 min"
 difficulty = "advanced"
 quality_score = 95
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
+domain_category = "agent-governance"
+technical_level = "advanced"
+platform_relevance = "critical"
+version = "2.0.0"
+use_cases = ["generation-transitions", "milestone-prioritization", "quality-floor-enforcement", "cross-domain-conflict-resolution"]
+prerequisites = ["aiad", "trinity-gate", "nm-nd"]
+implementation_status = "production"
+stability_level = "stable"
+authority_level = "L1-strategic-supreme"
 +++
 
 ## Definition and Overview
@@ -366,7 +375,7 @@ end
 
 ### Decision Audit Trail
 
-Every Strategic Supreme decision is permanently recorded in an immutable audit trail:
+Every Strategic Supreme decision is permanently recorded in an immutable [audit trail](@/glossary/audit-trail.md):
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -383,6 +392,18 @@ Every Strategic Supreme decision is permanently recorded in an immutable audit t
 
 The audit trail serves two purposes: accountability (understanding who decided what and why) and learning (analyzing decision quality over time to improve the advisory framework).
 
+## Epistemic Requirements
+
+Strategic Supreme decisions carry the platform's highest epistemic burden. Every L1 decision must satisfy:
+
+1. **Trinity Gate passage**: All three gates (structural consistency, logical consistency, formal necessity) must pass before a decision can be classified as binding.
+
+2. **NABLA axiom compliance**: The decision must satisfy all seven [NABLA Infinity](@/glossary/nabla-infinity.md) axioms, particularly signal plurality (evidence from at least two independent sources), contradiction preservation (dissenting signals recorded, not suppressed), and provenance mandatory (every supporting claim traceable to its source).
+
+3. **Confidence threshold**: Minimum 0.95 confidence, the highest threshold in the platform. This is significantly above the 0.80 required for operational decisions and the 0.60 for tactical decisions.
+
+4. **Cross-domain impact assessment**: Before a decision is finalized, its predicted impact on all affected domains must be explicitly documented. This prevents "surprise side effects" where a security decision unknowingly breaks a performance requirement.
+
 ## Usage in Prismatic Platform
 
 ### Generation Transitions
@@ -395,7 +416,7 @@ The platform's 20 GitLab milestones are prioritized through Strategic Supreme as
 
 ### Quality Floor Authority
 
-The platform's quality score of 100/100 is maintained through Strategic Supreme enforcement. The decision that quality violations block all commits (the "No Mercy" enforcement) was a Strategic Supreme commitment. Individual domain agents cannot waive quality requirements because the commitment was made at the apex tier.
+The platform's [quality score](@/glossary/quality-gates.md) of 100/100 is maintained through Strategic Supreme enforcement. The decision that quality violations block all commits (the "No Mercy" enforcement) was a Strategic Supreme commitment. Individual domain agents cannot waive quality requirements because the commitment was made at the apex tier.
 
 ## Strategic Supreme vs. Other Authority Levels
 
@@ -427,9 +448,11 @@ The platform's quality score of 100/100 is maintained through Strategic Supreme 
 
 - **Decision hoarding**: Refusing to delegate to L2 agents. Strategic Supreme agents that make every decision become bottlenecks. The hierarchy exists to distribute decision authority appropriately.
 
-- **Epistemic theater**: Going through the motions of Trinity Gate validation without genuine rigor. If the conclusion is predetermined and the validation is a formality, the gate provides no protection.
+- **Epistemic theater**: Going through the motions of [Trinity Gate](@/glossary/trinity-gate.md) validation without genuine rigor. If the conclusion is predetermined and the validation is a formality, the gate provides no protection.
 
 - **Ignoring time decay**: Strategic decisions made under one set of conditions may become invalid as conditions change. Failing to re-evaluate expired strategic commitments leads to organizational inertia.
+
+- **Conflating authority with infallibility**: L1 decisions are final within the system, but they are not guaranteed to be correct. The audit trail and outcome tracking exist precisely because even well-verified decisions can produce unexpected results.
 
 ## Related Terms
 

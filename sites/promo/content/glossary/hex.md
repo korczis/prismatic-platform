@@ -4,7 +4,26 @@ weight = 12
 [extra]
 category = "infrastructure"
 description = "Package manager for the Erlang/Elixir ecosystem providing dependency resolution, publishing, and package hosting."
-related_terms = ["mix", "ecto", "phoenix", "beam", "broadway", "openapi", "docker", "release"]
+related_terms = ["mix", "ecto", "phoenix", "beam", "broadway", "openapi", "docker", "release", "dialyzer", "property-based-testing"]
+abbreviation = "N/A"
+domain = "Package Management and Distribution"
+complexity = "Intermediate"
+beam_specific = true
+registry_url = "https://hex.pm"
+docs_url = "https://hexdocs.pm"
+package_count = "15,000+"
+resolver_type = "SAT-solver"
+elixir_integration = "Native via Mix"
+prismatic_usage = "Critical Infrastructure"
+platform_component = "All umbrella applications"
+first_introduced = "Gen 1"
+current_generation = "Gen 19"
+quality_impact = "High"
+security_impact = "Critical"
+key_commands = ["deps.get", "deps.compile", "hex.audit", "hex.outdated", "hex.publish"]
+lockfile = "mix.lock"
+dependency_count_platform = "200+"
+umbrella_app_count = 115
 +++
 
 ## Definition
@@ -15,9 +34,44 @@ Hex integrates natively with [Mix](@/glossary/mix.md), Elixir's build tool, maki
 
 Beyond package management, Hex serves as the foundation of the Elixir ecosystem's quality infrastructure. Packages publish documentation to HexDocs (docs.hex.pm), enabling consistent API documentation across the ecosystem. The `mix hex.audit` command checks for retired or vulnerable packages, and `mix hex.outdated` identifies available updates -- both critical for maintaining the security posture that platforms like Prismatic require.
 
+## Historical Context and Ecosystem Role
+
+Hex was created in 2014 by Eric Meadows-Jonsson as the Elixir ecosystem's answer to npm (JavaScript), PyPI (Python), and RubyGems (Ruby). Before Hex, Elixir developers relied on Git dependencies for third-party code, which provided no versioning guarantees, no conflict resolution, and no centralized discovery. Hex transformed the Elixir ecosystem from a collection of Git repositories into a proper package ecosystem with semantic versioning, dependency resolution, and centralized documentation.
+
+The name "Hex" is a playful reference to Hex, the computer from Terry Pratchett's Discworld novels -- a thinking machine built from ants and magic. Like its fictional namesake, Hex performs seemingly magical feats of package resolution by coordinating thousands of version constraints into a consistent solution.
+
+Hex's design makes several deliberate choices that distinguish it from other package managers:
+
+| Design Choice | Hex Approach | Alternative Approach | Rationale |
+|--------------|-------------|---------------------|-----------|
+| **Resolution scope** | Flat dependency tree | Nested (npm-style) | Prevents version duplication, reduces binary size |
+| **Lock granularity** | Single lockfile per project | Per-package locks | Ensures global consistency across all dependencies |
+| **Checksum verification** | SHA-256 per package | Optional or trust-based | Prevents supply chain attacks |
+| **Documentation hosting** | Integrated (HexDocs) | Separate hosting | Ensures documentation availability for all packages |
+| **Retirement support** | Built-in | Advisory-only | Enables proactive security response |
+
 ## Implementation in Prismatic Platform
 
-The Prismatic Platform manages dependencies across 90 umbrella applications through a shared Hex configuration. A single `mix.lock` at the project root ensures version consistency -- every umbrella app uses exactly the same version of shared dependencies like [Phoenix](@/glossary/phoenix.md), [Ecto](@/glossary/ecto.md), and [Broadway](@/glossary/broadway.md). Key Hex packages in the platform include Phoenix (web framework), Ecto (database layer), OpenApiSpex ([OpenAPI](@/glossary/openapi.md) spec generation), Oban (background jobs), Finch (HTTP client), Jason (JSON encoding), Mint (low-level HTTP), and StreamData (property-based testing).
+The Prismatic Platform manages dependencies across 115 umbrella applications through a shared Hex configuration. A single `mix.lock` at the project root ensures version consistency -- every umbrella app uses exactly the same version of shared dependencies like [Phoenix](@/glossary/phoenix.md), [Ecto](@/glossary/ecto.md), and [Broadway](@/glossary/broadway.md).
+
+### Key Hex Dependencies
+
+| Package | Purpose | Version Constraint | Category |
+|---------|---------|-------------------|----------|
+| **phoenix** | Web framework | `~> 1.7.14` | Core |
+| **phoenix_live_view** | Real-time UI | `~> 1.0` | Core |
+| **ecto_sql** | Database abstraction | `~> 3.11` | Core |
+| **broadway** | Data pipeline | `~> 1.1` | Data Processing |
+| **openapi_spex** | API documentation | `~> 3.18` | API |
+| **oban** | Background jobs | `~> 2.17` | Infrastructure |
+| **finch** | HTTP client | `~> 0.18` | Networking |
+| **jason** | JSON encoding | `~> 1.4` | Serialization |
+| **mint** | Low-level HTTP | `~> 1.5` | Networking |
+| **stream_data** | Property-based testing | `~> 0.6` | Testing |
+| **credo** | Static analysis | `~> 1.7` | Quality |
+| **dialyxir** | Type checking | `~> 1.4` | Quality |
+| **excoveralls** | Coverage reporting | `~> 0.18` | Testing |
+| **telemetry** | Instrumentation | `~> 1.0` | Observability |
 
 The NO MERCY doctrine requires keeping all dependencies current and audited. The CI/CD pipeline runs `mix hex.audit` to detect retired packages and `mix deps.audit` for known vulnerabilities. Hex packages are cached in the GitLab CI runner and in [Docker](@/glossary/docker.md) build layers to minimize build times. The platform avoids unnecessary dependencies -- each new Hex dependency must justify its inclusion against the principle of minimal attack surface.
 
@@ -26,50 +80,114 @@ The NO MERCY doctrine requires keeping all dependencies current and audited. The
 Dependencies are declared in `mix.exs` using Hex version constraint syntax:
 
 ```elixir
-defp deps do
-  [
-    # Exact version
-    {:jason, "1.4.1"},
+defmodule PrismaticPlatform.MixProject do
+  @moduledoc """
+  Root mix project for the Prismatic Platform umbrella.
+  Manages shared dependencies across 115 umbrella applications.
+  """
 
-    # Pessimistic constraint (~> allows patch updates)
-    {:phoenix, "~> 1.7.14"},
-    {:phoenix_live_view, "~> 1.0"},
+  use Mix.Project
 
-    # Range constraint
-    {:ecto, ">= 3.11.0 and < 4.0.0"},
+  def project do
+    [
+      apps_path: "apps",
+      version: "0.1.0",
+      start_permanent: Mix.env() == :prod,
+      deps: deps(),
+      dialyzer: [plt_add_apps: [:mix]],
+      preferred_cli_env: [
+        "test.all": :test,
+        "quality.gates": :dev
+      ]
+    ]
+  end
 
-    # Git dependency (outside Hex)
-    {:prismatic_core, git: "https://gitlab.com/korczis/prismatic-core.git"},
+  defp deps do
+    [
+      # Core framework
+      {:phoenix, "~> 1.7.14"},
+      {:phoenix_live_view, "~> 1.0"},
+      {:phoenix_live_dashboard, "~> 0.8.4"},
 
-    # Path dependency (umbrella apps)
-    {:prismatic_storage_core, in_umbrella: true},
+      # Database and storage
+      {:ecto_sql, "~> 3.11"},
+      {:postgrex, ">= 0.0.0"},
 
-    # Development/test only
-    {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
-    {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
-    {:excoveralls, "~> 0.18", only: :test}
-  ]
+      # Data processing
+      {:broadway, "~> 1.1"},
+      {:gen_stage, "~> 1.2"},
+
+      # API
+      {:open_api_spex, "~> 3.18"},
+
+      # HTTP and networking
+      {:finch, "~> 0.18"},
+      {:mint, "~> 1.5"},
+      {:req, "~> 0.5"},
+
+      # Serialization
+      {:jason, "~> 1.4"},
+
+      # Background jobs
+      {:oban, "~> 2.17"},
+
+      # Observability
+      {:telemetry, "~> 1.0"},
+      {:telemetry_metrics, "~> 1.0"},
+      {:telemetry_poller, "~> 1.0"},
+
+      # Quality (dev/test only)
+      {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
+      {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
+      {:excoveralls, "~> 0.18", only: :test},
+      {:stream_data, "~> 0.6", only: [:dev, :test]}
+    ]
+  end
 end
 ```
 
+## Version Constraint Semantics
+
 Version constraint operators determine how liberally Hex may resolve versions:
 
-| Operator | Example | Meaning |
-|----------|---------|---------|
-| `==` | `"== 1.0.0"` | Exactly this version |
-| `~>` | `"~> 1.7"` | >= 1.7.0 and < 2.0.0 |
-| `~>` | `"~> 1.7.3"` | >= 1.7.3 and < 1.8.0 |
-| `>=` | `">= 1.0.0"` | This version or newer |
-| `and` | `">= 1.0.0 and < 2.0.0"` | Range constraint |
+| Operator | Example | Meaning | Risk Level |
+|----------|---------|---------|-----------|
+| `==` | `"== 1.0.0"` | Exactly this version | Lowest (no updates) |
+| `~>` | `"~> 1.7"` | >= 1.7.0 and < 2.0.0 | Low (minor updates) |
+| `~>` | `"~> 1.7.3"` | >= 1.7.3 and < 1.8.0 | Lowest practical (patch only) |
+| `>=` | `">= 1.0.0"` | This version or newer | High (any version) |
+| `and` | `">= 1.0.0 and < 2.0.0"` | Range constraint | Medium (bounded range) |
 
-The pessimistic constraint operator (`~>`) is the most commonly used, allowing patch-level updates while preventing breaking changes.
+The pessimistic constraint operator (`~>`) is the most commonly used, allowing patch-level updates while preventing breaking changes. The Prismatic Platform uses `~> major.minor` for core dependencies (allowing minor updates) and `~> major.minor.patch` for dependencies where even minor updates have caused issues historically.
+
+### Version Constraint Selection Strategy
+
+```elixir
+# Strategy for the Prismatic Platform:
+#
+# 1. Core framework (Phoenix, Ecto): ~> major.minor
+#    Allows minor updates for features and fixes
+{:phoenix, "~> 1.7"},
+
+# 2. Stable utilities (Jason, Telemetry): ~> major.minor
+#    These rarely break
+{:jason, "~> 1.4"},
+
+# 3. Sensitive dependencies: ~> major.minor.patch
+#    Lock to patch-level when minor updates have broken before
+{:phoenix_live_view, "~> 1.0.0"},
+
+# 4. Dev/test tools: ~> major.minor
+#    Less critical, accept broader updates
+{:credo, "~> 1.7", only: [:dev, :test], runtime: false},
+```
 
 ## Dependency Resolution
 
-Hex's resolver evaluates all version constraints across the entire dependency graph simultaneously. For a platform like Prismatic with 90 umbrella apps, this means resolving potentially hundreds of transitive dependencies into a single consistent set of versions.
+Hex's resolver evaluates all version constraints across the entire dependency graph simultaneously. For a platform like Prismatic with 115 umbrella apps, this means resolving potentially hundreds of transitive dependencies into a single consistent set of versions.
 
 ```
-mix.exs (90 apps) --> Hex Resolver (SAT solver)
+mix.exs (115 apps) --> Hex Resolver (SAT solver)
                           |
                           v
                      mix.lock (deterministic)
@@ -93,6 +211,28 @@ mix.exs (90 apps) --> Hex Resolver (SAT solver)
 | **Update** | `mix deps.update <pkg>` | Re-resolves a specific dependency |
 | **Outdated** | `mix hex.outdated` | Lists available version updates |
 | **Tree** | `mix deps.tree` | Visualizes the dependency graph |
+| **Unlock** | `mix deps.unlock <pkg>` | Removes version lock for re-resolution |
+
+### Conflict Resolution
+
+When two umbrella apps require incompatible versions of the same dependency, Hex reports a conflict:
+
+```
+Dependencies have diverged:
+* phoenix (Hex package)
+  the dependency phoenix ~> 1.7.0 is overridden by another dependency
+  - prismatic_web requires ~> 1.7.14
+  - prismatic_api requires ~> 1.6.0
+```
+
+Resolution strategies:
+
+| Strategy | When to Use | Trade-off |
+|----------|-------------|-----------|
+| **Upgrade both** | Both apps can use newer version | Requires testing both |
+| **Override** | One constraint is unnecessarily tight | May hide real incompatibilities |
+| **Fork** | Upstream package is abandoned | Maintenance burden |
+| **Replace** | Better alternative exists | Migration effort |
 
 ## Lockfile and Reproducibility
 
@@ -117,18 +257,49 @@ Each entry contains the package name, version, SHA-256 checksum, build tool, dep
 
 ## Package Publishing
 
-Publishing a package to Hex makes it available to the entire Elixir ecosystem:
+Publishing a package to Hex makes it available to the entire Elixir ecosystem. The Prismatic Platform has published 4 OSS packages as part of its Gen 19 Ecosystem Expansion:
 
 ```elixir
-# In mix.exs for a publishable package
-defp package do
-  [
-    name: "prismatic_core",
-    description: "Core primitives for the Prismatic Platform",
-    licenses: ["Apache-2.0"],
-    links: %{"GitHub" => "https://github.com/korczis/prismatic-core"},
-    files: ~w(lib .formatter.exs mix.exs README.md LICENSE)
-  ]
+defmodule PrismaticSDK.MixProject do
+  @moduledoc """
+  Mix project for the Prismatic SDK - published to hex.pm.
+  """
+
+  use Mix.Project
+
+  def project do
+    [
+      app: :prismatic_sdk,
+      version: "0.1.0",
+      elixir: "~> 1.15",
+      description: description(),
+      package: package(),
+      deps: deps(),
+      docs: docs()
+    ]
+  end
+
+  defp description do
+    "SDK for integrating with the Prismatic Platform"
+  end
+
+  defp package do
+    [
+      name: "prismatic_sdk",
+      licenses: ["Apache-2.0"],
+      links: %{"GitHub" => "https://github.com/korczis/prismatic-sdk"},
+      files: ~w(lib .formatter.exs mix.exs README.md LICENSE CHANGELOG.md),
+      maintainers: ["Tomas Korcak"]
+    ]
+  end
+
+  defp docs do
+    [
+      main: "PrismaticSDK",
+      extras: ["README.md", "CHANGELOG.md"],
+      source_url: "https://github.com/korczis/prismatic-sdk"
+    ]
+  end
 end
 ```
 
@@ -178,6 +349,43 @@ The Prismatic Platform's CI pipeline enforces:
 3. All dependencies locked (no floating versions)
 4. Dependency updates reviewed monthly as part of security maintenance
 
+### Supply Chain Security
+
+Hex provides several defenses against supply chain attacks:
+
+| Attack Vector | Hex Defense | Additional Measures |
+|---------------|-------------|-------------------|
+| **Typosquatting** | Name reservation, popularity signals | Manual review of new dependencies |
+| **Package compromise** | SHA-256 checksums in lockfile | Lock to specific versions |
+| **Dependency confusion** | Organization namespacing | Private repository priority |
+| **Malicious updates** | Lockfile pins prevent auto-update | Review `mix.lock` diffs in PRs |
+| **Abandoned packages** | Retirement system | Monitor maintenance status |
+
+## Docker Integration
+
+Hex dependencies are cached in Docker build layers to minimize build times:
+
+```dockerfile
+# Multi-stage build with Hex caching
+FROM elixir:1.19-alpine AS build
+
+# Install Hex and Rebar (cached layer)
+RUN mix local.hex --force && mix local.rebar --force
+
+# Copy dependency definition files first (cached layer)
+COPY mix.exs mix.lock ./
+COPY apps/*/mix.exs ./apps/
+
+# Fetch dependencies (cached until mix.exs or mix.lock changes)
+RUN mix deps.get --only prod
+
+# Copy application source and compile
+COPY . .
+RUN MIX_ENV=prod mix release
+```
+
+This Dockerfile structure ensures that `mix deps.get` is only re-executed when `mix.exs` or `mix.lock` changes, leveraging Docker's layer caching to skip dependency resolution on code-only changes.
+
 ## Best Practices
 
 **Use Pessimistic Version Constraints**: Prefer `~>` over `>=` for version constraints. The pessimistic operator allows patch-level updates while preventing breaking major version changes, balancing security updates with stability.
@@ -188,13 +396,18 @@ The Prismatic Platform's CI pipeline enforces:
 
 **Lock All Dependencies**: Always commit `mix.lock` to version control. Never use floating versions in production. The lockfile ensures reproducible builds across all environments.
 
+**Review Lockfile Changes**: When `mix.lock` changes in a pull request, review the version changes carefully. Unexpected version jumps or new transitive dependencies may indicate supply chain issues.
+
+**Use Environment-Specific Dependencies**: Mark development and test dependencies with `only: [:dev, :test], runtime: false` to prevent them from being included in production builds.
+
 ## Use Cases
 
-- **Dependency Management**: Managing hundreds of transitive dependencies across 90 umbrella applications with a single deterministic `mix.lock` file
+- **Dependency Management**: Managing hundreds of transitive dependencies across 115 umbrella applications with a single deterministic `mix.lock` file
 - **Security Auditing**: Running `mix hex.audit` in CI to detect retired or compromised packages before they reach production
 - **Build Reproducibility**: Ensuring identical dependency versions across developer workstations, CI runners, and Docker production builds through lockfile enforcement
 - **Private Package Hosting**: Distributing internal libraries through Hex organizations for proprietary code shared between projects
 - **Ecosystem Integration**: Accessing the Elixir ecosystem's 15,000+ packages including Phoenix, Ecto, Broadway, and OpenApiSpex
+- **OSS Distribution**: Publishing Prismatic SDK, Plugin Kit, Security, and UI packages to hex.pm for community use
 
 ## Related Concepts
 

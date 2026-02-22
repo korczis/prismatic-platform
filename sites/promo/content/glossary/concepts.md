@@ -7,7 +7,7 @@ description = "Concepts are the fundamental mental models, abstractions, and the
 category = "core"
 status = "active"
 author = "Tomas Korcak (korczis)"
-reading_time = "15 min"
+reading_time = "18 min"
 difficulty = "intermediate"
 quality_score = 95
 technical_level = "intermediate"
@@ -26,6 +26,11 @@ stability_level = "stable"
 testing_scenarios = ["concept validation", "abstraction leakage testing", "interface contract verification", "paradigm consistency checks", "mental model alignment"]
 keywords = ["concepts", "abstractions", "mental models", "design principles", "programming paradigms", "engineering fundamentals", "software theory", "computational thinking"]
 related_terms = ["architecture", "conceptual-framework", "architectural-pattern", "system-design-principle", "composability", "protocol", "behaviour", "abstraction", "determinism", "pure-function"]
+date_created = "2026-02-22"
+date_updated = "2026-02-22"
+version = "1.0.0"
+acronym = ""
+importance = "critical"
 +++
 
 ## Definition
@@ -50,6 +55,8 @@ Concepts serve several essential functions in software engineering:
 
 **Design**: Concepts guide design decisions. The concept of "separation of concerns" informs module boundaries. The concept of "fail-fast" informs error handling strategy. The concept of "least privilege" informs security architecture.
 
+**Evaluation**: Concepts provide evaluation criteria. When assessing a proposed architecture, engineers apply conceptual lenses such as coupling, cohesion, scalability, and fault tolerance to evaluate the design's strengths and weaknesses.
+
 ### Concept Categories
 
 Software engineering concepts can be organized into several categories:
@@ -65,6 +72,8 @@ Software engineering concepts can be organized into several categories:
 **Quality concepts**: Correctness, reliability, performance, maintainability, testability, observability, security.
 
 **Operational concepts**: Deployment, monitoring, incident response, capacity planning, disaster recovery.
+
+**Epistemic concepts**: Confidence, evidence, contradiction, signal plurality, provenance, time decay -- concepts about how systems form and validate beliefs.
 
 ## Technical Details
 
@@ -262,6 +271,52 @@ Fault Tolerance (abstract concept)
         |-- Load shedding (mechanism)
 ```
 
+### Concept Orthogonality
+
+A powerful design principle is concept orthogonality -- ensuring that different concepts can vary independently without affecting each other. In the Prismatic Platform, storage backend, agent behavior, and quality enforcement are orthogonal concepts:
+
+```elixir
+defmodule Prismatic.Concepts.Orthogonality do
+  @moduledoc """
+  Demonstrates concept orthogonality: independent concepts
+  that can be composed without interference.
+  """
+
+  # Storage concept (independent of what is stored)
+  @type storage_backend :: :ets | :ecto | :meilisearch | :kuzu
+
+  # Agent concept (independent of how state is stored)
+  @type agent_behavior :: :reactive | :proactive | :autonomous
+
+  # Quality concept (independent of agent behavior or storage)
+  @type quality_level :: :standard | :strict | :zero_tolerance
+
+  # These three concepts compose orthogonally:
+  # Any storage_backend x agent_behavior x quality_level is valid
+  @spec configure(storage_backend(), agent_behavior(), quality_level()) :: map()
+  def configure(backend, behavior, quality) do
+    %{
+      storage: configure_storage(backend),
+      agent: configure_behavior(behavior),
+      quality: configure_quality(quality)
+    }
+  end
+
+  defp configure_storage(:ets), do: %{adapter: PrismaticStorageEts, opts: [read_concurrency: true]}
+  defp configure_storage(:ecto), do: %{adapter: PrismaticStorageEcto, opts: [pool_size: 10]}
+  defp configure_storage(:meilisearch), do: %{adapter: PrismaticStorageMeilisearch, opts: []}
+  defp configure_storage(:kuzu), do: %{adapter: PrismaticStorageKuzu, opts: []}
+
+  defp configure_behavior(:reactive), do: %{mode: :event_driven, polling: false}
+  defp configure_behavior(:proactive), do: %{mode: :scheduled, polling: true}
+  defp configure_behavior(:autonomous), do: %{mode: :self_directed, polling: true}
+
+  defp configure_quality(:standard), do: %{checks: [:compilation, :tests]}
+  defp configure_quality(:strict), do: %{checks: [:compilation, :tests, :credo, :dialyzer]}
+  defp configure_quality(:zero_tolerance), do: %{checks: [:all], warnings_as_errors: true}
+end
+```
+
 ## Implementation in Prismatic Platform
 
 The Prismatic Platform embodies concepts at every level of its architecture:
@@ -285,6 +340,20 @@ The platform's quality system embodies concepts like "zero tolerance" (no violat
 ### NABLA Infinity
 
 The NABLA Infinity epistemic framework captures meta-concepts about knowledge itself: signal plurality (multiple evidence sources required), contradiction preservation (conflicting evidence is informative), provenance mandatory (all beliefs must be traceable). These are concepts about how to handle concepts.
+
+### Concept Inventory
+
+The Prismatic Platform maintains an explicit inventory of the concepts it embodies:
+
+| Domain | Core Concepts | Implementation Mechanism |
+|--------|--------------|--------------------------|
+| **Concurrency** | Process isolation, message passing, supervision | BEAM processes, GenServer, Supervisor |
+| **Storage** | Adapter pattern, polymorphic backends | Behaviours, protocols, contract tests |
+| **Quality** | Zero regression, comprehensive verification | 13 quality domains, pre-commit pipeline |
+| **Epistemic** | Signal plurality, contradiction preservation | NABLA axioms, Trinity Gate |
+| **Security** | Adversarial verification, defense in depth | Color Teams, RBAC, EASM |
+| **Evolution** | Generational progress, fitness scoring | AutoEvolve, generation tracking |
+| **Governance** | Chain of command, authority tiers | AIAD tiers L1-L5, escalation protocols |
 
 ## Comparison with Alternatives
 
@@ -339,6 +408,7 @@ The NABLA Infinity epistemic framework captures meta-concepts about knowledge it
 - **Code review** where reviewers assess whether implementations correctly embody the intended concepts.
 - **Refactoring** where concept clarity guides restructuring toward better conceptual alignment without changing external behavior.
 - **Cross-platform development** where concepts transfer between implementations in different languages or frameworks.
+- **System evolution** where understanding which concepts are fundamental versus incidental guides decisions about what to preserve and what to replace during major architectural changes.
 
 ## Related Concepts
 
@@ -354,6 +424,7 @@ Concepts connect to many foundational elements in the Prismatic Platform:
 - [Determinism](@/glossary/determinism.md) -- the concept that identical inputs always produce identical outputs
 - [Pure Function](@/glossary/pure-function.md) -- a function embodying the concepts of determinism and side-effect freedom
 - [Comprehension](@/glossary/comprehension.md) -- the cognitive process of understanding and internalizing concepts
+- [Abstraction](@/glossary/abstraction.md) -- the process of extracting common features from specific instances to form a concept
 
 ## See Also
 
@@ -364,7 +435,7 @@ Concepts connect to many foundational elements in the Prismatic Platform:
 
 ---
 
-*Built with precision. Ready for the future.*
+## Connect & Contribute
 
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 

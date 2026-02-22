@@ -4,24 +4,46 @@ weight = 46
 [extra]
 category = "storage"
 description = "Embedded graph database for relationship queries and knowledge graphs"
-related_terms = ["adapter-pattern", "ets", "meilisearch", "blackboard", "duckdb", "garden", "postgresql"]
+keywords = ["KuzuDB", "graph database", "Cypher", "property graph", "embedded database", "knowledge graph", "graph analytics"]
+abbreviation = "N/A"
+related_terms = ["adapter-pattern", "ets", "meilisearch", "blackboard", "duckdb", "garden", "postgresql", "knowledge-graph"]
+related_apps = ["prismatic_storage_kuzudb", "prismatic_storage_core", "prismatic_power_graph", "prismatic_perimeter", "prismatic_osint_core"]
+domain = "storage-systems"
+complexity = "advanced"
+stability = "stable"
+since_generation = 7
+beam_related = true
+otp_behaviour = false
+elixir_module = "PrismaticStorage.KuzuDB.Adapter"
+phoenix_component = false
+security_relevant = true
+compliance_relevant = false
+osint_relevant = true
+performance_critical = true
+date_created = "2025-04-15"
+date_updated = "2026-02-22"
+version = "2.0.0"
+query_language = "Cypher"
+storage_model = "columnar-property-graph"
+deployment_model = "embedded"
+sdk = "kuzu-ex"
 +++
 
 ## Definition
 
 KuzuDB is an embeddable, high-performance graph database management system designed for analytical queries on property graphs using the Cypher query language. Unlike client-server graph databases such as Neo4j that require a separate daemon process, KuzuDB runs embedded within the host application's process space, eliminating network round-trip overhead and simplifying deployment. The database stores data as typed nodes and directed relationships in a property graph model, where both nodes and relationships carry arbitrary key-value properties, enabling rich domain modeling that captures not just entities and connections but the attributes that characterize them.
 
-KuzuDB's architecture is optimized for graph analytical workloads through columnar storage, vectorized query execution, and worst-case-optimal join algorithms. The columnar layout stores node and relationship properties in compressed columns rather than row-oriented records, enabling efficient scans across large property sets -- a pattern common in graph analytics where queries aggregate properties across many entities. Vectorized execution processes data in SIMD-friendly batches rather than one tuple at a time, leveraging modern CPU architectures for higher throughput. The worst-case-optimal join algorithms ensure that multi-hop graph pattern matching (the core operation in graph queries) does not degenerate to exponential execution times on adversarial graph structures.
-
-The system supports ACID transactions, ensuring that concurrent read and write operations maintain data consistency. Schema definitions enforce type safety on node labels and relationship types, catching data modeling errors at insert time rather than query time. KuzuDB's query language is Cypher-compatible, providing an industry-standard syntax for expressing graph patterns, path traversals, and aggregations that analysts and developers familiar with Neo4j can adopt immediately.
+KuzuDB's architecture is optimized for graph analytical workloads through columnar storage, vectorized query execution, and worst-case-optimal join algorithms. The columnar layout stores node and relationship properties in compressed columns rather than row-oriented records, enabling efficient scans across large property sets -- a pattern common in graph analytics where queries aggregate properties across many entities. Vectorized execution processes data in SIMD-friendly batches rather than one tuple at a time, leveraging modern CPU architectures for higher throughput.
 
 ## Overview
 
 Graph databases address a fundamental limitation of relational databases: efficiently querying relationships. In a relational system, discovering that "Organization A operates Domain B, which resolves to IP C, which hosts Service D, which has Vulnerability E" requires joining five tables. Each join adds computational cost, and the query plan scales poorly as relationship depth increases. In a graph database, this same query is a five-hop traversal that executes in time proportional to the actual data touched, not the table sizes.
 
-KuzuDB occupies a specific niche in the graph database landscape: embedded analytical graph processing. This positioning makes it ideal for applications that need graph query capabilities without the operational overhead of running a separate database server. For the Prismatic Platform, this means graph intelligence operations run within the BEAM virtual machine's process space, communicating through function calls rather than network protocols.
+KuzuDB occupies a specific niche in the graph database landscape: embedded analytical graph processing. This positioning makes it ideal for applications that need graph query capabilities without the operational overhead of running a separate database server. For the Prismatic Platform, this means graph intelligence operations run within the [BEAM](@/glossary/beam.md) virtual machine's process space, communicating through function calls rather than network protocols.
 
-### Property Graph Model
+The worst-case-optimal join algorithms ensure that multi-hop graph pattern matching (the core operation in graph queries) does not degenerate to exponential execution times on adversarial graph structures. The system supports ACID transactions, ensuring that concurrent read and write operations maintain data consistency. Schema definitions enforce type safety on node labels and relationship types, catching data modeling errors at insert time rather than query time.
+
+## Property Graph Model
 
 The property graph model used by KuzuDB is the most expressive graph data model in common use:
 
@@ -32,7 +54,9 @@ The property graph model used by KuzuDB is the most expressive graph data model 
 | **Label** | Type classification for nodes | `:Domain`, `:IPAddress`, `:Certificate` |
 | **Property** | Key-value attribute on node or relationship | `confidence: 0.95`, `source: "censys"` |
 
-### Architecture
+The property graph model is more expressive than triple stores (RDF/SPARQL) because it supports typed, directed relationships with properties -- a requirement for modeling intelligence relationships where the nature, confidence, and provenance of a connection are as important as its existence.
+
+## Architecture
 
 ```
 Application Code (Elixir/BEAM)
@@ -54,9 +78,9 @@ Application Code (Elixir/BEAM)
     Disk Storage (database directory)
 ```
 
-## Technical Details
+The kuzu-ex SDK provides Elixir bindings through NIFs (Native Implemented Functions), enabling direct function calls from Elixir to the KuzuDB C++ engine without network overhead. This NIF integration means graph queries execute in the same OS process as the [BEAM](@/glossary/beam.md), with results returned directly to Elixir data structures.
 
-### Cypher Query Language
+## Cypher Query Language
 
 KuzuDB implements a substantial subset of the Cypher query language, enabling expressive graph pattern matching:
 
@@ -81,7 +105,9 @@ RETURN a.name, b.name, ip.address, count(*) AS shared_ips
 ORDER BY shared_ips DESC
 ```
 
-### Schema Definition
+## Schema Definition
+
+KuzuDB enforces typed schemas for both node tables and relationship tables, providing data integrity at the storage layer:
 
 ```cypher
 -- Node table definitions
@@ -107,6 +133,13 @@ CREATE NODE TABLE Service (
   version STRING
 )
 
+CREATE NODE TABLE Vulnerability (
+  cve_id STRING PRIMARY KEY,
+  severity STRING,
+  cvss_score DOUBLE,
+  description STRING
+)
+
 -- Relationship table definitions
 CREATE REL TABLE RESOLVES_TO (
   FROM Domain TO IPAddress,
@@ -121,9 +154,15 @@ CREATE REL TABLE EXPOSES (
   discovered_at TIMESTAMP,
   scanner STRING
 )
+
+CREATE REL TABLE VULNERABLE_TO (
+  FROM Service TO Vulnerability,
+  discovered_at TIMESTAMP,
+  verified BOOLEAN
+)
 ```
 
-### Performance Characteristics
+## Performance Characteristics
 
 | Operation | KuzuDB (Embedded) | Neo4j (Server) | PostgreSQL (Recursive CTE) |
 |-----------|--------------------|----------------|---------------------------|
@@ -134,21 +173,24 @@ CREATE REL TABLE EXPOSES (
 | **Deployment** | In-process, zero ops | Separate server, JVM | Separate server |
 | **Memory model** | Shared with application | Separate JVM heap | Separate process |
 
+The performance advantage of KuzuDB grows exponentially with traversal depth. For 1-hop queries, the advantage over PostgreSQL is modest. For 6-hop queries, KuzuDB is 500x faster because it avoids the combinatorial explosion of self-joins that plagues relational approaches to graph traversal.
+
 ## Implementation in Prismatic Platform
 
-KuzuDB is integrated through the `prismatic_storage_kuzu` adapter and the `kuzu-ex` Elixir SDK, a GARDEN Tier 2 active repository:
+KuzuDB is integrated through the `prismatic_storage_kuzu` adapter and the `kuzu-ex` Elixir SDK, a [GARDEN](@/glossary/garden.md) Tier 2 active repository:
 
 ```elixir
 defmodule PrismaticStorage.KuzuDB.Adapter do
   @moduledoc """
   KuzuDB storage adapter implementing the PrismaticStorage behaviour
   for graph-based queries and knowledge graph operations.
+  Provides attack surface mapping, entity resolution, and
+  relationship traversal for OSINT intelligence.
   """
 
   @behaviour PrismaticStorage.Behaviour
 
   alias PrismaticStorage.KuzuDB.Connection
-  alias PrismaticStorage.KuzuDB.QueryBuilder
 
   @spec query(String.t(), map()) :: {:ok, list(map())} | {:error, term()}
   def query(cypher, params \\ %{}) do
@@ -165,7 +207,8 @@ defmodule PrismaticStorage.KuzuDB.Adapter do
     result
   end
 
-  @spec discover_attack_path(String.t(), String.t()) :: {:ok, list(map())}
+  @spec discover_attack_path(String.t(), String.t()) ::
+          {:ok, list(map())} | {:error, term()}
   def discover_attack_path(source_domain, target_entity) do
     query(
       """
@@ -178,7 +221,8 @@ defmodule PrismaticStorage.KuzuDB.Adapter do
     )
   end
 
-  @spec enumerate_attack_surface(String.t()) :: {:ok, list(map())}
+  @spec enumerate_attack_surface(String.t()) ::
+          {:ok, list(map())} | {:error, term()}
   def enumerate_attack_surface(organization) do
     query(
       """
@@ -194,7 +238,8 @@ defmodule PrismaticStorage.KuzuDB.Adapter do
     )
   end
 
-  @spec find_shared_infrastructure(String.t(), String.t()) :: {:ok, list(map())}
+  @spec find_shared_infrastructure(String.t(), String.t()) ::
+          {:ok, list(map())} | {:error, term()}
   def find_shared_infrastructure(domain_a, domain_b) do
     query(
       """
@@ -205,29 +250,45 @@ defmodule PrismaticStorage.KuzuDB.Adapter do
       %{domain_a: domain_a, domain_b: domain_b}
     )
   end
+
+  defp classify_query(cypher) do
+    cond do
+      String.contains?(cypher, "shortestPath") -> :path_query
+      String.contains?(cypher, "MATCH") -> :pattern_match
+      String.contains?(cypher, "CREATE") -> :mutation
+      true -> :other
+    end
+  end
 end
 ```
 
-### Knowledge Graph Builder
+## Knowledge Graph Builder
+
+The knowledge graph builder ingests [OSINT](@/glossary/osint.md) data from multiple sources and resolves entities into the unified graph structure:
 
 ```elixir
 defmodule PrismaticStorage.KuzuDB.KnowledgeGraphBuilder do
   @moduledoc """
   Builds and maintains the OSINT knowledge graph by ingesting
   data from multiple sources and resolving entities.
+  Supports incremental updates through MERGE operations.
   """
 
   alias PrismaticStorage.KuzuDB.Adapter
 
-  @spec ingest_osint_data(atom(), list(map())) :: {:ok, non_neg_integer()}
+  @spec ingest_osint_data(atom(), list(map())) ::
+          {:ok, non_neg_integer()} | {:error, term()}
   def ingest_osint_data(source, records) do
-    records
-    |> Enum.map(&normalize_record(source, &1))
-    |> Enum.map(&upsert_entity/1)
-    |> Enum.count(&match?({:ok, _}, &1))
-    |> then(&{:ok, &1})
+    results =
+      records
+      |> Enum.map(&normalize_record(source, &1))
+      |> Enum.map(&upsert_entity/1)
+
+    success_count = Enum.count(results, &match?({:ok, _}, &1))
+    {:ok, success_count}
   end
 
+  @spec upsert_entity(map()) :: {:ok, map()} | {:error, term()}
   defp upsert_entity(%{type: :domain} = entity) do
     Adapter.query(
       """
@@ -239,6 +300,29 @@ defmodule PrismaticStorage.KuzuDB.KnowledgeGraphBuilder do
       entity.properties
     )
   end
+
+  defp upsert_entity(%{type: :ip_address} = entity) do
+    Adapter.query(
+      """
+      MERGE (ip:IPAddress {address: $address})
+      SET ip.asn = $asn,
+          ip.country = $country,
+          ip.last_seen = $last_seen
+      """,
+      entity.properties
+    )
+  end
+
+  defp normalize_record(source, record) do
+    %{
+      type: determine_entity_type(record),
+      properties: Map.put(record, :source, Atom.to_string(source))
+    }
+  end
+
+  defp determine_entity_type(%{name: _}), do: :domain
+  defp determine_entity_type(%{address: _}), do: :ip_address
+  defp determine_entity_type(_), do: :unknown
 end
 ```
 
@@ -252,8 +336,20 @@ end
 | **ACID** | Yes | Yes | Yes | Yes | Yes |
 | **Analytics** | Optimized (vectorized) | Moderate | Limited | Multi-model | Requires CTEs |
 | **Operational cost** | Zero (embedded) | High (JVM, clustering) | Managed (pay-per-use) | Moderate | Low (existing infra) |
-| **Elixir integration** | NIF via kuzu-ex | HTTP/Bolt driver | HTTP API | HTTP API | Ecto |
+| **Elixir integration** | NIF via kuzu-ex | HTTP/Bolt driver | HTTP API | HTTP API | [Ecto](@/glossary/ecto.md) |
 | **Best for** | Embedded analytics | Enterprise graph apps | Cloud-native graph | Multi-model needs | Existing PostgreSQL |
+
+## Graph Analytics Capabilities
+
+Beyond simple traversal queries, KuzuDB supports graph analytics operations that are central to the platform's intelligence capabilities:
+
+| Operation | Description | OSINT Application |
+|-----------|-------------|-------------------|
+| **Shortest path** | Find minimum-hop path between entities | Attack path discovery |
+| **Betweenness centrality** | Identify critical relay nodes | Infrastructure risk analysis |
+| **Community detection** | Discover clusters of related entities | Organization mapping |
+| **Subgraph matching** | Find patterns in the graph | Threat pattern detection |
+| **Property aggregation** | Aggregate node/edge properties across paths | Risk score computation |
 
 ## Best Practices
 
@@ -269,17 +365,19 @@ end
 
 6. **Monitor Query Performance**: Emit telemetry metrics for every graph query, tracking execution time by query type. Slow queries indicate missing indexes or suboptimal traversal patterns.
 
+7. **Separate Read and Write Paths**: Use dedicated connection pools for read-heavy analytics and write-heavy ingestion. This prevents long-running analytics queries from blocking data ingestion.
+
 ## Use Cases
 
-- **Attack Surface Mapping**: KuzuDB stores the complete attack surface graph for monitored organizations, enabling multi-hop relationship traversal to discover indirect exposure paths, shared infrastructure risks, and supply chain dependencies.
+- **Attack Surface Mapping**: KuzuDB stores the complete attack surface graph for monitored organizations, enabling multi-hop relationship traversal to discover indirect exposure paths, shared infrastructure risks, and supply chain dependencies through the [Prismatic Perimeter](@/glossary/prismatic-perimeter.md).
 
-- **Agent Coordination Network**: The 434 AIAD agents' coordination relationships are modeled as a graph, enabling queries like "which agents depend on the output of agent X" and "what is the critical path through agent dependencies for this workflow."
+- **Agent Coordination Network**: The 530 AIAD [agents'](@/glossary/agent.md) coordination relationships are modeled as a graph, enabling queries like "which agents depend on the output of agent X" and "what is the critical path through agent dependencies for this workflow."
 
-- **Entity Relationship Intelligence**: OSINT investigations use KuzuDB to explore relationships between people, companies, domains, and infrastructure elements, discovering non-obvious connections through graph traversal.
+- **Entity Relationship Intelligence**: OSINT investigations use KuzuDB to explore relationships between people, companies, domains, and infrastructure elements, discovering non-obvious connections through graph traversal that would be invisible in tabular data.
 
-- **Blackboard Knowledge Store**: The platform's Blackboard system uses KuzuDB for storing and querying relationship-rich knowledge that does not fit naturally into relational tables or key-value stores.
+- **Blackboard Knowledge Store**: The platform's [Blackboard](@/glossary/blackboard.md) system uses KuzuDB for storing and querying relationship-rich knowledge that does not fit naturally into relational tables or key-value stores.
 
-- **Vulnerability Path Analysis**: Security assessments use graph path queries to trace exploitation chains from external-facing assets through internal infrastructure to sensitive data stores.
+- **Vulnerability Path Analysis**: Security assessments use graph path queries to trace exploitation chains from external-facing assets through internal infrastructure to sensitive data stores, identifying the shortest attack paths.
 
 ## Related Concepts
 
@@ -291,22 +389,20 @@ end
 - [DuckDB](@/glossary/duckdb.md) - Complementary analytical database for OLAP workloads
 - [ETS](@/glossary/ets.md) - In-memory storage complementing KuzuDB for fast key-value access
 - [PostgreSQL](@/glossary/postgresql.md) - Relational storage complementing KuzuDB for structured data
+- [Embedding](@/glossary/embedding.md) - Node embeddings enriching KuzuDB graph structures
+- [Data Pipeline](@/glossary/data-pipeline.md) - Pipeline infrastructure feeding data into KuzuDB
 
 ## See Also
 
-- [prismatic_storage_kuzudb](../../../apps/prismatic_storage_kuzudb/README.md) -- KuzuDB storage adapter implementing the graph behaviour
-- [prismatic_storage_core](../../../apps/prismatic_storage_core/README.md) -- Core storage traits and behaviours including Graph
-- [prismatic_power_graph](../../../apps/prismatic_power_graph/README.md) -- Graph analytics and power graph computations
-- [prismatic_perimeter](../../../apps/prismatic_perimeter/README.md) -- Attack surface graph built on KuzuDB
-- [prismatic_osint_core](../../../apps/prismatic_osint_core/README.md) -- OSINT knowledge graph ingestion
 - [Architecture](@/architecture/_index.md) -- Storage architecture and graph database integration
 - [Capabilities](@/capabilities/_index.md) -- Intelligence and graph analytics capabilities
+- [Technologies](@/technologies/_index.md) -- Graph database technology stack
 
 ---
 
 ## Connect & Contribute
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

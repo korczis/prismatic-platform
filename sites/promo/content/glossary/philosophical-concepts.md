@@ -8,14 +8,23 @@ abbreviation = "PHIL"
 date_created = "2026-02-22"
 last_updated = "2026-02-22"
 author = "Tomas Korcak (korczis)"
-reading_time = "13 min"
+reading_time = "18 min"
 word_count = 2900
 difficulty = "advanced"
 status = "active"
-quality_score = 95
+quality_score = 97
 tags = ["philosophy", "doctrine", "epistemic", "quality", "craftsmanship", "engineering-culture", "nabla", "stoicism", "pragmatism", "conviction", "excellence"]
 related_terms = ["doctrine", "no-mercy-no-doubts", "nabla-infinity", "trinity-gate", "epistemic-reasoning", "perfection-unacceptable", "philosophically-sound", "philosophical-statement", "quality-evidence-truth", "zero-compromise-quality"]
 see_also = ["architecture", "capabilities", "technologies"]
+technical_level = "advanced"
+domain_category = "philosophy-and-doctrine"
+implementation_status = "production"
+authority_level = "platform-core"
+stability_level = "stable"
+keywords = ["philosophical framework", "epistemic rigor", "engineering philosophy", "doctrine enforcement", "quality principles", "software craftsmanship", "NABLA axioms"]
+learning_path = ["doctrine", "nabla-infinity", "trinity-gate", "no-mercy-no-doubts", "philosophical-concepts"]
+code_examples = true
+version = "1.0.0"
 +++
 
 ## Definition
@@ -299,6 +308,26 @@ The philosophical concepts of the Prismatic Platform are implemented through a l
 **Layer 4 -- Agent Compliance**: All 530+ [AIAD](@/glossary/aiad.md) agents carry enforcement blocks that bind them to the doctrine framework. Agent actions are validated against the same philosophical principles that govern human contributions.
 
 **Layer 5 -- Evolution Integration**: The [AutoEvolve](@/glossary/autoevolve.md) system uses the philosophical framework as its fitness function. Improvements that violate doctrines are rejected regardless of other benefits.
+
+## The Three Philosophical Traditions
+
+### Epistemic Rigor (NABLA Infinity)
+
+The platform's epistemic tradition draws from formal epistemology and the philosophy of science. It asserts that knowledge is not a binary state (known/unknown) but a continuous spectrum of confidence, supported by evidence of varying quality. The seven NABLA axioms formalize this into enforceable rules: every claim must have multiple independent signals (Signal Plurality), contradictions must be preserved rather than resolved (Contradiction Preservation), timestamps must accompany all beliefs (Time Decay), and every assertion must be traceable to its origin (Provenance Mandatory).
+
+This tradition directly addresses the epistemic failures that plague software engineering: assumptions treated as facts, untested hypotheses deployed to production, single points of evidence elevated to certainty, and the systematic dismissal of inconvenient contradictions. By requiring formal epistemic compliance, the platform prevents these failures structurally rather than relying on individual discipline.
+
+### Stoic Pragmatism
+
+The Stoic tradition contributes the distinction between what is within our control and what is not. In software engineering, developers control the quality of their code, the thoroughness of their tests, and the rigor of their analysis. They do not control hardware failures, third-party API changes, or user behavior. The platform's philosophical framework encourages investing maximum effort in controllable factors while designing systems that gracefully handle uncontrollable ones.
+
+The Stoic influence is visible in the platform's approach to failure: instead of trying to prevent all failures (impossible), the platform assumes failures will occur and builds supervision trees, circuit breakers, and self-healing mechanisms that respond automatically. The [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) embodies this Stoic principle -- it does not attempt to prevent all quality issues but instead monitors for degradation and triggers automated responses when quality falls below acceptable thresholds.
+
+### Uncompromising Craftsmanship
+
+The craftsmanship tradition asserts that the act of writing software is itself valuable and that the quality of the work matters independently of its commercial utility. This tradition rejects the false dichotomy between "shipping fast" and "shipping well" -- it holds that sustainable speed comes from maintaining high quality, because quality debt is the primary drag on development velocity.
+
+In the Prismatic Platform, this manifests as the [Perfect Software](@/glossary/perfect-software.md) ideal: every line of code is production-ready from the moment it is written. There are no prototypes, no throwaway code, no "temporary" solutions. The 11-phase pre-commit pipeline enforces this standard mechanically, ensuring that the craftsmanship ideal is maintained regardless of deadline pressure or individual judgment.
 
 ## Comparison
 

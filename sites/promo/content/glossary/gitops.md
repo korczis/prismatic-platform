@@ -3,8 +3,27 @@ title = "GitOps"
 weight = 51
 [extra]
 category = "quality"
-description = "Operational framework using Git as the single source of truth for infrastructure and deployment"
-related_terms = ["continuous-deployment", "continuous-integration", "gitlab-ci", "docker", "quality-gates"]
+description = "Operational framework using Git as the single source of truth for infrastructure and deployment, ensuring all system state changes flow through version-controlled, auditable, and reproducible Git commits"
+related_terms = ["continuous-deployment", "continuous-integration", "gitlab-ci", "docker", "quality-gates", "release", "fly-io", "infrastructure"]
+tags = ["quality", "devops", "infrastructure", "deployment", "ci-cd", "automation"]
+keywords = ["GitOps", "infrastructure as code", "declarative infrastructure", "Git source of truth", "deployment automation", "drift detection", "reconciliation loop", "immutable deployments", "GitLab CI", "continuous delivery"]
+status = "active"
+author = "Tomas Korcak (korczis)"
+reading_time = "18 min"
+difficulty = "intermediate"
+quality_score = 95
+technical_level = "intermediate-to-advanced"
+domain_category = "Infrastructure & Operations"
+implementation_status = "production"
+authority_level = "platform-core"
+date_created = "2026-02-22"
+date_updated = "2026-02-22"
+version = "1.0.0"
+acronym = ""
+difficulty_level = "intermediate"
+importance = "critical"
+prerequisites = ["continuous-integration", "docker", "gitlab-ci"]
+learning_path = ["continuous-integration", "continuous-deployment", "gitops", "release", "infrastructure"]
 +++
 
 ## Definition and Overview
@@ -16,6 +35,19 @@ The GitOps model was formalized by Weaveworks in 2017, building on earlier pract
 The reconciliation loop is the heart of GitOps. An automated agent monitors the Git repository for changes and compares the declared state against the actual state of the target environment. When a difference is detected (a "drift"), the agent automatically applies changes to bring the environment into compliance. This model provides self-healing properties: if someone manually modifies a production server, the GitOps agent detects the drift and reverts the change to match the Git-declared state.
 
 GitOps operates on two fundamental models: push-based and pull-based. In push-based GitOps (used by most CI/CD platforms including GitLab CI), the CI pipeline pushes changes to the target environment when commits are merged. In pull-based GitOps (used by ArgoCD, Flux), an agent running inside the target environment pulls changes from Git. Pull-based models provide stronger security guarantees because the target environment does not need to expose inbound access to the CI system.
+
+## Historical Context and Evolution
+
+The trajectory from manual server administration to GitOps represents a fundamental shift in how infrastructure is conceived and managed:
+
+| Era | Approach | Change Mechanism | Audit Trail | Rollback |
+|-----|----------|-----------------|-------------|----------|
+| **1990s** | Manual administration | SSH + scripts | Operator memory | Backup restoration |
+| **2000s** | Configuration management (Puppet, Chef) | Declarative manifests | Partial (run logs) | Re-converge to previous state |
+| **2010s** | Infrastructure as Code (Terraform, CloudFormation) | Declarative + plan/apply | State files | State file rollback |
+| **2017+** | GitOps (Flux, ArgoCD, GitLab) | Git commits only | Complete Git history | `git revert` |
+
+Each transition increased the declarativeness, auditability, and reproducibility of infrastructure management. GitOps represents the current apex of this progression, where the Git repository becomes the canonical representation of system state and Git operations become the sole mechanism for state changes.
 
 ## Technical Deep Dive
 
@@ -42,14 +74,14 @@ The GitOps reconciliation loop follows a four-phase cycle:
 
 ```
 Phase 1: Observe          Phase 2: Diff             Phase 3: Act              Phase 4: Verify
-┌──────────────┐         ┌──────────────┐          ┌──────────────┐          ┌──────────────┐
-│ Monitor Git  │────────>│ Compare      │─────────>│ Apply        │─────────>│ Health Check │
-│ repository   │         │ desired vs   │          │ changes to   │          │ and confirm  │
-│ for changes  │         │ actual state │          │ target env   │          │ convergence  │
-└──────────────┘         └──────────────┘          └──────────────┘          └──────────────┘
++--------------+         +--------------+          +--------------+          +--------------+
+| Monitor Git  |-------->| Compare      |--------->| Apply        |--------->| Health Check |
+| repository   |         | desired vs   |          | changes to   |          | and confirm  |
+| for changes  |         | actual state |          | target env   |          | convergence  |
++--------------+         +--------------+          +--------------+          +--------------+
        ^                                                                            |
        |                                                                            |
-       └────────────────────────────────────────────────────────────────────────────┘
+       +----------------------------------------------------------------------------+
                                     Continuous Loop
 ```
 
@@ -163,6 +195,44 @@ A critical challenge in GitOps is managing secrets (API keys, database credentia
 
 Secrets never appear in Git history, CI logs, or container images. They are injected at deployment time through environment variables, maintaining the GitOps principle while protecting sensitive data.
 
+### GitOps and the Pre-Commit Pipeline
+
+The Prismatic Platform extends GitOps principles to the developer workstation through an 11-phase pre-commit pipeline that enforces quality before code even reaches the repository:
+
+```elixir
+defmodule PrismaticGitOps.PreCommitPipeline do
+  @moduledoc """
+  11-phase pre-commit pipeline ensuring every commit meets
+  GitOps quality standards before entering the repository.
+  """
+
+  @phases [
+    {1, :compilation, "mix compile --warnings-as-errors"},
+    {2, :formatting, "mix format --check-formatted"},
+    {3, :credo, "mix credo --strict"},
+    {4, :dialyzer, "mix dialyzer"},
+    {5, :tests, "mix test"},
+    {6, :forbidden_patterns, "mix quality.forbidden_patterns"},
+    {7, :quality_gates, "mix quality.gates"},
+    {8, :template_validation, "scripts/validate-promo-templates.sh"},
+    {9, :quality_standard, "mix quality.enforce_standard"},
+    {10, :design_consistency, "scripts/validate-design-consistency.sh"},
+    {11, :secret_scanning, "scripts/scan-secrets.sh"}
+  ]
+
+  @spec run_pipeline(list(String.t())) :: :ok | {:error, {integer(), atom(), String.t()}}
+  def run_pipeline(staged_files) do
+    @phases
+    |> Enum.reduce_while(:ok, fn {phase_num, phase_name, command}, :ok ->
+      case execute_phase(phase_name, command, staged_files) do
+        :ok -> {:cont, :ok}
+        {:error, msg} -> {:halt, {:error, {phase_num, phase_name, msg}}}
+      end
+    end)
+  end
+end
+```
+
 ## Architecture and Implementation
 
 ### Multi-Environment GitOps Pipeline
@@ -171,16 +241,16 @@ The Prismatic Platform operates a three-environment GitOps pipeline:
 
 ```
 Developer Workstation          Staging Environment         Production Environment
-┌────────────────────┐        ┌─────────────────────┐    ┌─────────────────────┐
-│ Pre-commit hooks   │        │ prismatic-staging    │    │ prismatic-prod      │
-│ Local quality gates│        │ .fly.dev             │    │ .fly.dev            │
-│ Unit tests         │        │                      │    │                      │
-│                    │   CI   │ Auto-deploy on merge │  M │ Manual trigger after │
-│ git push ──────────┼───────>│ to main branch       │───>│ staging validation   │
-│                    │        │                      │    │                      │
-└────────────────────┘        │ Smoke tests          │    │ Health checks        │
-                              │ Integration tests    │    │ Canary deployment    │
-                              └─────────────────────┘    └─────────────────────┘
++--------------------+        +---------------------+    +---------------------+
+| Pre-commit hooks   |        | prismatic-staging    |    | prismatic-prod      |
+| Local quality gates|        | .fly.dev             |    | .fly.dev            |
+| Unit tests         |        |                      |    |                      |
+|                    |   CI   | Auto-deploy on merge |  M | Manual trigger after |
+| git push ----------|------->| to main branch       |--->| staging validation   |
+|                    |        |                      |    |                      |
++--------------------+        | Smoke tests          |    | Health checks        |
+                              | Integration tests    |    | Canary deployment    |
+                              +---------------------+    +---------------------+
                                                     M = Manual Gate
 ```
 
@@ -342,6 +412,21 @@ git push origin main
 fly deploy --image registry.fly.io/prismatic-prod:PREVIOUS_SHA
 ```
 
+## GitOps Maturity Model
+
+Organizations adopt GitOps progressively. The following maturity model describes the stages of adoption:
+
+| Level | Name | Characteristics | Prismatic Status |
+|-------|------|-----------------|------------------|
+| **L0** | Manual | SSH administration, undocumented changes | Superseded |
+| **L1** | Version Controlled | Config in Git, but manually applied | Superseded |
+| **L2** | CI-Automated | CI applies changes on merge | Active (push-based) |
+| **L3** | Self-Healing | Drift detection and automatic correction | Partially implemented |
+| **L4** | Policy-Driven | OPA/Rego policies gate all changes | Planned |
+| **L5** | Autonomous | AI-driven infrastructure optimization | Research phase |
+
+The Prismatic Platform operates at L2 with L3 capabilities for specific components. The session discipline protocol and pre-commit pipeline provide additional enforcement layers that go beyond typical L2 implementations.
+
 ## Best Practices
 
 **Declare everything in Git.** Every configuration file, deployment specification, pipeline definition, and operational procedure should be version-controlled. If a configuration exists only in a dashboard or environment variable, it is not GitOps-compliant. Document external configurations and track their expected values in Git.
@@ -353,6 +438,8 @@ fly deploy --image registry.fly.io/prismatic-prod:PREVIOUS_SHA
 **Version container images with commit SHAs.** Tag every container image with the Git commit SHA that produced it. This creates a bidirectional link between Git history and deployed artifacts. Given any deployed image, you can immediately find the exact source code and configuration that produced it.
 
 **Monitor drift continuously.** Even with GitOps, drift can occur through manual interventions, provider-side changes, or automation failures. Implement drift detection that compares deployed state against Git-declared state and alerts on discrepancies.
+
+**Enforce GitOps at the developer workstation.** Pre-commit hooks that validate configuration files, scan for secrets, and enforce quality standards extend GitOps principles to the earliest stage of the development lifecycle.
 
 ## Common Pitfalls
 
@@ -366,6 +453,8 @@ fly deploy --image registry.fly.io/prismatic-prod:PREVIOUS_SHA
 
 **Missing rollback procedures.** GitOps makes rollback possible through `git revert`, but teams must practice and document the procedure before a production incident. An untested rollback process is not a rollback process.
 
+**Treating GitOps as a tool rather than a discipline.** GitOps is not a product you install; it is a set of principles you follow. Installing ArgoCD or Flux does not make an organization GitOps-compliant if teams continue to make manual changes outside of Git.
+
 ## Related Concepts
 
 - [Continuous Integration](@/glossary/continuous-integration.md) -- Validation pipeline triggered by Git commits in the GitOps workflow
@@ -375,6 +464,7 @@ fly deploy --image registry.fly.io/prismatic-prod:PREVIOUS_SHA
 - [Quality Gates](@/glossary/quality-gates.md) -- Automated enforcement ensuring only quality-verified code deploys
 - [Fly.io](@/glossary/fly-io.md) -- Deployment target managed through GitOps configuration
 - [Release](@/glossary/release.md) -- Elixir release packaging integrated into the GitOps deployment pipeline
+- [Infrastructure](@/glossary/infrastructure.md) -- Foundational systems managed through GitOps practices
 
 ## See Also
 
@@ -386,7 +476,7 @@ fly deploy --image registry.fly.io/prismatic-prod:PREVIOUS_SHA
 
 ## Connect & Contribute
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

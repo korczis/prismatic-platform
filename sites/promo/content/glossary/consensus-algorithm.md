@@ -5,6 +5,21 @@ weight = 33
 category = "architecture"
 description = "Protocol enabling distributed nodes to agree on a single value or sequence of operations despite partial failures and network partitions."
 related_terms = ["distributed-system", "cap-theorem", "cluster", "fault-tolerance", "eventual-consistency", "message-passing", "beam"]
+paradigm = "Distributed Computing"
+difficulty = "Advanced"
+key_algorithms = ["Paxos", "Raft", "PBFT", "CRDTs"]
+authors = ["Leslie Lamport", "Diego Ongaro", "John Ousterhout", "Miguel Castro", "Barbara Liskov"]
+year_introduced = "1989 (Paxos)"
+impossibility_result = "FLP (Fischer, Lynch, Paterson, 1985)"
+properties = ["Agreement", "Validity", "Termination"]
+fault_models = ["Crash Failure", "Byzantine Failure", "Omission Failure"]
+prismatic_usage = ["Horde distributed registry", "PostgreSQL HA", "BEAM :global", "Trinity Gate epistemic consensus"]
+prismatic_apps = ["prismatic_supervisor", "prismatic_agents", "prismatic_storage_core"]
+cap_trade_off = "CP for critical data, AP for process registries"
+beam_primitives = [":global", ":pg", "Horde.Registry", "Horde.DynamicSupervisor"]
+node_formula = "2f+1 for crash faults, 3f+1 for Byzantine faults"
+latency_range = "1-200ms depending on algorithm"
+platforms = ["BEAM", "Elixir/OTP", "PostgreSQL", "etcd"]
 +++
 
 ## Definition
@@ -15,11 +30,59 @@ Practical consensus algorithms work around this theoretical impossibility by int
 
 Consensus algorithms guarantee three properties: **Agreement** (all non-faulty nodes decide on the same value), **Validity** (the decided value was proposed by some node), and **Termination** (all non-faulty nodes eventually decide). These guarantees hold as long as a majority of nodes (typically 2f+1 out of 3f for f failures) remain operational and can communicate. When a majority is unavailable, the system sacrifices availability to preserve consistency -- the "C" side of the [CAP theorem](@/glossary/cap-theorem.md) trade-off.
 
+## Theoretical Foundations
+
+### The FLP Impossibility Result
+
+In 1985, Fischer, Lynch, and Paterson proved that in a purely asynchronous distributed system where even one process can fail, no deterministic algorithm can guarantee consensus. This result, known as the FLP impossibility theorem, does not mean consensus is unachievable -- it means that any practical consensus algorithm must make additional assumptions beyond pure asynchrony.
+
+The three common workarounds are:
+
+| Approach | Assumption | Example Algorithms |
+|----------|-----------|-------------------|
+| **Partial Synchrony** | Messages eventually arrive within bounded delay | Paxos, Raft, PBFT |
+| **Randomization** | Non-deterministic choices break symmetry | Ben-Or's algorithm |
+| **Failure Detectors** | Unreliable oracle detects crashed processes | Chandra-Toueg consensus |
+
+### The CAP Theorem and Consensus
+
+The [CAP theorem](@/glossary/cap-theorem.md) (Brewer, 2000) states that a distributed system can provide at most two of three guarantees: Consistency, Availability, and Partition tolerance. Since network partitions are inevitable in real systems, the practical choice is between CP (consistent but may be unavailable during partitions) and AP (available but may return stale data during partitions).
+
+Consensus algorithms are inherently CP -- they sacrifice availability during partitions to maintain consistency. CRDTs (Conflict-free Replicated Data Types) offer an AP alternative that avoids consensus entirely by using mathematical properties of data structures to guarantee convergence without coordination.
+
 ## Implementation in Prismatic Platform
 
-The Prismatic Platform leverages consensus indirectly through its distributed infrastructure layers. [PostgreSQL](@/glossary/postgresql.md) uses write-ahead logging and synchronous replication for data durability, with Raft-based consensus in PostgreSQL HA configurations. When running in distributed mode with Horde, the platform uses CRDT-based (Conflict-free Replicated Data Type) convergence for distributed process registry and supervision -- a weaker form of consensus that trades strong consistency for availability and partition tolerance, aligning with the platform's AP design choice.
+The Prismatic Platform leverages consensus indirectly through its distributed infrastructure layers. [PostgreSQL](@/glossary/postgresql.md) uses write-ahead logging and synchronous replication for data durability, with Raft-based consensus in PostgreSQL HA configurations. When running in distributed mode with Horde, the platform uses CRDT-based (Conflict-free Replicated Data Type) convergence for distributed process registry and supervision -- a weaker form of consensus that trades strong consistency for availability and partition tolerance, aligning with the platform's AP design choice for non-critical state.
 
 The [BEAM](@/glossary/beam.md) VM's built-in `global` module provides leader election for distributed named processes across the [cluster](@/glossary/cluster.md), and Erlang's `pg` module (process groups) uses a gossip-based protocol for group membership consensus. The NABLA Infinity [Trinity Gate](@/glossary/trinity-gate.md) applies a form of consensus to epistemic claims -- three independent verification gates must agree before a claim is established, analogous to Byzantine fault tolerance requiring agreement from multiple independent validators.
+
+```elixir
+defmodule PrismaticCluster.ConsensusCoordinator do
+  @moduledoc """
+  Coordinates consensus-based operations across the Prismatic
+  cluster. Delegates to appropriate consensus mechanisms based
+  on the consistency requirements of each operation.
+  """
+  use GenServer
+
+  @type consistency :: :strong | :eventual | :causal
+  @type consensus_result :: {:ok, term()} | {:error, :no_quorum} | {:error, term()}
+
+  @spec propose(term(), consistency()) :: consensus_result()
+  def propose(value, :strong) do
+    # Use :global registration (strong consensus via Erlang global lock)
+    case :global.trans({:consensus, make_ref()}, fn -> value end) do
+      value -> {:ok, value}
+    end
+  end
+
+  def propose(value, :eventual) do
+    # Use Horde CRDT-based convergence (eventually consistent)
+    Horde.Registry.register(PrismaticRegistry, :proposed_value, value)
+    {:ok, value}
+  end
+end
+```
 
 ## Major Consensus Algorithms
 
@@ -34,6 +97,8 @@ The original consensus algorithm, proposed by Leslie Lamport. Paxos defines thre
 | **Leader Required** | No (but Multi-Paxos uses stable leader) |
 | **Understandability** | Low (notoriously difficult to implement correctly) |
 | **Used By** | Google Chubby, Apache ZooKeeper (variant) |
+
+Paxos is provably correct but notoriously difficult to implement. Lamport himself described it through an allegory about a Greek parliament, and many engineers have found the protocol's edge cases and optimizations challenging to reason about. This difficulty led to the development of Raft as an explicitly understandable alternative.
 
 ### Raft
 
@@ -59,6 +124,8 @@ Log Replication:
                     --> Commit when majority acknowledges
 ```
 
+Raft's key innovation is decomposition: by separating the consensus problem into leader election, log replication, and safety, each sub-problem can be understood and verified independently. The strong leader model simplifies log replication (only the leader appends entries), and term-based leader election provides clear conflict resolution.
+
 ### PBFT (Practical Byzantine Fault Tolerance)
 
 Handles Byzantine failures (nodes that behave arbitrarily, including maliciously). Requires 3f+1 nodes to tolerate f Byzantine failures.
@@ -70,6 +137,33 @@ Handles Byzantine failures (nodes that behave arbitrarily, including maliciously
 | **Leader Required** | Yes (primary with view change) |
 | **Understandability** | Medium |
 | **Used By** | Hyperledger Fabric, some blockchain systems |
+
+### CRDTs (Conflict-free Replicated Data Types)
+
+CRDTs avoid consensus entirely by leveraging mathematical properties of data structures. A CRDT guarantees that any two replicas that have received the same set of updates will converge to the same state, regardless of the order in which updates were received.
+
+```elixir
+defmodule PrismaticCluster.CRDTExample do
+  @moduledoc "Demonstration of CRDT-based convergence via Horde."
+
+  @spec register_agent(String.t(), map()) :: {:ok, pid()} | {:error, term()}
+  def register_agent(agent_id, metadata) do
+    Horde.Registry.register(
+      PrismaticRegistry.Distributed,
+      agent_id,
+      metadata
+    )
+  end
+
+  @spec lookup_agent(String.t()) :: {:ok, {pid(), map()}} | {:error, :not_found}
+  def lookup_agent(agent_id) do
+    case Horde.Registry.lookup(PrismaticRegistry.Distributed, agent_id) do
+      [{pid, metadata}] -> {:ok, {pid, metadata}}
+      [] -> {:error, :not_found}
+    end
+  end
+end
+```
 
 ## Comparison of Consensus Algorithms
 
@@ -88,21 +182,36 @@ Handles Byzantine failures (nodes that behave arbitrarily, including maliciously
 The BEAM VM provides several consensus-adjacent primitives for distributed Elixir applications:
 
 ```elixir
-# Global process registration (uses a form of consensus)
-:global.register_name({:agent_coordinator, :primary}, self())
+defmodule PrismaticCluster.DistributionExample do
+  @moduledoc """
+  Examples of BEAM distribution primitives used for
+  consensus-adjacent operations in the Prismatic Platform.
+  """
 
-# Process groups (gossip-based membership)
-:pg.join(:agent_group, self())
-members = :pg.get_members(:agent_group)
+  @spec register_global_leader(atom()) :: :yes | :no
+  def register_global_leader(name) do
+    :global.register_name(name, self())
+  end
 
-# Horde distributed supervisor (CRDT-based)
-Horde.DynamicSupervisor.start_child(
-  PrismaticSupervisor.Distributed,
-  {AgentWorker, agent_config}
-)
+  @spec join_process_group(atom()) :: :ok
+  def join_process_group(group) do
+    :pg.join(group, self())
+  end
 
-# Horde distributed registry (CRDT-based)
-Horde.Registry.register(PrismaticRegistry.Distributed, agent_id, agent_metadata)
+  @spec get_group_members(atom()) :: [pid()]
+  def get_group_members(group) do
+    :pg.get_members(group)
+  end
+
+  @spec start_distributed_supervisor(module(), term()) ::
+    {:ok, pid()} | {:error, term()}
+  def start_distributed_supervisor(child_spec, config) do
+    Horde.DynamicSupervisor.start_child(
+      PrismaticSupervisor.Distributed,
+      {child_spec, config}
+    )
+  end
+end
 ```
 
 | BEAM Primitive | Consensus Type | Consistency | Use in Prismatic |
@@ -119,22 +228,31 @@ Many consensus algorithms require a leader (or primary) node. Leader election is
 
 ```elixir
 defmodule PrismaticCluster.LeaderElection do
-  @moduledoc "Simple leader election using :global registration."
+  @moduledoc """
+  Leader election using :global registration.
+  Only one process across the cluster can hold the global name,
+  providing a simple but effective leader election mechanism.
+  """
   use GenServer
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     GenServer.start_link(__MODULE__, opts, name: {:global, :cluster_leader})
   end
 
+  @impl true
   def init(opts) do
-    # Only one process across the cluster can hold this name
-    # If this node's process registered successfully, it is the leader
-    {:ok, %{role: :leader, started_at: DateTime.utc_now()}}
+    {:ok, %{role: :leader, started_at: DateTime.utc_now(), opts: opts}}
   end
 
   @spec current_leader() :: pid() | nil
   def current_leader do
     :global.whereis_name(:cluster_leader)
+  end
+
+  @spec am_i_leader?() :: boolean()
+  def am_i_leader? do
+    current_leader() == self()
   end
 end
 ```
@@ -167,6 +285,29 @@ All three gates must pass (unanimous "consensus") before a claim is established 
 | **PBFT** | 1,000-10,000 | 5-20ms | 50-200ms | Blocks (CP) |
 | **CRDTs** | 100,000+ | < 1ms | < 5ms | Available (AP) |
 
+## Split-Brain Prevention
+
+A split-brain scenario occurs when a network partition divides a cluster and both partitions believe they are the active majority. This is one of the most dangerous failure modes in distributed systems:
+
+```elixir
+defmodule PrismaticCluster.SplitBrainDetector do
+  @moduledoc "Monitors for and responds to potential split-brain conditions."
+
+  @spec check_partition_health() :: :healthy | {:split_brain, [node()], [node()]}
+  def check_partition_health do
+    all_nodes = [node() | Node.list()]
+    expected_nodes = Application.get_env(:prismatic_cluster, :expected_nodes, [])
+    missing = expected_nodes -- all_nodes
+
+    case length(missing) do
+      0 -> :healthy
+      n when n < div(length(expected_nodes), 2) -> :healthy
+      _ -> {:split_brain, all_nodes, missing}
+    end
+  end
+end
+```
+
 ## Best Practices
 
 **Prefer CRDTs for Non-Critical State**: Use CRDTs (via Horde) for process registries and eventually consistent state. Reserve strong consensus (Raft/Paxos) for operations requiring strict ordering such as leader election and distributed locks.
@@ -177,13 +318,16 @@ All three gates must pass (unanimous "consensus") before a claim is established 
 
 **Monitor Consensus Latency**: Track the time required for consensus rounds. Increasing latency indicates network degradation or overloaded nodes that may lead to consensus failures.
 
-## Use Cases
+**Implement Quorum Reads**: For read-heavy workloads, consider quorum reads that contact a majority of replicas to ensure reading the latest value, trading latency for consistency.
+
+## Use Cases in Prismatic
 
 - **Leader Election**: Selecting a coordinator node for cluster-wide operations such as quality gate enforcement and agent scheduling
 - **Distributed Process Registry**: Maintaining a consistent view of which processes run on which nodes across the cluster
 - **Epistemic Verification**: Trinity Gate consensus requiring agreement from three independent verification gates before establishing claims
 - **Configuration Propagation**: Ensuring configuration changes are consistently applied across all cluster nodes
 - **Distributed Locking**: Coordinating exclusive access to shared resources during critical operations
+- **[Agent Registry](@/glossary/agent-registry.md) Synchronization**: Ensuring all nodes have a consistent view of the 530+ registered agents
 
 ## Related Concepts
 
@@ -197,6 +341,7 @@ All three gates must pass (unanimous "consensus") before a claim is established 
 - [Trinity Gate](@/glossary/trinity-gate.md) - Epistemic consensus mechanism in NABLA framework
 - [PostgreSQL](@/glossary/postgresql.md) - Database using consensus for HA replication
 - [Load Balancing](@/glossary/load-balancing.md) - Traffic distribution complementing consensus-elected leaders
+- [Supervisor](@/glossary/supervisor.md) - OTP behaviour managing distributed process lifecycle
 
 ## See Also
 
@@ -207,7 +352,7 @@ All three gates must pass (unanimous "consensus") before a claim is established 
 
 ## Connect & Contribute
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

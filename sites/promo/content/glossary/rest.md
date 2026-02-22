@@ -16,10 +16,19 @@ prerequisites = ["api", "elixir", "phoenix-framework", "openapi"]
 key_concepts = ["REST constraints", "resource-oriented design", "statelessness", "HATEOAS", "content negotiation", "auto-introspection", "facade module pattern", "OpenAPI specification", "HTTP method semantics", "Richardson Maturity Model"]
 use_cases = ["Public API design for platform consumers", "Internal service-to-service communication", "Auto-generated API documentation", "SDK generation from OpenAPI specs", "Third-party integration endpoints"]
 platform_relevance = "critical"
-version = "2.0.0"
+importance = "critical"
+version = "3.0.0"
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 elixir_modules = ["PrismaticApi.Router", "PrismaticApi.DispatchController", "PrismaticApi.Scanner", "PrismaticApi.TypeMapper", "PrismaticApi.ApiSpec"]
+audience = ["backend-engineers", "api-consumers", "integration-architects", "frontend-developers"]
+domain = "api-design"
+related_patterns = ["resource-oriented-design", "auto-introspection", "facade-pattern", "generic-dispatch", "type-driven-api"]
+see_also = ["api", "api-gateway", "openapi", "phoenix-framework", "webhooks"]
+acronyms = ["REST = Representational State Transfer", "API = Application Programming Interface", "HATEOAS = Hypermedia As The Engine Of Application State", "RBAC = Role-Based Access Control"]
+standards = ["HTTP/1.1 RFC 7231", "OpenAPI 3.0", "JSON RFC 8259", "Richardson Maturity Model"]
+tools = ["mix phx.server", "curl", "openapi-generator", "swagger-ui"]
+platforms = ["prismatic-platform", "elixir-otp", "phoenix-liveview", "fly-io"]
 +++
 
 ## Definition

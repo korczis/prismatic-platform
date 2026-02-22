@@ -5,13 +5,32 @@ weight = 9
 category = "architecture"
 description = "TailwindCSS component library used across all platform dashboards"
 related_terms = ["tailwindcss", "phoenix-liveview", "liveview", "phoenix", "easm", "clean-run"]
+tier = "TIER 1"
+domain = "UI Components"
+platform_integration = "PrismaticWeb + Promo Site"
+maturity = "Production"
+complexity = "Intermediate"
+audience = ["frontend-developers", "ui-designers", "web-engineers"]
+key_benefits = ["zero-custom-css", "accessibility", "dark-mode", "component-consistency"]
+prerequisites = ["tailwindcss", "liveview"]
+version = "2.3"
+css_framework = "TailwindCSS 3.4"
+interactivity = "Alpine.js 3.13.5"
+component_count = "50+"
+accessibility_standard = "WAI-ARIA 1.2 / WCAG 2.1 Level AA"
+dark_mode = "Full support via dark: variants"
+bundle_size = "~15KB JS"
+license = "MIT"
+prismatic_enforcement = "TailwindCSS-first mandate"
+sidebar_policy = "hidden lg:block (mandatory)"
+navigation_protection = "phx-click handlers protected"
 +++
 
 ## Definition
 
 Flowbite is an open-source UI component library built entirely on [TailwindCSS](@/glossary/tailwindcss.md) utility classes, providing a comprehensive collection of pre-designed, accessible, and interactive components for building modern web interfaces. Unlike monolithic CSS frameworks that ship their own styling system, Flowbite components are composed exclusively from TailwindCSS utilities, meaning they inherit the framework's utility-first philosophy, JIT compilation benefits, and design token consistency without introducing any custom CSS or additional styling abstraction layers.
 
-The library provides over 50 component categories---from basic elements like buttons, badges, and alerts to complex interactive components like dropdowns, modals, datepickers, and data tables---each implementing WAI-ARIA accessibility guidelines, keyboard navigation, and screen reader support out of the box. Interactive behaviors (opening modals, toggling dropdowns, managing accordion state) are powered by lightweight vanilla JavaScript or Alpine.js integration, avoiding heavy framework dependencies while maintaining framework agnosticism across React, Vue, Svelte, Angular, and server-rendered environments like [Phoenix LiveView](@/glossary/liveview.md).
+The library provides over 50 component categories -- from basic elements like buttons, badges, and alerts to complex interactive components like dropdowns, modals, datepickers, and data tables -- each implementing WAI-ARIA accessibility guidelines, keyboard navigation, and screen reader support out of the box. Interactive behaviors (opening modals, toggling dropdowns, managing accordion state) are powered by lightweight vanilla JavaScript or Alpine.js integration, avoiding heavy framework dependencies while maintaining framework agnosticism across React, Vue, Svelte, Angular, and server-rendered environments like [Phoenix LiveView](@/glossary/liveview.md).
 
 Flowbite's design philosophy centers on providing production-ready components that require zero custom CSS while remaining fully customizable through TailwindCSS's existing configuration and utility override mechanisms. Every component is designed with full dark mode support through TailwindCSS's `dark:` variant system, consistent spacing using the default spacing scale, and responsive layouts through breakpoint prefixes. This makes Flowbite a natural extension of TailwindCSS rather than a competing styling system.
 
@@ -29,6 +48,21 @@ Flowbite organizes its components into functional categories, each addressing a 
 | **Overlay** | Dropdown, Modal, Drawer, Popover | Content layered above the page |
 | **Progress** | Progress Bar, Spinner, Skeleton | Loading and status indicators |
 | **Typography** | Heading, Paragraph, Link, Blockquote | Text presentation |
+| **Charts** | Line, Bar, Pie, Area, Radar | Data visualization |
+| **Marketing** | Hero, CTA, Feature, Pricing, Testimonial | Landing page sections |
+
+### Component Selection Criteria
+
+When selecting Flowbite components for the Prismatic Platform, the following criteria apply:
+
+| Criterion | Requirement | Enforcement |
+|-----------|-------------|-------------|
+| **Zero custom CSS** | Component must use only TailwindCSS utilities | Build-time validation |
+| **Dark mode support** | Full dark: variant coverage | Visual regression testing |
+| **Keyboard navigation** | Tab, Enter, Space, Escape, Arrow keys | Accessibility audit |
+| **Screen reader** | ARIA roles, labels, and descriptions | Automated axe-core checks |
+| **LiveView compatibility** | Works with server-rendered HTML and phx- events | Integration testing |
+| **Mobile responsive** | Functional at all breakpoints | Responsive testing |
 
 ## Alpine.js Integration
 
@@ -74,6 +108,52 @@ The Alpine.js integration enables component behaviors like:
 - **Accordions**: Collapsible content sections with exclusive or multi-open modes
 - **Tabs**: Content switching with URL hash synchronization
 - **Toasts**: Auto-dismissing notifications with progress indicators
+- **Drawer/Sidebar**: Slide-in navigation panels with backdrop overlay
+
+### Alpine.js and LiveView Coexistence
+
+When using Alpine.js alongside Phoenix LiveView, careful coordination is required to prevent conflicts between Alpine.js's client-side state and LiveView's server-side rendering:
+
+```elixir
+defmodule PrismaticWeb.Components.FlowbiteHelpers do
+  @moduledoc "Helper functions for Flowbite component integration with LiveView."
+
+  use Phoenix.Component
+
+  attr :id, :string, required: true
+  attr :title, :string, required: true
+  slot :inner_block, required: true
+
+  def flowbite_modal(assigns) do
+    ~H"""
+    <div id={@id}
+         x-data="{ show: false }"
+         x-show="show"
+         x-on:open-modal.window="if ($event.detail.id === $el.id) show = true"
+         x-on:close-modal.window="if ($event.detail.id === $el.id) show = false"
+         x-on:keydown.escape.window="show = false"
+         x-cloak
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900 bg-opacity-75">
+      <div @click.away="show = false"
+           class="relative w-full max-w-2xl bg-gray-800 rounded-lg shadow-xl">
+        <div class="flex items-center justify-between p-4 border-b border-gray-700">
+          <h3 class="text-xl font-semibold text-white"><%= @title %></h3>
+          <button @click="show = false"
+                  class="text-gray-400 hover:text-white rounded-lg text-sm p-1.5">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/>
+            </svg>
+          </button>
+        </div>
+        <div class="p-6 space-y-4">
+          <%= render_slot(@inner_block) %>
+        </div>
+      </div>
+    </div>
+    """
+  end
+end
+```
 
 ## Accessibility Features
 
@@ -87,6 +167,8 @@ Flowbite components implement WAI-ARIA (Web Accessibility Initiative - Accessibl
 | **Screen Readers** | `aria-label`, `aria-describedby`, `aria-expanded` | WAI-ARIA 1.2 |
 | **Color Contrast** | Minimum 4.5:1 ratio for text | WCAG 2.1 Level AA |
 | **Reduced Motion** | Respects `prefers-reduced-motion` | WCAG 2.1 Level AAA |
+| **Visible Focus** | Clear focus indicators on all interactive elements | WCAG 2.1 Level AA |
+| **Semantic HTML** | Proper heading hierarchy, landmark regions | WCAG 2.1 Level A |
 
 ## Data Table Component
 
@@ -124,6 +206,40 @@ Data tables are one of the most heavily used Flowbite components in the Prismati
 ```
 
 Table features include sortable columns, row selection with checkboxes, pagination controls, search/filter inputs, and responsive horizontal scrolling for mobile viewports.
+
+## Sidebar Layout Pattern
+
+The Prismatic Platform enforces a specific sidebar layout pattern using Flowbite components. This pattern is validated by automated scripts and enforced through pre-commit hooks:
+
+```html
+<!-- Mandatory sidebar pattern: hidden lg:block -->
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+  <!-- Main content: 3/4 width on large screens -->
+  <div class="lg:col-span-3">
+    <div class="prose prose-invert prose-lg max-w-none">
+      <!-- Page content -->
+    </div>
+  </div>
+
+  <!-- Sidebar: hidden on mobile, visible on large screens -->
+  <div class="hidden lg:block">
+    <div class="sticky top-4 space-y-6">
+      <!-- Sidebar widgets -->
+      <div class="bg-gray-800 rounded-lg p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Related Topics</h3>
+        <!-- Widget content -->
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+| Rule | Requirement | Validation Script |
+|------|-------------|-------------------|
+| **R1** | All sidebar `<div>` elements must have `hidden lg:block` | `validate-flowbite-sidebar.sh` |
+| **R2** | Grid layouts must use `lg:` breakpoint (not `md:`) | `validate-flowbite-sidebar.sh` |
+| **R3** | Main content uses `lg:col-span-3` | `validate-flowbite-sidebar.sh` |
+| **R5** | Content wrappers use `prose prose-invert` | `validate-flowbite-sidebar.sh` |
 
 ## Modal and Dialog Components
 
@@ -163,9 +279,52 @@ Modals provide focused interaction surfaces for confirmations, detail views, and
 </div>
 ```
 
+## Notification Components
+
+The platform uses Flowbite's alert and toast components for system notifications:
+
+```elixir
+defmodule PrismaticWeb.Components.Notifications do
+  @moduledoc "Flowbite-based notification components for platform alerts."
+
+  use Phoenix.Component
+
+  attr :type, :atom, values: [:info, :success, :warning, :error], required: true
+  attr :message, :string, required: true
+  attr :dismissible, :boolean, default: true
+
+  def alert(assigns) do
+    ~H"""
+    <div role="alert"
+         class={"flex items-center p-4 mb-4 rounded-lg #{alert_colors(@type)}"}>
+      <svg class="flex-shrink-0 w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+        <%= alert_icon(@type) %>
+      </svg>
+      <span class="sr-only"><%= @type %></span>
+      <div class="ml-3 text-sm font-medium"><%= @message %></div>
+      <button :if={@dismissible}
+              type="button"
+              class={"ml-auto -mx-1.5 -my-1.5 rounded-lg p-1.5 inline-flex items-center justify-center h-8 w-8 #{dismiss_colors(@type)}"}
+              phx-click="dismiss_alert">
+        <span class="sr-only">Close</span>
+        <svg class="w-3 h-3" fill="none" viewBox="0 0 14 14">
+          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+        </svg>
+      </button>
+    </div>
+    """
+  end
+
+  defp alert_colors(:info), do: "text-blue-400 bg-blue-900/50 border border-blue-800"
+  defp alert_colors(:success), do: "text-green-400 bg-green-900/50 border border-green-800"
+  defp alert_colors(:warning), do: "text-yellow-400 bg-yellow-900/50 border border-yellow-800"
+  defp alert_colors(:error), do: "text-red-400 bg-red-900/50 border border-red-800"
+end
+```
+
 ## Context in Prismatic
 
-The Prismatic Platform uses Flowbite 2.3 as its standard component library for all [LiveView](@/glossary/liveview.md) dashboards and web interfaces across 89 umbrella applications. The library is a core part of the platform's UI stack alongside [TailwindCSS](@/glossary/tailwindcss.md) 3.4 and Alpine.js 3.13.5.
+The Prismatic Platform uses Flowbite 2.3 as its standard component library for all [LiveView](@/glossary/liveview.md) dashboards and web interfaces across 115 umbrella applications. The library is a core part of the platform's UI stack alongside [TailwindCSS](@/glossary/tailwindcss.md) 3.4 and Alpine.js 3.13.5.
 
 **Dashboard Components**: The [Perimeter EASM](@/glossary/easm.md) dashboard at `/perimeter` uses Flowbite data tables for asset inventory display, badge components for security grade visualization (color-coded A-F grades), progress bars for compliance scores, and card layouts for metric summaries.
 
@@ -185,7 +344,13 @@ module.exports = {
   ],
   plugins: [
     require('flowbite/plugin')     // Register Flowbite's TailwindCSS plugin
-  ]
+  ],
+  darkMode: 'class',              // Class-based dark mode
+  theme: {
+    extend: {
+      // Platform-specific extensions
+    }
+  }
 }
 ```
 
@@ -201,19 +366,48 @@ module.exports = {
 | **Alert** | Security warnings, system notifications, validation errors | All dashboards |
 | **Sidebar** | Main navigation, section navigation | `/perimeter/*` |
 | **Tabs** | Content organization, view switching | `/perimeter/easm` |
+| **Progress Bar** | Compliance scores, scan progress | `/perimeter/compliance` |
+| **Tooltip** | Contextual help, field descriptions | All dashboards |
+
+## TailwindCSS Rebuild Requirement
+
+After any template changes that add or modify Flowbite component classes, the TailwindCSS output must be rebuilt to include the new utility classes:
+
+```bash
+# MANDATORY after template changes
+cd sites/promo && npx tailwindcss -i static/css/tailwind-input.css -o static/css/tailwind.css --minify
+
+# For development (watch mode)
+npx tailwindcss -i static/css/tailwind-input.css -o static/css/tailwind.css --watch
+```
+
+Failure to rebuild causes invisible text, missing backgrounds, and broken layouts because TailwindCSS's JIT compiler only generates CSS for classes it finds in scanned template files.
 
 ## Flowbite vs Other Component Libraries
 
-| Library | CSS Framework | Bundle Size | Dark Mode | Accessibility |
-|---------|--------------|-------------|-----------|---------------|
-| **Flowbite** | TailwindCSS | ~15KB JS | Full support | WAI-ARIA |
-| **DaisyUI** | TailwindCSS | CSS only | Full support | Partial |
-| **Headless UI** | Any | ~10KB JS | Manual | Full WAI-ARIA |
-| **Radix UI** | Any | Per-component | Manual | Full WAI-ARIA |
-| **Bootstrap** | Own CSS | ~60KB CSS + JS | v5.3+ | WAI-ARIA |
-| **Material UI** | Own CSS-in-JS | ~300KB | Full support | WAI-ARIA |
+| Library | CSS Framework | Bundle Size | Dark Mode | Accessibility | LiveView Compat |
+|---------|--------------|-------------|-----------|---------------|-----------------|
+| **Flowbite** | TailwindCSS | ~15KB JS | Full support | WAI-ARIA | Excellent |
+| **DaisyUI** | TailwindCSS | CSS only | Full support | Partial | Good |
+| **Headless UI** | Any | ~10KB JS | Manual | Full WAI-ARIA | Good |
+| **Radix UI** | Any | Per-component | Manual | Full WAI-ARIA | Poor (React-only) |
+| **Bootstrap** | Own CSS | ~60KB CSS + JS | v5.3+ | WAI-ARIA | Moderate |
+| **Material UI** | Own CSS-in-JS | ~300KB | Full support | WAI-ARIA | Poor (React-only) |
 
 Flowbite was chosen for the Prismatic Platform because it provides the best balance of TailwindCSS integration (zero custom CSS), interactive components (Alpine.js-powered), accessibility compliance, and dark mode support within the constraint of the platform's TailwindCSS-first mandate.
+
+## Design Token Consistency
+
+Flowbite inherits TailwindCSS's design token system, ensuring visual consistency across all platform components:
+
+| Token Category | Scale | Example |
+|---------------|-------|---------|
+| **Spacing** | 0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24 | `p-4`, `mt-6`, `gap-8` |
+| **Colors** | 50-950 shades per color | `bg-gray-800`, `text-blue-400` |
+| **Border Radius** | none, sm, md, lg, xl, 2xl, full | `rounded-lg` |
+| **Font Size** | xs, sm, base, lg, xl, 2xl, 3xl, 4xl | `text-sm`, `text-xl` |
+| **Font Weight** | thin, light, normal, medium, semibold, bold, extrabold | `font-semibold` |
+| **Shadow** | sm, md, lg, xl, 2xl, inner | `shadow-lg` |
 
 ## Related Terms
 

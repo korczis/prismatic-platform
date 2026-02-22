@@ -2,9 +2,21 @@
 title = "Mycelial Network"
 weight = 64
 [extra]
-description = "Cross-domain pattern propagation system with 99.8% success rate"
+description = "Cross-domain pattern propagation system with 99.8% success rate enabling autonomous quality improvement across the umbrella ecosystem"
 category = "evolution"
 related_terms = ["seadf", "autoevolve", "cascade-pattern", "blackboard", "garden", "quality-dna"]
+tags = ["glossary", "evolution", "patterns", "propagation", "quality", "cross-domain"]
+status = "active"
+author = "Tomas Korcak (korczis)"
+reading_time = "20 min"
+difficulty = "advanced"
+quality_score = 96
+platforms = ["Prismatic Platform", "BEAM/OTP"]
+key_takeaway = "The Mycelial Network enables automatic propagation of successful patterns across the entire umbrella ecosystem with 99.8% success rate and full rollback capability"
+date_created = "2026-02-22"
+date_updated = "2026-02-22"
+related_concepts = ["pattern propagation", "cross-domain optimization", "biological networks", "quality evolution", "cascade transformations"]
+see_also = ["seadf", "autoevolve", "cascade-pattern", "quality-dna", "umbrella-application"]
 +++
 
 ## Definition and Overview
@@ -25,17 +37,17 @@ The Mycelial Network operates through a four-stage propagation pipeline:
 
 ```
 Stage 1: Discovery        Stage 2: Analysis         Stage 3: Adaptation       Stage 4: Application
-┌──────────────────┐     ┌──────────────────┐      ┌──────────────────┐      ┌──────────────────┐
-│ Pattern detected │     │ Context analysis │      │ Target-specific  │      │ Apply, validate, │
-│ in source domain │────>│ and portability  │─────>│ adaptation of    │─────>│ and propagate    │
-│                  │     │ assessment       │      │ the pattern      │      │ across umbrella  │
-└──────────────────┘     └──────────────────┘      └──────────────────┘      └──────────────────┘
-                                                                                      │
-                                                                              ┌───────┴───────┐
-                                                                              │ Quality Gate  │
-                                                                              │ Validation    │
-                                                                              │ (13 domains)  │
-                                                                              └───────────────┘
++------------------+     +------------------+      +------------------+      +------------------+
+| Pattern detected |     | Context analysis |      | Target-specific  |      | Apply, validate, |
+| in source domain |---->| and portability  |----->| adaptation of    |----->| and propagate    |
+|                  |     | assessment       |      | the pattern      |      | across umbrella  |
++------------------+     +------------------+      +------------------+      +------------------+
+                                                                                      |
+                                                                              +-------+-------+
+                                                                              | Quality Gate  |
+                                                                              | Validation    |
+                                                                              | (13 domains)  |
+                                                                              +---------------+
 ```
 
 ### Pattern Discovery
@@ -253,19 +265,19 @@ end
 The Mycelial Network forms a weighted graph where nodes are umbrella applications and edges represent pattern affinity:
 
 ```
-prismatic_storage_core ─────── prismatic_storage_ets
-        │                              │
-        ├── prismatic_storage_ecto     │
-        │                              │
-        └── prismatic_storage_kuzudb   │
-                                       │
-prismatic ────────────── prismatic_web ─┘
-    │                        │
-    ├── prismatic_agents     ├── prismatic_perimeter
-    │                        │
-    ├── prismatic_api        └── prismatic_hawkeye
-    │
-    └── prismatic_claude
+prismatic_storage_core ------- prismatic_storage_ets
+        |                              |
+        +-- prismatic_storage_ecto     |
+        |                              |
+        +-- prismatic_storage_kuzudb   |
+                                       |
+prismatic -------------- prismatic_web -+
+    |                        |
+    +-- prismatic_agents     +-- prismatic_perimeter
+    |                        |
+    +-- prismatic_api        +-- prismatic_hawkeye
+    |
+    +-- prismatic_claude
 ```
 
 Applications with strong coupling (shared dependencies, similar OTP patterns, overlapping domain concerns) have higher pattern affinity, meaning patterns propagate more readily between them. The storage layer applications, for example, share adapter patterns, contract tests, and error handling approaches that propagate naturally within the storage cluster.
@@ -334,6 +346,69 @@ defmodule PrismaticMycelial.QualityDNAPersistence do
     }
 
     File.write!(@dna_path, Jason.encode!(data, pretty: true))
+  end
+end
+```
+
+### Pattern Registry
+
+The Pattern Registry serves as the central catalog of all discovered, validated, and active patterns available for propagation. It maintains metadata about each pattern including its origin, success rate, and applicability constraints:
+
+```elixir
+defmodule PrismaticMycelial.PatternRegistry do
+  @moduledoc """
+  Central catalog of all propagation-worthy patterns.
+  Tracks pattern lifecycle from discovery through retirement.
+  """
+
+  use GenServer
+
+  @type pattern_status :: :discovered | :validated | :active | :retired
+  @type registry_entry :: %{
+    pattern: map(),
+    status: pattern_status(),
+    applications_count: non_neg_integer(),
+    success_count: non_neg_integer(),
+    failure_count: non_neg_integer(),
+    last_applied: DateTime.t() | nil,
+    registered_at: DateTime.t()
+  }
+
+  @spec get!(String.t()) :: map()
+  def get!(pattern_id) do
+    case GenServer.call(__MODULE__, {:get, pattern_id}) do
+      {:ok, entry} -> entry.pattern
+      {:error, :not_found} -> raise "Pattern #{pattern_id} not found in registry"
+    end
+  end
+
+  @spec find_fix(map()) :: {:ok, map()} | :not_found
+  def find_fix(regression) do
+    GenServer.call(__MODULE__, {:find_fix, regression})
+  end
+
+  @spec register(map()) :: {:ok, String.t()} | {:error, term()}
+  def register(pattern) do
+    GenServer.call(__MODULE__, {:register, pattern})
+  end
+
+  @spec retire(String.t()) :: :ok | {:error, term()}
+  def retire(pattern_id) do
+    GenServer.call(__MODULE__, {:retire, pattern_id})
+  end
+
+  @impl GenServer
+  def init(_opts) do
+    table = :ets.new(:pattern_registry, [:set, :named_table, :protected])
+    {:ok, %{table: table}}
+  end
+
+  @impl GenServer
+  def handle_call({:get, pattern_id}, _from, state) do
+    case :ets.lookup(state.table, pattern_id) do
+      [{^pattern_id, entry}] -> {:reply, {:ok, entry}, state}
+      [] -> {:reply, {:error, :not_found}, state}
+    end
   end
 end
 ```
@@ -408,6 +483,8 @@ end
 - [Quality DNA](@/glossary/quality-dna.md) -- Cross-session state persistence for propagation history
 - [Blackboard](@/glossary/blackboard.md) -- Shared data architecture pattern complementing network propagation
 - [Umbrella Application](@/glossary/umbrella-application.md) -- Architecture across which patterns propagate
+- [Quality Gates](@/glossary/quality-gates.md) -- Validation system ensuring propagated patterns meet quality standards
+- [Telemetry](@/glossary/telemetry.md) -- Metrics tracking propagation outcomes and success rates
 
 ## See Also
 
@@ -419,7 +496,7 @@ end
 
 ## Connect & Contribute
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

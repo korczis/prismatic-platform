@@ -3,17 +3,38 @@ title = "Stream Processing"
 weight = 39
 [extra]
 category = "architecture"
-description = "Continuous processing of data records as they arrive rather than in accumulated batches"
-related_terms = ["data-pipeline", "broadway", "genstage", "event-sourcing", "backpressure", "etl", "liveview", "pubsub"]
+description = "Continuous processing of data records as they arrive rather than in accumulated batches, enabling real-time analytics and event-driven architectures"
+related_terms = ["data-pipeline", "broadway", "genstage", "event-sourcing", "backpressure", "etl", "liveview", "pubsub", "genserver", "supervisor", "telemetry", "observability"]
+keywords = ["stream processing Elixir", "Broadway GenStage pipeline", "real-time data processing", "event stream architecture", "backpressure flow control", "windowing strategies", "exactly-once delivery", "OSINT data streaming"]
+tags = ["stream-processing", "broadway", "genstage", "real-time", "data-pipeline", "event-driven"]
+difficulty = "advanced"
+audience = ["data-engineers", "backend-engineers", "distributed-systems-architects"]
+version = "2.0.0"
+last_updated = "2026-02-22"
+tldr = "Stream processing enables continuous, low-latency data processing with backpressure and fault tolerance, implemented in the Prismatic Platform via GenStage and Broadway pipelines."
+prerequisites = ["genserver", "otp-basics", "concurrency", "message-passing"]
+use_cases = ["osint-intelligence-feeds", "security-event-monitoring", "certificate-transparency", "real-time-dashboards", "etl-pipelines"]
+platform_usage = "high"
+platform_components = ["PrismaticOsint.SecurityFeedPipeline", "PrismaticPerimeter.AssetDiscovery", "PrismaticWeb.LiveView"]
+paradigm = "event-driven"
+key_libraries = ["Broadway", "GenStage", "Flow"]
+delivery_guarantees = ["at-most-once", "at-least-once", "exactly-once"]
+estimated_reading_time = "14 minutes"
 +++
 
-## Definition
+## Definition and Overview
 
 Stream processing is a data processing paradigm in which records are processed continuously and incrementally as they arrive, rather than being accumulated into finite batches for periodic processing. A stream processing system ingests an unbounded sequence of events, applies transformations, aggregations, or analyses to each event (or small groups of events), and produces results with minimal latency. The fundamental distinction from batch processing is temporal: batch systems process data at rest, while stream systems process data in motion.
 
-Stream processing systems must address several challenges that do not arise in batch processing. Events may arrive out of order due to network delays or distributed clock skew, requiring windowing strategies and watermark mechanisms to determine when a time-based aggregation is complete. Processing must handle failures gracefully without losing or duplicating events, demanding exactly-once or at-least-once delivery guarantees. And throughput must be managed dynamically through backpressure mechanisms that slow producers when consumers cannot keep pace, preventing memory exhaustion and cascading failures.
+Stream processing systems must address several challenges that do not arise in batch processing. Events may arrive out of order due to network delays or distributed clock skew, requiring windowing strategies and watermark mechanisms to determine when a time-based aggregation is complete. Processing must handle failures gracefully without losing or duplicating events, demanding exactly-once or at-least-once delivery guarantees. And throughput must be managed dynamically through [backpressure](@/glossary/backpressure.md) mechanisms that slow producers when consumers cannot keep pace, preventing memory exhaustion and cascading failures.
 
-The BEAM virtual machine and the Elixir ecosystem provide a uniquely strong foundation for stream processing. The lightweight process model (millions of concurrent processes with microsecond scheduling), built-in distribution, and fault-tolerant supervision trees address many stream processing challenges at the runtime level. Libraries like [GenStage](@/glossary/genstage.md) and [Broadway](@/glossary/broadway.md) build on this foundation to provide demand-driven, backpressure-aware stream processing with production-grade reliability.
+The [BEAM](@/glossary/beam.md) virtual machine and the Elixir ecosystem provide a uniquely strong foundation for stream processing. The lightweight process model (millions of concurrent processes with microsecond scheduling), built-in distribution, and fault-tolerant supervision trees address many stream processing challenges at the runtime level. Libraries like [GenStage](@/glossary/genstage.md) and [Broadway](@/glossary/broadway.md) build on this foundation to provide demand-driven, backpressure-aware stream processing with production-grade reliability.
+
+## Historical Context and Evolution
+
+Stream processing has evolved through several generations, each addressing limitations of its predecessors. The first generation, represented by systems like Apache Storm (2011), provided low-latency processing but with limited exactly-once guarantees and complex fault recovery. The second generation, exemplified by Apache Spark Streaming (2013), used micro-batching to achieve better fault tolerance at the cost of higher latency. The third generation, led by Apache Flink (2014) and Apache Kafka Streams (2016), achieved true event-at-a-time processing with strong consistency guarantees and sophisticated windowing.
+
+The Elixir ecosystem takes a different approach entirely. Rather than building monolithic stream processing frameworks, it provides composable building blocks that leverage the BEAM's native concurrency model. GenStage (2016) provides the foundational demand-driven data exchange protocol. Broadway (2019) adds production concerns like batching, graceful shutdown, and telemetry on top of GenStage. Flow (2016) provides parallel data processing for bounded datasets. These tools compose naturally with OTP supervision, [GenServer](@/glossary/genserver.md) state management, and Phoenix [PubSub](@/glossary/pubsub.md) for real-time UI updates. The result is an integrated streaming architecture that lives within the application rather than requiring a separate cluster.
 
 ## Batch vs Stream Processing
 
@@ -104,7 +125,7 @@ Late data handling strategies include:
 | **Side output** | Route late data to separate stream | Flexible, requires dual processing |
 | **Allowed lateness** | Accept late events within a grace period | Balanced, bounded delay |
 
-In the Prismatic Platform, the allowed lateness strategy is preferred for OSINT data streams, where API responses from providers like [Shodan](@/glossary/shodan.md) and [Censys](@/glossary/censys.md) may arrive with variable latency. A configurable grace period (typically 30-60 seconds) accommodates normal network variability without sacrificing timeliness.
+In the Prismatic Platform, the allowed lateness strategy is preferred for OSINT data streams, where API responses from providers like Shodan and Censys may arrive with variable latency. A configurable grace period (typically 30-60 seconds) accommodates normal network variability without sacrificing timeliness.
 
 ## Delivery Guarantees
 
@@ -122,6 +143,28 @@ True exactly-once semantics require coordination between the stream processor an
 2. **Idempotent writes**: Storage operations use unique event identifiers to detect and skip duplicates
 3. **Checkpoint-based recovery**: On failure, processing resumes from the last acknowledged checkpoint
 
+```elixir
+defmodule PrismaticOsint.IdempotentWriter do
+  @moduledoc """
+  Demonstrates idempotent write pattern for exactly-once semantics.
+  Uses event_id as deduplication key to prevent duplicate processing.
+  """
+
+  @spec write_finding(map()) :: {:ok, map()} | {:error, :duplicate} | {:error, term()}
+  def write_finding(%{event_id: event_id} = finding) do
+    case PrismaticStorage.Repo.get_by(Finding, event_id: event_id) do
+      nil ->
+        %Finding{}
+        |> Finding.changeset(finding)
+        |> PrismaticStorage.Repo.insert()
+
+      _existing ->
+        {:error, :duplicate}
+    end
+  end
+end
+```
+
 ## GenStage and Broadway in Elixir
 
 The Elixir ecosystem's approach to stream processing is built on two complementary libraries that leverage BEAM's process model.
@@ -131,30 +174,56 @@ The Elixir ecosystem's approach to stream processing is built on two complementa
 [GenStage](@/glossary/genstage.md) is the foundational library implementing demand-driven data exchange between Elixir processes. It defines three process roles:
 
 ```elixir
-# Producer: generates events
-defmodule OsintProducer do
+defmodule PrismaticOsint.Producer do
+  @moduledoc """
+  GenStage producer that generates OSINT events from external sources.
+  Produces events only when downstream consumers request them.
+  """
+
   use GenStage
 
-  def handle_demand(demand, state) do
-    events = fetch_osint_events(state, demand)
+  @impl GenStage
+  def init(opts) do
+    {:producer, %{source: opts[:source], buffer: []}}
+  end
+
+  @impl GenStage
+  def handle_demand(demand, state) when demand > 0 do
+    events = fetch_osint_events(state.source, demand)
     {:noreply, events, update_state(state, events)}
   end
 end
 
-# Producer-Consumer: transforms events
-defmodule EnrichmentStage do
+defmodule PrismaticOsint.Enrichment do
+  @moduledoc """
+  GenStage producer-consumer that enriches OSINT events with
+  contextual information from multiple intelligence sources.
+  """
+
   use GenStage
 
+  @impl GenStage
+  def init(_opts), do: {:producer_consumer, %{}}
+
+  @impl GenStage
   def handle_events(events, _from, state) do
     enriched = Enum.map(events, &enrich_with_context/1)
     {:noreply, enriched, state}
   end
 end
 
-# Consumer: processes final events
-defmodule StorageConsumer do
+defmodule PrismaticOsint.StorageConsumer do
+  @moduledoc """
+  GenStage consumer that persists processed OSINT findings
+  to the authoritative PostgreSQL store.
+  """
+
   use GenStage
 
+  @impl GenStage
+  def init(_opts), do: {:consumer, %{}}
+
+  @impl GenStage
   def handle_events(events, _from, state) do
     Enum.each(events, &persist_finding/1)
     {:noreply, [], state}
@@ -170,8 +239,14 @@ The demand-driven model means consumers request events from upstream producers, 
 
 ```elixir
 defmodule PrismaticOsint.SecurityFeedPipeline do
+  @moduledoc """
+  Production Broadway pipeline for processing security event feeds.
+  Supports multiple batchers for routing events to different storage backends.
+  """
+
   use Broadway
 
+  @spec start_link(keyword()) :: {:ok, pid()} | {:error, term()}
   def start_link(_opts) do
     Broadway.start_link(__MODULE__,
       name: __MODULE__,
@@ -189,24 +264,34 @@ defmodule PrismaticOsint.SecurityFeedPipeline do
     )
   end
 
-  @impl true
+  @impl Broadway
   def handle_message(:default, message, _context) do
     enriched = enrich_security_event(message.data)
     message
-    |> Message.update_data(fn _ -> enriched end)
-    |> Message.put_batcher(select_batcher(enriched))
+    |> Broadway.Message.update_data(fn _ -> enriched end)
+    |> Broadway.Message.put_batcher(select_batcher(enriched))
   end
 
-  @impl true
+  @impl Broadway
   def handle_batch(:postgresql, messages, _batch_info, _context) do
     records = Enum.map(messages, & &1.data)
     PrismaticStorage.Ecto.bulk_insert(records)
     messages
   end
+
+  @impl Broadway
+  def handle_batch(:meilisearch, messages, _batch_info, _context) do
+    documents = Enum.map(messages, & &1.data)
+    PrismaticStorage.Meilisearch.index_documents(documents)
+    messages
+  end
+
+  defp select_batcher(%{severity: severity}) when severity in [:critical, :high], do: :postgresql
+  defp select_batcher(_event), do: :meilisearch
 end
 ```
 
-Broadway adds automatic batching, graceful shutdown, telemetry integration, and rate limiting on top of GenStage's demand-driven foundation.
+Broadway adds automatic batching, graceful shutdown, [telemetry](@/glossary/telemetry.md) integration, and rate limiting on top of GenStage's demand-driven foundation.
 
 ## OSINT Data Streams in Prismatic
 
@@ -220,31 +305,84 @@ The Prismatic Platform processes several categories of real-time data streams us
 | DNS changes | Passive DNS feeds | ~50K/day | Anomaly detection | Alert pipeline |
 | Quality telemetry | Platform instrumentation | Continuous | Aggregation, trending | ETS, dashboards |
 
-Each stream is implemented as a supervised Broadway pipeline with independent concurrency settings, failure handling, and [backpressure](@/glossary/backpressure.md) configuration. The OTP supervision tree ensures that a failure in one stream pipeline does not affect others.
+Each stream is implemented as a supervised Broadway pipeline with independent concurrency settings, failure handling, and [backpressure](@/glossary/backpressure.md) configuration. The OTP [supervision tree](@/glossary/supervision-tree.md) ensures that a failure in one stream pipeline does not affect others thanks to [process isolation](@/glossary/process-isolation.md).
 
 ## LiveView Real-Time Integration
 
 Stream processing results feed directly into Phoenix [LiveView](@/glossary/liveview.md) dashboards through [PubSub](@/glossary/pubsub.md) broadcasts. When a Broadway pipeline processes a security event, it publishes the result to a PubSub topic. LiveView processes subscribed to that topic receive the update and push it to the browser over WebSocket, achieving end-to-end latency from event ingestion to UI update measured in milliseconds.
 
 ```elixir
-# In Broadway pipeline - after processing
-Phoenix.PubSub.broadcast(
-  PrismaticWeb.PubSub,
-  "security:ratings:#{domain}",
-  {:rating_updated, rating}
-)
+defmodule PrismaticWeb.PerimeterDashboardLive do
+  @moduledoc """
+  LiveView dashboard receiving real-time security event updates
+  from Broadway pipelines via PubSub. Zero-polling architecture.
+  """
 
-# In LiveView - receiving updates
-def handle_info({:rating_updated, rating}, socket) do
-  {:noreply, assign(socket, :current_rating, rating)}
+  use PrismaticWeb, :live_view
+
+  @impl Phoenix.LiveView
+  def mount(_params, _session, socket) do
+    if connected?(socket) do
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "security:ratings:all")
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "security:events:latest")
+    end
+
+    {:ok, assign(socket, ratings: [], events: [])}
+  end
+
+  @impl Phoenix.LiveView
+  def handle_info({:rating_updated, rating}, socket) do
+    {:noreply, update(socket, :ratings, fn ratings ->
+      [rating | ratings] |> Enum.take(50)
+    end)}
+  end
+
+  @impl Phoenix.LiveView
+  def handle_info({:security_event, event}, socket) do
+    {:noreply, update(socket, :events, fn events ->
+      [event | events] |> Enum.take(100)
+    end)}
+  end
 end
 ```
 
 This architecture eliminates polling entirely: the Prismatic Perimeter dashboard at `/perimeter` displays real-time security ratings, asset discovery progress, and compliance status with zero client-side polling overhead.
 
+## Error Handling and Dead Letter Queues
+
+Production stream processing pipelines must handle messages that consistently fail processing. Rather than retrying indefinitely or dropping failed messages silently, the dead letter queue (DLQ) pattern routes failed messages to a separate store for investigation:
+
+```elixir
+defmodule PrismaticOsint.DeadLetterHandler do
+  @moduledoc """
+  Handles messages that fail processing after exhausting retries.
+  Routes to dead letter storage for manual investigation and replay.
+  """
+
+  @spec handle_failed_message(Broadway.Message.t(), term()) :: :ok
+  def handle_failed_message(message, reason) do
+    dead_letter = %{
+      original_data: message.data,
+      failure_reason: inspect(reason),
+      failed_at: DateTime.utc_now(),
+      pipeline: message.metadata[:pipeline],
+      retry_count: message.metadata[:retry_count] || 0
+    }
+
+    PrismaticStorage.Repo.insert!(%DeadLetter{} |> DeadLetter.changeset(dead_letter))
+
+    :telemetry.execute(
+      [:prismatic, :pipeline, :dead_letter],
+      %{count: 1},
+      %{pipeline: dead_letter.pipeline, reason: dead_letter.failure_reason}
+    )
+  end
+end
+```
+
 ## Monitoring and Observability
 
-Stream processing pipelines require comprehensive observability to detect processing delays, backpressure buildup, and throughput degradation.
+Stream processing pipelines require comprehensive [observability](@/glossary/observability.md) to detect processing delays, backpressure buildup, and throughput degradation.
 
 | Metric | Description | Alert Threshold |
 |--------|-------------|-----------------|
@@ -254,34 +392,88 @@ Stream processing pipelines require comprehensive observability to detect proces
 | Batch completion time | Time to process a single batch | > 10 seconds |
 | Queue depth | Messages waiting in producer buffer | > 10,000 |
 | Consumer utilization | Percentage of time consumers are busy | > 90% sustained |
+| Dead letter rate | Messages routed to DLQ per minute | > 10/minute |
 
-Broadway integrates with Telemetry, emitting events at each pipeline stage that the platform's [observability](@/glossary/observability.md) infrastructure collects, aggregates, and visualizes.
+Broadway integrates with [Telemetry](@/glossary/telemetry.md), emitting events at each pipeline stage that the platform's observability infrastructure collects, aggregates, and visualizes.
+
+```elixir
+defmodule PrismaticTelemetry.PipelineMetrics do
+  @moduledoc """
+  Attaches telemetry handlers for Broadway pipeline monitoring.
+  Tracks throughput, latency, and error rates across all pipelines.
+  """
+
+  @spec attach() :: :ok
+  def attach do
+    :telemetry.attach_many("pipeline-metrics", [
+      [:broadway, :processor, :start],
+      [:broadway, :processor, :stop],
+      [:broadway, :processor, :exception],
+      [:broadway, :batcher, :start],
+      [:broadway, :batcher, :stop]
+    ], &handle_event/4, %{})
+  end
+
+  defp handle_event([:broadway, :processor, :stop], measurements, metadata, _config) do
+    :telemetry.execute(
+      [:prismatic, :pipeline, :processor_duration],
+      %{duration_ms: System.convert_time_unit(measurements.duration, :native, :millisecond)},
+      %{pipeline: metadata.name}
+    )
+  end
+end
+```
+
+## Performance Tuning
+
+Tuning Broadway pipelines involves balancing concurrency, batch size, and demand settings for optimal throughput and latency:
+
+| Parameter | Effect of Increasing | Effect of Decreasing |
+|-----------|---------------------|---------------------|
+| `processor.concurrency` | Higher throughput, more memory | Lower throughput, less resource usage |
+| `batcher.batch_size` | Better bulk write efficiency | Lower latency per event |
+| `batcher.batch_timeout` | Larger batches (waits longer) | Faster emission of partial batches |
+| `processor.max_demand` | More events per processor cycle | Finer-grained backpressure |
+| `producer.concurrency` | More parallel source reads | Fewer connections to source |
+
+## Comparison with External Frameworks
+
+| Framework | Language | Backpressure | Fault Tolerance | Deployment |
+|-----------|----------|-------------|-----------------|------------|
+| **Broadway** | Elixir | Built-in (GenStage demand) | OTP supervision | Embedded in application |
+| **Apache Kafka Streams** | Java | Topic partitions | Changelog topics | Embedded in application |
+| **Apache Flink** | Java/Scala | Network buffers | Checkpointing | Standalone cluster |
+| **Apache Spark Streaming** | Scala/Java | Micro-batch sizing | RDD lineage replay | Standalone cluster |
+| **Akka Streams** | Scala | Reactive Streams | Actor supervision | Embedded in application |
+
+Broadway's key advantage is integration with the OTP ecosystem: pipelines are supervised processes that restart on failure, communicate via message passing, and compose naturally with [GenServers](@/glossary/genserver.md), [ETS](@/glossary/ets-table.md) caches, and Phoenix LiveView. This eliminates the operational complexity of maintaining a separate stream processing cluster.
 
 ## Related Terms
 
-- [Data Pipeline](@/glossary/data-pipeline.md) - General pipeline pattern including both batch and stream processing
-- [Broadway](@/glossary/broadway.md) - Elixir library for concurrent stream processing with batching and backpressure
-- [GenStage](@/glossary/genstage.md) - Demand-driven data exchange powering stream pipelines
-- [Backpressure](@/glossary/backpressure.md) - Flow control preventing stream processing overload
-- [ETL](@/glossary/etl.md) - Extract-Transform-Load pattern, often implemented as streaming pipeline
-- [Event Sourcing](@/glossary/event-sourcing.md) - Event-based state management complementing stream processing
-- [LiveView](@/glossary/liveview.md) - Real-time UI consuming processed stream data
-- [PubSub](@/glossary/pubsub.md) - Internal message distribution bridging pipelines and consumers
-- [Shodan](@/glossary/shodan.md) - OSINT data source producing security event streams
-- [Censys](@/glossary/censys.md) - Internet asset data source feeding stream pipelines
-- [Observability](@/glossary/observability.md) - Monitoring infrastructure for stream pipeline health
+- [Data Pipeline](@/glossary/data-pipeline.md) -- General pipeline pattern including both batch and stream processing
+- [Broadway](@/glossary/broadway.md) -- Elixir library for concurrent stream processing with batching and backpressure
+- [GenStage](@/glossary/genstage.md) -- Demand-driven data exchange powering stream pipelines
+- [Backpressure](@/glossary/backpressure.md) -- Flow control preventing stream processing overload
+- [ETL](@/glossary/etl.md) -- Extract-Transform-Load pattern, often implemented as streaming pipeline
+- [Event Sourcing](@/glossary/event-sourcing.md) -- Event-based state management complementing stream processing
+- [LiveView](@/glossary/liveview.md) -- Real-time UI consuming processed stream data
+- [PubSub](@/glossary/pubsub.md) -- Internal message distribution bridging pipelines and consumers
+- [Telemetry](@/glossary/telemetry.md) -- Observability infrastructure for pipeline health monitoring
+- [Observability](@/glossary/observability.md) -- Monitoring infrastructure for stream pipeline health
+- [GenServer](@/glossary/genserver.md) -- Process model underlying GenStage producers and consumers
+- [Process Isolation](@/glossary/process-isolation.md) -- BEAM property enabling independent pipeline stage failures
 
 ## See Also
 
-- [Architecture](@/architecture/_index.md) - Streaming architecture patterns and pipeline topology
-- [Technologies](@/technologies/_index.md) - Stream processing stack and library ecosystem
-- [Apps](@/apps/_index.md) - Prismatic applications implementing stream processing pipelines
+- [Architecture](@/architecture/_index.md) -- Streaming architecture patterns and pipeline topology
+- [Technologies](@/technologies/_index.md) -- Stream processing stack and library ecosystem
+- [Apps](@/apps/_index.md) -- Prismatic applications implementing stream processing pipelines
 
 ---
 
 ## Connect & Contribute
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

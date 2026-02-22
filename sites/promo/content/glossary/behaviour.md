@@ -3,17 +3,40 @@ title = "Behaviour"
 weight = 42
 [extra]
 category = "elixir"
-description = "Elixir callback specification for polymorphic module contracts"
-related_terms = ["protocol", "genserver", "otp", "adapter-pattern", "sparkline", "dialyzer", "typespec", "supervisor"]
+description = "Elixir callback specification for polymorphic module contracts enabling compile-time verified pluggable architectures"
+related_terms = ["protocol", "genserver", "otp", "adapter-pattern", "sparkline", "dialyzer", "typespec", "supervisor", "broadway", "plug", "process-isolation", "let-it-crash"]
+keywords = ["Elixir behaviour callback", "OTP behaviour pattern", "module contract specification", "@callback @impl", "behaviour vs protocol Elixir", "pluggable architecture Elixir", "compile-time verification", "adapter pattern behaviour"]
+tags = ["behaviour", "elixir", "otp", "contracts", "polymorphism", "compile-time-safety"]
+difficulty = "intermediate"
+audience = ["elixir-developers", "backend-engineers", "software-architects"]
+version = "2.0.0"
+last_updated = "2026-02-22"
+tldr = "Behaviours define module-level contracts via @callback declarations that implementing modules must satisfy, enabling pluggable architectures with compile-time and Dialyzer verification."
+prerequisites = ["basic-elixir", "modules", "typespecs"]
+use_cases = ["storage-adapters", "agent-contracts", "pipeline-stages", "registry-backends", "authentication-strategies"]
+platform_usage = "critical"
+platform_components = ["PrismaticStorage.Core", "PrismaticAgents.AgentBehaviour", "PrismaticSupervisor.Registry.Behaviour", "PrismaticOsint.Extractor", "PrismaticOsint.Transformer"]
+callback_count = "709+"
+quality_enforcement = "zero-violations"
+elixir_version = "1.19+"
+estimated_reading_time = "13 minutes"
 +++
 
-## Definition
+## Definition and Overview
 
 A Behaviour in Elixir is a module-level contract specification that defines a set of function signatures (callbacks) a conforming module must implement. Behaviours provide compile-time guarantees: when a module declares `@behaviour SomeBehaviour`, the compiler and [Dialyzer](@/glossary/dialyzer.md) verify that all required callbacks are implemented with the correct arity and type signatures. This mechanism enables polymorphism at the module level, where different modules can be used interchangeably as long as they satisfy the same behaviour contract.
 
 Behaviours serve a fundamentally different role from [protocols](@/glossary/protocol.md) in Elixir's type system. Protocols dispatch on the data type of their first argument (similar to type classes in Haskell or interfaces in Go), making them ideal for defining operations on different data shapes. Behaviours dispatch on the module itself, making them ideal for defining pluggable subsystem interfaces where the implementation is a module, not a data type. The choice between protocol and behaviour depends on whether "what varies" is the data (protocol) or the implementation strategy (behaviour).
 
-The OTP framework is built on behaviours: [GenServer](@/glossary/genserver.md), [Supervisor](@/glossary/supervisor.md), Application, GenStage, and Broadway all define behaviours that application modules implement. This architecture separates the generic (process lifecycle management, message handling boilerplate, fault tolerance) from the specific (business logic, domain rules, application state). Custom behaviours extend this principle to domain-specific contracts, enabling the same separation of generic infrastructure from specific implementation across the entire platform.
+The [OTP](@/glossary/otp.md) framework is built on behaviours: [GenServer](@/glossary/genserver.md), [Supervisor](@/glossary/supervisor.md), Application, GenStage, and Broadway all define behaviours that application modules implement. This architecture separates the generic (process lifecycle management, message handling boilerplate, fault tolerance) from the specific (business logic, domain rules, application state). Custom behaviours extend this principle to domain-specific contracts, enabling the same separation of generic infrastructure from specific implementation across the entire platform.
+
+## Historical Context and Design Rationale
+
+The behaviour mechanism in Erlang predates Elixir by decades, originating in the earliest OTP libraries developed at Ericsson. The gen_server, gen_event, and supervisor modules were the first behaviours, encoding common patterns observed in telephone switching software into reusable, well-tested abstractions.
+
+The design rationale is rooted in a key insight from Ericsson's experience: the majority of bugs in concurrent systems occurred not in business logic but in infrastructure code -- process loops, message handling, timeout management, and error recovery. By extracting infrastructure into behaviours, these bug-prone concerns were written once, tested exhaustively, and reused across thousands of modules. Application developers focused exclusively on callbacks containing business logic, dramatically reducing the surface area for concurrency bugs.
+
+Elixir inherited and enhanced the behaviour mechanism with several improvements: `@callback` declarations use the same typespec syntax as `@spec`, making callback signatures self-documenting; `@impl` annotations enable compile-time verification that a function is indeed a callback implementation; and `@optional_callbacks` explicitly marks callbacks that may be omitted, replacing the implicit convention of providing default implementations.
 
 ## Anatomy of a Behaviour
 
@@ -23,7 +46,11 @@ A behaviour is defined in a module using `@callback` attributes and consumed by 
 
 ```elixir
 defmodule PrismaticAgents.AgentBehaviour do
-  @moduledoc "Contract for all Prismatic AIAD agents."
+  @moduledoc """
+  Contract for all Prismatic AIAD agents.
+  Defines the interface that every agent implementation must satisfy.
+  Used across all 530+ agents in the platform.
+  """
 
   @type agent_id :: binary()
   @type context :: map()
@@ -54,9 +81,14 @@ end
 
 ```elixir
 defmodule PrismaticAgents.SecurityScanner do
+  @moduledoc """
+  Security scanning agent implementing the AgentBehaviour contract.
+  Performs port scanning, TLS analysis, and vulnerability detection.
+  """
+
   @behaviour PrismaticAgents.AgentBehaviour
 
-  @impl true
+  @impl PrismaticAgents.AgentBehaviour
   def init(config) do
     {:ok, %{
       scan_targets: config.targets,
@@ -65,7 +97,7 @@ defmodule PrismaticAgents.SecurityScanner do
     }}
   end
 
-  @impl true
+  @impl PrismaticAgents.AgentBehaviour
   def execute(context, state) do
     findings =
       state.scan_targets
@@ -75,7 +107,7 @@ defmodule PrismaticAgents.SecurityScanner do
     {:ok, %{findings: findings, scanned_at: DateTime.utc_now()}}
   end
 
-  @impl true
+  @impl PrismaticAgents.AgentBehaviour
   def metadata do
     %{
       name: "security-scanner",
@@ -91,7 +123,7 @@ end
 
 ## @callback Declarations
 
-The `@callback` attribute defines the function signature that implementing modules must provide. It uses the same typespec syntax as `@spec` but declares an expectation rather than a description.
+The `@callback` attribute defines the function signature that implementing modules must provide. It uses the same [typespec](@/glossary/typespec.md) syntax as `@spec` but declares an expectation rather than a description.
 
 | Attribute | Purpose | Enforcement |
 |-----------|---------|-------------|
@@ -103,7 +135,12 @@ The `@callback` attribute defines the function signature that implementing modul
 
 ```elixir
 defmodule PrismaticStorage.Core do
-  # Simple callback
+  @moduledoc """
+  Core storage behaviour defining the contract for all storage adapters.
+  Implemented by ETS, Ecto, Meilisearch, Redis, and KuzuDB adapters.
+  """
+
+  # Simple callback with union return type
   @callback get(key :: binary()) :: {:ok, term()} | {:ok, nil} | {:error, term()}
 
   # Callback with complex return type
@@ -113,6 +150,14 @@ defmodule PrismaticStorage.Core do
   # Callback with guard-like type constraints
   @callback bulk_put(entries :: [{binary(), term()}], opts :: keyword()) ::
     {:ok, non_neg_integer()} | {:error, term()}
+
+  # Callback returning structured data
+  @callback health_check() :: {:ok, %{status: :healthy | :degraded, latency_ms: non_neg_integer()}}
+
+  # Optional callback for adapters supporting transactions
+  @callback transaction((-> term())) :: {:ok, term()} | {:error, term()}
+
+  @optional_callbacks [transaction: 1]
 end
 ```
 
@@ -162,11 +207,13 @@ warning: function init/1 required by behaviour PrismaticAgents.AgentBehaviour
   is not implemented (in module PrismaticAgents.SecurityScanner)
 ```
 
+With `--warnings-as-errors` (enforced across all Prismatic apps), this warning becomes a compilation error, preventing incomplete implementations from entering the codebase.
+
 ### Dialyzer Verification
 
-[Dialyzer](@/glossary/dialyzer.md) goes further, verifying that the implementation's [typespec](@/glossary/typespec.md) is compatible with the callback's declared type.
+[Dialyzer](@/glossary/dialyzer.md) goes further, verifying that the implementation's typespec is compatible with the callback's declared type.
 
-```
+```elixir
 # This would be caught by Dialyzer:
 @impl true
 def get(key, _opts) do
@@ -191,7 +238,7 @@ The OTP framework defines the foundational behaviours that underpin the Prismati
 |-----------|---------|---------------|-----------------|
 | **GenServer** | Stateful server process | `init/1`, `handle_call/3`, `handle_cast/2`, `handle_info/2` | Agents, registries, coordinators |
 | **Supervisor** | Process supervision | `init/1` (child specs) | Application trees, pool supervisors |
-| **Application** | OTP application lifecycle | `start/2`, `stop/1` | 89 umbrella app entry points |
+| **Application** | OTP application lifecycle | `start/2`, `stop/1` | 115 umbrella app entry points |
 | **GenStage** | Demand-driven data exchange | `init/1`, `handle_demand/2`, `handle_events/3` | Stream processing pipelines |
 | **Broadway** | Production data pipelines | `handle_message/3`, `handle_batch/4` | OSINT ETL, security feeds |
 | **Plug** | HTTP request processing | `init/1`, `call/2` | Middleware, authentication |
@@ -209,7 +256,7 @@ The `PrismaticStorage.Core` behaviour (detailed in [Adapter Pattern](@/glossary/
 
 ### Agent Behaviour
 
-The `PrismaticAgents.AgentBehaviour` defines the contract for all 434 AIAD agents across 14 domains. Every agent, from OSINT extractors to epistemic verifiers, implements this behaviour.
+The `PrismaticAgents.AgentBehaviour` defines the contract for all 530+ AIAD agents across 16 domains. Every agent, from OSINT extractors to epistemic verifiers, implements this behaviour.
 
 ### Registry Backend Behaviour
 
@@ -217,22 +264,52 @@ The `PrismaticSupervisor.Registry.Behaviour` defines the contract for process re
 
 ```elixir
 defmodule PrismaticSupervisor.Registry.Behaviour do
+  @moduledoc """
+  Contract for process registry backends.
+  Enables runtime switching between ETS (dev) and Horde (prod).
+  """
+
   @callback register(name :: term(), pid :: pid()) :: :ok | {:error, :already_registered}
   @callback lookup(name :: term()) :: {:ok, pid()} | {:error, :not_found}
   @callback unregister(name :: term()) :: :ok
   @callback list() :: [{term(), pid()}]
+  @callback count() :: non_neg_integer()
 end
 
-# Development: ETS-backed
+# Development: ETS-backed (single-node, fast)
 defmodule PrismaticSupervisor.Registry.ETS do
   @behaviour PrismaticSupervisor.Registry.Behaviour
-  # ... ETS implementation
+
+  @impl true
+  def register(name, pid) do
+    case :ets.insert_new(:registry, {name, pid}) do
+      true -> :ok
+      false -> {:error, :already_registered}
+    end
+  end
+
+  @impl true
+  def lookup(name) do
+    case :ets.lookup(:registry, name) do
+      [{^name, pid}] -> {:ok, pid}
+      [] -> {:error, :not_found}
+    end
+  end
+
+  @impl true
+  def unregister(name), do: :ets.delete(:registry, name) && :ok
+
+  @impl true
+  def list, do: :ets.tab2list(:registry)
+
+  @impl true
+  def count, do: :ets.info(:registry, :size)
 end
 
-# Production: Horde-backed (distributed)
+# Production: Horde-backed (distributed across cluster)
 defmodule PrismaticSupervisor.Registry.Horde do
   @behaviour PrismaticSupervisor.Registry.Behaviour
-  # ... Horde implementation
+  # ... Horde implementation with CRDT-based distributed registry
 end
 ```
 
@@ -242,15 +319,29 @@ Custom behaviours for OSINT pipeline stages ensure that extractors, transformers
 
 ```elixir
 defmodule PrismaticOsint.Extractor do
+  @moduledoc """
+  Behaviour for OSINT data extraction stages.
+  All OSINT providers implement this interface.
+  """
+
   @callback extract(query :: term(), opts :: keyword()) ::
     {:ok, %{source: atom(), records: [map()], extracted_at: DateTime.t()}} |
     {:error, term()}
 
   @callback supported_query_types() :: [atom()]
+
+  @callback rate_limit() :: %{requests_per_second: pos_integer(), burst: pos_integer()}
+
+  @optional_callbacks [rate_limit: 0]
 end
 
 defmodule PrismaticOsint.Transformer do
-  @callback transform(extraction_result :: map()) :: [map()]
+  @moduledoc """
+  Behaviour for OSINT data transformation stages.
+  Normalizes raw provider data into platform schema.
+  """
+
+  @callback transform(extraction_result :: map()) :: {:ok, [map()]} | {:error, term()}
   @callback output_schema() :: map()
 end
 ```
@@ -269,6 +360,7 @@ Understanding when to use behaviours versus protocols is critical for correct El
 | **Example** | Storage adapters, agent contracts | Encoding, string representation |
 | **Multiple impls per module** | Yes (module implements many behaviours) | No (one impl per type per protocol) |
 | **Runtime selection** | Via module reference | Via data type of argument |
+| **Extension** | Requires modifying implementing module | External to data type module |
 
 ```elixir
 # Behaviour: dispatch on module (which backend?)
@@ -280,12 +372,31 @@ Encoder.encode(%SecurityAsset{})  # Dispatches based on %SecurityAsset{} type
 Encoder.encode(%Vulnerability{})  # Different dispatch, same function name
 ```
 
+### Decision Guide
+
+Use a **behaviour** when:
+- You need pluggable implementations (storage backends, authentication strategies)
+- The implementation is selected at configuration time or startup
+- Multiple functions must be implemented together as a coherent contract
+- You want compile-time verification of the complete contract
+
+Use a **protocol** when:
+- Different data types need the same operation (encoding, serialization, display)
+- The operation is a single function, not a multi-function contract
+- Third-party code needs to extend the operation for new types
+- Dispatch depends on runtime data, not configuration
+
 ## Behaviour Composition
 
 Modules can implement multiple behaviours, composing contracts from different domains.
 
 ```elixir
 defmodule PrismaticAgents.EpistemicVerifier do
+  @moduledoc """
+  Agent that both runs as a GenServer process and satisfies
+  the AgentBehaviour and Transformer contracts simultaneously.
+  """
+
   @behaviour PrismaticAgents.AgentBehaviour
   @behaviour GenServer
   @behaviour PrismaticOsint.Transformer
@@ -303,7 +414,6 @@ defmodule PrismaticAgents.EpistemicVerifier do
   # Agent callbacks
   @impl PrismaticAgents.AgentBehaviour
   def execute(context, state) do
-    # Epistemic verification logic
     {:ok, verify_claims(context, state)}
   end
 
@@ -315,10 +425,53 @@ defmodule PrismaticAgents.EpistemicVerifier do
 
   # Transformer callbacks
   @impl PrismaticOsint.Transformer
-  def transform(data), do: normalize_for_verification(data)
+  def transform(data), do: {:ok, normalize_for_verification(data)}
 
   @impl PrismaticOsint.Transformer
   def output_schema, do: %{verified: :boolean, confidence: :float}
+end
+```
+
+## Default Implementations with __using__
+
+Behaviours can provide default implementations through `__using__/1` macros, reducing boilerplate in implementing modules:
+
+```elixir
+defmodule PrismaticAgents.AgentBehaviour do
+  @callback init(map()) :: {:ok, term()} | {:error, term()}
+  @callback execute(map(), term()) :: {:ok, term()} | {:error, term()}
+  @callback metadata() :: map()
+  @callback terminate(term(), term()) :: :ok
+
+  @optional_callbacks [terminate: 2]
+
+  defmacro __using__(_opts) do
+    quote do
+      @behaviour PrismaticAgents.AgentBehaviour
+
+      # Default terminate implementation
+      @impl PrismaticAgents.AgentBehaviour
+      def terminate(_reason, _state), do: :ok
+
+      defoverridable terminate: 2
+    end
+  end
+end
+
+# Implementing module gets default terminate/2 for free
+defmodule PrismaticAgents.SimpleAgent do
+  use PrismaticAgents.AgentBehaviour
+
+  @impl PrismaticAgents.AgentBehaviour
+  def init(config), do: {:ok, config}
+
+  @impl PrismaticAgents.AgentBehaviour
+  def execute(_ctx, state), do: {:ok, state}
+
+  @impl PrismaticAgents.AgentBehaviour
+  def metadata, do: %{name: "simple", tier: :l4, domain: :utility, capabilities: []}
+
+  # terminate/2 inherited from default implementation
 end
 ```
 
@@ -336,30 +489,77 @@ The Prismatic Platform enforces behaviour usage through multiple quality gates.
 
 The `--warnings-as-errors` flag ensures that a missing behaviour callback implementation prevents compilation entirely, catching contract violations at the earliest possible moment.
 
+## Testing Behaviours
+
+Behaviours enable contract testing, where a single test module validates any implementation of the behaviour:
+
+```elixir
+defmodule PrismaticStorage.AdapterContractTest do
+  @moduledoc """
+  Shared contract test for all storage adapter implementations.
+  Any module implementing PrismaticStorage.Core must pass these tests.
+  """
+
+  defmacro __using__(opts) do
+    adapter = Keyword.fetch!(opts, :adapter_module)
+
+    quote do
+      use ExUnit.Case, async: true
+
+      @adapter unquote(adapter)
+
+      test "get returns {:ok, nil} for missing key" do
+        assert {:ok, nil} = @adapter.get("nonexistent-key")
+      end
+
+      test "put and get round-trip" do
+        assert :ok = @adapter.put("test-key", "test-value")
+        assert {:ok, "test-value"} = @adapter.get("test-key")
+      end
+
+      test "bulk_put returns count of inserted entries" do
+        entries = [{"k1", "v1"}, {"k2", "v2"}, {"k3", "v3"}]
+        assert {:ok, 3} = @adapter.bulk_put(entries, [])
+      end
+
+      test "health_check returns structured status" do
+        assert {:ok, %{status: status}} = @adapter.health_check()
+        assert status in [:healthy, :degraded]
+      end
+    end
+  end
+end
+
+# Usage in specific adapter test
+defmodule PrismaticStorage.ETS.Test do
+  use PrismaticStorage.AdapterContractTest, adapter_module: PrismaticStorage.ETS
+end
+```
+
 ## Related Terms
 
-- [Protocol](@/glossary/protocol.md) - Type-based dispatch complementing module-based behaviours
-- [GenServer](@/glossary/genserver.md) - Core OTP behaviour for stateful server processes
-- [Supervisor](@/glossary/supervisor.md) - OTP behaviour for process supervision and fault tolerance
-- [Adapter Pattern](@/glossary/adapter-pattern.md) - Storage pattern using behaviours for backend contracts
-- [Dialyzer](@/glossary/dialyzer.md) - Static analysis tool verifying behaviour compliance
-- [Typespec](@/glossary/typespec.md) - Type annotations used in `@callback` definitions
-- [Sparkline](@/glossary/sparkline.md) - Contract-locked system relying on behaviour-based interfaces
-- [Plug](@/glossary/plug.md) - HTTP middleware behaviour for composable request processing
-- [Broadway](@/glossary/broadway.md) - Data pipeline behaviour for concurrent stream processing
-- [Process Isolation](@/glossary/process-isolation.md) - BEAM property enabling independent behaviour implementations
+- [Protocol](@/glossary/protocol.md) -- Type-based dispatch complementing module-based behaviours
+- [GenServer](@/glossary/genserver.md) -- Core OTP behaviour for stateful server processes
+- [Supervisor](@/glossary/supervisor.md) -- OTP behaviour for process supervision and [fault tolerance](@/glossary/fault-tolerance.md)
+- [Adapter Pattern](@/glossary/adapter-pattern.md) -- Storage pattern using behaviours for backend contracts
+- [Dialyzer](@/glossary/dialyzer.md) -- Static analysis tool verifying behaviour compliance
+- [Typespec](@/glossary/typespec.md) -- Type annotations used in `@callback` definitions
+- [Plug](@/glossary/plug.md) -- HTTP middleware behaviour for composable request processing
+- [Broadway](@/glossary/broadway.md) -- Data pipeline behaviour for concurrent stream processing
+- [Process Isolation](@/glossary/process-isolation.md) -- BEAM property enabling independent behaviour implementations
+- [Let It Crash](@/glossary/let-it-crash.md) -- Philosophy enabled by behaviour-based supervision
 
 ## See Also
 
-- [Architecture](@/architecture/_index.md) - Platform architecture overview and behaviour-based contracts
-- [Technologies](@/technologies/_index.md) - Technology stack details and OTP behaviour usage
-- [Agents](@/agents/_index.md) - Agent specifications implementing PrismaticAgents.AgentBehaviour
+- [Architecture](@/architecture/_index.md) -- Platform architecture overview and behaviour-based contracts
+- [Technologies](@/technologies/_index.md) -- Technology stack details and OTP behaviour usage
+- [Agents](@/agents/_index.md) -- Agent specifications implementing PrismaticAgents.AgentBehaviour
 
 ---
 
 ## Connect & Contribute
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

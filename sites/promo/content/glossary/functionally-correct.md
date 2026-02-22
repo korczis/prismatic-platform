@@ -17,6 +17,13 @@ related_terms = ["quality-gates", "formal-verification", "property-based-testing
 platforms = ["prismatic-platform", "elixir-otp"]
 audience = ["engineers", "architects", "quality-leads"]
 prerequisite_knowledge = ["elixir", "testing", "type-systems"]
+technical_level = "advanced"
+domain_category = "Software Quality Engineering"
+implementation_status = "production"
+authority_level = "platform-wide"
+keywords = ["functional correctness", "Hoare logic", "property-based testing", "formal verification", "correctness by construction", "invariants", "specifications"]
+learning_path = ["testing", "typespec", "property-based-testing", "formal-verification", "functionally-correct"]
+stability_level = "stable"
 +++
 
 ## Definition
@@ -412,4 +419,9 @@ Functional correctness connects to numerous concepts across the Prismatic Platfo
 
 ---
 
-**Connect & Contribute**: Built by [Tomas Korcak (korczis)](https://github.com/korczis) as part of the [Prismatic Platform](https://github.com/korczis/prismatic-platform). Licensed under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE). Contributions welcome via [GitHub Issues](https://github.com/korczis/prismatic-platform/issues) and [Pull Requests](https://github.com/korczis/prismatic-platform/pulls).
+## Connect & Contribute
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

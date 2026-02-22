@@ -3,15 +3,44 @@ title = "DNS Enumeration"
 weight = 24
 [extra]
 category = "intelligence"
-description = "Systematic discovery of DNS records to map an organization's infrastructure"
-related_terms = ["easm", "osint", "attack-surface", "censys", "shodan", "penetration-testing"]
+description = "Systematic discovery of DNS records to map an organization's digital infrastructure through forward lookups, subdomain brute-forcing, zone transfers, reverse DNS, and passive DNS database queries"
+related_app = "prismatic_perimeter"
+platform_layer = "intelligence"
+difficulty = "intermediate"
+domain = "reconnaissance"
+stability = "stable"
+since_version = "0.8.0"
+elixir_module = "PrismaticPerimeter.DNS.SubdomainEnumerator"
+otp_compliant = true
+tags = ["DNS", "subdomain-discovery", "AXFR", "brute-force", "passive-DNS", "reconnaissance", "infrastructure-mapping", "EASM", "SPF", "DKIM", "DMARC", "DNSSEC", "CAA"]
+related_terms = ["easm", "osint", "attack-surface", "censys", "shodan", "penetration-testing", "certificate-transparency", "security-rating", "nis2", "threat-intelligence"]
+date_created = "2025-07-20"
+date_updated = "2026-02-22"
+use_cases = ["attack surface discovery", "subdomain takeover detection", "email security assessment", "cloud provider identification", "compliance verification", "infrastructure change detection"]
+compliance_frameworks = ["NIS2", "ZKB"]
+performance_impact = "low"
+dependencies = ["easm", "certificate-transparency"]
+dns_record_types = ["A", "AAAA", "CNAME", "MX", "TXT", "NS", "SRV", "SOA", "CAA", "DNSKEY", "TLSA", "PTR"]
+techniques = ["forward-lookup", "subdomain-brute-force", "zone-transfer", "reverse-DNS", "passive-DNS", "CT-log-mining", "cache-snooping"]
 +++
 
 ## Definition
 
-DNS enumeration is a reconnaissance technique that systematically queries the Domain Name System to discover an organization's digital infrastructure. It encompasses subdomain brute-forcing, zone transfer attempts (AXFR), reverse DNS lookups, DNS record type enumeration (A, AAAA, CNAME, MX, TXT, NS, SRV, SOA, CAA, DNSKEY, TLSA), passive DNS database queries, and certificate transparency log mining. The technique reveals hostnames, mail servers, service endpoints, cloud provider usage, content delivery networks, and security configurations (SPF, DKIM, DMARC, DNSSEC, CAA) that collectively map an organization's digital footprint. DNS enumeration is a foundational capability in External Attack Surface Management (EASM) and Open Source Intelligence (OSINT) operations.
+DNS enumeration is a reconnaissance technique that systematically queries the Domain Name System to discover an organization's digital infrastructure. It encompasses subdomain brute-forcing, zone transfer attempts (AXFR), reverse DNS lookups, DNS record type enumeration (A, AAAA, CNAME, MX, TXT, NS, SRV, SOA, CAA, DNSKEY, TLSA), passive DNS database queries, and [certificate transparency](@/glossary/certificate-transparency.md) log mining. The technique reveals hostnames, mail servers, service endpoints, cloud provider usage, content delivery networks, and security configurations (SPF, DKIM, DMARC, DNSSEC, CAA) that collectively map an organization's digital footprint. DNS enumeration is a foundational capability in [External Attack Surface Management (EASM)](@/glossary/easm.md) and [Open Source Intelligence (OSINT)](@/glossary/osint.md) operations.
 
-Unlike port scanning or vulnerability assessment, DNS enumeration operates at the naming layer of the internet, discovering what exists before probing how it is configured. This makes it the natural first step in any reconnaissance workflow: you must know what assets exist before you can assess their security posture.
+Unlike port scanning or vulnerability assessment, DNS enumeration operates at the naming layer of the internet, discovering what exists before probing how it is configured. This makes it the natural first step in any reconnaissance workflow: you must know what assets exist before you can assess their security posture. The DNS layer is particularly valuable because it is designed to be publicly queryable -- organizations cannot hide their DNS records without breaking the services those records support.
+
+Within the Prismatic Platform, DNS enumeration is the first stage of the Prismatic Perimeter's EASM asset discovery pipeline, feeding subdomain inventories and security configuration assessments into the security rating engine.
+
+## Historical Context
+
+DNS enumeration as a security practice has evolved alongside the Domain Name System itself. The early internet (1980s-1990s) relied on simple forward lookups and zone transfers for legitimate administrative purposes. Zone transfers (AXFR), designed for DNS replication between authoritative servers, were widely available without access controls, making it trivial to download an organization's entire DNS zone file.
+
+As organizations recognized the security implications of unrestricted zone transfers in the late 1990s, most disabled AXFR for external requesters. This drove the development of alternative enumeration techniques: subdomain brute-forcing emerged in the early 2000s, passive DNS databases became available in the mid-2000s (Farsight Security's DNSDB, VirusTotal), and Certificate Transparency logs provided a new discovery vector starting in 2013.
+
+The modern DNS enumeration landscape (2020s) combines multiple techniques simultaneously for comprehensive coverage. No single technique provides complete visibility, but the combination of active brute-forcing, passive DNS history, CT log mining, and search engine dorking approaches comprehensive coverage for most organizations' external infrastructure.
+
+Tools like Amass (OWASP), Subfinder, DNSRecon, and Fierce have made DNS enumeration accessible to security practitioners, while cloud-native scanning platforms like [Censys](@/glossary/censys.md) and [Shodan](@/glossary/shodan.md) have incorporated DNS data into their broader internet scanning datasets. The Prismatic Platform integrates these capabilities natively in Elixir, combining them with OTP's concurrency model for high-performance parallel enumeration.
 
 ## Overview
 
@@ -48,6 +77,7 @@ Each DNS record type reveals different aspects of an organization's infrastructu
 | **CAA** | Certificate Authority Authorization | Which CAs can issue certificates for the domain |
 | **PTR** | Reverse DNS mapping | Hostname discovery from IP addresses |
 | **DNSKEY / DS** | DNSSEC signing keys | DNSSEC deployment status and chain of trust |
+| **TLSA** | DANE TLS authentication | Certificate pinning via DNS |
 
 ### Subdomain Discovery Techniques
 
@@ -58,6 +88,10 @@ defmodule PrismaticPerimeter.DNS.SubdomainEnumerator do
   @moduledoc """
   Multi-technique subdomain discovery combining brute-force,
   certificate transparency, and passive DNS sources.
+
+  Runs multiple discovery techniques in parallel using OTP's
+  Task.async_stream for maximum throughput while respecting
+  rate limits on target nameservers.
   """
 
   @type discovery_result :: %{
@@ -121,7 +155,13 @@ defmodule PrismaticPerimeter.DNS.SubdomainEnumerator do
   defp resolve_subdomain(fqdn) do
     case :inet_res.lookup(to_charlist(fqdn), :in, :a) do
       [] -> {:error, :nxdomain}
-      ips -> {:ok, %{subdomain: fqdn, resolved_ips: Enum.map(ips, &:inet.ntoa/1), source: :brute_force}}
+      ips ->
+        {:ok, %{
+          subdomain: fqdn,
+          resolved_ips: Enum.map(ips, &to_string(:inet.ntoa(&1))),
+          source: :brute_force,
+          first_seen: DateTime.utc_now()
+        }}
     end
   end
 
@@ -129,6 +169,126 @@ defmodule PrismaticPerimeter.DNS.SubdomainEnumerator do
     results
     |> Enum.uniq_by(& &1.subdomain)
     |> Enum.sort_by(& &1.subdomain)
+  end
+
+  defp resolve_all(results) do
+    Enum.map(results, fn result ->
+      case result do
+        %{resolved_ips: []} -> resolve_and_update(result)
+        _ -> result
+      end
+    end)
+  end
+
+  defp resolve_and_update(result) do
+    case :inet_res.lookup(to_charlist(result.subdomain), :in, :a) do
+      [] -> result
+      ips -> %{result | resolved_ips: Enum.map(ips, &to_string(:inet.ntoa(&1)))}
+    end
+  end
+
+  defp default_wordlist do
+    ~w(www mail ftp ssh vpn admin dev staging test api app cdn static assets
+       portal webmail mx ns dns backup db database intranet wiki blog shop
+       store cart checkout payment gateway sso auth login oauth internal
+       monitoring grafana prometheus kibana elastic jenkins ci cd deploy
+       stage preview demo sandbox lab beta alpha)
+  end
+end
+```
+
+### Dangling CNAME Detection
+
+Dangling CNAMEs represent one of the most exploitable findings from DNS enumeration. When a CNAME record points to a decommissioned cloud service, an attacker can claim that service endpoint and serve content under the organization's domain:
+
+```elixir
+defmodule PrismaticPerimeter.DNS.DanglingCNAME do
+  @moduledoc """
+  Detects dangling CNAME records that indicate potential
+  subdomain takeover vulnerabilities.
+
+  A CNAME is dangling when it points to an external service
+  (S3 bucket, Azure app, Heroku instance, GitHub Pages) that
+  no longer exists or is unclaimed. An attacker can register
+  the target service and serve arbitrary content under the
+  organization's domain.
+  """
+
+  @cloud_patterns [
+    {~r/\.s3\.amazonaws\.com$/, :aws_s3},
+    {~r/\.s3-website[.-]/, :aws_s3_website},
+    {~r/\.azurewebsites\.net$/, :azure},
+    {~r/\.cloudapp\.azure\.com$/, :azure},
+    {~r/\.herokuapp\.com$/, :heroku},
+    {~r/\.github\.io$/, :github_pages},
+    {~r/\.netlify\.app$/, :netlify},
+    {~r/\.vercel\.app$/, :vercel},
+    {~r/\.firebaseapp\.com$/, :firebase},
+    {~r/\.elasticbeanstalk\.com$/, :aws_eb}
+  ]
+
+  @type takeover_finding :: %{
+    subdomain: String.t(),
+    cname_target: String.t(),
+    provider: atom(),
+    risk: :high | :medium | :low,
+    verified: boolean()
+  }
+
+  @spec detect(String.t(), [String.t()]) :: {:ok, [takeover_finding()]} | {:error, term()}
+  def detect(domain, subdomains) do
+    findings =
+      subdomains
+      |> Task.async_stream(&check_cname/1, max_concurrency: 20, timeout: 10_000)
+      |> Enum.flat_map(fn
+        {:ok, {:ok, finding}} -> [finding]
+        _ -> []
+      end)
+
+    {:ok, findings}
+  end
+
+  defp check_cname(subdomain) do
+    case :inet_res.lookup(to_charlist(subdomain), :in, :cname) do
+      [] ->
+        {:error, :no_cname}
+
+      [cname_target | _] ->
+        target = to_string(cname_target)
+        case identify_provider(target) do
+          nil -> {:error, :not_cloud_service}
+          provider -> verify_dangling(subdomain, target, provider)
+        end
+    end
+  end
+
+  defp identify_provider(cname_target) do
+    Enum.find_value(@cloud_patterns, fn {pattern, provider} ->
+      if Regex.match?(pattern, cname_target), do: provider
+    end)
+  end
+
+  defp verify_dangling(subdomain, target, provider) do
+    case :inet_res.lookup(to_charlist(target), :in, :a) do
+      [] ->
+        {:ok, %{
+          subdomain: subdomain,
+          cname_target: target,
+          provider: provider,
+          risk: :high,
+          verified: true
+        }}
+
+      _ips ->
+        # Target resolves but may still be unclaimed
+        {:ok, %{
+          subdomain: subdomain,
+          cname_target: target,
+          provider: provider,
+          risk: :medium,
+          verified: false
+        }}
+    end
   end
 end
 ```
@@ -142,6 +302,10 @@ defmodule PrismaticPerimeter.DNS.SecurityAnalyzer do
   @moduledoc """
   Analyzes DNS records for security configuration assessment.
   Evaluates SPF, DKIM, DMARC, DNSSEC, and CAA deployment.
+
+  Each security control is assessed independently and contributes
+  to a weighted DNS hygiene score (0-100) that feeds into the
+  overall EASM security rating.
   """
 
   @type security_assessment :: %{
@@ -188,20 +352,63 @@ defmodule PrismaticPerimeter.DNS.SecurityAnalyzer do
       if condition, do: acc + weight, else: acc
     end)
   end
+
+  defp analyze_spf(txt_records) do
+    spf_record = Enum.find(txt_records, &String.starts_with?(&1, "v=spf1"))
+
+    cond do
+      is_nil(spf_record) -> :missing
+      String.contains?(spf_record, "+all") -> :weak
+      String.contains?(spf_record, "~all") -> :weak
+      true -> :configured
+    end
+  end
+
+  defp analyze_dkim(domain) do
+    # Check common DKIM selector prefixes
+    selectors = ~w(default google selector1 selector2 k1 dkim)
+
+    if Enum.any?(selectors, fn sel ->
+      case query_txt("#{sel}._domainkey.#{domain}") do
+        {:ok, records} -> Enum.any?(records, &String.contains?(&1, "v=DKIM1"))
+        _ -> false
+      end
+    end) do
+      :configured
+    else
+      :missing
+    end
+  end
+
+  defp analyze_dmarc(domain) do
+    case query_txt("_dmarc.#{domain}") do
+      {:ok, records} ->
+        dmarc = Enum.find(records, &String.starts_with?(&1, "v=DMARC1"))
+
+        cond do
+          is_nil(dmarc) -> :missing
+          String.contains?(dmarc, "p=none") -> :monitoring_only
+          true -> :configured
+        end
+
+      _ ->
+        :missing
+    end
+  end
 end
 ```
 
 ## Implementation in Prismatic Platform
 
-DNS enumeration is a core capability within Prismatic Perimeter's EASM asset discovery pipeline. The platform performs automated DNS record discovery across all standard record types, identifying subdomains, mail infrastructure, and service endpoints for target organizations.
+DNS enumeration is a core capability within Prismatic Perimeter's [EASM](@/glossary/easm.md) asset discovery pipeline. The platform performs automated DNS record discovery across all standard record types, identifying subdomains, mail infrastructure, and service endpoints for target organizations.
 
 The discovery pipeline operates in three phases:
 
-1. **Passive Collection**: Certificate Transparency logs, passive DNS databases, and search engine indices are queried for known subdomains and historical records without sending any traffic to the target.
+1. **Passive Collection**: [Certificate Transparency](@/glossary/certificate-transparency.md) logs, passive DNS databases, and search engine indices are queried for known subdomains and historical records without sending any traffic to the target.
 
 2. **Active Enumeration**: Targeted DNS queries enumerate all record types for discovered domains and attempt subdomain brute-forcing with curated wordlists optimized for common naming patterns.
 
-3. **Security Assessment**: Discovered DNS configurations are evaluated against security best practices, with results feeding into the A-F security rating calculation.
+3. **Security Assessment**: Discovered DNS configurations are evaluated against security best practices, with results feeding into the A-F [security rating](@/glossary/security-rating.md) calculation.
 
 | Pipeline Stage | Data Source | Output |
 |---------------|-------------|--------|
@@ -214,11 +421,24 @@ The discovery pipeline operates in three phases:
 
 Results feed into the security rating engine, where DNS hygiene factors (DNSSEC deployment, SPF/DKIM/DMARC configuration, dangling CNAMEs, zone transfer exposure) contribute to the A-F grade calculation.
 
+## Wordlist Strategies
+
+The quality of subdomain brute-forcing is directly proportional to the quality of the wordlist. The Prismatic Platform uses a tiered wordlist approach:
+
+| Tier | Size | Speed | Coverage | Use Case |
+|------|------|-------|----------|----------|
+| **Quick** | 500 words | ~30s | Common patterns | Initial reconnaissance |
+| **Standard** | 5,000 words | ~5min | Good coverage | Standard EASM scans |
+| **Comprehensive** | 50,000 words | ~45min | Extensive | Deep-dive assessments |
+| **Custom** | Variable | Variable | Target-specific | Industry-specific patterns |
+
+Custom wordlists incorporate industry-specific naming patterns (e.g., healthcare organizations commonly use patterns like `ehr`, `epic`, `cerner`; financial institutions use `swift`, `trading`, `compliance`) and are augmented with permutation techniques that combine discovered subdomains with common suffixes.
+
 ## Comparison with Alternatives
 
 | Tool/Approach | Strengths | Weaknesses | Integration |
 |--------------|-----------|------------|-------------|
-| **Prismatic Perimeter DNS** | Integrated with EASM pipeline, Elixir native | Platform-specific | Native |
+| **Prismatic Perimeter DNS** | Integrated with EASM pipeline, Elixir native, OTP concurrency | Platform-specific | Native |
 | **Amass (OWASP)** | Comprehensive, many data sources | External tool, Go binary | Script integration |
 | **Subfinder** | Fast, passive-only option | Limited active capabilities | API integration |
 | **DNSRecon** | Full record enumeration | Python, slower at scale | Script integration |
@@ -239,6 +459,10 @@ Results feed into the security rating engine, where DNS hygiene factors (DNSSEC 
 
 6. **Combine with Certificate Transparency**: CT logs provide a continuously updated source of subdomain intelligence that complements active enumeration, often revealing subdomains that brute-forcing misses.
 
+7. **Correlate with IP Intelligence**: Combine DNS resolution data with [Shodan](@/glossary/shodan.md) and [Censys](@/glossary/censys.md) data to enrich subdomain discoveries with service fingerprinting and vulnerability context.
+
+8. **Document Zone Transfer Results**: If zone transfers succeed, document the finding as a significant security misconfiguration. Zone transfers should be restricted to authorized secondary nameservers.
+
 ## Use Cases
 
 - **Attack Surface Discovery**: Mapping all externally-visible subdomains, mail servers, and service endpoints for a target organization as the first step in EASM assessment.
@@ -249,21 +473,25 @@ Results feed into the security rating engine, where DNS hygiene factors (DNSSEC 
 
 - **Cloud Provider Identification**: Analyzing CNAME chains and IP address ranges to identify cloud providers, CDNs, and third-party services in use.
 
-- **Compliance Verification**: Assessing DNSSEC deployment, CAA record configuration, and DNS hygiene as part of NIS2 and ZKB compliance frameworks within Prismatic Perimeter.
+- **Compliance Verification**: Assessing DNSSEC deployment, CAA record configuration, and DNS hygiene as part of [NIS2](@/glossary/nis2.md) and ZKB compliance frameworks within Prismatic Perimeter.
 
-- **Infrastructure Change Detection**: Periodic re-enumeration detects new subdomains, decommissioned services, and configuration changes that alter the attack surface.
+- **Infrastructure Change Detection**: Periodic re-enumeration detects new subdomains, decommissioned services, and configuration changes that alter the [attack surface](@/glossary/attack-surface.md).
+
+- **Incident Response Support**: During security incidents, DNS enumeration helps identify the full scope of potentially affected infrastructure and discover related domains or services.
 
 ## Related Concepts
 
-- [EASM](@/glossary/easm.md) - Attack surface management framework using DNS enumeration for discovery
-- [OSINT](@/glossary/osint.md) - Open source intelligence discipline encompassing DNS reconnaissance
-- [Attack Surface](@/glossary/attack-surface.md) - Total exposure area that DNS enumeration helps quantify
-- [Shodan](@/glossary/shodan.md) - Internet scanner complementing DNS data with service fingerprinting
-- [Censys](@/glossary/censys.md) - Certificate and host scanner enriching DNS discovery results
-- [Security Rating](@/glossary/security-rating.md) - A-F grading system incorporating DNS hygiene scores
-- [Penetration Testing](@/glossary/penetration-testing.md) - Security assessment that begins with DNS enumeration
-- [NIS2](@/glossary/nis2.md) - EU compliance framework requiring attack surface visibility
-- [Threat Intelligence](@/glossary/threat-intelligence.md) - Intelligence feeds enriching DNS discovery results
+- [EASM](@/glossary/easm.md) -- Attack surface management framework using DNS enumeration for discovery
+- [OSINT](@/glossary/osint.md) -- Open source intelligence discipline encompassing DNS reconnaissance
+- [Attack Surface](@/glossary/attack-surface.md) -- Total exposure area that DNS enumeration helps quantify
+- [Certificate Transparency](@/glossary/certificate-transparency.md) -- Complementary passive discovery technique via CT logs
+- [Shodan](@/glossary/shodan.md) -- Internet scanner complementing DNS data with service fingerprinting
+- [Censys](@/glossary/censys.md) -- Certificate and host scanner enriching DNS discovery results
+- [Security Rating](@/glossary/security-rating.md) -- A-F grading system incorporating DNS hygiene scores
+- [Penetration Testing](@/glossary/penetration-testing.md) -- Security assessment that begins with DNS enumeration
+- [NIS2](@/glossary/nis2.md) -- EU compliance framework requiring attack surface visibility
+- [Threat Intelligence](@/glossary/threat-intelligence.md) -- Intelligence feeds enriching DNS discovery results
+- [Intelligence Fusion](@/glossary/intelligence-fusion.md) -- Multi-source correlation that includes DNS signals
 
 ---
 

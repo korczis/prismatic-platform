@@ -4,7 +4,28 @@ weight = 205
 
 [extra]
 category = "epistemic"
-description = "NABLA axiom requiring that contradictory signals be preserved rather than resolved, ensuring epistemic honesty in the knowledge pipeline."
+description = "NABLA axiom requiring that contradictory signals be preserved rather than resolved, ensuring epistemic honesty and information integrity in the knowledge pipeline"
+status = "active"
+author = "Tomas Korcak (korczis)"
+reading_time = "18 min"
+difficulty = "advanced"
+quality_score = 95
+technical_level = "expert"
+domain_category = "Epistemic Framework"
+tags = ["glossary", "epistemic", "nabla", "contradiction", "signal-preservation", "belief-graph", "paraconsistent-logic", "evidence-integrity"]
+related_concepts = ["paraconsistent logic", "epistemic honesty", "signal preservation", "cognitive dissonance", "belief graph integrity", "evidence-based reasoning", "information theory"]
+implementation_status = "production"
+authority_level = "L2-axiom"
+difficulty_rating = "advanced"
+prerequisites = ["nabla-infinity", "belief-graph", "signal-plurality", "confidence-scoring"]
+learning_path = ["epistemic-fundamentals", "nabla-axioms", "belief-graph-structure", "contradiction-handling", "paraconsistent-reasoning"]
+interactive_demos = ["/security", "/architecture"]
+code_examples = true
+external_resources = ["https://plato.stanford.edu/entries/logic-paraconsistent/", "https://en.wikipedia.org/wiki/Paraconsistent_logic"]
+version_introduced = "gen-5"
+stability_level = "stable"
+testing_scenarios = ["contradiction-detection-accuracy", "preservation-integrity-verification", "propagation-rule-validation", "burial-detection-test"]
+keywords = ["contradiction preservation", "paraconsistent logic", "epistemic honesty", "signal preservation", "NABLA axiom", "belief graph", "evidence integrity", "contradiction index"]
 related_terms = ["nabla-infinity", "signal-plurality", "belief-graph", "epistemic-robustness", "cherry-picking", "confidence-scoring", "qeve", "trinity-gate", "time-decay", "provenance-mandatory"]
 +++
 
@@ -109,6 +130,78 @@ Contradictions propagate through the belief graph according to strict rules:
 3. **Severity escalation**: If multiple contradictions affect the same hypothesis from independent evidence chains, the effective severity escalates
 4. **Visibility guarantee**: Every downstream consumer of a hypothesis is guaranteed to see all contradictions affecting that hypothesis (no structural hiding possible)
 
+## Technical Details
+
+The Prismatic Platform implements contradiction preservation through dedicated Elixir modules that enforce the axiom at the data structure level:
+
+```elixir
+defmodule PrismaticEpistemic.ContradictionManager do
+  @moduledoc """
+  Manages contradiction detection, classification, and preservation
+  within the belief graph. Enforces the NABLA Infinity Contradiction
+  Preservation axiom with E2 BLOCK enforcement.
+  """
+
+  @type severity :: :weak | :moderate | :strong
+  @type contradiction_type :: :direct | :inferential | :temporal
+
+  @type contradiction :: %{
+    id: String.t(),
+    contradicting_nodes: {String.t(), String.t()},
+    severity: severity(),
+    type: contradiction_type(),
+    detected_at: DateTime.t(),
+    resolution_status: :preserved | :resolved,
+    impact_scope: [String.t()],
+    provenance: map()
+  }
+
+  @spec detect_and_preserve(map(), map(), map()) ::
+          {:ok, contradiction()} | {:error, term()}
+  def detect_and_preserve(signal_a, signal_b, context) do
+    with {:ok, contradiction_type} <- classify_type(signal_a, signal_b),
+         {:ok, severity} <- assess_severity(signal_a, signal_b, contradiction_type),
+         {:ok, impact} <- compute_impact_scope(signal_a, signal_b, context) do
+      contradiction = %{
+        id: generate_contradiction_id(),
+        contradicting_nodes: {signal_a.id, signal_b.id},
+        severity: severity,
+        type: contradiction_type,
+        detected_at: DateTime.utc_now(),
+        resolution_status: :preserved,
+        impact_scope: impact,
+        provenance: build_provenance(signal_a, signal_b)
+      }
+
+      {:ok, contradiction}
+    end
+  end
+
+  @spec attempt_resolution(contradiction(), map()) ::
+          {:ok, :resolved, map()} | {:error, :insufficient_evidence}
+  def attempt_resolution(contradiction, new_evidence) do
+    if definitively_resolves?(contradiction, new_evidence) do
+      {:ok, :resolved, %{
+        contradiction_id: contradiction.id,
+        resolving_evidence: new_evidence.id,
+        resolved_at: DateTime.utc_now(),
+        resolution_provenance: new_evidence.provenance
+      }}
+    else
+      {:error, :insufficient_evidence}
+    end
+  end
+
+  defp definitively_resolves?(contradiction, evidence) do
+    evidence.confidence >= 0.95 and
+      evidence.signal_count >= 2 and
+      directly_addresses?(contradiction, evidence)
+  end
+end
+```
+
+The key design decision is that `attempt_resolution/2` requires genuinely new evidence with high confidence and signal plurality. Analyst judgment, authority override, or majority vote cannot resolve a contradiction -- only evidence can.
+
 ## Contradiction Severity Classification
 
 ### Weak Contradictions
@@ -184,6 +277,24 @@ In a typical M&A due diligence assessment, contradiction preservation produces r
 
 The preserved contradiction tells the analyst exactly what to investigate. The averaged score tells the analyst nothing.
 
+## Best Practices
+
+1. **Classify contradictions immediately upon detection.** When a contradiction is identified, assign it a severity level (weak, moderate, strong) and type (direct, inferential, temporal) before propagation. Unclassified contradictions are harder to reason about and more likely to be dismissed.
+
+2. **Annotate contradictions with investigation guidance.** Every contradiction node should include a brief annotation explaining what kind of investigation might resolve it. This transforms contradictions from confusing anomalies into actionable investigation directives.
+
+3. **Monitor the contradiction index trend, not just its value.** A rising contradiction index indicates increasing epistemic uncertainty across the system. This trend may reveal systematic issues (a source becoming unreliable, a methodology becoming outdated) that individual contradictions cannot reveal.
+
+4. **Distinguish temporal contradictions from logical ones.** A signal that was true last month but false today is not the same as two simultaneous signals that disagree. Temporal contradictions often resolve through [time decay](@/glossary/time-decay.md); logical contradictions require new evidence. Treating them identically leads to either premature resolution or unnecessary preservation.
+
+5. **Use contradiction density as a quality signal.** A region of the [belief graph](@/glossary/belief-graph.md) with unusually high contradiction density may indicate that the underlying domain model is flawed, the sources are unreliable, or the framing of the question needs revision. Contradiction density is diagnostic, not merely problematic.
+
+6. **Never optimize for contradiction reduction.** Reducing the number of contradictions is not a goal. Contradictions should resolve naturally through new evidence, not through algorithmic pressure to minimize them. Systems that optimize for fewer contradictions are systems that suppress inconvenient truths.
+
+7. **Preserve the resolution provenance.** When a contradiction is eventually resolved through new evidence, preserve the full resolution record: what evidence resolved it, when, and which side was disproven. This history is valuable for calibrating source reliability and methodology effectiveness.
+
+8. **Test contradiction propagation rules explicitly.** Write property-based tests that verify contradictions propagate correctly through the belief graph -- reaching all dependent hypotheses, not reaching independent ones, and escalating severity when multiple contradictions converge.
+
 ## Related Terms
 
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Parent epistemic framework defining this axiom
@@ -204,12 +315,14 @@ The preserved contradiction tells the analyst exactly what to investigate. The a
 
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
 - [Technologies](@/technologies/_index.md) -- Technology stack details
+- [Blue Team](@/glossary/blue-team.md) -- Defensive team that preserves contradictions in evidence synthesis
+- [OTP](@/glossary/otp.md) -- Process model underlying contradiction detection agents
 
 ---
 
 ## Connect & Contribute
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
