@@ -1201,12 +1201,11 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   defp update_prompt_in_library(prompt_id, field, value) do
     if Code.ensure_loaded?(Prismatic.Prompts) and
          function_exported?(Prismatic.Prompts, :update, 2) do
-      case Prismatic.Prompts.update(prompt_id, %{field => value}) do
+      case apply(Prismatic.Prompts, :update, [prompt_id, %{field => value}]) do
         {:ok, prompt} -> {:ok, prompt}
         {:error, reason} -> {:error, reason}
       end
     else
-      # Create local updates table if needed
       update_via_local_storage(:prompt, prompt_id, field, value)
     end
   end
@@ -1215,12 +1214,11 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   defp update_prompt_version_in_library(version_id, field, value) do
     if Code.ensure_loaded?(Prismatic.Prompts) and
          function_exported?(Prismatic.Prompts, :update_version, 2) do
-      case Prismatic.Prompts.update_version(version_id, %{field => value}) do
+      case apply(Prismatic.Prompts, :update_version, [version_id, %{field => value}]) do
         {:ok, version} -> {:ok, version}
         {:error, reason} -> {:error, reason}
       end
     else
-      # Create local updates table if needed
       update_via_local_storage(:prompt_version, version_id, field, value)
     end
   end
