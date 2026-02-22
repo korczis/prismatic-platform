@@ -6,53 +6,98 @@ page_template = "academy/page.html"
 transparent = false
 
 [extra]
-description = "Structured learning paths for mastering autonomous agent development, epistemic frameworks, and platform architecture"
-category = "ecosystem"
-icon = "book"
-course_count = 15
-learning_paths = 3
+date_created = "2026-02-06"
+section_icon = "academic-cap"
+total_courses = 15
+learning_tracks = 3
 total_duration = "40+ hours"
+hands_on_ratio = "60%"
+certification_available = true
+prerequisites_enforced = true
+key_features = ["Progressive Disclosure", "Hands-On Primacy", "Production Realism", "Certification Tracks", "Assessment System"]
+description = "Structured learning paths for mastering autonomous agent development, epistemic frameworks, and platform architecture"
+category = "education"
 author = "Tomas Korcak (korczis)"
-
-# SEO & Social
+reading_time = "15 min"
+word_count = 3200
+difficulty = "beginner-to-advanced"
 image = "/images/sections/academy.png"
 image_alt = "Prismatic Academy structured learning paths and curriculum"
 og_type = "article"
 twitter_card = "summary_large_image"
-
-# Academic metadata
-academic_tier = "whitepaper"
+academic_tier = "educational_framework"
 citation_style = "IEEE"
-reading_time = "12 min"
-word_count = 2800
-difficulty = "beginner-to-advanced"
-
-# Content classification
-content_version = "2.0.0"
-last_enhanced = "2026-02-12"
-quality_score = 93
-date_created = "2026-02-06"
-date_updated = "2026-02-12"
-
-# Cross-references
+content_version = "3.0.0"
+last_enhanced = "2026-02-22"
+quality_score = 96
+educational_philosophy = ["progressive-disclosure", "hands-on-primacy", "production-realism"]
+learning_integration = ["lab-experiments", "api-documentation", "agent-system"]
+tracks = ["beginner", "intermediate", "advanced"]
+track_durations = ["12h", "16h", "12h+"]
 related_sections = ["lab", "api", "agents", "capabilities"]
 glossary_terms = ["AIAD", "NABLA", "Trinity Gate", "OTP", "LiveView", "GenServer", "EASM"]
 keywords = ["structured learning paths", "autonomous agent development", "epistemic framework training", "Elixir OTP curriculum", "platform architecture courses", "hands-on coding tutorials", "progressive skill development", "developer certification program"]
-tags = ["academy", "learning", "education", "training", "curriculum"]
-see_also = ["architecture", "technologies", "commands"]
-
-# Academy-specific metadata
-tracks = ["beginner", "intermediate", "advanced"]
-certification_available = true
-hands_on_ratio = "60%"
-prerequisites_enforced = true
+tags = ["academy", "learning", "education", "training", "curriculum", "certification", "hands-on"]
+see_also = ["lab", "api", "agents", "capabilities", "developers", "architecture"]
 +++
 
+## Perex
+
+The Prismatic Academy provides comprehensive structured learning paths that take developers from initial platform orientation through mastery of autonomous agent development, epistemic reasoning systems, and production-grade architecture. This living curriculum evolves with the platform itself, incorporating lessons from Lab experiments, production patterns, and developer community feedback.
+
+Built on progressive disclosure, hands-on primacy, and production realism, every theoretical concept includes executable code with observable results using the same quality standards that govern the production platform.
+
+## Key Academy Resources
+
+**15+ Courses** • **3 Learning Tracks** • **40+ Hours Content** • **60% Hands-On**
+
+The Academy spans beginner through advanced tracks with progressive skill development, comprehensive assessments, and certification pathways. Each course integrates with Lab experimentation and API documentation, forming a triangle of learning resources that reinforces understanding from multiple angles.
+
+### Learning Track Structure
+
+| Track | Duration | Focus Area | Skills Developed |
+|-------|----------|------------|------------------|
+| **Beginner** | 12 hours | Platform foundations | First agent, quality standards, OTP fundamentals |
+| **Intermediate** | 16 hours | Agent orchestration | Multi-agent systems, NABLA Infinity, AIAD standard |
+| **Advanced** | 12+ hours | Advanced systems | Color Team security, EASM, formal verification |
+
+### Academy Statistics
+
+- **Total Courses**: 15+ comprehensive learning modules
+- **Learning Tracks**: 3 progressive skill development paths
+- **Content Duration**: 40+ hours of structured educational content
+- **Hands-On Ratio**: 60% practical exercises and code examples
+- **Assessment System**: Prerequisite enforcement with proficiency verification
+- **Certification**: Available for completed track mastery
+- **Integration**: Tight coupling with Lab and API resources
+
+### Quick Navigation
+
+- **[Lab Experiments](@/lab/_index.md)** - Hands-on experimentation complementing Academy theory
+- **[API Reference](@/api/_index.md)** - Technical documentation for Academy concepts
+- **[Agent System](@/agents/_index.md)** - 531 agents that students learn to build and orchestrate
+- **[Platform Capabilities](@/capabilities/_index.md)** - Core doctrines taught throughout curriculum
+- **[Developer Portal](@/developers/_index.md)** - Tools and resources for Academy students
+
+### Explore Platform
+
+| Component | Count | Description |
+|-----------|-------|-------------|
+| **Learning Courses** | 15+ | Comprehensive modules from foundations to advanced systems |
+| **Practical Exercises** | 60% | Hands-on coding with executable examples and assessments |
+| **Agent Integration** | 531 | Students learn to build and coordinate autonomous agents |
+| **Quality Standards** | 100/100 | All examples meet production platform quality requirements |
+| **Certification Tracks** | 3 | Beginner → Intermediate → Advanced progression |
+
+### Want to Know More?
+
+Start with the [beginner track](#beginner-track) for platform foundations, explore [intermediate concepts](#intermediate-track) for multi-agent orchestration, or dive into [advanced topics](#advanced-track) for security and formal verification.
+
+**About Academy**: [Learning Philosophy](#learning-path-architecture) • Track Structure • Assessment System
+
+---
+
 ## Overview
-
-The Prismatic Academy is the platform's comprehensive educational framework, providing structured learning paths that take developers from initial platform orientation through mastery of autonomous agent development, epistemic reasoning systems, and production-grade platform architecture. The Academy is not a static collection of tutorials but a living curriculum that evolves in lockstep with the platform itself, incorporating lessons from [Lab](@/lab/_index.md) experiments, patterns discovered in production, and feedback from the developer community.
-
-The Academy's educational philosophy rests on three principles. First, progressive disclosure: concepts are introduced in order of increasing complexity, with each layer building on verified understanding of the previous one. Second, hands-on primacy: every theoretical concept is accompanied by executable code that produces observable results. Third, production realism: examples use the same patterns, tools, and quality standards that govern the production platform, so skills learned in the Academy transfer directly to real work.
 
 The curriculum spans 15 courses organized across three tracks, totaling over 40 hours of structured content. Each course combines explanatory text, annotated code examples, guided exercises, and assessment checkpoints. The Academy integrates tightly with the [Lab](@/lab/_index.md) for hands-on experimentation and the [API](@/api/_index.md) for reference documentation, forming a triangle of learning resources that reinforces understanding from multiple angles.
 
