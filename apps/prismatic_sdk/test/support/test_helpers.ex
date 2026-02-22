@@ -3,6 +3,8 @@ defmodule PrismaticSDK.TestHelpers do
   Helper functions for SDK tests.
   """
 
+  import ExUnit.Assertions
+
   alias PrismaticSDK.Client
 
   @doc """
