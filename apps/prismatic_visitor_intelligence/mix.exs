@@ -50,6 +50,9 @@ defmodule PrismaticVisitorIntelligence.MixProject do
       # HTTP client
       {:req, "~> 0.5"},
 
+      # WebSocket server (Cowboy)
+      {:cowboy, "~> 2.7"},
+
       # Telemetry
       {:telemetry, "~> 1.2"},
 
