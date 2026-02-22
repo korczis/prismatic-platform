@@ -793,7 +793,7 @@ Scanner → Registry (ETS) → DispatchController → safe_apply(Module, :functi
 ## Prismatic Promo Site - Public Landing Page
 
 **Status**: Live | **URL**: https://korczis.github.io/prismatic-promo | **Source**: [GitHub](https://github.com/korczis/prismatic-promo)
-**Content**: 1,052 markdown files | 12 sections | Academic quality standards | TailwindCSS 3.4 + Flowbite 2.3 + Alpine.js
+**Content**: 2,381 pages | 51 sections | Academic quality standards | TailwindCSS 3.4 + Flowbite 2.3 + Alpine.js | Global glossary hover cards
 
 | Component | Technology |
 |-----------|------------|
@@ -806,7 +806,7 @@ Scanner → Registry (ETS) → DispatchController → safe_apply(Module, :functi
 ### Content Quality Enhancement
 
 **Agent**: [promo-content-enhancer](.aiad/agents/promo-content-enhancer.agent.md)
-**Tooling**: `mix promo.enhance` (quality analysis + reporting)
+**Tooling**: `mix promo.enhance` (quality analysis), `mix promo.glossary_data` (hover card data)
 
 ```bash
 # Analyze content quality across all sections
@@ -815,8 +815,11 @@ mix promo.enhance
 # Filter by section
 mix promo.enhance --section architecture
 
-# Dry-run showing what needs enhancement
-mix promo.enhance --dry-run
+# Generate glossary hover card data (601 entries)
+mix promo.glossary_data
+
+# Preview without writing
+mix promo.glossary_data --dry-run --verbose
 
 # Build and verify
 cd sites/promo && zola build
@@ -845,7 +848,7 @@ cd sites/promo && zola build
 |---------|-------|--------|
 | **agents** | 427 | Content present, enhancement in progress |
 | **commands** | 217 | Content present, enhancement in progress |
-| **glossary** | 127 | Content present, enhancement in progress |
+| **glossary** | 601 | Enhanced with hover cards, all entries have descriptions |
 | **osint** | 106 | High quality (many already 1,500+ words) |
 | **apps** | 88 | Content present, index enhanced |
 | **technologies** | 45 | Content present, enhancement in progress |
@@ -862,7 +865,7 @@ cd sites/promo
 npm install                    # Install TailwindCSS + dependencies
 npx tailwindcss -i static/css/tailwind-input.css -o static/css/tailwind.css
 zola serve                     # http://127.0.0.1:1111
-zola build                     # Build to public/ (~10s, 1,040 pages)
+zola build                     # Build to public/ (~240s, 2,381 pages)
 ```
 
 ### Security Notes
@@ -882,7 +885,7 @@ zola build                     # Build to public/ (~10s, 1,040 pages)
 **Perimeter**: `/perimeter`, `/perimeter/assets`, `/perimeter/compliance`, `/perimeter/easm`
 **API**: `/prismatic-api status`, `/prismatic-api endpoints`, `/prismatic-api rescan`, `/prismatic-api spec`
 **Color-Team Security**: `/color-team status`, `/red-team scenario`, `/blue-team posture`, `/purple-team closure`, `/white-verify`
-**Promo Site**: `mix promo.enhance`, `mix promo.enhance --section agents`, `zola build`, `zola serve`
+**Promo Site**: `mix promo.enhance`, `mix promo.glossary_data`, `zola build`, `zola serve`
 **Crisis**: `/emergency`, `/archer-supreme`
 **Local AI**: `/ollama status|models|install|config|test|optimize`
 
