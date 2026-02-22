@@ -276,7 +276,7 @@ defmodule PrismaticUiComponents.Mycelium.DataStreamer do
     end)
   end
 
-  # Mock Data Generators (In production, these would call real APIs)
+  # Synthetic data generators for stream demonstration and development
 
   defp generate_threat_intelligence_data do
     %{

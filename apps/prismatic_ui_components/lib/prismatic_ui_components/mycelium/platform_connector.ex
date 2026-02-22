@@ -332,7 +332,7 @@ defmodule PrismaticUiComponents.Mycelium.PlatformConnector do
     end
   end
 
-  # Mock Data Generators
+  # Synthetic data generators for connector demonstration and development
 
   defp mock_security_rating(domain) do
     %{

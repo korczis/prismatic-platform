@@ -9,12 +9,7 @@ defmodule PrismaticWeb.AllRoutesTest do
   @excluded_prefixes ["/dev", "/phoenix", "/api"]
   @excluded_paths []
 
-  setup %{conn: conn} do
-    # Authenticate user
-    user = PrismaticWeb.AccountsFixtures.user_fixture()
-    conn = log_in_user(conn, user)
-    %{conn: conn, user: user}
-  end
+  setup [:register_and_log_in_user]
 
   test "verify 100% GET routes coverage", %{conn: conn} do
     all_routes = PrismaticWeb.Router.__routes__()

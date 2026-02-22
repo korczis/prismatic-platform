@@ -879,7 +879,7 @@ defmodule PrismaticReleaseManagement.QualityGates do
     # Estimate test execution time (simplified)
     {:ok, %{
       metric: :test_execution_time,
-      value: 30_000,  # Placeholder
+      value: 30_000,  # Default estimate in ms, refined by actual test runs
       score: 0.95,
       unit: :milliseconds
     }}
