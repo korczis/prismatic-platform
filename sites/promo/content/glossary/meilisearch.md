@@ -2,9 +2,25 @@
 title = "Meilisearch"
 weight = 47
 [extra]
-description = "Full-text search engine with typo tolerance and instant results"
+description = "Open-source, Rust-built full-text search engine providing instant, typo-tolerant search with sub-50ms response times, integrated into the Prismatic Platform through a dedicated storage adapter."
 category = "storage"
-related_terms = ["adapter-pattern", "ets", "kuzudb", "osint", "elixir"]
+related_terms = ["adapter-pattern", "ets", "kuzudb", "osint", "elixir", "postgresql", "knowledge-graph", "telemetry"]
+use_cases = ["Agent documentation search", "OSINT entity matching", "Asset inventory search", "Platform-wide content discovery", "Glossary term lookup"]
+key_benefit = "Sub-50ms typo-tolerant search across diverse content types and languages"
+platforms = ["Prismatic Platform"]
+programming_languages = ["Rust", "Elixir"]
+difficulty = "Intermediate"
+prerequisites = ["REST API", "JSON", "Elixir HTTP clients"]
+response_time = "< 50ms"
+typo_tolerance = "Built-in, automatic via FST"
+data_structure = "Finite-state transducer (FST) inverted index"
+scalability = "Single node, millions of documents"
+api_style = "RESTful HTTP"
+deployment = "Single binary, zero configuration"
+license = "MIT"
+adapter_module = "PrismaticStorage.Meilisearch.Adapter"
+indexed_content = ["Documentation", "Agents", "OSINT entities", "Assets", "Glossary"]
+date_created = "2026-02-22"
 +++
 
 ## Definition
@@ -15,11 +31,17 @@ Unlike Elasticsearch, which targets log analytics, distributed search at scale, 
 
 Meilisearch's architecture uses a custom inverted index implementation optimized for prefix matching and typo tolerance. Documents are tokenized, and each token's prefixes are stored in a finite-state transducer (FST) that enables constant-time lookup of all tokens within a configurable edit distance. This data structure is what makes sub-50ms typo-tolerant search possible -- even when a user misspells a query term, the FST efficiently identifies all matching terms within the allowed edit distance without scanning the entire vocabulary.
 
-## Overview
+## Historical Context and Motivation
 
-Full-text search is a fundamental capability for any platform that manages textual content at scale. The Prismatic Platform, with its 11,308 documentation files, 434 agent definitions, OSINT intelligence products, asset inventories, and glossary entries, requires search infrastructure that can handle diverse content types, multiple languages, and approximate matching for entity names that frequently appear in variant spellings, transliterations, and abbreviations.
+Full-text search is a fundamental capability for any platform that manages textual content at scale. The Prismatic Platform, with its documentation files, 530+ agent definitions, OSINT intelligence products, asset inventories, and glossary entries, requires search infrastructure that can handle diverse content types, multiple languages, and approximate matching for entity names that frequently appear in variant spellings, transliterations, and abbreviations.
 
-### Search Pipeline
+Meilisearch was created in 2018 by Quentin de Quelen and Clementine Urquizar as a response to the complexity of Elasticsearch for user-facing search use cases. The project drew inspiration from Algolia's search-as-you-type experience but with an open-source, self-hosted model. Written entirely in Rust, Meilisearch leverages Rust's memory safety guarantees and zero-cost abstractions to deliver predictable, low-latency search performance without garbage collection pauses.
+
+The choice of Meilisearch over alternatives like Elasticsearch or Typesense for the Prismatic Platform was driven by several factors: the zero-configuration deployment model aligns with the platform's preference for operational simplicity, the built-in typo tolerance is critical for OSINT entity matching where names appear in variant spellings, and the Rust-based implementation provides predictable latency without JVM overhead. The [adapter pattern](@/glossary/adapter-pattern.md) used in the storage layer allows Meilisearch to be swapped for alternatives without affecting application code.
+
+## Search Pipeline Architecture
+
+The search pipeline processes queries through multiple stages before returning results:
 
 ```
 User Query: "prsmatic permeter"
@@ -50,7 +72,7 @@ User Query: "prsmatic permeter"
     Results (< 50ms)
 ```
 
-### Ranking Rules
+## Ranking Rules
 
 Meilisearch applies ranking rules in configurable priority order:
 
@@ -63,11 +85,11 @@ Meilisearch applies ranking rules in configurable priority order:
 | **Sort** | Custom sort criteria (date, relevance score) | 5 |
 | **Exactness** | Documents with exact (non-typo-corrected) matches rank higher | 6 |
 
-## Technical Details
+The ranking pipeline is composable -- rules can be reordered, removed, or extended with custom sort attributes. For the Prismatic Platform, the default ordering is optimal because it prioritizes term completeness (all query terms present), then accuracy (fewer typo corrections), then relevance signals (proximity and attribute weight).
 
-### Document Indexing
+## Document Indexing and Configuration
 
-Meilisearch indexes schemaless JSON documents into typed indexes:
+Meilisearch indexes schemaless JSON documents into typed indexes with configurable search, filter, and sort attributes:
 
 ```json
 {
@@ -87,8 +109,6 @@ Meilisearch indexes schemaless JSON documents into typed indexes:
 }
 ```
 
-### Index Configuration
-
 | Setting | Purpose | Example Value |
 |---------|---------|---------------|
 | **searchableAttributes** | Fields included in search, ordered by priority | `["name", "description", "tags"]` |
@@ -98,7 +118,9 @@ Meilisearch indexes schemaless JSON documents into typed indexes:
 | **stopWords** | Common words excluded from search | `["the", "a", "an", "is", "at"]` |
 | **distinctAttribute** | Deduplicate results by field | `"entity_id"` |
 
-### API Interface
+## API Interface
+
+Meilisearch exposes all operations through a RESTful HTTP API:
 
 | Operation | Method | Endpoint | Description |
 |-----------|--------|----------|-------------|
@@ -112,13 +134,25 @@ Meilisearch indexes schemaless JSON documents into typed indexes:
 
 ## Implementation in Prismatic Platform
 
-Meilisearch is integrated through the `prismatic_storage_meilisearch` adapter, providing full-text search capabilities across the platform's content domains:
+Meilisearch is integrated through the `prismatic_storage_meilisearch` adapter, implementing the platform's storage behaviour for full-text search capabilities:
 
 ```elixir
 defmodule PrismaticStorage.Meilisearch.Adapter do
   @moduledoc """
   Meilisearch storage adapter implementing the PrismaticStorage behaviour
   for full-text search with typo tolerance and faceted filtering.
+
+  ## Architecture
+
+  The adapter wraps Meilisearch's REST API behind the platform's unified
+  storage interface, enabling transparent search across all content domains.
+  Telemetry events are emitted for every search operation, enabling
+  performance monitoring and query analytics.
+
+  ## Examples
+
+      iex> PrismaticStorage.Meilisearch.Adapter.search("agents", "archer supreme")
+      {:ok, %{"hits" => [%{"name" => "archer-supreme", ...}], "processingTimeMs" => 3}}
   """
 
   @behaviour PrismaticStorage.Behaviour
@@ -173,21 +207,44 @@ defmodule PrismaticStorage.Meilisearch.Adapter do
   def configure_index(index, settings) do
     Client.patch("/indexes/#{index}/settings", settings)
   end
+
+  @spec delete_documents(String.t(), list(String.t())) :: {:ok, map()} | {:error, term()}
+  def delete_documents(index, document_ids) do
+    Client.post("/indexes/#{index}/documents/delete-batch", document_ids)
+  end
+
+  @spec index_stats(String.t()) :: {:ok, map()} | {:error, term()}
+  def index_stats(index) do
+    Client.get("/indexes/#{index}/stats")
+  end
 end
 ```
 
-### OSINT Entity Search
+## OSINT Entity Search
+
+OSINT entity matching is one of the most valuable applications of Meilisearch in the Prismatic Platform. Entity names from sanctions lists, business registries, and intelligence reports frequently appear in variant spellings, transliterations (Cyrillic to Latin), and abbreviations. Meilisearch's typo tolerance handles these variations automatically:
 
 ```elixir
 defmodule PrismaticStorage.Meilisearch.OSINTSearch do
   @moduledoc """
   OSINT-specific search operations leveraging Meilisearch's typo
   tolerance for entity matching across name variations and transliterations.
+
+  ## Entity Matching Strategy
+
+  Entity names in OSINT data present unique challenges:
+  - Multiple transliteration standards (Cyrillic, Arabic, Chinese)
+  - Common abbreviations and acronyms
+  - Legal entity suffixes (GmbH, s.r.o., LLC)
+  - Historical name changes
+
+  Meilisearch's FST-based typo tolerance handles edit distances
+  automatically, while synonym configuration handles known equivalences.
   """
 
   alias PrismaticStorage.Meilisearch.Adapter
 
-  @spec search_entities(String.t(), keyword()) :: {:ok, list(map())}
+  @spec search_entities(String.t(), keyword()) :: {:ok, list(map())} | {:error, term()}
   def search_entities(query, opts \\ []) do
     entity_type = Keyword.get(opts, :type)
     filter = if entity_type, do: "entity_type = #{entity_type}", else: nil
@@ -199,7 +256,7 @@ defmodule PrismaticStorage.Meilisearch.OSINTSearch do
     })
   end
 
-  @spec fuzzy_entity_match(String.t(), float()) :: {:ok, list(map())}
+  @spec fuzzy_entity_match(String.t(), float()) :: {:ok, list(map())} | {:error, term()}
   def fuzzy_entity_match(entity_name, min_score \\ 0.7) do
     case search_entities(entity_name, limit: 50) do
       {:ok, %{"hits" => hits}} ->
@@ -210,9 +267,75 @@ defmodule PrismaticStorage.Meilisearch.OSINTSearch do
 
         {:ok, matches}
 
-      error ->
-        error
+      {:error, reason} ->
+        {:error, reason}
     end
+  end
+
+  @spec batch_entity_search([String.t()], keyword()) :: {:ok, map()} | {:error, term()}
+  def batch_entity_search(entity_names, opts \\ []) do
+    results =
+      entity_names
+      |> Task.async_stream(fn name -> {name, search_entities(name, opts)} end,
+        max_concurrency: 4,
+        timeout: 10_000
+      )
+      |> Enum.into(%{}, fn {:ok, {name, result}} -> {name, result} end)
+
+    {:ok, results}
+  end
+
+  defp normalize_match(hit) do
+    %{
+      id: hit["id"],
+      name: hit["name"],
+      score: hit["_rankingScore"],
+      entity_type: hit["entity_type"],
+      source: hit["source"],
+      highlighted: get_in(hit, ["_formatted", "name"])
+    }
+  end
+end
+```
+
+## Index Management and Monitoring
+
+Proper index management ensures search performance remains within the sub-50ms target:
+
+```elixir
+defmodule PrismaticStorage.Meilisearch.IndexManager do
+  @moduledoc """
+  Manages Meilisearch index lifecycle including creation, configuration,
+  health monitoring, and reindexing operations.
+  """
+
+  alias PrismaticStorage.Meilisearch.Client
+
+  @spec create_index(String.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  def create_index(uid, primary_key) do
+    Client.post("/indexes", %{uid: uid, primaryKey: primary_key})
+  end
+
+  @spec health_check() :: {:ok, :healthy} | {:error, term()}
+  def health_check do
+    case Client.get("/health") do
+      {:ok, %{"status" => "available"}} -> {:ok, :healthy}
+      {:ok, other} -> {:error, {:unhealthy, other}}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  @spec reindex(String.t(), list(map())) :: {:ok, map()} | {:error, term()}
+  def reindex(index, documents) do
+    with {:ok, _} <- Client.delete("/indexes/#{index}/documents"),
+         {:ok, task} <- Client.post("/indexes/#{index}/documents", documents) do
+      {:ok, task}
+    end
+  end
+
+  @spec all_stats() :: {:ok, map()} | {:error, term()}
+  def all_stats do
+    Client.get("/stats")
   end
 end
 ```
@@ -230,25 +353,37 @@ end
 | **Language** | Rust | Java | Proprietary | C++ | C |
 | **Best for** | User-facing instant search | Log analytics, complex queries | SaaS search | User-facing search | Simple search needs |
 
+## Telemetry and Observability
+
+Search operations emit [telemetry](@/glossary/telemetry.md) events for monitoring and alerting:
+
+| Event | Measurements | Metadata |
+|-------|-------------|----------|
+| `[:prismatic, :storage, :meilisearch, :search]` | `duration` | `index`, `query_length` |
+| `[:prismatic, :storage, :meilisearch, :index]` | `duration`, `document_count` | `index` |
+| `[:prismatic, :storage, :meilisearch, :error]` | `count` | `index`, `error_type` |
+
+Alerts are configured for search latency exceeding 50ms, indicating that index optimization or infrastructure scaling is needed.
+
 ## Best Practices
 
-1. **Prioritize Searchable Attributes**: Order searchable attributes by importance (title first, description second, tags third). Meilisearch uses attribute position as a ranking signal, so matches in higher-priority attributes score higher.
+**Prioritize Searchable Attributes**: Order searchable attributes by importance (title first, description second, tags third). Meilisearch uses attribute position as a ranking signal, so matches in higher-priority attributes score higher.
 
-2. **Configure Synonyms for Domain Terms**: Define synonyms for domain-specific abbreviations and alternate terms. Map "EASM" to "external attack surface management", "NM/ND" to "no mercy no doubts", and "OSINT" to "open source intelligence" to ensure users find content regardless of terminology preference.
+**Configure Synonyms for Domain Terms**: Define synonyms for domain-specific abbreviations and alternate terms. Map "EASM" to "external attack surface management", "NM/ND" to "no mercy no doubts", and "OSINT" to "open source intelligence" to ensure users find content regardless of terminology preference.
 
-3. **Use Filterable Attributes Sparingly**: Only mark attributes as filterable when faceted search is needed. Each filterable attribute increases index size and indexing time. For the platform, category, status, tier, and domain are essential filters.
+**Use Filterable Attributes Sparingly**: Only mark attributes as filterable when faceted search is needed. Each filterable attribute increases index size and indexing time. For the platform, category, status, tier, and domain are essential filters.
 
-4. **Batch Document Updates**: Index documents in batches rather than individually. Meilisearch processes document additions asynchronously, and batch operations reduce API call overhead and improve indexing throughput.
+**Batch Document Updates**: Index documents in batches rather than individually. Meilisearch processes document additions asynchronously, and batch operations reduce API call overhead and improve indexing throughput.
 
-5. **Monitor Index Health**: Track index size, document count, and search latency as telemetry metrics. Set alerts for search latency exceeding 50ms, which indicates index optimization is needed.
+**Monitor Index Health**: Track index size, document count, and search latency as telemetry metrics. Set alerts for search latency exceeding 50ms, which indicates index optimization is needed.
 
-6. **Implement Search Analytics**: Log search queries and click-through patterns to identify missing content, poorly ranking documents, and common misspellings that should be added as synonyms.
+**Implement Search Analytics**: Log search queries and click-through patterns to identify missing content, poorly ranking documents, and common misspellings that should be added as synonyms.
 
-## Use Cases
+## Use Cases in Prismatic Platform
 
-- **Agent Documentation Search**: The 11,308 platform documentation files are indexed in Meilisearch, providing instant search across agent definitions, command references, architecture documents, and glossary entries with typo tolerance for technical terms.
+- **Agent Documentation Search**: Platform documentation files are indexed in Meilisearch, providing instant search across agent definitions, command references, architecture documents, and glossary entries with typo tolerance for technical terms.
 
-- **OSINT Entity Matching**: Entity names from sanctions lists, business registries, and intelligence reports are matched using Meilisearch's typo tolerance to handle name variations, transliterations (Cyrillic to Latin), and abbreviations common in multi-language OSINT data.
+- **[OSINT](@/glossary/osint.md) Entity Matching**: Entity names from sanctions lists, business registries, and intelligence reports are matched using Meilisearch's typo tolerance to handle name variations, transliterations (Cyrillic to Latin), and abbreviations common in multi-language OSINT data.
 
 - **Asset Inventory Search**: Prismatic Perimeter's asset inventory (domains, IP addresses, certificates, services) is searchable through Meilisearch, enabling rapid asset lookup during investigation workflows.
 
@@ -259,21 +394,20 @@ end
 ## Related Concepts
 
 - [Adapter Pattern](@/glossary/adapter-pattern.md) - Unified storage interface including Meilisearch adapter
-- [ETS](@/glossary/ets.md) - Complementary in-memory caching layer
+- [ETS](@/glossary/ets.md) - Complementary in-memory caching layer for hot data
 - [KuzuDB](@/glossary/kuzudb.md) - Complementary graph database for relationship queries
 - [OSINT](@/glossary/osint.md) - Domain benefiting from typo-tolerant entity search
 - [Elixir](@/glossary/elixir.md) - Platform language with native Meilisearch client integration
 - [PostgreSQL](@/glossary/postgresql.md) - Relational database with basic full-text search capabilities
 - [Knowledge Graph](@/glossary/knowledge-graph.md) - Graph representation complemented by full-text search
+- [Telemetry](@/glossary/telemetry.md) - Observability framework tracking search performance
+- [GenServer](@/glossary/genserver.md) - Process managing search client connections and index lifecycle
 
 ## See Also
 
-- [prismatic_storage_meilisearch](../../../apps/prismatic_storage_meilisearch/README.md) -- Meilisearch storage adapter
-- [prismatic_storage_core](../../../apps/prismatic_storage_core/README.md) -- Searchable behaviour definition
-- [prismatic_osint_core](../../../apps/prismatic_osint_core/README.md) -- OSINT data indexed for full-text search
-- [prismatic_web](../../../apps/prismatic_web/README.md) -- Web interface with search-powered dashboards
 - [Architecture](@/architecture/_index.md) -- Search architecture and storage layer integration
 - [Capabilities](@/capabilities/_index.md) -- Search and content discovery capabilities
+- [Apps](@/apps/_index.md) -- Umbrella applications with search integration
 
 ---
 

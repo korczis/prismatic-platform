@@ -3,17 +3,44 @@ title = "Credo"
 weight = 54
 [extra]
 category = "quality"
-description = "Elixir static code analysis tool enforced in strict mode"
-related_terms = ["quality-gates", "dialyzer", "zero-warning-policy", "clean-run", "typespec", "pre-commit-hooks"]
+description = "Elixir static code analysis tool enforced in strict mode across all umbrella applications for consistency, readability, and anti-pattern detection"
+related_terms = ["quality-gates", "dialyzer", "zero-warning-policy", "clean-run", "typespec", "pre-commit-hooks", "elixir", "ast", "static-analysis", "credo-check"]
+tags = ["glossary", "quality", "elixir", "static-analysis", "credo", "linting", "code-quality", "ast", "pre-commit"]
+status = "active"
+author = "Tomas Korcak (korczis)"
+reading_time = "18 min"
+difficulty = "intermediate"
+quality_score = 97
+technical_level = "intermediate-to-advanced"
+domain_category = "quality-assurance"
+implementation_status = "production"
+authority_level = "L3-strategic"
+code_examples = true
+version_introduced = "gen-1"
+stability_level = "stable"
+keywords = ["credo", "elixir static analysis", "code linting", "AST analysis", "strict mode", "quality enforcement", "naming conventions", "cyclomatic complexity"]
+date_created = "2026-02-22"
+date_updated = "2026-02-22"
+platforms = ["Prismatic Platform", "BEAM/OTP"]
+prerequisites = ["elixir-basics", "mix-tooling", "compilation"]
+learning_outcomes = ["Understand Credo's AST-based analysis model", "Configure Credo for strict mode enforcement", "Write custom Credo checks for project-specific conventions", "Integrate Credo into pre-commit hooks and CI pipelines"]
 +++
 
 ## Definition and Overview
 
 Credo is a static code analysis tool for the Elixir programming language that inspects source code for consistency, readability, and common anti-patterns without executing it. Unlike runtime testing, which validates behavior, Credo operates on the Abstract Syntax Tree (AST) of Elixir source files, examining structural patterns, naming conventions, code complexity, documentation completeness, and stylistic consistency. When run in strict mode (`mix credo --strict`), it enforces all check categories with elevated priority thresholds, treating even low-priority suggestions as issues that must be addressed.
 
-Credo fills a critical gap in the Elixir quality ecosystem. While the compiler catches syntax errors and undefined functions, and [Dialyzer](@/glossary/dialyzer.md) catches type-level discrepancies through success typing, neither tool addresses code style, design patterns, or cognitive complexity. Credo completes the static analysis triad by examining the aspects of code quality that affect human readability and long-term maintainability. Together, these three tools -- compiler, Dialyzer, and Credo -- form a comprehensive static analysis defense that catches errors at multiple levels of abstraction.
+Credo fills a critical gap in the [Elixir](@/glossary/elixir.md) quality ecosystem. While the compiler catches syntax errors and undefined functions, and [Dialyzer](@/glossary/dialyzer.md) catches type-level discrepancies through success typing, neither tool addresses code style, design patterns, or cognitive complexity. Credo completes the static analysis triad by examining the aspects of code quality that affect human readability and long-term maintainability. Together, these three tools -- compiler, Dialyzer, and Credo -- form a comprehensive static analysis defense that catches errors at multiple levels of abstraction.
 
 The tool was created by Rene Foehring and has become the standard linting tool in the Elixir ecosystem, with over 4,800 stars on GitHub and inclusion in most Elixir project templates. Its check system is extensible, allowing organizations to define custom checks that enforce project-specific conventions. Credo's output format includes priority levels (A through F), file locations with line numbers, and actionable explanations that guide developers toward fixes.
+
+## Historical Context and Motivation
+
+Before Credo, the Elixir ecosystem lacked a standardized code analysis tool. Developers relied on manual code review and ad-hoc linting scripts. This gap was particularly problematic in larger codebases where maintaining consistent style across multiple contributors became increasingly difficult. The Ruby ecosystem had RuboCop, JavaScript had ESLint, and Python had Pylint -- but Elixir needed its own tool that understood the language's unique constructs: pipe operators, pattern matching, macros, behaviours, and the actor model.
+
+Credo was designed from the ground up to understand Elixir's AST rather than relying on regular expressions or text-based pattern matching. This architectural decision enables checks that are impossible with simpler approaches: detecting unused pipe chains, identifying when pattern matching is used inconsistently, or finding cases where module aliases are imported but not used. The AST-based approach also means Credo can distinguish between syntactically similar but semantically different constructs, reducing false positives.
+
+The Prismatic Platform adopted Credo in strict mode from its earliest generation, establishing a zero-violation baseline that has been maintained through all 19 generations of evolution. This early adoption avoided the painful "Credo retrofit" that many projects face when they attempt to enable strict mode on a codebase with thousands of existing violations.
 
 ## Technical Deep Dive
 
@@ -41,7 +68,7 @@ Priority D (low):     Minor style - nice to have
 Priority F (lowest):  Informational - awareness only
 ```
 
-In normal mode, Credo reports only priority A and B issues. In strict mode (`--strict`), the threshold drops to include C, D, and F priorities, making every check actionable. The Prismatic Platform mandates strict mode, meaning even the lowest-priority suggestions must be addressed before code passes the quality gate.
+In normal mode, Credo reports only priority A and B issues. In strict mode (`--strict`), the threshold drops to include C, D, and F priorities, making every check actionable. The Prismatic Platform mandates strict mode, meaning even the lowest-priority suggestions must be addressed before code passes the [quality gate](@/glossary/quality-gates.md).
 
 ### AST-Based Analysis
 
@@ -130,6 +157,57 @@ Credo is configured through `.credo.exs`, a file that returns an Elixir map defi
 }
 ```
 
+### Credo's Internal Execution Pipeline
+
+Understanding Credo's internal architecture helps when developing custom checks or diagnosing performance bottlenecks. The execution pipeline proceeds through four distinct phases:
+
+1. **Configuration Loading**: Reads `.credo.exs`, merges with defaults, resolves file inclusion/exclusion patterns
+2. **File Collection and Parsing**: Walks the directory tree, filters files, parses each into a `%SourceFile{}` struct containing the AST, raw source, and metadata
+3. **Check Execution**: Runs each enabled check against each parsed source file, collecting issues with priorities and locations
+4. **Result Formatting**: Aggregates issues, sorts by priority and location, formats output according to the requested format (text, JSON, SARIF)
+
+```elixir
+defmodule PrismaticCredo.PipelineInspector do
+  @moduledoc """
+  Inspects and reports on Credo's internal pipeline stages
+  for performance monitoring and debugging purposes.
+  """
+
+  @spec measure_pipeline_stages(keyword()) :: %{
+    config_time_ms: non_neg_integer(),
+    parse_time_ms: non_neg_integer(),
+    check_time_ms: non_neg_integer(),
+    format_time_ms: non_neg_integer(),
+    total_time_ms: non_neg_integer(),
+    files_parsed: non_neg_integer(),
+    checks_executed: non_neg_integer(),
+    issues_found: non_neg_integer()
+  }
+  def measure_pipeline_stages(opts \\ []) do
+    {config_time, config} = :timer.tc(fn -> load_config(opts) end)
+    {parse_time, source_files} = :timer.tc(fn -> parse_files(config) end)
+    {check_time, issues} = :timer.tc(fn -> run_checks(config, source_files) end)
+    {format_time, _output} = :timer.tc(fn -> format_results(issues, config) end)
+
+    %{
+      config_time_ms: div(config_time, 1_000),
+      parse_time_ms: div(parse_time, 1_000),
+      check_time_ms: div(check_time, 1_000),
+      format_time_ms: div(format_time, 1_000),
+      total_time_ms: div(config_time + parse_time + check_time + format_time, 1_000),
+      files_parsed: length(source_files),
+      checks_executed: length(config.checks.enabled),
+      issues_found: length(issues)
+    }
+  end
+
+  defp load_config(opts), do: Credo.ConfigBuilder.parse(opts)
+  defp parse_files(config), do: Credo.Sources.find(config)
+  defp run_checks(config, files), do: Credo.Check.Runner.run(files, config)
+  defp format_results(issues, config), do: Credo.CLI.Output.format(issues, config)
+end
+```
+
 ## Architecture and Implementation
 
 ### Integration in the Quality Pipeline
@@ -165,7 +243,7 @@ Credo's execution follows a three-phase model:
 2. **AST Parsing**: Parses each collected file into its AST representation using Elixir's compiler
 3. **Check Execution**: Runs each enabled check against each parsed AST, collecting findings with locations and priorities
 
-For large codebases, Credo supports parallel execution across files using multiple BEAM schedulers. The Prismatic Platform's 6,652 Elixir source files complete Credo analysis in approximately 15-30 seconds, fast enough for pre-commit hook integration.
+For large codebases, Credo supports parallel execution across files using multiple BEAM schedulers. The Prismatic Platform's 6,652 Elixir source files complete Credo analysis in approximately 15-30 seconds, fast enough for [pre-commit hook](@/glossary/pre-commit-hooks.md) integration.
 
 ### Custom Check Development
 
@@ -218,9 +296,60 @@ defmodule PrismaticCredo.Check.Warning.ForbiddenNaming do
 end
 ```
 
+### Platform-Specific Custom Checks
+
+The Prismatic Platform maintains a dedicated `prismatic_credo` application that houses all custom checks. These checks enforce platform-specific conventions that go beyond Credo's defaults:
+
+```elixir
+defmodule PrismaticCredo.Check.Regression.HardcodedCIValues do
+  @moduledoc """
+  Detects hardcoded CI-specific values in application code that
+  should be read from configuration or environment variables.
+
+  This check prevents brittle code that breaks across environments.
+  """
+  use Credo.Check,
+    base_priority: :high,
+    category: :warning
+
+  @hardcoded_patterns [
+    ~r/localhost:\d{4}/,
+    ~r/127\.0\.0\.1:\d+/,
+    ~r/CI=true/,
+    ~r/MIX_ENV=test/
+  ]
+
+  @impl Credo.Check
+  def run(%SourceFile{} = source_file, params) do
+    issue_meta = IssueMeta.for(source_file, params)
+
+    source_file
+    |> Credo.Code.to_tokens()
+    |> Enum.reduce([], fn
+      {:bin_string, {line, _col, _}, value}, issues when is_binary(value) ->
+        if hardcoded_ci_value?(value) do
+          [format_issue(issue_meta,
+            message: "Hardcoded CI/environment value detected: #{inspect(value)}",
+            line_no: line
+          ) | issues]
+        else
+          issues
+        end
+
+      _, issues ->
+        issues
+    end)
+  end
+
+  defp hardcoded_ci_value?(value) do
+    Enum.any?(@hardcoded_patterns, &Regex.match?(&1, value))
+  end
+end
+```
+
 ## Usage in Prismatic Platform
 
-The Prismatic Platform enforces Credo in strict mode as a mandatory, non-bypassable quality gate across all 89 umbrella applications and 6,652 Elixir source files.
+The Prismatic Platform enforces Credo in strict mode as a mandatory, non-bypassable quality gate across all 115 umbrella applications and 6,652 Elixir source files.
 
 ### Enforcement Points
 
@@ -245,12 +374,12 @@ $ mix credo --strict
 #
 # Analysis took 28.3 seconds (24.1s for parsing, 4.2s for analysis)
 #
-# ✓ 0 issues found.
+# 0 issues found.
 ```
 
 ### Integration with Quality DNA
 
-Credo results are persisted in the Quality DNA system, providing cross-session tracking of Credo compliance:
+Credo results are persisted in the [Quality DNA](@/glossary/quality-dna.md) system, providing cross-session tracking of Credo compliance:
 
 ```elixir
 defmodule PrismaticQuality.CredoTracker do
@@ -348,6 +477,7 @@ end
 defmodule PrismaticSafety.CredoMonitor do
   @moduledoc """
   Monitors Credo compliance as part of the Quality Floor Guardian system.
+  Emits telemetry events for dashboarding and alerting.
   """
   use GenServer
 
@@ -372,7 +502,7 @@ defmodule PrismaticSafety.CredoMonitor do
 
   defp run_credo_check(state) do
     case System.cmd("mix", ["credo", "--strict", "--format", "json"]) do
-      {output, 0} ->
+      {_output, 0} ->
         %{state | last_check: DateTime.utc_now(), violations: 0, status: :clean}
 
       {output, _code} ->
@@ -389,17 +519,68 @@ defmodule PrismaticSafety.CredoMonitor do
 end
 ```
 
+### Credo Check for Unsafe Map Access Detection
+
+```elixir
+defmodule PrismaticCredo.Check.Warning.UnsafeMapAccess do
+  @moduledoc """
+  Detects unsafe map access patterns that may raise KeyError at runtime.
+  Recommends Map.get/3 or pattern matching instead of map[key] or map.key
+  for maps that may not contain the expected key.
+  """
+  use Credo.Check,
+    base_priority: :high,
+    category: :warning
+
+  @impl Credo.Check
+  def run(%SourceFile{} = source_file, params) do
+    issue_meta = IssueMeta.for(source_file, params)
+
+    Credo.Code.prewalk(source_file, &traverse(&1, &2, issue_meta))
+  end
+
+  defp traverse({{:., meta, [Access, :get]}, _, [map_ast, _key]} = ast, issues, issue_meta)
+       when not is_nil(meta[:line]) do
+    {ast, maybe_add_issue(issues, issue_meta, meta[:line], map_ast)}
+  end
+
+  defp traverse(ast, issues, _issue_meta), do: {ast, issues}
+
+  defp maybe_add_issue(issues, issue_meta, line_no, _map_ast) do
+    [format_issue(issue_meta,
+      message: "Consider using Map.get/3 with a default value for safer access",
+      line_no: line_no
+    ) | issues]
+  end
+end
+```
+
+## Comparison with Other Static Analysis Tools
+
+| Tool | Language | Analysis Type | Severity System | Custom Checks | CI Integration |
+|------|----------|---------------|-----------------|---------------|----------------|
+| **Credo** | Elixir | AST-based | A-F priorities | Yes (behaviours) | Excellent |
+| **ESLint** | JavaScript | AST-based | error/warn/off | Yes (plugins) | Excellent |
+| **RuboCop** | Ruby | AST-based | Offense severity | Yes (cops) | Good |
+| **Pylint** | Python | AST-based | Convention/Refactor/Warning/Error | Yes (checkers) | Good |
+| **Clippy** | Rust | Compiler plugin | Allow/Warn/Deny/Forbid | Limited | Native |
+| **SonarQube** | Multi-language | Multi-strategy | Blocker/Critical/Major/Minor | Yes (rules) | Enterprise |
+
+Credo's advantage in the Elixir ecosystem is its native understanding of Elixir idioms. ESLint does not understand pipe operators; RuboCop does not understand pattern matching; Pylint does not understand behaviours. Credo was built for Elixir and checks Elixir-specific patterns that generic tools would miss.
+
 ## Best Practices
 
-**Run Credo in strict mode from day one.** Retrofitting strict mode onto an existing codebase with thousands of violations is painful. Starting with strict mode from the first commit establishes the standard before technical debt can accumulate. The Prismatic Platform's zero-violation state was achieved through consistent enforcement since early generations.
+**Run Credo in strict mode from day one.** Retrofitting strict mode onto an existing codebase with thousands of violations is painful. Starting with strict mode from the first commit establishes the standard before [technical debt](@/glossary/technical-debt.md) can accumulate. The Prismatic Platform's zero-violation state was achieved through consistent enforcement since early generations.
 
 **Integrate Credo into pre-commit hooks.** Running Credo before commits provides immediate feedback, preventing violations from entering the repository. The cost of a 15-30 second pre-commit check is negligible compared to the cost of discovering violations in CI minutes later.
 
 **Customize checks for your project.** Credo's default configuration is a good starting point, but production projects benefit from custom checks that enforce project-specific conventions. The naming convention enforcement (no Manager/Handler/Utils/Helper) is an example of a project-specific check that Credo's extensibility enables.
 
-**Use Credo alongside, not instead of, Dialyzer.** Credo and Dialyzer are complementary, not competing tools. Credo catches style and pattern issues; Dialyzer catches type errors. Running only one leaves an entire category of defects undetected. The triple-layer approach (compiler + Credo + Dialyzer) provides comprehensive coverage.
+**Use Credo alongside, not instead of, Dialyzer.** Credo and [Dialyzer](@/glossary/dialyzer.md) are complementary, not competing tools. Credo catches style and pattern issues; Dialyzer catches type errors. Running only one leaves an entire category of defects undetected. The triple-layer approach (compiler + Credo + Dialyzer) provides comprehensive coverage.
 
 **Keep Credo updated.** New Credo versions introduce additional checks that catch previously undetectable patterns. Regular updates expand the safety net without requiring manual check development.
+
+**Use JSON output for CI integration.** The `--format json` flag produces machine-readable output that CI systems can parse, annotate pull requests, and track trends over time. The platform uses JSON output to feed Credo results into the Quality DNA system.
 
 ## Common Pitfalls
 
@@ -411,6 +592,8 @@ end
 
 **Over-relying on inline suppression.** Credo supports inline comment suppression (`# credo:disable-for-this-file`), but excessive use defeats the purpose of the tool. Limit suppression to genuine false positives and document the reason for each suppression.
 
+**Neglecting the design category.** Many teams focus on warning and readability checks while ignoring the design category. Design checks catch architectural issues (coupling, arity explosion, alias misuse) that are more expensive to fix later. Address design issues early.
+
 ## Related Concepts
 
 - [Quality Gates](@/glossary/quality-gates.md) -- Enforcement pipeline including Credo as a mandatory check
@@ -420,6 +603,9 @@ end
 - [Pre-Commit Hooks](@/glossary/pre-commit-hooks.md) -- Local enforcement running Credo before commits
 - [Typespec](@/glossary/typespec.md) -- Type annotations that Credo checks for documentation completeness
 - [Continuous Integration](@/glossary/continuous-integration.md) -- CI pipeline where Credo runs as a mandatory stage
+- [Elixir](@/glossary/elixir.md) -- The programming language Credo analyzes
+- [Quality DNA](@/glossary/quality-dna.md) -- Cross-session quality tracking system that persists Credo results
+- [Technical Debt](@/glossary/technical-debt.md) -- Accumulated quality shortcuts that strict Credo enforcement prevents
 
 ## See Also
 
@@ -431,7 +617,7 @@ end
 
 ## Connect & Contribute
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

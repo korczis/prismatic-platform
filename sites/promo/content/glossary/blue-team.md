@@ -3,7 +3,28 @@ title = "Blue Team"
 weight = 20
 [extra]
 category = "security"
-description = "Epistemic defense team producing structured evidence through signal aggregation"
+description = "Epistemic defense team producing structured evidence through signal aggregation, drift detection, and NABLA-compliant defensive posture assessments across the Prismatic Platform"
+status = "active"
+author = "Tomas Korcak (korczis)"
+reading_time = "18 min"
+difficulty = "advanced"
+quality_score = 95
+technical_level = "expert"
+domain_category = "Security Operations"
+tags = ["glossary", "security", "color-teams", "epistemic-defense", "signal-aggregation", "drift-detection", "evidence-synthesis", "nabla"]
+related_concepts = ["epistemic defense", "signal aggregation", "drift detection", "evidence synthesis", "defensive posture", "adversarial-defensive loop", "paraconsistent reasoning"]
+implementation_status = "production"
+authority_level = "L3-strategic"
+difficulty_rating = "advanced"
+prerequisites = ["color-teams", "nabla-infinity", "signal-plurality", "agent"]
+learning_path = ["security-fundamentals", "color-team-operations", "epistemic-reasoning", "blue-team-operations", "defensive-posture-assessment"]
+interactive_demos = ["/security", "/color-teams"]
+code_examples = true
+external_resources = ["https://hexdocs.pm/elixir/processes.html", "https://erlang.org/doc/design_principles/des_princ.html"]
+version_introduced = "gen-8"
+stability_level = "stable"
+testing_scenarios = ["drift-detection-accuracy", "signal-aggregation-completeness", "evidence-synthesis-quality", "defensive-posture-validation"]
+keywords = ["blue team", "epistemic defense", "signal aggregation", "drift detection", "evidence synthesis", "defensive posture", "NABLA compliance", "color teams"]
 related_terms = ["color-teams", "red-team", "purple-team", "nabla-infinity", "signal-plurality", "white-team", "black-team", "gray-team", "blue-team", "contradiction-preservation", "epistemic-robustness", "confidence-scoring", "drift-detection"]
 +++
 
@@ -245,6 +266,54 @@ All Blue Team operations are subject to the platform's security safety protocols
 | **Audit Logging** | Every Blue Team operation is logged in an immutable audit trail. |
 | **Scope Boundaries** | Blue agents cannot escalate to Gray or Red operations. Scope is strictly defensive. |
 
+## Best Practices
+
+1. **Ground every finding in NABLA axioms.** Blue Team evidence must satisfy all seven axioms before publication. Evidence that fails even one hard axiom is quarantined, not published. This discipline prevents the common failure mode where urgency overrides epistemic rigor.
+
+2. **Maintain independent signal sources for every active monitoring dimension.** The signal-aggregator requires at least two independent signals per belief. Design monitoring infrastructure so that every critical dimension has at least two independent observation paths -- different collection systems, different methodologies, different observation points.
+
+3. **Preserve contradictions explicitly.** When the drift-detector and the auth-sentinel produce contradictory assessments of the same phenomenon, both assessments must be preserved in the Defensive Posture Assessment. The [Purple Team](@/glossary/purple-team.md) handles synthesis; the Blue Team handles preservation.
+
+4. **Emit structured evidence, not alerts.** The fundamental output of the Blue Team is structured evidence with provenance, confidence levels, and contradiction annotations. Avoid the temptation to reduce evidence to binary alerts for simplicity -- the structure is what enables machine-processable synthesis.
+
+5. **Monitor for sub-threshold drift.** Individual measurements that fall below alert thresholds can accumulate into significant degradation. The drift-detector's primary value is detecting these gradual, individually invisible changes.
+
+6. **Version and timestamp all evidence artifacts.** Every evidence artifact must carry its creation timestamp, the baseline it was compared against, and the detector version that produced it. This enables trend analysis and retrospective investigation.
+
+7. **Separate observation from interpretation.** Blue Team agents observe and measure; they do not interpret or recommend. Interpretation is the [Purple Team](@/glossary/purple-team.md)'s responsibility. This separation ensures that defensive evidence is not biased by premature conclusions.
+
+## Common Pitfalls
+
+1. **Alert fatigue from over-sensitive drift detection.** Setting drift thresholds too low produces a flood of weak findings that overwhelm analysts and obscure genuine threats. Calibrate thresholds using historical baseline data and adjust based on false positive rates.
+
+2. **Single-source findings masquerading as evidence.** A finding based on a single signal source does not meet NABLA's signal plurality requirement. Resist the pressure to publish single-source findings as "preliminary evidence" -- they must be explicitly marked as unvalidated observations.
+
+3. **Conflating Blue Team defense with Red Team offense.** Blue agents have read-only access and strictly defensive scope. Any Blue Team operation that modifies system state or simulates attacks has violated its scope boundary and must be immediately halted.
+
+4. **Ignoring temporal dynamics in drift detection.** A metric that appears stable when sampled hourly may show significant drift when sampled at minute resolution. Match sampling frequency to the expected drift timescale for each dimension.
+
+5. **Treating the Defensive Posture Assessment as a dashboard metric.** The DPA is a formal evidence artifact, not a number on a dashboard. Reducing it to a single score discards the structured information that makes it valuable for [Purple Team](@/glossary/purple-team.md) synthesis.
+
+6. **Neglecting to update baselines.** The drift-detector compares current state against a baseline. If the baseline is never updated after legitimate changes, drift detection produces false positives. Implement a controlled baseline update process with audit trail.
+
+## Use Cases
+
+### Platform Quality Monitoring
+
+The Blue Team monitors the Prismatic Platform's 13 quality domains for drift. When the compilation warning count, [Credo](@/glossary/credo.md) violation count, or [Dialyzer](@/glossary/dialyzer.md) error count changes, the drift-detector captures the change, the signal-aggregator correlates it with recent code changes, and the blue-commander produces an evidence package for the Quality Floor Guardian.
+
+### OSINT Source Reliability Assessment
+
+When OSINT intelligence sources produce conflicting data about the same entity, the Blue Team preserves the contradiction and produces a structured evidence artifact documenting which sources disagree, the confidence levels of each source, and the potential impact on downstream assessments. This evidence feeds into the [Prismatic Perimeter](@/glossary/prismatic-perimeter.md) security rating calculations.
+
+### Authentication Boundary Monitoring
+
+The auth-sentinel monitors authentication patterns across the platform's [REST API](@/glossary/rest-api.md) and [LiveView](@/glossary/liveview.md) endpoints. When unusual patterns emerge -- spike in failed authentications from a new IP range, unexpected token validation failures, session fixation indicators -- the auth-sentinel produces evidence artifacts that feed into the defensive posture assessment.
+
+### Dependency Supply Chain Monitoring
+
+The drift-detector tracks dependency versions across all 115 umbrella applications. When a dependency releases a security advisory, the detector produces evidence documenting which applications are affected, the severity classification, and the [OTP](@/glossary/otp.md) supervision tree impact. This evidence enables prioritized remediation.
+
 ## Related Terms
 
 - [Red Team](@/glossary/red-team.md) -- Adversarial counterpart whose findings Blue Team defends against
@@ -267,12 +336,14 @@ All Blue Team operations are subject to the platform's security safety protocols
 - [Architecture](@/architecture/_index.md) -- Platform security architecture overview
 - [Technologies](@/technologies/_index.md) -- Technology stack details
 - [Capabilities](@/capabilities/_index.md) -- Platform defensive capability descriptions
+- [OTP](@/glossary/otp.md) -- OTP process model underlying Blue Team agent isolation
+- [Supervision Tree](@/glossary/supervision-tree.md) -- Hierarchical organization of Blue Team processes
 
 ---
 
 ## Connect & Contribute
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

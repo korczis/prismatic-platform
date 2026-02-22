@@ -345,10 +345,25 @@ The Community Over Corporation philosophy connects to several key concepts withi
 - [Corporate Isolation](@/glossary/corporate-isolation.md) -- Technical and governance measures for preventing corporate capture
 - [Proprietary Solutions](@/glossary/proprietary-solutions.md) -- The alternative model that Community Over Corporation explicitly rejects
 
+## Historical Context and Intellectual Lineage
+
+The Community Over Corporation philosophy draws from a rich intellectual tradition spanning decades of software engineering practice. The tension between communal and corporate software development is not new -- it has been a defining characteristic of the industry since its inception.
+
+In the 1960s and 1970s, software was commonly shared freely among researchers and institutions. The culture of academic computing treated software as a shared resource, much like mathematical theorems or scientific publications. The commercialization of software in the 1980s, driven by companies like Microsoft and Oracle, represented a fundamental shift: software became a proprietary asset rather than a communal resource.
+
+Richard Stallman's founding of the Free Software Foundation in 1985 was the first organized response to this shift. Stallman articulated four essential freedoms -- to use, study, modify, and distribute software -- that remain the philosophical foundation of community-driven development. The GNU project demonstrated that volunteer communities could produce software of comparable quality to commercial alternatives.
+
+The Apache Software Foundation, established in 1999, advanced the model by demonstrating that community governance could scale to enterprise-grade software. Apache HTTP Server, Hadoop, Kafka, and hundreds of other projects proved that meritocratic community governance produces software that corporations trust for their most critical infrastructure.
+
+The Elixir programming language itself embodies Community Over Corporation. Created by Jose Valim and developed through community contribution, Elixir grew from a personal project to a production-grade language powering platforms like Discord, Pinterest, and Bleacher Report -- all through community-driven development rather than corporate sponsorship.
+
+The Prismatic Platform inherits this lineage and extends it by making community governance explicit, automated, and enforced through the [AIAD standard](@/glossary/aiad.md) and the platform's [quality gates](@/glossary/quality-gates.md).
+
 ---
 
-*Community Over Corporation is a foundational doctrine of the Prismatic Platform. For governance participation, contributor onboarding, and community resources, visit the [Developer Portal](@/glossary/developer-portal.md).*
+## Connect & Contribute
 
----
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
-**Connect & Contribute**: Built by [Tomas Korcak (korczis)](https://github.com/korczis) and the Prismatic community. Open source under GHL license. [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

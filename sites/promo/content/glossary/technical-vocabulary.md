@@ -22,6 +22,16 @@ platforms = ["Prismatic Platform", "Software Engineering (Universal)"]
 use_cases = ["Team onboarding acceleration", "Code review precision", "Architecture documentation", "API design clarity", "Cross-team communication", "Glossary maintenance"]
 key_metrics = ["Glossary term count", "Term coverage per domain", "Naming convention compliance", "Documentation coverage", "Onboarding time reduction"]
 glossary_terms = 127
+domain = "core"
+related_patterns = ["ubiquitous language", "bounded context", "naming conventions", "self-documenting code", "glossary-driven development"]
+standards = ["Elixir naming conventions", "Phoenix naming conventions", "AIAD standard", "Conventional Commits"]
+tools = ["Credo", "mix docs", "ExDoc", "glossary index"]
+platform_relevance = "critical"
+importance = "foundational"
+difficulty = "intermediate"
+elixir_version = "1.19+"
+otp_version = "27+"
+tldr = "Technical vocabulary is the curated, enforced set of terms and naming conventions that ensure unambiguous communication across code, documentation, APIs, and operational procedures in a platform with 115 applications and 530+ agents."
 +++
 
 ## Definition
@@ -383,4 +393,9 @@ See the [Glossary index](@/glossary/_index.md) for the complete taxonomy of Pris
 
 ---
 
-**Connect & Contribute**: Created by [Tomas Korcak (korczis)](https://github.com/korczis) | [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+## Connect & Contribute
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

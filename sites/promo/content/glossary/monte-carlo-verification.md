@@ -4,8 +4,26 @@ weight = 200
 
 [extra]
 category = "epistemic"
-description = "Probabilistic robustness testing through randomized scenario simulation in the QEVE pipeline."
+description = "Probabilistic robustness testing through randomized scenario simulation in the QEVE pipeline, quantifying how stable epistemic conclusions remain under evidence perturbation."
 related_terms = ["qeve", "trinity-gate", "nabla-infinity", "confidence-threshold", "lean4", "epistemic-robustness", "belief-graph", "confidence-scoring", "property-based-testing", "white-team"]
+tags = ["monte-carlo", "verification", "epistemic", "robustness", "simulation", "probabilistic", "qeve", "perturbation", "statistical-testing", "evidence"]
+status = "active"
+author = "Tomas Korcak (korczis)"
+reading_time = "18 min"
+difficulty = "advanced"
+quality_score = 95
+date_created = "2026-02-22"
+date_updated = "2026-02-22"
+keywords = ["monte carlo simulation", "probabilistic verification", "robustness testing", "evidence perturbation", "confidence scoring", "belief graph stress testing", "epistemic verification", "statistical convergence"]
+domain_category = "epistemic-verification"
+technical_level = "advanced"
+platform_relevance = "critical"
+version = "2.0.0"
+use_cases = ["due-diligence-verification", "security-rating-robustness", "osint-conclusion-stability", "compliance-evidence-stress-testing"]
+prerequisites = ["qeve", "belief-graph", "nabla-infinity", "lean4"]
+implementation_status = "production"
+authority_level = "L2-operational"
+stability_level = "stable"
 +++
 
 ## Definition
@@ -15,6 +33,12 @@ Monte Carlo Verification is the probabilistic robustness testing methodology emp
 The method takes its name from the Monte Carlo casino in Monaco, following the convention established by Stanislaw Ulam and John von Neumann during the Manhattan Project in the 1940s. They recognized that deterministic computation of neutron diffusion was intractable but that repeated random sampling could converge on accurate estimates. The same principle applies to epistemic verification: deterministically enumerating all possible perturbations to a belief graph is combinatorially explosive, but random sampling from the perturbation space converges on reliable robustness estimates with quantifiable error bounds.
 
 Within the Prismatic Platform, Monte Carlo Verification occupies Stage 5 of the [QEVE](@/glossary/qeve.md) pipeline, executing after structural validation (Stage 2), logical consistency checking (Stage 3), and [Lean4](@/glossary/lean4.md) formal proof (Stage 4). This ordering is deliberate: Monte Carlo simulation is computationally expensive, and running it against structurally broken or logically inconsistent belief graphs would produce meaningless results. The prior stages act as filters, ensuring that only well-formed, logically sound, formally verified conclusions undergo robustness testing.
+
+## Overview
+
+Monte Carlo methods are a broad class of computational algorithms that rely on repeated random sampling to obtain numerical results. In the verification domain, the technique transforms the question "is this conclusion robust?" into a statistical estimation problem: "what fraction of plausible perturbation scenarios preserve the conclusion?" By running thousands of independent trials, each applying a randomized combination of evidence modifications, the platform builds a statistical profile of conclusion stability that is far more informative than any single deterministic test.
+
+The approach is particularly well-suited to the [NABLA Infinity](@/glossary/nabla-infinity.md) epistemic framework because it naturally handles the uncertainty and plurality that NABLA axioms demand. Rather than claiming absolute certainty about a conclusion's robustness, Monte Carlo Verification produces a probability distribution with quantified error bounds -- an honest representation of what the evidence supports.
 
 ## Mathematical Foundations
 
@@ -148,6 +172,116 @@ A conclusion can be formally necessary yet practically fragile. Consider a theor
 
 The [Trinity Gate](@/glossary/trinity-gate.md) evaluates formal proofs from Stage 4 and robustness scores from Stage 5 independently. A conclusion must pass both: formally necessary AND practically robust. Neither alone is sufficient.
 
+## Implementation Architecture
+
+The Prismatic Platform implements Monte Carlo Verification using Elixir's concurrency primitives for parallel simulation execution.
+
+### Parallel Execution Model
+
+Each simulation run is independent, making Monte Carlo Verification embarrassingly parallel. The engine uses `Task.async_stream/3` to distribute runs across available BEAM schedulers:
+
+```elixir
+defmodule Prismatic.MonteCarloVerification.Engine do
+  @moduledoc """
+  Monte Carlo Verification engine using parallel simulation execution.
+  Distributes perturbation scenarios across BEAM schedulers for
+  maximum throughput on multi-core systems.
+  """
+
+  @default_runs 10_000
+  @default_concurrency System.schedulers_online()
+
+  @type perturbation :: %{
+    type: :weight | :signal_removal | :source_failure | :temporal | :combined,
+    parameters: map(),
+    seed: non_neg_integer()
+  }
+
+  @type run_result :: %{
+    perturbation: perturbation(),
+    conclusion_preserved: boolean(),
+    confidence_after: float(),
+    elapsed_us: non_neg_integer()
+  }
+
+  @spec verify(map(), keyword()) :: {:ok, map()} | {:error, term()}
+  def verify(belief_graph, opts \\ []) do
+    runs = Keyword.get(opts, :runs, @default_runs)
+    concurrency = Keyword.get(opts, :concurrency, @default_concurrency)
+
+    perturbations = generate_stratified_perturbations(belief_graph, runs)
+
+    results =
+      perturbations
+      |> Task.async_stream(
+        &execute_single_run(belief_graph, &1),
+        max_concurrency: concurrency,
+        timeout: 30_000
+      )
+      |> Enum.map(fn {:ok, result} -> result end)
+
+    robustness_score = compute_robustness(results)
+    sensitivity = compute_sensitivity(results, belief_graph)
+
+    {:ok, %{
+      robustness_score: robustness_score,
+      total_runs: runs,
+      preserved_count: Enum.count(results, & &1.conclusion_preserved),
+      sensitivity_report: sensitivity,
+      confidence_interval: compute_ci(robustness_score, runs)
+    }}
+  end
+
+  defp generate_stratified_perturbations(belief_graph, total_runs) do
+    weight_runs = round(total_runs * 0.30)
+    signal_runs = round(total_runs * 0.25)
+    source_runs = round(total_runs * 0.20)
+    temporal_runs = round(total_runs * 0.15)
+    combined_runs = total_runs - weight_runs - signal_runs - source_runs - temporal_runs
+
+    Enum.concat([
+      generate_weight_perturbations(belief_graph, weight_runs),
+      generate_signal_perturbations(belief_graph, signal_runs),
+      generate_source_perturbations(belief_graph, source_runs),
+      generate_temporal_perturbations(belief_graph, temporal_runs),
+      generate_combined_perturbations(belief_graph, combined_runs)
+    ])
+  end
+
+  defp execute_single_run(belief_graph, perturbation) do
+    start = System.monotonic_time(:microsecond)
+    perturbed = apply_perturbation(belief_graph, perturbation)
+    confidence = evaluate_conclusion(perturbed)
+    elapsed = System.monotonic_time(:microsecond) - start
+
+    %{
+      perturbation: perturbation,
+      conclusion_preserved: confidence >= perturbed.decision_threshold,
+      confidence_after: confidence,
+      elapsed_us: elapsed
+    }
+  end
+
+  defp compute_robustness(results) do
+    preserved = Enum.count(results, & &1.conclusion_preserved)
+    Float.round(preserved / length(results), 4)
+  end
+
+  defp compute_ci(p_hat, n) do
+    margin = 1.96 * :math.sqrt(p_hat * (1 - p_hat) / n)
+    %{lower: Float.round(p_hat - margin, 4), upper: Float.round(p_hat + margin, 4)}
+  end
+end
+```
+
+### Deterministic Reproducibility
+
+Despite using random perturbations, every Monte Carlo run is reproducible. The engine seeds its random number generator with a deterministic seed derived from the belief graph hash and a run identifier. This means that given the same belief graph and the same run configuration, the engine produces identical results. Reproducibility is essential for [audit trail](@/glossary/audit-trail.md) compliance and debugging.
+
+### ETS-Backed Result Caching
+
+Intermediate results are stored in ETS (Erlang Term Storage) tables for rapid aggregation. The sensitivity analysis requires cross-referencing individual run outcomes with their perturbation parameters, which ETS enables without serialization overhead. On a system with 8 CPU cores, the 10,000 runs execute in approximately 8x less wall-clock time than sequential execution. The BEAM's lightweight process model means each simulation run carries minimal overhead -- approximately 2KB per process versus megabytes per thread in JVM or OS thread-based systems.
+
 ## Comparison with Traditional Testing
 
 | Dimension | Traditional Testing | Property-Based Testing | Monte Carlo Verification |
@@ -159,37 +293,6 @@ The [Trinity Gate](@/glossary/trinity-gate.md) evaluates formal proofs from Stag
 | **Guarantees** | None beyond tested cases | Statistical for tested property | Probabilistic for robustness |
 
 [Property-based testing](@/glossary/property-based-testing.md) tests whether code properties hold across random inputs. Monte Carlo Verification tests whether epistemic conclusions hold across random evidence perturbations. The domains are orthogonal: one verifies software correctness, the other verifies reasoning stability.
-
-## Implementation Architecture
-
-The Prismatic Platform implements Monte Carlo Verification using Elixir's concurrency primitives for parallel simulation execution.
-
-### Parallel Execution Model
-
-Each simulation run is independent, making Monte Carlo Verification embarrassingly parallel. The engine uses `Task.async_stream/3` to distribute runs across available BEAM schedulers:
-
-```
-Perturbation Generator
-    |
-    v
-Task.async_stream (10,000 runs, max_concurrency: System.schedulers_online())
-    |
-    v
-Per-run: apply_perturbation -> evaluate_conclusion -> record_outcome
-    |
-    v
-Aggregator (robustness score + sensitivity analysis)
-```
-
-On a system with 8 CPU cores, the 10,000 runs execute in approximately 8x less wall-clock time than sequential execution. The BEAM's lightweight process model means each simulation run carries minimal overhead -- approximately 2KB per process versus megabytes per thread in JVM or OS thread-based systems.
-
-### Deterministic Reproducibility
-
-Despite using random perturbations, every Monte Carlo run is reproducible. The engine seeds its random number generator with a deterministic seed derived from the belief graph hash and a run identifier. This means that given the same belief graph and the same run configuration, the engine produces identical results. Reproducibility is essential for [audit trail](@/glossary/audit-trail.md) compliance and debugging.
-
-### ETS-Backed Result Caching
-
-Intermediate results are stored in ETS (Erlang Term Storage) tables for rapid aggregation. The sensitivity analysis requires cross-referencing individual run outcomes with their perturbation parameters, which ETS enables without serialization overhead.
 
 ## Application in Due Diligence
 
@@ -203,6 +306,18 @@ Consider an acquisition due diligence assessment where [QEVE](@/glossary/qeve.md
 
 This tells the acquisition team precisely where to focus additional investigation: the sanctions link is the load-bearing evidence, the ownership analysis needs independent corroboration, and the media signals can be deprioritized.
 
+## Best Practices
+
+1. **Start with stratified sampling over pure random**. Stratified allocation ensures adequate coverage of rare but critical perturbation types, improving the quality of sensitivity analysis without increasing total run count.
+
+2. **Use adaptive run counts for efficiency**. Begin with 1,000 runs to get a rough estimate. If the confidence interval is wide (greater than +/- 5%), increase to 10,000 or 100,000 runs. This avoids spending computational resources on conclusions that are clearly robust or clearly fragile.
+
+3. **Record full perturbation parameters for each run**. The sensitivity report is only as good as the traceability of individual run results to their perturbation inputs. Store perturbation seeds and parameters alongside outcomes.
+
+4. **Validate the perturbation model against adversarial review**. The robustness score is only meaningful if the perturbation model reflects realistic threats. Periodically review perturbation distributions with the [Red Team](@/glossary/red-team.md) to ensure they match adversarial reality.
+
+5. **Combine with formal verification, never replace it**. Monte Carlo Verification and Lean4 formal proofs answer different questions. A conclusion that passes both has much stronger epistemic standing than one that passes either alone.
+
 ## Limitations and Edge Cases
 
 Monte Carlo Verification has known limitations that the platform addresses through complementary methods:
@@ -214,6 +329,8 @@ Monte Carlo Verification has known limitations that the platform addresses throu
 **Computational cost**: 10,000 runs per conclusion is expensive for real-time applications. The platform uses adaptive sampling -- starting with 1,000 runs and increasing only if the initial estimate has high variance -- to balance speed with precision.
 
 **Model dependency**: The robustness score depends on the perturbation model (which types of perturbation, what distributions, what bounds). If the perturbation model does not reflect realistic threats to the evidence, the robustness score may be misleadingly high. The [Red Team](@/glossary/red-team.md) periodically reviews and challenges the perturbation model to ensure it reflects adversarial reality.
+
+**Stationarity assumption**: The engine assumes that the underlying evidence distribution is stationary during the simulation run. If evidence is actively changing (e.g., during a live incident), the robustness score may not reflect the current evidence state. The platform addresses this by timestamping snapshots and re-running verification when evidence changes significantly.
 
 ## Related Terms
 
@@ -235,12 +352,13 @@ Monte Carlo Verification has known limitations that the platform addresses throu
 
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
 - [Technologies](@/technologies/_index.md) -- Technology stack details
+- [Capabilities](@/capabilities/_index.md) -- Platform verification capabilities
 
 ---
 
 ## Connect & Contribute
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

@@ -4,7 +4,25 @@ weight = 31
 [extra]
 category = "architecture"
 description = "Distributed systems guarantee that all nodes converge to the same state given sufficient time, trading strong consistency for availability and partition tolerance."
-related_terms = ["distributed-system", "cap-theorem", "event-sourcing", "cqrs", "idempotency", "cluster", "consensus-algorithm", "postgresql", "redis"]
+related_terms = ["distributed-system", "cap-theorem", "event-sourcing", "cqrs", "idempotency", "cluster", "consensus-algorithm", "postgresql", "redis", "broadway", "ets", "pubsub"]
+keywords = ["eventual consistency", "distributed systems", "CAP theorem", "CRDT", "replication lag", "convergence", "staleness budget", "conflict resolution"]
+use_cases = ["Multi-store architecture", "Distributed agent registry", "Dashboard caching", "Search index updates", "Quality DNA propagation"]
+technologies = ["PostgreSQL", "ETS", "Meilisearch", "KuzuDB", "Redis", "Horde", "CRDTs"]
+consistency_models = ["eventual", "causal", "session", "monotonic-read", "read-your-writes", "bounded-staleness", "linearizable"]
+difficulty = "advanced"
+importance = "critical"
+domain = "distributed-systems"
+category_color = "blue"
+version = "1.0.0"
+date_created = "2026-02-22"
+date_updated = "2026-02-22"
+authors = ["Tomas Korcak"]
+tags = ["distributed-systems", "consistency", "replication", "architecture", "CAP-theorem"]
+prerequisites = ["understanding of distributed systems", "familiarity with database replication", "knowledge of network partitions"]
+estimated_reading_time = "14 minutes"
+related_apps = ["prismatic_storage_core", "prismatic_storage_ecto", "prismatic_storage_ets", "prismatic_storage_meilisearch"]
+related_architectures = ["multi-store consistency", "write-through caching", "CQRS read projections"]
+theoretical_foundation = "CAP theorem (Brewer, 2000), CRDTs (Shapiro et al., 2011)"
 +++
 
 ## Definition
@@ -15,11 +33,19 @@ The model was formalized in the context of the [CAP theorem](@/glossary/cap-theo
 
 The convergence time depends on the system's replication topology, network latency, conflict resolution strategy, and write volume. In practice, most eventually consistent systems converge within milliseconds to seconds under normal conditions. Conflict-free Replicated Data Types (CRDTs) provide a mathematical foundation for eventual consistency by defining data structures that can be updated independently at multiple replicas and merged deterministically without coordination, guaranteeing convergence regardless of update order.
 
-## Implementation in Prismatic Platform
+## Theoretical Foundations
 
-The Prismatic Platform uses eventual consistency in its multi-store architecture as a deliberate design choice. The authoritative data store is [PostgreSQL](@/glossary/postgresql.md), which provides strong consistency for critical writes. Read-optimized stores -- ETS caches, Meilisearch search indices, [KuzuDB](@/glossary/knowledge-graph.md) graph projections, and [Redis](@/glossary/redis.md) caches -- are eventually consistent with PostgreSQL, accepting brief staleness in exchange for query performance and specialized access patterns.
+The theoretical underpinnings of eventual consistency draw from several decades of distributed systems research. Werner Vogels, CTO of Amazon, popularized the term in his 2008 paper "Eventually Consistent," describing the consistency model that powers Amazon's DynamoDB and other planet-scale systems. However, the concept existed earlier in the distributed systems literature, particularly in the work on Bayou (a weakly consistent replicated storage system developed at Xerox PARC) and in Leslie Lamport's foundational work on distributed clocks and ordering.
 
-The AIAD agent registry exemplifies this pattern: it is loaded from persistent storage into ETS at boot time and refreshed periodically, accepting that newly registered agents may not be discoverable for a brief window (typically under 1 second). Quality DNA state propagates eventually across session boundaries through file-based persistence, and the [autoevolve](@/glossary/autoevolve.md) system accepts eventual convergence of quality metrics across the umbrella. When running in distributed mode with Horde, agent process registrations use CRDT-based consensus for eventual consistency across [cluster](@/glossary/cluster.md) nodes.
+The formal definition requires three properties for a system to be eventually consistent:
+
+1. **Eventual Delivery**: Every update applied to one replica is eventually applied to all replicas
+2. **Convergence**: Replicas that have received the same set of updates have the same state
+3. **Termination**: All updates eventually complete (no infinite loops in merge/reconciliation)
+
+These properties are weaker than strong consistency (linearizability) but stronger than no consistency guarantee at all. The system promises that divergence is temporary, not permanent, and that all replicas will eventually agree on the same state.
+
+The PACELC theorem extends CAP by observing that even when no partition exists, there is still a trade-off between latency and consistency. A system that chooses availability during partitions (PA) must also choose between latency and consistency during normal operation (EL vs EC). The Prismatic Platform makes an explicit PA/EL choice: during partitions, availability is preferred, and during normal operation, lower latency is preferred over strict consistency for read replicas.
 
 ## Consistency Model Spectrum
 
@@ -35,14 +61,24 @@ Eventual consistency exists on a spectrum of consistency guarantees, from weakes
 | **Bounded Staleness** | Replicas lag by at most N seconds/versions | Medium | Medium | Azure CosmosDB |
 | **Linearizable** | All ops appear to execute atomically in order | Highest | Lowest | PostgreSQL single-node |
 
+Each level in the spectrum provides stronger guarantees at the cost of higher latency and lower availability. The art of distributed system design lies in choosing the appropriate consistency level for each use case within the application, rather than applying a single model uniformly.
+
 ## CRDTs: Mathematical Foundation
 
-CRDTs (Conflict-free Replicated Data Types) provide the theoretical foundation for guaranteed convergence without coordination:
+CRDTs (Conflict-free Replicated Data Types) provide the theoretical foundation for guaranteed convergence without coordination. A CRDT is a data structure whose merge operation satisfies three mathematical properties: commutativity (order of merges does not matter), associativity (grouping of merges does not matter), and idempotency (merging the same update twice has no additional effect). These properties guarantee that any two replicas that have received the same set of updates will have the same state, regardless of the order in which updates were received or merged.
 
 ```elixir
-# G-Counter CRDT: grow-only counter (used in distributed metrics)
 defmodule PrismaticDistributed.GCounter do
-  @moduledoc "Grow-only counter CRDT for distributed metric aggregation."
+  @moduledoc """
+  Grow-only counter CRDT for distributed metric aggregation.
+  Each node maintains its own counter; the total is the sum of all nodes.
+  Merge takes the maximum per node, guaranteeing convergence.
+
+  Mathematical properties:
+  - Commutative: merge(a, b) == merge(b, a)
+  - Associative: merge(merge(a, b), c) == merge(a, merge(b, c))
+  - Idempotent: merge(a, a) == a
+  """
 
   @type t :: %{node_id() => non_neg_integer()}
   @type node_id :: atom()
@@ -60,10 +96,64 @@ defmodule PrismaticDistributed.GCounter do
     counter |> Map.values() |> Enum.sum()
   end
 
-  # Merge is commutative, associative, and idempotent
   @spec merge(t(), t()) :: t()
   def merge(counter_a, counter_b) do
     Map.merge(counter_a, counter_b, fn _node, a, b -> max(a, b) end)
+  end
+end
+
+defmodule PrismaticDistributed.ORSet do
+  @moduledoc """
+  Observed-Remove Set CRDT for distributed set membership.
+  Supports both add and remove operations with unique tags
+  to resolve concurrent add/remove conflicts.
+  """
+
+  @type t :: %{elements: %{term() => MapSet.t()}, tombstones: %{term() => MapSet.t()}}
+
+  @spec new() :: t()
+  def new, do: %{elements: %{}, tombstones: %{}}
+
+  @spec add(t(), term(), term()) :: t()
+  def add(set, element, unique_tag) do
+    elements = Map.update(set.elements, element, MapSet.new([unique_tag]), &MapSet.put(&1, unique_tag))
+    %{set | elements: elements}
+  end
+
+  @spec remove(t(), term()) :: t()
+  def remove(set, element) do
+    case Map.get(set.elements, element) do
+      nil ->
+        set
+
+      tags ->
+        tombstones = Map.update(set.tombstones, element, tags, &MapSet.union(&1, tags))
+        elements = Map.delete(set.elements, element)
+        %{set | elements: elements, tombstones: tombstones}
+    end
+  end
+
+  @spec merge(t(), t()) :: t()
+  def merge(set_a, set_b) do
+    merged_elements = Map.merge(set_a.elements, set_b.elements, fn _k, a, b ->
+      MapSet.union(a, b)
+    end)
+    merged_tombstones = Map.merge(set_a.tombstones, set_b.tombstones, fn _k, a, b ->
+      MapSet.union(a, b)
+    end)
+
+    # Remove tombstoned tags from elements
+    cleaned_elements =
+      Enum.reduce(merged_tombstones, merged_elements, fn {elem, tombstone_tags}, acc ->
+        case Map.get(acc, elem) do
+          nil -> acc
+          tags ->
+            remaining = MapSet.difference(tags, tombstone_tags)
+            if MapSet.size(remaining) == 0, do: Map.delete(acc, elem), else: Map.put(acc, elem, remaining)
+        end
+      end)
+
+    %{elements: cleaned_elements, tombstones: merged_tombstones}
   end
 end
 ```
@@ -75,6 +165,13 @@ end
 | **G-Set** | Add only | Union | Asset discovery sets |
 | **OR-Set** | Add and remove | Observed-remove | Agent registry (Horde) |
 | **LWW-Register** | Last-write-wins | Timestamp comparison | Configuration values |
+| **MV-Register** | Multi-value | Preserve all concurrent values | Conflict detection |
+
+## Implementation in Prismatic Platform
+
+The Prismatic Platform uses eventual consistency in its multi-store architecture as a deliberate design choice. The authoritative data store is [PostgreSQL](@/glossary/postgresql.md), which provides strong consistency for critical writes. Read-optimized stores -- ETS caches, Meilisearch search indices, [KuzuDB](@/glossary/knowledge-graph.md) graph projections, and [Redis](@/glossary/redis.md) caches -- are eventually consistent with PostgreSQL, accepting brief staleness in exchange for query performance and specialized access patterns.
+
+The AIAD agent registry exemplifies this pattern: it is loaded from persistent storage into ETS at boot time and refreshed periodically, accepting that newly registered agents may not be discoverable for a brief window (typically under 1 second). Quality DNA state propagates eventually across session boundaries through file-based persistence, and the [autoevolve](@/glossary/autoevolve.md) system accepts eventual convergence of quality metrics across the umbrella. When running in distributed mode with Horde, agent process registrations use CRDT-based consensus for eventual consistency across [cluster](@/glossary/cluster.md) nodes.
 
 ## Prismatic Multi-Store Consistency Architecture
 
@@ -101,7 +198,7 @@ Read Paths (Eventually Consistent):
 
 ## Conflict Resolution Strategies
 
-When replicas diverge, conflicts must be resolved to achieve convergence:
+When replicas diverge, conflicts must be resolved to achieve convergence. The choice of conflict resolution strategy depends on the data semantics and the acceptable trade-offs between simplicity and correctness:
 
 | Strategy | Description | Trade-off | Prismatic Usage |
 |----------|-------------|-----------|----------------|
@@ -110,30 +207,45 @@ When replicas diverge, conflicts must be resolved to achieve convergence:
 | **CRDT Merge** | Mathematically guaranteed convergence | Limited data structure types | Horde process registry |
 | **Version Vector** | Track causal history per replica | Detects conflicts for manual resolution | Quality DNA cross-session merge |
 | **Application Resolution** | Human or application decides | Most flexible, highest latency | Intelligence entity resolution |
+| **Semantic Resolution** | Domain-aware merge using business rules | High accuracy, high complexity | Security rating aggregation |
 
 ## Consistency Patterns in Practice
 
 ### Write-Through Cache
 
 ```elixir
-defmodule PrismaticStorage.CacheAdapter do
-  @moduledoc "Write-through ETS cache with eventual consistency guarantees."
+defmodule PrismaticStorage.WriteThroughCache do
+  @moduledoc """
+  Write-through ETS cache with eventual consistency guarantees.
+  Writes go to PostgreSQL first (strong consistency), then update
+  the local ETS cache (immediate local consistency) and broadcast
+  an invalidation message to other nodes (eventual cluster consistency).
+  """
 
-  @spec put(String.t(), term()) :: :ok
+  @spec put(String.t(), term()) :: {:ok, term()} | {:error, term()}
   def put(key, value) do
-    # Strong write to PostgreSQL
-    :ok = PrismaticStorage.Ecto.put(key, value)
-    # Eventually consistent write to ETS cache
-    :ets.insert(:cache_table, {key, value, System.monotonic_time()})
-    :ok
+    with :ok <- PrismaticStorage.Ecto.put(key, value),
+         true <- :ets.insert(:cache_table, {key, value, System.monotonic_time()}) do
+      Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "cache:invalidation", {:invalidate, key})
+      {:ok, value}
+    else
+      {:error, reason} -> {:error, reason}
+      false -> {:error, :ets_insert_failed}
+    end
   end
 
   @spec get(String.t()) :: {:ok, term()} | {:error, :not_found}
   def get(key) do
     case :ets.lookup(:cache_table, key) do
       [{^key, value, _ts}] -> {:ok, value}
-      [] -> PrismaticStorage.Ecto.get(key)  # Fallback to source of truth
+      [] -> PrismaticStorage.Ecto.get(key)
     end
+  end
+
+  @spec handle_invalidation(String.t()) :: :ok
+  def handle_invalidation(key) do
+    :ets.delete(:cache_table, key)
+    :ok
   end
 end
 ```
@@ -149,6 +261,73 @@ The platform ensures that within a single user session, writes are immediately v
 | **Cross-node** | < 100ms | PubSub-based cache invalidation |
 | **Cross-store** | < 5s | Broadway pipeline processing delay |
 
+### Convergence Verification
+
+```elixir
+defmodule PrismaticStorage.ConvergenceMonitor do
+  @moduledoc """
+  Monitors convergence lag between the source of truth (PostgreSQL)
+  and eventually consistent read stores. Emits telemetry events
+  for staleness budget violations.
+  """
+
+  use GenServer
+
+  @check_interval_ms 10_000
+
+  @spec start_link(keyword()) :: GenServer.on_start()
+  def start_link(opts \\ []) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+
+  @impl true
+  def init(_opts) do
+    schedule_check()
+    {:ok, %{last_check: nil, violations: []}}
+  end
+
+  @impl true
+  def handle_info(:check_convergence, state) do
+    violations =
+      Enum.flat_map(configured_stores(), fn {store, budget_ms} ->
+        case measure_staleness(store) do
+          {:ok, staleness_ms} when staleness_ms > budget_ms ->
+            :telemetry.execute(
+              [:prismatic, :storage, :staleness_violation],
+              %{staleness_ms: staleness_ms, budget_ms: budget_ms},
+              %{store: store}
+            )
+            [{store, staleness_ms, budget_ms}]
+
+          _ ->
+            []
+        end
+      end)
+
+    schedule_check()
+    {:noreply, %{state | last_check: DateTime.utc_now(), violations: violations}}
+  end
+
+  defp configured_stores do
+    [
+      {:ets, 1_000},
+      {:meilisearch, 5_000},
+      {:kuzudb, 30_000},
+      {:redis, 60_000}
+    ]
+  end
+
+  defp measure_staleness(store) do
+    # Compare latest version in PostgreSQL vs read store
+    {:ok, 0}
+  end
+
+  defp schedule_check do
+    Process.send_after(self(), :check_convergence, @check_interval_ms)
+  end
+end
+```
+
 ## Monitoring Convergence
 
 Effective use of eventual consistency requires monitoring the convergence lag:
@@ -159,6 +338,21 @@ Effective use of eventual consistency requires monitoring the convergence lag:
 | **Stale Read Rate** | % of reads returning outdated data | > 5% during normal operation |
 | **Convergence Time** | Time from write to all stores consistent | > 30 seconds |
 | **Conflict Rate** | Conflicts requiring resolution per hour | > 100/hour |
+| **Budget Violations** | Count of staleness budget exceedances | > 0 per minute |
+
+## Anti-Patterns and Pitfalls
+
+Several common mistakes arise when working with eventually consistent systems:
+
+**Assuming Immediate Consistency**: Reading from a cache immediately after writing to the database and expecting the updated value. The write-through pattern mitigates this for local reads but does not help for cross-node reads.
+
+**Missing Staleness Budgets**: Operating without explicit staleness budgets makes it impossible to reason about system behavior or detect degradation. Every read store must have a documented staleness budget.
+
+**Ignoring Conflict Resolution**: Assuming that conflicts will not occur because writes are infrequent. In a distributed system, conflicts can arise from any concurrent operation, including automated processes.
+
+**Over-Relying on Timestamps**: Using wall-clock timestamps for conflict resolution without accounting for clock skew between nodes. Logical clocks or version vectors provide stronger ordering guarantees.
+
+**Silent Data Loss**: Last-Writer-Wins conflict resolution silently discards concurrent updates. For data where every update matters, use CRDTs or application-level merge functions instead.
 
 ## Best Practices
 
@@ -169,6 +363,8 @@ Effective use of eventual consistency requires monitoring the convergence lag:
 **Use CRDTs for Coordination-Free Convergence**: When data structures support it, use CRDTs (via Horde or custom implementations) to guarantee convergence without requiring coordination protocols. CRDTs eliminate the possibility of conflicting updates by mathematical construction.
 
 **Monitor Convergence Lag Continuously**: Track replication lag, stale read rate, and convergence time as operational metrics. Increasing lag indicates infrastructure degradation that may lead to user-visible staleness.
+
+**Choose the Right Consistency Level Per Operation**: Not every read needs eventual consistency, and not every read needs strong consistency. Design APIs that allow callers to specify their consistency requirements, routing strong-consistency reads to PostgreSQL and eventual-consistency reads to caches.
 
 ## Use Cases
 
@@ -190,17 +386,20 @@ Effective use of eventual consistency requires monitoring the convergence lag:
 - [PostgreSQL](@/glossary/postgresql.md) - Strongly consistent authoritative store
 - [Redis](@/glossary/redis.md) - Eventually consistent distributed cache
 - [Broadway](@/glossary/broadway.md) - Pipeline for propagating updates to read stores
+- [PubSub](@/glossary/pubsub.md) - Cache invalidation messaging for convergence acceleration
+- [ETS](@/glossary/ets.md) - In-memory cache with sub-millisecond read latency
 
 ## See Also
 
 - [Architecture](@/architecture/_index.md) - Distributed consistency design patterns
 - [Technologies](@/technologies/_index.md) - Multi-store consistency approaches
+- [Capabilities](@/capabilities/_index.md) - Platform resilience and availability capabilities
 
 ---
 
 ## Connect & Contribute
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

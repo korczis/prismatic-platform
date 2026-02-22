@@ -20,6 +20,9 @@ defmodule PrismaticWeb.Components.Navigation do
   alias Prismatic.MCP.Blackboard
   alias PrismaticWeb.RoutingContext
 
+  # Platform version for navigation display
+  @platform_version "8.0.0"
+
   # ---------------------------------------------------------------------------
   # Main Navbar
   # ---------------------------------------------------------------------------
@@ -166,8 +169,9 @@ defmodule PrismaticWeb.Components.Navigation do
               <span>Apps</span>
             </.link>
             <.link
-              href="http://localhost:4004/api/v1/swagger"
+              href={get_api_swagger_url()}
               target="_blank"
+              rel="noopener noreferrer"
               class={topbar_link_classes(assigns, "/api", [:api])}
             >
               <.icon name="hero-globe-alt" class="w-4 h-4" />
@@ -245,6 +249,7 @@ defmodule PrismaticWeb.Components.Navigation do
             <a
               href="https://github.com/korczis/prismatic-platform"
               target="_blank"
+              rel="noopener noreferrer"
               class="inline-flex items-center gap-1.5 p-2 text-gray-400 hover:text-white rounded-lg hover:bg-white/5 transition-colors"
               title="View on GitHub"
             >
@@ -258,7 +263,7 @@ defmodule PrismaticWeb.Components.Navigation do
               <span class="hidden sm:inline text-sm">GitHub</span>
             </a>
             <span class="hidden md:inline-flex items-center px-2.5 py-1 text-xs font-semibold text-emerald-400 bg-emerald-900/20 rounded-full border border-emerald-500/20">
-              v8.0.0
+              v<%= @platform_version %>
             </span>
           </div>
 
@@ -358,6 +363,24 @@ defmodule PrismaticWeb.Components.Navigation do
     length(entries)
   rescue
     _ -> 0
+  end
+
+  # ---------------------------------------------------------------------------
+  # URL Helpers
+  # ---------------------------------------------------------------------------
+
+  @spec get_api_swagger_url() :: String.t()
+  defp get_api_swagger_url do
+    case Mix.env() do
+      :dev ->
+        "http://localhost:4004/api/v1/swagger"
+
+      _ ->
+        # In production, derive API URL from web endpoint
+        base_url = PrismaticWeb.Endpoint.url()
+        api_url = String.replace(base_url, ":4000", ":4004")
+        "#{api_url}/api/v1/swagger"
+    end
   end
 
   # ---------------------------------------------------------------------------

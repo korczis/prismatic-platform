@@ -375,6 +375,35 @@ Corporate isolation connects to multiple architectural and operational concepts 
 - [Encryption](@/glossary/encryption.md) -- cryptographic isolation of tenant data
 - [Audit Logging](@/glossary/audit-logging.md) -- tracking cross-boundary access attempts
 
+## Historical Context
+
+The concept of corporate isolation in computing has its roots in the multi-user operating systems of the 1960s and 1970s. Time-sharing systems like Multics and Unix faced the fundamental challenge of preventing one user's processes from interfering with another's -- a challenge that maps directly to modern multi-tenant isolation requirements.
+
+The mainframe era introduced hardware-enforced isolation through virtual memory and privilege rings. IBM's VM/370 pioneered the concept of virtual machines as complete isolation units, an approach that evolved into modern hypervisor-based isolation (VMware, KVM, Xen). Each generation of isolation technology has traded off between isolation strength and resource efficiency.
+
+The BEAM virtual machine, developed at Ericsson in the 1990s for telecommunications infrastructure, introduced a novel point in the isolation design space. BEAM processes provide memory isolation comparable to OS processes but with resource overhead comparable to coroutines. This makes per-tenant process trees practical at scales where per-tenant containers or virtual machines would be prohibitively expensive.
+
+The Prismatic Platform's corporate isolation architecture leverages this BEAM advantage to provide strong tenant isolation without the operational complexity of container orchestration or the cost of hardware virtualization. Each tenant gets a complete [supervision tree](@/glossary/supervision-tree.md), dedicated [ETS tables](@/glossary/ets-table.md), independent failure domains, and per-tenant rate limiting -- all within a single BEAM node.
+
+## Metrics and Monitoring
+
+Effective corporate isolation requires continuous monitoring to verify that isolation boundaries remain intact under production conditions:
+
+| Metric | Description | Alert Threshold |
+|--------|-------------|-----------------|
+| Cross-tenant query attempts | Queries that reference data outside the current tenant scope | Any occurrence |
+| Isolation boundary violations | Process communication crossing tenant boundaries without authorization | Any occurrence |
+| Resource quota utilization | Per-tenant CPU, memory, and I/O consumption as percentage of quota | >85% sustained |
+| Tenant supervision tree health | Health status of per-tenant supervision trees | Any child crash rate >5/min |
+| ETS table isolation integrity | Verification that tenant-scoped ETS tables are not accessible cross-tenant | Any violation |
+
+The platform implements automated isolation verification through periodic synthetic tests that attempt cross-tenant data access, resource exhaustion, and failure propagation. These tests run continuously in production, providing real-time assurance that isolation properties hold under actual load conditions.
+
 ---
 
-**Connect & Contribute**: Created by [Tomas Korcak (korczis)](https://github.com/korczis) | [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+## Connect & Contribute
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

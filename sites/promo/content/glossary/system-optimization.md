@@ -11,7 +11,16 @@ reading_time = "20 min"
 difficulty = "advanced"
 quality_score = 95
 version = "2.0.0"
-last_updated = "2026-02-22"
+date_created = "2026-02-22"
+date_updated = "2026-02-22"
+audience = ["platform engineers", "performance engineers", "SRE", "senior developers"]
+domain = "architecture"
+related_patterns = ["O(1) pattern detection", "ETS-backed caching", "process pooling", "lazy evaluation", "batch processing"]
+see_also = ["performance-tracking", "system-monitoring", "beam", "otp", "fault-tolerance"]
+acronyms = ["BEAM = Bogdan/Bjorn Erlang Abstract Machine", "OTP = Open Telecom Platform", "ETS = Erlang Term Storage", "GC = Garbage Collection", "JIT = Just-In-Time Compilation"]
+standards = ["Benchee benchmarking protocol", "P95/P99 latency targets", "250ms page load standard"]
+tools = ["Benchee", ":fprof", ":eprof", ":cprof", ":recon", "Observer"]
+platforms = ["Prismatic Platform", "BEAM/OTP", "Fly.io"]
 related_terms = ["performance", "performance-testing", "performance-tracking", "beam-vm", "beam", "ets-table", "ets", "genserver", "telemetry", "monitoring", "quality-gate", "algorithmic-consistency", "pipeline", "data-pipeline"]
 learning_outcomes = ["Apply systematic profiling methodologies to identify performance bottlenecks in Elixir/OTP", "Implement O(1) pattern detection and constant-time data access strategies", "Optimize BEAM VM configuration including scheduler tuning and memory allocator settings", "Design ETS-based caching and lookup tables for high-throughput access patterns", "Benchmark and validate optimization improvements using Benchee"]
 prerequisites = ["Solid understanding of Elixir data structures and their performance characteristics", "Familiarity with algorithmic complexity (Big-O notation)", "Knowledge of BEAM VM process model and scheduling"]
@@ -419,6 +428,9 @@ The Prismatic Platform's optimization discipline requires that every optimizatio
 
 ---
 
-*Built with precision. Ready for the future.*
+## Connect & Contribute
 
-**[Prismatic Platform](https://github.com/korczis/prismatic-platform)** by [Tomas Korcak (korczis)](https://github.com/korczis) | [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

@@ -11,7 +11,16 @@ reading_time = "20 min"
 difficulty = "advanced"
 quality_score = 95
 version = "2.0.0"
-last_updated = "2026-02-22"
+date_created = "2026-02-22"
+date_updated = "2026-02-22"
+audience = ["platform engineers", "SRE", "DevOps engineers", "senior developers"]
+domain = "architecture"
+related_patterns = ["three pillars of observability", "USE method", "RED method", "SLO-based alerting", "structured logging"]
+see_also = ["performance-tracking", "quality-monitoring", "health-monitoring", "system-optimization"]
+acronyms = ["SLO = Service Level Objective", "SLI = Service Level Indicator", "USE = Utilization Saturation Errors", "RED = Rate Errors Duration"]
+standards = ["OpenTelemetry", "Prometheus exposition format", "JSON structured logging"]
+tools = ["Prometheus", "Grafana", ":observer", ":etop", ":recon", "telemetry"]
+platforms = ["Prismatic Platform", "BEAM/OTP", "Fly.io"]
 related_terms = ["monitoring", "telemetry", "health-monitoring", "beam-vm", "beam", "otp", "genserver", "performance", "performance-tracking", "quality-monitoring", "supervision-tree", "fault-tolerance", "circuit-breaker"]
 learning_outcomes = ["Design comprehensive monitoring infrastructure for distributed Elixir/OTP systems", "Implement Prometheus metrics export with telemetry_metrics_prometheus_core", "Use BEAM :observer and :etop for runtime diagnostics", "Build custom telemetry handlers for business-specific metrics", "Establish alerting hierarchies and on-call escalation patterns"]
 prerequisites = ["Basic understanding of Elixir/OTP processes and supervision", "Familiarity with time-series databases and metric concepts", "Knowledge of HTTP and network protocols"]
@@ -466,6 +475,9 @@ This stack provides sub-minute detection latency for most failure modes, histori
 
 ---
 
-*Built with precision. Ready for the future.*
+## Connect & Contribute
 
-**[Prismatic Platform](https://github.com/korczis/prismatic-platform)** by [Tomas Korcak (korczis)](https://github.com/korczis) | [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

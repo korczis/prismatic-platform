@@ -5,7 +5,7 @@ weight = 42
 
 [extra]
 category = "frontend"
-tags = ["ui-components", "liveview", "phoenix", "flowbite", "tailwindcss", "heex", "core-components", "accessibility", "design-system"]
+tags = ["ui-components", "liveview", "phoenix", "flowbite", "tailwindcss", "heex", "core-components", "accessibility", "design-system", "wcag", "dark-mode", "responsive"]
 related_terms = ["phoenix-liveview", "flowbite", "tailwindcss", "phoenix-framework", "plug", "telemetry", "genserver", "otp", "pattern-matching", "behaviour", "typespec", "testing"]
 keywords = ["Phoenix LiveView components", "HEEx template components", "Flowbite Elixir integration", "CoreComponents Phoenix", "TailwindCSS component design", "accessible UI Elixir", "LiveView function components", "Phoenix component architecture", "design system Elixir", "reusable UI patterns"]
 status = "active"
@@ -15,10 +15,15 @@ difficulty = "intermediate"
 quality_score = 95
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
-version = "1.0.0"
+version = "2.0.0"
 learning_outcomes = ["Understand Phoenix LiveView component architecture", "Build reusable function components with slots and attributes", "Integrate Flowbite and TailwindCSS into component design", "Implement CoreComponents patterns for platform-wide consistency", "Apply accessibility standards to all UI elements", "Use telemetry for component performance monitoring"]
 prerequisites = ["phoenix-liveview", "tailwindcss", "flowbite", "pattern-matching", "typespec"]
 see_also = ["phoenix-framework", "plug", "telemetry", "testing", "quality-gates"]
+key_technologies = ["Phoenix LiveView", "HEEx", "TailwindCSS 3.4", "Flowbite 2.3", "Alpine.js", "Phoenix.LiveView.JS"]
+use_cases = ["Building platform dashboards", "Creating OSINT tool interfaces", "Rendering security rating displays", "Constructing navigation systems", "Implementing data table components"]
+complexity = "intermediate"
+acronyms = ["WCAG = Web Content Accessibility Guidelines", "ARIA = Accessible Rich Internet Applications", "DOM = Document Object Model", "CSS = Cascading Style Sheets"]
+word_count = 3200
 +++
 
 ## Definition and Overview

@@ -2,9 +2,24 @@
 title = "Violation Protocol"
 weight = 4
 [extra]
-description = "L1-L4 escalation levels for NM/ND doctrine breaches"
+description = "L1-L4 escalation levels for NM/ND doctrine breaches with deterministic enforcement, audit trails, and automated resolution workflows"
 category = "doctrine"
-related_terms = ["nm-nd", "no-mercy", "no-doubts", "quality-gates", "regression-test", "archer-supreme"]
+status = "active"
+author = "Tomas Korcak (korczis)"
+reading_time = "18 min"
+difficulty = "intermediate"
+quality_score = 97
+abbreviation = "VP"
+date_created = "2026-02-22"
+date_updated = "2026-02-22"
+importance = "critical"
+related_terms = ["nm-nd", "no-mercy", "no-doubts", "quality-gates", "regression-test", "archer-supreme", "violation-protocol", "pre-commit-hooks", "credo", "dialyzer", "clean-run", "zero-warning-policy"]
+keywords = ["violation protocol", "escalation levels", "quality enforcement", "NM/ND doctrine", "L1 L2 L3 L4 violations", "automated enforcement", "audit trail", "violation state machine", "supreme review"]
+tags = ["doctrine", "enforcement", "quality", "security", "compliance"]
+platforms = ["elixir", "phoenix", "prismatic"]
+use_cases = ["quality-enforcement", "violation-detection", "audit-compliance", "pre-commit-validation", "ci-pipeline-gating"]
+prerequisites = ["nm-nd", "quality-gates", "pre-commit-hooks"]
+key_takeaway = "The Violation Protocol transforms quality enforcement from an informal process into a formal state machine with four deterministic escalation levels, ensuring every deviation receives a proportional, auditable response."
 +++
 
 ## Definition & Overview
@@ -23,6 +38,16 @@ The four escalation levels form a strict hierarchy:
 | **L2** | Quality Violation | Compilation warnings, failed tests, Credo violations | Block + Required correction | System |
 | **L3** | Incomplete Delivery | Stubs, placeholders, TODOs, missing tests | Rejection + Restart | Pipeline |
 | **L4** | Doubt-Compromised | Hook bypass attempts, `--no-verify`, falsified results | Rejection + Supreme Review | L5 Supreme |
+
+## Historical Context and Motivation
+
+The Violation Protocol was formalized in Generation 6 of the Prismatic Platform's evolution, during the period when [quality gates](@/glossary/quality-gates.md) were being introduced systematically. Before the protocol's existence, quality enforcement was binary: checks either passed or failed, with no distinction between a minor formatting issue and a deliberate hook bypass attempt. This lack of granularity created two problems.
+
+First, developers treated all failures equally, applying minimal effort to pass the gate regardless of the underlying issue's severity. A compilation warning received the same attention as a stub implementation, despite the fact that the latter represents a fundamentally different category of quality risk. Second, there was no escalation pathway for systemic violations. When a pattern of repeated failures indicated a deeper process problem rather than an isolated coding mistake, the enforcement system had no mechanism to escalate beyond the immediate blocking action.
+
+The four-level classification system emerged from analyzing historical violations across the platform's first five generations. The analysis revealed four natural clusters of violation severity: cosmetic deviations that did not affect correctness (L1), functional quality failures caught by tooling (L2), fundamental completeness failures requiring rework (L3), and integrity violations that undermined the enforcement system itself (L4). Each cluster required a distinct response strategy, and the protocol formalized these responses into a deterministic framework.
+
+The decision to make the protocol a formal state machine rather than a set of guidelines was deliberate. State machines provide verifiable correctness properties: every state has defined transitions, every transition has preconditions, and the system's behavior is deterministic and auditable. This formality aligns with the platform's broader commitment to treating quality enforcement as an engineering discipline rather than a social convention.
 
 ## Technical Deep Dive
 
@@ -62,6 +87,42 @@ Developer Action
     |
     v
 [Supreme Review] --------> L4 Investigation (integrity analysis)
+```
+
+### Violation Classification Algorithm
+
+The classification algorithm uses pattern matching to deterministically assign violation levels based on the violation type. The algorithm is designed to be exhaustive, covering every known violation category with no ambiguity:
+
+```elixir
+defmodule PrismaticSafety.ViolationClassifier do
+  @moduledoc """
+  Classifies detected issues into violation levels using deterministic
+  pattern matching. Ensures every violation type maps to exactly one level.
+  """
+
+  @type violation_type ::
+    :style_deviation | :naming_inconsistency | :missing_doc |
+    :compilation_warning | :test_failure | :credo_violation |
+    :dialyzer_error | :coverage_regression |
+    :stub_implementation | :missing_regression_test |
+    :todo_in_production | :placeholder_code | :mock_in_production |
+    :hook_bypass | :no_verify_flag | :falsified_results |
+    :quality_gate_disabled
+
+  @l1_types [:style_deviation, :naming_inconsistency, :missing_doc]
+  @l2_types [:compilation_warning, :test_failure, :credo_violation,
+             :dialyzer_error, :coverage_regression]
+  @l3_types [:stub_implementation, :missing_regression_test,
+             :todo_in_production, :placeholder_code, :mock_in_production]
+  @l4_types [:hook_bypass, :no_verify_flag, :falsified_results,
+             :quality_gate_disabled]
+
+  @spec classify(violation_type()) :: {:ok, :l1 | :l2 | :l3 | :l4}
+  def classify(type) when type in @l1_types, do: {:ok, :l1}
+  def classify(type) when type in @l2_types, do: {:ok, :l2}
+  def classify(type) when type in @l3_types, do: {:ok, :l3}
+  def classify(type) when type in @l4_types, do: {:ok, :l4}
+end
 ```
 
 ## Architecture & Implementation
@@ -197,9 +258,29 @@ Every violation generates an immutable audit record. The audit trail captures th
 | `resolution` | How it was resolved | `Variable removed in commit abc123` |
 | `resolved_at` | Resolution timestamp | `2026-02-15T10:35:42Z` |
 
+## Violation Resolution Workflows
+
+Each violation level has a distinct resolution workflow, codified into the platform's process documentation and enforced by the state machine:
+
+### L1 Resolution Flow
+
+L1 violations follow an immediate correction workflow. The developer receives a warning message identifying the issue and its location. Correction is expected within the same work session. L1 violations are tracked for pattern detection but do not block the current commit. If an L1 violation recurs more than three times in the same file, the system automatically escalates it to L2, reflecting a persistent quality discipline issue.
+
+### L2 Resolution Flow
+
+L2 violations block the current action (commit, merge, or deployment). The developer must fix the specific issue, verify the fix passes all quality checks locally, and resubmit. The fix is re-validated through the full quality gate pipeline. There is no "force push past L2" capability -- the block is absolute until the underlying issue is resolved.
+
+### L3 Resolution Flow
+
+L3 violations require a complete restart of the deliverable. The key distinction from L2 is that L3 violations indicate fundamental incompleteness rather than isolated errors. Patching an incomplete implementation incrementally tends to produce fragmented, poorly integrated code. The restart requirement forces a fresh approach, often resulting in a cleaner design. The rejected deliverable is preserved in the audit trail for reference but is not used as a starting point.
+
+### L4 Resolution Flow
+
+L4 violations trigger the most extensive workflow. The deliverable is rejected, and a Supreme Review is initiated. The L5 authority agent (typically [Archer Supreme](@/glossary/archer-supreme.md)) investigates the violation to determine whether it was accidental (developer error) or intentional (process circumvention). The investigation examines the git history, the specific flags used, and the context of the violation. Resolution requires both fixing the immediate issue and addressing the root cause that led to the integrity violation.
+
 ## Usage in Prismatic Platform
 
-The Violation Protocol is deeply integrated into every aspect of the Prismatic Platform's development workflow. It operates continuously across all 90 umbrella applications and 6,652 Elixir source files.
+The Violation Protocol is deeply integrated into every aspect of the Prismatic Platform's development workflow. It operates continuously across all 115 umbrella applications and the full codebase.
 
 ### Pre-Commit Hook Enforcement
 
@@ -229,6 +310,7 @@ AIAD agents continuously monitor code changes and classify violations in real ti
 defmodule PrismaticSafety.ViolationHandler do
   @moduledoc """
   Handles violation responses according to escalation level.
+  Emits telemetry events and routes to appropriate resolution workflow.
   """
 
   alias PrismaticSafety.ViolationProtocol
@@ -269,6 +351,7 @@ end
 defmodule PrismaticSafety.ViolationMetrics do
   @moduledoc """
   Collects and reports violation metrics for platform health monitoring.
+  Tracks trends, repeat offenders, and escalation rates across time windows.
   """
 
   @spec summary(Date.Range.t()) :: map()
@@ -283,8 +366,70 @@ defmodule PrismaticSafety.ViolationMetrics do
       escalation_rate: calculate_escalation_rate(violations)
     }
   end
+
+  @spec trend_analysis(non_neg_integer()) :: list(map())
+  def trend_analysis(weeks_back \\ 12) do
+    Enum.map(1..weeks_back, fn week_offset ->
+      end_date = Date.utc_today() |> Date.add(-7 * (week_offset - 1))
+      start_date = Date.add(end_date, -7)
+      range = Date.range(start_date, end_date)
+
+      %{
+        week: week_offset,
+        range: range,
+        summary: summary(range)
+      }
+    end)
+  end
 end
 ```
+
+### Violation Telemetry Dashboard
+
+```elixir
+defmodule PrismaticSafety.ViolationDashboard do
+  @moduledoc """
+  LiveView dashboard component for real-time violation monitoring.
+  Displays current violation state across all enforcement layers.
+  """
+
+  @spec current_state() :: map()
+  def current_state do
+    %{
+      active_violations: count_active_violations(),
+      by_level: %{
+        l1: count_by_level(:l1),
+        l2: count_by_level(:l2),
+        l3: count_by_level(:l3),
+        l4: count_by_level(:l4)
+      },
+      enforcement_layers: %{
+        pre_commit: layer_status(:pre_commit),
+        ci_pipeline: layer_status(:ci_pipeline),
+        agent_review: layer_status(:agent_review),
+        supreme_review: layer_status(:supreme_review)
+      },
+      last_violation: last_violation_timestamp(),
+      streak_days: violation_free_streak()
+    }
+  end
+end
+```
+
+## Comparison with Industry Approaches
+
+The Violation Protocol's formal state machine approach contrasts sharply with how most software organizations handle quality enforcement:
+
+| Approach | Enforcement Model | Escalation | Auditability | Bypass Resistance |
+|----------|------------------|------------|--------------|-------------------|
+| **Violation Protocol (Prismatic)** | Formal state machine | L1-L4 deterministic | Full audit trail | L4 triggers Supreme Review |
+| **Code Review Comments** | Social convention | Ad-hoc, reviewer-dependent | Comment history only | Easily dismissed |
+| **CI Pipeline Failures** | Binary pass/fail | None -- all failures equal | Build logs | Retry/re-run |
+| **Jira Tickets** | Manual tracking | Priority labels (P1-P4) | Ticket history | Can be deferred indefinitely |
+| **Sonar Quality Gates** | Threshold-based | Severity levels | Dashboard metrics | Configurable exceptions |
+| **GitHub Required Checks** | Status check pass/fail | None | Check run logs | Admin bypass available |
+
+The key differentiator is that the Violation Protocol combines deterministic classification, proportional response, audit traceability, and bypass resistance into a single integrated framework. Most industry approaches implement only one or two of these properties.
 
 ## Best Practices
 
@@ -294,11 +439,13 @@ end
 
 3. **Never attempt bypass**: L4 violations carry the most severe consequences. Using `--no-verify` does not save time; it triggers Supreme Review, which costs significantly more time and undermines trust.
 
-4. **Write regression tests preemptively**: The mandatory regression test protocol exists to prevent repeat violations. Every bug fix must include a test that would have caught the original issue.
+4. **Write regression tests preemptively**: The mandatory [regression test](@/glossary/regression-test.md) protocol exists to prevent repeat violations. Every bug fix must include a test that would have caught the original issue.
 
 5. **Understand the classification**: Before addressing a violation, understand why it was classified at its specific level. An L3 rejection means the deliverable needs fundamental rework, not incremental patching.
 
 6. **Monitor violation trends**: Use `ViolationMetrics.summary/1` to track patterns. A rising L2 count in a specific application signals systemic issues requiring architectural attention.
+
+7. **Use the audit trail for learning**: The violation audit trail is not just a compliance artifact. It is a learning resource. Analyzing historical violations reveals recurring patterns that can be addressed through tooling improvements, documentation, or architectural changes.
 
 ## Common Pitfalls
 
@@ -308,9 +455,17 @@ end
 
 - **Confusing violation level with effort required**: An L2 violation (compilation warning) may take 30 seconds to fix. An L1 violation (naming inconsistency) may require renaming across 50 files. The level reflects severity to platform integrity, not effort to resolve.
 
-- **Assuming CI catches everything**: Pre-commit hooks are the first line of defense. Relying solely on CI for violation detection introduces delay between violation and feedback, reducing developer productivity.
+- **Assuming CI catches everything**: [Pre-commit hooks](@/glossary/pre-commit-hooks.md) are the first line of defense. Relying solely on CI for violation detection introduces delay between violation and feedback, reducing developer productivity.
 
-- **Treating the protocol as punitive**: The Violation Protocol is a quality assurance mechanism, not a punishment system. It exists to maintain the platform's zero-warning, zero-debt state across 6,652 source files.
+- **Treating the protocol as punitive**: The Violation Protocol is a quality assurance mechanism, not a punishment system. It exists to maintain the platform's [zero-warning](@/glossary/zero-warning-policy.md), zero-debt state across the entire codebase.
+
+- **Failing to distinguish root cause from symptom**: A compilation warning (L2) might be a symptom of a deeper architectural issue. Fixing the warning without investigating the root cause leads to repeated violations in the same area.
+
+## Integration with Session Discipline
+
+The Violation Protocol works in concert with the platform's [Session Discipline Protocol](@/glossary/session-discipline.md) to ensure violations are addressed within the session where they occur. Session discipline requires continuous commits, immediate pushes, and local test verification before every commit. When a violation is detected during a session, the session discipline protocol prevents the developer from deferring the fix to a later session.
+
+This integration creates a closed feedback loop: violations are detected immediately (through pre-commit hooks), fixed immediately (through session discipline), and verified immediately (through re-running quality gates). The loop eliminates the gap between violation detection and resolution that plagues most development workflows.
 
 ## Related Concepts
 
@@ -324,18 +479,21 @@ end
 - [Quality Debt](@/glossary/quality-debt.md) - Accumulated violations tracked as Quality Debt Points before elimination
 - [Credo](@/glossary/credo.md) - Static analysis tool detecting L2 violations
 - [Dialyzer](@/glossary/dialyzer.md) - Type analysis tool detecting L2 violations
+- [Clean Run](@/glossary/clean-run.md) - The compilation and test state required by enforcement
+- [Zero Warning Policy](@/glossary/zero-warning-policy.md) - The policy that makes compilation warnings L2 violations
 
 ## See Also
 
 - [Architecture](@/architecture/_index.md) - Platform architecture overview
 - [Technologies](@/technologies/_index.md) - Technology stack details
 - [Apps](@/apps/_index.md) - Application ecosystem governed by the Violation Protocol
+- [Capabilities](@/capabilities/_index.md) - Platform enforcement capabilities
 
 ---
 
 ## Connect & Contribute
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

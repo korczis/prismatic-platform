@@ -6,6 +6,18 @@ category = "architecture"
 description = "Platform Virtual Machine - the conceptual execution environment abstracting the BEAM VM with Prismatic-specific process topologies and agent runtime."
 acronym = "PVM"
 related_terms = ["beam", "supervisor", "agent", "agent-tier", "agent-registry", "epistemic-pipeline", "consciousness-traits", "autoevolve", "autoheal", "process-isolation", "fault-tolerance", "let-it-crash", "hot-code-reload", "dynamic-supervisor", "observer"]
+tags = ["glossary", "architecture", "runtime", "beam", "agents", "execution-model"]
+status = "active"
+author = "Tomas Korcak (korczis)"
+reading_time = "20 min"
+difficulty = "advanced"
+quality_score = 96
+platforms = ["Prismatic Platform", "BEAM/OTP", "Erlang/OTP"]
+key_takeaway = "PVM extends the BEAM virtual machine with semantic layers for agent lifecycle management, epistemic processing, quality enforcement, and self-evolution -- enabling the platform to reason about its own execution model"
+date_created = "2026-02-22"
+date_updated = "2026-02-22"
+related_concepts = ["virtual machine abstraction", "process topology", "agent runtime", "epistemic pipeline", "self-referential computation"]
+see_also = ["beam", "supervisor", "agent", "epistemic-pipeline", "consciousness-traits"]
 +++
 
 ## Definition
@@ -199,6 +211,66 @@ PVM hosts the 16-level [epistemic pipeline](@/glossary/epistemic-pipeline.md), w
 
 Each pipeline level is implemented as one or more supervised processes within PVM, connected by message-passing channels. The pipeline's flow control uses [backpressure](@/glossary/backpressure.md) mechanisms (via [GenStage](@/glossary/genstage.md) or [Broadway](@/glossary/broadway.md) patterns) to prevent faster upstream stages from overwhelming slower downstream stages.
 
+## Resource Management and Isolation
+
+PVM implements resource management policies that go beyond the BEAM's default process isolation. While the BEAM provides memory isolation through per-process heaps and CPU isolation through preemptive scheduling with reduction counting, PVM adds domain-level resource budgets and agent-tier-based resource allocation.
+
+```elixir
+defmodule PVM.ResourceManager do
+  @moduledoc """
+  Manages resource allocation across PVM domains and agent tiers.
+  Enforces resource budgets to prevent any single domain from
+  monopolizing system resources.
+  """
+
+  @type resource_budget :: %{
+    max_processes: pos_integer(),
+    max_memory_mb: pos_integer(),
+    max_message_queue: pos_integer(),
+    priority: :low | :normal | :high | :critical
+  }
+
+  @spec allocate(atom(), atom(), resource_budget()) :: {:ok, resource_budget()} | {:error, :budget_exceeded}
+  def allocate(domain, tier, requested) do
+    current_usage = measure_domain_usage(domain)
+    budget = domain_budget(domain, tier)
+
+    if within_budget?(current_usage, budget, requested) do
+      {:ok, requested}
+    else
+      {:error, :budget_exceeded}
+    end
+  end
+
+  @spec measure_domain_usage(atom()) :: map()
+  defp measure_domain_usage(domain) do
+    processes = PVM.ProcessRegistry.processes_in_domain(domain)
+
+    %{
+      process_count: length(processes),
+      total_memory: Enum.sum(Enum.map(processes, &process_memory/1)),
+      max_queue_length: Enum.max(Enum.map(processes, &queue_length/1), fn -> 0 end)
+    }
+  end
+
+  defp process_memory(pid) do
+    case Process.info(pid, :memory) do
+      {:memory, bytes} -> bytes
+      nil -> 0
+    end
+  end
+
+  defp queue_length(pid) do
+    case Process.info(pid, :message_queue_len) do
+      {:message_queue_len, len} -> len
+      nil -> 0
+    end
+  end
+end
+```
+
+This resource management layer enables the platform to make informed decisions about agent placement, process migration, and load shedding during resource contention events. An L5 Supreme agent can request priority resource allocation during crisis response, while background evolution tasks are throttled to prevent interference with production workloads.
+
 ## Trace and Debug Capabilities
 
 PVM provides comprehensive trace and debug capabilities built on the BEAM's built-in tracing infrastructure:
@@ -232,6 +304,48 @@ PVM's most distinctive capability is its support for the platform's self-evoluti
 - **Dynamic Reconfiguration**: PVM supports runtime modification of supervision trees, agent deployment, and pipeline configuration via [Dynamic Supervisor](@/glossary/dynamic-supervisor.md)
 
 This inspectability is what enables [consciousness traits](@/glossary/consciousness-traits.md) to emerge at the L5 tier. An L5 agent operating within PVM can query the platform's topology, assess its own performance, reason about system-wide behavior, and initiate changes -- all through PVM's semantic API rather than raw BEAM primitives.
+
+## Domain Supervisor Architecture
+
+PVM organizes the application layer into domain supervisors, each responsible for a coherent area of platform functionality. This organization maps directly to the umbrella application structure:
+
+```elixir
+defmodule PVM.DomainSupervisor do
+  @moduledoc """
+  Supervises all processes within a single operational domain.
+  Provides domain-level health monitoring, resource tracking,
+  and agent lifecycle management.
+  """
+
+  use Supervisor
+
+  @type domain :: :security | :intelligence | :quality | :storage | :web | :evolution
+
+  @spec start_link(domain(), keyword()) :: {:ok, pid()} | {:error, term()}
+  def start_link(domain, opts \\ []) do
+    Supervisor.start_link(__MODULE__, {domain, opts}, name: via_tuple(domain))
+  end
+
+  @impl Supervisor
+  def init({domain, _opts}) do
+    children = [
+      {PVM.DomainRegistry, domain},
+      {PVM.DomainHealthMonitor, domain},
+      {DynamicSupervisor, name: agent_supervisor_name(domain), strategy: :one_for_one}
+    ]
+
+    Supervisor.init(children, strategy: :rest_for_one)
+  end
+
+  defp via_tuple(domain) do
+    {:via, Registry, {PVM.DomainRegistry, domain}}
+  end
+
+  defp agent_supervisor_name(domain) do
+    Module.concat([PVM, AgentSupervisor, Macro.camelize(Atom.to_string(domain))])
+  end
+end
+```
 
 ## Relationship to BEAM
 
@@ -278,7 +392,7 @@ PVM cannot exist without BEAM -- every PVM process is a BEAM process, every PVM 
 
 ## Connect & Contribute
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

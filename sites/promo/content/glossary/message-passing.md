@@ -4,7 +4,26 @@ weight = 32
 [extra]
 category = "otp"
 description = "BEAM's fundamental communication mechanism where processes exchange data by sending immutable messages to each other's mailboxes, enforcing isolation and enabling distribution."
-related_terms = ["beam", "genserver", "otp", "pubsub", "channel", "process-isolation"]
+related_terms = ["beam", "genserver", "otp", "pubsub", "channel", "process-isolation", "fault-tolerance", "pattern-matching", "backpressure", "distributed-system"]
+tags = ["otp", "concurrency", "beam", "communication", "distributed-systems", "fault-tolerance"]
+keywords = ["message passing", "BEAM processes", "send receive", "GenServer call cast", "process mailbox", "selective receive", "distributed Erlang", "process isolation", "asynchronous messaging", "inter-process communication"]
+status = "active"
+author = "Tomas Korcak (korczis)"
+reading_time = "18 min"
+difficulty = "intermediate"
+quality_score = 95
+technical_level = "intermediate-to-advanced"
+domain_category = "Concurrency & Distribution"
+implementation_status = "production"
+authority_level = "platform-core"
+date_created = "2026-02-22"
+date_updated = "2026-02-22"
+version = "1.0.0"
+acronym = ""
+difficulty_level = "intermediate"
+importance = "critical"
+prerequisites = ["beam", "process-isolation", "genserver"]
+learning_path = ["beam", "process-isolation", "message-passing", "genserver", "pubsub", "distributed-system"]
 +++
 
 ## Definition
@@ -13,7 +32,22 @@ Message passing is the sole mechanism by which [BEAM](@/glossary/beam.md) proces
 
 The message passing model eliminates entire categories of concurrency bugs that plague shared-memory systems: race conditions on mutable state, lock contention, deadlocks from lock ordering, priority inversion, and memory corruption from concurrent access. These bugs are not merely unlikely in BEAM -- they are structurally impossible because there is no shared mutable state to race on, no locks to contend for, and no memory that multiple processes can simultaneously modify. The price paid for this guarantee is the CPU cost of message copying, which the BEAM runtime minimizes through efficient memory allocation and, for large binaries, reference-counted sharing.
 
-Message passing also enables transparent distribution: sending a message to a process on another BEAM node uses identical syntax and semantics as local messaging. The BEAM runtime handles serialization, network transport, and delivery. This transparency means that code written for a single node can be distributed across a cluster without modification -- a property the Prismatic Platform leverages for horizontal scaling of its 434-agent architecture across multiple nodes.
+Message passing also enables transparent distribution: sending a message to a process on another BEAM node uses identical syntax and semantics as local messaging. The BEAM runtime handles serialization, network transport, and delivery. This transparency means that code written for a single node can be distributed across a cluster without modification -- a property the Prismatic Platform leverages for horizontal scaling of its 530-agent architecture across multiple nodes.
+
+## Overview
+
+The concept of message passing in concurrent systems predates the BEAM by several decades. Tony Hoare's Communicating Sequential Processes (CSP, 1978) and Carl Hewitt's Actor Model (1973) established the theoretical foundations for process-based concurrency without shared state. The Erlang language, designed at Ericsson in the late 1980s for telecommunications systems, adopted the actor model as its core concurrency primitive, and the BEAM virtual machine was purpose-built to execute millions of lightweight processes communicating exclusively through message passing.
+
+In the Prismatic Platform, message passing is not an implementation detail but an architectural principle. Every interaction between the platform's 530+ AIAD agents, every telemetry event propagated to monitoring dashboards, every real-time UI update pushed through Phoenix LiveView, and every supervision signal flowing through the process hierarchy uses message passing as its transport. Understanding message passing is therefore prerequisite to understanding the platform's architecture at any level.
+
+| Aspect | Description |
+|--------|-------------|
+| **Model** | Actor model with mailbox-based asynchronous messaging |
+| **Isolation** | Complete process isolation; no shared mutable state |
+| **Copying** | Deep copy semantics (except large binaries: reference-counted) |
+| **Distribution** | Transparent across BEAM nodes via Distributed Erlang |
+| **Ordering** | Per-pair FIFO guaranteed; no global ordering |
+| **Delivery** | At-most-once by default; higher guarantees layered on top |
 
 ## Fundamental Primitives
 
@@ -268,6 +302,141 @@ end
 | **Monitor** | One-way (watcher to target) | `:DOWN` message | Message delivered to watcher | Tracking external process health |
 | **Link** | Bidirectional | Exit signal | Linked process crashes too | Supervisor-child relationships |
 
+## Advanced Message Patterns
+
+Beyond the fundamental primitives, the Prismatic Platform implements several advanced message passing patterns that leverage BEAM's capabilities for complex coordination scenarios.
+
+### Request-Reply with Correlation
+
+When multiple concurrent requests are outstanding, correlation IDs prevent reply confusion:
+
+```elixir
+defmodule Prismatic.MessagePatterns.CorrelatedRequest do
+  @moduledoc """
+  Request-reply pattern with explicit correlation IDs for
+  disambiguating responses when multiple requests are in flight.
+  """
+
+  @spec request(pid(), term(), timeout()) :: {:ok, term()} | {:error, :timeout}
+  def request(target, payload, timeout \\ 5_000) do
+    correlation_id = make_ref()
+    send(target, {:request, self(), correlation_id, payload})
+
+    receive do
+      {:response, ^correlation_id, result} -> {:ok, result}
+    after
+      timeout -> {:error, :timeout}
+    end
+  end
+
+  @spec reply(pid(), reference(), term()) :: :ok
+  def reply(caller, correlation_id, result) do
+    send(caller, {:response, correlation_id, result})
+    :ok
+  end
+end
+```
+
+### Scatter-Gather for Multi-Agent Coordination
+
+When the platform needs input from multiple agents simultaneously:
+
+```elixir
+defmodule Prismatic.MessagePatterns.ScatterGather do
+  @moduledoc """
+  Scatter-gather pattern: broadcast a request to multiple agents
+  and collect their responses within a timeout window.
+  """
+
+  @spec scatter_gather([pid()], term(), timeout()) ::
+          %{responses: [term()], timeouts: [pid()]}
+  def scatter_gather(agents, request, timeout \\ 10_000) do
+    correlation_id = make_ref()
+
+    Enum.each(agents, fn agent ->
+      send(agent, {:scatter, self(), correlation_id, request})
+    end)
+
+    gather(agents, correlation_id, timeout, %{responses: [], timeouts: []})
+  end
+
+  defp gather([], _correlation_id, _timeout, acc), do: acc
+
+  defp gather(remaining, correlation_id, timeout, acc) do
+    start = System.monotonic_time(:millisecond)
+
+    receive do
+      {:gather, ^correlation_id, agent_pid, result} ->
+        elapsed = System.monotonic_time(:millisecond) - start
+        new_remaining = List.delete(remaining, agent_pid)
+        new_acc = %{acc | responses: [{agent_pid, result} | acc.responses]}
+        gather(new_remaining, correlation_id, max(0, timeout - elapsed), new_acc)
+    after
+      timeout ->
+        %{acc | timeouts: remaining}
+    end
+  end
+end
+```
+
+### Dead Letter Handling
+
+Messages sent to crashed processes are silently lost in BEAM. The platform implements dead letter handling for critical message paths:
+
+```elixir
+defmodule Prismatic.MessagePatterns.DeadLetterHandler do
+  @moduledoc """
+  Captures messages that could not be delivered to their intended
+  recipient and routes them to a dead letter queue for investigation.
+  """
+
+  use GenServer
+
+  @type dead_letter :: %{
+    intended_recipient: pid() | atom(),
+    message: term(),
+    reason: :process_not_found | :process_crashed,
+    timestamp: DateTime.t()
+  }
+
+  @spec safe_send(pid() | atom(), term()) :: :ok | {:dead_letter, dead_letter()}
+  def safe_send(target, message) when is_pid(target) do
+    if Process.alive?(target) do
+      send(target, message)
+      :ok
+    else
+      dead_letter = %{
+        intended_recipient: target,
+        message: message,
+        reason: :process_crashed,
+        timestamp: DateTime.utc_now()
+      }
+
+      GenServer.cast(__MODULE__, {:record, dead_letter})
+      {:dead_letter, dead_letter}
+    end
+  end
+
+  def safe_send(name, message) when is_atom(name) do
+    case Process.whereis(name) do
+      nil ->
+        dead_letter = %{
+          intended_recipient: name,
+          message: message,
+          reason: :process_not_found,
+          timestamp: DateTime.utc_now()
+        }
+
+        GenServer.cast(__MODULE__, {:record, dead_letter})
+        {:dead_letter, dead_letter}
+
+      pid ->
+        safe_send(pid, message)
+    end
+  end
+end
+```
+
 ## Prismatic's Message-Driven Architecture
 
 The Prismatic Platform uses message passing as the fundamental communication mechanism across all subsystems.
@@ -331,6 +500,53 @@ The BEAM runtime handles serialization (using Erlang's External Term Format), TC
 | Ordering | Per-pair guaranteed | Per-pair guaranteed (within TCP) |
 | Copy cost | Heap-to-heap copy | Serialization + network + deserialization |
 
+## Message Passing Anti-Patterns
+
+Understanding what not to do is as important as understanding the correct patterns. The following anti-patterns are actively prevented in the Prismatic Platform through code review and static analysis.
+
+### Unbounded Message Accumulation
+
+Sending messages without regard for the recipient's processing capacity leads to mailbox overflow. The platform enforces [backpressure](@/glossary/backpressure.md) through GenStage demand-driven pipelines.
+
+### Synchronous Call Chains
+
+A chain of GenServer.call invocations (A calls B, B calls C, C calls D) creates implicit synchronization points that can deadlock if any process in the chain is blocked or slow. The platform limits call chains to a maximum depth of 3 and prefers asynchronous cast with eventual consistency for deep coordination.
+
+### Large Message Broadcasting
+
+Broadcasting large messages to many subscribers multiplies the copy cost. The platform uses reference-based indirection: broadcast a small reference, and let each subscriber fetch the full data via a shared ETS table or process when needed.
+
+### Process Mailbox as a Queue
+
+Using a process mailbox as a persistent queue (sending thousands of messages with the expectation that they will be processed "eventually") is an anti-pattern. Mailboxes are designed for active communication, not storage. The platform uses Broadway and dedicated queue processes for buffering workloads.
+
+## Comparison with Other Messaging Systems
+
+| System | Model | Delivery Guarantee | Ordering | Latency |
+|--------|-------|-------------------|----------|---------|
+| **BEAM message passing** | Actor model | At-most-once | Per-pair FIFO | Microseconds (local) |
+| **RabbitMQ** | Broker-based | At-least-once (with acks) | Per-queue FIFO | Milliseconds |
+| **Apache Kafka** | Log-based | At-least-once | Per-partition | Milliseconds |
+| **gRPC** | RPC | Exactly-once (with retries) | Per-stream | Milliseconds |
+| **Go channels** | CSP | Synchronous | Per-channel FIFO | Nanoseconds |
+| **Akka** | Actor model | At-most-once | Per-pair FIFO | Microseconds |
+
+BEAM message passing trades delivery guarantees (at-most-once) for simplicity and performance. When stronger guarantees are needed, the platform layers acknowledgment protocols, persistent queues, or external message brokers on top of the native primitives.
+
+## Best Practices
+
+1. **Prefer GenServer over raw send/receive**: GenServer provides timeouts, monitoring integration, structured callbacks, and telemetry hooks that raw message passing does not.
+
+2. **Handle all expected message types**: Every GenServer should have a catch-all `handle_info/2` clause that logs unexpected messages rather than letting them accumulate in the mailbox.
+
+3. **Use PubSub for one-to-many communication**: Avoid manually broadcasting to a list of PIDs; PubSub handles subscriber management, distribution, and cleanup.
+
+4. **Monitor message queue lengths in production**: Add telemetry reporters that track `:message_queue_len` for critical processes and alert when queues grow beyond expected bounds.
+
+5. **Design messages for pattern matching**: Structure messages as tagged tuples (`{:event_type, payload}`) rather than opaque maps, enabling efficient selective receive and clear documentation.
+
+6. **Keep messages immutable and self-contained**: Messages should carry all necessary context; avoid sending references to mutable state that could change between send and receive.
+
 ## Related Terms
 
 - [BEAM](@/glossary/beam.md) - Virtual machine implementing the message passing runtime and scheduler
@@ -354,7 +570,7 @@ The BEAM runtime handles serialization (using Erlang's External Term Format), TC
 
 ## Connect & Contribute
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

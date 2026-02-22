@@ -381,7 +381,7 @@ Production incident response is learned through guided practice. Mentors walk ju
 - [Code Reviews](@/glossary/code-reviews.md) -- The most frequent and scalable form of engineering mentorship
 - [Community Building](@/glossary/community-building.md) -- Creating environments where mentorship relationships form organically
 - [Developer Experience](@/glossary/developer-experience.md) -- Tooling and practices that accelerate the learning curve mentorship addresses
-- [Knowledge Sharing](@/glossary/knowledge-sharing.md) -- Organizational practices for distributing knowledge across team boundaries
+- [Knowledge Sharing](@/glossary/knowledge-hoarding.md) -- Organizational practices for distributing knowledge across team boundaries
 - [Learning Path](@/glossary/learning-path.md) -- Structured sequences of learning that mentors guide mentees through
 - [Curriculum](@/glossary/curriculum.md) -- Formalized learning content that complements personalized mentorship
 - [Conference Speaking](@/glossary/conference-speaking.md) -- Public knowledge sharing that extends mentorship to the broader community

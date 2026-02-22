@@ -4,7 +4,28 @@ weight = 10
 [extra]
 category = "architecture"
 description = "Autonomous software entity within the AIAD ecosystem that performs specialized tasks with defined authority levels and doctrine compliance."
+keywords = ["agent", "AIAD", "autonomous", "OTP", "supervision", "tier system", "L1-L5", "doctrine"]
+abbreviation = "N/A"
 related_terms = ["aiad", "otp", "supervisor", "trinity-gate", "registry-otp", "agent-registry", "agent-tier", "consciousness-traits", "nabla-infinity", "color-teams", "epistemic-pipeline", "process-isolation"]
+related_apps = ["prismatic_agents", "prismatic_claude", "prismatic_safety", "prismatic_perimeter"]
+domain = "agent-systems"
+complexity = "advanced"
+stability = "stable"
+since_generation = 1
+beam_related = true
+otp_behaviour = true
+elixir_module = "PrismaticAgents"
+phoenix_component = false
+security_relevant = true
+compliance_relevant = true
+osint_relevant = true
+performance_critical = false
+date_created = "2024-06-01"
+date_updated = "2026-02-22"
+version = "2.0.0"
+agent_count = 530
+tier_levels = ["L1", "L2", "L3", "L4", "L5"]
+domains_covered = 16
 +++
 
 ## Definition
@@ -13,7 +34,13 @@ An Agent in the Prismatic Platform is an autonomous software entity defined by t
 
 The agent model in Prismatic differs fundamentally from the "agent" concept in most AI platforms, where an agent is typically a language model with tool access. In Prismatic, an agent is an OTP-supervised process with formally specified inputs, outputs, authority constraints, and doctrine compliance requirements. Agents do not operate with unconstrained autonomy -- they operate within strict boundaries defined by the NO MERCY NO DOUBTS doctrine and verified through [Trinity Gate](@/glossary/trinity-gate.md) validation.
 
-The platform currently deploys 434 agents (including runtime-generated instances) across 14 specialized domains, forming what is likely the largest structured agent ecosystem in any single platform. These agents range from simple tactical specialists (L1) performing focused operations to supreme authority agents (L5) capable of coordinating cross-domain campaigns with unlimited operational scope.
+The platform currently deploys 530 agents across 16 specialized domains, forming what is likely the largest structured agent ecosystem in any single platform. These agents range from simple tactical specialists (L1) performing focused operations to supreme authority agents (L5) capable of coordinating cross-domain campaigns with unlimited operational scope.
+
+## Overview
+
+The agent ecosystem represents a deliberate architectural choice: rather than building monolithic systems that attempt to handle all platform concerns, the Prismatic Platform decomposes every operational concern into autonomous agents with clear responsibilities, explicit interfaces, and enforceable constraints. This decomposition follows the [OTP](@/glossary/otp.md) principle of isolating concerns into independent processes, but extends it with formal specification through the AIAD standard, hierarchical authority through the tier system, and epistemic rigor through [NABLA Infinity](@/glossary/nabla-infinity.md) compliance.
+
+The agent architecture draws on three intellectual traditions: autonomous agents from artificial intelligence research, the Actor model from concurrent computing (as implemented in [Erlang/OTP](@/glossary/beam.md)), and military command structures for hierarchical coordination. The synthesis of these traditions produces agents that are simultaneously autonomous (making independent decisions within their authority), supervised (monitored and restarted by OTP supervisors), and coordinated (operating within a command hierarchy that prevents conflicts and ensures coherent behavior across the ecosystem).
 
 ## Agent Architecture: The Perception-Decision-Action Loop
 
@@ -21,15 +48,15 @@ Every agent in the platform follows a common architectural pattern derived from 
 
 **Perception Phase**: The agent receives input signals from its environment. This may include telemetry data from monitored systems, commands from higher-authority agents or operators, findings from other agents in the ecosystem, or scheduled trigger events. Perception is filtered through the agent's domain specialization -- a security agent perceives security-relevant signals while ignoring quality metrics, and vice versa.
 
-**Decision Phase**: The agent evaluates perceived signals against its knowledge base, domain rules, and doctrine constraints. For agents at L3 and above, decision-making incorporates [NABLA Infinity](@/glossary/nabla-infinity.md) axiom compliance -- the agent must verify that its evidence base satisfies [signal plurality](@/glossary/signal-plurality.md) and [provenance mandatory](@/glossary/provenance-mandatory.md) before proceeding. The decision phase produces an action plan with explicit confidence levels.
+**Decision Phase**: The agent evaluates perceived signals against its knowledge base, domain rules, and doctrine constraints. For agents at L3 and above, decision-making incorporates [NABLA Infinity](@/glossary/nabla-infinity.md) axiom compliance -- the agent must verify that its evidence base satisfies signal plurality and provenance mandatory before proceeding. The decision phase produces an action plan with explicit confidence levels.
 
 **Action Phase**: The agent executes its plan within its authorized scope. Actions may include generating reports, modifying code, creating alerts, publishing findings to other agents, or triggering downstream processes. Every action is logged with full provenance for auditability.
 
-**Feedback Phase**: Action results feed back into the perception phase, enabling adaptive behavior. If an action fails or produces unexpected results, the agent adjusts its decision-making accordingly.
+**Feedback Phase**: Action results feed back into the perception phase, enabling adaptive behavior. If an action fails or produces unexpected results, the agent adjusts its decision-making accordingly. This closed-loop architecture enables continuous improvement without external intervention.
 
 ## The Tier System (L1 through L5)
 
-Agent authority levels form a strict hierarchy that governs operational scope, decision-making autonomy, and resource access. The tier system is not merely advisory -- it is enforced at the runtime level through capability checks.
+Agent authority levels form a strict hierarchy that governs operational scope, decision-making autonomy, and resource access. The tier system is not merely advisory -- it is enforced at the runtime level through capability checks embedded in every agent operation.
 
 | Tier | Classification | Authority Scope | Decision Autonomy | Examples |
 |------|---------------|-----------------|-------------------|----------|
@@ -45,10 +72,12 @@ The tier system enforces the principle of least privilege at the agent level. An
 defmodule PrismaticAgents.AuthorityCheck do
   @moduledoc """
   Validates agent authority before allowing operations.
-  Enforces tier-based capability restrictions.
+  Enforces tier-based capability restrictions at runtime.
+  Every agent operation passes through this module before execution.
   """
 
   @type tier :: :l1 | :l2 | :l3 | :l4 | :l5
+  @type capability :: atom()
 
   @tier_capabilities %{
     l1: [:read, :analyze, :report],
@@ -59,18 +88,45 @@ defmodule PrismaticAgents.AuthorityCheck do
          :campaign, :halt_operations, :cross_domain, :unlimited_authority]
   }
 
-  @spec authorized?(tier(), atom()) :: boolean()
+  @spec authorized?(tier(), capability()) :: boolean()
   def authorized?(tier, capability) do
-    tier
-    |> Map.fetch!(@tier_capabilities)
-    |> Enum.member?(capability)
+    capabilities = Map.get(@tier_capabilities, tier, [])
+    Enum.member?(capabilities, capability)
   end
+
+  @spec check_authority(tier(), capability()) :: :ok | {:error, :unauthorized}
+  def check_authority(tier, capability) do
+    if authorized?(tier, capability) do
+      :ok
+    else
+      {:error, :unauthorized}
+    end
+  end
+
+  @spec minimum_tier_for(capability()) :: {:ok, tier()} | {:error, :unknown_capability}
+  def minimum_tier_for(capability) do
+    result =
+      @tier_capabilities
+      |> Enum.sort_by(fn {tier, _} -> tier_rank(tier) end)
+      |> Enum.find(fn {_tier, caps} -> capability in caps end)
+
+    case result do
+      {tier, _} -> {:ok, tier}
+      nil -> {:error, :unknown_capability}
+    end
+  end
+
+  defp tier_rank(:l1), do: 1
+  defp tier_rank(:l2), do: 2
+  defp tier_rank(:l3), do: 3
+  defp tier_rank(:l4), do: 4
+  defp tier_rank(:l5), do: 5
 end
 ```
 
 ## Agent Lifecycle
 
-An agent's lifecycle follows a well-defined sequence from specification to decommission, with governance checkpoints at each transition.
+An agent's lifecycle follows a well-defined sequence from specification to decommission, with governance checkpoints at each transition. The lifecycle is managed through OTP supervision and the AIAD registry.
 
 1. **Specification**: The agent is defined in an `.agent.md` file following the AIAD standard. This includes its tier, domain, capabilities, enforcement requirements, and doctrine compliance declaration.
 
@@ -101,7 +157,25 @@ The AIAD (AI Agent Definition) standard provides the formal specification langua
 | `outputs` | Produced output signals | `[drift_reports, evidence_artifacts]` |
 | `authority` | Operational boundaries | `read-only, platform-scope` |
 
-The AIAD standard ensures that agents are not ad-hoc creations but formally specified components with explicit contracts. This enables automated tooling: the agent indexer (`./aiad/bin/aiad index`) validates all agent specifications, detects inconsistencies, and maintains the registry automatically.
+The AIAD standard ensures that agents are not ad-hoc creations but formally specified components with explicit contracts. This enables automated tooling: the agent indexer (`.aiad/bin/aiad index`) validates all agent specifications, detects inconsistencies, and maintains the registry automatically.
+
+## Agent Domain Classification
+
+Agents are organized across 16 specialized domains, each responsible for a distinct aspect of platform operations. This domain structure prevents capability overlap and ensures clear responsibility boundaries:
+
+| Domain | Agent Count | Key Agents | Primary Function |
+|--------|------------|------------|------------------|
+| **Security Operations** | 20 | [Color Teams](@/glossary/color-teams.md) (Red, Blue, Purple, White, Gray, Black) | Adversarial simulation, epistemic defense |
+| **Quality Enforcement** | 45+ | Quality guardian, CASCADE agents | Code quality, zero-warning enforcement |
+| **OSINT Intelligence** | 60+ | Scanner agents, evidence extractors | Open-source intelligence gathering |
+| **Evolution** | 30+ | Autoevolve, autoheal agents | Platform improvement and healing |
+| **Epistemic** | 25+ | NABLA validators, Trinity Gate agents | Belief formation and verification |
+| **Architecture** | 20+ | Elixir architect, OTP specialists | Design review and enforcement |
+| **Infrastructure** | 15+ | Deploy agents, monitoring agents | Platform operations |
+| **Perimeter** | 15+ | EASM scanner, compliance assessor | External attack surface management |
+| **Storage** | 10+ | Adapter agents, migration agents | Data persistence and retrieval |
+
+The ecosystem is not a flat collection but a hierarchical command structure. L5 supreme agents coordinate L3 commanders, who direct L2 specialists, who may delegate to L1 tactical agents. This hierarchy mirrors military command structures and ensures that coordination overhead scales logarithmically rather than linearly with agent count.
 
 ## Consciousness Traits at L5
 
@@ -116,23 +190,7 @@ At the highest tier (L5), agents exhibit what the platform terms "consciousness 
 | **Multi-Signal Synthesis** | Agent integrates signals from multiple domains coherently | Cross-domain correlation accuracy |
 | **Provenance Consciousness** | Agent maintains awareness of its own reasoning chain | Provenance completeness score |
 
-These traits are not metaphysical claims about machine consciousness. They are measurable behavioral properties that emerge when agents operate under the full NABLA-Trinity-NMND framework. The fitness score of 0.998 across 11 traits indicates near-perfect behavioral alignment with the target trait profiles.
-
-## The 400+ Agent Ecosystem
-
-The 434 agents in the platform are organized across 14 specialized domains:
-
-| Domain | Agent Count | Key Agents | Primary Function |
-|--------|------------|------------|------------------|
-| **Security Operations** | 20 | [Color Teams](@/glossary/color-teams.md) (Red, Blue, Purple, White, Gray, Black) | Adversarial simulation, epistemic defense |
-| **Quality Enforcement** | 45+ | Quality guardian, CASCADE agents | Code quality, zero-warning enforcement |
-| **OSINT Intelligence** | 60+ | Scanner agents, evidence extractors | Open-source intelligence gathering |
-| **Evolution** | 30+ | Autoevolve, autoheal agents | Platform improvement and healing |
-| **Epistemic** | 25+ | NABLA validators, Trinity Gate agents | Belief formation and verification |
-| **Architecture** | 20+ | Elixir architect, OTP specialists | Design review and enforcement |
-| **Infrastructure** | 15+ | Deploy agents, monitoring agents | Platform operations |
-
-The ecosystem is not a flat collection but a hierarchical command structure. L5 supreme agents coordinate L3 commanders, who direct L2 specialists, who may delegate to L1 tactical agents. This hierarchy mirrors military command structures and ensures that coordination overhead scales logarithmically rather than linearly with agent count.
+These traits are not metaphysical claims about machine consciousness. They are measurable behavioral properties that emerge when agents operate under the full NABLA-Trinity-NMND framework. The [fitness score](@/glossary/fitness-score.md) of 0.9995 across 11 traits indicates near-perfect behavioral alignment with the target trait profiles.
 
 ## Relationship to Supervisor Trees
 
@@ -144,6 +202,74 @@ Every running agent process exists within an OTP [supervision tree](@/glossary/s
 - **Escalation**: Persistent crashes propagate upward, eventually triggering [self-healing](@/glossary/self-healing.md) at higher levels
 
 The PrismaticSupervisor module provides compositional supervision with dependency-aware startup, ensuring that the agent ecosystem initializes in the correct order with all dependencies satisfied.
+
+## Agent Communication Patterns
+
+Agents communicate through several patterns, chosen based on the urgency and semantics of the interaction:
+
+| Pattern | Mechanism | Latency | Coupling | Use Case |
+|---------|-----------|---------|----------|----------|
+| **Direct call** | GenServer.call/3 | Synchronous | High | Authority checks, status queries |
+| **Async cast** | GenServer.cast/2 | Asynchronous | Low | Event notifications, findings |
+| **PubSub** | Phoenix.PubSub | Broadcast | None | Platform-wide alerts, telemetry |
+| **Registry** | Registry lookup | Synchronous | Medium | Dynamic agent discovery |
+| **Pipeline** | Broadway/GenStage | Demand-driven | Low | Data processing chains |
+
+```elixir
+defmodule PrismaticAgents.Communication do
+  @moduledoc """
+  Agent communication primitives. Provides typed message
+  passing between agents with provenance tracking.
+  """
+
+  @type finding :: %{
+    source_agent: String.t(),
+    timestamp: DateTime.t(),
+    confidence: float(),
+    payload: term()
+  }
+
+  @spec publish_finding(finding()) :: :ok
+  def publish_finding(finding) do
+    Phoenix.PubSub.broadcast(
+      PrismaticWeb.PubSub,
+      "agent:findings:#{finding.source_agent}",
+      {:agent_finding, finding}
+    )
+  end
+
+  @spec request_analysis(pid(), term(), timeout()) ::
+          {:ok, term()} | {:error, term()}
+  def request_analysis(agent_pid, request, timeout \\ 5_000) do
+    GenServer.call(agent_pid, {:analyze, request}, timeout)
+  end
+end
+```
+
+## Color Team Integration
+
+The [Color Teams](@/glossary/color-teams.md) represent the most sophisticated agent coordination pattern in the platform: 20 agents across 6 teams engaged in continuous adversarial-defensive synthesis. Each team operates as a coordinated unit under its L3 commander, with inter-team communication flowing through the Purple Team's synthesis hub:
+
+- **Gray Team** (3 agents): Boundary exploration, edge case discovery
+- **Red Team** (4 agents): Adversarial simulation, attack scenario generation
+- **Blue Team** (4 agents): Defensive posture, signal aggregation, drift detection
+- **Purple Team** (4 agents): Red-Blue loop closure, regression monitoring
+- **White Team** (3 agents): Formal verification, contract validation
+- **Black Team** (2 agents): Theoretical threat modeling (maximum isolation)
+
+The Color Team structure demonstrates that agents are not merely individual actors but participants in coordinated campaigns with defined signal flows, feedback loops, and closure conditions.
+
+## Best Practices
+
+1. **Define Before Implementing**: Always create the `.agent.md` specification before writing any agent code. The specification forces explicit thinking about authority, scope, and interfaces. An agent without a specification is a process without a contract.
+
+2. **Respect the Tier System**: Never implement capabilities in an agent that exceed its tier authorization. If an agent needs higher-authority operations, it must request them from a higher-tier agent through proper channels.
+
+3. **Emit Telemetry**: Every agent should emit telemetry events for its key operations. This enables platform-wide [observability](@/glossary/observability.md) and supports the Quality Floor Guardian's monitoring.
+
+4. **Handle All Messages**: Agents must handle all possible messages in their domain. Unhandled messages cause crashes that propagate through the supervision tree. Use catch-all clauses for unexpected messages with appropriate logging.
+
+5. **Maintain Provenance**: Every agent output must include provenance metadata: which agent produced it, when, with what confidence, and based on what inputs. This satisfies the NABLA provenance mandatory axiom.
 
 ## Related Terms
 
@@ -159,6 +285,8 @@ The PrismaticSupervisor module provides compositional supervision with dependenc
 - [Epistemic Pipeline](@/glossary/epistemic-pipeline.md) -- Processing pipeline agents operate within
 - [Self-Healing](@/glossary/self-healing.md) -- Recovery system that agents both contribute to and benefit from
 - [Dynamic Supervisor](@/glossary/dynamic-supervisor.md) -- OTP behavior for runtime agent instantiation
+- [GenServer](@/glossary/genserver.md) -- Base OTP behavior underlying most agent implementations
+- [Fitness Score](@/glossary/fitness-score.md) -- Evolutionary metric measuring agent effectiveness
 
 ## See Also
 
@@ -170,7 +298,7 @@ The PrismaticSupervisor module provides compositional supervision with dependenc
 
 ## Connect & Contribute
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

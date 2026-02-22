@@ -487,7 +487,7 @@ Lines of code connects to measurement, quality, and engineering practice concept
 - [Metrics](@/glossary/metrics.md) -- the broader discipline of software measurement that provides context for interpreting LOC
 - [Refactoring](@/glossary/refactoring.md) -- the practice of improving code structure that typically reduces LOC while preserving or improving functionality
 - [Maintainability](@/glossary/maintainability.md) -- the ease of modifying software, for which LOC is a coarse but useful predictor
-- [Complexity](@/glossary/complexity.md) -- the inherent difficulty of a system, of which LOC captures only the surface area
+- [Complexity](@/glossary/system-complexity-chaos.md) -- the inherent difficulty of a system, of which LOC captures only the surface area
 
 ## See Also
 

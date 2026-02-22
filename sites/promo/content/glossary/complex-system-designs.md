@@ -361,16 +361,46 @@ Complex system designs connect to many foundational concepts in the Prismatic Pl
 - [System Architecture](@/glossary/system-architecture.md) -- the structural organization that enables or constrains complex system behavior
 - [Backpressure](@/glossary/backpressure.md) -- flow control mechanism essential for stable complex system operation
 
+## Historical Context
+
+Complex system design as a discipline in software engineering emerged from the convergence of several intellectual traditions. Control theory, developed during World War II for anti-aircraft systems, provided the mathematical foundations for understanding feedback loops and stability in engineered systems. Cybernetics, pioneered by Norbert Wiener in the 1940s, extended these ideas to self-regulating systems of all kinds. General systems theory, formalized by Ludwig von Bertalanffy, proposed that principles governing complex systems are universal across domains -- the same patterns of emergence, feedback, and adaptation appear in biological ecosystems, economic markets, and software architectures.
+
+In the specific context of telecommunications, Ericsson's development of the AXD 301 switch in the 1990s demonstrated that software systems could achieve nine nines of availability (99.9999999% uptime) through disciplined application of process isolation, supervision hierarchies, and hot code reloading. These principles, codified in OTP, became the foundation for complex system design in the BEAM ecosystem. The key insight from Ericsson's experience was that complexity management is fundamentally a structural problem: you cannot eliminate complexity through better algorithms, but you can contain it through better architecture.
+
+The modern era of complex system design has been shaped by the rise of distributed computing, cloud infrastructure, and autonomous agent systems. The challenges faced by platforms like the Prismatic Platform -- coordinating hundreds of autonomous agents, managing multiple storage backends, maintaining quality across 115 applications -- are qualitatively different from the challenges faced by single-machine systems. They require design principles that embrace rather than resist complexity.
+
+## Metrics and Observability
+
+Complex systems cannot be understood through static analysis alone. They require runtime observability -- the ability to observe system behavior in production without modifying the system itself. The Prismatic Platform implements comprehensive observability through several mechanisms:
+
+**Telemetry Integration**: Every process in the system emits structured telemetry events through the `:telemetry` library. These events capture latency distributions, throughput measurements, error rates, and resource utilization at the process level. The telemetry data feeds into dashboards that visualize system-wide behavior patterns.
+
+**Health Monitoring**: The Quality Floor Guardian continuously monitors the health of all 115 umbrella applications, detecting degradation trends before they become failures. Health status is aggregated hierarchically through the supervision tree, providing both fine-grained and system-level health assessments.
+
+**Distributed Tracing**: Request flows through the system are tracked end-to-end, enabling reconstruction of the complete processing path for any individual request. This is essential for understanding non-linear interactions where a request touches multiple subsystems with different latency and error characteristics.
+
+**Anomaly Detection**: Statistical methods applied to telemetry streams detect behavioral anomalies that might indicate emergent problems. Rather than relying on fixed thresholds, the system learns baseline behavior patterns and flags deviations.
+
+| Observability Dimension | Tool | Coverage |
+|------------------------|------|----------|
+| Process metrics | `:telemetry` | All GenServer processes |
+| Application health | Quality Floor Guardian | All 115 umbrella apps |
+| Request tracing | Distributed trace IDs | Cross-application flows |
+| Dependency health | Circuit breaker status | External service integrations |
+| Quality trends | Quality DNA | Cross-session evolution |
+
 ## See Also
 
 - [Glossary Index](@/glossary/_index.md) -- complete listing of all platform terminology
 - [BEAM VM](@/glossary/beam-vm.md) -- the runtime that enables lightweight process-based complex system design
 - [Composability](@/glossary/composability.md) -- the property of building complex systems from simpler, reusable components
 - [Self-Healing](@/glossary/self-healing.md) -- autonomous recovery as an emergent property of well-designed complex systems
+- [OTP](@/glossary/otp.md) -- the framework providing core primitives for complex system construction
+- [GenServer](@/glossary/genserver.md) -- the process abstraction underlying complex system components
 
 ---
 
-*Built with precision. Ready for the future.*
+## Connect & Contribute
 
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 

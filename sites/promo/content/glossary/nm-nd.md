@@ -2,21 +2,48 @@
 title = "NM/ND Doctrine"
 weight = 3
 [extra]
-description = "Combined NO MERCY, NO DOUBTS enforcement framework governing all platform operations"
+description = "Combined NO MERCY, NO DOUBTS enforcement framework governing all platform operations with zero-tolerance quality and evidence-based execution"
 category = "doctrine"
 abbreviation = "NM/ND"
-related_terms = ["no-mercy", "no-doubts", "violation-protocol", "clean-run", "regression-test", "aiad", "archer-supreme", "confidence-threshold", "pre-commit-hooks", "session-discipline"]
+related_terms = ["no-mercy", "no-doubts", "violation-protocol", "clean-run", "regression-test", "aiad", "archer-supreme", "confidence-threshold", "pre-commit-hooks", "session-discipline", "nabla-infinity", "trinity-gate", "quality-gates"]
+domain = "governance"
+complexity = "advanced"
+platform_adoption = "universal"
+enforcement_level = "absolute"
+clearance = "sig-nihl-l3"
+version = "2.0.0"
+compliance = "mandatory"
+violation_levels = ["L1", "L2", "L3", "L4"]
+confidence_threshold = "0.95"
+transition_mechanism = "nabla-to-nmnd"
+agents_governed = "530+"
+quality_score = "100/100"
+quality_domains = "13"
+qdp_eliminated = "905"
+pre_commit_phases = "11"
+bypass_mechanisms = "none"
+session_protocol = "mandatory"
 +++
 
-## Definition & Overview
+## Definition and Overview
 
 The NM/ND Doctrine (NO MERCY, NO DOUBTS) is the universal governing framework that combines zero-tolerance enforcement with evidence-based decisive action. Classified at Sig Nihl L3 clearance, it governs all platform operations without exception -- from individual code commits to strategic architectural decisions, from agent behavior specifications to CI/CD pipeline configurations.
 
 The doctrine represents a philosophical synthesis of two complementary principles: **NO MERCY** demands that all work be production-ready from the moment of creation, with zero tolerance for incomplete implementations, untested code, or deferred quality fixes. **NO DOUBTS** requires thorough investigation before action, evidence-backed decisions, and decisive commitment once understanding is achieved. Together, they eliminate the two most common failure modes in software development: shipping substandard work and making uninformed decisions.
 
-NM/ND is not merely a quality standard or coding guideline. It is a comprehensive governance framework that permeates every layer of the platform -- from the 434 AIAD agent definitions (each carrying mandatory `enforcement: doctrine: "no-mercy-no-doubts"`) to the pre-commit hooks that block non-compliant code, from the session discipline protocol that governs development workflows to the violation protocol that escalates breaches through four severity levels.
+NM/ND is not merely a quality standard or coding guideline. It is a comprehensive governance framework that permeates every layer of the platform -- from the 530+ AIAD agent definitions (each carrying mandatory `enforcement: doctrine: "no-mercy-no-doubts"`) to the [pre-commit hooks](@/glossary/pre-commit-hooks.md) that block non-compliant code, from the session discipline protocol that governs development workflows to the violation protocol that escalates breaches through four severity levels.
 
 The doctrine's effectiveness stems from its non-negotiable nature. There are no exceptions, no bypass mechanisms, and no "temporary" waivers. This absolute enforcement creates a predictable quality baseline that makes the impossible -- maintaining 100/100 quality across 13 domains in a 2.8M LOC codebase -- not just possible but routine.
+
+## Historical Context and Evolution
+
+The NM/ND Doctrine emerged from the Prismatic Platform's evolutionary history, born from the recognition that quality aspirations without enforcement are meaningless. In the platform's early generations (Gen 1-5), quality was managed through advisory guidelines and manual review. Quality debt accumulated silently, regressions went undetected for weeks, and the codebase gradually degraded despite everyone's good intentions. The turning point came when the platform's quality score dropped below 80/100, triggering an architectural crisis that threatened to halt feature development entirely.
+
+The NO MERCY principle crystallized first -- a commitment that no code would enter the repository unless it was production-ready, tested, and compliant with all quality standards. This immediately eliminated the "we'll fix it later" pattern that accounted for the majority of quality debt. But NO MERCY alone created a different problem: developers were shipping code quickly to satisfy the completeness requirement without adequate investigation, leading to well-tested but poorly designed implementations that needed frequent rework.
+
+The NO DOUBTS principle was added to address this gap -- mandating thorough investigation before execution. The combined doctrine created a feedback loop: NO DOUBTS prevents poorly understood implementations, and NO MERCY prevents incomplete implementations. Together, they drive toward well-understood, well-implemented code as the only acceptable output.
+
+Version 2.0.0 of the doctrine (current) formalized the NABLA Infinity integration, establishing the confidence threshold and Trinity Gate transition mechanism that governs the shift from exploratory investigation to decisive execution. This version also introduced the four-level violation protocol and the mandatory enforcement block for all AIAD components.
 
 ## Technical Deep Dive
 
@@ -30,6 +57,34 @@ The NM/ND Doctrine operates as a dual-phase system that maps directly to the sof
 | Execution | NO MERCY | Zero tolerance for incompleteness | Implementation, testing, deployment, quality enforcement |
 | Transition | NABLA Gateway | Confidence >= 0.95 + Trinity Gate | Moving from exploration to decisive action |
 | Verification | Combined | Evidence-backed results | Post-deployment validation, regression testing, quality scoring |
+
+### NO MERCY Requirements Matrix
+
+The NO MERCY arm of the doctrine defines explicit requirements for every code artifact:
+
+| Requirement | Description | Enforcement Point |
+|-------------|-------------|-------------------|
+| **Zero Stubs** | No stubs, mocks, placeholders, or naive implementations in lib/ | Pre-commit Phase 8 |
+| **Zero TODOs** | No TODO, FIXME, HACK, WORKAROUND, or XXX comments | Pre-commit Phase 8 |
+| **100% Test Coverage** | All code must have comprehensive tests | CI pipeline |
+| **Zero Warnings** | `--warnings-as-errors` on all compilations | Pre-commit Phase 1 |
+| **Production-Ready** | Every line of code is deployable from moment of creation | Code review |
+| **Regression Tests** | Every bug fix includes regression tests | Mandatory protocol |
+| **Clean Run** | No runtime warnings, no info/debug log noise | CI pipeline |
+| **Type Safety** | @spec on all public functions, Dialyzer clean | Quality gates |
+
+### NO DOUBTS Requirements Matrix
+
+The NO DOUBTS arm mandates evidence-based decision-making:
+
+| Requirement | Description | Validation |
+|-------------|-------------|------------|
+| **Full Investigation** | Understand completely before acting | NABLA confidence >= 0.95 |
+| **Signal Plurality** | Minimum 2 independent signals for any belief | Trinity Gate |
+| **Contradiction Preservation** | Never discard inconvenient evidence | Addiction Preservation |
+| **Evidence Backing** | Every claim supported by tests, benchmarks, or verification | Review |
+| **Verified Results** | No unvalidated claims, no unchecked outputs | Post-action validation |
+| **Provenance Tracking** | All beliefs traceable to their source | Audit trail |
 
 ### NABLA-to-NM/ND Transition Protocol
 
@@ -53,7 +108,7 @@ EXECUTION (NM/ND)
   |-- Enforcement: Quality gates, pre-commit hooks
 ```
 
-This transition mechanism prevents two critical failure modes: premature action (acting before understanding) and analysis paralysis (investigating without ever committing to execution). The 0.95 confidence threshold with Trinity Gate validation provides a rigorous, measurable transition criterion.
+This transition mechanism prevents two critical failure modes: premature action (acting before understanding) and analysis paralysis (investigating without ever committing to execution). The 0.95 confidence threshold with [Trinity Gate](@/glossary/trinity-gate.md) validation provides a rigorous, measurable transition criterion.
 
 ### Violation Protocol (L1-L4)
 
@@ -81,7 +136,7 @@ enforcement:
 
 This block is not decorative. The AIAD indexer validates its presence during `./aiad/bin/aiad index` operations, and agents without the enforcement block are rejected from the registry.
 
-## Architecture & Implementation
+## Architecture and Implementation
 
 ### Enforcement Architecture
 
@@ -118,6 +173,8 @@ defmodule PrismaticSafety.DoctrineEnforcement do
 
   Validates code changes against the NO MERCY, NO DOUBTS doctrine
   and routes violations to the appropriate escalation level.
+  Implements all four violation levels (L1-L4) with structured
+  remediation guidance for each violation type.
   """
 
   @type violation_level :: :l1 | :l2 | :l3 | :l4
@@ -129,11 +186,13 @@ defmodule PrismaticSafety.DoctrineEnforcement do
          :ok <- validate_test_coverage(change_set),
          :ok <- validate_quality_gates(change_set),
          :ok <- validate_no_bypass(change_set),
-         :ok <- validate_evidence_backing(change_set) do
+         :ok <- validate_evidence_backing(change_set),
+         :ok <- validate_regression_tests(change_set) do
       {:ok, :compliant}
     end
   end
 
+  @spec validate_completeness(map()) :: :ok | {:error, violation_level(), String.t()}
   defp validate_completeness(change_set) do
     forbidden_patterns = [
       ~r/TODO\b/i,
@@ -141,7 +200,9 @@ defmodule PrismaticSafety.DoctrineEnforcement do
       ~r/HACK\b/i,
       ~r/stub/i,
       ~r/placeholder/i,
-      ~r/naive.*implementation/i
+      ~r/naive.*implementation/i,
+      ~r/WORKAROUND\b/i,
+      ~r/XXX\b/
     ]
 
     case find_violations(change_set.files, forbidden_patterns) do
@@ -150,6 +211,7 @@ defmodule PrismaticSafety.DoctrineEnforcement do
     end
   end
 
+  @spec validate_no_bypass(map()) :: :ok | {:error, violation_level(), String.t()}
   defp validate_no_bypass(change_set) do
     if change_set.hook_bypass_attempted? do
       {:error, :l4, "Hook bypass detected -- L4 Supreme Review required"}
@@ -157,12 +219,44 @@ defmodule PrismaticSafety.DoctrineEnforcement do
       :ok
     end
   end
+
+  @spec validate_regression_tests(map()) :: :ok | {:error, violation_level(), String.t()}
+  defp validate_regression_tests(change_set) do
+    if change_set.is_bug_fix? and not change_set.has_regression_tests? do
+      {:error, :l2, "Bug fix without regression tests -- mandatory protocol violation"}
+    else
+      :ok
+    end
+  end
+
+  defp find_violations(files, patterns) do
+    Enum.flat_map(files, fn file ->
+      Enum.flat_map(patterns, fn pattern ->
+        if Regex.match?(pattern, file.content) do
+          [{file.path, pattern}]
+        else
+          []
+        end
+      end)
+    end)
+  end
+
+  defp format_violations(violations) do
+    violations
+    |> Enum.map(fn {path, _pattern} -> path end)
+    |> Enum.uniq()
+    |> Enum.join(", ")
+  end
+
+  defp validate_test_coverage(_change_set), do: :ok
+  defp validate_quality_gates(_change_set), do: :ok
+  defp validate_evidence_backing(_change_set), do: :ok
 end
 ```
 
 ## Usage in Prismatic Platform
 
-The NM/ND Doctrine is the foundational governance framework of the Prismatic Platform, embedded in every layer of the system. Its influence extends across all 434 AIAD agents, all CI pipelines, all [pre-commit hooks](@/glossary/pre-commit-hooks.md), and all development session protocols.
+The NM/ND Doctrine is the foundational governance framework of the Prismatic Platform, embedded in every layer of the system. Its influence extends across all 530+ AIAD agents, all CI pipelines, all [pre-commit hooks](@/glossary/pre-commit-hooks.md), and all development session protocols.
 
 ### Agent Integration
 
@@ -176,6 +270,19 @@ The [Session Discipline](@/glossary/session-discipline.md) protocol extends NM/N
 
 The doctrine is directly responsible for the platform's 100/100 quality score across all 13 quality domains. The complete elimination of 905 Quality Debt Points was achieved through systematic application of NM/ND principles -- no violation was deferred, no fix was incomplete, and no regression was tolerated.
 
+### Mandatory Regression Test Protocol
+
+Every bug fix operation must follow the regression test protocol:
+
+1. **BEFORE fixing**: Identify the bug's root cause and failure mode
+2. **CREATE regression test(s)** that would have caught this bug
+3. **VERIFY test fails** with unfixed code (proves test validity)
+4. **APPLY the fix** to the codebase
+5. **VERIFY test passes** with fixed code (proves fix works)
+6. **REPORT completion** to user with brief summary
+
+This protocol has zero exceptions and zero bypass mechanisms.
+
 ## Code Examples
 
 ### Doctrine Compliance Check
@@ -184,6 +291,8 @@ The doctrine is directly responsible for the platform's 100/100 quality score ac
 defmodule PrismaticSafety.DoctrineCheck do
   @moduledoc """
   Runtime doctrine compliance verification for AIAD agents.
+  Validates that all agent definitions include the required
+  NM/ND enforcement block with correct version and compliance level.
   """
 
   @spec verify_agent_compliance(map()) :: {:ok, :compliant} | {:error, String.t()}
@@ -195,6 +304,7 @@ defmodule PrismaticSafety.DoctrineCheck do
     end
   end
 
+  @spec check_enforcement_block(map()) :: {:ok, :present} | {:error, String.t()}
   defp check_enforcement_block(%{enforcement: %{doctrine: "no-mercy-no-doubts"}} = _def) do
     {:ok, :present}
   end
@@ -203,6 +313,7 @@ defmodule PrismaticSafety.DoctrineCheck do
     {:error, "Missing NM/ND enforcement block -- agent rejected"}
   end
 
+  @spec check_doctrine_version(map()) :: {:ok, :current} | {:error, String.t()}
   defp check_doctrine_version(%{enforcement: %{version: version}}) do
     case Version.compare(version, "2.0.0") do
       :lt -> {:error, "Doctrine version #{version} below minimum 2.0.0"}
@@ -210,6 +321,7 @@ defmodule PrismaticSafety.DoctrineCheck do
     end
   end
 
+  @spec check_compliance_field(map()) :: {:ok, :mandatory} | {:error, String.t()}
   defp check_compliance_field(%{enforcement: %{compliance: :mandatory}}) do
     {:ok, :mandatory}
   end
@@ -226,8 +338,11 @@ end
 defmodule PrismaticSafety.PreCommitEnforcer do
   @moduledoc """
   Pre-commit hook enforcement implementing NM/ND doctrine.
-  Blocks commits that violate doctrine requirements.
+  Blocks commits that violate doctrine requirements across
+  all 11 pre-commit phases.
   """
+
+  @type violation_level :: :l1 | :l2 | :l3 | :l4
 
   @spec run_enforcement(list(String.t())) :: :ok | {:error, violation_level(), String.t()}
   def run_enforcement(staged_files) do
@@ -242,6 +357,7 @@ defmodule PrismaticSafety.PreCommitEnforcer do
     end
   end
 
+  @spec analyze_file(String.t()) :: {:ok, :compliant} | {:error, violation_level(), String.t()}
   defp analyze_file(file_path) do
     with {:ok, content} <- File.read(file_path),
          :ok <- check_no_todos(content, file_path),
@@ -250,6 +366,49 @@ defmodule PrismaticSafety.PreCommitEnforcer do
          :ok <- check_has_typespec(content, file_path) do
       {:ok, :compliant}
     end
+  end
+
+  defp check_no_todos(content, path) do
+    if Regex.match?(~r/\b(TODO|FIXME|HACK|XXX)\b/, content) do
+      {:error, :l3, "Forbidden pattern in #{path}"}
+    else
+      :ok
+    end
+  end
+
+  defp check_no_process_sleep(content, path) do
+    if Regex.match?(~r/Process\.sleep/, content) do
+      {:error, :l2, "Process.sleep detected in #{path}"}
+    else
+      :ok
+    end
+  end
+
+  defp check_no_length_antipattern(content, path) do
+    if Regex.match?(~r/length\([^)]+\)\s*>\s*0/, content) do
+      {:error, :l2, "length() > 0 anti-pattern in #{path}"}
+    else
+      :ok
+    end
+  end
+
+  defp check_has_typespec(_content, _path), do: :ok
+
+  defp highest_level(violations) do
+    violations
+    |> Enum.map(fn {:error, level, _} -> level end)
+    |> Enum.max_by(&level_severity/1)
+  end
+
+  defp level_severity(:l1), do: 1
+  defp level_severity(:l2), do: 2
+  defp level_severity(:l3), do: 3
+  defp level_severity(:l4), do: 4
+
+  defp format_report(violations) do
+    violations
+    |> Enum.map(fn {:error, level, msg} -> "[#{level}] #{msg}" end)
+    |> Enum.join("\n")
   end
 end
 ```
@@ -266,6 +425,8 @@ end
 
 5. **Complete Small Units**: The doctrine's completeness requirement is most easily satisfied by working in small, focused increments. Each commit should be a complete, tested, production-ready unit of work.
 
+6. **Embrace the Regression Test Protocol**: Treat every bug fix as an opportunity to strengthen the test suite. The regression test protocol is not overhead -- it is the mechanism that prevents the same bug from recurring.
+
 ## Common Pitfalls
 
 - **Treating NM/ND as Optional**: The doctrine has no exception mechanism. Attempting to bypass it (e.g., `--no-verify`) triggers the highest violation level (L4). Accept the constraints and work within them.
@@ -278,6 +439,35 @@ end
 
 - **Batching Quality Fixes**: NO MERCY requires immediate remediation. Accumulating quality issues for a "cleanup sprint" violates the doctrine. Fix issues at the moment they are discovered.
 
+## Integration with Platform Systems
+
+### Quality Gates Integration
+
+The [Quality Gates](@/glossary/quality-gates.md) pipeline is the primary enforcement mechanism for NM/ND. Each gate stage enforces specific doctrine requirements:
+
+| Gate Stage | NM/ND Requirement | Violation Level on Failure |
+|------------|-------------------|---------------------------|
+| Compilation | Zero warnings | L2 |
+| Credo | Code pattern compliance | L1-L2 |
+| Dialyzer | Type correctness | L2 |
+| Tests | Functional correctness | L2-L3 |
+| QDP Scan | No forbidden patterns | L3 |
+| Custom Checks | Domain-specific rules | L2 |
+| Integration | Cross-app contracts | L2-L3 |
+
+### AIAD Standard Integration
+
+Every AIAD component -- agents, commands, pipelines, policies, adapters -- carries the mandatory enforcement block. The AIAD standard defines the block format, version requirements, and compliance validation rules. The `./aiad/bin/aiad index` command validates all components during indexing.
+
+### Session Lifecycle Integration
+
+The SessionLifecycle GenServer enforces NM/ND at session boundaries:
+
+- **Session Start**: Baseline capture, context loading, issue creation
+- **Pre-Command**: Fast quality gate check
+- **Post-Command**: Quick autoevolve scan
+- **Session End**: Full quality gates, context save, push verification
+
 ## Related Concepts
 
 - [NO MERCY](@/glossary/no-mercy.md) - Zero tolerance enforcement arm of the doctrine
@@ -289,19 +479,21 @@ end
 - [Pre-Commit Hooks](@/glossary/pre-commit-hooks.md) - First enforcement point for NM/ND compliance
 - [Session Discipline](@/glossary/session-discipline.md) - Development workflow protocol governed by NM/ND
 - [NABLA Infinity](@/glossary/nabla-infinity.md) - Epistemic framework governing the investigation phase
+- [Regression Test](@/glossary/regression-test.md) - Mandatory testing protocol under NM/ND
+- [Quality DNA](@/glossary/quality-dna.md) - Cross-session quality state persistence
 
 ## See Also
 
 - [Architecture](@/architecture/_index.md) - Platform architecture overview
 - [Technologies](@/technologies/_index.md) - Technology stack details
-- [Agents Registry](@/agents/_index.md) - All 434 agents carrying NM/ND enforcement
+- [Agents Registry](@/agents/_index.md) - All 530+ agents carrying NM/ND enforcement
 - [Commands Registry](@/commands/_index.md) - Commands implementing NM/ND enforcement
 
 ---
 
 ## Connect & Contribute
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

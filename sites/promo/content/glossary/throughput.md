@@ -20,6 +20,16 @@ date_created = "2025-07-01"
 date_modified = "2026-02-22"
 version = "3.0.0"
 performance_standard = "P0_ABSOLUTE"
+audience = ["platform engineers", "performance engineers", "SRE", "backend developers"]
+domain = "performance"
+related_patterns = ["backpressure", "demand-driven flow", "work stealing", "connection pooling", "batch processing"]
+see_also = ["system-optimization", "system-monitoring", "performance-tracking", "latency"]
+acronyms = ["RPS = Requests Per Second", "TPS = Transactions Per Second", "SLO = Service Level Objective"]
+standards = ["P0 ABSOLUTE performance standard", "250ms page load", "50ms event handling"]
+tools = ["Benchee", "Telemetry", "Broadway", "GenStage", ":scheduler_wall_time"]
+platforms = ["Prismatic Platform", "BEAM/OTP", "Fly.io"]
+importance = "critical"
+difficulty = "intermediate"
 +++
 
 ## Definition
@@ -366,5 +376,9 @@ When throughput optimization is needed (identified through measurement, not assu
 
 ---
 
-**Connect & Contribute**: [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-Created by [Tomas Korcak (korczis)](https://github.com/korczis) | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+## Connect & Contribute
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

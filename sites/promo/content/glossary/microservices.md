@@ -3,8 +3,24 @@ title = "Microservices"
 weight = 55
 [extra]
 category = "architecture"
-description = "Architectural style decomposing applications into small, independently deployable services"
-related_terms = ["bounded-context", "domain-driven-design", "api-gateway", "distributed-system", "umbrella-application"]
+description = "Architectural style decomposing applications into small, independently deployable services, each implementing a single business capability"
+related_terms = ["bounded-context", "domain-driven-design", "api-gateway", "distributed-system", "umbrella-application", "circuit-breaker", "supervisor", "event-sourcing", "eventual-consistency", "cap-theorem"]
+pattern_type = "architectural_style"
+complexity = "very_high"
+prismatic_approach = "modular_monolith_umbrella"
+umbrella_apps = 115
+beam_alternative = true
+communication_model = "in-process function calls"
+deployment_model = "single BEAM release"
+otp_components = ["Supervisor", "GenServer", "Application", "Registry"]
+elixir_libraries = ["Phoenix", "Ecto", "Plug"]
+key_modules = ["PrismaticSupervisor", "PrismaticStorage.AdapterContractTest"]
+industry_origin = "Netflix, Amazon, Spotify (2012-2014)"
+predecessors = ["SOA", "ESB", "monolith"]
+date_created = "2025-04-20"
+date_updated = "2026-02-22"
+meta_rule = "If the same solution could be written identically in Node.js, it is WRONG"
+trade_off = "organizational scalability vs distributed systems complexity"
 +++
 
 ## Definition
@@ -13,11 +29,19 @@ Microservices is an architectural style in which an application is structured as
 
 The microservices architecture emerged as a response to the limitations of monolithic applications, where all functionality resides in a single deployable unit. In a monolith, changes to any component require rebuilding and redeploying the entire application, scaling requires replicating the entire application even when only one component is the bottleneck, and a failure in one component can cascade to bring down the entire system. Microservices address these limitations by decomposing the monolith into independently operable units, trading the simplicity of a single deployment for the flexibility of independent lifecycle management.
 
-However, microservices introduce substantial distributed systems complexity: network communication replaces function calls, data consistency requires distributed transactions or eventual consistency patterns, debugging spans multiple services, and deployment requires orchestration infrastructure (Kubernetes, service mesh). The decision between monolithic and microservice architectures is not a matter of one being superior to the other but of understanding which complexity profile better fits the organization's size, team structure, deployment requirements, and operational maturity.
+However, microservices introduce substantial [distributed systems](@/glossary/distributed-system.md) complexity: network communication replaces function calls, data consistency requires distributed transactions or [eventual consistency](@/glossary/eventual-consistency.md) patterns, debugging spans multiple services, and deployment requires orchestration infrastructure (Kubernetes, service mesh). The decision between monolithic and microservice architectures is not a matter of one being superior to the other but of understanding which complexity profile better fits the organization's size, team structure, deployment requirements, and operational maturity.
 
-## Overview
+## Historical Context
 
-### The Monolith-Microservice Spectrum
+The term "microservices" entered common usage around 2012, though the underlying ideas drew from decades of distributed systems research and the Service-Oriented Architecture (SOA) movement of the early 2000s. James Lewis and Martin Fowler's 2014 article "Microservices: a definition of this new architectural term" provided the canonical description that the industry adopted.
+
+Several organizational experiences catalyzed the movement. Amazon's 2002 mandate from Jeff Bezos that all teams must expose their functionality through service interfaces fundamentally restructured the company's engineering culture. Netflix's migration from a monolithic Java application to a microservices architecture (2009-2012) produced the open-source tools (Zuul, Eureka, Hystrix, Ribbon) that formed the first practical microservices toolkit. Spotify's "Squad Model" (2012) demonstrated how microservices enable organizational scaling through autonomous teams aligned to business domains.
+
+The pattern gained mainstream adoption alongside containerization (Docker, 2013) and container orchestration (Kubernetes, 2014), which provided the deployment infrastructure that made running hundreds of services operationally feasible. The service mesh concept (Linkerd 2016, Istio 2017) added a dedicated infrastructure layer for service-to-service communication, further reducing the boilerplate each service needed to implement.
+
+By 2020, the industry had accumulated enough experience to recognize microservices' limitations as clearly as their benefits. The "microservices premium" -- the operational tax of running distributed infrastructure -- became well-documented, and thoughtful practitioners began advocating for the "modular monolith" as a middle ground that provides modularity without distribution. This perspective aligns precisely with the Prismatic Platform's architectural approach.
+
+## The Monolith-Microservice Spectrum
 
 Modern architectures exist on a spectrum rather than as a binary choice:
 
@@ -28,38 +52,42 @@ Modern architectures exist on a spectrum rather than as a binary choice:
 | **Microservices** | Multiple independent deployments | Many artifacts | Network (HTTP, gRPC, messaging) | Independent teams per service |
 | **Serverless** | Functions deployed individually, no server management | Per-function | Event-driven | Per-function ownership |
 
-### Key Principles
+The Prismatic Platform occupies the "modular monolith" position, using Elixir's [umbrella application](@/glossary/umbrella-application.md) pattern to achieve microservice-like modularity within a single [BEAM](@/glossary/beam.md) deployment. Each umbrella app is an independent bounded context with its own compilation, testing, and [supervision tree](@/glossary/supervision-tree.md), but they communicate through in-process function calls rather than network APIs.
 
-| Principle | Description | Tradeoff |
+## Key Principles
+
+| Principle | Description | Trade-off |
 |-----------|-------------|----------|
 | **Single responsibility** | Each service implements one business capability | More services to manage |
 | **Data ownership** | Each service owns its database/storage | Cross-service queries require APIs |
 | **Independent deployment** | Services deploy without coordinating with others | Version compatibility complexity |
 | **Technology freedom** | Each service can use different languages/frameworks | Operational diversity overhead |
-| **Resilience** | Service failure is isolated, does not cascade | Requires circuit breakers, retries |
+| **Resilience** | Service failure is isolated, does not cascade | Requires [circuit breakers](@/glossary/circuit-breaker.md), retries |
 | **Scalability** | Scale individual services based on their load | Container orchestration overhead |
+| **Decentralized governance** | Teams choose their own tools and patterns | Consistency requires conventions |
+| **Design for failure** | Every service call can fail | Error handling is pervasive |
 
-### Communication Patterns
+## Communication Patterns
 
 | Pattern | Protocol | Use Case | Coupling | Latency |
 |---------|----------|----------|----------|---------|
 | **Synchronous REST** | HTTP/JSON | Simple CRUD, queries | Higher | Medium |
 | **Synchronous gRPC** | HTTP/2 + Protobuf | Performance-critical, typed APIs | Higher | Low |
 | **Async messaging** | AMQP, Kafka | Event-driven, eventual consistency | Lower | Higher |
-| **Event sourcing** | Event log | Audit trails, temporal queries | Lowest | Varies |
+| **[Event sourcing](@/glossary/event-sourcing.md)** | Event log | Audit trails, temporal queries | Lowest | Varies |
+| **Saga pattern** | Choreography/orchestration | Distributed transactions | Medium | High |
 
-## Technical Details
+## Service Decomposition Strategies
 
-### Service Decomposition Strategies
+| Strategy | Approach | Example | Risk |
+|----------|----------|---------|------|
+| **By business capability** | Each service maps to a business function | Payment service, Inventory service | Anemic services |
+| **By domain (DDD)** | Services align with [bounded contexts](@/glossary/bounded-context.md) | Order context, Shipping context | Over-decomposition |
+| **By data ownership** | Services grouped by data domain | Customer data service, Product catalog | Data duplication |
+| **Strangler fig** | Incrementally extract from monolith | Extract authentication first, then billing | Partial migration |
+| **Team topology** | Services aligned to team boundaries | Conway's Law compliance | Organizational rigidity |
 
-| Strategy | Approach | Example |
-|----------|----------|---------|
-| **By business capability** | Each service maps to a business function | Payment service, Inventory service |
-| **By domain (DDD)** | Services align with bounded contexts | Order context, Shipping context |
-| **By data ownership** | Services grouped by data domain | Customer data service, Product catalog |
-| **Strangler fig** | Incrementally extract from monolith | Extract authentication first, then billing |
-
-### Challenges of Microservices
+## Challenges of Microservices
 
 | Challenge | Description | Mitigation |
 |-----------|-------------|------------|
@@ -71,10 +99,12 @@ Modern architectures exist on a spectrum rather than as a binary choice:
 | **Deployment** | Coordinating many deployments | CI/CD pipelines, Kubernetes |
 | **Network latency** | Every service call adds network overhead | Caching, batching, co-location |
 | **Operational overhead** | Monitoring, logging, alerting for each service | Centralized observability platform |
+| **Version coupling** | API changes require coordinated rollouts | Semantic versioning, backward compatibility |
+| **Data duplication** | Each service materializes data it needs | Event-driven materialization, CQRS |
 
-### The Fallacy of Distributed Computing
+## The Eight Fallacies of Distributed Computing
 
-Microservices are subject to all eight fallacies of distributed computing:
+Microservices are subject to all eight fallacies of distributed computing, formulated by Peter Deutsch and James Gosling at Sun Microsystems:
 
 1. The network is reliable
 2. Latency is zero
@@ -85,7 +115,7 @@ Microservices are subject to all eight fallacies of distributed computing:
 7. Transport cost is zero
 8. The network is homogeneous
 
-Each fallacy represents a class of failures that do not exist in monolithic architectures but must be handled in microservices through retries, circuit breakers, timeouts, encryption, service discovery, and careful capacity planning.
+Each fallacy represents a class of failures that do not exist in monolithic architectures but must be handled in microservices through retries, [circuit breakers](@/glossary/circuit-breaker.md), timeouts, encryption, service discovery, and careful capacity planning. The Prismatic Platform avoids these fallacies entirely for internal communication by keeping all services within a single BEAM node, where function calls are local, latency is microseconds, and network partitions are impossible.
 
 ## Implementation in Prismatic Platform
 
@@ -97,16 +127,19 @@ defmodule PrismaticPlatform.Application do
   Top-level application demonstrating umbrella architecture that
   provides microservice-like modularity in a single BEAM deployment.
   Each umbrella app is an independent bounded context with explicit
-  dependency declarations.
+  dependency declarations and its own supervision tree.
+
+  115 umbrella apps achieve what would require 115 microservices
+  in a distributed architecture -- without network overhead,
+  distributed transactions, or service discovery.
   """
 
   use Application
 
   @impl Application
+  @spec start(term(), term()) :: {:ok, pid()} | {:error, term()}
   def start(_type, _args) do
     children = [
-      # Each umbrella app starts its own supervision tree
-      # Dependencies are declared in mix.exs, not runtime discovery
       {PrismaticStorageCore.Supervisor, []},
       {PrismaticStorage.Supervisor, []},
       {PrismaticAgents.Supervisor, []},
@@ -124,32 +157,68 @@ end
 
 ### Umbrella vs Microservices Comparison
 
-| Aspect | Prismatic Umbrella | Traditional Microservices |
-|--------|-------------------|--------------------------|
+| Aspect | Prismatic Umbrella (115 apps) | Traditional Microservices |
+|--------|-------------------------------|--------------------------|
 | **Deployment** | Single BEAM release | Multiple containers/services |
 | **Communication** | Function calls (in-process) | HTTP/gRPC/messaging (network) |
 | **Data sharing** | Shared PostgreSQL with schema boundaries | Database per service |
 | **Latency** | Microseconds (function call) | Milliseconds (network) |
 | **Transactions** | ACID across apps (same DB) | Saga/eventual consistency |
-| **Failure isolation** | OTP supervision trees | Service mesh, circuit breakers |
+| **Failure isolation** | [OTP](@/glossary/otp.md) supervision trees | Service mesh, circuit breakers |
 | **Independent testing** | Each app compilable/testable alone | Each service runnable alone |
 | **Dependency management** | mix.exs declares inter-app deps | API contracts, versioning |
 | **Team boundaries** | App ownership (same repo) | Service ownership (separate repos) |
 | **Operational cost** | Single deployment to manage | N deployments to manage |
+| **Hot code reload** | Native BEAM capability | Rolling restart required |
+| **Shared libraries** | Direct dependency in mix.exs | Published package or git submodule |
 
 ### Why Umbrella Over Microservices
 
 ```elixir
-# The meta-rule that guides Prismatic's architecture:
-# "If the same solution could be written identically in Node.js, it's WRONG."
+defmodule Prismatic.ArchitecturalPhilosophy do
+  @moduledoc """
+  The meta-rule that guides Prismatic's architecture:
+  "If the same solution could be written identically in Node.js, it is WRONG."
 
-# Microservices + REST is the Node.js way.
-# OTP umbrella + supervision is the Elixir/OTP way.
-# The BEAM provides the process isolation, fault tolerance, and
-# distribution primitives that microservices frameworks simulate.
+  Microservices + REST is the Node.js way.
+  OTP umbrella + supervision is the Elixir/OTP way.
+  The BEAM provides the process isolation, fault tolerance, and
+  distribution primitives that microservices frameworks simulate.
+  """
+
+  @spec why_not_microservices() :: {:ok, [String.t()]}
+  def why_not_microservices do
+    reasons = [
+      "BEAM processes provide isolation without network overhead",
+      "Supervision trees provide fault recovery without service mesh",
+      "Message passing provides async communication without message brokers",
+      "Distribution provides cross-node deployment without Kubernetes",
+      "Hot code reload provides zero-downtime updates without rolling restarts",
+      "ETS provides shared state without Redis or distributed caches",
+      "Umbrella apps provide bounded contexts without separate repositories"
+    ]
+
+    {:ok, reasons}
+  end
+end
 ```
 
-The BEAM virtual machine provides most of what microservices architectures simulate through external infrastructure. Process isolation provides failure boundaries, supervision trees provide automatic recovery, message passing provides asynchronous communication, and distribution provides cross-node deployment. Layering HTTP-based microservices on top of the BEAM means paying the distributed systems tax without receiving its benefits.
+The [BEAM](@/glossary/beam.md) virtual machine provides most of what microservices architectures simulate through external infrastructure. Process isolation provides failure boundaries, [supervision trees](@/glossary/supervision-tree.md) provide automatic recovery, message passing provides asynchronous communication, and distribution provides cross-node deployment. Layering HTTP-based microservices on top of the BEAM means paying the distributed systems tax without receiving its benefits.
+
+## When Microservices Are Appropriate
+
+Despite the Prismatic Platform's umbrella approach, microservices remain the right choice in specific organizational and technical contexts:
+
+| Context | Why Microservices Fit |
+|---------|----------------------|
+| **Large organization (100+ engineers)** | Teams need deployment independence to avoid coordination overhead |
+| **Polyglot requirements** | Different services need different languages (ML in Python, API in Go) |
+| **Independent scaling** | One component receives 100x the traffic of others |
+| **Regulatory isolation** | PCI/HIPAA components must be physically separated |
+| **Acquisition integration** | Acquired systems need loose coupling during integration |
+| **Team autonomy** | Conway's Law alignment requires service boundaries matching team boundaries |
+
+The key insight is that microservices solve organizational scaling problems, not technical ones. If your team is small enough to coordinate deployments and your technology stack is uniform, microservices add complexity without corresponding benefit.
 
 ## Comparison with Alternatives
 
@@ -159,28 +228,31 @@ The BEAM virtual machine provides most of what microservices architectures simul
 | **Modular monolith (umbrella)** | Medium teams, BEAM/OTP | 5-50 | Medium | **Current architecture** |
 | **Microservices** | Large organizations, polyglot | 50+ | High | Not needed (BEAM handles it) |
 | **Serverless** | Event-driven, variable load | Any | Low (managed) | Complementary for specific tasks |
+| **Service mesh** | Microservices with advanced networking | 50+ | Very high | Unnecessary with OTP |
 
 ## Best Practices
 
 1. **Start Monolithic, Extract When Needed**: Do not begin with microservices. Start with a well-structured monolith (or umbrella), and extract services only when organizational scaling demands it. Premature decomposition creates complexity without benefit.
 
-2. **Define Clear Boundaries First**: Whether using microservices or umbrella apps, establish bounded contexts before writing code. Each boundary should encapsulate a cohesive business capability with a well-defined API. The Prismatic Platform's 90 umbrella apps each represent a distinct bounded context.
+2. **Define Clear Boundaries First**: Whether using microservices or umbrella apps, establish [bounded contexts](@/glossary/bounded-context.md) before writing code. Each boundary should encapsulate a cohesive business capability with a well-defined API. The Prismatic Platform's 115 umbrella apps each represent a distinct bounded context.
 
 3. **Prefer In-Process Communication**: When services run on the same platform (BEAM), prefer function calls over network communication. Network calls add latency, failure modes, and serialization overhead that in-process calls avoid.
 
-4. **Use OTP for What Microservices Promise**: Process isolation, supervision trees, hot code reload, and distributed Erlang provide the benefits that microservices architectures simulate. Use the platform's native capabilities rather than reimplementing them through infrastructure.
+4. **Use OTP for What Microservices Promise**: Process isolation, [supervision trees](@/glossary/supervision-tree.md), hot code reload, and distributed Erlang provide the benefits that microservices architectures simulate. Use the platform's native capabilities rather than reimplementing them through infrastructure.
 
-5. **Accept the Tradeoffs Consciously**: If you choose microservices, accept the full complexity cost: distributed tracing, service discovery, circuit breakers, eventual consistency, contract testing, and deployment orchestration. Partial adoption leads to the worst of both worlds.
+5. **Accept the Trade-offs Consciously**: If you choose microservices, accept the full complexity cost: distributed tracing, service discovery, circuit breakers, eventual consistency, contract testing, and deployment orchestration. Partial adoption leads to the worst of both worlds.
 
-## Use Cases
+6. **Monitor the Tax**: Track the operational overhead of your architecture. If your team spends more time managing infrastructure than building features, your architecture is too complex for your organization's maturity.
 
-- **Umbrella Application Architecture**: The Prismatic Platform's 90 umbrella applications demonstrate how microservice-like modularity is achieved within a monolithic BEAM deployment, with each app maintaining independent compilation, testing, and supervision.
+## Use Cases in Prismatic
 
-- **API Gateway Pattern**: The `prismatic_api` application functions as an API gateway, exposing internal umbrella app functionality through a unified REST interface -- a pattern borrowed from microservices architecture.
+- **Umbrella Application Architecture**: The Prismatic Platform's 115 umbrella applications demonstrate how microservice-like modularity is achieved within a monolithic BEAM deployment, with each app maintaining independent compilation, testing, and supervision.
 
-- **Storage Adapter Abstraction**: The adapter pattern across 7 storage backends (ETS, Ecto, Meilisearch, KuzuDB, DuckDB, Redis, PostgreSQL) provides the data isolation that microservices achieve through database-per-service, but without network overhead.
+- **[API Gateway](@/glossary/api-gateway.md) Pattern**: The `prismatic_api` application functions as an API gateway, exposing internal umbrella app functionality through a unified REST interface -- a pattern borrowed from microservices architecture.
 
-- **Agent Specialization**: The 434 AIAD agents operate as specialized units with defined responsibilities, communicating through message passing -- achieving the single-responsibility principle of microservices through OTP processes.
+- **Storage Adapter Abstraction**: The [adapter pattern](@/glossary/adapter-pattern.md) across 7 storage backends (ETS, Ecto, Meilisearch, KuzuDB, DuckDB, Redis, PostgreSQL) provides the data isolation that microservices achieve through database-per-service, but without network overhead.
+
+- **Agent Specialization**: The 530 AIAD agents operate as specialized units with defined responsibilities, communicating through message passing -- achieving the single-responsibility principle of microservices through OTP processes.
 
 ## Related Concepts
 
@@ -191,18 +263,21 @@ The BEAM virtual machine provides most of what microservices architectures simul
 - [Distributed System](@/glossary/distributed-system.md) - Architecture pattern that microservices create
 - [Circuit Breaker](@/glossary/circuit-breaker.md) - Resilience pattern essential in microservices
 - [Supervisor](@/glossary/supervisor.md) - OTP alternative to microservice fault isolation
+- [Event Sourcing](@/glossary/event-sourcing.md) - Data pattern enabling microservice data independence
+- [CAP Theorem](@/glossary/cap-theorem.md) - Fundamental constraint governing distributed data
+- [Eventual Consistency](@/glossary/eventual-consistency.md) - Data model required by microservice data ownership
 
 ## See Also
 
 - [Architecture](@/architecture/_index.md) - Platform architecture and umbrella vs microservices analysis
-- [Apps](@/apps/_index.md) - Catalog of 90 umbrella applications
+- [Apps](@/apps/_index.md) - Catalog of 115 umbrella applications
 - [Technologies](@/technologies/_index.md) - Technology stack and architectural patterns
 
 ---
 
 ## Connect & Contribute
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

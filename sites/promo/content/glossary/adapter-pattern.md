@@ -3,8 +3,20 @@ title = "Adapter Pattern"
 weight = 45
 [extra]
 category = "storage"
-description = "Unified storage interface abstracting 7 backend technologies"
+description = "Unified storage interface abstracting 7 backend technologies through Elixir behaviours and compile-time contract enforcement"
 related_terms = ["behaviour", "protocol", "ets", "kuzudb", "meilisearch", "duckdb", "ecto", "connection-pooling", "openapi-spec", "umbrella-application", "plug", "typespec"]
+tags = ["glossary", "architecture", "design-patterns", "storage", "abstraction", "contracts"]
+status = "active"
+author = "Tomas Korcak (korczis)"
+reading_time = "20 min"
+difficulty = "advanced"
+quality_score = 96
+platforms = ["Prismatic Platform", "BEAM/OTP", "Phoenix LiveView"]
+key_takeaway = "The adapter pattern via Elixir behaviours enables the Prismatic Platform to abstract 7 storage backends behind a unified interface with compile-time contract enforcement and runtime backend selection"
+date_created = "2026-02-22"
+date_updated = "2026-02-22"
+related_concepts = ["structural design pattern", "interface abstraction", "backend composition", "contract testing", "dependency inversion"]
+see_also = ["behaviour", "protocol", "ets", "ecto", "kuzudb", "meilisearch"]
 +++
 
 ## Definition
@@ -344,6 +356,112 @@ defmodule PrismaticStorage.MultiQuery do
 end
 ```
 
+## Telemetry and Observability
+
+The adapter pattern provides a natural instrumentation point. Because all storage operations flow through the adapter interface, telemetry can be attached at the contract level, providing uniform observability across all backends without modifying individual adapter implementations.
+
+```elixir
+defmodule PrismaticStorage.InstrumentedAdapter do
+  @moduledoc """
+  Wraps any storage adapter with telemetry instrumentation.
+  Measures latency, tracks error rates, and emits storage events
+  for all operations without modifying the underlying adapter.
+  """
+
+  @behaviour PrismaticStorage.Core
+
+  @spec new(module(), keyword()) :: map()
+  def new(adapter, opts \\ []) do
+    %{adapter: adapter, opts: opts}
+  end
+
+  @impl true
+  def get(key, opts) do
+    adapter = Keyword.fetch!(opts, :instrumented_adapter)
+    metadata = %{adapter: adapter, operation: :get, key: key}
+
+    :telemetry.span(
+      [:prismatic, :storage, :get],
+      metadata,
+      fn ->
+        result = adapter.get(key, opts)
+        {result, Map.put(metadata, :result, elem(result, 0))}
+      end
+    )
+  end
+
+  @impl true
+  def put(key, value, opts) do
+    adapter = Keyword.fetch!(opts, :instrumented_adapter)
+    metadata = %{adapter: adapter, operation: :put, key: key}
+
+    :telemetry.span(
+      [:prismatic, :storage, :put],
+      metadata,
+      fn ->
+        result = adapter.put(key, value, opts)
+        {result, Map.put(metadata, :result, elem(result, 0))}
+      end
+    )
+  end
+
+  @impl true
+  def delete(key, opts) do
+    adapter = Keyword.fetch!(opts, :instrumented_adapter)
+
+    :telemetry.span(
+      [:prismatic, :storage, :delete],
+      %{adapter: adapter, operation: :delete, key: key},
+      fn ->
+        result = adapter.delete(key, opts)
+        {result, %{}}
+      end
+    )
+  end
+end
+```
+
+This instrumented adapter enables dashboards that show per-backend latency distributions, error rates, and throughput metrics -- all derived from the uniform adapter interface without any backend-specific instrumentation code.
+
+## Error Handling Strategy
+
+The adapter pattern enforces a consistent error handling strategy across all backends. Every adapter must translate backend-specific errors into the platform's standard `{:ok, value} | {:error, reason}` tuple format. This normalization ensures that application code never needs to handle PostgreSQL-specific exceptions, ETS-specific error atoms, or Meilisearch HTTP error codes directly.
+
+```elixir
+defmodule PrismaticStorage.ErrorNormalizer do
+  @moduledoc """
+  Normalizes backend-specific errors into the platform's
+  standard error tuple format for consistent error handling.
+  """
+
+  @type storage_error ::
+    {:error, :not_found}
+    | {:error, :connection_failed}
+    | {:error, :timeout}
+    | {:error, :conflict}
+    | {:error, {:validation, list(String.t())}}
+
+  @spec normalize(term(), atom()) :: storage_error()
+  def normalize(%Postgrex.Error{postgres: %{code: :unique_violation}}, :ecto) do
+    {:error, :conflict}
+  end
+
+  def normalize(%DBConnection.ConnectionError{}, :ecto) do
+    {:error, :connection_failed}
+  end
+
+  def normalize(:timeout, _backend) do
+    {:error, :timeout}
+  end
+
+  def normalize({:error, reason}, _backend) do
+    {:error, reason}
+  end
+end
+```
+
+This approach means that when application code receives `{:error, :connection_failed}`, it can implement retry logic without knowing whether the underlying backend is PostgreSQL, Redis, or Meilisearch. The error normalization is part of the adapter contract, not an afterthought.
+
 ## Comparison with Alternative Abstraction Patterns
 
 | Pattern | Dispatch Mechanism | Best For | Prismatic Usage |
@@ -385,6 +503,40 @@ No existing adapters or application code need to be modified. The contract test 
 
 The performance characteristics inform backend selection. The platform's multi-backend architecture enables choosing the optimal backend for each access pattern: ETS for hot-path reads, PostgreSQL for transactional writes, Meilisearch for search, and KuzuDB for relationship traversal.
 
+## Migration Between Backends
+
+The adapter pattern simplifies backend migration because application code depends only on the abstract interface. A migration from one backend to another involves three steps: implementing the new adapter, verifying it passes the contract test suite, and updating the configuration. Application code remains untouched.
+
+For data migration between backends, the uniform interface enables a generic migration tool:
+
+```elixir
+defmodule PrismaticStorage.Migrator do
+  @moduledoc """
+  Migrates data between storage backends using the uniform adapter interface.
+  Works with any pair of adapters that implement PrismaticStorage.Core.
+  """
+
+  @spec migrate(module(), module(), keyword()) :: {:ok, non_neg_integer()} | {:error, term()}
+  def migrate(source_adapter, target_adapter, opts \\ []) do
+    batch_size = Keyword.get(opts, :batch_size, 1000)
+
+    with {:ok, items} <- source_adapter.list(opts) do
+      items
+      |> Enum.chunk_every(batch_size)
+      |> Enum.reduce({:ok, 0}, fn batch, {:ok, count} ->
+        pairs = Enum.map(batch, fn {key, value} -> {key, value} end)
+        case target_adapter.bulk_put(pairs, opts) do
+          {:ok, n} -> {:ok, count + n}
+          error -> error
+        end
+      end)
+    end
+  end
+end
+```
+
+This migration tool works for any pair of adapters without knowledge of either backend's internals, demonstrating the full power of the adapter abstraction.
+
 ## Related Terms
 
 - [Behaviour](@/glossary/behaviour.md) - Contract mechanism enforcing adapter compliance at compile time
@@ -398,6 +550,7 @@ The performance characteristics inform backend selection. The platform's multi-b
 - [Property-Based Testing](@/glossary/property-based-testing.md) - Testing methodology complementing contract tests
 - [Redis](@/glossary/redis.md) - Distributed cache adapter for cross-node state management
 - [PostgreSQL](@/glossary/postgresql.md) - Primary relational database backend
+- [Prismatic Storage](@/glossary/prismatic-storage.md) - The unified storage layer built on the adapter pattern
 
 ## See Also
 
@@ -409,7 +562,7 @@ The performance characteristics inform backend selection. The platform's multi-b
 
 ## Connect & Contribute
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

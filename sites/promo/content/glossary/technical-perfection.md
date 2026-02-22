@@ -22,6 +22,16 @@ platforms = ["Prismatic Platform", "BEAM/OTP", "Elixir Ecosystem"]
 use_cases = ["Quality standard definition", "Platform health certification", "Engineering culture establishment", "Continuous improvement targeting", "Competitive differentiation"]
 key_metrics = ["Quality score (100/100)", "QDP count (0)", "Domain compliance (13/13)", "Warning count (0)", "Evolution fitness (0.9995)"]
 achievement_status = "achieved"
+audience = ["all developers", "platform architects", "engineering leadership"]
+domain = "core"
+related_patterns = ["ratcheting enforcement", "domain-by-domain elimination", "quality gate architecture", "autonomous healing"]
+standards = ["13-domain quality framework", "100/100 quality score", "zero-tolerance enforcement"]
+tools = ["mix quality.gates", "mix compile --warnings-as-errors", "mix credo --strict", "Dialyzer"]
+platform_relevance = "critical"
+importance = "foundational"
+elixir_version = "1.19+"
+otp_version = "27+"
+tldr = "Technical perfection is the measurable state of zero quality violations across all 13 assessment domains, maintained through automated enforcement infrastructure that makes regression structurally impossible."
 +++
 
 ## Definition
@@ -402,4 +412,9 @@ See the [Glossary index](@/glossary/_index.md) for the complete taxonomy of Pris
 
 ---
 
-**Connect & Contribute**: Created by [Tomas Korcak (korczis)](https://github.com/korczis) | [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+## Connect & Contribute
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
