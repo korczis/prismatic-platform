@@ -342,7 +342,7 @@ Creating a high-quality learning resource follows a structured process:
 
 5. **Structure with sections**: Use a consistent section structure. For glossary entries: Definition, Overview, Technical Details, Implementation, Comparison, Best Practices, Pitfalls, Use Cases, Related Concepts, See Also. For tutorials: Prerequisites, Goal, Steps, Verification, Next Steps.
 
-6. **Add cross-references**: Link to related resources using `@/glossary/slug.md` syntax. Each resource should reference at least 8 related resources to build the knowledge graph.
+6. **Add cross-references**: Link to related resources using `@/glossary/<slug>.md` syntax. Each resource should reference at least 8 related resources to build the knowledge graph.
 
 7. **Validate before merge**: Run the quality gate to check word count, section structure, metadata completeness, and cross-reference validity.
 

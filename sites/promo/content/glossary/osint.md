@@ -20,6 +20,14 @@ OSINT is distinguished from other intelligence disciplines not just by its sourc
 
 The intelligence cycle for OSINT follows the standard intelligence process: planning and direction (what questions need answering), collection (gathering data from sources), processing (converting raw data into usable format), analysis (interpreting processed data to produce intelligence), and dissemination (delivering intelligence to consumers). Within the Prismatic Platform, each stage of this cycle is supported by specialized tools, agents, and pipelines that automate routine operations while preserving analyst oversight for critical judgments.
 
+## Historical Context
+
+The formalization of OSINT as a recognized intelligence discipline traces to the late Cold War period, when the Central Intelligence Agency established the Foreign Broadcast Information Service (FBIS) to monitor and translate foreign media. During the 1990s, the rise of the internet exponentially expanded the volume of publicly available information, and by the early 2000s, intelligence agencies worldwide recognized OSINT as a co-equal discipline alongside SIGINT, HUMINT, GEOINT, and MASINT.
+
+The 2004 publication of the US 9/11 Commission Report highlighted the intelligence community's failure to synthesize publicly available information that could have provided warning of the attacks. This catalyzed institutional investment in OSINT capabilities. The creation of the Open Source Center (OSC) in 2005 and its successor, the Open Source Enterprise (OSE), formalized OSINT's role within the US intelligence community.
+
+In the private sector, OSINT techniques gained prominence through cybersecurity research, competitive intelligence, and due diligence investigations. The Prismatic Platform's OSINT capabilities draw from over 20 years of practical intelligence work captured in the [GARDEN](@/glossary/garden.md) knowledge base, particularly the `sig` repository containing 250+ OSINT provider integrations.
+
 ## Technical Deep Dive
 
 ### OSINT Source Taxonomy
@@ -143,7 +151,7 @@ end
 
 ### Entity Resolution
 
-A core challenge in OSINT is entity resolution -- determining whether references from different sources refer to the same real-world entity. Names vary (John Smith, J. Smith, John R. Smith), addresses change, organizations use multiple names, and individuals appear in different contexts:
+A core challenge in OSINT is [entity resolution](@/glossary/entity-resolution.md) -- determining whether references from different sources refer to the same real-world entity. Names vary (John Smith, J. Smith, John R. Smith), addresses change, organizations use multiple names, and individuals appear in different contexts:
 
 ```elixir
 defmodule PrismaticOSINT.EntityResolution do
@@ -200,25 +208,6 @@ defmodule PrismaticOSINT.EntityResolution do
     # Weighted combination
     name_sim * 0.4 + alias_sim * 0.3 + id_sim * 0.3
   end
-
-  defp max_alias_similarity(a, b) do
-    all_names_a = [a.name | Map.get(a, :aliases, [])]
-    all_names_b = [b.name | Map.get(b, :aliases, [])]
-
-    for na <- all_names_a, nb <- all_names_b do
-      PrismaticOSINT.Similarity.jaro_winkler(na, nb)
-    end
-    |> Enum.max(fn -> 0.0 end)
-  end
-
-  defp merge_entities(existing, new, score) do
-    %{existing |
-      aliases: Enum.uniq(existing.aliases ++ [new.name | Map.get(new, :aliases, [])]),
-      identifiers: Map.merge(existing.identifiers, Map.get(new, :identifiers, %{})),
-      sources: Enum.uniq(existing.sources ++ Map.get(new, :sources, [])),
-      confidence: max(existing.confidence, score)
-    }
-  end
 end
 ```
 
@@ -267,13 +256,7 @@ defmodule PrismaticOSINT.Adapters.ARES do
   defp search_by_name(name) do
     url = "#{@ares_api}/ekonomicke-subjekty/vyhledat"
     params = %{obchodniJmeno: name, start: 0, pocet: 20}
-
     HTTPClient.get(url, [], params: params)
-  end
-
-  defp lookup_by_ico(ico) do
-    url = "#{@ares_api}/ekonomicke-subjekty/#{ico}"
-    HTTPClient.get(url)
   end
 
   defp normalize_entity(raw) do
@@ -291,15 +274,15 @@ defmodule PrismaticOSINT.Adapters.ARES do
 end
 ```
 
-### NABLA Compliance for OSINT
+## NABLA Compliance for OSINT
 
-All OSINT findings in the Prismatic Platform must comply with NABLA Infinity epistemic axioms:
+All OSINT findings in the Prismatic Platform must comply with [NABLA Infinity](@/glossary/nabla-infinity.md) epistemic axioms:
 
 | Axiom | OSINT Application | Enforcement |
 |-------|-------------------|-------------|
 | **Signal Plurality** | Minimum 2 independent sources for any claim | HARD -- single-source findings marked "unverified" |
-| **Contradiction Preservation** | Conflicting records preserved, not resolved | HARD -- both versions stored with provenance |
-| **Provenance Mandatory** | Every finding traces to its source | HARD -- source URL, timestamp, and method recorded |
+| **[Contradiction Preservation](@/glossary/contradiction-preservation.md)** | Conflicting records preserved, not resolved | HARD -- both versions stored with provenance |
+| **[Provenance Mandatory](@/glossary/provenance-mandatory.md)** | Every finding traces to its source | HARD -- source URL, timestamp, and method recorded |
 | **Time Decay** | Findings have freshness timestamps | HARD -- stale findings downgraded automatically |
 | **Source Independence** | Cross-verify across independent providers | SOFT -- independent corroboration weighted higher |
 
@@ -311,12 +294,12 @@ The OSINT intelligence pipeline follows the standard intelligence cycle with Pri
 
 ```
 Planning           Collection          Processing         Analysis           Dissemination
-┌──────────┐      ┌──────────┐       ┌──────────┐      ┌──────────┐      ┌──────────┐
-│ Define    │─────>│ Multi-   │──────>│ Normalize│─────>│ Entity   │─────>│ Reports  │
-│ collection│      │ adapter  │       │ deduplicate      │ resolution      │ alerts   │
-│ requirements     │ parallel │       │ validate │      │ correlation     │ feeds    │
-│           │      │ collection       │          │      │ assessment│      │          │
-└──────────┘      └──────────┘       └──────────┘      └──────────┘      └──────────┘
++-----------+     +-----------+       +-----------+      +-----------+      +-----------+
+| Define    |---->| Multi-    |------>| Normalize |----->| Entity    |----->| Reports   |
+| collection|     | adapter   |       | deduplicate      | resolution|      | alerts    |
+| requirements    | parallel  |       | validate  |      | correlation      | feeds     |
+|           |     | collection|       |           |      | assessment|      |           |
++-----------+     +-----------+       +-----------+      +-----------+      +-----------+
 ```
 
 ### Rate Limiting and Ethical Collection
@@ -365,6 +348,22 @@ defmodule PrismaticOSINT.RateLimiter do
 end
 ```
 
+## OSINT Toolbox UI
+
+The Prismatic Platform exposes 120 OSINT tools through a [LiveView](@/glossary/phoenix-liveview.md) interface at `/osint/toolbox`, organized into 7 categories:
+
+| Category | Tools | Key Sources |
+|----------|-------|-------------|
+| **Czech** | 28 adapters | ARES, Justice, ISIR, Commercial Register, Trade Register |
+| **Global** | 84 adapters | Shodan, VirusTotal, Censys, Hunter.io, SecurityTrails |
+| **Sanctions** | 3 | EU Sanctions, OFAC SDN, UN Consolidated |
+| **EU** | 1 | European Business Register |
+| **UK** | 1 | Companies House |
+| **US** | 1 | SEC EDGAR |
+| **Universal** | 2 | EmailIntelligence, EmailIntelligenceRateLimited |
+
+Each tool exposes a consistent interface through the LiveView dashboard: input parameters, execution control, results display, and export capabilities. The UI integrates with the platform's [telemetry](@/glossary/telemetry.md) infrastructure for performance monitoring and rate limit visibility.
+
 ## Usage in Prismatic Platform
 
 The Prismatic Platform has deep OSINT roots extending back to the GARDEN knowledge base's `sig` repository, which contains 250+ OSINT providers accumulated over 20+ years of intelligence work.
@@ -377,7 +376,7 @@ The Prismatic Platform has deep OSINT roots extending back to the GARDEN knowled
 | **Visitor Intelligence** | `prismatic_hawkeye` | IP geolocation, organization mapping, threat correlation |
 | **Sanctions Screening** | `prismatic_osint` | EU/US/UN sanctions lists, PEP databases |
 | **Business Intelligence** | `prismatic_osint` | Czech registry, ARES, commercial register |
-| **Threat Intelligence** | `prismatic_osint` | IOC feeds, malware databases, vulnerability correlation |
+| **[Threat Intelligence](@/glossary/threat-intelligence.md)** | `prismatic_osint` | IOC feeds, malware databases, vulnerability correlation |
 
 ### GARDEN OSINT Heritage
 
@@ -394,11 +393,22 @@ The GARDEN knowledge base contributes 250+ OSINT provider integrations from the 
 | **Certificate** | 15+ | crt.sh, Censys, SSL Labs |
 | **Infrastructure** | 40+ | Shodan, Censys, ZoomEye, BinaryEdge |
 
+## Comparison with Other Intelligence Disciplines
+
+| Discipline | Sources | Legal Constraints | Automation Potential | Prismatic Coverage |
+|------------|---------|-------------------|---------------------|-------------------|
+| **OSINT** | Public data | Minimal (TOS, privacy) | High | Full (120 tools) |
+| **SIGINT** | Communications | Heavy (warrants) | Medium | Not applicable |
+| **HUMINT** | Human contacts | Heavy (legal/ethical) | Low | Not applicable |
+| **GEOINT** | Imagery/geospatial | Moderate | High | Partial (IP geolocation) |
+| **MASINT** | Measurements/signatures | Heavy | High | Not applicable |
+| **CYBINT** | Cyber operations | Moderate | High | Partial (threat intelligence) |
+
 ## Best Practices
 
 **Verify through multiple independent sources.** Never rely on a single OSINT source for critical intelligence. Cross-reference findings across at least two independent sources. A domain registration record corroborated by certificate transparency logs and DNS records provides much higher confidence than any single source alone.
 
-**Track provenance meticulously.** Every finding must include its source URL, retrieval timestamp, and collection method. Provenance enables verification, freshness assessment, and legal defensibility. Without provenance, intelligence is indistinguishable from rumor.
+**Track provenance meticulously.** Every finding must include its source URL, retrieval timestamp, and collection method. [Provenance](@/glossary/provenance-mandatory.md) enables verification, freshness assessment, and legal defensibility. Without provenance, intelligence is indistinguishable from rumor.
 
 **Respect rate limits and terms of service.** Aggressive scraping or API abuse damages the OSINT community by causing providers to restrict access. Implement proper rate limiting, honor robots.txt, and comply with API terms of service. Sustainable collection ensures long-term access.
 
@@ -427,27 +437,21 @@ The GARDEN knowledge base contributes 250+ OSINT provider integrations from the 
 - [GARDEN](@/glossary/garden.md) -- Legacy knowledge base with 250+ OSINT providers
 - [Sanctions Screening](@/glossary/sanctions-screening.md) -- Regulatory compliance using OSINT data sources
 - [Prismatic Perimeter](@/glossary/prismatic-perimeter.md) -- EASM application consuming OSINT intelligence
+- [DNS Enumeration](@/glossary/dns-enumeration.md) -- Domain intelligence collection technique
+- [Vulnerability Assessment](@/glossary/vulnerability-assessment.md) -- Security assessment powered by OSINT data
 
 ## See Also
 
-- [prismatic_osint_core](../../../apps/prismatic_osint_core/README.md) -- Core OSINT engine with multi-adapter collection architecture
-- [prismatic_osint_network](../../../apps/prismatic_osint_network/README.md) -- Network intelligence: DNS, IP, port scanning, service fingerprinting
-- [prismatic_osint_czech_legal](../../../apps/prismatic_osint_czech_legal/README.md) -- Czech legal intelligence: ARES, Commercial Register, Insolvency Register
-- [prismatic_osint_business_financial](../../../apps/prismatic_osint_business_financial/README.md) -- Business and financial intelligence gathering
-- [prismatic_osint_social_media](../../../apps/prismatic_osint_social_media/README.md) -- Social media OSINT collection and analysis
-- [prismatic_osint_eu_institutions](../../../apps/prismatic_osint_eu_institutions/README.md) -- EU institutional data sources
-- [prismatic_osint_monitoring](../../../apps/prismatic_osint_monitoring/README.md) -- Continuous OSINT monitoring and alerting
-- [prismatic_osint_sources](../../../apps/prismatic_osint_sources/README.md) -- OSINT source registry and management
-- [prismatic_perimeter](../../../apps/prismatic_perimeter/README.md) -- EASM consuming OSINT for attack surface discovery
-- [prismatic_hawkeye](../../../apps/prismatic_visitor_intelligence/README.md) -- Visitor intelligence enriched by OSINT data
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
 - [Agents](@/agents/_index.md) -- OSINT-specialized AIAD agents
+- [Technologies](@/technologies/_index.md) -- Technology stack details
+- [Apps](@/apps/_index.md) -- OSINT applications in the umbrella
 
 ---
 
 ## Connect & Contribute
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

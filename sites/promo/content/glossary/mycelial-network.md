@@ -29,6 +29,16 @@ The network operates at multiple abstraction levels. At the lowest level, it pro
 
 The 99.8% success rate means that nearly all pattern propagations result in valid improvements that pass quality gates, compile without warnings, and do not introduce regressions. The 0.2% failure rate typically occurs when a pattern's context assumptions do not hold in the target domain -- for example, a caching pattern that assumes idempotent operations cannot propagate to domains with side-effectful operations without modification.
 
+## Historical Context and Evolution
+
+The Mycelial Network concept emerged during the Prismatic Platform's transition from Generation 7 to Generation 10, a period when the platform was rapidly expanding from approximately 30 umbrella applications to over 80. During this growth phase, the engineering team observed a recurring pattern: a quality fix or optimization discovered in one application would eventually be needed in many others, but the manual effort to apply the same fix across dozens of applications was both tedious and error-prone.
+
+The first prototype was a simple shell script that searched for known anti-patterns using `grep` and applied regex-based transformations. This approach worked for trivial fixes like replacing `length(list) > 0` with `list != []`, but it failed for more complex patterns that required context awareness -- understanding whether a variable was a list or a map, whether a function was pure or side-effectful, whether a module used [OTP](@/glossary/otp.md) behaviours or plain functions.
+
+The current system, developed during Generations 12 through 15, replaces the naive regex approach with a multi-stage pipeline that includes AST analysis, context compatibility assessment, and post-transformation validation. The key insight that drove the redesign was that pattern propagation is fundamentally an [entity resolution](@/glossary/entity-resolution.md) problem: identifying which code constructs in the target domain are analogous to the code constructs where the pattern was originally applied.
+
+By Generation 18, the Mycelial Network had become fully autonomous -- patterns discovered by the [AutoEvolve](@/glossary/autoevolve.md) system automatically enter the propagation pipeline without human intervention, and the entire process from discovery to cascade application operates within the platform's quality gate framework.
+
 ## Technical Deep Dive
 
 ### Propagation Architecture
@@ -260,9 +270,9 @@ defmodule PrismaticMycelial.CascadeOrchestrator do
 end
 ```
 
-### Network Topology
+## Network Topology
 
-The Mycelial Network forms a weighted graph where nodes are umbrella applications and edges represent pattern affinity:
+The Mycelial Network forms a weighted graph where nodes are [umbrella applications](@/glossary/umbrella-application.md) and edges represent pattern affinity:
 
 ```
 prismatic_storage_core ------- prismatic_storage_ets
@@ -282,11 +292,13 @@ prismatic -------------- prismatic_web -+
 
 Applications with strong coupling (shared dependencies, similar OTP patterns, overlapping domain concerns) have higher pattern affinity, meaning patterns propagate more readily between them. The storage layer applications, for example, share adapter patterns, contract tests, and error handling approaches that propagate naturally within the storage cluster.
 
+The network's topology is not static. As new applications are added to the umbrella and existing applications evolve, the affinity weights are recalculated based on current dependency relationships, shared code patterns, and historical propagation success rates. An application that consistently rejects propagated patterns from a particular source will see its affinity weight to that source decrease over time.
+
 ## Architecture and Implementation
 
 ### SEADF Integration
 
-The Mycelial Network is orchestrated by SEADF's Cross-Domain Innovator subsystem. The interaction follows a publisher-subscriber model:
+The Mycelial Network is orchestrated by [SEADF](@/glossary/seadf.md)'s Cross-Domain Innovator subsystem. The interaction follows a publisher-subscriber model:
 
 ```elixir
 defmodule PrismaticMycelial.SEADFIntegration do
@@ -324,7 +336,7 @@ end
 
 ### Quality DNA Persistence
 
-Propagation history and pattern state are persisted through Quality DNA for cross-session continuity:
+Propagation history and pattern state are persisted through [Quality DNA](@/glossary/quality-dna.md) for cross-session continuity:
 
 ```elixir
 defmodule PrismaticMycelial.QualityDNAPersistence do
@@ -352,7 +364,7 @@ end
 
 ### Pattern Registry
 
-The Pattern Registry serves as the central catalog of all discovered, validated, and active patterns available for propagation. It maintains metadata about each pattern including its origin, success rate, and applicability constraints:
+The Pattern Registry serves as the central catalog of all discovered, validated, and active patterns available for propagation:
 
 ```elixir
 defmodule PrismaticMycelial.PatternRegistry do
@@ -387,16 +399,6 @@ defmodule PrismaticMycelial.PatternRegistry do
     GenServer.call(__MODULE__, {:find_fix, regression})
   end
 
-  @spec register(map()) :: {:ok, String.t()} | {:error, term()}
-  def register(pattern) do
-    GenServer.call(__MODULE__, {:register, pattern})
-  end
-
-  @spec retire(String.t()) :: :ok | {:error, term()}
-  def retire(pattern_id) do
-    GenServer.call(__MODULE__, {:retire, pattern_id})
-  end
-
   @impl GenServer
   def init(_opts) do
     table = :ets.new(:pattern_registry, [:set, :named_table, :protected])
@@ -413,9 +415,47 @@ defmodule PrismaticMycelial.PatternRegistry do
 end
 ```
 
+## Telemetry and Observability
+
+The Mycelial Network emits comprehensive [telemetry](@/glossary/telemetry.md) events throughout the propagation lifecycle, enabling operators to monitor network health, track propagation success rates, and identify patterns that are causing issues:
+
+```elixir
+defmodule PrismaticMycelial.Telemetry do
+  @moduledoc """
+  Telemetry event definitions for the Mycelial Network.
+  Provides full observability into propagation campaigns.
+  """
+
+  @events [
+    [:prismatic, :mycelial, :pattern, :discovered],
+    [:prismatic, :mycelial, :pattern, :validated],
+    [:prismatic, :mycelial, :pattern, :retired],
+    [:prismatic, :mycelial, :propagation, :started],
+    [:prismatic, :mycelial, :propagation, :completed],
+    [:prismatic, :mycelial, :propagation, :failed],
+    [:prismatic, :mycelial, :cascade, :started],
+    [:prismatic, :mycelial, :cascade, :complete],
+    [:prismatic, :mycelial, :rollback, :executed]
+  ]
+
+  @spec emit_propagation_metrics(map()) :: :ok
+  def emit_propagation_metrics(result) do
+    :telemetry.execute(
+      [:prismatic, :mycelial, :propagation, :completed],
+      %{
+        duration_ms: result.duration_ms,
+        files_transformed: result.file_count,
+        success_rate: result.success_rate
+      },
+      %{pattern_id: result.pattern_id, target_app: result.target_app}
+    )
+  end
+end
+```
+
 ## Usage in Prismatic Platform
 
-The Mycelial Network is integral to the platform's evolution from Generation 1 to Generation 18. It has been the primary mechanism for propagating quality improvements across the 90-application umbrella.
+The Mycelial Network is integral to the platform's evolution from Generation 1 to Generation 19. It has been the primary mechanism for propagating quality improvements across the 115-application umbrella.
 
 ### Historical Impact
 
@@ -423,9 +463,9 @@ The Mycelial Network is integral to the platform's evolution from Generation 1 t
 |----------------|----------------------|--------|
 | Gen 7-9 (Quality) | Propagated zero-warning policy across all apps | 0 compilation warnings platform-wide |
 | Gen 10-12 (Intelligence) | Shared OSINT adapter patterns | 250+ providers with consistent interfaces |
-| Gen 13-15 (Epistemic) | Distributed NABLA compliance patterns | Trinity Gate validation across all domains |
+| Gen 13-15 (Epistemic) | Distributed NABLA compliance patterns | [Trinity Gate](@/glossary/trinity-gate.md) validation across all domains |
 | Gen 16-17 (Evolution) | CASCADE pattern execution | 905 quality debt points eliminated |
-| Gen 18 (Autonomy) | Self-healing pattern propagation | 100/100 quality score maintained |
+| Gen 18-19 (Autonomy) | Self-healing pattern propagation | 100/100 quality score maintained |
 
 ### Platform-Wide Pattern Statistics
 
@@ -441,18 +481,30 @@ defmodule PrismaticMycelial.Statistics do
       total_cascades_executed: 12,
       total_files_transformed: 3_200,
       overall_success_rate: 0.998,
-      active_monitoring: 90,
+      active_monitoring: 115,
       propagation_queue_depth: 0,
-      last_cascade: ~D[2026-01-28],
-      domains_connected: 14
+      last_cascade: ~D[2026-02-20],
+      domains_connected: 16
     }
   end
 end
 ```
 
+## Comparison with Alternative Approaches
+
+| Approach | Granularity | Automation | Cross-Domain | Rollback |
+|----------|------------|------------|--------------|----------|
+| **Manual code review** | Line-level | None | No | Via git revert |
+| **Linter rules** | Pattern-level | High | Same language only | N/A (prevention) |
+| **Codemods (jscodeshift)** | AST-level | High | Single project | Manual |
+| **Dependabot / Renovate** | Dependency-level | High | Per-repo only | Via PR revert |
+| **Mycelial Network** | Multi-level | Full | Cross-app umbrella | Automatic |
+
+The Mycelial Network's distinguishing characteristic is its cross-domain awareness combined with context-sensitive propagation. While tools like codemods can transform code within a single project, the Mycelial Network understands the relationships between umbrella applications and propagates patterns only where context compatibility has been verified.
+
 ## Best Practices
 
-**Validate before propagating.** Every pattern must be proven successful in its source domain before propagation begins. A pattern that works in testing but has not been validated through quality gates should not be propagated. The cost of propagating a bad pattern across 90 applications vastly exceeds the cost of slower adoption.
+**Validate before propagating.** Every pattern must be proven successful in its source domain before propagation begins. A pattern that works in testing but has not been validated through [quality gates](@/glossary/quality-gates.md) should not be propagated. The cost of propagating a bad pattern across 115 applications vastly exceeds the cost of slower adoption.
 
 **Assess context compatibility rigorously.** Not every pattern fits every target. The context analyzer must check prerequisites, dependencies, OTP patterns, and domain assumptions before applying a transformation. Skip targets where compatibility is below the threshold rather than forcing a partial fit.
 
@@ -460,7 +512,7 @@ end
 
 **Measure propagation impact.** Track compilation time, test execution time, quality scores, and performance metrics before and after propagation. This data validates the network's effectiveness and identifies patterns that produce negative results.
 
-**Document pattern provenance.** Every propagated pattern should trace back to its origin: which application discovered it, what problem it solved, and why it was deemed propagation-worthy. This provenance enables future analysis and debugging.
+**Document pattern [provenance](@/glossary/provenance-mandatory.md).** Every propagated pattern should trace back to its origin: which application discovered it, what problem it solved, and why it was deemed propagation-worthy. This provenance enables future analysis and debugging.
 
 ## Common Pitfalls
 
@@ -485,6 +537,7 @@ end
 - [Umbrella Application](@/glossary/umbrella-application.md) -- Architecture across which patterns propagate
 - [Quality Gates](@/glossary/quality-gates.md) -- Validation system ensuring propagated patterns meet quality standards
 - [Telemetry](@/glossary/telemetry.md) -- Metrics tracking propagation outcomes and success rates
+- [Provenance Mandatory](@/glossary/provenance-mandatory.md) -- Traceability axiom applied to pattern origin tracking
 
 ## See Also
 

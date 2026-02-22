@@ -33,7 +33,8 @@ defmodule PrismaticCodeComponents.MixProject do
 
   defp deps do
     [
-      {:jason, "~> 1.4"}
+      {:jason, "~> 1.4"},
+      {:phoenix_live_view, "~> 1.0"}
     ]
   end
 end

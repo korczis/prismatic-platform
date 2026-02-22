@@ -28,6 +28,16 @@ The doctrine was formalized as a response to this pattern. Rather than managing 
 
 The NO DOUBTS component was added to prevent the opposite failure mode: premature action based on incomplete understanding. Zero tolerance for incomplete work must be paired with thorough investigation to avoid situations where developers implement the wrong solution perfectly. NO DOUBTS ensures that the exploration phase is thorough, evidence-based, and confidence-gated before the enforcement phase begins.
 
+## Philosophical Foundations
+
+The NM/ND Doctrine draws from several intellectual traditions, though it does not claim philosophical novelty. Its value lies in rigorous application, not original theory.
+
+From **stoic philosophy**, NM/ND adopts the principle that excellence is not an act but a habit. Marcus Aurelius wrote: "Waste no more time arguing about what a good man should be. Be one." The doctrine translates this into engineering terms: waste no more time debating what good code should be -- enforce it automatically. The pre-commit hook does not argue; it blocks.
+
+From **lean manufacturing**, NM/ND adopts the concept of "jidoka" (autonomation) -- the principle that quality defects should be detected and stopped at the point of creation, not downstream. In Toyota's production system, any worker can stop the assembly line when a defect is detected. In the Prismatic Platform, any [quality gate](@/glossary/quality-gates.md) can stop a commit when a violation is detected. The cost of stopping is always less than the cost of propagating a defect.
+
+From **military doctrine**, NM/ND adopts the principle of "commander's intent" -- clear articulation of the desired end state that enables autonomous execution. The doctrine's end state is explicit: 100/100 quality, zero warnings, zero debt, zero known issues. Every agent and every developer understands this intent and can act autonomously toward it.
+
 ## The Two Arms of the Doctrine
 
 ### NO MERCY -- Enforcement
@@ -67,7 +77,7 @@ EXPLORATION (NABLA: maps uncertainty, preserves contradictions, forms hypotheses
 EXECUTION (NM/ND: decisive action, complete delivery, zero tolerance)
 ```
 
-During the NABLA phase, contradiction preservation is mandatory -- conflicting evidence is maintained, not resolved prematurely. Multiple hypotheses are explored in parallel. Uncertainty is mapped explicitly rather than hidden behind false confidence. The seven NABLA axioms (Signal Plurality, Contradiction Preservation, Absence Informative, Time Decay, Unknown Valid, Source Independence, Provenance Mandatory) govern this phase.
+During the NABLA phase, [contradiction preservation](@/glossary/contradiction-preservation.md) is mandatory -- conflicting evidence is maintained, not resolved prematurely. Multiple hypotheses are explored in parallel. Uncertainty is mapped explicitly rather than hidden behind false confidence. The seven NABLA axioms (Signal Plurality, Contradiction Preservation, Absence Informative, Time Decay, Unknown Valid, Source Independence, [Provenance Mandatory](@/glossary/provenance-mandatory.md)) govern this phase.
 
 The transition to NM/ND execution occurs only when confidence crosses the 0.95 threshold and the Trinity Gate validates the conclusion through three independent verification methods. Once this transition occurs, the NM/ND enforcement rules apply in full: the implementation must be complete, tested, documented, and production-ready.
 
@@ -90,7 +100,7 @@ There are no exceptions to the violation protocol. The phrase "just this once" d
 
 ## Agent Enforcement
 
-Every agent in the Prismatic Platform's 404+ agent ecosystem carries a mandatory NM/ND enforcement block in its [AIAD](@/glossary/aiad.md) specification:
+Every agent in the Prismatic Platform's 530+ agent ecosystem carries a mandatory NM/ND enforcement block in its [AIAD](@/glossary/aiad.md) specification:
 
 ```yaml
 enforcement:
@@ -119,18 +129,96 @@ NM/ND enforcement is implemented through multiple automated systems that operate
 
 **Quality Floor Guardian**: An autonomous monitoring system that tracks quality metrics across all 13 domains. If quality drops below the 100/100 threshold, the guardian triggers auto-healing processes and escalates to the appropriate level.
 
+## Implementation in Elixir
+
+The NM/ND Doctrine's enforcement infrastructure is itself implemented as [OTP](@/glossary/otp.md) applications within the platform:
+
+```elixir
+defmodule PrismaticSafety.DoctrineEnforcer do
+  @moduledoc """
+  Runtime enforcement of the NO MERCY, NO DOUBTS doctrine.
+  Validates agent outputs, pipeline results, and system state
+  against doctrine requirements.
+  """
+
+  use GenServer
+
+  @type enforcement_result :: :compliant | {:violation, violation_level(), String.t()}
+  @type violation_level :: :l1 | :l2 | :l3 | :l4
+
+  @spec check_compliance(map()) :: enforcement_result()
+  def check_compliance(artifact) do
+    checks = [
+      &check_completeness/1,
+      &check_test_coverage/1,
+      &check_forbidden_patterns/1,
+      &check_warning_free/1,
+      &check_provenance/1
+    ]
+
+    Enum.reduce_while(checks, :compliant, fn check, _acc ->
+      case check.(artifact) do
+        :pass -> {:cont, :compliant}
+        {:fail, level, reason} -> {:halt, {:violation, level, reason}}
+      end
+    end)
+  end
+
+  @spec enforce!(map()) :: :ok | no_return()
+  def enforce!(artifact) do
+    case check_compliance(artifact) do
+      :compliant -> :ok
+      {:violation, level, reason} ->
+        :telemetry.execute(
+          [:prismatic, :doctrine, :violation],
+          %{level: level},
+          %{reason: reason, artifact: artifact.id}
+        )
+        raise PrismaticSafety.DoctrineViolation,
+          level: level,
+          reason: reason,
+          artifact: artifact
+    end
+  end
+
+  defp check_completeness(artifact) do
+    cond do
+      has_stubs?(artifact) -> {:fail, :l3, "Contains stub implementations"}
+      has_placeholders?(artifact) -> {:fail, :l3, "Contains placeholder code"}
+      has_todos?(artifact) -> {:fail, :l2, "Contains TODO markers"}
+      true -> :pass
+    end
+  end
+end
+```
+
 ## Practical Impact
 
 The NM/ND Doctrine has measurable effects on the platform's quality metrics:
 
 - **Quality Score**: 100/100 across all 13 quality domains, maintained continuously
 - **Quality Debt**: 0 QDP (Quality Debt Points) -- complete elimination of accumulated debt
-- **Compilation**: Zero warnings across 90 OTP applications
+- **Compilation**: Zero warnings across 115 [OTP](@/glossary/otp.md) applications
 - **Static Analysis**: Zero Credo violations, zero Dialyzer violations
 - **Test Coverage**: Comprehensive coverage with mandatory regression tests for every bug fix
 - **Runtime**: Zero known defects in the active codebase
+- **Agent Compliance**: 530/530 agents carrying mandatory enforcement blocks
 
 These metrics are not aspirational targets -- they are enforced invariants. Any regression triggers immediate automated response through the Quality Floor Guardian and pre-commit protection systems.
+
+## NM/ND in the Development Workflow
+
+A typical development session under NM/ND governance follows this workflow:
+
+1. **Session Start**: Create GitLab issue(s) for tracking. Load context from previous session.
+2. **Investigation (NO DOUBTS)**: Read relevant code. Understand the problem. Form hypotheses. Verify assumptions through tests and analysis.
+3. **Confidence Check**: Has confidence reached 0.95? Does the solution pass the Trinity Gate? If not, continue investigation.
+4. **Implementation (NO MERCY)**: Write complete, production-ready code. Include all tests. Achieve zero warnings.
+5. **Validation**: Run `mix quality.gates`. Run affected tests. Verify zero compilation warnings.
+6. **Commit**: Pre-commit hooks validate compliance. Push immediately.
+7. **Session End**: Ensure all commits pushed. Save session context. Update GitLab issues.
+
+The workflow makes the NM/ND transition explicit. Steps 2-3 operate under NO DOUBTS governance (thorough investigation, evidence gathering). Steps 4-6 operate under NO MERCY governance (complete implementation, zero tolerance). The transition between them is the confidence check at step 3.
 
 ## Common Misconceptions
 
@@ -140,11 +228,14 @@ These metrics are not aspirational targets -- they are enforced invariants. Any 
 
 **"NO DOUBTS means analysis paralysis."** NO DOUBTS requires thorough investigation, but it also requires decisive action once confidence is established. The confidence threshold (0.95) and Trinity Gate provide an explicit, measurable transition point. Once that point is reached, hesitation is itself a violation.
 
+**"NM/ND is too rigid for experimentation."** The NABLA exploration phase explicitly supports uncertainty, contradiction, and multiple hypotheses. NM/ND applies only after the exploration phase reaches confidence. Experimentation happens under NABLA governance; delivery happens under NM/ND governance.
+
+**"NM/ND requires superhuman developers."** NM/ND is enforced through tooling, not willpower. The pre-commit hooks, quality gates, and CI pipelines ensure compliance automatically. Developers do not need to remember every rule -- the tooling catches violations before they enter the codebase.
+
 ## Related Terms
 
 - [NO MERCY](@/glossary/no-mercy.md) -- The zero tolerance enforcement arm of the doctrine
 - [NO DOUBTS](@/glossary/no-doubts.md) -- The evidence-based investigation arm of the doctrine
-- [NM/ND Doctrine](@/glossary/nm-nd.md) -- The abbreviated reference entry for the combined framework
 - [Violation Protocol](@/glossary/violation-protocol.md) -- L1-L4 escalation levels for doctrine breaches
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework governing the exploration phase before NM/ND execution
 - [Trinity Gate](@/glossary/trinity-gate.md) -- Three-layer verification gate enabling the NABLA-to-NM/ND transition
@@ -153,20 +244,21 @@ These metrics are not aspirational targets -- they are enforced invariants. Any 
 - [Confidence Threshold](@/glossary/confidence-threshold.md) -- The 0.95 threshold that triggers transition from exploration to execution
 - [Clean Run](@/glossary/clean-run.md) -- The compilation and test state required by NO MERCY enforcement
 - [Regression Test](@/glossary/regression-test.md) -- Mandatory test accompanying every bug fix under NM/ND
+- [Provenance Mandatory](@/glossary/provenance-mandatory.md) -- NABLA axiom ensuring decisions have traceable evidence
 
 ## See Also
 
 - [Architecture](@/architecture/_index.md) -- Platform architecture governed by NM/ND principles
 - [Platform Capabilities](@/capabilities/_index.md) -- Quality enforcement and doctrine capabilities in action
-- [Applications](@/apps/_index.md) -- 90 OTP applications all operating under NM/ND governance
-- [Agent Registry](@/agents/_index.md) -- 404+ agents carrying mandatory NM/ND enforcement blocks
+- [Applications](@/apps/_index.md) -- 115 OTP applications all operating under NM/ND governance
+- [Agent Registry](@/agents/_index.md) -- 530+ agents carrying mandatory NM/ND enforcement blocks
 - [Technologies](@/technologies/_index.md) -- Technology stack supporting NM/ND automated enforcement
 
 ---
 
 ## Connect & Contribute
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

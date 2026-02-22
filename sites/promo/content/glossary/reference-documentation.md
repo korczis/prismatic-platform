@@ -438,7 +438,7 @@ This approach catches design problems early: if the documentation is awkward to 
 
 This glossary is itself a form of reference documentation. Each entry defines a term precisely, explains its role in the platform, provides code examples, and links to related concepts. The glossary serves as the conceptual reference layer that connects implementation-level documentation (typespecs, moduledocs) to architectural-level understanding.
 
-The glossary's cross-referencing system (using `@/glossary/term.md` links) creates a navigable knowledge graph where each concept connects to its prerequisites, alternatives, and related patterns. This structure enables both sequential reading (following a topic through related terms) and random access (looking up a specific term).
+The glossary's cross-referencing system (using `@/glossary/<name>.md` links) creates a navigable knowledge graph where each concept connects to its prerequisites, alternatives, and related patterns. This structure enables both sequential reading (following a topic through related terms) and random access (looking up a specific term).
 
 ## Related Terms
 

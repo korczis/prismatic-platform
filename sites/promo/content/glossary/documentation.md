@@ -409,7 +409,7 @@ The relationship between application-level documentation and module-level docume
 
 ## Cross-Reference Systems
 
-Cross-references connect related documentation, enabling readers to navigate the knowledge graph efficiently. In the Prismatic promo site, cross-references use Zola's internal linking syntax (`@/glossary/term.md`) which is validated at build time, ensuring that broken references are caught before deployment.
+Cross-references connect related documentation, enabling readers to navigate the knowledge graph efficiently. In the Prismatic promo site, cross-references use Zola's internal linking syntax (`@/glossary/<name>.md`) which is validated at build time, ensuring that broken references are caught before deployment.
 
 Effective cross-referencing follows several principles: reference related concepts that provide context (not just tangentially related terms), use descriptive link text that tells the reader what they will find, maintain bidirectional references where both documents link to each other, and limit the number of references per document to avoid overwhelming readers.
 

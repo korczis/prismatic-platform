@@ -962,7 +962,7 @@ end
 - [Agent](@/glossary/agent.md) -- AIAD agents operating within their respective bounded contexts
 - [Umbrella Application](@/glossary/umbrella-application.md) -- Technical mechanism for implementing bounded contexts
 - [Saga Pattern](@/glossary/saga-pattern.md) -- Cross-context workflow coordination pattern
-- [Hexagonal Architecture](@/glossary/hexagonal-architecture.md) -- Architectural pattern within bounded contexts
+- [Adapter](@/glossary/adapter.md) -- Port/adapter architectural pattern within bounded contexts
 
 ## See Also
 

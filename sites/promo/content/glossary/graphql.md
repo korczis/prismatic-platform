@@ -1006,9 +1006,9 @@ end
 - [Ecto](@/glossary/ecto.md) - Database layer accessed by GraphQL resolvers through DataLoader
 - [LiveView](@/glossary/liveview.md) - Server-rendered alternative for real-time UI that shares PubSub infrastructure
 - [Connection Pooling](@/glossary/connection-pooling.md) - Database pool management for resolver data fetching
-- [Absinthe](@/glossary/absinthe.md) - Elixir GraphQL toolkit and schema definition library
-- [DataLoader](@/glossary/dataloader.md) - Batch loading utility for preventing N+1 query problems
-- [Schema Design](@/glossary/schema-design.md) - Best practices for GraphQL schema architecture
+- [Phoenix](@/glossary/phoenix.md) - Elixir web framework with built-in GraphQL support via Absinthe
+- [Ecto](@/glossary/ecto.md) - Database wrapper providing query composition for GraphQL resolvers
+- [Schema](@/glossary/schema.md) - Best practices for GraphQL schema architecture and design
 
 ## Related Terms
 

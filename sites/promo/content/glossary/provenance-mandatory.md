@@ -116,6 +116,101 @@ QEVE's verification stages interact with provenance as follows:
 
 4. **Trinity Gate Evaluation Stage**: The structural consistency check verifies that provenance links form a valid DAG (no cycles). The logical consistency check verifies that each inference step follows valid rules. The [formal verification](@/glossary/formal-verification.md) check can use provenance to trace specific inference steps for [Lean4](@/glossary/lean4.md) proof verification.
 
+## Implementation in Elixir
+
+The provenance system is implemented as an [OTP](@/glossary/otp.md) application with [GenServer](@/glossary/genserver.md)-backed storage and compile-time schema enforcement:
+
+```elixir
+defmodule PrismaticEpistemic.ProvenanceStore do
+  @moduledoc """
+  Persistent storage for provenance chains. Uses ETS for fast
+  lookup and periodic disk persistence for durability.
+  Every belief insertion is validated for provenance completeness.
+  """
+
+  use GenServer
+
+  @type provenance_record :: %{
+    belief_id: String.t(),
+    chain: [PrismaticEpistemic.ProvenanceChain.chain_link()],
+    integrity_hash: binary(),
+    created_at: DateTime.t(),
+    verified_at: DateTime.t() | nil
+  }
+
+  @spec store_provenance(String.t(), list()) :: :ok | {:error, :invalid_chain}
+  def store_provenance(belief_id, chain) do
+    GenServer.call(__MODULE__, {:store, belief_id, chain})
+  end
+
+  @spec lookup_provenance(String.t()) :: {:ok, provenance_record()} | {:error, :not_found}
+  def lookup_provenance(belief_id) do
+    case :ets.lookup(:provenance_store, belief_id) do
+      [{^belief_id, record}] -> {:ok, record}
+      [] -> {:error, :not_found}
+    end
+  end
+
+  @spec verify_integrity(String.t()) :: :ok | {:error, :integrity_violation}
+  def verify_integrity(belief_id) do
+    with {:ok, record} <- lookup_provenance(belief_id),
+         :ok <- validate_hash_chain(record.chain),
+         :ok <- validate_no_gaps(record.chain) do
+      :ok
+    end
+  end
+
+  @impl GenServer
+  def init(_opts) do
+    table = :ets.new(:provenance_store, [
+      :set, :named_table, :protected,
+      read_concurrency: true
+    ])
+    {:ok, %{table: table}}
+  end
+
+  @impl GenServer
+  def handle_call({:store, belief_id, chain}, _from, state) do
+    case PrismaticEpistemic.ProvenanceChain.validate_chain_integrity(
+      extract_signals(chain),
+      extract_evidence(chain),
+      extract_inferences(chain),
+      extract_belief(chain)
+    ) do
+      :ok ->
+        record = %{
+          belief_id: belief_id,
+          chain: chain,
+          integrity_hash: compute_chain_hash(chain),
+          created_at: DateTime.utc_now(),
+          verified_at: nil
+        }
+        :ets.insert(state.table, {belief_id, record})
+
+        :telemetry.execute(
+          [:prismatic, :epistemic, :provenance, :stored],
+          %{chain_length: length(chain)},
+          %{belief_id: belief_id}
+        )
+
+        {:reply, :ok, state}
+
+      {:error, reason} ->
+        {:reply, {:error, :invalid_chain}, state}
+    end
+  end
+
+  defp compute_chain_hash(chain) do
+    chain
+    |> Enum.map(& &1.output_hash)
+    |> Enum.join()
+    |> then(&:crypto.hash(:sha256, &1))
+  end
+end
+```
+
+The key design decision is that provenance validation occurs at write time, not read time. When a belief is stored, its provenance chain is validated immediately. This means that any belief successfully stored in the system has a verified provenance chain -- consumers never need to re-validate provenance during reads, which keeps the read path fast.
+
 ## Comparison with Blockchain Provenance
 
 The comparison between NABLA's provenance tracking and blockchain-based provenance systems illuminates important design choices. Both systems aim to provide tamper-evident chains of custody, but they differ fundamentally in their trust models and performance characteristics.
@@ -143,6 +238,47 @@ In practice, provenance tracking manifests most visibly in the platform's OSINT 
 4. The final belief -- "Target has medium database exposure risk" -- carries the complete chain from Shodan scan to risk assessment. Any reviewer can trace this conclusion back to the original port scan data.
 
 Without provenance, step 4 would be an opaque assertion. With provenance, it is a verifiable claim.
+
+## Provenance in Multi-Agent Systems
+
+In the Prismatic Platform's 530+ agent ecosystem, provenance tracking takes on additional complexity. When multiple agents contribute to a single conclusion, the provenance chain must document each agent's contribution, the order of processing, and the confidence delta introduced at each step:
+
+```elixir
+defmodule PrismaticEpistemic.MultiAgentProvenance do
+  @moduledoc """
+  Tracks provenance across multi-agent inference chains.
+  Each agent's contribution is recorded as a distinct link.
+  """
+
+  @type agent_contribution :: %{
+    agent_id: String.t(),
+    agent_tier: :l1 | :l2 | :l3 | :l4 | :l5,
+    input_beliefs: [String.t()],
+    output_belief: String.t(),
+    inference_rule: String.t(),
+    confidence_delta: float(),
+    processing_time_ms: non_neg_integer(),
+    timestamp: DateTime.t()
+  }
+
+  @spec record_contribution(agent_contribution()) :: :ok
+  def record_contribution(contribution) do
+    PrismaticEpistemic.ProvenanceStore.append_link(
+      contribution.output_belief,
+      %{
+        source: {:agent, contribution.agent_id},
+        transformation: {:inference, contribution.inference_rule},
+        timestamp: contribution.timestamp,
+        agent: contribution.agent_id,
+        input_hashes: Enum.map(contribution.input_beliefs, &belief_hash/1),
+        output_hash: belief_hash(contribution.output_belief)
+      }
+    )
+  end
+end
+```
+
+This multi-agent provenance tracking is essential for the [Purple Team](@/glossary/purple-team.md) security operations, where findings pass through Gray (boundary exploration), Red (adversarial simulation), Blue (defensive assessment), and Purple (synthesis) teams. Each team's contribution to a security finding is documented in the provenance chain, enabling post-incident analysis of how conclusions were reached and where disagreements occurred between teams.
 
 ## Enforcement and Violation Handling
 

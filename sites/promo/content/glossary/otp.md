@@ -18,6 +18,14 @@ OTP's architecture is built on a fundamental insight: in complex systems, failur
 
 The OTP application model organizes code into self-contained applications, each with its own supervision tree, configuration, and lifecycle. Applications can depend on other applications, forming a dependency graph that OTP manages automatically. This model maps naturally to microservice architectures but with significant advantages: applications share a single BEAM VM, communicate through fast message passing rather than network protocols, and benefit from unified supervision and monitoring.
 
+## Historical Context
+
+OTP's development began at Ericsson's Computer Science Laboratory in the late 1980s, driven by the need to build highly reliable telephone switching systems. The team, led by Joe Armstrong, Robert Virding, and Mike Williams, recognized that telecommunications systems required a fundamentally different approach to error handling than conventional software. A telephone switch serving millions of subscribers cannot afford to crash entirely when a single call encounters an error.
+
+The initial implementation was in Prolog before the team designed Erlang as a purpose-built language for concurrent, fault-tolerant systems. The first commercial OTP release shipped in 1998 as part of the AXD 301 ATM switch. Ericsson open-sourced Erlang/OTP in 1998, enabling its adoption beyond telecommunications.
+
+Key milestones in OTP's evolution include the introduction of the `gen_server` behaviour (early 1990s), the formalization of supervision trees (mid-1990s), the addition of distributed Erlang (late 1990s), and the creation of [Elixir](@/glossary/elixir.md) by Jose Valim in 2011, which brought modern language features and developer ergonomics to the [BEAM](@/glossary/beam.md) ecosystem while preserving full OTP compatibility. Today, OTP powers systems at WhatsApp (handling 2 million connections per server), Discord (handling millions of concurrent users), and the Prismatic Platform (managing 530+ autonomous agents across 115 umbrella applications).
+
 ## Technical Deep Dive
 
 ### OTP Behaviours
@@ -293,6 +301,56 @@ defmodule PrismaticCluster.Formation do
 end
 ```
 
+## ETS Integration Patterns
+
+[ETS](@/glossary/ets-table.md) (Erlang Term Storage) is an OTP component that provides in-memory key-value storage with constant-time lookups. ETS tables are owned by processes but can be read concurrently by any process on the same node. The most common OTP pattern combines a GenServer for write serialization with direct ETS reads for concurrent access:
+
+```elixir
+defmodule PrismaticCache.ETSStore do
+  @moduledoc """
+  ETS-backed cache with GenServer write serialization.
+  Reads bypass the GenServer for concurrent access;
+  writes go through GenServer for consistency.
+  """
+
+  use GenServer
+
+  @spec get(atom(), term()) :: {:ok, term()} | :not_found
+  def get(table, key) do
+    case :ets.lookup(table, key) do
+      [{^key, value}] -> {:ok, value}
+      [] -> :not_found
+    end
+  end
+
+  @spec put(atom(), term(), term()) :: :ok
+  def put(table, key, value) do
+    GenServer.call(via(table), {:put, key, value})
+  end
+
+  @impl GenServer
+  def init(table_name) do
+    table = :ets.new(table_name, [
+      :set,
+      :named_table,
+      :protected,
+      read_concurrency: true,
+      write_concurrency: false
+    ])
+
+    {:ok, %{table: table, size: 0}}
+  end
+
+  @impl GenServer
+  def handle_call({:put, key, value}, _from, state) do
+    :ets.insert(state.table, {key, value})
+    {:reply, :ok, %{state | size: state.size + 1}}
+  end
+end
+```
+
+This pattern provides the best of both worlds: reads are lock-free and concurrent (leveraging BEAM's read-concurrency optimization), while writes are serialized through the GenServer to maintain consistency. The Prismatic Platform uses this pattern extensively for caching OSINT adapter results, API introspection metadata, and quality gate status.
+
 ## Usage in Prismatic Platform
 
 The Prismatic Platform is built OTP-first, meaning every architectural decision starts with OTP patterns. The mandatory meta-rule -- "If the same solution could be written identically in Node.js, it's WRONG" -- ensures idiomatic OTP usage throughout.
@@ -372,6 +430,18 @@ defmodule PrismaticResilience.CircuitBreaker do
   end
 end
 ```
+
+## Comparison with Alternative Approaches
+
+| Approach | Concurrency Model | Fault Tolerance | State Management | Distribution |
+|----------|------------------|-----------------|------------------|-------------|
+| **OTP/BEAM** | Lightweight processes (millions) | Supervision trees | Per-process heap | Built-in (Erlang distribution) |
+| **Go goroutines** | Green threads (thousands) | Manual error handling | Shared memory + channels | External (gRPC, etcd) |
+| **Node.js** | Event loop (single-threaded) | Process manager (PM2) | Global state | External (Redis, message queues) |
+| **JVM (Akka)** | Actor model (thousands) | Supervision (inspired by OTP) | Per-actor state | Akka Cluster |
+| **Rust (Tokio)** | Async tasks (thousands) | Result types + panics | Ownership system | External |
+
+OTP's advantage is the integration depth: processes, supervision, distribution, hot code reloading, and the application model are all built into the runtime, not bolted on as libraries. Akka explicitly acknowledges OTP as its inspiration but operates within the JVM's constraints (garbage collection pauses, thread pool limits). Go's goroutines provide excellent concurrency but lack OTP's structural fault tolerance -- a panicking goroutine crashes the entire program unless recovered explicitly.
 
 ## Best Practices
 

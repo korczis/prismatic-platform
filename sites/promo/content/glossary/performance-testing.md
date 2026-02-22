@@ -24,6 +24,14 @@ Performance Testing is a systematic engineering discipline within the Prismatic 
 
 The platform enforces a P0-absolute performance standard: all pages must load under 250ms total, server-side rendering must complete under 100ms, LiveView mount must complete under 150ms, LiveView event handlers must complete under 50ms, and health checks must respond under 10ms. These are not aspirational targets but blocking merge criteria enforced by `mix performance.check` and CI pipeline gates. Violations at the 250-500ms level block merges; violations above 500ms trigger immediate rollback.
 
+## Historical Context
+
+Performance testing as an engineering discipline evolved alongside the growth of web applications in the early 2000s. Tools like Apache JMeter (1998), Gatling (2012), and k6 (2017) established the practice of load testing as a pre-deployment activity. However, these tools treat performance testing as a separate phase -- something done before release rather than integrated into the daily development workflow.
+
+The Prismatic Platform's approach to performance testing reflects a generational shift in methodology. Rather than testing performance as a late-stage activity, performance validation is integrated at every stage: micro-benchmarks during development, regression checks during pre-commit, load tests during CI, and continuous monitoring in production. This multi-layer approach was formalized during Generation 10 of the platform's evolution, when the [AutoEvolve](@/glossary/autoevolve.md) system began including performance fitness as a dimension of its evolutionary scoring function.
+
+The BEAM virtual machine introduces unique performance testing considerations that do not apply to thread-pooled runtimes. BEAM's preemptive scheduler ensures that no single process can monopolize a scheduler thread for more than a fixed number of reductions (approximately 4000 function calls). This means that latency distribution in BEAM applications tends to have much tighter tail latencies than equivalent applications on the JVM or V8, because garbage collection pauses are per-process (microseconds) rather than global (milliseconds). Performance testing for [OTP](@/glossary/otp.md) applications must account for these characteristics, particularly the relationship between process count, scheduler count, and reduction budgets.
+
 ## Overview
 
 Performance testing in the Prismatic Platform spans four distinct methodologies, each targeting different failure modes:
@@ -394,6 +402,22 @@ The Prismatic approach combines micro-benchmarks (Benchee), macro-benchmarks (lo
 **Query Performance Regression**: A Credo rule change inadvertently modified a pattern-matching path that affected Ecto query construction. The performance test suite caught a 40% latency regression in the affected query before the change reached the CI merge gate.
 
 **Evolution Fitness Tracking**: The AutoEvolve system uses performance benchmarks as one dimension of its fitness function. When a code evolution candidate is generated, benchmarks validate that the change does not degrade performance. Only changes that maintain or improve performance while passing all quality gates are applied.
+
+## Telemetry Events Reference
+
+The performance testing infrastructure emits and consumes the following [telemetry](@/glossary/telemetry.md) events:
+
+| Event | Measurements | Threshold | Gate Level |
+|-------|-------------|-----------|------------|
+| `[:phoenix, :endpoint, :stop]` | `duration` | 250ms | BLOCKING |
+| `[:phoenix, :live_view, :mount, :stop]` | `duration` | 150ms | BLOCKING |
+| `[:phoenix, :live_view, :handle_event, :stop]` | `duration` | 50ms | BLOCKING |
+| `[:phoenix, :router_dispatch, :stop]` | `duration` | 100ms | WARNING |
+| `[:prismatic, :query, :stop]` | `duration` | 50ms | WARNING |
+| `[:prismatic, :benchmark, :regression]` | `delta_pct` | 15% | BLOCKING |
+| `[:prismatic, :performance_test, :render]` | `duration_ms` | varies | BLOCKING |
+
+These events form the data backbone of the performance testing pipeline. During development, they feed into the benchmark comparison system. In CI, they feed into the merge gate evaluation. In production, they feed into the [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) for continuous monitoring and alerting.
 
 ## Related Concepts
 

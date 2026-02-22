@@ -370,6 +370,46 @@ defmodule PrismaticWeb.PerimeterLiveTest do
 end
 ```
 
+## Error Handling and Fallbacks
+
+[Phoenix](@/glossary/phoenix.md) leverages [OTP](@/glossary/otp.md)'s "let it crash" philosophy for error handling. Each request executes in an isolated BEAM process, so an unhandled exception in one request terminates only that process -- other connections are completely unaffected. The [Plug](@/glossary/plug.md) pipeline provides structured error handling through exception-catching plugs and custom error views:
+
+```elixir
+defmodule PrismaticWeb.FallbackController do
+  @moduledoc """
+  Centralized error handling for API and browser requests.
+  Converts error tuples into appropriate HTTP responses.
+  """
+
+  use PrismaticWeb, :controller
+
+  @spec call(Plug.Conn.t(), {:error, atom()}) :: Plug.Conn.t()
+  def call(conn, {:error, :not_found}) do
+    conn
+    |> put_status(:not_found)
+    |> put_view(PrismaticWeb.ErrorJSON)
+    |> render(:"404")
+  end
+
+  def call(conn, {:error, :unauthorized}) do
+    conn
+    |> put_status(:unauthorized)
+    |> put_view(PrismaticWeb.ErrorJSON)
+    |> render(:"401")
+  end
+
+  def call(conn, {:error, :rate_limited}) do
+    conn
+    |> put_status(:too_many_requests)
+    |> put_resp_header("retry-after", "60")
+    |> put_view(PrismaticWeb.ErrorJSON)
+    |> render(:"429")
+  end
+end
+```
+
+For LiveView, error handling follows a different pattern. The `handle_info/2` and `handle_event/3` callbacks can return `{:noreply, socket}` with error assigns to display error states in the UI without crashing the LiveView process. If a LiveView process does crash, [Phoenix](@/glossary/phoenix.md) automatically reconnects the client and re-mounts the LiveView, providing seamless recovery from transient errors. This self-healing property is inherited directly from the BEAM's supervision model and is one of the key advantages Phoenix has over JavaScript-based frameworks where a runtime error can leave the UI in an inconsistent state.
+
 ## Related Terms
 
 - [OTP](@/glossary/otp.md) - Foundation runtime Phoenix is built upon
