@@ -233,6 +233,11 @@ defmodule PrismaticWeb.Router do
 
       live "/catch", CatchLive, :index
       live "/contact", ContactLive, :index
+
+      # Developer Portal - Comprehensive documentation and API access
+      live "/developers", DeveloperPortalLive, :index
+      live "/developers/:tab", DeveloperPortalLive, :tab
+
       # Enhanced Alpine-Mycelial Framework 2.0 Landing Page (Now serving at root)
       live "/", LandingLiveEnhanced, :index
       live "/landing-enhanced", LandingLiveEnhanced, :index

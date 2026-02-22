@@ -22,10 +22,7 @@ This application is deeply integrated into the Prismatic Platform ecosystem:
 
 ---
 
-**CONFIDENTIAL AND PROPRIETARY**
-*Property of Prismatic Platform. Unauthorized distribution prohibited.*
-
-[GHL License](../../docs/ghl/README.md)
+Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE) | Created by [Tomáš Korcak](https://github.com/korczis)
 """
 
   def run do
