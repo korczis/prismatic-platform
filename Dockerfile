@@ -15,6 +15,15 @@
 ARG BUILDER_IMAGE="hexpm/elixir:1.19.4-erlang-27.3.1-debian-trixie-20251117-slim"
 ARG RUNNER_IMAGE="debian:trixie-slim"
 
+# Version and build metadata arguments
+ARG VERSION="unknown"
+ARG GIT_COMMIT="unknown"
+ARG GIT_BRANCH="unknown"
+ARG BUILD_DATE="unknown"
+ARG CI_PIPELINE_ID="unknown"
+ARG CI_COMMIT_SHA="unknown"
+ARG CI_COMMIT_REF_NAME="unknown"
+
 # =============================================================================
 # STAGE 1: Fetch Dependencies
 # =============================================================================
@@ -181,9 +190,33 @@ ENTRYPOINT ["/usr/bin/tini", "--"]
 
 CMD ["/app/bin/server"]
 
+# Dynamic labels from build arguments for comprehensive version tracking
 LABEL maintainer="Prismatic Platform Team" \
-  version="3.1.0" \
-  description="Production Prismatic Platform - Aggressive BuildKit Caching" \
-  build.optimization="BuildKit cache mounts on _build, deps, npm, XLA" \
-  build.first="~8-10min" \
-  build.incremental="~30-60s"
+  org.opencontainers.image.title="Prismatic Platform" \
+  org.opencontainers.image.description="AI-Assisted Development Platform with Living Intelligence" \
+  org.opencontainers.image.vendor="Prismatic Platform" \
+  org.opencontainers.image.authors="Tomáš Korcak <korczis@gmail.com>" \
+  org.opencontainers.image.url="https://korczis.github.io/prismatic-promo" \
+  org.opencontainers.image.documentation="https://korczis.github.io/prismatic-promo/architecture/" \
+  org.opencontainers.image.source="https://gitlab.com/korczis/prismatic-platform" \
+  org.opencontainers.image.licenses="GHL" \
+  org.opencontainers.image.version="${VERSION}" \
+  org.opencontainers.image.revision="${GIT_COMMIT}" \
+  org.opencontainers.image.created="${BUILD_DATE}" \
+  org.opencontainers.image.ref.name="${GIT_BRANCH}" \
+  \
+  prismatic.version="${VERSION}" \
+  prismatic.git.commit="${GIT_COMMIT}" \
+  prismatic.git.branch="${GIT_BRANCH}" \
+  prismatic.build.date="${BUILD_DATE}" \
+  prismatic.ci.pipeline="${CI_PIPELINE_ID}" \
+  prismatic.ci.commit="${CI_COMMIT_SHA}" \
+  prismatic.ci.branch="${CI_COMMIT_REF_NAME}" \
+  \
+  prismatic.build.optimization="BuildKit cache mounts on _build, deps, npm, XLA" \
+  prismatic.build.first="~8-10min" \
+  prismatic.build.incremental="~30-60s" \
+  prismatic.architecture="Elixir/OTP Umbrella" \
+  prismatic.capabilities="530+ AIAD Agents, 214 Commands, 120 OSINT Sources" \
+  prismatic.quality.score="100/100 (PERFECT)" \
+  prismatic.doctrine="NO MERCY, NO DOUBTS"
