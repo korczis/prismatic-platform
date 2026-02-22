@@ -342,9 +342,7 @@ defmodule PrismaticPluginKit.Infrastructure.PluginManager do
         plugin_info.module.terminate(:shutdown, plugin_info.state)
       catch
         kind, reason ->
-          Logger.warning(
-            "Plugin #{plugin_id} terminate/2 failed: #{kind} #{inspect(reason)}"
-          )
+          Logger.warning("Plugin #{plugin_id} terminate/2 failed: #{kind} #{inspect(reason)}")
       end
     end
 
@@ -407,9 +405,7 @@ defmodule PrismaticPluginKit.Infrastructure.PluginManager do
         {:error, :execution_timeout}
 
       kind, reason ->
-        Logger.error(
-          "Plugin #{plugin_info.id} execution failed: #{kind} #{inspect(reason)}"
-        )
+        Logger.error("Plugin #{plugin_info.id} execution failed: #{kind} #{inspect(reason)}")
 
         {:error, {:plugin_crashed, {kind, reason}}}
     end
@@ -479,9 +475,7 @@ defmodule PrismaticPluginKit.Infrastructure.PluginManager do
           plugin_info.module.health_check(plugin_info.state)
         catch
           kind, reason ->
-            Logger.error(
-              "Plugin #{plugin_id} health check failed: #{kind} #{inspect(reason)}"
-            )
+            Logger.error("Plugin #{plugin_id} health check failed: #{kind} #{inspect(reason)}")
 
             {:error, {:health_check_crashed, {kind, reason}}}
         end

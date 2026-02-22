@@ -70,7 +70,8 @@ defmodule Mix.Tasks.Prismatic.Gen.Plugin do
   ]
 
   def run(args) do
-    {opts, [plugin_name | _], _} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
+    {opts, [plugin_name | _], _} =
+      OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
     if plugin_name do
       generate_plugin(plugin_name, opts)
@@ -94,7 +95,8 @@ defmodule Mix.Tasks.Prismatic.Gen.Plugin do
   defp validate_options(opts) do
     case Keyword.get(opts, :type) do
       nil ->
-        {:error, "Plugin type is required. Use --type with one of: #{Enum.join(@plugin_types, ", ")}"}
+        {:error,
+         "Plugin type is required. Use --type with one of: #{Enum.join(@plugin_types, ", ")}"}
 
       type_str ->
         try do
@@ -103,11 +105,13 @@ defmodule Mix.Tasks.Prismatic.Gen.Plugin do
           if type in @plugin_types do
             :ok
           else
-            {:error, "Invalid plugin type '#{type}'. Must be one of: #{Enum.join(@plugin_types, ", ")}"}
+            {:error,
+             "Invalid plugin type '#{type}'. Must be one of: #{Enum.join(@plugin_types, ", ")}"}
           end
         rescue
           ArgumentError ->
-            {:error, "Invalid plugin type '#{type_str}'. Must be one of: #{Enum.join(@plugin_types, ", ")}"}
+            {:error,
+             "Invalid plugin type '#{type_str}'. Must be one of: #{Enum.join(@plugin_types, ", ")}"}
         end
     end
   end

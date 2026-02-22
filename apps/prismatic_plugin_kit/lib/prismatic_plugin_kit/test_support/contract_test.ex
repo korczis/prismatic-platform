@@ -416,7 +416,9 @@ defmodule PrismaticPluginKit.ContractTest do
           assert is_integer(info.limit) and info.limit > 0
           assert is_integer(info.remaining) and info.remaining >= 0
           assert info.remaining <= info.limit
-          assert is_float(info.current_usage) and info.current_usage >= 0.0 and info.current_usage <= 1.0
+
+          assert is_float(info.current_usage) and info.current_usage >= 0.0 and
+                   info.current_usage <= 1.0
 
           if info.reset_at do
             assert %DateTime{} = info.reset_at

@@ -81,22 +81,24 @@ defmodule PrismaticPluginKit.Infrastructure.ConfigValidator do
 
   @type field_name :: atom()
   @type field_type :: :string | :integer | :float | :boolean | :atom
-  @type constraint :: {:required, boolean()}
-                     | {:default, term()}
-                     | {:min, number()}
-                     | {:max, number()}
-                     | {:in, [term()]}
-                     | {:regex, Regex.t()}
+  @type constraint ::
+          {:required, boolean()}
+          | {:default, term()}
+          | {:min, number()}
+          | {:max, number()}
+          | {:in, [term()]}
+          | {:regex, Regex.t()}
 
   @type field_spec :: {field_type(), [constraint()]} | field_type()
   @type schema :: %{field_name() => field_spec()}
   @type config :: map()
   @type validated_config :: map()
 
-  @type validation_error :: {:missing_required_field, field_name()}
-                           | {:invalid_type, field_name(), term(), field_type()}
-                           | {:constraint_violation, field_name(), atom(), term()}
-                           | {:unknown_field, field_name()}
+  @type validation_error ::
+          {:missing_required_field, field_name()}
+          | {:invalid_type, field_name(), term(), field_type()}
+          | {:constraint_violation, field_name(), atom(), term()}
+          | {:unknown_field, field_name()}
 
   @doc """
   Validate configuration against schema.
@@ -286,11 +288,20 @@ defmodule PrismaticPluginKit.Infrastructure.ConfigValidator do
   defp validate_type(field, value, expected_type, coerce) do
     case {value, expected_type, coerce} do
       # Exact type matches
-      {value, :string, _} when is_binary(value) -> {:ok, value}
-      {value, :integer, _} when is_integer(value) -> {:ok, value}
-      {value, :float, _} when is_float(value) -> {:ok, value}
-      {value, :boolean, _} when is_boolean(value) -> {:ok, value}
-      {value, :atom, _} when is_atom(value) -> {:ok, value}
+      {value, :string, _} when is_binary(value) ->
+        {:ok, value}
+
+      {value, :integer, _} when is_integer(value) ->
+        {:ok, value}
+
+      {value, :float, _} when is_float(value) ->
+        {:ok, value}
+
+      {value, :boolean, _} when is_boolean(value) ->
+        {:ok, value}
+
+      {value, :atom, _} when is_atom(value) ->
+        {:ok, value}
 
       # Coercion attempts
       {value, :string, true} when not is_binary(value) ->
@@ -340,8 +351,11 @@ defmodule PrismaticPluginKit.Infrastructure.ConfigValidator do
 
   defp validate_constraints(field, value, constraints) do
     Enum.reduce_while(constraints, {:ok, value}, fn
-      {:required, _}, acc -> {:cont, acc}
-      {:default, _}, acc -> {:cont, acc}
+      {:required, _}, acc ->
+        {:cont, acc}
+
+      {:default, _}, acc ->
+        {:cont, acc}
 
       {:min, min_val}, {:ok, value} when is_number(value) ->
         if value >= min_val do
