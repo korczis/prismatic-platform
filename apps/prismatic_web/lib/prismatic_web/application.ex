@@ -199,6 +199,8 @@ defmodule PrismaticWeb.Application do
               PrismaticWeb.SdkPlaygroundLive.WebSocketManager,
               PrismaticWeb.SdkPlaygroundLive.CircuitBreakerMonitor,
               PrismaticWeb.SdkPlaygroundLive.PerformanceTracker,
+              # Task.Supervisor for glossary indexing and other async tasks
+              {Task.Supervisor, name: PrismaticWeb.GlossaryTaskSupervisor},
               # Start to serve requests, typically the last entry
               PrismaticWeb.Endpoint
             ]
@@ -209,7 +211,14 @@ defmodule PrismaticWeb.Application do
       # See https://hexdocs.pm/elixir/Supervisor.html
       # for other strategies and supported options
       opts = [strategy: :one_for_one, name: PrismaticWeb.Supervisor]
-      Supervisor.start_link(children, opts)
+      result = Supervisor.start_link(children, opts)
+
+      # Non-blocking glossary indexing at startup (full mode only)
+      if not hawkeye_only_dashboard? and not hawkeye_mode? and not ui_preview? do
+        spawn_glossary_indexing()
+      end
+
+      result
     else
       mode = PrismaticKernel.ProductGate.mode_description()
       Logger.warning("[PrismaticWeb] Skipping PrismaticWeb startup - Running in #{mode}")
@@ -226,6 +235,23 @@ defmodule PrismaticWeb.Application do
   def config_change(changed, _new, removed) do
     PrismaticWeb.Endpoint.config_change(changed, removed)
     :ok
+  end
+
+  # Non-blocking glossary term indexing from promo site markdown files
+  defp spawn_glossary_indexing do
+    Task.Supervisor.start_child(PrismaticWeb.GlossaryTaskSupervisor, fn ->
+      Logger.info("[Glossary] Starting background indexing from promo site...")
+
+      case Prismatic.Glossary.GlossaryIndexer.load_all_terms() do
+        {:ok, stats} ->
+          Logger.info("[Glossary] Background indexing complete: #{inspect(stats)}")
+
+        {:error, reason} ->
+          Logger.warning("[Glossary] Background indexing failed: #{inspect(reason)}")
+      end
+    end)
+  rescue
+    _ -> Logger.warning("[Glossary] Could not start background indexing (supervisor not ready)")
   end
 
   # Private helper to create ETS table only if it doesn't exist
