@@ -387,6 +387,22 @@ All Gray Team operations emit telemetry events for observability:
 
 **Static exploration without temporal context.** Boundaries change over time as code evolves. Gray Team findings should include temporal context: when was this boundary introduced, has it changed recently, is it trending toward or away from specification compliance.
 
+## Integration with Platform Systems
+
+Gray Team findings integrate with multiple platform systems beyond the Color Team ecosystem. The discovery of specification gaps triggers updates to the Quality DNA system, which tracks quality trends across sessions. Boundary conditions identified by Gray Team become inputs for property-based testing frameworks, ensuring that edge cases are systematically tested in future development cycles.
+
+The platform's autoheal system consumes Gray Team findings to identify self-healing opportunities. If Gray Team discovers that a function gracefully handles a boundary condition that is not formally specified, the autoheal system may propose formalizing that behavior through specification updates and test coverage enhancement.
+
+Gray Team also contributes to the SEADF (Scanner, Pipeline, Quality Guardian, Knowledge Sync, Cross-Domain Innovator, Autonomous Reporter, Enhanced Healing) framework's knowledge synchronization component. Boundary discoveries feed into cross-domain pattern recognition, helping identify when similar specification gaps exist across different applications or modules.
+
+## Performance and Scalability Characteristics
+
+Gray Team exploration is designed to scale with the platform's growth. The current 3-agent configuration handles the analysis of 115 umbrella applications effectively, but the architecture supports horizontal scaling. Additional edge finder agents can operate in parallel on different modules or application domains, with the commander coordinating assignment and deduplication.
+
+Exploration performance varies by campaign type. Module audits typically complete in 1-4 hours for applications with 10-50 modules. Interface surveys require 4-8 hours to comprehensively map cross-application boundaries. The weekly affordance drift assessment completes overnight, analyzing the entire platform for accumulated behavioral changes.
+
+The escalation guard introduces minimal overhead -- less than 50ms per finding review. However, its audit trail provides valuable telemetry for understanding Gray Team effectiveness and calibrating escalation thresholds over time.
+
 ## Related Concepts
 
 - [Color Teams](@/glossary/color-teams.md) -- Full overview of all 6 adversarial-defensive security teams

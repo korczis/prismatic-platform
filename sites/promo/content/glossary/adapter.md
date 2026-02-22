@@ -399,6 +399,20 @@ Migrating from one database to another (e.g., adding KuzuDB for graph queries) r
 
 New storage backends are deployed alongside existing ones. Traffic is gradually shifted from the old adapter to the new one, with the adapter registry managing the transition.
 
+### Performance Optimization Through Adapter Tiering
+
+The platform employs intelligent adapter tiering to optimize performance without sacrificing functionality. Hot data paths use ETS adapters for sub-millisecond access, while cold storage uses Ecto adapters for durability. The adapter registry can route operations based on access patterns, data age, and performance requirements.
+
+For example, user session data uses ETS for immediate access but persists to PostgreSQL for recovery after restarts. Search queries first check Meilisearch for indexed content, then fall back to database full-text search if no index exists. Graph relationships leverage KuzuDB for complex queries but cache simple lookups in ETS.
+
+This tiering is transparent to application code -- the same interface serves all scenarios, but the underlying implementation varies by performance characteristics and data lifecycle requirements.
+
+### Compliance and Audit Requirements
+
+In regulated environments, different storage backends may have different compliance characteristics. PostgreSQL provides ACID transactions and audit logging required for financial data. ETS offers no persistence guarantees suitable only for cache scenarios. The adapter pattern enables compliance-aware routing where sensitive data automatically uses compliant backends while performance-critical operations use optimized storage.
+
+Each adapter documents its compliance characteristics (persistence guarantees, audit logging, encryption at rest) through the capability system, allowing automatic routing based on data classification.
+
 ---
 
 ## Related Technologies

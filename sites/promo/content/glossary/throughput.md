@@ -29,7 +29,6 @@ standards = ["P0 ABSOLUTE performance standard", "250ms page load", "50ms event 
 tools = ["Benchee", "Telemetry", "Broadway", "GenStage", ":scheduler_wall_time"]
 platforms = ["Prismatic Platform", "BEAM/OTP", "Fly.io"]
 importance = "critical"
-difficulty = "intermediate"
 +++
 
 ## Definition

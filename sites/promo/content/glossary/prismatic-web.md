@@ -3,8 +3,24 @@ title = "Prismatic Web"
 weight = 47
 [extra]
 category = "technology"
-description = "Phoenix LiveView web interface serving platform dashboards on port 4000"
-related_terms = ["phoenix", "liveview", "tailwindcss", "flowbite", "easm", "hawkeye"]
+description = "Phoenix LiveView web application delivering real-time dashboards and interactive interfaces with sub-250ms performance requirements"
+keywords = ["Phoenix LiveView", "real-time dashboards", "WebSocket", "server-rendered", "TailwindCSS", "performance"]
+related_terms = ["phoenix", "liveview", "tailwindcss", "flowbite", "easm", "hawkeye", "phoenix-liveview", "websocket", "pubsub", "rbac"]
+architecture_patterns = ["server-rendered", "real-time updates", "stateful connections", "component-based"]
+performance_requirements = ["< 250ms page load", "< 100ms server render", "< 150ms mount", "< 50ms events"]
+ui_framework = "Phoenix LiveView + TailwindCSS + Flowbite"
+port = 4000
+companion_apps = ["prismatic_api (4004)", "prismatic_perimeter", "prismatic_hawkeye"]
+dashboard_types = ["security ratings", "asset inventory", "compliance", "agent status", "visitor intelligence"]
+real_time_features = ["WebSocket connections", "PubSub subscriptions", "live data updates", "instant notifications"]
+styling_mandate = "TailwindCSS-first, zero inline styles, zero custom CSS"
+security_layers = ["authentication", "RBAC", "CSRF protection", "CSP headers", "rate limiting"]
+integration_methods = ["direct function calls", "GenServer queries", "PubSub subscriptions", "behaviour-based access"]
+responsive_design = "mobile-first, adaptive layouts"
+testing_framework = "Phoenix.LiveViewTest"
+deployment_target = "production web interface"
+user_experience = "SPA-like interactivity with server-side rendering"
+business_value = "Real-time visibility into platform operations with enterprise performance"
 +++
 
 ## Definition and Overview

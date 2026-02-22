@@ -32,6 +32,12 @@ Most software projects accumulate decisions that are historically contingent rat
 
 Philosophically sound engineering inverts this pattern. Every decision captures not just the choice but the reasoning, the alternatives considered, the constraints that drove the selection, and the conditions under which the decision should be revisited. This produces systems that are not just functional but comprehensible -- teams can evolve the system rationally rather than through cargo-culted modifications.
 
+**Philosophical Soundness vs. Technical Correctness**: It's crucial to distinguish philosophical soundness from mere technical correctness. Code can be technically correct -- it compiles, passes tests, and produces expected outputs -- while remaining philosophically unsound. For example, a function might use a complex algorithmic approach when a simple one would suffice, not because the complexity is justified by requirements, but because the implementer wanted to demonstrate algorithmic sophistication. Conversely, philosophically sound code might use a simple linear search over a hash table if the reasoning clearly establishes that the data set size makes the performance difference negligible while the simplicity improves maintainability.
+
+**Sound Reasoning Under Uncertainty**: Philosophical soundness doesn't require perfect information or guaranteed outcomes. Many engineering decisions involve uncertainty, trade-offs, and incomplete data. The requirement is that the uncertainty be acknowledged, the trade-offs be explicitly evaluated, and the decision-making process be transparent. A sound decision made with incomplete information is superior to an unsound decision made with complete information, because the sound process can adapt as new information becomes available.
+
+**Recursive Application**: The principle applies recursively to itself. The decision to adopt "philosophical soundness" as a requirement must itself be philosophically justified. Why should engineering teams invest effort in articulating reasoning? What evidence supports the claim that this improves system quality? The Prismatic Platform's justification rests on observed outcomes: systems with philosophically sound foundations exhibit lower bug rates, faster onboarding of new team members, more predictable evolution, and higher confidence in architectural decisions.
+
 | Aspect | Philosophically Sound | Conventional |
 |--------|----------------------|-------------|
 | **Decision basis** | First principles + evidence | Convention + familiarity |

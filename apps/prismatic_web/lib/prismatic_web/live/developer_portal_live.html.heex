@@ -97,21 +97,21 @@
           <div>
             <h2 class="text-2xl font-bold text-white mb-6">Quick Start</h2>
             <div class="space-y-6">
-              <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
-                <h3 class="text-lg font-semibold text-white mb-2">1. Get API Keys</h3>
-                <p class="text-gray-400 mb-3">Register for an account and generate your API keys</p>
-                <a href="/register" class="text-indigo-400 hover:text-indigo-300">Create Account →</a>
-              </div>
-              <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
-                <h3 class="text-lg font-semibold text-white mb-2">2. Install SDK</h3>
-                <p class="text-gray-400 mb-3">Choose your preferred language and install the SDK</p>
-                <a href="/sdk" class="text-indigo-400 hover:text-indigo-300">Download SDKs →</a>
-              </div>
-              <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
-                <h3 class="text-lg font-semibold text-white mb-2">3. Make Your First Call</h3>
-                <p class="text-gray-400 mb-3">Follow our getting started guide</p>
-                <a href="/docs/getting-started" class="text-indigo-400 hover:text-indigo-300">View Guide →</a>
-              </div>
+              <a href="/register" class="group block bg-gray-800 rounded-lg p-6 border border-gray-700 hover:border-indigo-500 transition-colors">
+                <h3 class="text-lg font-semibold text-white mb-2 group-hover:text-indigo-400 transition-colors">1. Get API Keys</h3>
+                <p class="text-gray-400 mb-3 text-sm">Register for an account and generate your API keys</p>
+                <span class="text-indigo-400 group-hover:text-indigo-300 font-medium">Create Account →</span>
+              </a>
+              <a href="/sdk" class="group block bg-gray-800 rounded-lg p-6 border border-gray-700 hover:border-indigo-500 transition-colors">
+                <h3 class="text-lg font-semibold text-white mb-2 group-hover:text-indigo-400 transition-colors">2. Install SDK</h3>
+                <p class="text-gray-400 mb-3 text-sm">Choose your preferred language and install the SDK</p>
+                <span class="text-indigo-400 group-hover:text-indigo-300 font-medium">Download SDKs →</span>
+              </a>
+              <a href="/docs/getting-started" class="group block bg-gray-800 rounded-lg p-6 border border-gray-700 hover:border-indigo-500 transition-colors">
+                <h3 class="text-lg font-semibold text-white mb-2 group-hover:text-indigo-400 transition-colors">3. Make Your First Call</h3>
+                <p class="text-gray-400 mb-3 text-sm">Follow our getting started guide</p>
+                <span class="text-indigo-400 group-hover:text-indigo-300 font-medium">View Guide →</span>
+              </a>
             </div>
           </div>
 
@@ -147,13 +147,13 @@
                 <h2 class="text-2xl font-bold text-white mb-6">{resource_group.category}</h2>
                 <div class="space-y-4">
                   <%= for item <- resource_group.items do %>
-                    <div class="bg-gray-800 rounded-lg p-6 border border-gray-700 hover:border-gray-600 transition-colors">
-                      <h3 class="text-lg font-semibold text-white mb-2">{item.name}</h3>
-                      <p class="text-gray-400 mb-3">{item.description}</p>
-                      <a href={item.link} class="text-indigo-400 hover:text-indigo-300 text-sm font-medium">
+                    <a href={item.link} class="group block bg-gray-800 rounded-lg p-6 border border-gray-700 hover:border-indigo-500 transition-colors">
+                      <h3 class="text-lg font-semibold text-white mb-2 group-hover:text-indigo-400 transition-colors">{item.name}</h3>
+                      <p class="text-gray-400 mb-3 text-sm">{item.description}</p>
+                      <span class="text-indigo-400 group-hover:text-indigo-300 text-sm font-medium">
                         Learn more →
-                      </a>
-                    </div>
+                      </span>
+                    </a>
                   <% end %>
                 </div>
               </div>
@@ -171,13 +171,13 @@
                 <h2 class="text-2xl font-bold text-white mb-6">{resource_group.category}</h2>
                 <div class="space-y-4">
                   <%= for item <- resource_group.items do %>
-                    <div class="bg-gray-800 rounded-lg p-6 border border-gray-700 hover:border-gray-600 transition-colors">
-                      <h3 class="text-lg font-semibold text-white mb-2">{item.name}</h3>
-                      <p class="text-gray-400 mb-3">{item.description}</p>
-                      <a href={item.link} class="text-indigo-400 hover:text-indigo-300 text-sm font-medium">
+                    <a href={item.link} class="group block bg-gray-800 rounded-lg p-6 border border-gray-700 hover:border-indigo-500 transition-colors">
+                      <h3 class="text-lg font-semibold text-white mb-2 group-hover:text-indigo-400 transition-colors">{item.name}</h3>
+                      <p class="text-gray-400 mb-3 text-sm">{item.description}</p>
+                      <span class="text-indigo-400 group-hover:text-indigo-300 text-sm font-medium">
                         Learn more →
-                      </a>
-                    </div>
+                      </span>
+                    </a>
                   <% end %>
                 </div>
               </div>
@@ -197,26 +197,26 @@
       </p>
 
       <div class="grid md:grid-cols-3 gap-8">
-        <div class="bg-gray-800 rounded-lg p-6">
+        <a href="/docs" class="group block bg-gray-800 rounded-lg p-6 hover:border-indigo-500 border border-gray-700 transition-colors">
           <.icon name="hero-book-open" class="w-12 h-12 text-indigo-400 mx-auto mb-4" />
-          <h3 class="text-lg font-semibold text-white mb-2">Documentation</h3>
-          <p class="text-gray-400 mb-4">Comprehensive guides and API reference</p>
-          <a href="/docs" class="text-indigo-400 hover:text-indigo-300">View Docs →</a>
-        </div>
+          <h3 class="text-lg font-semibold text-white mb-2 group-hover:text-indigo-400 transition-colors">Documentation</h3>
+          <p class="text-gray-400 mb-4 text-sm">Comprehensive guides and API reference</p>
+          <span class="text-indigo-400 group-hover:text-indigo-300 font-medium">View Docs →</span>
+        </a>
 
-        <div class="bg-gray-800 rounded-lg p-6">
+        <a href="/community" class="group block bg-gray-800 rounded-lg p-6 hover:border-green-500 border border-gray-700 transition-colors">
           <.icon name="hero-chat-bubble-left-right" class="w-12 h-12 text-green-400 mx-auto mb-4" />
-          <h3 class="text-lg font-semibold text-white mb-2">Community</h3>
-          <p class="text-gray-400 mb-4">Connect with other developers</p>
-          <a href="/community" class="text-green-400 hover:text-green-300">Join Community →</a>
-        </div>
+          <h3 class="text-lg font-semibold text-white mb-2 group-hover:text-green-400 transition-colors">Community</h3>
+          <p class="text-gray-400 mb-4 text-sm">Connect with other developers</p>
+          <span class="text-green-400 group-hover:text-green-300 font-medium">Join Community →</span>
+        </a>
 
-        <div class="bg-gray-800 rounded-lg p-6">
+        <a href="/support" class="group block bg-gray-800 rounded-lg p-6 hover:border-purple-500 border border-gray-700 transition-colors">
           <.icon name="hero-envelope" class="w-12 h-12 text-purple-400 mx-auto mb-4" />
-          <h3 class="text-lg font-semibold text-white mb-2">Support</h3>
-          <p class="text-gray-400 mb-4">Get help from our support team</p>
-          <a href="/support" class="text-purple-400 hover:text-purple-300">Contact Support →</a>
-        </div>
+          <h3 class="text-lg font-semibold text-white mb-2 group-hover:text-purple-400 transition-colors">Support</h3>
+          <p class="text-gray-400 mb-4 text-sm">Get help from our support team</p>
+          <span class="text-purple-400 group-hover:text-purple-300 font-medium">Contact Support →</span>
+        </a>
       </div>
     </div>
   </section>

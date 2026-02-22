@@ -189,6 +189,30 @@ Where:
 
 The multiplicative structure is deliberate. A conclusion with strong evidence (0.95) but poor robustness (0.40) and moderate contradictions (0.15) yields a final confidence of 0.95 x 0.40 x 0.85 = 0.323, which correctly reflects a conclusion that should not be trusted despite strong surface-level evidence. Additive scoring would mask this fragility.
 
+## Performance Characteristics
+
+QEVE is designed to balance verification rigor with practical performance constraints. The engine's multi-stage architecture allows for early failure detection, preventing expensive operations on fundamentally flawed inputs.
+
+**Timing profiles** vary significantly by pipeline stage. Graph construction (Stage 1) typically completes in 50-200ms for evidence sets under 1,000 signals. Structural checks (Stage 2) are O(V + E) operations on the belief graph and scale linearly with complexity. The Lean4 formal layer (Stage 4) exhibits the most variable performance, ranging from milliseconds for simple theorems to minutes for complex proofs requiring extensive search.
+
+**Monte Carlo simulation** (Stage 5) is embarrassingly parallel and scales with available compute resources. Standard configurations run 10,000 simulations across 4-8 CPU cores, completing in 2-5 seconds for typical use cases. The parallelization means additional cores provide near-linear speedup until memory bandwidth becomes the limiting factor.
+
+**Memory usage** grows with evidence set size and belief graph complexity. Typical runs consume 256MB-2GB of working memory, with the Lean4 formal layer accounting for the majority of allocation due to proof search state management.
+
+**Caching optimizations** preserve intermediate results across pipeline runs. Structural checks are cached by belief graph hash, Lean4 proofs are cached by theorem signature, and Monte Carlo distributions are cached by evidence fingerprint. Cache hits can reduce total pipeline time by 60-90% for repeated evaluations with minor evidence changes.
+
+## Integration Patterns
+
+QEVE integrates with the broader platform through several well-defined patterns that ensure consistency and reliability across all applications.
+
+**Synchronous validation** is used for real-time decisions where the cost of waiting outweighs the risk of proceeding without verification. The platform provides circuit breaker protection: if QEVE latency exceeds 30 seconds, the pipeline short-circuits to a simplified validation mode that skips Monte Carlo simulation but preserves structural and logical checks.
+
+**Asynchronous batch processing** handles large-scale verification tasks where throughput matters more than individual latency. The `prismatic_qeve_batch` application queues verification requests and processes them using configurable worker pools. Results are persisted to the graph database and trigger notifications to downstream consumers.
+
+**Confidence-based routing** uses QEVE confidence scores to determine processing paths. High-confidence conclusions (≥0.90) flow directly to automated decision systems. Medium-confidence conclusions (0.60-0.89) require human review. Low-confidence conclusions (≤0.59) trigger additional evidence collection before re-evaluation.
+
+**Temporal monitoring** tracks QEVE performance over time to identify degradation patterns. The platform maintains rolling statistics on pipeline latency, success rates, and confidence score distributions. Significant deviations trigger alerts and automatic failover to backup verification methods.
+
 ## Key Differentiators
 
 QEVE distinguishes itself from conventional AI validation approaches in several critical ways:

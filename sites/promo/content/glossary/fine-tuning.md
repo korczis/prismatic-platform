@@ -21,17 +21,114 @@ Fine-tuning operates at the intersection of transfer learning and gradient-based
 
 ### Fine-Tuning Techniques
 
-| Technique | Parameters Modified | Memory Required | Quality | Training Time |
-|-----------|-------------------|-----------------|---------|---------------|
-| **Full Fine-Tuning** | All (7B-70B+) | 4x model size | Highest | Hours to days |
-| **LoRA** | 0.1-1% of total | ~1.2x model size | Near-full | Minutes to hours |
-| **QLoRA** | 0.1-1% (quantized base) | ~0.5x model size | Good | Minutes to hours |
-| **Prefix Tuning** | Prepended virtual tokens | Minimal | Moderate | Minutes |
-| **Adapter Layers** | Small inserted modules | ~1.1x model size | Good | Hours |
+| Technique | Parameters Modified | Memory Required | Quality | Training Time | Best For |
+|-----------|-------------------|-----------------|---------|---------------|----------|
+| **Full Fine-Tuning** | All (7B-70B+) | 4x model size | Highest | Hours to days | Large datasets, max performance |
+| **LoRA** | 0.1-1% of total | ~1.2x model size | Near-full | Minutes to hours | Most use cases, good efficiency |
+| **QLoRA** | 0.1-1% (quantized base) | ~0.5x model size | Good | Minutes to hours | Resource-constrained environments |
+| **AdaLoRA** | Adaptive rank allocation | ~0.8x model size | High | Hours | Complex tasks requiring variable adaptation |
+| **Prefix Tuning** | Prepended virtual tokens | Minimal | Moderate | Minutes | Quick prototyping |
+| **P-Tuning v2** | Layer-specific prompts | ~0.3x model size | Moderate-High | 30-60 min | Understanding tasks |
+| **Adapter Layers** | Small inserted modules | ~1.1x model size | Good | Hours | Multi-task scenarios |
+| **IA3** | Learned element-wise rescaling | <0.1% | Moderate | Minutes | Memory-critical applications |
 
 **LoRA (Low-Rank Adaptation)** is the most widely used parameter-efficient technique. Instead of modifying the full weight matrices, LoRA decomposes the weight update into two smaller matrices of rank `r`, where `r` is typically 8-64. For a weight matrix W of dimensions `d x k`, LoRA learns matrices A (d x r) and B (r x k) such that the effective weight becomes `W + AB`. This reduces trainable parameters from `d*k` to `r*(d+k)`, often a 100-1000x reduction.
 
-**QLoRA** extends LoRA by quantizing the base model to 4-bit precision (NF4 format) while keeping the LoRA adapters in higher precision. This allows fine-tuning a 7B parameter model on a single consumer GPU with 8GB VRAM, making fine-tuning accessible on standard development hardware.
+The mathematical foundation of LoRA rests on the assumption that weight updates during fine-tuning lie in a low-rank subspace. Research shows this assumption holds remarkably well across model architectures and domains. The rank `r` controls the expressiveness-efficiency tradeoff: higher ranks capture more complex adaptations but require more parameters and memory.
+
+**QLoRA** extends LoRA by quantizing the base model to 4-bit precision (NF4 format) while keeping the LoRA adapters in higher precision. This allows fine-tuning a 7B parameter model on a single consumer GPU with 8GB VRAM, making fine-tuning accessible on standard development hardware. The quantization uses Normal Float 4 (NF4), which is information-theoretically optimal for normally distributed weights.
+
+**AdaLoRA** improves upon LoRA by dynamically adjusting the rank allocation during training. Rather than using a fixed rank `r` across all layers, AdaLoRA learns which layers benefit from higher-rank adaptations and allocates parameters accordingly. This typically achieves better performance than LoRA with the same parameter budget.
+
+### Advanced Parameter-Efficient Methods
+
+```elixir
+defmodule Prismatic.FineTuning.AdaptationConfig do
+  @moduledoc """
+  Configuration templates for different parameter-efficient fine-tuning methods.
+  Each method optimized for specific use cases and resource constraints.
+  """
+
+  defstruct [
+    :method,
+    :rank,
+    :alpha,
+    :dropout,
+    :target_modules,
+    :bias_handling,
+    :task_type
+  ]
+
+  # LoRA configuration for code generation
+  def lora_code_generation do
+    %__MODULE__{
+      method: :lora,
+      rank: 16,              # Higher rank for complex code patterns
+      alpha: 32,             # 2x rank scaling
+      dropout: 0.1,          # Prevent overfitting on code patterns
+      target_modules: ["q_proj", "k_proj", "v_proj", "o_proj"],
+      bias_handling: :none,
+      task_type: :causal_lm
+    }
+  end
+
+  # QLoRA configuration for resource-constrained environments
+  def qlora_efficient do
+    %__MODULE__{
+      method: :qlora,
+      rank: 8,               # Lower rank due to quantization
+      alpha: 16,
+      dropout: 0.05,
+      target_modules: ["q_proj", "v_proj"],  # Fewer modules for efficiency
+      bias_handling: :none,
+      task_type: :causal_lm
+    }
+  end
+
+  # AdaLoRA configuration for complex domain adaptation
+  def adalora_advanced do
+    %__MODULE__{
+      method: :adalora,
+      rank: 32,              # Starting rank (will be adjusted)
+      alpha: 64,
+      dropout: 0.1,
+      target_modules: ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj"],
+      bias_handling: :lora_only,
+      task_type: :causal_lm
+    }
+  end
+end
+```
+
+### Training Dynamics and Optimization
+
+Fine-tuning optimization differs significantly from pre-training due to the different loss landscapes and gradient magnitudes. The pre-trained model already sits in a good local minimum; fine-tuning seeks to move to a nearby minimum that performs better on the target domain while preserving general capabilities.
+
+**Learning Rate Scheduling**: Fine-tuning typically uses learning rates 10-100x smaller than pre-training. A common pattern is to use cosine annealing with warmup:
+
+```elixir
+defmodule Prismatic.FineTuning.Scheduler do
+  def cosine_with_warmup(step, total_steps, max_lr, warmup_steps, min_lr \\ 0.0) do
+    cond do
+      step < warmup_steps ->
+        # Linear warmup
+        max_lr * step / warmup_steps
+
+      step >= total_steps ->
+        min_lr
+
+      true ->
+        # Cosine annealing
+        progress = (step - warmup_steps) / (total_steps - warmup_steps)
+        min_lr + (max_lr - min_lr) * 0.5 * (1 + :math.cos(:math.pi() * progress))
+    end
+  end
+end
+```
+
+**Gradient Accumulation**: When GPU memory limits batch size, gradient accumulation simulates larger batches by accumulating gradients over multiple forward passes before updating weights. Effective batch size becomes `batch_size * accumulation_steps`.
+
+**Mixed Precision Training**: Using FP16 for forward pass and FP32 for gradients reduces memory usage by ~40% while maintaining numerical stability. Modern GPUs (V100, A100, RTX 30xx+) have dedicated Tensor Cores that accelerate FP16 operations.
 
 ### Training Data Preparation
 
@@ -291,17 +388,94 @@ end
 
 ## Common Pitfalls
 
-**Catastrophic Forgetting**: Over-tuning on a narrow dataset causes the model to lose general capabilities. Symptoms include excellent performance on the training domain but degraded performance on general tasks. Mitigate with lower learning rates, fewer epochs, and mixed training data.
+**Catastrophic Forgetting**: Over-tuning on a narrow dataset causes the model to lose general capabilities. Symptoms include excellent performance on the training domain but degraded performance on general tasks. Mitigate with lower learning rates, fewer epochs, and mixed training data. Monitor general benchmarks (HellaSwag, MMLU) alongside domain-specific metrics.
 
-**Data Leakage**: Including test set examples in training data produces artificially inflated evaluation metrics. Always perform a clean train/test split before training begins, and verify no overlap exists.
+**Data Leakage**: Including test set examples in training data produces artificially inflated evaluation metrics. Always perform a clean train/test split before training begins, and verify no overlap exists. Use content hashing to detect near-duplicates across splits.
 
-**Overfitting on Small Datasets**: With fewer than 100 training examples, the model may memorize rather than generalize. Use data augmentation, regularization (dropout in LoRA), and early stopping based on validation loss.
+**Overfitting on Small Datasets**: With fewer than 100 training examples, the model may memorize rather than generalize. Use data augmentation, regularization (dropout in LoRA), and early stopping based on validation loss. Consider few-shot in-context learning before fine-tuning for very small datasets.
 
-**Ignoring Data Quality**: Training on low-quality examples (buggy code, incorrect documentation, inconsistent formatting) teaches the model to reproduce those defects. The platform's quality gate filter at 90+ score is essential.
+**Ignoring Data Quality**: Training on low-quality examples (buggy code, incorrect documentation, inconsistent formatting) teaches the model to reproduce those defects. The platform's quality gate filter at 90+ score is essential. Manual review of training examples prevents systemic biases.
 
-**Wrong Task Formulation**: Fine-tuning a model for code generation when the actual need is code review produces a model optimized for the wrong objective. Carefully define the input-output relationship before preparing training data.
+**Wrong Task Formulation**: Fine-tuning a model for code generation when the actual need is code review produces a model optimized for the wrong objective. Carefully define the input-output relationship before preparing training data. Consider whether the task requires generation, classification, or ranking.
 
-**Neglecting Evaluation**: Deploying a fine-tuned model without rigorous evaluation on held-out data risks deploying a model that performs worse than the baseline. Always evaluate before deployment.
+**Neglecting Evaluation**: Deploying a fine-tuned model without rigorous evaluation on held-out data risks deploying a model that performs worse than the baseline. Always evaluate before deployment using domain-relevant metrics and human evaluation.
+
+**Hyperparameter Transfer**: Assuming hyperparameters that work for one domain (e.g., natural language) will work for another (e.g., code) often leads to suboptimal results. Code generation typically needs lower learning rates and higher ranks due to the precise syntactic requirements.
+
+**Insufficient Training Data Diversity**: Training only on specific code patterns (e.g., only GenServer modules) creates models that cannot generalize to other patterns. Ensure balanced representation across the target domain's full complexity.
+
+**Ignoring Base Model Capabilities**: Fine-tuning a model on a task it already performs well (e.g., basic Python on GPT-4) may provide minimal improvement while introducing instability. Evaluate base model performance first to determine if fine-tuning is necessary.
+
+**Memory Miscalculation**: Underestimating GPU memory requirements leads to out-of-memory errors during training. Account for:
+- Model parameters (base + adapter)
+- Optimizer states (2x parameters for Adam)
+- Activations (depends on batch size and sequence length)
+- Gradient storage
+- Framework overhead (~20-30%)
+
+**Prompt Format Mismatch**: Training with one prompt format but inferencing with another degrades performance. Ensure training and inference prompts match exactly, including special tokens and system messages.
+
+### Advanced Debugging Techniques
+
+```elixir
+defmodule Prismatic.FineTuning.Debugger do
+  @moduledoc """
+  Debugging utilities for fine-tuning issues.
+  Helps identify common problems before they cause training failures.
+  """
+
+  def diagnose_training_data(dataset_path) do
+    data = load_jsonl(dataset_path)
+
+    %{
+      total_examples: length(data),
+      avg_input_length: calculate_avg_length(data, "input"),
+      avg_output_length: calculate_avg_length(data, "output"),
+      format_issues: check_format_consistency(data),
+      duplicate_rate: calculate_duplicate_rate(data),
+      quality_distribution: analyze_quality_distribution(data)
+    }
+  end
+
+  def monitor_training_progress(loss_history, validation_metrics) do
+    %{
+      convergence_status: analyze_convergence(loss_history),
+      overfitting_detected: detect_overfitting(loss_history, validation_metrics),
+      learning_rate_suggestions: suggest_lr_adjustments(loss_history),
+      early_stopping_recommendation: should_stop_early?(validation_metrics)
+    }
+  end
+
+  defp detect_overfitting(train_loss, val_metrics) do
+    if length(train_loss) < 10 do
+      false
+    else
+      recent_train = Enum.take(train_loss, -5) |> Enum.sum() / 5
+      recent_val = Enum.take(val_metrics, -5) |> Enum.map(& &1.loss) |> Enum.sum() / 5
+
+      val_increasing = val_metrics |> Enum.take(-5) |> trending_upward?()
+      train_decreasing = train_loss |> Enum.take(-5) |> trending_downward?()
+
+      val_increasing and train_decreasing and (recent_val > recent_train * 1.5)
+    end
+  end
+
+  defp analyze_convergence(loss_history) do
+    if length(loss_history) < 10 do
+      :insufficient_data
+    else
+      recent_variance = loss_history |> Enum.take(-10) |> variance()
+
+      cond do
+        recent_variance < 0.001 -> :converged
+        recent_variance > 0.1 -> :unstable
+        trending_downward?(Enum.take(loss_history, -10)) -> :improving
+        true -> :plateaued
+      end
+    end
+  end
+end
+```
 
 ## Related Concepts
 

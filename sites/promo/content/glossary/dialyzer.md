@@ -34,14 +34,24 @@ This design makes Dialyzer uniquely suited to Elixir's ecosystem: it adds value 
 
 ### Type Inference Engine
 
-Dialyzer's type inference builds a type lattice for every function in the codebase. The lattice tracks:
+Dialyzer's type inference builds a type lattice for every function in the codebase through a sophisticated multi-phase analysis process. The lattice represents type information as a directed acyclic graph where each node represents a type constraint and edges represent type dependencies between functions.
 
-- **Input types**: What types each function parameter can accept
-- **Return types**: What types each function can return
-- **Success types**: The narrowest types for which the function can succeed
-- **Contract types**: Types declared via `@spec` annotations
+The inference engine tracks multiple type dimensions:
 
-When a `@spec` annotation declares a narrower type than the inferred success type, Dialyzer reports a contract violation. When a function call passes arguments outside the callee's success type, Dialyzer reports a type mismatch.
+- **Input types**: What types each function parameter can accept, including union types and complex structures
+- **Return types**: What types each function can return, considering all possible execution paths
+- **Success types**: The narrowest types for which the function can succeed without guaranteed failure
+- **Contract types**: Types declared via `@spec` annotations, treated as constraints to verify
+- **Failure types**: Types that would cause guaranteed runtime crashes (e.g., calling `String.length/1` on an integer)
+- **Guard types**: Type constraints enforced by guard clauses in function heads
+
+The inference process operates in three major phases:
+
+1. **Bottom-up analysis**: Starting from leaf functions (those with no dependencies), Dialyzer infers the most general success types by examining function bodies and patterns
+2. **Top-down constraint propagation**: Using call sites and specifications, the engine propagates more specific type constraints downward
+3. **Fixpoint iteration**: The engine iterates between phases until type information stabilizes (reaches a fixpoint)
+
+When a `@spec` annotation declares a narrower type than the inferred success type, Dialyzer reports a contract violation. When a function call passes arguments outside the callee's success type, Dialyzer reports a type mismatch. The engine also detects more subtle issues like functions that can never return (infinite recursion) or code paths that are unreachable due to type constraints.
 
 ```elixir
 # Dialyzer can detect this guaranteed runtime failure:
@@ -60,7 +70,7 @@ end
 
 ### PLT Management
 
-Persistent Lookup Tables are the foundation of Dialyzer's performance model:
+Persistent Lookup Tables are the foundation of Dialyzer's performance model and represent one of its most innovative architectural features. PLTs are essentially compiled type databases that store the inferred success types for all functions in the analyzed codebase's dependencies.
 
 ```
 PLT Build Process:
@@ -79,13 +89,36 @@ PLT Build Process:
                                                   └──────────────────┘
 ```
 
-PLT corruption is a known issue, particularly after dependency version changes or Erlang/OTP upgrades. The nuclear cache fix addresses this:
+The PLT construction process involves several sophisticated steps:
+
+**Phase 1: Module Discovery**: Dialyzer scans all BEAM files in the specified applications, building a dependency graph of modules and their inter-relationships.
+
+**Phase 2: Core Library Analysis**: The engine analyzes Erlang/OTP standard library functions first, as they form the foundation for all type inference. This includes modules like `:lists`, `:gen_server`, `:ets`, and hundreds of others.
+
+**Phase 3: Dependency Analysis**: Third-party dependencies are analyzed in dependency order, ensuring that lower-level libraries are fully typed before higher-level ones that depend on them.
+
+**Phase 4: Cross-Module Resolution**: The engine resolves type information across module boundaries, handling complex patterns like behaviours, protocols, and callback specifications.
+
+PLT files are structured as optimized binary data with hash-based lookups for function signatures. A typical PLT contains:
+- Function success types (parameter and return types)
+- Callback specifications for behaviours
+- Opaque type definitions and their invariants
+- Cross-reference information for incremental updates
+
+PLT corruption is a known issue, particularly after dependency version changes or Erlang/OTP upgrades. The corruption manifests as inconsistent type information between the cached PLT and the actual BEAM files. The nuclear cache fix addresses this:
 
 ```bash
 # Nuclear cache fix for PLT corruption
 rm -rf _build/dev/lib/prismatic_claude/ebin && rm -rf priv/plts/dialyzer.plt
 # Then rebuild: mix dialyzer
+
+# Advanced PLT management for large projects
+mix dialyzer.plt.info                    # Show PLT contents and statistics
+mix dialyzer.plt.check                   # Verify PLT consistency
+mix dialyzer --plt-add -f fresh_deps.txt # Add new dependencies
 ```
+
+For enterprise deployments, PLT management becomes a critical performance consideration. Teams often maintain shared PLTs in CI/CD systems, with careful cache invalidation strategies based on `mix.lock` checksums and Erlang/OTP version hashes.
 
 ### Warnings Classification
 
@@ -335,15 +368,21 @@ end
 
 ## Common Pitfalls
 
-**PLT corruption after dependency changes.** Updating Hex dependencies or changing Erlang/OTP versions can corrupt the PLT, causing spurious warnings or crashes. The nuclear cache fix resolves this: `rm -rf _build/dev/lib/*/ebin && rm -rf priv/plts/dialyzer.plt`.
+**PLT corruption after dependency changes.** Updating Hex dependencies or changing Erlang/OTP versions can corrupt the PLT, causing spurious warnings or crashes. The nuclear cache fix resolves this: `rm -rf _build/dev/lib/*/ebin && rm -rf priv/plts/dialyzer.plt`. Signs of PLT corruption include crashes during analysis, warnings about functions that don't exist, or sudden increases in warning count after dependency updates.
 
-**Overly broad specs that hide bugs.** Declaring `@spec process(any()) :: any()` passes Dialyzer but provides zero analytical value. Specs should be as narrow as the implementation allows, giving Dialyzer the information needed to detect mismatches.
+**Overly broad specs that hide bugs.** Declaring `@spec process(any()) :: any()` passes Dialyzer but provides zero analytical value. Specs should be as narrow as the implementation allows, giving Dialyzer the information needed to detect mismatches. A common anti-pattern is widening specs to silence Dialyzer warnings instead of fixing the underlying type issues in the implementation.
 
-**Ignoring opaque type violations.** Opaque types (defined with `@opaque`) are meant to be manipulated only through their module's public API. Dialyzer reports violations when code accesses opaque type internals directly, indicating a coupling problem.
+**Ignoring opaque type violations.** Opaque types (defined with `@opaque`) are meant to be manipulated only through their module's public API. Dialyzer reports violations when code accesses opaque type internals directly, indicating a coupling problem. These violations often indicate architectural issues where modules are too tightly coupled or abstraction boundaries are being violated.
 
-**Confusing Dialyzer with a type checker.** Dialyzer is not a type checker -- it is a discrepancy analyzer. It will not catch every type error; it catches guaranteed failures. Supplement Dialyzer with property-based testing and comprehensive unit tests for complete coverage.
+**Confusing Dialyzer with a type checker.** Dialyzer is not a type checker -- it is a discrepancy analyzer. It will not catch every type error; it catches guaranteed failures. Supplement Dialyzer with property-based testing and comprehensive unit tests for complete coverage. Understanding this distinction is crucial: Dialyzer optimizes for zero false positives, not zero false negatives.
 
-**Slow CI due to PLT rebuilds.** Cache the PLT file in CI (using `.gitlab-ci.yml` cache directives with the PLT path) to avoid rebuilding from scratch on every pipeline run. The PLT should be keyed on the `mix.lock` hash to invalidate on dependency changes.
+**Slow CI due to PLT rebuilds.** Cache the PLT file in CI (using `.gitlab-ci.yml` cache directives with the PLT path) to avoid rebuilding from scratch on every pipeline run. The PLT should be keyed on the `mix.lock` hash to invalidate on dependency changes. Improper caching strategies can lead to 10-20 minute CI runs instead of 2-3 minute incremental analyses.
+
+**Type variable confusion in generic code.** When writing generic functions, developers sometimes create specs with type variables that don't properly constrain the relationships between parameters and return types. For example: `@spec transform(a, (a -> b)) :: b` is better than `@spec transform(any(), fun()) :: any()` because it preserves the relationship between input and output types.
+
+**Missing `when` clauses in specs.** Dialyzer performs better analysis when function specifications include the same guard clauses as the function heads. If a function has `when is_binary(input)`, the spec should include the same constraint: `@spec process(input) :: result() when input: binary()`.
+
+**Recursive type definitions without proper termination.** When defining recursive data structures, ensure that Dialyzer can infer termination conditions. Poorly specified recursive types can cause analysis to run indefinitely or produce overly broad type signatures that miss bugs in tree traversal or list processing functions.
 
 ## Related Concepts
 

@@ -396,6 +396,392 @@ Writing and maintaining specifications requires effort. The platform minimizes t
 
 Specifications that are too tight constrain implementation unnecessarily. The art of specification is specifying enough to prevent defects without preventing valid implementations. The platform favors behavioral specifications (what it does) over structural specifications (how it does it).
 
+## Advanced Specification Techniques
+
+### Compositional Specifications
+
+Complex systems require specifications that can be composed and reasoned about modularly. The platform supports compositional specification through several mechanisms:
+
+```elixir
+defmodule Prismatic.Specification.Composition do
+  @moduledoc """
+  Compositional specification system allowing complex specifications to be built
+  from simpler, well-understood parts.
+  """
+
+  @type composed_spec :: %{
+    name: String.t(),
+    components: [component_spec()],
+    composition_rules: [composition_rule()],
+    verification_strategy: :sequential | :parallel | :hierarchical
+  }
+
+  @type component_spec :: %{
+    name: String.t(),
+    interface: module(),
+    properties: [property()]
+  }
+
+  @type composition_rule :: %{
+    rule_type: :before | :after | :around | :concurrent,
+    components: [String.t()],
+    constraint: (term() -> boolean())
+  }
+
+  @doc """
+  Compose multiple component specifications into a system specification
+  """
+  def compose(specs, composition_rules) do
+    # Verify compatibility between component interfaces
+    with :ok <- verify_interface_compatibility(specs),
+         :ok <- verify_composition_rules(specs, composition_rules),
+         {:ok, combined} <- merge_specifications(specs, composition_rules) do
+      {:ok, combined}
+    else
+      {:error, reason} -> {:error, {:composition_failed, reason}}
+    end
+  end
+
+  defp verify_interface_compatibility(specs) do
+    # Check that output types of one component match input types of dependent components
+    dependency_graph = build_dependency_graph(specs)
+
+    case detect_type_mismatches(dependency_graph) do
+      [] -> :ok
+      mismatches -> {:error, {:type_mismatches, mismatches}}
+    end
+  end
+
+  defp build_dependency_graph(specs) do
+    for spec <- specs do
+      dependencies = extract_dependencies(spec)
+      {spec.name, dependencies}
+    end
+    |> Enum.into(%{})
+  end
+end
+```
+
+### Temporal Specifications
+
+For systems that evolve over time, specifications must capture temporal properties:
+
+```elixir
+defmodule Prismatic.Specification.Temporal do
+  @moduledoc """
+  Temporal specification system for properties that hold over time,
+  state transitions, and lifecycle constraints.
+  """
+
+  @type temporal_property :: %{
+    name: String.t(),
+    property_type: :always | :eventually | :until | :since,
+    condition: (state() -> boolean()),
+    time_bound: pos_integer() | :infinity
+  }
+
+  defmacro always(condition) do
+    quote do
+      %{
+        property_type: :always,
+        condition: fn state -> unquote(condition) end,
+        time_bound: :infinity
+      }
+    end
+  end
+
+  defmacro eventually(condition, opts \\ []) do
+    timeout = Keyword.get(opts, :within, :infinity)
+    quote do
+      %{
+        property_type: :eventually,
+        condition: fn state -> unquote(condition) end,
+        time_bound: unquote(timeout)
+      }
+    end
+  end
+
+  # Example usage in a GenServer specification
+  defmodule StateTransitionSpec do
+    use Prismatic.Specification.Temporal
+
+    # Specify that a process always responds to ping with pong
+    defproperty :responsiveness do
+      always(fn state ->
+        case GenServer.call(state.pid, :ping, 1000) do
+          :pong -> true
+          _ -> false
+        end
+      end)
+    end
+
+    # Specify that initialization completes within 5 seconds
+    defproperty :initialization do
+      eventually(fn state ->
+        state.status == :initialized
+      end, within: 5000)
+    end
+  end
+end
+```
+
+### Probabilistic Specifications
+
+Some systems have inherent uncertainty that must be captured in specifications:
+
+```elixir
+defmodule Prismatic.Specification.Probabilistic do
+  @moduledoc """
+  Probabilistic specification system for systems with inherent uncertainty,
+  such as machine learning models, network operations, or distributed systems.
+  """
+
+  @type probability_spec :: %{
+    event: String.t(),
+    probability: float(),
+    confidence_interval: {float(), float()},
+    sample_size: pos_integer()
+  }
+
+  defmacro with_probability(prob, condition) do
+    quote do
+      %{
+        event: unquote(Macro.to_string(condition)),
+        probability: unquote(prob),
+        condition: fn input -> unquote(condition) end
+      }
+    end
+  end
+
+  # Example: ML model accuracy specification
+  defmodule ModelAccuracySpec do
+    use Prismatic.Specification.Probabilistic
+
+    defproperty :classification_accuracy do
+      with_probability(0.95, fn {input, expected_output} ->
+        predicted = MyModel.classify(input)
+        predicted == expected_output
+      end)
+    end
+
+    defproperty :response_time do
+      with_probability(0.99, fn input ->
+        {time, _result} = :timer.tc(MyModel, :classify, [input])
+        time < 100_000  # 100ms in microseconds
+      end)
+    end
+  end
+end
+```
+
+## Specification Evolution and Versioning
+
+Specifications must evolve as systems grow and requirements change:
+
+```elixir
+defmodule Prismatic.Specification.Evolution do
+  @moduledoc """
+  Handles evolution and versioning of specifications, ensuring backward
+  compatibility and migration paths between specification versions.
+  """
+
+  @type spec_version :: %{
+    major: non_neg_integer(),
+    minor: non_neg_integer(),
+    patch: non_neg_integer(),
+    changes: [change()]
+  }
+
+  @type change :: %{
+    type: :addition | :modification | :deprecation | :removal,
+    component: String.t(),
+    description: String.t(),
+    breaking: boolean(),
+    migration_guide: String.t()
+  }
+
+  def evolve_specification(current_spec, changes) do
+    with {:ok, new_version} <- calculate_version_bump(current_spec.version, changes),
+         {:ok, evolved_spec} <- apply_changes(current_spec, changes),
+         {:ok, migration} <- generate_migration_guide(current_spec, evolved_spec) do
+      {:ok, %{evolved_spec | version: new_version}, migration}
+    end
+  end
+
+  defp calculate_version_bump(current_version, changes) do
+    breaking_changes = Enum.any?(changes, & &1.breaking)
+
+    new_version = cond do
+      breaking_changes ->
+        %{current_version | major: current_version.major + 1, minor: 0, patch: 0}
+
+      Enum.any?(changes, & &1.type == :addition) ->
+        %{current_version | minor: current_version.minor + 1, patch: 0}
+
+      true ->
+        %{current_version | patch: current_version.patch + 1}
+    end
+
+    {:ok, new_version}
+  end
+
+  def compatibility_check(spec_v1, spec_v2) do
+    changes = diff_specifications(spec_v1, spec_v2)
+    breaking_changes = Enum.filter(changes, & &1.breaking)
+
+    compatibility_level = cond do
+      Enum.empty?(breaking_changes) -> :fully_compatible
+      length(breaking_changes) < 3 -> :mostly_compatible
+      true -> :incompatible
+    end
+
+    %{
+      compatibility: compatibility_level,
+      breaking_changes: breaking_changes,
+      migration_required: compatibility_level == :incompatible
+    }
+  end
+end
+```
+
+## Specification-Based Code Generation
+
+Specifications can drive automatic code generation, reducing boilerplate and ensuring consistency:
+
+```elixir
+defmodule Prismatic.Specification.Codegen do
+  @moduledoc """
+  Code generation from specifications. Generates boilerplate implementations,
+  test scaffolding, and documentation from specification definitions.
+  """
+
+  def generate_from_behaviour(behaviour_module) do
+    callbacks = behaviour_module.behaviour_info(:callbacks)
+
+    implementation_template = for {name, arity} <- callbacks do
+      generate_callback_stub(behaviour_module, name, arity)
+    end
+
+    test_template = for {name, arity} <- callbacks do
+      generate_callback_test(behaviour_module, name, arity)
+    end
+
+    %{
+      implementation: implementation_template,
+      tests: test_template,
+      documentation: generate_callback_docs(behaviour_module, callbacks)
+    }
+  end
+
+  defp generate_callback_stub(behaviour, name, arity) do
+    args = for i <- 1..arity, do: :"arg#{i}"
+
+    quote do
+      @impl unquote(behaviour)
+      def unquote(name)(unquote_splicing(args)) do
+        # TODO: Implement #{unquote(name)}/#{unquote(arity)}
+        {:error, :not_implemented}
+      end
+    end
+  end
+
+  defp generate_callback_test(behaviour, name, arity) do
+    quote do
+      test "#{unquote(name)}/#{unquote(arity)} callback" do
+        # TODO: Add meaningful test for #{unquote(name)}/#{unquote(arity)}
+        assert {:error, :not_implemented} = MyModule.unquote(name)(test_args())
+      end
+    end
+  end
+
+  def generate_property_tests(properties) do
+    for property <- properties do
+      quote do
+        property unquote("#{property.name} property") do
+          check all input <- unquote(property.generator) do
+            assert unquote(property.condition).(input)
+          end
+        end
+      end
+    end
+  end
+end
+```
+
+## Integration with External Systems
+
+Specifications enable safe integration with external systems by making assumptions explicit:
+
+```elixir
+defmodule Prismatic.Specification.External do
+  @moduledoc """
+  Specifications for external system integrations, including API contracts,
+  data format assumptions, and failure mode specifications.
+  """
+
+  @type external_spec :: %{
+    system_name: String.t(),
+    api_version: String.t(),
+    base_url: String.t(),
+    authentication: auth_spec(),
+    endpoints: [endpoint_spec()],
+    error_handling: error_spec(),
+    rate_limits: rate_limit_spec()
+  }
+
+  @type endpoint_spec :: %{
+    path: String.t(),
+    method: :get | :post | :put | :delete,
+    request_schema: map(),
+    response_schema: map(),
+    error_codes: [integer()],
+    timeout_ms: pos_integer()
+  }
+
+  def validate_external_integration(spec, actual_responses) do
+    validation_results = for response <- actual_responses do
+      validate_response_against_spec(response, spec)
+    end
+
+    successful = Enum.count(validation_results, &(&1 == :ok))
+    total = length(validation_results)
+
+    compliance_rate = successful / total
+
+    %{
+      compliance_rate: compliance_rate,
+      passing_validations: successful,
+      total_validations: total,
+      specification_drift: compliance_rate < 0.95
+    }
+  end
+
+  # Example: Shodan API specification
+  def shodan_api_spec do
+    %{
+      system_name: "Shodan",
+      api_version: "1.0",
+      base_url: "https://api.shodan.io",
+      authentication: %{type: :api_key, header: "Authorization"},
+      endpoints: [
+        %{
+          path: "/shodan/host/{ip}",
+          method: :get,
+          request_schema: %{ip: {:string, :required}},
+          response_schema: %{
+            ip: {:string, :required},
+            ports: {:array, :required, item_type: :integer},
+            hostnames: {:array, :optional, item_type: :string}
+          },
+          error_codes: [401, 404, 429, 500],
+          timeout_ms: 10_000
+        }
+      ]
+    }
+  end
+end
+```
+
 ## Related Concepts
 
 - [Typespec](@/glossary/typespec.md) -- Elixir's type specification system for static analysis

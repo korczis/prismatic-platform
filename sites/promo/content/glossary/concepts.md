@@ -424,7 +424,7 @@ Concepts connect to many foundational elements in the Prismatic Platform:
 - [Determinism](@/glossary/determinism.md) -- the concept that identical inputs always produce identical outputs
 - [Pure Function](@/glossary/pure-function.md) -- a function embodying the concepts of determinism and side-effect freedom
 - [Comprehension](@/glossary/comprehension.md) -- the cognitive process of understanding and internalizing concepts
-- [Abstraction](@/glossary/abstraction.md) -- the process of extracting common features from specific instances to form a concept
+- **Abstraction** -- the process of extracting common features from specific instances to form a concept
 
 ## See Also
 

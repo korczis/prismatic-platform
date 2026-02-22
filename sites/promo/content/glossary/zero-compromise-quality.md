@@ -421,7 +421,7 @@ The QDP elimination process is continuous: the [autoheal](@/glossary/autoheal.md
 
 - [Zero Tolerance Quality](@/glossary/zero-tolerance-quality.md) -- The enforcement aspect of zero-compromise quality
 - [Zero Warning Policy](@/glossary/zero-warning-policy.md) -- Specific policy requiring zero compilation warnings
-- [Quality Floor](@/glossary/quality-floor.md) -- The minimum acceptable quality level (100/100)
+- [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) -- The minimum acceptable quality level (100/100)
 - [Technical Debt](@/glossary/technical-debt.md) -- What zero-compromise quality prevents
 - [Test Coverage](@/glossary/test-coverage.md) -- Metric for verification completeness
 - [Verification](@/glossary/verification.md) -- The process that confirms quality standards are met

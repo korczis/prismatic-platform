@@ -5,6 +5,29 @@ weight = 39
 category = "technology"
 description = "Elixir abstraction for spawning and awaiting asynchronous computations"
 related_terms = ["genserver", "otp", "supervision-tree", "process-isolation", "beam", "supervisor"]
+complexity_level = "intermediate"
+elixir_module = true
+async_computation = true
+process_based = true
+fault_tolerant = true
+supervision_aware = true
+backpressure_support = true
+timeout_configurable = true
+memory_isolated = true
+crash_isolation = true
+patterns = ["async_await", "async_stream", "fire_and_forget", "supervised_execution"]
+concurrency_primitive = true
+short_lived_processes = true
+no_persistent_state = true
+parallel_execution = true
+platform_integration = "core"
+umbrella_apps = ["prismatic_agents", "prismatic_perimeter", "prismatic_safety", "prismatic_web"]
+task_supervisors = 4
+max_concurrency_supported = true
+ordered_unordered_results = true
+yield_await_distinction = true
+timeout_handling = "configurable"
+crash_propagation = "controllable"
 +++
 
 ## Definition and Overview
@@ -17,7 +40,7 @@ Tasks in Elixir are built on BEAM processes, inheriting all the benefits of BEAM
 
 The `Task.async_stream/3` function deserves special attention because it combines parallel execution with backpressure -- a critical capability for processing large collections without overwhelming system resources. Unlike naive parallel mapping, `async_stream` limits concurrent execution to a configurable `max_concurrency`, ensuring that the system processes work at a sustainable rate regardless of input size.
 
-Within the Prismatic Platform, the Task module is the primary mechanism for parallelizing independent operations across all 90 umbrella applications. From EASM asset discovery to quality gate execution to agent coordination, Tasks provide the concurrency primitive that enables the platform to process complex multi-step operations efficiently while maintaining OTP supervision guarantees.
+Within the Prismatic Platform, the Task module is the primary mechanism for parallelizing independent operations across all 106 umbrella applications. From EASM asset discovery to quality gate execution to agent coordination, Tasks provide the concurrency primitive that enables the platform to process complex multi-step operations efficiently while maintaining OTP supervision guarantees.
 
 ## Technical Deep Dive
 
@@ -378,6 +401,790 @@ end
 - **Using Task for long-lived processes**: Tasks are designed for short-lived computations. Processes that run indefinitely should use GenServer with proper supervision and state management.
 
 - **Not handling the {:exit, reason} case in yield**: `Task.yield` can return `{:exit, reason}` if the task crashes. Ignoring this case leads to unhandled crashes and confusing error messages.
+
+## Advanced Task Patterns
+
+Beyond basic async/await patterns, the Task module enables sophisticated concurrency patterns essential for high-performance applications.
+
+### Producer-Consumer Pattern with Task.async_stream
+
+```elixir
+defmodule PrismaticOSINT.StreamingEnrichment do
+  @moduledoc """
+  Streaming OSINT enrichment using Task.async_stream for
+  producer-consumer pattern with backpressure control.
+  """
+
+  @spec enrich_stream(Enumerable.t(), keyword()) :: Enumerable.t()
+  def enrich_stream(indicator_stream, opts \\ []) do
+    max_concurrency = Keyword.get(opts, :max_concurrency, 20)
+    timeout = Keyword.get(opts, :timeout, 30_000)
+
+    indicator_stream
+    |> Task.async_stream(
+      &enrich_single_indicator/1,
+      max_concurrency: max_concurrency,
+      timeout: timeout,
+      on_timeout: :kill_task,
+      ordered: false
+    )
+    |> Stream.filter(fn {:ok, result} -> result.status == :enriched end)
+    |> Stream.map(fn {:ok, result} -> result.data end)
+  end
+
+  defp enrich_single_indicator(indicator) do
+    with {:ok, reputation} <- fetch_reputation(indicator),
+         {:ok, geolocation} <- fetch_geolocation(indicator),
+         {:ok, threat_intel} <- fetch_threat_intel(indicator) do
+
+      enriched_data = %{
+        indicator: indicator,
+        reputation: reputation,
+        geolocation: geolocation,
+        threat_intel: threat_intel,
+        enriched_at: DateTime.utc_now()
+      }
+
+      %{status: :enriched, data: enriched_data}
+    else
+      error -> %{status: :failed, indicator: indicator, error: error}
+    end
+  end
+end
+```
+
+### Circuit Breaker with Task Supervision
+
+```elixir
+defmodule PrismaticPerimeter.CircuitBreakerTasks do
+  @moduledoc """
+  Task execution with circuit breaker pattern for fault-tolerant
+  external service integration.
+  """
+
+  use GenServer
+
+  defstruct [
+    :name,
+    :failure_threshold,
+    :success_threshold,
+    :timeout,
+    state: :closed,
+    failure_count: 0,
+    success_count: 0,
+    last_failure_time: nil
+  ]
+
+  @spec call_with_breaker(atom(), fun(), pos_integer()) ::
+    {:ok, term()} | {:error, term()} | {:circuit_open, term()}
+  def call_with_breaker(breaker_name, fun, timeout \\ 5000) do
+    case get_breaker_state(breaker_name) do
+      :closed ->
+        execute_task_with_monitoring(breaker_name, fun, timeout)
+
+      :half_open ->
+        case execute_task_with_monitoring(breaker_name, fun, timeout) do
+          {:ok, result} ->
+            record_success(breaker_name)
+            {:ok, result}
+
+          {:error, reason} ->
+            record_failure(breaker_name)
+            {:error, reason}
+        end
+
+      :open ->
+        {:circuit_open, :service_unavailable}
+    end
+  end
+
+  defp execute_task_with_monitoring(breaker_name, fun, timeout) do
+    task = Task.Supervisor.async_nolink(
+      PrismaticPerimeter.TaskSupervisor,
+      fun
+    )
+
+    case Task.yield(task, timeout) || Task.shutdown(task) do
+      {:ok, result} ->
+        record_success(breaker_name)
+        {:ok, result}
+
+      {:exit, reason} ->
+        record_failure(breaker_name)
+        {:error, {:task_crashed, reason}}
+
+      nil ->
+        record_failure(breaker_name)
+        {:error, :timeout}
+    end
+  end
+
+  defp get_breaker_state(name) do
+    GenServer.call(__MODULE__, {:get_state, name})
+  end
+
+  defp record_success(name) do
+    GenServer.cast(__MODULE__, {:record_success, name})
+  end
+
+  defp record_failure(name) do
+    GenServer.cast(__MODULE__, {:record_failure, name})
+  end
+end
+```
+
+### Task Pooling for Resource Management
+
+```elixir
+defmodule PrismaticAgents.TaskPool do
+  @moduledoc """
+  Task pooling implementation for managing expensive resources
+  like database connections or external API clients.
+  """
+
+  use GenServer
+
+  defstruct [
+    :pool_name,
+    :pool_size,
+    :supervisor_pid,
+    available_workers: [],
+    busy_workers: %{},
+    waiting_clients: :queue.new(),
+    worker_module: nil
+  ]
+
+  @spec checkout(atom(), pos_integer()) :: {:ok, pid()} | {:error, term()}
+  def checkout(pool_name, timeout \\ 5000) do
+    GenServer.call(pool_name, :checkout, timeout)
+  end
+
+  @spec checkin(atom(), pid()) :: :ok
+  def checkin(pool_name, worker_pid) do
+    GenServer.cast(pool_name, {:checkin, worker_pid})
+  end
+
+  @spec execute(atom(), fun(), pos_integer()) :: {:ok, term()} | {:error, term()}
+  def execute(pool_name, fun, timeout \\ 30_000) do
+    case checkout(pool_name, timeout) do
+      {:ok, worker_pid} ->
+        task = Task.Supervisor.async_nolink(
+          PrismaticAgents.TaskSupervisor,
+          fn ->
+            try do
+              fun.(worker_pid)
+            after
+              checkin(pool_name, worker_pid)
+            end
+          end
+        )
+
+        case Task.yield(task, timeout) || Task.shutdown(task) do
+          {:ok, result} -> {:ok, result}
+          {:exit, reason} -> {:error, {:worker_crashed, reason}}
+          nil -> {:error, :execution_timeout}
+        end
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @impl true
+  def init({pool_name, pool_size, worker_module, supervisor_pid}) do
+    # Initialize worker pool
+    workers = Enum.map(1..pool_size, fn _i ->
+      {:ok, pid} = worker_module.start_link()
+      Process.monitor(pid)
+      pid
+    end)
+
+    state = %__MODULE__{
+      pool_name: pool_name,
+      pool_size: pool_size,
+      supervisor_pid: supervisor_pid,
+      available_workers: workers,
+      worker_module: worker_module
+    }
+
+    {:ok, state}
+  end
+
+  @impl true
+  def handle_call(:checkout, from, state) do
+    case state.available_workers do
+      [worker | rest] ->
+        new_state = %{state |
+          available_workers: rest,
+          busy_workers: Map.put(state.busy_workers, worker, from)
+        }
+        {:reply, {:ok, worker}, new_state}
+
+      [] ->
+        waiting_clients = :queue.in(from, state.waiting_clients)
+        new_state = %{state | waiting_clients: waiting_clients}
+        {:noreply, new_state}
+    end
+  end
+end
+```
+
+## Performance Optimization Strategies
+
+### Task Scheduling and Resource Management
+
+```elixir
+defmodule PrismaticPerformance.TaskScheduler do
+  @moduledoc """
+  Advanced task scheduling with resource awareness and
+  performance optimization strategies.
+  """
+
+  @spec schedule_with_priority([task_spec()], keyword()) :: [result()]
+  def schedule_with_priority(task_specs, opts \\ []) do
+    # Sort tasks by priority and resource requirements
+    prioritized_tasks = sort_by_priority(task_specs)
+
+    # Determine optimal concurrency based on system resources
+    optimal_concurrency = calculate_optimal_concurrency(task_specs, opts)
+
+    # Execute with adaptive batching
+    execute_with_batching(prioritized_tasks, optimal_concurrency)
+  end
+
+  defp calculate_optimal_concurrency(task_specs, opts) do
+    base_concurrency = Keyword.get(opts, :max_concurrency, System.schedulers_online())
+
+    # Adjust based on task characteristics
+    memory_intensive_count = Enum.count(task_specs, &(&1.type == :memory_intensive))
+    io_intensive_count = Enum.count(task_specs, &(&1.type == :io_intensive))
+    cpu_intensive_count = Enum.count(task_specs, &(&1.type == :cpu_intensive))
+
+    cond do
+      memory_intensive_count > base_concurrency / 2 ->
+        max(1, div(base_concurrency, 4))  # Reduce for memory pressure
+
+      io_intensive_count > cpu_intensive_count * 2 ->
+        base_concurrency * 2  # Increase for IO-bound tasks
+
+      true ->
+        base_concurrency
+    end
+  end
+
+  defp execute_with_batching(task_specs, concurrency) do
+    task_specs
+    |> Enum.chunk_every(concurrency * 2)  # Process in batches
+    |> Enum.flat_map(fn batch ->
+      batch
+      |> Task.async_stream(
+        &execute_task_with_telemetry/1,
+        max_concurrency: concurrency,
+        timeout: 60_000,
+        on_timeout: :kill_task
+      )
+      |> Enum.map(fn
+        {:ok, result} -> result
+        {:exit, reason} -> %{status: :failed, reason: reason}
+      end)
+    end)
+  end
+
+  defp execute_task_with_telemetry(task_spec) do
+    start_time = System.monotonic_time(:millisecond)
+
+    result = task_spec.function.()
+
+    duration = System.monotonic_time(:millisecond) - start_time
+
+    :telemetry.execute(
+      [:prismatic, :task, :execution],
+      %{duration_ms: duration},
+      %{
+        task_type: task_spec.type,
+        priority: task_spec.priority,
+        status: :completed
+      }
+    )
+
+    %{
+      task_id: task_spec.id,
+      status: :completed,
+      result: result,
+      duration_ms: duration
+    }
+  end
+end
+```
+
+### Memory-Efficient Streaming
+
+```elixir
+defmodule PrismaticData.StreamingProcessor do
+  @moduledoc """
+  Memory-efficient streaming data processing using Task.async_stream
+  with adaptive batching and garbage collection management.
+  """
+
+  @spec process_large_dataset(Enumerable.t(), keyword()) :: Enumerable.t()
+  def process_large_dataset(data_stream, opts \\ []) do
+    batch_size = Keyword.get(opts, :batch_size, 1000)
+    max_concurrency = Keyword.get(opts, :max_concurrency, 10)
+
+    data_stream
+    |> Stream.chunk_every(batch_size)
+    |> Task.async_stream(
+      &process_batch_with_gc/1,
+      max_concurrency: max_concurrency,
+      timeout: :infinity,
+      ordered: false
+    )
+    |> Stream.flat_map(fn
+      {:ok, batch_results} -> batch_results
+      {:exit, _reason} -> []  # Skip failed batches
+    end)
+  end
+
+  defp process_batch_with_gc(batch) do
+    # Process batch items
+    results = Enum.map(batch, &process_single_item/1)
+
+    # Force garbage collection after processing batch
+    # to prevent memory buildup in long-running streams
+    :erlang.garbage_collect()
+
+    results
+  end
+
+  defp process_single_item(item) do
+    # Simulate complex processing that might accumulate memory
+    case heavy_computation(item) do
+      {:ok, result} ->
+        %{status: :processed, data: result, item_id: item.id}
+
+      {:error, reason} ->
+        %{status: :failed, error: reason, item_id: item.id}
+    end
+  end
+
+  defp heavy_computation(item) do
+    # Placeholder for actual computation
+    Process.sleep(10)  # Simulate work
+    {:ok, %{processed_at: DateTime.utc_now(), original: item}}
+  end
+end
+```
+
+## Integration with Prismatic Platform Components
+
+### AIAD Agent Task Coordination
+
+```elixir
+defmodule PrismaticAgents.TaskCoordination do
+  @moduledoc """
+  Coordinates task execution across multiple AIAD agents
+  with load balancing and failure recovery.
+  """
+
+  @spec coordinate_multi_agent_task(String.t(), [String.t()], map()) ::
+    {:ok, [result()]} | {:error, term()}
+  def coordinate_multi_agent_task(task_id, agent_ids, parameters) do
+    # Validate agents are available
+    available_agents = filter_available_agents(agent_ids)
+
+    if length(available_agents) < length(agent_ids) / 2 do
+      {:error, :insufficient_agents}
+    else
+      execute_coordinated_task(task_id, available_agents, parameters)
+    end
+  end
+
+  defp execute_coordinated_task(task_id, agent_ids, parameters) do
+    # Create task for each agent with shared context
+    agent_tasks = Enum.map(agent_ids, fn agent_id ->
+      Task.Supervisor.async(
+        PrismaticAgents.TaskSupervisor,
+        PrismaticAgents.Registry,
+        :execute_agent_task,
+        [agent_id, task_id, parameters]
+      )
+    end)
+
+    # Wait for all tasks with timeout
+    timeout = Map.get(parameters, :timeout, 60_000)
+
+    results = Enum.map(agent_tasks, fn task ->
+      case Task.yield(task, timeout) || Task.shutdown(task, :brutal_kill) do
+        {:ok, result} -> result
+        {:exit, reason} -> {:error, {:agent_failed, reason}}
+        nil -> {:error, :timeout}
+      end
+    end)
+
+    # Analyze results for success/failure patterns
+    {successes, failures} = Enum.split_with(results, fn
+      {:ok, _} -> true
+      _ -> false
+    end)
+
+    if length(successes) >= length(agent_ids) / 2 do
+      {:ok, Enum.map(successes, fn {:ok, result} -> result end)}
+    else
+      {:error, {:coordination_failed, failures}}
+    end
+  end
+
+  defp filter_available_agents(agent_ids) do
+    Enum.filter(agent_ids, fn agent_id ->
+      case PrismaticAgents.Registry.get_agent_health(agent_id) do
+        {:ok, :healthy} -> true
+        _ -> false
+      end
+    end)
+  end
+end
+```
+
+### Quality Gate Task Orchestration
+
+```elixir
+defmodule PrismaticSafety.QualityGates.TaskOrchestrator do
+  @moduledoc """
+  Orchestrates quality gate execution with dependency management
+  and parallel execution optimization.
+  """
+
+  @type gate_spec :: %{
+    name: atom(),
+    module: module(),
+    dependencies: [atom()],
+    timeout: pos_integer(),
+    parallel: boolean()
+  }
+
+  @spec execute_gates_with_dependencies([gate_spec()]) ::
+    {:ok, %{atom() => result()}} | {:error, term()}
+  def execute_gates_with_dependencies(gate_specs) do
+    dependency_graph = build_dependency_graph(gate_specs)
+    execution_plan = create_execution_plan(dependency_graph)
+
+    execute_plan(execution_plan, gate_specs)
+  end
+
+  defp build_dependency_graph(gate_specs) do
+    Enum.reduce(gate_specs, %{}, fn spec, graph ->
+      Map.put(graph, spec.name, spec.dependencies)
+    end)
+  end
+
+  defp create_execution_plan(dependency_graph) do
+    # Topological sort to determine execution order
+    sorted = topological_sort(dependency_graph)
+
+    # Group gates that can run in parallel
+    Enum.reduce(sorted, [], fn gate_name, acc ->
+      case find_parallel_group(acc, gate_name, dependency_graph) do
+        nil -> acc ++ [[gate_name]]
+        group_index ->
+          List.update_at(acc, group_index, &(&1 ++ [gate_name]))
+      end
+    end)
+  end
+
+  defp execute_plan(execution_plan, gate_specs) do
+    gate_map = Map.new(gate_specs, fn spec -> {spec.name, spec} end)
+
+    Enum.reduce_while(execution_plan, {:ok, %{}}, fn parallel_group, {:ok, results} ->
+      case execute_parallel_group(parallel_group, gate_map, results) do
+        {:ok, group_results} ->
+          {:cont, {:ok, Map.merge(results, group_results)}}
+
+        {:error, reason} ->
+          {:halt, {:error, reason}}
+      end
+    end)
+  end
+
+  defp execute_parallel_group(gate_names, gate_map, previous_results) do
+    tasks = Enum.map(gate_names, fn gate_name ->
+      gate_spec = Map.fetch!(gate_map, gate_name)
+
+      Task.Supervisor.async(
+        PrismaticSafety.TaskSupervisor,
+        fn ->
+          # Pass previous results as context
+          context = Map.take(previous_results, gate_spec.dependencies)
+          execute_single_gate(gate_spec, context)
+        end
+      )
+    end)
+
+    # Wait for all parallel tasks
+    task_results = Task.await_many(tasks, 300_000)
+
+    # Build results map
+    gate_results =
+      gate_names
+      |> Enum.zip(task_results)
+      |> Map.new()
+
+    {:ok, gate_results}
+  rescue
+    e in Task.Error ->
+      {:error, {:parallel_execution_failed, Exception.message(e)}}
+  end
+
+  defp execute_single_gate(gate_spec, context) do
+    start_time = System.monotonic_time(:millisecond)
+
+    result = gate_spec.module.check(context)
+
+    duration = System.monotonic_time(:millisecond) - start_time
+
+    :telemetry.execute(
+      [:prismatic, :quality_gates, :gate_executed],
+      %{duration_ms: duration},
+      %{gate: gate_spec.name, status: result.status}
+    )
+
+    Map.put(result, :duration_ms, duration)
+  end
+end
+```
+
+## Task Monitoring and Observability
+
+### Comprehensive Task Telemetry
+
+```elixir
+defmodule PrismaticObservability.TaskTelemetry do
+  @moduledoc """
+  Comprehensive telemetry system for Task monitoring and observability.
+  """
+
+  @spec setup_task_telemetry() :: :ok
+  def setup_task_telemetry do
+    # Attach telemetry handlers for task lifecycle events
+    :telemetry.attach_many(
+      "task-telemetry",
+      [
+        [:task, :start],
+        [:task, :stop],
+        [:task, :error],
+        [:task_supervisor, :start_child],
+        [:task_supervisor, :terminate_child]
+      ],
+      &handle_task_event/4,
+      %{}
+    )
+  end
+
+  defp handle_task_event(event, measurements, metadata, _config) do
+    case event do
+      [:task, :start] ->
+        track_task_start(measurements, metadata)
+
+      [:task, :stop] ->
+        track_task_completion(measurements, metadata)
+
+      [:task, :error] ->
+        track_task_failure(measurements, metadata)
+
+      [:task_supervisor, :start_child] ->
+        track_supervisor_spawn(measurements, metadata)
+
+      [:task_supervisor, :terminate_child] ->
+        track_supervisor_termination(measurements, metadata)
+    end
+  end
+
+  defp track_task_start(measurements, metadata) do
+    PrismaticMetrics.increment_counter(
+      "prismatic.tasks.started.total",
+      %{
+        supervisor: metadata[:supervisor] || "unknown",
+        task_type: metadata[:task_type] || "unknown"
+      }
+    )
+  end
+
+  defp track_task_completion(measurements, metadata) do
+    duration_ms = measurements[:duration_ms] || 0
+
+    PrismaticMetrics.record_histogram(
+      "prismatic.tasks.duration_ms",
+      duration_ms,
+      %{
+        supervisor: metadata[:supervisor] || "unknown",
+        task_type: metadata[:task_type] || "unknown",
+        status: "completed"
+      }
+    )
+  end
+
+  defp track_task_failure(measurements, metadata) do
+    PrismaticMetrics.increment_counter(
+      "prismatic.tasks.failed.total",
+      %{
+        supervisor: metadata[:supervisor] || "unknown",
+        task_type: metadata[:task_type] || "unknown",
+        reason: metadata[:reason] || "unknown"
+      }
+    )
+  end
+end
+```
+
+### Task Health Monitoring
+
+```elixir
+defmodule PrismaticHealth.TaskMonitor do
+  @moduledoc """
+  Health monitoring for Task supervisors and execution patterns.
+  """
+
+  use GenServer
+
+  defstruct [
+    supervisor_stats: %{},
+    task_patterns: %{},
+    anomaly_detector: nil,
+    alert_thresholds: %{}
+  ]
+
+  @spec start_link(keyword()) :: GenServer.on_start()
+  def start_link(opts) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+
+  @spec get_supervisor_health(atom()) :: %{atom() => term()}
+  def get_supervisor_health(supervisor_name) do
+    GenServer.call(__MODULE__, {:get_health, supervisor_name})
+  end
+
+  @impl true
+  def init(opts) do
+    # Setup periodic health checks
+    :timer.send_interval(30_000, :collect_stats)
+
+    # Setup anomaly detection
+    anomaly_detector = initialize_anomaly_detector(opts)
+
+    state = %__MODULE__{
+      anomaly_detector: anomaly_detector,
+      alert_thresholds: %{
+        max_failure_rate: 0.1,  # 10% failure rate threshold
+        max_avg_duration_ms: 30_000,  # 30 second average duration
+        min_throughput_per_min: 1  # Minimum 1 task per minute
+      }
+    }
+
+    {:ok, state}
+  end
+
+  @impl true
+  def handle_info(:collect_stats, state) do
+    # Collect stats from all known Task supervisors
+    supervisors = [
+      PrismaticAgents.TaskSupervisor,
+      PrismaticPerimeter.TaskSupervisor,
+      PrismaticSafety.TaskSupervisor,
+      PrismaticWeb.TaskSupervisor
+    ]
+
+    new_stats = Enum.reduce(supervisors, %{}, fn supervisor, acc ->
+      stats = collect_supervisor_stats(supervisor)
+      Map.put(acc, supervisor, stats)
+    end)
+
+    # Detect anomalies and send alerts if necessary
+    anomalies = detect_anomalies(new_stats, state.alert_thresholds)
+    if not Enum.empty?(anomalies) do
+      send_health_alerts(anomalies)
+    end
+
+    new_state = %{state | supervisor_stats: new_stats}
+    {:noreply, new_state}
+  end
+
+  defp collect_supervisor_stats(supervisor) do
+    try do
+      children = Supervisor.which_children(supervisor)
+      active_count = length(children)
+
+      %{
+        active_tasks: active_count,
+        collected_at: DateTime.utc_now(),
+        supervisor_status: :healthy
+      }
+    rescue
+      _ -> %{
+        active_tasks: 0,
+        collected_at: DateTime.utc_now(),
+        supervisor_status: :unhealthy
+      }
+    end
+  end
+
+  defp detect_anomalies(stats, thresholds) do
+    Enum.flat_map(stats, fn {supervisor, supervisor_stats} ->
+      check_supervisor_health(supervisor, supervisor_stats, thresholds)
+    end)
+  end
+end
+```
+
+## Error Recovery and Resilience Patterns
+
+### Exponential Backoff with Tasks
+
+```elixir
+defmodule PrismaticResilience.RetryableTask do
+  @moduledoc """
+  Retryable task execution with exponential backoff and circuit breaking.
+  """
+
+  @spec execute_with_retry(fun(), keyword()) :: {:ok, term()} | {:error, term()}
+  def execute_with_retry(fun, opts \\ []) do
+    max_retries = Keyword.get(opts, :max_retries, 3)
+    base_delay_ms = Keyword.get(opts, :base_delay_ms, 1000)
+    max_delay_ms = Keyword.get(opts, :max_delay_ms, 30_000)
+
+    execute_with_backoff(fun, 0, max_retries, base_delay_ms, max_delay_ms)
+  end
+
+  defp execute_with_backoff(fun, attempt, max_retries, base_delay, max_delay) do
+    task = Task.Supervisor.async_nolink(
+      PrismaticResilience.TaskSupervisor,
+      fun
+    )
+
+    case Task.yield(task, 30_000) || Task.shutdown(task) do
+      {:ok, result} ->
+        {:ok, result}
+
+      {:exit, reason} when attempt < max_retries ->
+        # Calculate exponential backoff delay
+        delay = min(base_delay * :math.pow(2, attempt), max_delay)
+
+        :telemetry.execute(
+          [:prismatic, :task, :retry],
+          %{attempt: attempt, delay_ms: delay},
+          %{reason: reason}
+        )
+
+        Process.sleep(trunc(delay))
+        execute_with_backoff(fun, attempt + 1, max_retries, base_delay, max_delay)
+
+      {:exit, reason} ->
+        {:error, {:max_retries_exceeded, reason}}
+
+      nil ->
+        {:error, :timeout}
+    end
+  end
+end
+```
 
 ## Related Concepts
 

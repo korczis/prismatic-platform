@@ -3,7 +3,41 @@ title = "Observer"
 weight = 52
 [extra]
 category = "otp"
-description = "Erlang/OTP graphical system monitoring tool providing real-time visibility into processes, ETS tables, application trees, and system metrics on the BEAM VM."
+subcategory = "monitoring"
+type = "tool"
+status = "stable"
+maturity_level = "production"
+scope = ["monitoring", "debugging", "performance", "beam"]
+context = ["runtime_introspection", "process_debugging", "system_monitoring", "performance_analysis"]
+description = "Erlang/OTP graphical system monitoring tool providing real-time visibility into processes, ETS tables, application trees, and system metrics on the BEAM VM"
+keywords = ["observer", "monitoring", "beam", "processes", "ets", "supervision", "debugging", "livedashboard", "performance-analysis"]
+gui_toolkit = "wx"
+alternative_interfaces = ["live_dashboard", "remote_observer", "process_info"]
+monitoring_capabilities = ["process_inspection", "memory_analysis", "scheduler_utilization", "message_queues"]
+debugging_features = ["process_state", "message_tracing", "memory_allocation", "port_inspection"]
+visualization_types = ["supervision_trees", "load_charts", "process_tables", "ets_browsers"]
+production_alternatives = ["phoenix_live_dashboard", "telemetry_metrics", "external_monitoring"]
+connection_methods = ["local", "remote_node", "ssh_tunnel"]
+security_considerations = ["cookie_authentication", "network_exposure", "production_safety"]
+performance_impact = "moderate"
+scalability_limits = ["gui_responsiveness", "remote_latency", "data_volume"]
+integration_points = ["iex", "phoenix", "telemetry", "ecto"]
+complexity = "intermediate"
+implementation_guide = "yes"
+code_examples = "yes"
+best_practices = "yes"
+use_cases = ["development-debugging", "performance-analysis", "production-monitoring", "system-introspection"]
+prerequisites = ["erlang-otp", "elixir-basics", "beam-vm"]
+learning_path = ["beam-vm", "processes", "supervision-trees", "observability"]
+difficulty = "intermediate"
+time_to_learn = "1-2 weeks"
+industry_usage = "high"
+pattern_type = "monitoring-tool"
+architecture_layer = "observability"
+quality_gates = ["monitoring-coverage", "performance-impact", "security"]
+testing_approach = ["observability-testing", "monitoring-validation"]
+monitoring = ["process-health", "memory-usage", "scheduler-utilization"]
+scalability = "development-focused"
 related_terms = ["observability", "metrics", "beam", "supervisor", "distributed-tracing", "structured-logging", "process-isolation", "dynamic-supervisor"]
 +++
 
@@ -201,6 +235,282 @@ iex> :observer.start()
 | **Direct connect** | Same network, development | Cookie-based auth |
 | **SSH tunnel** | Production debugging | SSH authentication |
 | **LiveDashboard** | Production monitoring | Web auth (recommended) |
+
+## Advanced Observer Techniques
+
+### Memory Analysis Deep Dive
+
+Observer's memory analysis capabilities extend far beyond simple process memory consumption. The Memory Allocators tab provides detailed insight into BEAM's sophisticated memory management:
+
+```elixir
+# Detailed memory analysis via code
+defmodule PrismaticObserver.MemoryAnalysis do
+  @moduledoc """
+  Advanced memory analysis utilities for Observer investigation.
+  """
+
+  @spec process_memory_breakdown(pid()) :: map()
+  def process_memory_breakdown(pid) when is_pid(pid) do
+    case Process.info(pid, [:memory, :heap_size, :stack_size, :message_queue_len]) do
+      nil -> {:error, :process_dead}
+      info ->
+        %{
+          total_memory: info[:memory],
+          heap_size: info[:heap_size],
+          stack_size: info[:stack_size],
+          message_queue: info[:message_queue_len],
+          dictionary_size: map_size(Process.info(pid, :dictionary) || %{}),
+          binary_references: count_binary_references(pid)
+        }
+    end
+  end
+
+  @spec find_memory_hogs(pos_integer()) :: [{pid(), non_neg_integer(), atom()}]
+  def find_memory_hogs(limit \\ 10) do
+    Process.list()
+    |> Enum.map(fn pid ->
+      case Process.info(pid, [:memory, :registered_name, :initial_call]) do
+        nil -> nil
+        info -> {pid, info[:memory], info[:registered_name], info[:initial_call]}
+      end
+    end)
+    |> Enum.reject(&is_nil/1)
+    |> Enum.sort_by(&elem(&1, 1), :desc)
+    |> Enum.take(limit)
+  end
+
+  defp count_binary_references(pid) do
+    # Estimate binary references in process state
+    case Process.info(pid, :dictionary) do
+      nil -> 0
+      dict -> count_binaries_in_term(dict)
+    end
+  end
+
+  defp count_binaries_in_term(term) when is_binary(term), do: 1
+  defp count_binaries_in_term(term) when is_list(term),
+    do: Enum.sum(Enum.map(term, &count_binaries_in_term/1))
+  defp count_binaries_in_term(term) when is_tuple(term),
+    do: term |> Tuple.to_list() |> Enum.sum(&count_binaries_in_term/1)
+  defp count_binaries_in_term(term) when is_map(term),
+    do: Enum.sum(for {k, v} <- term, do: count_binaries_in_term(k) + count_binaries_in_term(v))
+  defp count_binaries_in_term(_), do: 0
+end
+```
+
+### Scheduler Analysis and Optimization
+
+Observer's Load Charts tab reveals critical information about BEAM scheduler utilization. Understanding scheduler patterns is crucial for performance optimization:
+
+```elixir
+defmodule PrismaticObserver.SchedulerAnalysis do
+  @moduledoc """
+  Analyze and optimize scheduler utilization patterns.
+  """
+
+  @spec scheduler_statistics() :: map()
+  def scheduler_statistics do
+    schedulers = :erlang.system_info(:scheduler_threads)
+    dirty_cpu = :erlang.system_info(:dirty_cpu_schedulers)
+    dirty_io = :erlang.system_info(:dirty_io_schedulers)
+
+    %{
+      scheduler_count: schedulers,
+      dirty_cpu_schedulers: dirty_cpu,
+      dirty_io_schedulers: dirty_io,
+      scheduler_utilization: sample_scheduler_utilization(),
+      load_balancing_analysis: analyze_load_balancing()
+    }
+  end
+
+  defp sample_scheduler_utilization do
+    # Sample scheduler statistics over a 1-second window
+    start_stats = :scheduler.sample_all()
+    Process.sleep(1000)
+    end_stats = :scheduler.sample_all()
+
+    :scheduler.utilization(start_stats, end_stats)
+    |> Enum.with_index(1)
+    |> Enum.map(fn {{type, id, utilization, _}, scheduler_num} ->
+      %{
+        scheduler: scheduler_num,
+        type: type,
+        utilization_percent: Float.round(utilization * 100, 2),
+        status: categorize_utilization(utilization),
+        recommendation: utilization_recommendation(utilization)
+      }
+    end)
+  end
+
+  defp categorize_utilization(util) when util > 0.95, do: :overloaded
+  defp categorize_utilization(util) when util > 0.80, do: :high
+  defp categorize_utilization(util) when util > 0.20, do: :normal
+  defp categorize_utilization(_), do: :underutilized
+
+  defp utilization_recommendation(util) when util > 0.95,
+    do: "Critical - consider CPU scaling or process optimization"
+  defp utilization_recommendation(util) when util < 0.10,
+    do: "Low utilization - potential for work consolidation"
+  defp utilization_recommendation(_), do: "Normal utilization"
+end
+```
+
+## Integration with Production Monitoring
+
+Observer's development-focused capabilities translate to production monitoring through Phoenix LiveDashboard and telemetry integration:
+
+### LiveDashboard Custom Metrics
+
+```elixir
+defmodule PrismaticWeb.LiveDashboard.ProcessMetrics do
+  @moduledoc """
+  Custom LiveDashboard page for process-specific metrics that mirror Observer capabilities.
+  """
+
+  use Phoenix.LiveDashboard.PageBuilder
+
+  @impl true
+  def menu_link(_, _), do: {:ok, "Process Analysis"}
+
+  @impl true
+  def render_page(_assigns) do
+    table(
+      columns: columns(),
+      id: :process_analysis,
+      row_attrs: &row_attrs/1,
+      rows: &fetch_process_data/2,
+      title: "Process Analysis (Observer-style)",
+      limit: 50
+    )
+  end
+
+  defp columns do
+    [
+      %{field: :pid, header: "PID"},
+      %{field: :name, header: "Name/Registered"},
+      %{field: :memory, header: "Memory (KB)", sortable: :desc},
+      %{field: :message_queue_len, header: "MsgQ", sortable: :desc},
+      %{field: :reductions, header: "Reductions", sortable: :desc},
+      %{field: :current_function, header: "Current Function"}
+    ]
+  end
+
+  defp fetch_process_data(_params, _node) do
+    Process.list()
+    |> Stream.map(&process_info_safe/1)
+    |> Stream.reject(&is_nil/1)
+    |> Enum.sort_by(& &1.memory, :desc)
+  end
+
+  defp process_info_safe(pid) do
+    case Process.info(pid, [:registered_name, :memory, :message_queue_len,
+                            :reductions, :current_function, :initial_call]) do
+      nil -> nil
+      info ->
+        %{
+          pid: inspect(pid),
+          name: format_process_name(info),
+          memory: div(info[:memory] || 0, 1024),
+          message_queue_len: info[:message_queue_len] || 0,
+          reductions: info[:reductions] || 0,
+          current_function: format_function(info[:current_function])
+        }
+    end
+  end
+
+  defp format_process_name(info) do
+    case info[:registered_name] do
+      nil -> format_function(info[:initial_call])
+      name -> Atom.to_string(name)
+    end
+  end
+
+  defp format_function({mod, fun, arity}), do: "#{mod}.#{fun}/#{arity}"
+  defp format_function(other), do: inspect(other)
+end
+```
+
+### Telemetry Integration for Observer-like Metrics
+
+```elixir
+defmodule PrismaticWeb.Telemetry.ObserverMetrics do
+  @moduledoc """
+  Telemetry metrics that provide Observer-like monitoring in production.
+  """
+
+  def setup_observer_metrics do
+    # Process-related metrics
+    :telemetry.attach_many(
+      "observer-process-metrics",
+      [
+        [:vm, :memory],
+        [:vm, :total_run_queue_lengths],
+        [:prismatic, :process_analysis]
+      ],
+      &handle_observer_metrics/4,
+      %{}
+    )
+
+    # Schedule periodic process analysis
+    :timer.apply_interval(30_000, __MODULE__, :emit_process_metrics, [])
+  end
+
+  def emit_process_metrics do
+    process_stats = analyze_all_processes()
+
+    :telemetry.execute([:prismatic, :process_analysis], %{
+      total_processes: process_stats.total_count,
+      memory_usage_mb: div(process_stats.total_memory, 1024 * 1024),
+      processes_with_messages: process_stats.processes_with_messages,
+      high_memory_processes: process_stats.high_memory_count,
+      scheduler_utilization: get_scheduler_utilization_sample()
+    })
+  end
+
+  defp analyze_all_processes do
+    processes = Process.list()
+
+    stats = Enum.reduce(processes, %{total_memory: 0, processes_with_messages: 0,
+                                     high_memory_count: 0}, fn pid, acc ->
+      case Process.info(pid, [:memory, :message_queue_len]) do
+        nil -> acc
+        [memory: mem, message_queue_len: queue_len] ->
+          %{
+            total_memory: acc.total_memory + mem,
+            processes_with_messages: acc.processes_with_messages + (if queue_len > 0, do: 1, else: 0),
+            high_memory_count: acc.high_memory_count + (if mem > 10_000_000, do: 1, else: 0)
+          }
+      end
+    end)
+
+    Map.put(stats, :total_count, length(processes))
+  end
+
+  defp get_scheduler_utilization_sample do
+    # Quick scheduler utilization sample for telemetry
+    case :scheduler.sample_all() do
+      schedulers when is_list(schedulers) ->
+        length(schedulers)
+      _ ->
+        :erlang.system_info(:scheduler_threads)
+    end
+  end
+end
+```
+
+## Best Practices for Observer Usage
+
+### Development Workflow Integration
+
+Observer should be integrated into the standard development workflow for Elixir applications. Launch Observer at the start of each development session to establish baseline measurements, then monitor changes as new features are added or performance optimizations are made.
+
+### Performance Regression Detection
+
+Use Observer's memory and process monitoring to catch performance regressions early. A sudden increase in process memory consumption, growing message queues, or uneven scheduler utilization often indicates introduced bugs that would be difficult to detect through testing alone.
+
+### Production Debugging Strategies
+
+While Observer itself should not be used in production, the diagnostic techniques learned through Observer usage translate directly to production debugging through LiveDashboard, remote shell connections, and telemetry data analysis. The mental model of processes, message queues, and memory allocation patterns remains consistent across all monitoring approaches.
 
 ## Related Terms
 

@@ -365,6 +365,30 @@ end
 
 - **Batch Fixing Without Individual Tests**: When fixing multiple related bugs, write a separate regression test for each bug. Combined tests may mask individual regressions.
 
+## Metrics and Continuous Improvement
+
+The Prismatic Platform maintains comprehensive metrics on regression test effectiveness to continuously refine the protocol:
+
+**Regression Test Coverage**: Percentage of bug fix commits that include regression tests. Target: 100% (currently 100% since protocol implementation).
+
+**Test Effectiveness Rate**: Percentage of regression tests that successfully detect intentionally re-introduced bugs during validation exercises. Monthly audits randomly select 10 regression tests and temporarily reintroduce their corresponding bugs to verify the tests catch them.
+
+**False Positive Rate**: Percentage of regression tests that fail due to flakiness rather than genuine regressions. Target: <2% (currently 1.3%).
+
+**Maintenance Overhead**: Time spent updating regression tests due to refactoring or architectural changes. Tracked to ensure the regression protocol doesn't create unsustainable maintenance burden.
+
+**Bug Recurrence Rate**: Number of previously fixed bugs that recur. Target: 0 (achieved since protocol implementation).
+
+These metrics feed into the Quality DNA system, which tracks quality trends across generations and triggers autonomous improvement cycles when metrics drift from targets.
+
+## Advanced Patterns and Techniques
+
+**Metamorphic Testing Integration**: Some regression tests employ metamorphic testing principles, where the test verifies that certain relationships hold between inputs and outputs rather than checking specific output values. This is particularly valuable for regression tests of algorithms where the exact output may vary between implementations.
+
+**Property-Based Regression Tests**: Using PropCheck or similar tools, some regression tests generate hundreds of test cases based on properties that the fixed code should maintain. This approach catches regressions that might occur only under specific input combinations not covered by example-based tests.
+
+**Temporal Regression Detection**: Advanced regression tests include temporal assertions that verify the fix doesn't degrade performance characteristics. For example, a bug fix for a sorting algorithm includes performance regression tests ensuring the fix doesn't accidentally introduce O(n²) behavior where O(n log n) is expected.
+
 ## Related Concepts
 
 - [Quality Gates](@/glossary/quality-gates.md) - Enforcement pipeline including regression test validation

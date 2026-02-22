@@ -30,6 +30,12 @@ Phoenix occupies a unique position in the web framework landscape. Most modern w
 
 The framework's connection handling architecture fundamentally differs from thread-pool-based servers. Where a traditional server allocates one OS thread per connection (limiting concurrency to thousands), Phoenix allocates one BEAM process per connection (enabling concurrency of millions). Each process consumes approximately 2-3KB of memory, compared to megabytes per thread in JVM or .NET servers. This means a Phoenix application can maintain hundreds of thousands of simultaneous WebSocket connections on commodity hardware without specialized infrastructure.
 
+**Performance Characteristics in Production**: The Prismatic Platform, built entirely on Phoenix, demonstrates these capabilities in practice. The platform serves multiple applications from a single Phoenix umbrella app: the main web dashboard (PrismaticWeb), API gateway (PrismaticAPI), and external attack surface management interface (PrismaticPerimeter). Under typical load, the platform achieves sub-100ms server-side render times for LiveView pages, handles concurrent OSINT queries across 120+ providers without blocking, and maintains real-time WebSocket connections for dashboard updates.
+
+**Real-time Architecture Advantages**: Phoenix's real-time capabilities extend beyond WebSockets. The framework's PubSub system enables applications to broadcast events across multiple server nodes without additional infrastructure. When a security rating changes in the Perimeter application, the update propagates in real-time to any connected dashboards across the entire cluster. This distributed real-time capability would require complex external message brokers (Redis, RabbitMQ) in most other frameworks but is native in Phoenix.
+
+**Fault Tolerance in Practice**: Phoenix applications inherit the BEAM's "let it crash" philosophy, where individual request processes fail fast and are automatically restarted by supervisors. If a single OSINT provider query crashes due to malformed data, only that specific query process fails -- the web server, other concurrent queries, and user sessions remain unaffected. This isolation prevents cascading failures that plague thread-based servers where a single bad request can corrupt shared state.
+
 | Characteristic | Phoenix | Rails | Django | Express | Go (net/http) |
 |---------------|---------|-------|--------|---------|---------------|
 | **Language** | Elixir | Ruby | Python | JavaScript | Go |

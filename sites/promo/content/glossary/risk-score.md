@@ -182,15 +182,104 @@ This probabilistic approach is particularly valuable for due diligence, where a 
 
 ## Due Diligence Application
 
-Risk scores in the due diligence context serve a specific purpose: enabling informed decisions about business relationships (acquisitions, partnerships, vendor selection) by quantifying the target's external security posture. The due diligence use case imposes additional requirements beyond standard security monitoring:
+Risk scores in the due diligence context serve a specific purpose: enabling informed decisions about business relationships (acquisitions, partnerships, vendor selection) by quantifying the target's external security posture. The due diligence use case imposes additional requirements beyond standard security monitoring and creates a distinct analytical framework.
 
-| Requirement | Implementation | Rationale |
-|-------------|---------------|-----------|
-| **Point-in-time snapshot** | Scores computed from evidence gathered within a defined assessment window | Due diligence conclusions must reference a specific date |
-| **Comparative benchmarking** | Scores include industry percentile ranking | "Grade C" means different things in different industries |
-| **Trend analysis** | Historical score trajectory over available data points | Improving or degrading posture matters for risk assessment |
-| **Finding materiality** | Risk findings classified by materiality (critical/major/minor) | Not all findings are material to a business decision |
-| **Remediation cost estimation** | Findings include estimated effort to remediate | Informs negotiation and due diligence valuation adjustments |
+| Requirement | Implementation | Rationale | Technical Details |
+|-------------|---------------|-----------|-------------------|
+| **Point-in-time snapshot** | Scores computed from evidence gathered within a defined assessment window | Due diligence conclusions must reference a specific date | Evidence collection period typically 7-14 days for comprehensive coverage |
+| **Comparative benchmarking** | Scores include industry percentile ranking | "Grade C" means different things in different industries | Industry classification via NAICS codes, peer scoring distributions |
+| **Trend analysis** | Historical score trajectory over available data points | Improving or degrading posture matters for risk assessment | Minimum 90-day lookback where data available, trend confidence intervals |
+| **Finding materiality** | Risk findings classified by materiality (critical/major/minor) | Not all findings are material to a business decision | CVSS-derived impact scoring with business context weighting |
+| **Remediation cost estimation** | Findings include estimated effort to remediate | Informs negotiation and due diligence valuation adjustments | Cost models based on finding type, organizational size, and complexity |
+
+### Advanced Due Diligence Analytics
+
+The platform provides specialized analytical capabilities for high-stakes due diligence scenarios:
+
+```elixir
+defmodule PrismaticPerimeter.DueDiligence do
+  @moduledoc """
+  Specialized risk scoring for merger & acquisition due diligence.
+  Provides point-in-time snapshots with industry benchmarking.
+  """
+
+  @type assessment_report :: %{
+    target_organization: String.t(),
+    assessment_period: {Date.t(), Date.t()},
+    overall_score: risk_score(),
+    industry_benchmark: industry_comparison(),
+    trend_analysis: trend_summary(),
+    material_findings: [material_finding()],
+    remediation_roadmap: remediation_plan()
+  }
+
+  def comprehensive_assessment(organization_id, industry_naics, assessment_window_days \\ 14) do
+    assessment_period = {
+      Date.add(Date.utc_today(), -assessment_window_days),
+      Date.utc_today()
+    }
+
+    with {:ok, assets} <- discover_target_assets(organization_id, assessment_period),
+         {:ok, findings} <- comprehensive_scan(assets, assessment_period),
+         {:ok, scores} <- compute_asset_scores(findings),
+         {:ok, benchmark} <- industry_benchmark_analysis(scores, industry_naics),
+         {:ok, trends} <- historical_trend_analysis(organization_id, 90),
+         {:ok, material} <- classify_material_findings(findings, organization_size(organization_id)),
+         {:ok, roadmap} <- generate_remediation_roadmap(material) do
+
+      {:ok, %{
+        target_organization: organization_id,
+        assessment_period: assessment_period,
+        overall_score: aggregate_scores(scores),
+        industry_benchmark: benchmark,
+        trend_analysis: trends,
+        material_findings: material,
+        remediation_roadmap: roadmap,
+        generated_at: DateTime.utc_now()
+      }}
+    end
+  end
+
+  defp industry_benchmark_analysis(target_scores, naics_code) do
+    # Query historical assessments for same industry
+    industry_scores = PrismaticStorage.query_industry_scores(naics_code, last_12_months: true)
+
+    percentile = calculate_percentile(target_scores.overall, industry_scores)
+
+    {:ok, %{
+      industry_naics: naics_code,
+      target_percentile: percentile,
+      industry_median: Enum.median(industry_scores),
+      industry_quartiles: quartiles(industry_scores),
+      peer_count: length(industry_scores)
+    }}
+  end
+end
+```
+
+### Materiality Classification Framework
+
+Due diligence assessments distinguish between findings that are material to business decisions and those that represent routine security hygiene:
+
+**Critical (Business-Blocking)**:
+- Exposed databases containing personal data
+- Active exploitation indicators in threat intelligence
+- Critical infrastructure vulnerabilities (scoring CVSS >= 9.0)
+- Certificate expiration within transaction timeline
+
+**Major (Affects Valuation)**:
+- Significant cryptographic weaknesses (weak TLS, expired certs)
+- Unpatched vulnerabilities with public exploits
+- Open services on critical business applications
+- Regulatory compliance gaps (GDPR, SOX, etc.)
+
+**Minor (Monitoring Required)**:
+- Information disclosure (server banners, debug pages)
+- Missing security headers
+- Outdated software versions without active exploits
+- DNS configuration improvements
+
+This classification directly informs deal structuring: critical findings may block transactions or require escrow holdbacks, major findings affect valuation negotiations, and minor findings become part of integration planning.
 
 ## Relationship to Confidence Scoring
 
@@ -210,14 +299,83 @@ Every risk score carries a confidence score. The risk score says "this port is d
 
 [Epistemic robustness](@/glossary/epistemic-robustness.md) measures how well a risk score withstands adversarial challenge. A risk score is epistemically robust if it would survive [Red Team](@/glossary/red-team.md) epistemic attacks: truth distortion, confidence manipulation, signal poisoning, drift induction, and salience hijacking.
 
+### Robustness Validation Framework
+
+The platform implements a multi-layered validation system to ensure risk scores maintain epistemic integrity even under adversarial conditions:
+
+```elixir
+defmodule PrismaticPerimeter.EpistemicValidation do
+  @moduledoc """
+  Validates risk score epistemic robustness through Blue Team defensive protocols.
+  Implements multi-layer verification against the 5 epistemic attack primitives.
+  """
+
+  @attack_primitives [
+    :truth_distortion,      # Manipulating source data to skew risk perception
+    :confidence_manipulation, # Artificially inflating/deflating certainty levels
+    :signal_poisoning,      # Injecting false signals into evidence streams
+    :drift_induction,       # Gradually shifting baselines through persistent manipulation
+    :salience_hijacking     # Redirecting attention to irrelevant or manufactured findings
+  ]
+
+  def validate_robustness(risk_score, evidence_chain) do
+    validation_results =
+      @attack_primitives
+      |> Enum.map(fn primitive ->
+        {primitive, test_resistance(risk_score, evidence_chain, primitive)}
+      end)
+      |> Enum.into(%{})
+
+    overall_robustness = compute_robustness_score(validation_results)
+
+    {overall_robustness, validation_results}
+  end
+
+  defp test_resistance(risk_score, evidence_chain, :truth_distortion) do
+    # Test how score changes if individual evidence items are perturbed
+    perturbation_tests =
+      evidence_chain
+      |> Enum.map(fn evidence ->
+        perturbed_score = compute_with_perturbed_evidence(evidence, risk_score)
+        abs(perturbed_score.score - risk_score.score)
+      end)
+
+    max_deviation = Enum.max(perturbation_tests)
+    %{resistance: 1.0 - (max_deviation / 100), max_deviation: max_deviation}
+  end
+
+  defp test_resistance(risk_score, evidence_chain, :signal_poisoning) do
+    # Test robustness against additional false signals
+    false_signals = generate_adversarial_signals(evidence_chain)
+    poisoned_score = compute_with_additional_evidence(risk_score, false_signals)
+
+    deviation = abs(poisoned_score.score - risk_score.score)
+    %{resistance: 1.0 - (deviation / 100), signal_impact: deviation}
+  end
+end
+```
+
 The [Blue Team](@/glossary/blue-team.md) continuously validates risk score robustness through:
 
-- **Signal aggregation**: Verifying that multiple independent sources support each finding
-- **Drift detection**: Monitoring for gradual, sub-threshold changes that could manipulate scores
-- **Authentication boundary monitoring**: Ensuring that data sources have not been compromised
-- **Evidence synthesis**: Producing structured evidence artifacts rather than simple alert-based assessments
+- **Signal aggregation**: Verifying that multiple independent sources support each finding, cross-correlating findings across Shodan, Censys, and GreyNoise to detect inconsistencies
+- **Drift detection**: Monitoring for gradual, sub-threshold changes that could manipulate scores, using statistical process control to identify baseline shifts
+- **Authentication boundary monitoring**: Ensuring that data sources have not been compromised by validating API responses, checking for unexpected data patterns, and monitoring source health metrics
+- **Evidence synthesis**: Producing structured evidence artifacts rather than simple alert-based assessments, maintaining full audit trails from raw scan data to final scores
+- **Cross-temporal validation**: Comparing risk score stability across multiple assessment windows to identify manipulation attempts
+- **Source correlation analysis**: Detecting when supposedly independent sources produce suspiciously similar results, indicating potential compromise or coordination
 
-Risk scores that fail epistemic robustness checks are flagged with reduced confidence and routed to [Purple Team](@/glossary/purple-team.md) for synthesis and verification before being published.
+### Robustness Thresholds and Actions
+
+Risk scores that fail epistemic robustness checks are subject to graduated response protocols:
+
+| Robustness Score | Action | Authority | Timeline |
+|------------------|--------|-----------|----------|
+| **0.90-1.00** | Publish normally | Automated | Real-time |
+| **0.75-0.89** | Publish with robustness warning | Blue Team | 1-4 hours |
+| **0.60-0.74** | Hold for Purple Team synthesis | Purple Team | 4-24 hours |
+| **Below 0.60** | Quarantine pending investigation | Red-Blue-Purple Triad | Manual review |
+
+Risk scores that fail epistemic robustness checks are flagged with reduced confidence and routed to [Purple Team](@/glossary/purple-team.md) for synthesis and verification before being published. The Purple Team conducts bidirectional mapping between Red Team attack scenarios and Blue Team defensive evidence to determine if the robustness failure represents genuine uncertainty or systematic attack.
 
 ## Related Terms
 

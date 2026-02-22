@@ -1,0 +1,3013 @@
+{
+  "summary": {
+    "total_files": 602,
+    "excellent": 0,
+    "good": 559,
+    "needs_improvement": 43
+  },
+  "gap_types": {
+    "word_count": 69,
+    "sections": 0,
+    "metadata": 602,
+    "cross_references": 1
+  },
+  "priority_files": [
+    {
+      "filename": "session-discipline.md",
+      "word_count": 958,
+      "section_count": 15,
+      "cross_refs": 7,
+      "extra_keys": 0,
+      "total_score": 66.93333333333334,
+      "word_score": 31.933333333333337,
+      "section_score": 25,
+      "extra_score": 0.0,
+      "xref_score": 10,
+      "gaps": [
+        {
+          "type": "word_count",
+          "current": 958,
+          "target": 1500,
+          "gap": 542,
+          "priority": "high"
+        },
+        {
+          "type": "metadata",
+          "current": 0,
+          "target": 5,
+          "gap": 5,
+          "priority": "medium"
+        }
+      ],
+      "category": "unknown"
+    },
+    {
+      "filename": "security-rating.md",
+      "word_count": 978,
+      "section_count": 9,
+      "cross_refs": 7,
+      "extra_keys": 0,
+      "total_score": 67.6,
+      "word_score": 32.6,
+      "section_score": 25,
+      "extra_score": 0.0,
+      "xref_score": 10,
+      "gaps": [
+        {
+          "type": "word_count",
+          "current": 978,
+          "target": 1500,
+          "gap": 522,
+          "priority": "high"
+        },
+        {
+          "type": "metadata",
+          "current": 0,
+          "target": 5,
+          "gap": 5,
+          "priority": "medium"
+        }
+      ],
+      "category": "unknown"
+    },
+    {
+      "filename": "task-module.md",
+      "word_count": 985,
+      "section_count": 9,
+      "cross_refs": 7,
+      "extra_keys": 0,
+      "total_score": 67.83333333333333,
+      "word_score": 32.83333333333333,
+      "section_score": 25,
+      "extra_score": 0.0,
+      "xref_score": 10,
+      "gaps": [
+        {
+          "type": "word_count",
+          "current": 985,
+          "target": 1500,
+          "gap": 515,
+          "priority": "high"
+        },
+        {
+          "type": "metadata",
+          "current": 0,
+          "target": 5,
+          "gap": 5,
+          "priority": "medium"
+        }
+      ],
+      "category": "unknown"
+    },
+    {
+      "filename": "continuous-deployment.md",
+      "word_count": 994,
+      "section_count": 9,
+      "cross_refs": 6,
+      "extra_keys": 0,
+      "total_score": 68.13333333333333,
+      "word_score": 33.13333333333333,
+      "section_score": 25,
+      "extra_score": 0.0,
+      "xref_score": 10,
+      "gaps": [
+        {
+          "type": "word_count",
+          "current": 994,
+          "target": 1500,
+          "gap": 506,
+          "priority": "high"
+        },
+        {
+          "type": "metadata",
+          "current": 0,
+          "target": 5,
+          "gap": 5,
+          "priority": "medium"
+        }
+      ],
+      "category": "unknown"
+    },
+    {
+      "filename": "supervision-tree.md",
+      "word_count": 1040,
+      "section_count": 9,
+      "cross_refs": 7,
+      "extra_keys": 0,
+      "total_score": 69.66666666666667,
+      "word_score": 34.66666666666667,
+      "section_score": 25,
+      "extra_score": 0.0,
+      "xref_score": 10,
+      "gaps": [
+        {
+          "type": "word_count",
+          "current": 1040,
+          "target": 1500,
+          "gap": 460,
+          "priority": "medium"
+        },
+        {
+          "type": "metadata",
+          "current": 0,
+          "target": 5,
+          "gap": 5,
+          "priority": "medium"
+        }
+      ],
+      "category": "unknown"
+    },
+    {
+      "filename": "pattern-matching.md",
+      "word_count": 1041,
+      "section_count": 12,
+      "cross_refs": 17,
+      "extra_keys": 0,
+      "total_score": 69.69999999999999,
+      "word_score": 34.699999999999996,
+      "section_score": 25,
+      "extra_score": 0.0,
+      "xref_score": 10,
+      "gaps": [
+        {
+          "type": "word_count",
+          "current": 1041,
+          "target": 1500,
+          "gap": 459,
+          "priority": "medium"
+        },
+        {
+          "type": "metadata",
+          "current": 0,
+          "target": 5,
+          "gap": 5,
+          "priority": "medium"
+        }
+      ],
+      "category": "unknown"
+    },
+    {
+      "filename": "typespec.md",
+      "word_count": 1076,
+      "section_count": 12,
+      "cross_refs": 17,
+      "extra_keys": 0,
+      "total_score": 70.86666666666667,
+      "word_score": 35.86666666666667,
+      "section_score": 25,
+      "extra_score": 0.0,
+      "xref_score": 10,
+      "gaps": [
+        {
+          "type": "word_count",
+          "current": 1076,
+          "target": 1500,
+          "gap": 424,
+          "priority": "medium"
+        },
+        {
+          "type": "metadata",
+          "current": 0,
+          "target": 5,
+          "gap": 5,
+          "priority": "medium"
+        }
+      ],
+      "category": "unknown"
+    },
+    {
+      "filename": "canary-release.md",
+      "word_count": 1077,
+      "section_count": 9,
+      "cross_refs": 6,
+      "extra_keys": 0,
+      "total_score": 70.9,
+      "word_score": 35.9,
+      "section_score": 25,
+      "extra_score": 0.0,
+      "xref_score": 10,
+      "gaps": [
+        {
+          "type": "word_count",
+          "current": 1077,
+          "target": 1500,
+          "gap": 423,
+          "priority": "medium"
+        },
+        {
+          "type": "metadata",
+          "current": 0,
+          "target": 5,
+          "gap": 5,
+          "priority": "medium"
+        }
+      ],
+      "category": "unknown"
+    },
+    {
+      "filename": "quality-gates.md",
+      "word_count": 1092,
+      "section_count": 9,
+      "cross_refs": 9,
+      "extra_keys": 0,
+      "total_score": 71.4,
+      "word_score": 36.4,
+      "section_score": 25,
+      "extra_score": 0.0,
+      "xref_score": 10,
+      "gaps": [
+        {
+          "type": "word_count",
+          "current": 1092,
+          "target": 1500,
+          "gap": 408,
+          "priority": "medium"
+        },
+        {
+          "type": "metadata",
+          "current": 0,
+          "target": 5,
+          "gap": 5,
+          "priority": "medium"
+        }
+      ],
+      "category": "unknown"
+    },
+    {
+      "filename": "registry-otp.md",
+      "word_count": 1103,
+      "section_count": 13,
+      "cross_refs": 19,
+      "extra_keys": 0,
+      "total_score": 71.76666666666667,
+      "word_score": 36.766666666666666,
+      "section_score": 25,
+      "extra_score": 0.0,
+      "xref_score": 10,
+      "gaps": [
+        {
+          "type": "word_count",
+          "current": 1103,
+          "target": 1500,
+          "gap": 397,
+          "priority": "medium"
+        },
+        {
+          "type": "metadata",
+          "current": 0,
+          "target": 5,
+          "gap": 5,
+          "priority": "medium"
+        }
+      ],
+      "category": "unknown"
+    },
+    {
+      "filename": "ecto.md",
+      "word_count": 1109,
+      "section_count": 10,
+      "cross_refs": 21,
+      "extra_keys": 0,
+      "total_score": 71.96666666666667,
+      "word_score": 36.96666666666666,
+      "section_score": 25,
+      "extra_score": 0.0,
+      "xref_score": 10,
+      "gaps": [
+        {
+          "type": "word_count",
+          "current": 1109,
+          "target": 1500,
+          "gap": 391,
+          "priority": "medium"
+        },
+        {
+          "type": "metadata",
+          "current": 0,
+          "target": 5,
+          "gap": 5,
+          "priority": "medium"
+        }
+      ],
+      "category": "unknown"
+    },
+    {
+      "filename": "quality-debt.md",
+      "word_count": 1114,
+      "section_count": 9,
+      "cross_refs": 9,
+      "extra_keys": 0,
+      "total_score": 72.13333333333333,
+      "word_score": 37.13333333333333,
+      "section_score": 25,
+      "extra_score": 0.0,
+      "xref_score": 10,
+      "gaps": [
+        {
+          "type": "word_count",
+          "current": 1114,
+          "target": 1500,
+          "gap": 386,
+          "priority": "medium"
+        },
+        {
+          "type": "metadata",
+          "current": 0,
+          "target": 5,
+          "gap": 5,
+          "priority": "medium"
+        }
+      ],
+      "category": "unknown"
+    },
+    {
+      "filename": "storage-pattern.md",
+      "word_count": 1115,
+      "section_count": 11,
+      "cross_refs": 15,
+      "extra_keys": 0,
+      "total_score": 72.16666666666666,
+      "word_score": 37.166666666666664,
+      "section_score": 25,
+      "extra_score": 0.0,
+      "xref_score": 10,
+      "gaps": [
+        {
+          "type": "word_count",
+          "current": 1115,
+          "target": 1500,
+          "gap": 385,
+          "priority": "medium"
+        },
+        {
+          "type": "metadata",
+          "current": 0,
+          "target": 5,
+          "gap": 5,
+          "priority": "medium"
+        }
+      ],
+      "category": "unknown"
+    },
+    {
+      "filename": "compliance-framework.md",
+      "word_count": 1150,
+      "section_count": 9,
+      "cross_refs": 8,
+      "extra_keys": 0,
+      "total_score": 73.33333333333334,
+      "word_score": 38.333333333333336,
+      "section_score": 25,
+      "extra_score": 0.0,
+      "xref_score": 10,
+      "gaps": [
+        {
+          "type": "word_count",
+          "current": 1150,
+          "target": 1500,
+          "gap": 350,
+          "priority": "medium"
+        },
+        {
+          "type": "metadata",
+          "current": 0,
+          "target": 5,
+          "gap": 5,
+          "priority": "medium"
+        }
+      ],
+      "category": "unknown"
+    },
+    {
+      "filename": "tokenization.md",
+      "word_count": 1155,
+      "section_count": 9,
+      "cross_refs": 6,
+      "extra_keys": 0,
+      "total_score": 73.5,
+      "word_score": 38.5,
+      "section_score": 25,
+      "extra_score": 0.0,
+      "xref_score": 10,
+      "gaps": [
+        {
+          "type": "word_count",
+          "current": 1155,
+          "target": 1500,
+          "gap": 345,
+          "priority": "medium"
+        },
+        {
+          "type": "metadata",
+          "current": 0,
+          "target": 5,
+          "gap": 5,
+          "priority": "medium"
+        }
+      ],
+      "category": "unknown"
+    },
+    {
+      "filename": "greynoise.md",
+      "word_count": 1163,
+      "section_count": 11,
+      "cross_refs": 22,
+      "extra_keys": 0,
+      "total_score": 73.76666666666667,
+      "word_score": 38.766666666666666,
+      "section_score": 25,
+      "extra_score": 0.0,
+      "xref_score": 10,
+      "gaps": [
+        {
+          "type": "word_count",
+          "current": 1163,
+          "target": 1500,
+          "gap": 337,
+          "priority": "medium"
+        },
+        {
+          "type": "metadata",
+          "current": 0,
+          "target": 5,
+          "gap": 5,
+          "priority": "medium"
+        }
+      ],
+      "category": "unknown"
+    },
+    {
+      "filename": "phoenix-liveview.md",
+      "word_count": 1163,
+      "section_count": 10,
+      "cross_refs": 8,
+      "extra_keys": 0,
+      "total_score": 73.76666666666667,
+      "word_score": 38.766666666666666,
+      "section_score": 25,
+      "extra_score": 0.0,
+      "xref_score": 10,
+      "gaps": [
+        {
+          "type": "word_count",
+          "current": 1163,
+          "target": 1500,
+          "gap": 337,
+          "priority": "medium"
+        },
+        {
+          "type": "metadata",
+          "current": 0,
+          "target": 5,
+          "gap": 5,
+          "priority": "medium"
+        }
+      ],
+      "category": "unknown"
+    },
+    {
+      "filename": "git-trees.md",
+      "word_count": 1164,
+      "section_count": 9,
+      "cross_refs": 7,
+      "extra_keys": 0,
+      "total_score": 73.80000000000001,
+      "word_score": 38.800000000000004,
+      "section_score": 25,
+      "extra_score": 0.0,
+      "xref_score": 10,
+      "gaps": [
+        {
+          "type": "word_count",
+          "current": 1164,
+          "target": 1500,
+          "gap": 336,
+          "priority": "medium"
+        },
+        {
+          "type": "metadata",
+          "current": 0,
+          "target": 5,
+          "gap": 5,
+          "priority": "medium"
+        }
+      ],
+      "category": "unknown"
+    },
+    {
+      "filename": "application.md",
+      "word_count": 1171,
+      "section_count": 10,
+      "cross_refs": 7,
+      "extra_keys": 0,
+      "total_score": 74.03333333333333,
+      "word_score": 39.03333333333333,
+      "section_score": 25,
+      "extra_score": 0.0,
+      "xref_score": 10,
+      "gaps": [
+        {
+          "type": "word_count",
+          "current": 1171,
+          "target": 1500,
+          "gap": 329,
+          "priority": "medium"
+        },
+        {
+          "type": "metadata",
+          "current": 0,
+          "target": 5,
+          "gap": 5,
+          "priority": "medium"
+        }
+      ],
+      "category": "unknown"
+    },
+    {
+      "filename": "observer.md",
+      "word_count": 1176,
+      "section_count": 12,
+      "cross_refs": 22,
+      "extra_keys": 0,
+      "total_score": 74.2,
+      "word_score": 39.2,
+      "section_score": 25,
+      "extra_score": 0.0,
+      "xref_score": 10,
+      "gaps": [
+        {
+          "type": "word_count",
+          "current": 1176,
+          "target": 1500,
+          "gap": 324,
+          "priority": "medium"
+        },
+        {
+          "type": "metadata",
+          "current": 0,
+          "target": 5,
+          "gap": 5,
+          "priority": "medium"
+        }
+      ],
+      "category": "unknown"
+    }
+  ],
+  "category_analysis": {
+    "unknown": {
+      "count": 602,
+      "total_score": 50642.43333333334,
+      "files": [
+        {
+          "filename": "session-discipline.md",
+          "score": 66.93333333333334
+        },
+        {
+          "filename": "security-rating.md",
+          "score": 67.6
+        },
+        {
+          "filename": "task-module.md",
+          "score": 67.83333333333333
+        },
+        {
+          "filename": "continuous-deployment.md",
+          "score": 68.13333333333333
+        },
+        {
+          "filename": "supervision-tree.md",
+          "score": 69.66666666666667
+        },
+        {
+          "filename": "pattern-matching.md",
+          "score": 69.69999999999999
+        },
+        {
+          "filename": "typespec.md",
+          "score": 70.86666666666667
+        },
+        {
+          "filename": "canary-release.md",
+          "score": 70.9
+        },
+        {
+          "filename": "quality-gates.md",
+          "score": 71.4
+        },
+        {
+          "filename": "registry-otp.md",
+          "score": 71.76666666666667
+        },
+        {
+          "filename": "ecto.md",
+          "score": 71.96666666666667
+        },
+        {
+          "filename": "quality-debt.md",
+          "score": 72.13333333333333
+        },
+        {
+          "filename": "storage-pattern.md",
+          "score": 72.16666666666666
+        },
+        {
+          "filename": "compliance-framework.md",
+          "score": 73.33333333333334
+        },
+        {
+          "filename": "tokenization.md",
+          "score": 73.5
+        },
+        {
+          "filename": "greynoise.md",
+          "score": 73.76666666666667
+        },
+        {
+          "filename": "phoenix-liveview.md",
+          "score": 73.76666666666667
+        },
+        {
+          "filename": "git-trees.md",
+          "score": 73.80000000000001
+        },
+        {
+          "filename": "application.md",
+          "score": 74.03333333333333
+        },
+        {
+          "filename": "observer.md",
+          "score": 74.2
+        },
+        {
+          "filename": "aiad.md",
+          "score": 74.26666666666667
+        },
+        {
+          "filename": "mix.md",
+          "score": 74.30000000000001
+        },
+        {
+          "filename": "node.md",
+          "score": 74.43333333333334
+        },
+        {
+          "filename": "prismatic-web.md",
+          "score": 74.96666666666667
+        },
+        {
+          "filename": "_index.md",
+          "score": 75.0
+        },
+        {
+          "filename": "certificate-transparency.md",
+          "score": 75.03333333333333
+        },
+        {
+          "filename": "releases-elixir.md",
+          "score": 75.5
+        },
+        {
+          "filename": "bounded-context.md",
+          "score": 75.86666666666667
+        },
+        {
+          "filename": "supreme-commander.md",
+          "score": 76.43333333333334
+        },
+        {
+          "filename": "graphql.md",
+          "score": 76.5
+        },
+        {
+          "filename": "system-architecture.md",
+          "score": 76.56666666666666
+        },
+        {
+          "filename": "garden.md",
+          "score": 76.83333333333334
+        },
+        {
+          "filename": "prismatic-storage.md",
+          "score": 76.86666666666667
+        },
+        {
+          "filename": "liveview.md",
+          "score": 76.93333333333334
+        },
+        {
+          "filename": "fly-io.md",
+          "score": 77.3
+        },
+        {
+          "filename": "data-pipeline.md",
+          "score": 77.36666666666667
+        },
+        {
+          "filename": "load-balancing.md",
+          "score": 77.6
+        },
+        {
+          "filename": "no-mercy.md",
+          "score": 78.03333333333333
+        },
+        {
+          "filename": "dependency-injection.md",
+          "score": 78.63333333333333
+        },
+        {
+          "filename": "pubsub.md",
+          "score": 79.06666666666666
+        },
+        {
+          "filename": "rate-limiting.md",
+          "score": 79.16666666666666
+        },
+        {
+          "filename": "easm.md",
+          "score": 79.33333333333334
+        },
+        {
+          "filename": "property-based-testing.md",
+          "score": 79.86666666666667
+        },
+        {
+          "filename": "slash-command.md",
+          "score": 80.13333333333333
+        },
+        {
+          "filename": "elixir.md",
+          "score": 80.5
+        },
+        {
+          "filename": "intelligence-fusion.md",
+          "score": 80.5
+        },
+        {
+          "filename": "system-analysis.md",
+          "score": 80.80000000000001
+        },
+        {
+          "filename": "agent-module.md",
+          "score": 80.83333333333333
+        },
+        {
+          "filename": "channel.md",
+          "score": 80.93333333333334
+        },
+        {
+          "filename": "ets-table.md",
+          "score": 81.0
+        },
+        {
+          "filename": "event-sourcing.md",
+          "score": 81.56666666666666
+        },
+        {
+          "filename": "oauth2.md",
+          "score": 81.56666666666666
+        },
+        {
+          "filename": "saga-pattern.md",
+          "score": 82.36666666666667
+        },
+        {
+          "filename": "specification.md",
+          "score": 82.5
+        },
+        {
+          "filename": "autoheal.md",
+          "score": 82.56666666666666
+        },
+        {
+          "filename": "inference.md",
+          "score": 82.6
+        },
+        {
+          "filename": "tailwindcss.md",
+          "score": 82.63333333333333
+        },
+        {
+          "filename": "release.md",
+          "score": 82.63333333333333
+        },
+        {
+          "filename": "quantitative-measure.md",
+          "score": 82.63333333333333
+        },
+        {
+          "filename": "metrics.md",
+          "score": 82.9
+        },
+        {
+          "filename": "mycelial-network.md",
+          "score": 83.0
+        },
+        {
+          "filename": "white-team.md",
+          "score": 83.1
+        },
+        {
+          "filename": "blue-green-deployment.md",
+          "score": 83.16666666666667
+        },
+        {
+          "filename": "adapter-pattern.md",
+          "score": 83.96666666666667
+        },
+        {
+          "filename": "reference-documentation.md",
+          "score": 84.0
+        },
+        {
+          "filename": "incident-response.md",
+          "score": 84.2
+        },
+        {
+          "filename": "timescaledb.md",
+          "score": 84.7
+        },
+        {
+          "filename": "jwt.md",
+          "score": 84.73333333333333
+        },
+        {
+          "filename": "attack-surface.md",
+          "score": 84.76666666666667
+        },
+        {
+          "filename": "backpressure.md",
+          "score": 84.8
+        },
+        {
+          "filename": "formal-verification.md",
+          "score": 85.0
+        },
+        {
+          "filename": "learning-path.md",
+          "score": 85.0
+        },
+        {
+          "filename": "cooperative-systems.md",
+          "score": 85.0
+        },
+        {
+          "filename": "data-protection.md",
+          "score": 85.0
+        },
+        {
+          "filename": "perfect-software.md",
+          "score": 85.0
+        },
+        {
+          "filename": "ai-model.md",
+          "score": 85.0
+        },
+        {
+          "filename": "agent.md",
+          "score": 85.0
+        },
+        {
+          "filename": "json-schema.md",
+          "score": 85.0
+        },
+        {
+          "filename": "metadata-management.md",
+          "score": 85.0
+        },
+        {
+          "filename": "verification-gate.md",
+          "score": 85.0
+        },
+        {
+          "filename": "authentication.md",
+          "score": 85.0
+        },
+        {
+          "filename": "ontology.md",
+          "score": 85.0
+        },
+        {
+          "filename": "regression-testing.md",
+          "score": 85.0
+        },
+        {
+          "filename": "l1-operational-units.md",
+          "score": 85.0
+        },
+        {
+          "filename": "iso-27001.md",
+          "score": 85.0
+        },
+        {
+          "filename": "autonomous-platforms.md",
+          "score": 85.0
+        },
+        {
+          "filename": "cosine-similarity.md",
+          "score": 85.0
+        },
+        {
+          "filename": "comprehensive-security-modeling.md",
+          "score": 85.0
+        },
+        {
+          "filename": "self-coordinating.md",
+          "score": 85.0
+        },
+        {
+          "filename": "plug.md",
+          "score": 85.0
+        },
+        {
+          "filename": "performance-testing.md",
+          "score": 85.0
+        },
+        {
+          "filename": "prismatic-api.md",
+          "score": 85.0
+        },
+        {
+          "filename": "quality-gate.md",
+          "score": 85.0
+        },
+        {
+          "filename": "introspection.md",
+          "score": 85.0
+        },
+        {
+          "filename": "crisis-intervention.md",
+          "score": 85.0
+        },
+        {
+          "filename": "pipeline.md",
+          "score": 85.0
+        },
+        {
+          "filename": "rag.md",
+          "score": 85.0
+        },
+        {
+          "filename": "trinity-gate.md",
+          "score": 85.0
+        },
+        {
+          "filename": "data-minimization.md",
+          "score": 85.0
+        },
+        {
+          "filename": "corporate-interests.md",
+          "score": 85.0
+        },
+        {
+          "filename": "architectural-thinking.md",
+          "score": 85.0
+        },
+        {
+          "filename": "domain-driven-design.md",
+          "score": 85.0
+        },
+        {
+          "filename": "multi-agent-systems.md",
+          "score": 85.0
+        },
+        {
+          "filename": "virtual-machine.md",
+          "score": 85.0
+        },
+        {
+          "filename": "no-doubts.md",
+          "score": 85.0
+        },
+        {
+          "filename": "flowbite.md",
+          "score": 85.0
+        },
+        {
+          "filename": "genserver.md",
+          "score": 85.0
+        },
+        {
+          "filename": "code-quality.md",
+          "score": 85.0
+        },
+        {
+          "filename": "reasoning-error.md",
+          "score": 85.0
+        },
+        {
+          "filename": "scalability.md",
+          "score": 85.0
+        },
+        {
+          "filename": "autonomous-software-entities.md",
+          "score": 85.0
+        },
+        {
+          "filename": "research-partnerships.md",
+          "score": 85.0
+        },
+        {
+          "filename": "quality-evidence-truth.md",
+          "score": 85.0
+        },
+        {
+          "filename": "exponential-backoff.md",
+          "score": 85.0
+        },
+        {
+          "filename": "whois.md",
+          "score": 85.0
+        },
+        {
+          "filename": "perfect-systems.md",
+          "score": 85.0
+        },
+        {
+          "filename": "audit-logging.md",
+          "score": 85.0
+        },
+        {
+          "filename": "open-source-advocacy.md",
+          "score": 85.0
+        },
+        {
+          "filename": "collaborative-development.md",
+          "score": 85.0
+        },
+        {
+          "filename": "doctrine.md",
+          "score": 85.0
+        },
+        {
+          "filename": "agent-orchestration.md",
+          "score": 85.0
+        },
+        {
+          "filename": "breach-database.md",
+          "score": 85.0
+        },
+        {
+          "filename": "ast.md",
+          "score": 85.0
+        },
+        {
+          "filename": "developer-experience.md",
+          "score": 85.0
+        },
+        {
+          "filename": "automated-self-improvement.md",
+          "score": 85.0
+        },
+        {
+          "filename": "bias-detection.md",
+          "score": 85.0
+        },
+        {
+          "filename": "complex-system-designs.md",
+          "score": 85.0
+        },
+        {
+          "filename": "zero-tolerance-quality.md",
+          "score": 85.0
+        },
+        {
+          "filename": "real-world-chaos.md",
+          "score": 85.0
+        },
+        {
+          "filename": "architecture.md",
+          "score": 85.0
+        },
+        {
+          "filename": "endpoint.md",
+          "score": 85.0
+        },
+        {
+          "filename": "developer-portal.md",
+          "score": 85.0
+        },
+        {
+          "filename": "layered-architecture.md",
+          "score": 85.0
+        },
+        {
+          "filename": "community-building.md",
+          "score": 85.0
+        },
+        {
+          "filename": "hex.md",
+          "score": 85.0
+        },
+        {
+          "filename": "code-change.md",
+          "score": 85.0
+        },
+        {
+          "filename": "no-mercy-no-doubts.md",
+          "score": 85.0
+        },
+        {
+          "filename": "confidence-scoring.md",
+          "score": 85.0
+        },
+        {
+          "filename": "compilation.md",
+          "score": 85.0
+        },
+        {
+          "filename": "claude-code.md",
+          "score": 85.0
+        },
+        {
+          "filename": "open-source-strategy.md",
+          "score": 85.0
+        },
+        {
+          "filename": "sandbox.md",
+          "score": 85.0
+        },
+        {
+          "filename": "data-provenance.md",
+          "score": 85.0
+        },
+        {
+          "filename": "behaviour.md",
+          "score": 85.0
+        },
+        {
+          "filename": "dashboard.md",
+          "score": 85.0
+        },
+        {
+          "filename": "ai-orchestration.md",
+          "score": 85.0
+        },
+        {
+          "filename": "api.md",
+          "score": 85.0
+        },
+        {
+          "filename": "orchestration.md",
+          "score": 85.0
+        },
+        {
+          "filename": "encryption-at-rest.md",
+          "score": 85.0
+        },
+        {
+          "filename": "boot-time.md",
+          "score": 85.0
+        },
+        {
+          "filename": "tls.md",
+          "score": 85.0
+        },
+        {
+          "filename": "color-teams.md",
+          "score": 85.0
+        },
+        {
+          "filename": "provenance-mandatory.md",
+          "score": 85.0
+        },
+        {
+          "filename": "defensive-posture.md",
+          "score": 85.0
+        },
+        {
+          "filename": "ai-agent.md",
+          "score": 85.0
+        },
+        {
+          "filename": "community-owned-innovation.md",
+          "score": 85.0
+        },
+        {
+          "filename": "sparkline.md",
+          "score": 85.0
+        },
+        {
+          "filename": "corporate-isolation.md",
+          "score": 85.0
+        },
+        {
+          "filename": "qeve.md",
+          "score": 85.0
+        },
+        {
+          "filename": "domain-specialization.md",
+          "score": 85.0
+        },
+        {
+          "filename": "intelligent-platforms.md",
+          "score": 85.0
+        },
+        {
+          "filename": "repair-mechanisms.md",
+          "score": 85.0
+        },
+        {
+          "filename": "umbrella-application.md",
+          "score": 85.0
+        },
+        {
+          "filename": "pre-commit-hooks.md",
+          "score": 85.0
+        },
+        {
+          "filename": "intelligence-analysis.md",
+          "score": 85.0
+        },
+        {
+          "filename": "disciplined-approach.md",
+          "score": 85.0
+        },
+        {
+          "filename": "tactical-execution.md",
+          "score": 85.0
+        },
+        {
+          "filename": "cluster.md",
+          "score": 85.0
+        },
+        {
+          "filename": "taxonomy.md",
+          "score": 85.0
+        },
+        {
+          "filename": "specialized-variants.md",
+          "score": 85.0
+        },
+        {
+          "filename": "neural-network.md",
+          "score": 85.0
+        },
+        {
+          "filename": "functionally-correct.md",
+          "score": 85.0
+        },
+        {
+          "filename": "let-it-crash.md",
+          "score": 85.0
+        },
+        {
+          "filename": "quality-standard.md",
+          "score": 85.0
+        },
+        {
+          "filename": "thinks-before-acting.md",
+          "score": 85.0
+        },
+        {
+          "filename": "platform-strategy.md",
+          "score": 85.0
+        },
+        {
+          "filename": "epistemic-development.md",
+          "score": 85.0
+        },
+        {
+          "filename": "redis.md",
+          "score": 85.0
+        },
+        {
+          "filename": "mcp.md",
+          "score": 85.0
+        },
+        {
+          "filename": "due-diligence.md",
+          "score": 85.0
+        },
+        {
+          "filename": "risk-assessment.md",
+          "score": 85.0
+        },
+        {
+          "filename": "supervision.md",
+          "score": 85.0
+        },
+        {
+          "filename": "full-text-search.md",
+          "score": 85.0
+        },
+        {
+          "filename": "caching.md",
+          "score": 85.0
+        },
+        {
+          "filename": "continued-operation.md",
+          "score": 85.0
+        },
+        {
+          "filename": "message-passing.md",
+          "score": 85.0
+        },
+        {
+          "filename": "functional-programming-language.md",
+          "score": 85.0
+        },
+        {
+          "filename": "bulkhead-pattern.md",
+          "score": 85.0
+        },
+        {
+          "filename": "fitness-score.md",
+          "score": 85.0
+        },
+        {
+          "filename": "umbrella.md",
+          "score": 85.0
+        },
+        {
+          "filename": "stream-processing.md",
+          "score": 85.0
+        },
+        {
+          "filename": "authorization.md",
+          "score": 85.0
+        },
+        {
+          "filename": "epistemic-pipeline.md",
+          "score": 85.0
+        },
+        {
+          "filename": "conflicting-signals.md",
+          "score": 85.0
+        },
+        {
+          "filename": "circuit-breaker.md",
+          "score": 85.0
+        },
+        {
+          "filename": "nis2.md",
+          "score": 85.0
+        },
+        {
+          "filename": "community-impact.md",
+          "score": 85.0
+        },
+        {
+          "filename": "formal-proof.md",
+          "score": 85.0
+        },
+        {
+          "filename": "progressive-disclosure.md",
+          "score": 85.0
+        },
+        {
+          "filename": "technical-vocabulary.md",
+          "score": 85.0
+        },
+        {
+          "filename": "server-sent-events.md",
+          "score": 85.0
+        },
+        {
+          "filename": "focused-applications.md",
+          "score": 85.0
+        },
+        {
+          "filename": "autoevolve.md",
+          "score": 85.0
+        },
+        {
+          "filename": "verifiable-evidence.md",
+          "score": 85.0
+        },
+        {
+          "filename": "automated-diagnostics.md",
+          "score": 85.0
+        },
+        {
+          "filename": "macro.md",
+          "score": 85.0
+        },
+        {
+          "filename": "software-architecture.md",
+          "score": 85.0
+        },
+        {
+          "filename": "technical-mediocrity.md",
+          "score": 85.0
+        },
+        {
+          "filename": "collaborative-effort.md",
+          "score": 85.0
+        },
+        {
+          "filename": "self-healing.md",
+          "score": 85.0
+        },
+        {
+          "filename": "living-systems.md",
+          "score": 85.0
+        },
+        {
+          "filename": "entity-graph.md",
+          "score": 85.0
+        },
+        {
+          "filename": "enterprise-architecture.md",
+          "score": 85.0
+        },
+        {
+          "filename": "belief-graph.md",
+          "score": 85.0
+        },
+        {
+          "filename": "ollama.md",
+          "score": 85.0
+        },
+        {
+          "filename": "autonomous-operation.md",
+          "score": 85.0
+        },
+        {
+          "filename": "strategic-supreme.md",
+          "score": 85.0
+        },
+        {
+          "filename": "shodan.md",
+          "score": 85.0
+        },
+        {
+          "filename": "security-synthesis.md",
+          "score": 85.0
+        },
+        {
+          "filename": "regression-test.md",
+          "score": 85.0
+        },
+        {
+          "filename": "certification-programs.md",
+          "score": 85.0
+        },
+        {
+          "filename": "concepts.md",
+          "score": 85.0
+        },
+        {
+          "filename": "seadf.md",
+          "score": 85.0
+        },
+        {
+          "filename": "continuous-evolution.md",
+          "score": 85.0
+        },
+        {
+          "filename": "trinity-passage.md",
+          "score": 85.0
+        },
+        {
+          "filename": "contradiction-preservation.md",
+          "score": 85.0
+        },
+        {
+          "filename": "human-intervention.md",
+          "score": 85.0
+        },
+        {
+          "filename": "evidence.md",
+          "score": 85.0
+        },
+        {
+          "filename": "beam-vm.md",
+          "score": 85.0
+        },
+        {
+          "filename": "cve.md",
+          "score": 85.0
+        },
+        {
+          "filename": "adversarial-thinking.md",
+          "score": 85.0
+        },
+        {
+          "filename": "cherry-pick-evidence.md",
+          "score": 85.0
+        },
+        {
+          "filename": "validation.md",
+          "score": 85.0
+        },
+        {
+          "filename": "system-health.md",
+          "score": 85.0
+        },
+        {
+          "filename": "l2-tactical-specialists.md",
+          "score": 85.0
+        },
+        {
+          "filename": "conference-speaking.md",
+          "score": 85.0
+        },
+        {
+          "filename": "cascade.md",
+          "score": 85.0
+        },
+        {
+          "filename": "controlled-failures.md",
+          "score": 85.0
+        },
+        {
+          "filename": "quality-monitoring.md",
+          "score": 85.0
+        },
+        {
+          "filename": "nabla-axioms.md",
+          "score": 85.0
+        },
+        {
+          "filename": "automated-decision-making.md",
+          "score": 85.0
+        },
+        {
+          "filename": "rationalize-evidence.md",
+          "score": 85.0
+        },
+        {
+          "filename": "bayesian-reasoning.md",
+          "score": 85.0
+        },
+        {
+          "filename": "code-example.md",
+          "score": 85.0
+        },
+        {
+          "filename": "schema.md",
+          "score": 85.0
+        },
+        {
+          "filename": "scientific-rigor.md",
+          "score": 85.0
+        },
+        {
+          "filename": "websocket.md",
+          "score": 85.0
+        },
+        {
+          "filename": "agent-registry.md",
+          "score": 85.0
+        },
+        {
+          "filename": "zero-trust.md",
+          "score": 85.0
+        },
+        {
+          "filename": "architectural-insights.md",
+          "score": 85.0
+        },
+        {
+          "filename": "adversarial-drift.md",
+          "score": 85.0
+        },
+        {
+          "filename": "health-monitoring.md",
+          "score": 85.0
+        },
+        {
+          "filename": "ets.md",
+          "score": 85.0
+        },
+        {
+          "filename": "malicious-actors.md",
+          "score": 85.0
+        },
+        {
+          "filename": "open-source-leadership.md",
+          "score": 85.0
+        },
+        {
+          "filename": "decisive-action.md",
+          "score": 85.0
+        },
+        {
+          "filename": "ecosystem-expansion.md",
+          "score": 85.0
+        },
+        {
+          "filename": "chaos-engineering.md",
+          "score": 85.0
+        },
+        {
+          "filename": "mentorship.md",
+          "score": 85.0
+        },
+        {
+          "filename": "socket-io.md",
+          "score": 85.0
+        },
+        {
+          "filename": "multiple-dimensions.md",
+          "score": 85.0
+        },
+        {
+          "filename": "archer-supreme.md",
+          "score": 85.0
+        },
+        {
+          "filename": "fault-tolerance.md",
+          "score": 85.0
+        },
+        {
+          "filename": "autonomous-evolution.md",
+          "score": 85.0
+        },
+        {
+          "filename": "open-source-superiority.md",
+          "score": 85.0
+        },
+        {
+          "filename": "webhooks.md",
+          "score": 85.0
+        },
+        {
+          "filename": "purple-team.md",
+          "score": 85.0
+        },
+        {
+          "filename": "soc2.md",
+          "score": 85.0
+        },
+        {
+          "filename": "security-modeling.md",
+          "score": 85.0
+        },
+        {
+          "filename": "test-coverage.md",
+          "score": 85.0
+        },
+        {
+          "filename": "knowledge-representation.md",
+          "score": 85.0
+        },
+        {
+          "filename": "dns-enumeration.md",
+          "score": 85.0
+        },
+        {
+          "filename": "distributed-system.md",
+          "score": 85.0
+        },
+        {
+          "filename": "decision-making-hierarchy.md",
+          "score": 85.0
+        },
+        {
+          "filename": "collective-intelligence.md",
+          "score": 85.0
+        },
+        {
+          "filename": "collaborative-intelligence.md",
+          "score": 85.0
+        },
+        {
+          "filename": "workflow.md",
+          "score": 85.0
+        },
+        {
+          "filename": "laboratory.md",
+          "score": 85.0
+        },
+        {
+          "filename": "production-environment.md",
+          "score": 85.0
+        },
+        {
+          "filename": "analytics.md",
+          "score": 85.0
+        },
+        {
+          "filename": "chain-of-command.md",
+          "score": 85.0
+        },
+        {
+          "filename": "systematic-self-analysis.md",
+          "score": 85.0
+        },
+        {
+          "filename": "proves-before-claiming.md",
+          "score": 85.0
+        },
+        {
+          "filename": "iterate-rapidly.md",
+          "score": 85.0
+        },
+        {
+          "filename": "ui-components.md",
+          "score": 85.0
+        },
+        {
+          "filename": "constant-time.md",
+          "score": 85.0
+        },
+        {
+          "filename": "consciousness-traits.md",
+          "score": 85.0
+        },
+        {
+          "filename": "process-restart.md",
+          "score": 85.0
+        },
+        {
+          "filename": "explainability.md",
+          "score": 85.0
+        },
+        {
+          "filename": "zkb.md",
+          "score": 85.0
+        },
+        {
+          "filename": "vulnerability.md",
+          "score": 85.0
+        },
+        {
+          "filename": "quality.md",
+          "score": 85.0
+        },
+        {
+          "filename": "system-complexity-chaos.md",
+          "score": 85.0
+        },
+        {
+          "filename": "office-hours.md",
+          "score": 85.0
+        },
+        {
+          "filename": "censys.md",
+          "score": 85.0
+        },
+        {
+          "filename": "epistemic-attack.md",
+          "score": 85.0
+        },
+        {
+          "filename": "truth-over-convenience.md",
+          "score": 85.0
+        },
+        {
+          "filename": "architectural-pattern.md",
+          "score": 85.0
+        },
+        {
+          "filename": "dynamic-supervisor.md",
+          "score": 85.0
+        },
+        {
+          "filename": "phoenix-framework.md",
+          "score": 85.0
+        },
+        {
+          "filename": "knowledge-graph.md",
+          "score": 85.0
+        },
+        {
+          "filename": "black-team.md",
+          "score": 85.0
+        },
+        {
+          "filename": "ecosystem.md",
+          "score": 85.0
+        },
+        {
+          "filename": "3nl.md",
+          "score": 85.0
+        },
+        {
+          "filename": "open-source-intelligence.md",
+          "score": 85.0
+        },
+        {
+          "filename": "immutability.md",
+          "score": 85.0
+        },
+        {
+          "filename": "retry-pattern.md",
+          "score": 85.0
+        },
+        {
+          "filename": "testing.md",
+          "score": 85.0
+        },
+        {
+          "filename": "technical-perfection.md",
+          "score": 85.0
+        },
+        {
+          "filename": "strategic-command.md",
+          "score": 85.0
+        },
+        {
+          "filename": "dialyzer.md",
+          "score": 85.0
+        },
+        {
+          "filename": "automated-checkpoints.md",
+          "score": 85.0
+        },
+        {
+          "filename": "logical-consistency.md",
+          "score": 85.0
+        },
+        {
+          "filename": "logical-reasoning.md",
+          "score": 85.0
+        },
+        {
+          "filename": "generation-evolution.md",
+          "score": 85.0
+        },
+        {
+          "filename": "security-audit.md",
+          "score": 85.0
+        },
+        {
+          "filename": "manual-processes.md",
+          "score": 85.0
+        },
+        {
+          "filename": "adversarial-conditions.md",
+          "score": 85.0
+        },
+        {
+          "filename": "duckdb.md",
+          "score": 85.0
+        },
+        {
+          "filename": "performance.md",
+          "score": 85.0
+        },
+        {
+          "filename": "exunit.md",
+          "score": 85.0
+        },
+        {
+          "filename": "modal-logic.md",
+          "score": 85.0
+        },
+        {
+          "filename": "collective-progress.md",
+          "score": 85.0
+        },
+        {
+          "filename": "security-operations.md",
+          "score": 85.0
+        },
+        {
+          "filename": "impossible-mission-execution.md",
+          "score": 85.0
+        },
+        {
+          "filename": "lean4.md",
+          "score": 85.0
+        },
+        {
+          "filename": "phoenix.md",
+          "score": 85.0
+        },
+        {
+          "filename": "hmac.md",
+          "score": 85.0
+        },
+        {
+          "filename": "paradigm-shift.md",
+          "score": 85.0
+        },
+        {
+          "filename": "beam.md",
+          "score": 85.0
+        },
+        {
+          "filename": "quality-floor-guardian.md",
+          "score": 85.0
+        },
+        {
+          "filename": "epistemic-developers.md",
+          "score": 85.0
+        },
+        {
+          "filename": "zero-compromise-quality.md",
+          "score": 85.0
+        },
+        {
+          "filename": "lifecycle-management.md",
+          "score": 85.0
+        },
+        {
+          "filename": "measure-continuously.md",
+          "score": 85.0
+        },
+        {
+          "filename": "enforcement-policy.md",
+          "score": 85.0
+        },
+        {
+          "filename": "generation.md",
+          "score": 85.0
+        },
+        {
+          "filename": "black-box-intelligence.md",
+          "score": 85.0
+        },
+        {
+          "filename": "reliability.md",
+          "score": 85.0
+        },
+        {
+          "filename": "sdk.md",
+          "score": 85.0
+        },
+        {
+          "filename": "hot-code-reload.md",
+          "score": 85.0
+        },
+        {
+          "filename": "ai-inference.md",
+          "score": 85.0
+        },
+        {
+          "filename": "system-weaknesses.md",
+          "score": 85.0
+        },
+        {
+          "filename": "vector-database.md",
+          "score": 85.0
+        },
+        {
+          "filename": "pvm.md",
+          "score": 85.0
+        },
+        {
+          "filename": "agent-tier.md",
+          "score": 85.0
+        },
+        {
+          "filename": "risk-score.md",
+          "score": 85.0
+        },
+        {
+          "filename": "connection-pooling.md",
+          "score": 85.0
+        },
+        {
+          "filename": "complete-transparency.md",
+          "score": 85.0
+        },
+        {
+          "filename": "time-decay.md",
+          "score": 85.0
+        },
+        {
+          "filename": "acid-transactions.md",
+          "score": 85.0
+        },
+        {
+          "filename": "siem.md",
+          "score": 85.0
+        },
+        {
+          "filename": "curriculum.md",
+          "score": 85.0
+        },
+        {
+          "filename": "theoretical-threat-modeling.md",
+          "score": 85.0
+        },
+        {
+          "filename": "composability.md",
+          "score": 85.0
+        },
+        {
+          "filename": "sustainable-funding-models.md",
+          "score": 85.0
+        },
+        {
+          "filename": "command.md",
+          "score": 85.0
+        },
+        {
+          "filename": "prompt-engineering.md",
+          "score": 85.0
+        },
+        {
+          "filename": "theorem-proving.md",
+          "score": 85.0
+        },
+        {
+          "filename": "erlang.md",
+          "score": 85.0
+        },
+        {
+          "filename": "pep-screening.md",
+          "score": 85.0
+        },
+        {
+          "filename": "verification.md",
+          "score": 85.0
+        },
+        {
+          "filename": "learning-resource.md",
+          "score": 85.0
+        },
+        {
+          "filename": "gray-team.md",
+          "score": 85.0
+        },
+        {
+          "filename": "encryption.md",
+          "score": 85.0
+        },
+        {
+          "filename": "evidence-over-opinion.md",
+          "score": 85.0
+        },
+        {
+          "filename": "zero-warning-policy.md",
+          "score": 85.0
+        },
+        {
+          "filename": "eventual-consistency.md",
+          "score": 85.0
+        },
+        {
+          "filename": "prismatic-perimeter.md",
+          "score": 85.0
+        },
+        {
+          "filename": "axiom-enforcement.md",
+          "score": 85.0
+        },
+        {
+          "filename": "cascade-pattern.md",
+          "score": 85.0
+        },
+        {
+          "filename": "conceptual-framework.md",
+          "score": 85.0
+        },
+        {
+          "filename": "cherry-picking.md",
+          "score": 85.0
+        },
+        {
+          "filename": "prismatic-agents.md",
+          "score": 85.0
+        },
+        {
+          "filename": "embedding.md",
+          "score": 85.0
+        },
+        {
+          "filename": "penetration-testing.md",
+          "score": 85.0
+        },
+        {
+          "filename": "blackboard.md",
+          "score": 85.0
+        },
+        {
+          "filename": "osint.md",
+          "score": 85.0
+        },
+        {
+          "filename": "credential-management.md",
+          "score": 85.0
+        },
+        {
+          "filename": "transition-protocol.md",
+          "score": 85.0
+        },
+        {
+          "filename": "philosophically-sound.md",
+          "score": 85.0
+        },
+        {
+          "filename": "distributed-tracing.md",
+          "score": 85.0
+        },
+        {
+          "filename": "gitops.md",
+          "score": 85.0
+        },
+        {
+          "filename": "pure-function.md",
+          "score": 85.0
+        },
+        {
+          "filename": "architecture-consulting.md",
+          "score": 85.0
+        },
+        {
+          "filename": "domain.md",
+          "score": 85.0
+        },
+        {
+          "filename": "dns.md",
+          "score": 85.0
+        },
+        {
+          "filename": "unexpected-conditions.md",
+          "score": 85.0
+        },
+        {
+          "filename": "relational-database.md",
+          "score": 85.0
+        },
+        {
+          "filename": "graph-database.md",
+          "score": 85.0
+        },
+        {
+          "filename": "throughput.md",
+          "score": 85.0
+        },
+        {
+          "filename": "software-industry-transformation.md",
+          "score": 85.0
+        },
+        {
+          "filename": "otp-application.md",
+          "score": 85.0
+        },
+        {
+          "filename": "threat-assessment.md",
+          "score": 85.0
+        },
+        {
+          "filename": "security-verification.md",
+          "score": 85.0
+        },
+        {
+          "filename": "intelligence-platform.md",
+          "score": 85.0
+        },
+        {
+          "filename": "transparency-builds-trust.md",
+          "score": 85.0
+        },
+        {
+          "filename": "latency.md",
+          "score": 85.0
+        },
+        {
+          "filename": "hawkeye.md",
+          "score": 85.0
+        },
+        {
+          "filename": "proprietary-solutions.md",
+          "score": 85.0
+        },
+        {
+          "filename": "workshop-facilitation.md",
+          "score": 85.0
+        },
+        {
+          "filename": "integration-testing.md",
+          "score": 85.0
+        },
+        {
+          "filename": "distributed-systems.md",
+          "score": 85.0
+        },
+        {
+          "filename": "sanctions-screening.md",
+          "score": 85.0
+        },
+        {
+          "filename": "privilege-escalation.md",
+          "score": 85.0
+        },
+        {
+          "filename": "technical-debt.md",
+          "score": 85.0
+        },
+        {
+          "filename": "microservices.md",
+          "score": 85.0
+        },
+        {
+          "filename": "l3-strategic-commanders.md",
+          "score": 85.0
+        },
+        {
+          "filename": "assessment.md",
+          "score": 85.0
+        },
+        {
+          "filename": "cap-theorem.md",
+          "score": 85.0
+        },
+        {
+          "filename": "epistemic-validation.md",
+          "score": 85.0
+        },
+        {
+          "filename": "containerization.md",
+          "score": 85.0
+        },
+        {
+          "filename": "postgresql.md",
+          "score": 85.0
+        },
+        {
+          "filename": "audit-trail.md",
+          "score": 85.0
+        },
+        {
+          "filename": "zero-tolerance.md",
+          "score": 85.0
+        },
+        {
+          "filename": "static-analysis.md",
+          "score": 85.0
+        },
+        {
+          "filename": "etl.md",
+          "score": 85.0
+        },
+        {
+          "filename": "architecture-excellence.md",
+          "score": 85.0
+        },
+        {
+          "filename": "qdp.md",
+          "score": 85.0
+        },
+        {
+          "filename": "nabla-infinity.md",
+          "score": 85.0
+        },
+        {
+          "filename": "epistemic-reasoning.md",
+          "score": 85.0
+        },
+        {
+          "filename": "manual-quality-assurance.md",
+          "score": 85.0
+        },
+        {
+          "filename": "threat-intelligence.md",
+          "score": 85.0
+        },
+        {
+          "filename": "component-failures.md",
+          "score": 85.0
+        },
+        {
+          "filename": "authority-structure.md",
+          "score": 85.0
+        },
+        {
+          "filename": "kuzu-db.md",
+          "score": 85.0
+        },
+        {
+          "filename": "formal-necessity.md",
+          "score": 85.0
+        },
+        {
+          "filename": "violation-protocol.md",
+          "score": 85.0
+        },
+        {
+          "filename": "kuzudb.md",
+          "score": 85.0
+        },
+        {
+          "filename": "community-contributions.md",
+          "score": 85.0
+        },
+        {
+          "filename": "simulation.md",
+          "score": 85.0
+        },
+        {
+          "filename": "platform-enhancements.md",
+          "score": 85.0
+        },
+        {
+          "filename": "information-asymmetry.md",
+          "score": 85.0
+        },
+        {
+          "filename": "ctf.md",
+          "score": 85.0
+        },
+        {
+          "filename": "perfection-over-profit.md",
+          "score": 85.0
+        },
+        {
+          "filename": "building-software.md",
+          "score": 85.0
+        },
+        {
+          "filename": "l5-supreme-authority.md",
+          "score": 85.0
+        },
+        {
+          "filename": "circular-dependency.md",
+          "score": 85.0
+        },
+        {
+          "filename": "three-nl.md",
+          "score": 85.0
+        },
+        {
+          "filename": "cyber-threat-intelligence.md",
+          "score": 85.0
+        },
+        {
+          "filename": "api-gateway.md",
+          "score": 85.0
+        },
+        {
+          "filename": "large-systems.md",
+          "score": 85.0
+        },
+        {
+          "filename": "blue-team.md",
+          "score": 85.0
+        },
+        {
+          "filename": "synthetic-data.md",
+          "score": 85.0
+        },
+        {
+          "filename": "nm-nd.md",
+          "score": 85.0
+        },
+        {
+          "filename": "maintainability.md",
+          "score": 85.0
+        },
+        {
+          "filename": "genstage.md",
+          "score": 85.0
+        },
+        {
+          "filename": "fine-tuning.md",
+          "score": 85.0
+        },
+        {
+          "filename": "mix-task.md",
+          "score": 85.0
+        },
+        {
+          "filename": "system-design-principle.md",
+          "score": 85.0
+        },
+        {
+          "filename": "sidecar-pattern.md",
+          "score": 85.0
+        },
+        {
+          "filename": "question-everything.md",
+          "score": 85.0
+        },
+        {
+          "filename": "documentation.md",
+          "score": 85.0
+        },
+        {
+          "filename": "developer-community.md",
+          "score": 85.0
+        },
+        {
+          "filename": "consensus-algorithm.md",
+          "score": 85.0
+        },
+        {
+          "filename": "epistemic-coordination.md",
+          "score": 85.0
+        },
+        {
+          "filename": "openapi-spec.md",
+          "score": 85.0
+        },
+        {
+          "filename": "development-workflow.md",
+          "score": 85.0
+        },
+        {
+          "filename": "continuous-validation.md",
+          "score": 85.0
+        },
+        {
+          "filename": "security-analyst.md",
+          "score": 85.0
+        },
+        {
+          "filename": "pipe-operator.md",
+          "score": 85.0
+        },
+        {
+          "filename": "input-sanitization.md",
+          "score": 85.0
+        },
+        {
+          "filename": "algorithmic-consistency.md",
+          "score": 85.0
+        },
+        {
+          "filename": "quality-measurement-system.md",
+          "score": 85.0
+        },
+        {
+          "filename": "injection-vulnerability.md",
+          "score": 85.0
+        },
+        {
+          "filename": "concurrent-programming.md",
+          "score": 85.0
+        },
+        {
+          "filename": "proof-of-concept.md",
+          "score": 85.0
+        },
+        {
+          "filename": "quality-assurance.md",
+          "score": 85.0
+        },
+        {
+          "filename": "structured-logging.md",
+          "score": 85.0
+        },
+        {
+          "filename": "structural-consistency.md",
+          "score": 85.0
+        },
+        {
+          "filename": "quality-innovation.md",
+          "score": 85.0
+        },
+        {
+          "filename": "swagger-ui.md",
+          "score": 85.0
+        },
+        {
+          "filename": "graph-theory.md",
+          "score": 85.0
+        },
+        {
+          "filename": "outbox-pattern.md",
+          "score": 85.0
+        },
+        {
+          "filename": "behaviour-pattern.md",
+          "score": 85.0
+        },
+        {
+          "filename": "code-coverage.md",
+          "score": 85.0
+        },
+        {
+          "filename": "intelligence-tools.md",
+          "score": 85.0
+        },
+        {
+          "filename": "intelligence.md",
+          "score": 85.0
+        },
+        {
+          "filename": "confidence-threshold.md",
+          "score": 85.0
+        },
+        {
+          "filename": "defensive-security.md",
+          "score": 85.0
+        },
+        {
+          "filename": "llm.md",
+          "score": 85.0
+        },
+        {
+          "filename": "epistemic-robustness.md",
+          "score": 85.0
+        },
+        {
+          "filename": "observability.md",
+          "score": 85.0
+        },
+        {
+          "filename": "codebase.md",
+          "score": 85.0
+        },
+        {
+          "filename": "telemetry.md",
+          "score": 85.0
+        },
+        {
+          "filename": "gitlab-ci.md",
+          "score": 85.0
+        },
+        {
+          "filename": "elixir-otp-training.md",
+          "score": 85.0
+        },
+        {
+          "filename": "error-handling.md",
+          "score": 85.0
+        },
+        {
+          "filename": "algorithmic-decision-making.md",
+          "score": 85.0
+        },
+        {
+          "filename": "adversarial-architecture.md",
+          "score": 85.0
+        },
+        {
+          "filename": "rbac.md",
+          "score": 85.0
+        },
+        {
+          "filename": "autonomous-agent.md",
+          "score": 85.0
+        },
+        {
+          "filename": "red-team.md",
+          "score": 85.0
+        },
+        {
+          "filename": "minimum-viable-product.md",
+          "score": 85.0
+        },
+        {
+          "filename": "mapping-uncertainty.md",
+          "score": 85.0
+        },
+        {
+          "filename": "modularity.md",
+          "score": 85.0
+        },
+        {
+          "filename": "crisis-resolution.md",
+          "score": 85.0
+        },
+        {
+          "filename": "quality-dna.md",
+          "score": 85.0
+        },
+        {
+          "filename": "policy.md",
+          "score": 85.0
+        },
+        {
+          "filename": "continuous-integration.md",
+          "score": 85.0
+        },
+        {
+          "filename": "autonomous-quality.md",
+          "score": 85.0
+        },
+        {
+          "filename": "code-reviews.md",
+          "score": 85.0
+        },
+        {
+          "filename": "philosophical-statement.md",
+          "score": 85.0
+        },
+        {
+          "filename": "fast-safe-iteration.md",
+          "score": 85.0
+        },
+        {
+          "filename": "polyglot-persistence.md",
+          "score": 85.0
+        },
+        {
+          "filename": "clean-run.md",
+          "score": 85.0
+        },
+        {
+          "filename": "entity-resolution.md",
+          "score": 85.0
+        },
+        {
+          "filename": "enterprise-software.md",
+          "score": 85.0
+        },
+        {
+          "filename": "disaster-recovery.md",
+          "score": 85.0
+        },
+        {
+          "filename": "docker.md",
+          "score": 85.0
+        },
+        {
+          "filename": "adversarial-testing.md",
+          "score": 85.0
+        },
+        {
+          "filename": "community-engagement.md",
+          "score": 85.0
+        },
+        {
+          "filename": "aml.md",
+          "score": 85.0
+        },
+        {
+          "filename": "mnesia.md",
+          "score": 85.0
+        },
+        {
+          "filename": "otp-behaviour.md",
+          "score": 85.0
+        },
+        {
+          "filename": "conclusions.md",
+          "score": 85.0
+        },
+        {
+          "filename": "lines-of-code.md",
+          "score": 85.0
+        },
+        {
+          "filename": "signal-plurality.md",
+          "score": 85.0
+        },
+        {
+          "filename": "automate-relentlessly.md",
+          "score": 85.0
+        },
+        {
+          "filename": "unit-testing.md",
+          "score": 85.0
+        },
+        {
+          "filename": "state-machine.md",
+          "score": 85.0
+        },
+        {
+          "filename": "triple-check.md",
+          "score": 85.0
+        },
+        {
+          "filename": "knowledge-hoarding.md",
+          "score": 85.0
+        },
+        {
+          "filename": "multi-agent-system.md",
+          "score": 85.0
+        },
+        {
+          "filename": "quality-systems.md",
+          "score": 85.0
+        },
+        {
+          "filename": "community-interaction.md",
+          "score": 85.0
+        },
+        {
+          "filename": "token-bucket.md",
+          "score": 85.0
+        },
+        {
+          "filename": "key-value-store.md",
+          "score": 85.0
+        },
+        {
+          "filename": "vulnerability-assessment.md",
+          "score": 85.0
+        },
+        {
+          "filename": "prolog.md",
+          "score": 85.0
+        },
+        {
+          "filename": "facade-modules.md",
+          "score": 85.0
+        },
+        {
+          "filename": "machine-readable.md",
+          "score": 85.0
+        },
+        {
+          "filename": "broadway.md",
+          "score": 85.0
+        },
+        {
+          "filename": "infrastructure.md",
+          "score": 85.0
+        },
+        {
+          "filename": "system-migration.md",
+          "score": 85.0
+        },
+        {
+          "filename": "actor-model.md",
+          "score": 85.0
+        },
+        {
+          "filename": "share-openly.md",
+          "score": 85.0
+        },
+        {
+          "filename": "owasp.md",
+          "score": 85.0
+        },
+        {
+          "filename": "kyc.md",
+          "score": 85.0
+        },
+        {
+          "filename": "comprehensive-verification.md",
+          "score": 85.0
+        },
+        {
+          "filename": "software-development-future.md",
+          "score": 85.0
+        },
+        {
+          "filename": "idempotency.md",
+          "score": 85.0
+        },
+        {
+          "filename": "autonomous-decision-making.md",
+          "score": 85.0
+        },
+        {
+          "filename": "beneficial-ownership.md",
+          "score": 85.0
+        },
+        {
+          "filename": "perfection-unacceptable.md",
+          "score": 85.0
+        },
+        {
+          "filename": "adapter.md",
+          "score": 85.0
+        },
+        {
+          "filename": "machine-like-precision.md",
+          "score": 85.0
+        },
+        {
+          "filename": "monitoring.md",
+          "score": 85.0
+        },
+        {
+          "filename": "ci.md",
+          "score": 85.0
+        },
+        {
+          "filename": "digital-inequality.md",
+          "score": 85.0
+        },
+        {
+          "filename": "credo.md",
+          "score": 85.0
+        },
+        {
+          "filename": "openapi.md",
+          "score": 85.0
+        },
+        {
+          "filename": "monte-carlo-verification.md",
+          "score": 85.0
+        },
+        {
+          "filename": "machine-learning.md",
+          "score": 85.0
+        },
+        {
+          "filename": "cqrs.md",
+          "score": 85.0
+        },
+        {
+          "filename": "determinism.md",
+          "score": 85.0
+        },
+        {
+          "filename": "artificial-intelligence.md",
+          "score": 85.0
+        },
+        {
+          "filename": "ci-cd.md",
+          "score": 85.0
+        },
+        {
+          "filename": "system-optimization.md",
+          "score": 85.0
+        },
+        {
+          "filename": "process-isolation.md",
+          "score": 85.0
+        },
+        {
+          "filename": "typescript.md",
+          "score": 85.0
+        },
+        {
+          "filename": "community-over-corporation.md",
+          "score": 85.0
+        },
+        {
+          "filename": "registry.md",
+          "score": 85.0
+        },
+        {
+          "filename": "foundation-building.md",
+          "score": 85.0
+        },
+        {
+          "filename": "addiction-recovery.md",
+          "score": 85.0
+        },
+        {
+          "filename": "performance-tracking.md",
+          "score": 85.0
+        },
+        {
+          "filename": "supervisor.md",
+          "score": 85.0
+        },
+        {
+          "filename": "project-structure.md",
+          "score": 85.0
+        },
+        {
+          "filename": "open-source.md",
+          "score": 85.0
+        },
+        {
+          "filename": "claude-ai.md",
+          "score": 85.0
+        },
+        {
+          "filename": "evolves-by-necessity.md",
+          "score": 85.0
+        },
+        {
+          "filename": "feature-flag.md",
+          "score": 85.0
+        },
+        {
+          "filename": "quality-and-transparency.md",
+          "score": 85.0
+        },
+        {
+          "filename": "community-ownership.md",
+          "score": 85.0
+        },
+        {
+          "filename": "concurrency.md",
+          "score": 85.0
+        },
+        {
+          "filename": "api-integration.md",
+          "score": 85.0
+        },
+        {
+          "filename": "code-as-hypothesis.md",
+          "score": 85.0
+        },
+        {
+          "filename": "gdpr.md",
+          "score": 85.0
+        },
+        {
+          "filename": "agent-pool.md",
+          "score": 85.0
+        },
+        {
+          "filename": "authority-level.md",
+          "score": 85.0
+        },
+        {
+          "filename": "philosophical-concepts.md",
+          "score": 85.0
+        },
+        {
+          "filename": "ghl-license.md",
+          "score": 85.0
+        },
+        {
+          "filename": "comprehension.md",
+          "score": 85.0
+        },
+        {
+          "filename": "system-monitoring.md",
+          "score": 85.0
+        },
+        {
+          "filename": "code-generation.md",
+          "score": 85.0
+        },
+        {
+          "filename": "architectural-decision.md",
+          "score": 85.0
+        },
+        {
+          "filename": "security.md",
+          "score": 85.0
+        },
+        {
+          "filename": "gen-statem.md",
+          "score": 85.0
+        },
+        {
+          "filename": "executable-code.md",
+          "score": 85.0
+        },
+        {
+          "filename": "otp.md",
+          "score": 85.0
+        },
+        {
+          "filename": "rest-api.md",
+          "score": 85.0
+        },
+        {
+          "filename": "code-as-truth.md",
+          "score": 85.0
+        },
+        {
+          "filename": "adversarial-simulation.md",
+          "score": 85.0
+        },
+        {
+          "filename": "evolution.md",
+          "score": 85.0
+        },
+        {
+          "filename": "protocol.md",
+          "score": 85.0
+        },
+        {
+          "filename": "strategic-advising.md",
+          "score": 85.0
+        },
+        {
+          "filename": "security-assessment.md",
+          "score": 85.0
+        },
+        {
+          "filename": "database.md",
+          "score": 85.0
+        },
+        {
+          "filename": "rest.md",
+          "score": 85.0
+        },
+        {
+          "filename": "meilisearch.md",
+          "score": 85.0
+        },
+        {
+          "filename": "rule-based-reasoning.md",
+          "score": 85.0
+        },
+        {
+          "filename": "refactoring.md",
+          "score": 85.0
+        }
+      ],
+      "avg_score": 84.12364341085272
+    }
+  }
+}

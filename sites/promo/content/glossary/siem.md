@@ -311,7 +311,7 @@ The Prismatic Platform's [Blue Team](@/glossary/blue-team.md) performs SIEM-like
 | Alert Generation | Structured evidence production for [Purple Team](@/glossary/purple-team.md) synthesis |
 | Incident Response | Automated escalation through Color Team chain |
 
-This internal SIEM capability means the platform detects security anomalies even when no external SIEM is configured. The Blue Team's signal aggregator applies [NABLA](@/glossary/nabla.md) axioms to security evidence, requiring signal plurality (multiple independent sources confirming a finding) before establishing belief. This epistemic approach reduces false positives by requiring corroboration rather than treating any single signal as authoritative.
+This internal SIEM capability means the platform detects security anomalies even when no external SIEM is configured. The Blue Team's signal aggregator applies [NABLA Axioms](@/glossary/nabla-axioms.md) to security evidence, requiring signal plurality (multiple independent sources confirming a finding) before establishing belief. This epistemic approach reduces false positives by requiring corroboration rather than treating any single signal as authoritative.
 
 ### Event Pipeline Architecture
 

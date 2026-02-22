@@ -20,8 +20,7 @@ defmodule PrismaticWeb.Components.Navigation do
   alias Prismatic.MCP.Blackboard
   alias PrismaticWeb.RoutingContext
 
-  @doc false
-  def platform_version, do: "8.0.0"
+  defp platform_version, do: "8.0.0"
 
   # ---------------------------------------------------------------------------
   # Main Navbar

@@ -3,8 +3,27 @@ title = "Continuous Deployment"
 weight = 18
 [extra]
 category = "quality"
+subcategory = "deployment_automation"
+difficulty = "advanced"
+technology_type = "deployment_pipeline"
+platform_component = "release_automation"
+deployment_paradigm = "continuous"
+automation_level = "full"
+quality_assurance = "automated"
+rollback_strategy = "automated"
+pipeline_complexity = "high"
+organizational_impact = "transformational"
+risk_mitigation = "multi_layered"
+prerequisite_concepts = ["continuous_integration", "automated_testing", "quality_gates", "infrastructure_as_code"]
+use_cases = ["rapid_deployment", "risk_reduction", "fast_feedback", "quality_enforcement"]
+benefits = ["reduced_lead_time", "lower_change_failure_rate", "faster_recovery", "increased_deployment_frequency"]
+implementation_patterns = ["pipeline_as_code", "quality_gates", "automated_rollback", "monitoring_integration"]
+quality_metrics = ["deployment_frequency", "lead_time", "change_failure_rate", "mean_time_to_recovery"]
+integration_points = ["git", "ci_pipeline", "quality_gates", "monitoring", "infrastructure"]
+related_disciplines = ["devops", "site_reliability_engineering", "quality_assurance", "software_architecture"]
+organizational_requirements = "high_trust_automation"
 description = "Automated release of validated code changes to production environments after CI passes"
-related_terms = ["continuous-integration", "gitlab-ci", "fly-io", "feature-flag", "blue-green-deployment"]
+related_terms = ["continuous-integration", "gitlab-ci", "fly-io", "feature-flag", "blue-green-deployment", "quality-gates", "automated-testing", "pipeline-as-code", "infrastructure-as-code", "monitoring"]
 +++
 
 ## Definition and Overview

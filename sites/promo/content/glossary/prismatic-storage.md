@@ -232,13 +232,100 @@ end
 
 ### Backend Comparison
 
-| Backend | Adapter | Persistence | Concurrency | Best For |
-|---------|---------|-------------|-------------|----------|
-| **ETS** | `prismatic_storage_ets` | In-memory (process lifetime) | Read-concurrent, write-serialized | Caching, development, testing |
-| **Ecto/PostgreSQL** | `prismatic_storage_ecto` | Durable (disk) | ACID transactions | Production persistence, complex queries |
-| **Meilisearch** | `prismatic_storage_meilisearch` | Durable (disk) | Read-optimized | Full-text search, vector similarity |
-| **KuzuDB** | `prismatic_storage_kuzudb` | Durable (disk) | Read-optimized | Graph traversal, relationship queries |
-| **Redis** | `prismatic_storage_redis` | Configurable | Single-threaded command processing | Distributed caching, pub/sub |
+| Backend | Adapter | Persistence | Concurrency | Memory Usage | Performance | Best For | Limitations |
+|---------|---------|-------------|-------------|--------------|-------------|----------|-------------|
+| **ETS** | `prismatic_storage_ets` | In-memory (process lifetime) | Read-concurrent, write-serialized | O(n) data size | Microsecond access | Caching, development, testing | Lost on process restart |
+| **Ecto/PostgreSQL** | `prismatic_storage_ecto` | Durable (disk) | ACID transactions | Fixed overhead + connection pools | Millisecond queries | Production persistence, complex queries | Connection pool limits |
+| **Meilisearch** | `prismatic_storage_meilisearch` | Durable (disk) | Read-optimized | Index size + documents | Sub-millisecond search | Full-text search, vector similarity | Write latency during indexing |
+| **KuzuDB** | `prismatic_storage_kuzudb` | Durable (disk) | Read-optimized | Graph size + query cache | Graph traversal optimized | Graph traversal, relationship queries | Memory-intensive for large graphs |
+| **Redis** | `prismatic_storage_redis` | Configurable (memory/disk) | Single-threaded command processing | In-memory + persistence overhead | Microsecond commands | Distributed caching, pub/sub | Single-threaded bottleneck |
+| **DuckDB** | `prismatic_storage_duckdb` | File-based | Multi-threaded analytical | Columnar compression | Optimized for aggregation | OLAP, analytics, reporting | Not optimized for OLTP |
+
+### Performance Characteristics
+
+Each adapter is optimized for different access patterns and workloads:
+
+```elixir
+defmodule PrismaticStorage.Benchmarks do
+  @moduledoc """
+  Performance benchmarking suite for storage adapters.
+  Measures latency, throughput, and memory usage patterns.
+  """
+
+  def benchmark_read_latency(adapter, key_count \\ 10_000) do
+    # Populate test data
+    keys = Enum.map(1..key_count, fn i -> "key_#{i}" end)
+    Enum.each(keys, fn key -> adapter.put(key, "value_#{key}") end)
+
+    # Benchmark read operations
+    {time_microseconds, _results} = :timer.tc(fn ->
+      Enum.map(keys, fn key -> adapter.get(key) end)
+    end)
+
+    %{
+      adapter: adapter,
+      operations: key_count,
+      total_time_us: time_microseconds,
+      latency_per_op_us: time_microseconds / key_count,
+      ops_per_second: key_count * 1_000_000 / time_microseconds
+    }
+  end
+
+  def benchmark_write_throughput(adapter, operation_count \\ 1_000) do
+    operations = Enum.map(1..operation_count, fn i ->
+      {:"write_key_#{i}", "write_value_#{i}"}
+    end)
+
+    {time_microseconds, _results} = :timer.tc(fn ->
+      Enum.each(operations, fn {key, value} ->
+        adapter.put(key, value)
+      end)
+    end)
+
+    %{
+      adapter: adapter,
+      operations: operation_count,
+      total_time_us: time_microseconds,
+      throughput_ops_per_sec: operation_count * 1_000_000 / time_microseconds
+    }
+  end
+
+  def memory_usage_analysis(adapter, data_size_range) do
+    measurements = for size <- data_size_range do
+      # Clear existing data
+      adapter.clear()
+
+      # Measure memory before
+      memory_before = :erlang.memory(:total)
+
+      # Insert data
+      Enum.each(1..size, fn i ->
+        adapter.put(:"key_#{i}", String.duplicate("data", 100))
+      end)
+
+      # Measure memory after
+      memory_after = :erlang.memory(:total)
+
+      {size, memory_after - memory_before}
+    end
+
+    %{
+      adapter: adapter,
+      measurements: measurements,
+      memory_per_item: calculate_memory_per_item(measurements)
+    }
+  end
+
+  defp calculate_memory_per_item(measurements) do
+    if length(measurements) >= 2 do
+      [{size1, mem1}, {size2, mem2} | _] = measurements
+      (mem2 - mem1) / (size2 - size1)
+    else
+      nil
+    end
+  end
+end
+```
 
 ## Architecture and Implementation
 
@@ -361,15 +448,186 @@ Within the 90-app umbrella, the storage layer serves as the foundation for data 
 
 ## Common Pitfalls
 
-**Coupling business logic to a specific backend.** Directly calling `:ets.lookup` or `Repo.get` in business logic creates tight coupling that prevents backend switching. Always use the behaviour interface.
+**Coupling business logic to a specific backend.** Directly calling `:ets.lookup` or `Repo.get` in business logic creates tight coupling that prevents backend switching. Always use the behaviour interface. This anti-pattern prevents testing with lightweight backends and locks applications to specific infrastructure choices made during early development.
 
-**Assuming ETS persistence.** ETS tables exist only in memory and are lost when the owning process terminates. For data that must survive restarts, use Ecto/PostgreSQL or implement ETS-to-disk persistence with periodic snapshots.
+**Assuming ETS persistence.** ETS tables exist only in memory and are lost when the owning process terminates. For data that must survive restarts, use Ecto/PostgreSQL or implement ETS-to-disk persistence with periodic snapshots. A common mistake is using ETS for user data or system state that needs to persist across deployments.
 
-**Ignoring contract test failures.** When a contract test fails on a new adapter, the correct response is to fix the adapter, not to skip the test. Contract tests define the behavioral contract; violations indicate implementation bugs.
+**Ignoring contract test failures.** When a contract test fails on a new adapter, the correct response is to fix the adapter, not to skip the test. Contract tests define the behavioral contract; violations indicate implementation bugs. Disabling tests to make CI pass creates behavioral differences between adapters that will cause production issues.
 
-**Missing concurrent access testing.** Contract tests verify basic CRUD operations but may not cover all concurrent access patterns. For adapters used in high-concurrency environments, add property-based tests that exercise concurrent reads and writes.
+**Missing concurrent access testing.** Contract tests verify basic CRUD operations but may not cover all concurrent access patterns. For adapters used in high-concurrency environments, add property-based tests that exercise concurrent reads and writes. Race conditions often emerge only under load.
 
-**Over-engineering adapter selection.** For simple applications with a single storage backend, the adapter pattern adds unnecessary indirection. Use the pattern when backend portability is genuinely needed (different environments, testing isolation, future migration flexibility).
+**Over-engineering adapter selection.** For simple applications with a single storage backend, the adapter pattern adds unnecessary indirection. Use the pattern when backend portability is genuinely needed (different environments, testing isolation, future migration flexibility). Single-backend applications should use the storage technology directly.
+
+**Inefficient key design across adapters.** Keys that work efficiently in ETS (atoms, tuples) may perform poorly in Redis (string concatenation required) or PostgreSQL (complex composite keys). Design key structures that perform reasonably across all target backends, or use adapter-specific key transformation.
+
+**Memory leak in ETS adapters.** ETS tables with `write_concurrency` enabled consume significant memory overhead per table. Creating too many ETS tables (one per user, per session, etc.) can exhaust memory. Use table sharding or a single table with prefixed keys for large datasets.
+
+**Transaction boundary confusion.** ETS operations are atomic per operation but don't support multi-operation transactions. PostgreSQL supports ACID transactions but requires explicit transaction boundaries. Redis supports transactions with MULTI/EXEC but has different semantics than SQL transactions. Design business logic to work with the lowest common denominator or use adapter-specific transaction mechanisms.
+
+**Serialization format incompatibility.** ETS can store raw Elixir terms, but other adapters require serialization to JSON, binary, or other formats. Using adapter-specific serialization (e.g., storing Maps in ETS but JSON in Redis) creates behavioral differences. Implement consistent serialization through the Storable protocol.
+
+**Performance assumption mismatches.** Assuming all adapters have similar performance characteristics leads to poor design decisions. ETS read operations are O(1) with microsecond latency, while PostgreSQL queries may require millisecond network round-trips. Design for the performance characteristics of the slowest adapter if backend portability is required.
+
+### Advanced Debugging and Monitoring
+
+```elixir
+defmodule PrismaticStorage.Diagnostics do
+  @moduledoc """
+  Diagnostic utilities for storage layer debugging and monitoring.
+  Provides insight into adapter behavior and performance characteristics.
+  """
+
+  require Logger
+
+  def adapter_health_check(adapter_module) do
+    health_checks = [
+      {:connectivity, test_connectivity(adapter_module)},
+      {:basic_operations, test_basic_operations(adapter_module)},
+      {:performance, benchmark_performance(adapter_module)},
+      {:memory_usage, check_memory_usage(adapter_module)},
+      {:error_handling, test_error_scenarios(adapter_module)}
+    ]
+
+    overall_status = if Enum.all?(health_checks, fn {_, result} -> result.status == :ok end) do
+      :healthy
+    else
+      :degraded
+    end
+
+    %{
+      adapter: adapter_module,
+      overall_status: overall_status,
+      checks: health_checks,
+      timestamp: DateTime.utc_now()
+    }
+  end
+
+  defp test_connectivity(adapter) do
+    try do
+      test_key = {:health_check, :erlang.unique_integer()}
+      test_value = "connectivity_test_#{:erlang.unique_integer()}"
+
+      with :ok <- adapter.put(test_key, test_value),
+           {:ok, ^test_value} <- adapter.get(test_key),
+           :ok <- adapter.delete(test_key) do
+        %{status: :ok, latency_ms: measure_operation_latency(adapter, test_key, test_value)}
+      else
+        error ->
+          %{status: :error, error: error}
+      end
+    rescue
+      exception ->
+        %{status: :error, exception: Exception.message(exception)}
+    end
+  end
+
+  defp test_error_scenarios(adapter) do
+    error_tests = [
+      {:missing_key, fn -> adapter.get(:nonexistent_key_#{:erlang.unique_integer()}) end},
+      {:invalid_operation, fn -> adapter.put(nil, "test") end}
+    ]
+
+    results = for {test_name, test_fn} <- error_tests do
+      result = try do
+        case test_fn.() do
+          {:error, _reason} -> :expected_error
+          {:ok, _} -> :unexpected_success
+          other -> {:unexpected_result, other}
+        end
+      rescue
+        _ -> :exception_raised
+      end
+
+      {test_name, result}
+    end
+
+    expected_errors = Enum.count(results, fn {_, result} -> result == :expected_error end)
+    total_tests = length(results)
+
+    if expected_errors == total_tests do
+      %{status: :ok, error_handling_correct: true}
+    else
+      %{status: :warning, error_handling_issues: results}
+    end
+  end
+
+  defp measure_operation_latency(adapter, key, value) do
+    {time_microseconds, _} = :timer.tc(fn ->
+      adapter.put(key, value)
+      adapter.get(key)
+      adapter.delete(key)
+    end)
+
+    time_microseconds / 1000  # Convert to milliseconds
+  end
+
+  defp benchmark_performance(adapter) do
+    test_operations = 100
+    test_data = for i <- 1..test_operations do
+      {:"perf_test_#{i}", "test_value_#{i}"}
+    end
+
+    {write_time, _} = :timer.tc(fn ->
+      for {key, value} <- test_data do
+        adapter.put(key, value)
+      end
+    end)
+
+    {read_time, _} = :timer.tc(fn ->
+      for {key, _} <- test_data do
+        adapter.get(key)
+      end
+    end)
+
+    # Cleanup
+    for {key, _} <- test_data, do: adapter.delete(key)
+
+    %{
+      status: :ok,
+      write_ops_per_sec: test_operations * 1_000_000 / write_time,
+      read_ops_per_sec: test_operations * 1_000_000 / read_time,
+      write_latency_us: write_time / test_operations,
+      read_latency_us: read_time / test_operations
+    }
+  end
+
+  defp check_memory_usage(adapter) do
+    memory_before = :erlang.memory(:total)
+
+    # Insert test data
+    test_data_size = 1000
+    for i <- 1..test_data_size do
+      adapter.put(:"mem_test_#{i}", String.duplicate("x", 100))
+    end
+
+    memory_after = :erlang.memory(:total)
+    memory_delta = memory_after - memory_before
+
+    # Cleanup
+    for i <- 1..test_data_size do
+      adapter.delete(:"mem_test_#{i}")
+    end
+
+    memory_per_item = memory_delta / test_data_size
+
+    %{
+      status: :ok,
+      memory_delta_bytes: memory_delta,
+      memory_per_item_bytes: memory_per_item,
+      efficiency_rating: classify_memory_efficiency(memory_per_item)
+    }
+  end
+
+  defp classify_memory_efficiency(bytes_per_item) do
+    cond do
+      bytes_per_item < 200 -> :excellent    # ETS-like efficiency
+      bytes_per_item < 500 -> :good         # Reasonable overhead
+      bytes_per_item < 1000 -> :acceptable  # Higher but manageable
+      true -> :concerning                   # Investigate overhead
+    end
+  end
+end
+```
 
 ## Related Concepts
 

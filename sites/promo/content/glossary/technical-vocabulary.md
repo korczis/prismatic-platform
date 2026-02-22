@@ -28,7 +28,6 @@ standards = ["Elixir naming conventions", "Phoenix naming conventions", "AIAD st
 tools = ["Credo", "mix docs", "ExDoc", "glossary index"]
 platform_relevance = "critical"
 importance = "foundational"
-difficulty = "intermediate"
 elixir_version = "1.19+"
 otp_version = "27+"
 tldr = "Technical vocabulary is the curated, enforced set of terms and naming conventions that ensure unambiguous communication across code, documentation, APIs, and operational procedures in a platform with 115 applications and 530+ agents."

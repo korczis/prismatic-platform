@@ -470,7 +470,7 @@ These metrics are monitored continuously by the Quality Floor Guardian and displ
 - [Zero Compromise Quality](@/glossary/zero-compromise-quality.md) -- The philosophical foundation that zero-tolerance quality enforces
 - [Zero Warning Policy](@/glossary/zero-warning-policy.md) -- Specific policy enforced within the compilation phase
 - [Zero Tolerance](@/glossary/zero-tolerance.md) -- The general principle of zero-tolerance enforcement
-- [Quality Floor](@/glossary/quality-floor.md) -- The minimum quality score maintained by the Guardian
+- [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) -- The minimum quality score maintained by the Guardian
 - [Violation Protocol](@/glossary/violation-protocol.md) -- The 4-level escalation system for quality violations
 - [Verification](@/glossary/verification.md) -- The process that quality gates verify
 - [Test Coverage](@/glossary/test-coverage.md) -- Metric enforced by Phase 5 of the pre-commit pipeline

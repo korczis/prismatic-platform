@@ -3,8 +3,30 @@ title = "Mix"
 weight = 12
 [extra]
 category = "infrastructure"
-description = "Elixir build tool providing project creation, compilation, testing, dependency management, and custom task execution."
+subcategory = "build-tools"
+description = "Elixir build tool providing project creation, compilation, testing, dependency management, and custom task execution"
+keywords = ["build-tool", "elixir", "compilation", "dependency-management", "task-runner", "umbrella-projects", "hex-packages"]
 related_terms = ["hex", "exunit", "umbrella-application", "quality-gates", "umbrella", "elixir"]
+complexity = "intermediate"
+implementation_guide = "yes"
+code_examples = "yes"
+best_practices = "yes"
+use_cases = ["project-management", "build-automation", "dependency-resolution", "task-execution", "release-building"]
+prerequisites = ["elixir-basics", "command-line", "project-structure"]
+learning_path = ["elixir-installation", "project-creation", "dependency-management", "custom-tasks"]
+difficulty = "beginner-intermediate"
+time_to_learn = "1-2 weeks"
+industry_usage = "high"
+pattern_type = "build-system"
+architecture_layer = "tooling"
+quality_gates = ["compilation-success", "dependency-resolution", "task-execution"]
+testing_approach = ["unit-testing", "integration-testing", "task-testing"]
+monitoring = ["build-times", "compilation-warnings", "task-performance"]
+scalability = "project-wide"
+core_features = ["compilation", "dependency-management", "task-system", "umbrella-projects", "releases"]
+integration_points = ["hex", "elixir-compiler", "otp", "external-tools"]
+task_types = ["built-in", "custom", "third-party", "domain-specific"]
+project_types = ["single-app", "umbrella", "library", "web-application"]
 +++
 
 ## Definition
