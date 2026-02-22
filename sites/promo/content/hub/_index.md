@@ -1,6 +1,8 @@
 +++
 title = "Prismatic Platform Hub"
 description = "Interactive dashboards, tools, and real-time analytics. Access the full Prismatic Platform."
+sort_by = "weight"
+template = "hub/list.html"
 weight = 10
 
 [extra]
