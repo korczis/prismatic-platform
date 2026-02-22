@@ -70,7 +70,7 @@ defmodule Mix.Tasks.Aiad.Gates.Explain do
     end
 
     format = opts[:format] || "text"
-    specific_gate = opts[:gate] && String.to_atom(opts[:gate])
+    specific_gate = opts[:gate] && String.to_existing_atom(opts[:gate])
     verbose = opts[:verbose] || false
     remediation_only = opts[:remediation_only] || false
     report_file = opts[:report]

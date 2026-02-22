@@ -304,7 +304,7 @@ This chain means a single typespec change propagates automatically through valid
 
 ## Specification and Testing
 
-Specifications and tests are complementary but distinct:
+Specifications and tests are complementary but distinct approaches to ensuring software correctness:
 
 | Aspect | Specification | Test |
 |--------|--------------|------|
@@ -313,8 +313,135 @@ Specifications and tests are complementary but distinct:
 | **Completeness** | Describes full behavior | Samples behavior |
 | **Maintainability** | Changes with interface | Changes with implementation |
 | **Discovery** | Defines what to test | Exercises specific scenarios |
+| **Exhaustiveness** | Can be complete (formal proofs) | Always incomplete (finite examples) |
+| **Feedback Speed** | Fast (compile-time) or slow (proof search) | Fast (runtime execution) |
+| **Debug Information** | Often abstract | Concrete failing inputs |
 
-The platform uses specifications to generate tests automatically. Property-based testing frameworks (StreamData in Elixir) take property specifications and generate thousands of test cases, combining the universality of specifications with the concrete verification of tests.
+### Specification-Driven Test Generation
+
+The platform uses specifications to generate tests automatically, bridging the gap between universal specifications and concrete verification:
+
+```elixir
+defmodule Prismatic.Testing.SpecificationGenerator do
+  @moduledoc """
+  Generates property-based tests from typespec and behaviour specifications.
+  Transforms universal specifications into concrete test cases.
+  """
+
+  import StreamData
+
+  @spec generate_property_tests(module()) :: [{atom(), function()}]
+  def generate_property_tests(module) do
+    module
+    |> extract_function_specs()
+    |> Enum.map(&generate_property_test/1)
+    |> Enum.reject(&is_nil/1)
+  end
+
+  defp extract_function_specs(module) do
+    case Code.Typespec.fetch_specs(module) do
+      {:ok, specs} ->
+        Enum.map(specs, fn {{name, arity}, [spec]} ->
+          %{module: module, name: name, arity: arity, spec: spec}
+        end)
+      :error ->
+        []
+    end
+  end
+
+  defp generate_property_test(%{name: name, spec: spec} = function_spec) do
+    case parse_spec_for_generators(spec) do
+      {:ok, input_generators, output_validator} ->
+        property_name = :"test_property_#{name}"
+        property_fn = fn ->
+          ExUnit.Case.property("#{name} satisfies specification") do
+            check all inputs <- input_generators do
+              result = apply(function_spec.module, name, inputs)
+              assert output_validator.(result),
+                "Function #{name} returned #{inspect(result)} which violates specification"
+            end
+          end
+        end
+        {property_name, property_fn}
+
+      :unsupported ->
+        nil
+    end
+  end
+
+  defp parse_spec_for_generators({:type, _, :fun, [{:type, _, :product, input_types}, output_type]}) do
+    with {:ok, generators} <- types_to_generators(input_types),
+         {:ok, validator} <- type_to_validator(output_type) do
+      {:ok, generators, validator}
+    else
+      _ -> :unsupported
+    end
+  end
+
+  defp types_to_generators(types) do
+    generators = Enum.map(types, fn type ->
+      case type_to_generator(type) do
+        {:ok, gen} -> gen
+        :unsupported -> :unsupported
+      end
+    end)
+
+    if Enum.any?(generators, &(&1 == :unsupported)) do
+      :unsupported
+    else
+      {:ok, fixed_list(generators)}
+    end
+  end
+
+  defp type_to_generator({:type, _, :binary, []}) do
+    {:ok, binary()}
+  end
+
+  defp type_to_generator({:type, _, :integer, []}) do
+    {:ok, integer()}
+  end
+
+  defp type_to_generator({:type, _, :atom, []}) do
+    {:ok, atom(:alphanumeric)}
+  end
+
+  defp type_to_generator({:remote_type, _, [{:atom, _, module}, {:atom, _, type}, []]}) do
+    case {module, type} do
+      {:String, :t} -> {:ok, string(:printable)}
+      _ -> :unsupported
+    end
+  end
+
+  defp type_to_generator(_), do: :unsupported
+
+  defp type_to_validator({:type, _, :binary, []}) do
+    {:ok, &is_binary/1}
+  end
+
+  defp type_to_validator({:remote_type, _, [{:atom, _, String}, {:atom, _, :t}, []]}) do
+    {:ok, &is_binary/1}
+  end
+
+  defp type_to_validator({:type, _, :union, types}) do
+    validators = Enum.map(types, fn type ->
+      case type_to_validator(type) do
+        {:ok, validator} -> validator
+        :unsupported -> fn _ -> false end
+      end
+    end)
+
+    validator = fn value ->
+      Enum.any?(validators, fn v -> v.(value) end)
+    end
+
+    {:ok, validator}
+  end
+
+  defp type_to_validator(_), do: :unsupported
+end
+```
+
+The platform uses specifications to generate tests automatically. Property-based testing frameworks (StreamData in Elixir) take property specifications and generate thousands of test cases, combining the universality of specifications with the concrete verification of tests. This approach catches edge cases that manual testing often misses while providing concrete counterexamples when specifications are violated.
 
 ## Specification Quality Metrics
 
@@ -386,15 +513,173 @@ end
 
 ### Specification Completeness
 
-No specification captures all requirements. There is always a gap between what the specification says and what stakeholders actually need. The platform addresses this through layered specifications -- each level catches issues that lower levels miss.
+No specification captures all requirements. There is always a gap between what the specification says and what stakeholders actually need. The platform addresses this through layered specifications -- each level catches issues that lower levels miss. However, even comprehensive specifications may miss:
+
+- **Emergent behavior**: Interactions between components that individually meet their specifications but produce unexpected system behavior
+- **Non-functional requirements**: Performance, scalability, usability concerns that are hard to specify formally
+- **Context-dependent behavior**: Requirements that vary based on deployment environment, user role, or external conditions
+- **Implicit assumptions**: Unspoken requirements that stakeholders consider "obvious" but aren't captured in specifications
+
+The platform mitigates completeness gaps through:
+
+```elixir
+defmodule Prismatic.Specification.CompletenessAnalyzer do
+  @moduledoc """
+  Analyzes specification coverage and identifies potential gaps.
+  Uses static analysis and runtime monitoring to detect underspecified areas.
+  """
+
+  def analyze_specification_gaps(module) do
+    %{
+      unspecified_functions: find_unspecified_functions(module),
+      error_cases_missing: find_missing_error_specs(module),
+      side_effects_undocumented: find_undocumented_side_effects(module),
+      performance_constraints_missing: find_missing_performance_specs(module),
+      interaction_patterns_unspecified: find_missing_interaction_specs(module)
+    }
+  end
+
+  defp find_unspecified_functions(module) do
+    public_functions = module.__info__(:functions)
+    specs = case Code.Typespec.fetch_specs(module) do
+      {:ok, specs} -> Enum.map(specs, fn {{name, arity}, _} -> {name, arity} end)
+      :error -> []
+    end
+
+    public_functions -- specs
+  end
+
+  defp find_missing_error_specs(module) do
+    case Code.Typespec.fetch_specs(module) do
+      {:ok, specs} ->
+        Enum.filter(specs, fn {{name, arity}, [spec]} ->
+          not has_error_return_type?(spec)
+        end)
+        |> Enum.map(fn {{name, arity}, _} -> {name, arity} end)
+      :error ->
+        []
+    end
+  end
+
+  defp has_error_return_type?({:type, _, :union, types}) do
+    Enum.any?(types, fn
+      {:type, _, :tuple, [{:atom, _, :error}, _]} -> true
+      _ -> false
+    end)
+  end
+
+  defp has_error_return_type?(_), do: false
+end
+```
 
 ### Specification Cost
 
-Writing and maintaining specifications requires effort. The platform minimizes this cost through auto-generation (typespecs to OpenAPI), shared contracts (reusable behaviour definitions), and tooling that makes specification writing as natural as coding.
+Writing and maintaining specifications requires effort. The platform minimizes this cost through auto-generation (typespecs to OpenAPI), shared contracts (reusable behaviour definitions), and tooling that makes specification writing as natural as coding. However, specification costs include:
+
+- **Initial specification effort**: Time to write comprehensive specifications upfront
+- **Maintenance overhead**: Keeping specifications synchronized with evolving requirements
+- **Learning curve**: Team members need to understand specification languages and tools
+- **Tool complexity**: Specification tools may have their own bugs and limitations
+- **False confidence**: Poor specifications can be worse than no specifications
+
+Cost mitigation strategies:
+
+- **Incremental specification**: Start with core contracts, expand coverage over time
+- **Template reuse**: Common specification patterns (CRUD operations, API endpoints) use templates
+- **Tooling integration**: IDE support, linters, and formatters reduce specification friction
+- **Automated derivation**: Generate lower-level specifications from higher-level ones where possible
 
 ### Over-Specification
 
-Specifications that are too tight constrain implementation unnecessarily. The art of specification is specifying enough to prevent defects without preventing valid implementations. The platform favors behavioral specifications (what it does) over structural specifications (how it does it).
+Specifications that are too tight constrain implementation unnecessarily. The art of specification is specifying enough to prevent defects without preventing valid implementations. The platform favors behavioral specifications (what it does) over structural specifications (how it does it). Over-specification manifests as:
+
+- **Implementation coupling**: Specifications that describe implementation details rather than interface contracts
+- **Premature optimization**: Performance specifications that constrain valid optimizations
+- **Inflexibility**: Specifications that prevent beneficial refactoring or alternative approaches
+- **Maintenance burden**: Overly detailed specifications that change frequently with implementation details
+
+The platform addresses over-specification through:
+
+```elixir
+defmodule Prismatic.Specification.FlexibilityGuide do
+  @moduledoc """
+  Guidelines for writing flexible, maintainable specifications.
+  Balances constraint with implementation freedom.
+  """
+
+  # Good: Behavioral specification
+  @spec process_payment(amount :: Money.t(), method :: PaymentMethod.t()) ::
+    {:ok, Receipt.t()} | {:error, :insufficient_funds | :invalid_method | :network_error}
+
+  # Bad: Over-specified (constrains implementation)
+  # @spec process_payment_via_stripe_api_v3_using_cached_connection(...)
+
+  # Good: Interface specification
+  @callback handle_request(Request.t()) :: Response.t()
+
+  # Bad: Implementation specification
+  # @callback handle_request_by_validating_then_processing_then_logging(...)
+
+  # Specification flexibility principles:
+  @flexibility_principles [
+    "Specify what, not how",
+    "Constrain behavior, not implementation",
+    "Leave optimization opportunities open",
+    "Focus on essential invariants",
+    "Enable multiple valid implementations"
+  ]
+
+  def validate_specification_flexibility(spec) do
+    warnings = []
+
+    warnings = if contains_implementation_details?(spec) do
+      ["Specification contains implementation details" | warnings]
+    else
+      warnings
+    end
+
+    warnings = if overly_constrains_performance?(spec) do
+      ["Specification may overconstrain performance" | warnings]
+    else
+      warnings
+    end
+
+    case warnings do
+      [] -> {:ok, :flexible}
+      warnings -> {:warning, warnings}
+    end
+  end
+
+  defp contains_implementation_details?(spec) do
+    # Heuristic: Look for implementation-specific terms in specifications
+    impl_keywords = ["via", "using", "by_calling", "through", "cache", "database", "api"]
+    spec_string = Macro.to_string(spec)
+
+    Enum.any?(impl_keywords, fn keyword ->
+      String.contains?(String.downcase(spec_string), keyword)
+    end)
+  end
+
+  defp overly_constrains_performance?(spec) do
+    # Check for very specific performance requirements that might prevent optimization
+    perf_patterns = [~r/\d+ms/, ~r/O\(\w+\)/, ~r/exactly \d+/]
+    spec_string = Macro.to_string(spec)
+
+    Enum.any?(perf_patterns, fn pattern ->
+      Regex.match?(pattern, spec_string)
+    end)
+  end
+end
+```
+
+### Specification Evolution
+
+Specifications must evolve with requirements, but changes can break existing implementations and consumers. The platform handles specification evolution through:
+
+- **Versioning strategies**: Semantic versioning for breaking vs. non-breaking specification changes
+- **Deprecation paths**: Gradual migration from old to new specifications
+- **Backward compatibility**: Maintaining support for multiple specification versions during transitions
+- **Impact analysis**: Tooling to identify what breaks when specifications change
 
 ## Advanced Specification Techniques
 

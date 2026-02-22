@@ -44,7 +44,7 @@ Platform enhancements address this pattern proactively by treating improvement a
 
 ### AutoEvolve -- Autonomous Enhancement Engine
 
-The platform's AutoEvolve system automatically identifies and executes enhancement opportunities:
+The platform's AutoEvolve system automatically identifies and executes enhancement opportunities through a sophisticated multi-stage pipeline that combines static analysis, runtime monitoring, and machine learning-based prioritization:
 
 ```elixir
 defmodule PrismaticAutoEvolve do
@@ -54,53 +54,335 @@ defmodule PrismaticAutoEvolve do
   Scans the codebase for enhancement opportunities, prioritizes them
   by impact and risk, and executes improvements automatically within
   safety constraints enforced by the Quality Floor Guardian.
+
+  The engine operates in three phases:
+  1. Discovery: Scan all platform components for potential enhancements
+  2. Prioritization: Rank enhancements by impact, risk, and effort
+  3. Execution: Apply safe enhancements automatically, queue risky ones for review
   """
 
   use GenServer
+  require Logger
 
   @type enhancement :: %{
+          id: String.t(),
           domain: atom(),
           description: String.t(),
           impact: :critical | :high | :medium | :low,
           risk: :none | :low | :medium | :high,
-          automated: boolean()
+          effort: :trivial | :small | :medium | :large,
+          automated: boolean(),
+          dependencies: [String.t()],
+          confidence: float(),
+          estimated_value: non_neg_integer()
         }
 
-  @spec scan() :: [enhancement()]
-  def scan do
-    [
-      &scan_compilation_warnings/0,
-      &scan_credo_violations/0,
-      &scan_typespec_gaps/0,
-      &scan_impl_coverage/0,
-      &scan_forbidden_patterns/0,
-      &scan_test_coverage_gaps/0,
-      &scan_performance_regressions/0,
-      &scan_dependency_updates/0
-    ]
-    |> Task.async_stream(&apply(&1, []), timeout: 30_000)
-    |> Enum.flat_map(fn
-      {:ok, enhancements} -> enhancements
-      {:exit, _reason} -> []
-    end)
-    |> Enum.sort_by(&enhancement_priority/1, :desc)
+  @type scan_context :: %{
+    apps: [String.t()],
+    changed_files: [String.t()],
+    performance_baseline: map(),
+    quality_baseline: map()
+  }
+
+  @enhancement_scanners [
+    {PrismaticAutoEvolve.Scanners.CompilationWarnings, weight: 1.0},
+    {PrismaticAutoEvolve.Scanners.CredoViolations, weight: 0.9},
+    {PrismaticAutoEvolve.Scanners.TypespecGaps, weight: 0.8},
+    {PrismaticAutoEvolve.Scanners.ImplCoverage, weight: 0.8},
+    {PrismaticAutoEvolve.Scanners.ForbiddenPatterns, weight: 1.0},
+    {PrismaticAutoEvolve.Scanners.TestCoverage, weight: 0.7},
+    {PrismaticAutoEvolve.Scanners.PerformanceRegressions, weight: 0.9},
+    {PrismaticAutoEvolve.Scanners.DependencyUpdates, weight: 0.6},
+    {PrismaticAutoEvolve.Scanners.SecurityVulnerabilities, weight: 1.0},
+    {PrismaticAutoEvolve.Scanners.DocumentationGaps, weight: 0.5},
+    {PrismaticAutoEvolve.Scanners.ArchitecturalInconsistencies, weight: 0.8},
+    {PrismaticAutoEvolve.Scanners.DeadCode, weight: 0.6}
+  ]
+
+  @spec scan(scan_context()) :: {:ok, [enhancement()]} | {:error, term()}
+  def scan(context \\ %{}) do
+    Logger.info("Starting AutoEvolve scan", apps: length(context.apps || []))
+
+    enhancements =
+      @enhancement_scanners
+      |> Task.async_stream(
+        fn {scanner_module, weight} ->
+          case apply(scanner_module, :scan, [context]) do
+            {:ok, results} ->
+              Enum.map(results, fn enhancement ->
+                %{enhancement | confidence: enhancement.confidence * weight}
+              end)
+            {:error, reason} ->
+              Logger.warning("Scanner failed", scanner: scanner_module, reason: reason)
+              []
+          end
+        end,
+        timeout: 60_000,
+        max_concurrency: 8
+      )
+      |> Enum.flat_map(fn
+        {:ok, enhancements} -> enhancements
+        {:exit, reason} ->
+          Logger.warning("Scanner timeout", reason: reason)
+          []
+      end)
+      |> deduplicate_enhancements()
+      |> prioritize_enhancements()
+      |> add_effort_estimates()
+
+    {:ok, enhancements}
   end
 
   @spec execute(enhancement()) :: :ok | {:error, term()}
-  def execute(%{automated: true, risk: risk} = enhancement) when risk in [:none, :low] do
+  def execute(%{automated: true, risk: risk, effort: effort} = enhancement)
+      when risk in [:none, :low] and effort in [:trivial, :small] do
+
+    Logger.info("Executing enhancement",
+      id: enhancement.id,
+      description: enhancement.description,
+      impact: enhancement.impact
+    )
+
     with :ok <- QualityFloorGuardian.pre_check(),
+         :ok <- validate_enhancement_safety(enhancement),
+         {:ok, backup} <- create_enhancement_backup(enhancement),
          :ok <- apply_enhancement(enhancement),
-         :ok <- QualityFloorGuardian.post_check() do
+         :ok <- QualityFloorGuardian.post_check(),
+         :ok <- validate_enhancement_success(enhancement) do
+
+      record_enhancement_success(enhancement)
       :ok
     else
       {:error, reason} ->
-        rollback_enhancement(enhancement)
+        Logger.warning("Enhancement failed, rolling back",
+          id: enhancement.id,
+          reason: reason
+        )
+        rollback_enhancement(enhancement, backup)
+        record_enhancement_failure(enhancement, reason)
         {:error, reason}
     end
   end
 
   def execute(%{automated: false} = enhancement) do
+    Logger.info("Enhancement requires manual intervention",
+      id: enhancement.id,
+      reason: "not automated"
+    )
+    queue_for_manual_review(enhancement)
     {:error, {:manual_required, enhancement.description}}
+  end
+
+  def execute(%{risk: risk} = enhancement) when risk in [:medium, :high] do
+    Logger.info("Enhancement requires review due to risk",
+      id: enhancement.id,
+      risk: risk
+    )
+    queue_for_risk_review(enhancement)
+    {:error, {:risk_review_required, enhancement.description}}
+  end
+
+  defp deduplicate_enhancements(enhancements) do
+    enhancements
+    |> Enum.group_by(fn e -> {e.domain, e.description} end)
+    |> Enum.map(fn {_key, group} ->
+      # Merge enhancements with the same domain/description
+      group
+      |> Enum.max_by(& &1.confidence)
+      |> Map.update!(:confidence, fn conf ->
+        # Average confidence across duplicates
+        total_conf = group |> Enum.map(& &1.confidence) |> Enum.sum()
+        total_conf / length(group)
+      end)
+    end)
+  end
+
+  defp prioritize_enhancements(enhancements) do
+    enhancements
+    |> Enum.map(&calculate_enhancement_priority/1)
+    |> Enum.sort_by(& &1.priority_score, :desc)
+  end
+
+  defp calculate_enhancement_priority(enhancement) do
+    impact_score = case enhancement.impact do
+      :critical -> 100
+      :high -> 75
+      :medium -> 50
+      :low -> 25
+    end
+
+    risk_penalty = case enhancement.risk do
+      :none -> 0
+      :low -> -10
+      :medium -> -30
+      :high -> -60
+    end
+
+    effort_penalty = case enhancement.effort do
+      :trivial -> 0
+      :small -> -5
+      :medium -> -15
+      :large -> -35
+    end
+
+    confidence_multiplier = enhancement.confidence
+
+    priority_score = (impact_score + risk_penalty + effort_penalty) * confidence_multiplier
+
+    Map.put(enhancement, :priority_score, priority_score)
+  end
+
+  defp add_effort_estimates(enhancements) do
+    Enum.map(enhancements, fn enhancement ->
+      effort = estimate_enhancement_effort(enhancement)
+      Map.put(enhancement, :effort, effort)
+    end)
+  end
+
+  defp estimate_enhancement_effort(%{domain: domain, description: description}) do
+    # Simple heuristic-based effort estimation
+    cond do
+      String.contains?(description, ["warning", "typo", "formatting"]) -> :trivial
+      String.contains?(description, ["missing", "add", "simple"]) -> :small
+      String.contains?(description, ["refactor", "restructure", "optimize"]) -> :medium
+      String.contains?(description, ["architectural", "breaking", "migration"]) -> :large
+      true -> :small  # Default
+    end
+  end
+
+  defp validate_enhancement_safety(%{domain: :compilation} = enhancement) do
+    # Compilation enhancements are always safe
+    :ok
+  end
+
+  defp validate_enhancement_safety(%{domain: :credo} = enhancement) do
+    # Credo fixes are generally safe but check for breaking changes
+    if String.contains?(enhancement.description, "breaking") do
+      {:error, :potentially_breaking}
+    else
+      :ok
+    end
+  end
+
+  defp validate_enhancement_safety(enhancement) do
+    # Generic safety validation
+    if enhancement.risk in [:none, :low] and enhancement.automated do
+      :ok
+    else
+      {:error, :safety_threshold_exceeded}
+    end
+  end
+
+  defp create_enhancement_backup(enhancement) do
+    backup_id = "enhancement_backup_#{enhancement.id}_#{System.system_time(:second)}"
+
+    # Create git stash or working tree snapshot
+    case System.cmd("git", ["stash", "push", "-m", backup_id]) do
+      {_output, 0} -> {:ok, %{type: :git_stash, id: backup_id}}
+      {error, _} -> {:error, {:backup_failed, error}}
+    end
+  end
+
+  defp apply_enhancement(%{domain: :compilation, description: description}) do
+    # Apply compilation warning fixes
+    case String.contains?(description, "unused variable") do
+      true -> fix_unused_variables()
+      false -> {:error, :unsupported_compilation_enhancement}
+    end
+  end
+
+  defp apply_enhancement(%{domain: :credo, description: description}) do
+    # Apply Credo suggestions automatically
+    case System.cmd("mix", ["credo", "suggest", "--format", "json"]) do
+      {output, 0} ->
+        apply_credo_suggestions(Jason.decode!(output))
+      {error, _} ->
+        {:error, {:credo_application_failed, error}}
+    end
+  end
+
+  defp apply_enhancement(%{domain: :typespec, description: description}) do
+    # Add missing typespecs
+    modules = extract_modules_from_description(description)
+    Enum.each(modules, &add_missing_typespecs/1)
+    :ok
+  end
+
+  defp apply_enhancement(enhancement) do
+    Logger.warning("Enhancement application not implemented",
+      domain: enhancement.domain,
+      description: enhancement.description
+    )
+    {:error, :not_implemented}
+  end
+end
+```
+
+### Enhancement Pattern Recognition
+
+The AutoEvolve system uses pattern recognition to identify common enhancement opportunities:
+
+```elixir
+defmodule PrismaticAutoEvolve.PatternRecognition do
+  @moduledoc """
+  Recognizes common enhancement patterns across the codebase
+  to predict and suggest improvements proactively.
+  """
+
+  @enhancement_patterns [
+    %{
+      name: "compilation_warning_clusters",
+      pattern: ~r/warning: variable .* is unused/,
+      enhancement: :remove_unused_variables,
+      confidence: 0.95,
+      automation_level: :full
+    },
+    %{
+      name: "missing_typespec_pattern",
+      pattern: ~r/def .* do\s*(?!.*@spec)/,
+      enhancement: :add_missing_typespecs,
+      confidence: 0.85,
+      automation_level: :assisted
+    },
+    %{
+      name: "performance_hotspot_pattern",
+      pattern: ~r/Enum\.map.*Enum\.filter/,
+      enhancement: :optimize_enum_chains,
+      confidence: 0.70,
+      automation_level: :manual
+    },
+    %{
+      name: "error_handling_inconsistency",
+      pattern: ~r/case.*do\s*{:error/,
+      enhancement: :standardize_error_handling,
+      confidence: 0.60,
+      automation_level: :assisted
+    }
+  ]
+
+  def analyze_file(file_path) do
+    content = File.read!(file_path)
+
+    Enum.flat_map(@enhancement_patterns, fn pattern ->
+      case Regex.scan(pattern.pattern, content, return: :index) do
+        [] -> []
+        matches -> [create_enhancement_from_pattern(pattern, file_path, matches)]
+      end
+    end)
+  end
+
+  defp create_enhancement_from_pattern(pattern, file_path, matches) do
+    %{
+      id: "pattern_#{pattern.name}_#{:erlang.phash2(file_path)}",
+      domain: pattern.enhancement,
+      description: "Apply #{pattern.name} fix in #{Path.basename(file_path)}",
+      impact: determine_impact_from_matches(matches),
+      risk: determine_risk_from_automation(pattern.automation_level),
+      automated: pattern.automation_level == :full,
+      confidence: pattern.confidence,
+      file_path: file_path,
+      match_locations: matches
+    }
   end
 end
 ```
@@ -268,17 +550,224 @@ The Prismatic Platform's enhancement history demonstrates the cumulative impact 
 
 ## Common Pitfalls
 
-1. **Enhancement Theater**: Tracking metrics that look good but do not reflect actual platform health. Measuring lines of code removed is not meaningful if the remaining code is harder to understand.
+1. **Enhancement Theater**: Tracking metrics that look good but do not reflect actual platform health. Measuring lines of code removed is not meaningful if the remaining code is harder to understand. The platform's fitness score addresses this by combining multiple quality dimensions into a single, meaningful metric.
 
-2. **Big-Bang Enhancements**: Attempting to upgrade an entire subsystem in a single change rather than incremental improvements. Large changes introduce large risks and are difficult to debug.
+2. **Big-Bang Enhancements**: Attempting to upgrade an entire subsystem in a single change rather than incremental improvements. Large changes introduce large risks and are difficult to debug. The platform's generational evolution model prevents this by breaking large improvements into coherent, testable increments.
 
-3. **Ignoring Developer Experience**: Focusing exclusively on runtime performance while neglecting build times, test speed, and tooling. Developer experience enhancements have a multiplier effect on all other work.
+3. **Ignoring Developer Experience**: Focusing exclusively on runtime performance while neglecting build times, test speed, and tooling. Developer experience enhancements have a multiplier effect on all other work. The platform tracks DX metrics like Git Trees exploration speed (~100x improvement) and pre-commit hook execution time.
 
-4. **Enhancement Without Tests**: Applying an enhancement without adding regression tests to protect it. The platform's mandatory regression test protocol addresses this.
+4. **Enhancement Without Tests**: Applying an enhancement without adding regression tests to protect it. The platform's mandatory regression test protocol addresses this by requiring that every bug fix include tests that would have caught the original issue.
 
-5. **Treating Enhancement as Optional**: When deadlines pressure, enhancement work is often the first to be cut. The NO MERCY doctrine prevents this by making quality gates mandatory.
+5. **Treating Enhancement as Optional**: When deadlines pressure, enhancement work is often the first to be cut. The NO MERCY doctrine prevents this by making quality gates mandatory and blocking commits that would regress platform quality.
 
-6. **Measuring Inputs, Not Outcomes**: Tracking the number of enhancements applied rather than the impact on platform fitness. One high-impact enhancement is worth more than ten trivial ones.
+6. **Measuring Inputs, Not Outcomes**: Tracking the number of enhancements applied rather than the impact on platform fitness. One high-impact enhancement is worth more than ten trivial ones. The platform's enhancement prioritization algorithm explicitly accounts for impact-to-effort ratios.
+
+7. **Enhancement Scope Creep**: Starting with a simple enhancement (fix compilation warnings) and expanding the scope to include architectural changes. This violates the single-responsibility principle for enhancements and increases risk unnecessarily.
+
+8. **Ignoring Enhancement Dependencies**: Applying enhancements in the wrong order, leading to conflicts or suboptimal results. Some enhancements must be applied in sequence (clean up compilation warnings before running Dialyzer analysis).
+
+9. **Enhancement Tunnel Vision**: Focusing on a single quality domain while ignoring others. A codebase with perfect type coverage but no tests is not actually higher quality. The platform's 13-domain quality scoring prevents this by requiring balanced improvement.
+
+10. **Performance Enhancement Without Baselines**: Applying performance optimizations without measuring baseline performance first. Without baselines, it's impossible to know if an optimization actually improved anything or by how much.
+
+### Advanced Pitfall Detection
+
+```elixir
+defmodule PrismaticAutoEvolve.PitfallDetection do
+  @moduledoc """
+  Detects common enhancement pitfalls before they occur
+  and suggests corrective actions.
+  """
+
+  @pitfall_patterns [
+    %{
+      name: :enhancement_theater,
+      detector: &detect_vanity_metrics/1,
+      severity: :medium,
+      suggestion: "Focus on outcome metrics (fitness score) not activity metrics (enhancement count)"
+    },
+    %{
+      name: :big_bang_enhancement,
+      detector: &detect_oversized_enhancement/1,
+      severity: :high,
+      suggestion: "Break large enhancement into smaller, testable increments"
+    },
+    %{
+      name: :missing_baseline,
+      detector: &detect_missing_baseline/1,
+      severity: :medium,
+      suggestion: "Establish performance baseline before applying optimization"
+    },
+    %{
+      name: :scope_creep,
+      detector: &detect_scope_creep/1,
+      severity: :medium,
+      suggestion: "Create separate enhancement for additional scope"
+    }
+  ]
+
+  def check_enhancement(enhancement) do
+    @pitfall_patterns
+    |> Enum.filter(fn pattern -> pattern.detector.(enhancement) end)
+    |> Enum.map(fn pattern ->
+      %{
+        pitfall: pattern.name,
+        severity: pattern.severity,
+        suggestion: pattern.suggestion,
+        enhancement_id: enhancement.id
+      }
+    end)
+  end
+
+  defp detect_vanity_metrics(enhancement) do
+    vanity_keywords = ["reduce lines", "increase coverage", "add comments", "rename variables"]
+    Enum.any?(vanity_keywords, fn keyword ->
+      String.contains?(String.downcase(enhancement.description), keyword)
+    end)
+  end
+
+  defp detect_oversized_enhancement(enhancement) do
+    # Enhancement is oversized if it affects multiple domains and has high effort
+    multiple_domains = enhancement.description
+                      |> String.split()
+                      |> Enum.count(fn word -> word in ["compilation", "credo", "tests", "performance", "security"] end) > 1
+
+    multiple_domains and enhancement.effort in [:large]
+  end
+
+  defp detect_missing_baseline(%{domain: :performance} = enhancement) do
+    not String.contains?(enhancement.description, "baseline")
+  end
+
+  defp detect_missing_baseline(_enhancement), do: false
+
+  defp detect_scope_creep(enhancement) do
+    scope_indicators = ["also", "additionally", "while we're at it", "and", "plus"]
+    Enum.any?(scope_indicators, fn indicator ->
+      String.contains?(String.downcase(enhancement.description), indicator)
+    end)
+  end
+end
+```
+
+### Enhancement Economics
+
+The platform tracks the economic impact of enhancements to ensure resources are allocated effectively:
+
+```elixir
+defmodule PrismaticAutoEvolve.Economics do
+  @moduledoc """
+  Tracks the economic impact of platform enhancements,
+  measuring return on investment for different enhancement types.
+  """
+
+  @type enhancement_roi :: %{
+    enhancement_id: String.t(),
+    investment_hours: float(),
+    benefits: %{
+      development_velocity_gain: float(),
+      bug_reduction: non_neg_integer(),
+      performance_improvement: float(),
+      maintenance_cost_reduction: float()
+    },
+    roi_ratio: float(),
+    payback_period_days: float()
+  }
+
+  def calculate_roi(enhancement, investment_hours) do
+    benefits = calculate_benefits(enhancement)
+
+    total_benefit_value =
+      benefits.development_velocity_gain * 1000 +  # $1000/week velocity gain
+      benefits.bug_reduction * 500 +               # $500 per bug prevented
+      benefits.performance_improvement * 2000 +    # $2000 per 10% perf gain
+      benefits.maintenance_cost_reduction * 100    # $100 per maintenance hour saved
+
+    investment_cost = investment_hours * 100  # $100/hour developer cost
+
+    roi_ratio = if investment_cost > 0 do
+      (total_benefit_value - investment_cost) / investment_cost
+    else
+      0.0
+    end
+
+    payback_period = if total_benefit_value > 0 do
+      investment_cost / (total_benefit_value / 365)  # Days to break even
+    else
+      :infinity
+    end
+
+    %{
+      enhancement_id: enhancement.id,
+      investment_hours: investment_hours,
+      benefits: benefits,
+      roi_ratio: roi_ratio,
+      payback_period_days: payback_period,
+      total_benefit_value: total_benefit_value,
+      investment_cost: investment_cost
+    }
+  end
+
+  defp calculate_benefits(%{domain: :compilation} = enhancement) do
+    # Compilation fixes typically save significant developer time
+    %{
+      development_velocity_gain: 2.0,  # 2 weeks/year saved
+      bug_reduction: 5,                # Prevent 5 runtime errors
+      performance_improvement: 0.0,    # No direct performance impact
+      maintenance_cost_reduction: 10.0 # 10 hours/year less debugging
+    }
+  end
+
+  defp calculate_benefits(%{domain: :performance} = enhancement) do
+    perf_gain = extract_performance_gain(enhancement.description)
+
+    %{
+      development_velocity_gain: 0.5,    # Faster test runs
+      bug_reduction: 0,                  # No direct bug prevention
+      performance_improvement: perf_gain,
+      maintenance_cost_reduction: 2.0    # Less performance debugging
+    }
+  end
+
+  defp calculate_benefits(%{domain: :test_coverage} = enhancement) do
+    %{
+      development_velocity_gain: 1.0,   # Faster debugging with better tests
+      bug_reduction: 8,                 # Tests prevent bugs
+      performance_improvement: 0.0,     # No direct performance impact
+      maintenance_cost_reduction: 15.0  # Much less production debugging
+    }
+  end
+
+  defp calculate_benefits(%{domain: :security} = enhancement) do
+    %{
+      development_velocity_gain: 0.0,     # No direct velocity impact
+      bug_reduction: 0,                   # Different from security vulnerabilities
+      performance_improvement: 0.0,       # No direct performance impact
+      maintenance_cost_reduction: 50.0,   # Huge cost avoidance if breach prevented
+      security_incident_prevention: 1.0   # Special category for security
+    }
+  end
+
+  defp calculate_benefits(_enhancement) do
+    # Default benefits for unknown enhancement types
+    %{
+      development_velocity_gain: 0.5,
+      bug_reduction: 2,
+      performance_improvement: 0.0,
+      maintenance_cost_reduction: 5.0
+    }
+  end
+
+  defp extract_performance_gain(description) do
+    case Regex.run(~r/(\d+)x faster|(\d+)% faster|(\d+)% improvement/, String.downcase(description)) do
+      [_, factor] when factor != nil -> String.to_integer(factor) / 10.0
+      [_, _, percent] when percent != nil -> String.to_integer(percent) / 100.0
+      [_, _, _, percent] when percent != nil -> String.to_integer(percent) / 100.0
+      _ -> 0.1  # Default 10% improvement assumption
+    end
+  end
+end
+```
 
 ## Use Cases
 

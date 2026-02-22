@@ -147,6 +147,278 @@ defmodule PrismaticStorage.Meilisearch.Adapter do
   The adapter wraps Meilisearch's REST API behind the platform's unified
   storage interface, enabling transparent search across all content domains.
   Telemetry events are emitted for every search operation, enabling
+  comprehensive monitoring and performance analysis.
+
+  The adapter maintains connection pooling through Finch, handles API
+  rate limiting with exponential backoff, and provides automatic
+  failover to read-only mode during index updates.
+  """
+
+  alias PrismaticStorage.Meilisearch.{Index, Search, Document}
+  alias PrismaticTelemetry.Meilisearch
+
+  @behaviour PrismaticStorage.Behaviour
+
+  @impl true
+  def search(query, opts \\ []) do
+    start_time = System.monotonic_time(:microsecond)
+
+    with {:ok, index} <- resolve_index(opts[:index]),
+         {:ok, search_params} <- build_search_params(query, opts),
+         {:ok, response} <- execute_search(index, search_params) do
+
+      duration = System.monotonic_time(:microsecond) - start_time
+
+      Meilisearch.emit_search_telemetry(%{
+        query: query,
+        index: index,
+        hits: length(response["hits"]),
+        processing_time_ms: response["processingTimeMs"],
+        duration_microseconds: duration
+      })
+
+      {:ok, format_search_results(response)}
+    else
+      {:error, reason} ->
+        Meilisearch.emit_error_telemetry(%{
+          operation: :search,
+          query: query,
+          error: reason
+        })
+        {:error, reason}
+    end
+  end
+
+  @impl true
+  def insert(documents, opts \\ []) when is_list(documents) do
+    with {:ok, index} <- resolve_index(opts[:index]),
+         {:ok, formatted_docs} <- format_documents(documents),
+         {:ok, task} <- Document.add(index, formatted_docs) do
+
+      # Monitor async indexing task
+      spawn(fn -> monitor_indexing_task(task["taskUid"], length(documents)) end)
+
+      {:ok, %{task_id: task["taskUid"], documents_count: length(documents)}}
+    end
+  end
+
+  @impl true
+  def update(documents, opts \\ []) when is_list(documents) do
+    with {:ok, index} <- resolve_index(opts[:index]),
+         {:ok, formatted_docs} <- format_documents(documents),
+         {:ok, task} <- Document.update(index, formatted_docs) do
+
+      spawn(fn -> monitor_indexing_task(task["taskUid"], length(documents)) end)
+
+      {:ok, %{task_id: task["taskUid"], documents_count: length(documents)}}
+    end
+  end
+
+  @impl true
+  def delete(document_ids, opts \\ []) when is_list(document_ids) do
+    with {:ok, index} <- resolve_index(opts[:index]),
+         {:ok, task} <- Document.delete(index, document_ids) do
+
+      spawn(fn -> monitor_indexing_task(task["taskUid"], length(document_ids)) end)
+
+      {:ok, %{task_id: task["taskUid"], deleted_count: length(document_ids)}}
+    end
+  end
+
+  # Advanced search capabilities
+  @spec faceted_search(String.t(), map()) :: {:ok, map()} | {:error, term()}
+  def faceted_search(query, facet_filters) do
+    search_params = %{
+      "q" => query,
+      "facets" => Map.keys(facet_filters),
+      "filter" => build_facet_filter_expression(facet_filters),
+      "limit" => 100,
+      "offset" => 0
+    }
+
+    execute_search("agents", search_params)
+  end
+
+  @spec geosearch(String.t(), map()) :: {:ok, [map()]} | {:error, term()}
+  def geosearch(query, geo_params) do
+    # Geographic search for location-based entities
+    search_params = %{
+      "q" => query,
+      "filter" => build_geo_filter(geo_params),
+      "sort" => ["_geoDistance(#{geo_params.lat}, #{geo_params.lng}):asc"]
+    }
+
+    execute_search("locations", search_params)
+  end
+
+  defp build_facet_filter_expression(facet_filters) do
+    Enum.map(facet_filters, fn {field, values} ->
+      value_list = Enum.map(values, &"'#{&1}'") |> Enum.join(", ")
+      "#{field} IN [#{value_list}]"
+    end)
+    |> Enum.join(" AND ")
+  end
+
+  defp build_geo_filter(%{lat: lat, lng: lng, radius_km: radius}) do
+    "_geoRadius(#{lat}, #{lng}, #{radius * 1000})"
+  end
+
+  defp monitor_indexing_task(task_id, document_count) do
+    # Poll task status until completion
+    case poll_task_completion(task_id, 0) do
+      {:ok, :completed} ->
+        Meilisearch.emit_indexing_telemetry(%{
+          task_id: task_id,
+          status: :completed,
+          documents_indexed: document_count
+        })
+
+      {:error, reason} ->
+        Meilisearch.emit_error_telemetry(%{
+          operation: :indexing,
+          task_id: task_id,
+          error: reason
+        })
+    end
+  end
+end
+```
+
+## Advanced Search Features
+
+### Typo Tolerance and Fuzzy Matching
+
+Meilisearch's typo tolerance makes search resilient to user input errors. The platform configures different tolerance levels based on search context:
+
+```elixir
+defmodule PrismaticSearch.TypoTolerance do
+  @moduledoc """
+  Configure typo tolerance based on search domain and user context.
+  """
+
+  @spec configure_typo_tolerance(atom(), map()) :: map()
+  def configure_typo_tolerance(:agents, _opts) do
+    # Strict tolerance for agent names (technical precision required)
+    %{
+      "enabled" => true,
+      "minWordSizeForTypos" => %{
+        "oneTypo" => 6,
+        "twoTypos" => 10
+      },
+      "disableOnWords" => ["EASM", "OSINT", "API", "SDK", "CLI"]
+    }
+  end
+
+  def configure_typo_tolerance(:glossary, _opts) do
+    # Moderate tolerance for glossary search (user-friendly)
+    %{
+      "enabled" => true,
+      "minWordSizeForTypos" => %{
+        "oneTypo" => 4,
+        "twoTypos" => 8
+      },
+      "disableOnAttributes" => ["exact_match_terms"]
+    }
+  end
+
+  def configure_typo_tolerance(:osint, _opts) do
+    # Minimal tolerance for OSINT data (precision critical)
+    %{
+      "enabled" => true,
+      "minWordSizeForTypos" => %{
+        "oneTypo" => 8,
+        "twoTypos" => 12
+      },
+      "disableOnWords" => domain_specific_terms()
+    }
+  end
+
+  defp domain_specific_terms do
+    ["IP", "DNS", "SSL", "TLS", "CVE", "CPE", "WHOIS", "ASN", "BGP"]
+  end
+end
+```
+
+### Performance Optimization Strategies
+
+Meilisearch performance optimization requires careful attention to index design, search patterns, and resource allocation:
+
+```elixir
+defmodule PrismaticStorage.Meilisearch.Performance do
+  @moduledoc """
+  Performance optimization utilities for Meilisearch operations.
+  """
+
+  @spec optimize_index_settings(String.t(), map()) :: {:ok, map()} | {:error, term()}
+  def optimize_index_settings(index_name, usage_patterns) do
+    base_settings = %{
+      "pagination" => %{"maxTotalHits" => 10_000},
+      "distinctAttribute" => determine_distinct_attribute(usage_patterns),
+      "rankingRules" => optimize_ranking_rules(usage_patterns)
+    }
+
+    # Adjust settings based on query patterns
+    optimized_settings = case usage_patterns.primary_use_case do
+      :faceted_search ->
+        Map.put(base_settings, "maxValuesPerFacet", 1000)
+
+      :autocomplete ->
+        Map.merge(base_settings, %{
+          "searchableAttributes" => ["name", "title", "description"],
+          "cropLength" => 50,
+          "highlightPreTag" => "<mark>",
+          "highlightPostTag" => "</mark>"
+        })
+
+      :full_text_search ->
+        Map.merge(base_settings, %{
+          "cropLength" => 200,
+          "searchableAttributes" => ["*"],
+          "attributesToCrop" => ["description", "content"]
+        })
+    end
+
+    update_index_settings(index_name, optimized_settings)
+  end
+
+  @spec batch_document_operations(String.t(), [map()]) :: {:ok, [String.t()]} | {:error, term()}
+  def batch_document_operations(index_name, operations) do
+    # Process large document sets in optimized batches
+    batch_size = determine_optimal_batch_size(operations)
+
+    operations
+    |> Enum.chunk_every(batch_size)
+    |> Enum.with_index()
+    |> Enum.map(fn {batch, index} ->
+      Task.async(fn ->
+        process_batch(index_name, batch, index)
+      end)
+    end)
+    |> Task.await_many(30_000)
+    |> collect_task_ids()
+  end
+
+  defp determine_optimal_batch_size(operations) do
+    avg_doc_size = calculate_average_document_size(operations)
+
+    cond do
+      avg_doc_size < 1_024 -> 1000  # Small documents
+      avg_doc_size < 10_240 -> 500  # Medium documents
+      avg_doc_size < 102_400 -> 100  # Large documents
+      true -> 50                     # Very large documents
+    end
+  end
+
+  defp calculate_average_document_size(operations) do
+    total_size = operations
+                 |> Enum.take(100)  # Sample first 100 operations
+                 |> Enum.map(&(byte_size(Jason.encode!(&1))))
+                 |> Enum.sum()
+
+    div(total_size, min(100, length(operations)))
+  end
+end
+```
   performance monitoring and query analytics.
 
   ## Examples

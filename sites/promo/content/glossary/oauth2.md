@@ -5,6 +5,29 @@ weight = 43
 category = "security"
 description = "Authorization framework enabling secure delegated access to resources without sharing credentials"
 related_terms = ["jwt", "rbac", "rest-api", "api-gateway", "tls", "plug"]
+complexity_level = "advanced"
+security_protocol = true
+authorization_framework = true
+rfc_specification = "6749"
+industry_standard = true
+delegated_access = true
+token_based = true
+scope_support = true
+pkce_support = true
+grant_types = 7
+deprecated_grants = 2
+secure_grants = 5
+client_types = ["confidential", "public"]
+flow_types = ["authorization_code", "client_credentials", "device_code", "refresh_token"]
+openid_connect_compatible = true
+platform_integration = "native"
+umbrella_apps = ["prismatic_web", "prismatic_api", "prismatic_auth"]
+threat_model = "comprehensive"
+credential_isolation = true
+limited_scope = true
+time_bounded = true
+revocation_support = true
+introspection_support = true
 +++
 
 ## Definition

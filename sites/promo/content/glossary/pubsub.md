@@ -3,8 +3,26 @@ title = "PubSub"
 weight = 15
 [extra]
 category = "architecture"
+subcategory = "messaging_patterns"
+difficulty = "intermediate"
+technology_type = "messaging_system"
+platform_component = "communication_layer"
+decoupling_mechanism = "topic_based"
+scalability_pattern = "fan_out"
+real_time_capability = "enabled"
+fault_tolerance = "supervisor_based"
+distribution_support = "cluster_aware"
+backpressure_handling = "built_in"
+prerequisite_concepts = ["message_passing", "process_communication", "event_driven_architecture", "distributed_systems"]
+use_cases = ["real_time_updates", "event_broadcasting", "system_decoupling", "notification_delivery"]
+benefits = ["loose_coupling", "scalability", "real_time_updates", "fault_isolation"]
+implementation_patterns = ["topic_subscription", "message_broadcasting", "event_routing", "channel_management"]
+quality_metrics = ["message_throughput", "delivery_latency", "subscriber_count", "fault_recovery_time"]
+integration_points = ["phoenix_channels", "liveview", "websockets", "distributed_erlang"]
+related_disciplines = ["event_driven_architecture", "real_time_systems", "distributed_computing", "message_queuing"]
+phoenix_integration = "native"
 description = "Publish-subscribe messaging system enabling decoupled communication between processes and distributed nodes."
-related_terms = ["phoenix", "liveview", "telemetry", "message-passing", "channel", "cluster", "graphql", "redis"]
+related_terms = ["phoenix", "liveview", "telemetry", "message-passing", "channel", "cluster", "graphql", "redis", "topic-subscription", "event-broadcasting", "real-time-messaging", "distributed-pubsub"]
 +++
 
 ## Definition
@@ -28,6 +46,512 @@ Phoenix.PubSub Supervisor
     |
     +-- Adapter (distribution layer)
             |-- PG2: Erlang process groups (default)
+            |-- Redis: External message broker
+            |-- Custom: User-defined adapters
+
+## Advanced PubSub Patterns and Implementation
+
+### High-Performance PubSub with Backpressure
+
+```elixir
+defmodule PrismaticPubSub.AdvancedPublisher do
+  @moduledoc """
+  High-performance publisher with backpressure control and delivery guarantees.
+  """
+
+  use GenServer
+
+  defstruct [
+    :name,
+    :pubsub_server,
+    :max_queue_size,
+    :delivery_mode,
+    :message_queue,
+    :subscribers_count,
+    :metrics
+  ]
+
+  @delivery_modes [:fire_and_forget, :at_least_once, :exactly_once]
+
+  def start_link(opts) do
+    GenServer.start_link(__MODULE__, opts, name: opts[:name])
+  end
+
+  def publish(publisher, topic, message, opts \\ []) do
+    GenServer.call(publisher, {:publish, topic, message, opts})
+  end
+
+  def publish_batch(publisher, messages) do
+    GenServer.call(publisher, {:publish_batch, messages})
+  end
+
+  @impl true
+  def init(opts) do
+    state = %__MODULE__{
+      name: opts[:name],
+      pubsub_server: opts[:pubsub_server],
+      max_queue_size: opts[:max_queue_size] || 10_000,
+      delivery_mode: opts[:delivery_mode] || :fire_and_forget,
+      message_queue: :queue.new(),
+      subscribers_count: %{},
+      metrics: initialize_metrics()
+    }
+
+    # Start background processes
+    schedule_metrics_collection()
+    schedule_queue_processing()
+
+    {:ok, state}
+  end
+
+  @impl true
+  def handle_call({:publish, topic, message, opts}, from, state) do
+    delivery_mode = Keyword.get(opts, :delivery_mode, state.delivery_mode)
+
+    case check_backpressure(state) do
+      :ok ->
+        publish_message(topic, message, delivery_mode, state)
+
+      {:backpressure, reason} ->
+        handle_backpressure(topic, message, delivery_mode, from, reason, state)
+    end
+  end
+
+  @impl true
+  def handle_call({:publish_batch, messages}, _from, state) do
+    case check_batch_backpressure(messages, state) do
+      :ok ->
+        results = Enum.map(messages, fn {topic, message, opts} ->
+          delivery_mode = Keyword.get(opts, :delivery_mode, state.delivery_mode)
+          publish_message_sync(topic, message, delivery_mode, state)
+        end)
+
+        {:reply, results, state}
+
+      {:backpressure, reason} ->
+        {:reply, {:error, {:backpressure, reason}}, state}
+    end
+  end
+
+  @impl true
+  def handle_info(:process_queue, state) do
+    updated_state = process_queued_messages(state)
+    schedule_queue_processing()
+    {:noreply, updated_state}
+  end
+
+  @impl true
+  def handle_info(:collect_metrics, state) do
+    updated_metrics = collect_publisher_metrics(state)
+    schedule_metrics_collection()
+    {:noreply, %{state | metrics: updated_metrics}}
+  end
+
+  defp check_backpressure(state) do
+    queue_size = :queue.len(state.message_queue)
+
+    cond do
+      queue_size > state.max_queue_size ->
+        {:backpressure, :queue_full}
+
+      system_memory_pressure?() ->
+        {:backpressure, :memory_pressure}
+
+      subscriber_overload?(state) ->
+        {:backpressure, :subscriber_overload}
+
+      true ->
+        :ok
+    end
+  end
+
+  defp publish_message(topic, message, delivery_mode, state) do
+    enriched_message = enrich_message(message, delivery_mode)
+
+    case delivery_mode do
+      :fire_and_forget ->
+        Phoenix.PubSub.broadcast(state.pubsub_server, topic, enriched_message)
+        {:reply, :ok, update_metrics(state, :message_published)}
+
+      :at_least_once ->
+        publish_with_retry(topic, enriched_message, state)
+
+      :exactly_once ->
+        publish_with_deduplication(topic, enriched_message, state)
+    end
+  end
+
+  defp publish_with_retry(topic, message, state, attempts \\ 3) do
+    case Phoenix.PubSub.broadcast(state.pubsub_server, topic, message) do
+      :ok ->
+        {:reply, :ok, update_metrics(state, :message_published)}
+
+      {:error, reason} when attempts > 1 ->
+        :timer.sleep(100)  # Brief backoff
+        publish_with_retry(topic, message, state, attempts - 1)
+
+      {:error, reason} ->
+        {:reply, {:error, {:delivery_failed, reason}}, update_metrics(state, :message_failed)}
+    end
+  end
+
+  defp publish_with_deduplication(topic, message, state) do
+    message_id = generate_message_id(message)
+    dedupe_key = {topic, message_id}
+
+    case check_message_deduplication(dedupe_key) do
+      :duplicate ->
+        {:reply, {:ok, :duplicate}, update_metrics(state, :message_deduplicated)}
+
+      :unique ->
+        result = Phoenix.PubSub.broadcast(state.pubsub_server, topic, message)
+        store_message_for_deduplication(dedupe_key)
+
+        case result do
+          :ok ->
+            {:reply, :ok, update_metrics(state, :message_published)}
+
+          {:error, reason} ->
+            remove_deduplication_entry(dedupe_key)
+            {:reply, {:error, reason}, update_metrics(state, :message_failed)}
+        end
+    end
+  end
+
+  defp enrich_message(message, delivery_mode) do
+    Map.merge(message, %{
+      __pubsub_meta__: %{
+        timestamp: System.system_time(:millisecond),
+        delivery_mode: delivery_mode,
+        publisher: self(),
+        message_id: :crypto.strong_rand_bytes(16) |> Base.encode64()
+      }
+    })
+  end
+end
+
+defmodule PrismaticPubSub.SmartSubscriber do
+  @moduledoc """
+  Intelligent subscriber with filtering, buffering, and circuit breaker functionality.
+  """
+
+  use GenServer
+
+  defstruct [
+    :name,
+    :pubsub_server,
+    :subscriptions,
+    :message_buffer,
+    :buffer_size,
+    :processing_mode,
+    :circuit_breaker,
+    :message_filters,
+    :metrics
+  ]
+
+  def start_link(opts) do
+    GenServer.start_link(__MODULE__, opts, name: opts[:name])
+  end
+
+  def subscribe_with_filter(subscriber, topic, filter_fn) do
+    GenServer.call(subscriber, {:subscribe_filtered, topic, filter_fn})
+  end
+
+  def subscribe_with_backoff(subscriber, topic, backoff_config) do
+    GenServer.call(subscriber, {:subscribe_backoff, topic, backoff_config})
+  end
+
+  @impl true
+  def init(opts) do
+    state = %__MODULE__{
+      name: opts[:name],
+      pubsub_server: opts[:pubsub_server],
+      subscriptions: %{},
+      message_buffer: [],
+      buffer_size: opts[:buffer_size] || 1000,
+      processing_mode: opts[:processing_mode] || :immediate,
+      circuit_breaker: initialize_circuit_breaker(),
+      message_filters: %{},
+      metrics: initialize_subscriber_metrics()
+    }
+
+    {:ok, state}
+  end
+
+  @impl true
+  def handle_call({:subscribe_filtered, topic, filter_fn}, _from, state) do
+    case Phoenix.PubSub.subscribe(state.pubsub_server, topic) do
+      :ok ->
+        updated_filters = Map.put(state.message_filters, topic, filter_fn)
+        updated_subscriptions = Map.put(state.subscriptions, topic, %{
+          type: :filtered,
+          filter: filter_fn,
+          subscribed_at: System.system_time(:millisecond)
+        })
+
+        new_state = %{state |
+          message_filters: updated_filters,
+          subscriptions: updated_subscriptions
+        }
+
+        {:reply, :ok, new_state}
+
+      error ->
+        {:reply, error, state}
+    end
+  end
+
+  @impl true
+  def handle_info({:pubsub_message, topic, message}, state) do
+    case should_process_message?(topic, message, state) do
+      true ->
+        process_message_with_circuit_breaker(topic, message, state)
+
+      false ->
+        {:noreply, update_subscriber_metrics(state, :message_filtered)}
+    end
+  end
+
+  defp should_process_message?(topic, message, state) do
+    case Map.get(state.message_filters, topic) do
+      nil ->
+        true  # No filter, process all messages
+
+      filter_fn when is_function(filter_fn) ->
+        try do
+          filter_fn.(message)
+        rescue
+          _ -> false  # Filter error, drop message
+        end
+    end
+  end
+
+  defp process_message_with_circuit_breaker(topic, message, state) do
+    case state.circuit_breaker.state do
+      :closed ->
+        # Normal processing
+        case process_message(topic, message, state.processing_mode) do
+          :ok ->
+            updated_cb = reset_circuit_breaker_failures(state.circuit_breaker)
+            {:noreply, %{state | circuit_breaker: updated_cb}}
+
+          {:error, reason} ->
+            updated_cb = increment_circuit_breaker_failures(state.circuit_breaker)
+            handle_processing_error(topic, message, reason, %{state | circuit_breaker: updated_cb})
+        end
+
+      :open ->
+        # Circuit breaker open, drop message
+        {:noreply, update_subscriber_metrics(state, :message_dropped_circuit_open)}
+
+      :half_open ->
+        # Test one message
+        case process_message(topic, message, state.processing_mode) do
+          :ok ->
+            updated_cb = close_circuit_breaker(state.circuit_breaker)
+            {:noreply, %{state | circuit_breaker: updated_cb}}
+
+          {:error, _reason} ->
+            updated_cb = open_circuit_breaker(state.circuit_breaker)
+            {:noreply, %{state | circuit_breaker: updated_cb}}
+        end
+    end
+  end
+end
+
+defmodule PrismaticPubSub.TopicManager do
+  @moduledoc """
+  Manages dynamic topic creation, lifecycle, and cleanup.
+  """
+
+  use GenServer
+
+  defstruct [
+    :topics,
+    :topic_configs,
+    :cleanup_timer,
+    :metrics
+  ]
+
+  def start_link(opts \\ []) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+
+  def create_dynamic_topic(name, config \\ %{}) do
+    GenServer.call(__MODULE__, {:create_topic, name, config})
+  end
+
+  def get_topic_stats(topic) do
+    GenServer.call(__MODULE__, {:get_stats, topic})
+  end
+
+  def cleanup_inactive_topics do
+    GenServer.cast(__MODULE__, :cleanup_inactive)
+  end
+
+  @impl true
+  def init(_opts) do
+    state = %__MODULE__{
+      topics: %{},
+      topic_configs: %{},
+      cleanup_timer: schedule_cleanup(),
+      metrics: %{}
+    }
+
+    {:ok, state}
+  end
+
+  @impl true
+  def handle_call({:create_topic, name, config}, _from, state) do
+    case Map.has_key?(state.topics, name) do
+      true ->
+        {:reply, {:error, :topic_exists}, state}
+
+      false ->
+        topic_info = %{
+          name: name,
+          created_at: System.system_time(:millisecond),
+          subscriber_count: 0,
+          message_count: 0,
+          last_activity: System.system_time(:millisecond),
+          config: config
+        }
+
+        updated_topics = Map.put(state.topics, name, topic_info)
+        updated_configs = Map.put(state.topic_configs, name, config)
+
+        new_state = %{state |
+          topics: updated_topics,
+          topic_configs: updated_configs
+        }
+
+        {:reply, {:ok, topic_info}, new_state}
+    end
+  end
+
+  @impl true
+  def handle_call({:get_stats, topic}, _from, state) do
+    case Map.get(state.topics, topic) do
+      nil ->
+        {:reply, {:error, :topic_not_found}, state}
+
+      topic_info ->
+        # Enrich with real-time subscriber count
+        current_subscribers = Phoenix.PubSub.subscribers(PrismaticPubSub, topic)
+
+        enriched_stats = Map.merge(topic_info, %{
+          current_subscribers: length(current_subscribers),
+          uptime_seconds: (System.system_time(:millisecond) - topic_info.created_at) / 1000
+        })
+
+        {:reply, {:ok, enriched_stats}, state}
+    end
+  end
+
+  @impl true
+  def handle_cast(:cleanup_inactive, state) do
+    cutoff_time = System.system_time(:millisecond) - (24 * 60 * 60 * 1000)  # 24 hours
+
+    {active_topics, inactive_topics} = Enum.split_with(state.topics, fn {_name, info} ->
+      info.last_activity > cutoff_time and
+      Phoenix.PubSub.subscribers(PrismaticPubSub, info.name) |> length() > 0
+    end)
+
+    # Log cleanup information
+    if length(inactive_topics) > 0 do
+      Logger.info("Cleaning up #{length(inactive_topics)} inactive topics")
+
+      Enum.each(inactive_topics, fn {name, _info} ->
+        Logger.debug("Cleaned up inactive topic: #{name}")
+      end)
+    end
+
+    updated_state = %{state |
+      topics: Map.new(active_topics),
+      topic_configs: Map.take(state.topic_configs, Enum.map(active_topics, &elem(&1, 0)))
+    }
+
+    {:noreply, updated_state}
+  end
+
+  @impl true
+  def handle_info(:cleanup_timer, state) do
+    cleanup_inactive_topics()
+    new_timer = schedule_cleanup()
+    {:noreply, %{state | cleanup_timer: new_timer}}
+  end
+
+  defp schedule_cleanup do
+    Process.send_after(self(), :cleanup_timer, 60 * 60 * 1000)  # 1 hour
+  end
+end
+
+defmodule PrismaticPubSub.Telemetry do
+  @moduledoc """
+  Comprehensive telemetry and monitoring for PubSub operations.
+  """
+
+  def attach_pubsub_telemetry do
+    events = [
+      [:phoenix, :channel, :join, :start],
+      [:phoenix, :channel, :join, :stop],
+      [:phoenix, :channel, :leave, :stop],
+      [:phoenix, :socket_connected],
+      [:prismatic_pubsub, :message, :published],
+      [:prismatic_pubsub, :message, :delivered],
+      [:prismatic_pubsub, :subscriber, :added],
+      [:prismatic_pubsub, :subscriber, :removed]
+    ]
+
+    :telemetry.attach_many(
+      "prismatic-pubsub-telemetry",
+      events,
+      &handle_pubsub_event/4,
+      %{}
+    )
+  end
+
+  def handle_pubsub_event([:phoenix, :channel, :join, :stop], measurements, metadata, _config) do
+    duration_ms = measurements.duration / 1_000_000
+
+    :telemetry.execute(
+      [:prismatic_pubsub, :channel, :join],
+      %{duration: duration_ms},
+      %{
+        topic: metadata.params["topic"],
+        result: if(metadata.result == :ok, do: :success, else: :error)
+      }
+    )
+
+    # Update metrics
+    PubSubMetrics.increment_counter(:channel_joins_total)
+    PubSubMetrics.observe_histogram(:channel_join_duration_ms, duration_ms)
+  end
+
+  def handle_pubsub_event([:prismatic_pubsub, :message, :published], measurements, metadata, _config) do
+    PubSubMetrics.increment_counter(:messages_published_total, %{topic: metadata.topic})
+    PubSubMetrics.observe_histogram(:message_size_bytes, measurements.message_size)
+
+    # Track per-topic metrics
+    TopicMetrics.increment_message_count(metadata.topic)
+  end
+
+  def emit_message_published(topic, message_size, subscriber_count) do
+    :telemetry.execute(
+      [:prismatic_pubsub, :message, :published],
+      %{message_size: message_size, subscriber_count: subscriber_count},
+      %{topic: topic}
+    )
+  end
+
+  def emit_subscriber_event(action, topic) when action in [:added, :removed] do
+    :telemetry.execute(
+      [:prismatic_pubsub, :subscriber, action],
+      %{count: 1},
+      %{topic: topic}
+    )
+  end
+end
             |-- Redis: Redis Pub/Sub channels
             |-- Custom: Any adapter implementing the behaviour
 ```

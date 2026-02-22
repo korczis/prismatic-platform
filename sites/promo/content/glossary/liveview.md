@@ -3,8 +3,29 @@ title = "LiveView"
 weight = 16
 [extra]
 category = "framework"
-description = "Phoenix real-time UI framework enabling server-rendered interactive interfaces over WebSockets without custom JavaScript."
-related_terms = ["otp", "genserver", "flowbite", "easm", "channel", "endpoint", "phoenix", "pubsub"]
+subcategory = "web-framework"
+description = "Phoenix real-time UI framework enabling server-rendered interactive interfaces over WebSockets without custom JavaScript"
+keywords = ["liveview", "phoenix", "real-time", "websocket", "server-rendering", "elixir", "genserver", "interactive-ui"]
+related_terms = ["otp", "genserver", "flowbite", "easm", "channel", "endpoint", "phoenix", "pubsub", "heex", "livecomponent"]
+complexity = "intermediate"
+implementation_guide = "yes"
+code_examples = "yes"
+best_practices = "yes"
+use_cases = ["real-time-dashboards", "interactive-forms", "live-updates", "collaborative-interfaces"]
+prerequisites = ["phoenix", "elixir-otp", "websockets", "html-css"]
+learning_path = ["phoenix-basics", "genserver", "pubsub", "component-architecture"]
+difficulty = "intermediate"
+time_to_learn = "2-3 weeks"
+industry_usage = "high"
+pattern_type = "ui-framework"
+architecture_layer = "presentation"
+quality_gates = ["performance", "memory-usage", "connection-stability", "ux-responsiveness"]
+testing_approach = ["live-view-testing", "component-testing", "integration-testing"]
+monitoring = ["connection-count", "render-time", "memory-per-connection"]
+scalability = "high"
+server_features = ["server-side-rendering", "dom-diffing", "state-management", "event-handling"]
+client_features = ["dom-patching", "form-handling", "navigation", "hooks"]
+real_time_patterns = ["pubsub-subscriptions", "periodic-updates", "event-streaming"]
 +++
 
 ## Definition

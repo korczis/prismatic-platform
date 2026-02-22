@@ -365,6 +365,52 @@ Research in cognitive science shows that knowledge retention drops precipitously
 - Bowman, Sharon. "Training from the Back of the Room" (2008) -- Practical techniques for learner-centered facilitation
 - Larsen, Diana and Nies, Ainsley. "Liftoff: Start and Sustain Successful Agile Teams" (2016) -- Team alignment workshop techniques
 
+## Advanced Facilitation Techniques
+
+Effective workshop facilitation requires mastery of group dynamics and learning psychology:
+
+### Energy Management Strategies
+
+```elixir
+defmodule PrismaticWorkshop.EnergyManager do
+  @moduledoc """
+  Tools for monitoring and managing group energy during workshops.
+  """
+
+  @spec assess_group_energy(list(participant())) :: energy_level()
+  def assess_group_energy(participants) do
+    energy_indicators = Enum.map(participants, &analyze_participant_energy/1)
+
+    average_energy = Enum.sum(energy_indicators) / length(energy_indicators)
+
+    case average_energy do
+      level when level >= 0.8 -> :high_energy
+      level when level >= 0.5 -> :moderate_energy
+      level when level >= 0.3 -> :low_energy
+      _ -> :energy_crisis
+    end
+  end
+
+  @spec recommend_intervention(energy_level(), pos_integer()) :: intervention()
+  def recommend_intervention(:energy_crisis, minutes_remaining) when minutes_remaining > 30 do
+    %{
+      type: :energizer_break,
+      duration: 10,
+      activity: "movement_based_energizer",
+      priority: :urgent
+    }
+  end
+
+  def recommend_intervention(:low_energy, _) do
+    %{
+      type: :discussion_format_change,
+      suggestion: "switch_to_pair_work",
+      reason: "increase_social_interaction"
+    }
+  end
+end
+```
+
 ---
 
 *Built with precision. Shared with purpose.*

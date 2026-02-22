@@ -512,7 +512,7 @@ defmodule PrismaticWeb.CoreComponents do
   attr :rest, :global
   slot :inner_block, required: true
 
-  @spec dynamic_tag(term()) :: term()
+  @spec dynamic_tag(Phoenix.LiveView.Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
   def dynamic_tag(assigns) do
     # Note: Phoenix.HTML.Tag.content_tag/3 was removed in newer Phoenix versions
     # Current implementation uses Phoenix.Component semantic approach with data attributes

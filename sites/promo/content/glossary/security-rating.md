@@ -4,8 +4,27 @@ weight = 26
 [extra]
 description = "A-F grading system with numeric scores (300-900) for organization security posture"
 category = "security"
+subcategory = "risk_assessment"
+difficulty = "advanced"
+technology_type = "assessment_framework"
+platform_component = "security_evaluation"
+scoring_methodology = "evidence_based"
+assessment_scope = "external_posture"
+rating_scale = "dual_scale"
+confidence_modeling = "epistemic"
+compliance_integration = "nis2_zkb"
+industry_benchmarking = "enabled"
+temporal_tracking = "continuous"
+prerequisite_concepts = ["external_attack_surface", "vulnerability_assessment", "compliance_frameworks", "risk_management"]
+use_cases = ["vendor_assessment", "supply_chain_risk", "compliance_monitoring", "security_benchmarking"]
+benefits = ["objective_measurement", "continuous_monitoring", "industry_comparison", "risk_quantification"]
+implementation_patterns = ["multi_dimensional_scoring", "evidence_aggregation", "confidence_weighting", "temporal_analysis"]
+quality_metrics = ["assessment_accuracy", "confidence_level", "evidence_coverage", "temporal_consistency"]
+integration_points = ["easm_platforms", "vulnerability_scanners", "compliance_frameworks", "threat_intelligence"]
+related_disciplines = ["cybersecurity", "risk_management", "compliance", "third_party_risk"]
+assessment_frequency = "continuous"
 related_app = "prismatic-perimeter"
-related_terms = ["easm", "nis2", "zkb", "risk-score", "greynoise", "shodan"]
+related_terms = ["easm", "nis2", "zkb", "risk-score", "greynoise", "shodan", "vulnerability-assessment", "compliance-framework", "attack-surface", "security-posture"]
 +++
 
 ## Definition and Overview
@@ -48,6 +67,560 @@ defmodule PrismaticPerimeter.Rating.Engine do
     industry_percentile: non_neg_integer(),
     dimensions: %{atom() => dimension_score()},
     evidence_count: non_neg_integer(),
+    last_updated: DateTime.t(),
+    trend: :improving | :stable | :degrading
+  }
+
+  @type dimension_score :: %{
+    score: 0..100,
+    weight: float(),
+    confidence: float(),
+    evidence: [evidence_item()],
+    last_updated: DateTime.t()
+  }
+
+  @type evidence_item :: %{
+    type: atom(),
+    value: term(),
+    source: String.t(),
+    timestamp: DateTime.t(),
+    reliability: :high | :medium | :low
+  }
+
+  @dimension_weights %{
+    vulnerabilities: 0.25,
+    tls_configuration: 0.15,
+    dns_security: 0.10,
+    certificate_management: 0.12,
+    exposed_services: 0.18,
+    compliance_posture: 0.20
+  }
+
+  @spec compute_rating(String.t()) :: {:ok, rating()} | {:error, term()}
+  def compute_rating(organization_domain) do
+    with {:ok, evidence} <- gather_evidence(organization_domain),
+         {:ok, dimension_scores} <- score_dimensions(evidence),
+         {:ok, overall_score} <- calculate_overall_score(dimension_scores),
+         {:ok, grade} <- determine_grade(overall_score),
+         {:ok, confidence} <- calculate_confidence(dimension_scores) do
+
+      rating = %{
+        grade: grade,
+        score: overall_score,
+        confidence: confidence,
+        industry_percentile: calculate_industry_percentile(overall_score),
+        dimensions: dimension_scores,
+        evidence_count: count_evidence(evidence),
+        last_updated: DateTime.utc_now(),
+        trend: analyze_trend(organization_domain, overall_score)
+      }
+
+      {:ok, rating}
+    else
+      error -> error
+    end
+  end
+
+  defp gather_evidence(domain) do
+    evidence_gathering_tasks = [
+      Task.async(fn -> scan_vulnerabilities(domain) end),
+      Task.async(fn -> analyze_tls_configuration(domain) end),
+      Task.async(fn -> assess_dns_security(domain) end),
+      Task.async(fn -> check_certificate_status(domain) end),
+      Task.async(fn -> enumerate_exposed_services(domain) end),
+      Task.async(fn -> evaluate_compliance_posture(domain) end)
+    ]
+
+    evidence_results = Task.await_many(evidence_gathering_tasks, 30_000)
+
+    case Enum.all?(evidence_results, fn {:ok, _} -> true; _ -> false end) do
+      true ->
+        evidence = Enum.map(evidence_results, fn {:ok, data} -> data end)
+        {:ok, List.flatten(evidence)}
+
+      false ->
+        errors = Enum.filter(evidence_results, fn {:error, _} -> true; _ -> false end)
+        {:error, {:evidence_gathering_failed, errors}}
+    end
+  end
+
+  defp score_dimensions(evidence) do
+    dimension_evidence = Enum.group_by(evidence, &classify_evidence_dimension/1)
+
+    dimension_scores = Enum.into(@dimension_weights, %{}, fn {dimension, weight} ->
+      evidence_for_dimension = Map.get(dimension_evidence, dimension, [])
+      score = calculate_dimension_score(dimension, evidence_for_dimension)
+
+      {dimension, %{
+        score: score.value,
+        weight: weight,
+        confidence: score.confidence,
+        evidence: evidence_for_dimension,
+        last_updated: DateTime.utc_now()
+      }}
+    end)
+
+    {:ok, dimension_scores}
+  end
+
+  defp calculate_dimension_score(:vulnerabilities, evidence) do
+    # Score based on presence and severity of vulnerabilities
+    critical_vulns = count_vulnerabilities_by_severity(evidence, :critical)
+    high_vulns = count_vulnerabilities_by_severity(evidence, :high)
+    medium_vulns = count_vulnerabilities_by_severity(evidence, :medium)
+
+    # Base score starts at 100 and decreases with vulnerabilities
+    deductions = critical_vulns * 25 + high_vulns * 10 + medium_vulns * 3
+
+    base_score = 100
+    final_score = max(0, base_score - deductions)
+
+    # Confidence based on evidence recency and source reliability
+    confidence = calculate_evidence_confidence(evidence)
+
+    %{value: final_score, confidence: confidence}
+  end
+
+  defp calculate_dimension_score(:tls_configuration, evidence) do
+    tls_evidence = Enum.filter(evidence, &(&1.type == :tls_scan))
+
+    case tls_evidence do
+      [] ->
+        %{value: 0, confidence: 0.0}  # No evidence means no score
+
+      tls_results ->
+        # Analyze TLS configuration quality
+        scores = Enum.map(tls_results, fn tls ->
+          score_tls_configuration(tls.value)
+        end)
+
+        average_score = Enum.sum(scores) / length(scores)
+        confidence = calculate_evidence_confidence(tls_results)
+
+        %{value: round(average_score), confidence: confidence}
+    end
+  end
+
+  defp score_tls_configuration(tls_config) do
+    base_score = 100
+
+    # Deduct points for security issues
+    deductions = [
+      if tls_config.supports_tls_1_0, do: 30, else: 0,
+      if tls_config.supports_tls_1_1, do: 20, else: 0,
+      if tls_config.weak_ciphers > 0, do: tls_config.weak_ciphers * 5, else: 0,
+      if not tls_config.supports_tls_1_3, do: 10, else: 0,
+      if not tls_config.perfect_forward_secrecy, do: 15, else: 0,
+      if tls_config.certificate_issues > 0, do: tls_config.certificate_issues * 8, else: 0
+    ]
+
+    max(0, base_score - Enum.sum(deductions))
+  end
+
+  defp calculate_dimension_score(:dns_security, evidence) do
+    dns_evidence = Enum.filter(evidence, &(&1.type in [:dns_sec, :dns_config]))
+
+    dns_score = case dns_evidence do
+      [] ->
+        50  # Neutral score if no DNS evidence
+
+      dns_results ->
+        analyze_dns_security_posture(dns_results)
+    end
+
+    confidence = calculate_evidence_confidence(dns_evidence)
+    %{value: dns_score, confidence: confidence}
+  end
+
+  defp analyze_dns_security_posture(dns_evidence) do
+    base_score = 100
+
+    # Check for various DNS security features and issues
+    dnssec_enabled = Enum.any?(dns_evidence, &(&1.value.dnssec_enabled))
+    caa_records = Enum.any?(dns_evidence, &(&1.value.caa_records_present))
+    wildcard_exposure = Enum.any?(dns_evidence, &(&1.value.wildcard_records > 5))
+    subdomain_takeover_risk = Enum.any?(dns_evidence, &(&1.value.takeover_vulnerable))
+
+    deductions = [
+      if not dnssec_enabled, do: 25, else: 0,
+      if not caa_records, do: 10, else: 0,
+      if wildcard_exposure, do: 15, else: 0,
+      if subdomain_takeover_risk, do: 30, else: 0
+    ]
+
+    max(0, base_score - Enum.sum(deductions))
+  end
+
+  defp calculate_overall_score(dimension_scores) do
+    # Weighted average of dimension scores
+    weighted_sum = Enum.reduce(dimension_scores, 0.0, fn {_dimension, score_data}, acc ->
+      acc + (score_data.score * score_data.weight * score_data.confidence)
+    end)
+
+    total_weight = Enum.reduce(dimension_scores, 0.0, fn {_dimension, score_data}, acc ->
+      acc + (score_data.weight * score_data.confidence)
+    end)
+
+    if total_weight > 0 do
+      overall_score = round(weighted_sum / total_weight)
+      # Scale to 300-900 range
+      scaled_score = 300 + round((overall_score / 100) * 600)
+      {:ok, min(900, max(300, scaled_score))}
+    else
+      {:error, :insufficient_evidence}
+    end
+  end
+
+  defp determine_grade(numeric_score) do
+    grade = cond do
+      numeric_score >= 800 -> :A
+      numeric_score >= 700 -> :B
+      numeric_score >= 600 -> :C
+      numeric_score >= 500 -> :D
+      true -> :F
+    end
+
+    {:ok, grade}
+  end
+
+  defp calculate_confidence(dimension_scores) do
+    # Overall confidence is the weighted average of dimension confidences
+    total_confidence = Enum.reduce(dimension_scores, 0.0, fn {_dim, score}, acc ->
+      acc + (score.confidence * score.weight)
+    end)
+
+    total_weight = Enum.reduce(dimension_scores, 0.0, fn {_dim, score}, acc ->
+      acc + score.weight
+    end)
+
+    confidence = total_confidence / total_weight
+    {:ok, Float.round(confidence, 3)}
+  end
+
+  defp calculate_industry_percentile(score) do
+    # Compare against industry benchmark data
+    # This would typically query a database of industry scores
+    cond do
+      score >= 850 -> 95
+      score >= 800 -> 85
+      score >= 750 -> 75
+      score >= 700 -> 60
+      score >= 650 -> 45
+      score >= 600 -> 30
+      score >= 550 -> 20
+      score >= 500 -> 10
+      true -> 5
+    end
+  end
+end
+
+defmodule PrismaticPerimeter.Rating.TemporalAnalysis do
+  @moduledoc """
+  Analyzes security rating trends over time to detect improvements or degradation.
+  """
+
+  @type trend_analysis :: %{
+    direction: :improving | :stable | :degrading,
+    velocity: float(),
+    volatility: float(),
+    recent_events: [rating_event()],
+    prediction: predicted_rating()
+  }
+
+  @type rating_event :: %{
+    timestamp: DateTime.t(),
+    score: integer(),
+    cause: atom(),
+    impact: float()
+  }
+
+  @type predicted_rating :: %{
+    score_in_30_days: integer(),
+    confidence: float(),
+    factors: [prediction_factor()]
+  }
+
+  def analyze_trends(domain, current_score) do
+    historical_ratings = fetch_historical_ratings(domain)
+
+    case length(historical_ratings) do
+      n when n < 5 ->
+        # Insufficient data for trend analysis
+        %{
+          direction: :unknown,
+          velocity: 0.0,
+          volatility: 0.0,
+          recent_events: [],
+          prediction: %{score_in_30_days: current_score, confidence: 0.1, factors: []}
+        }
+
+      _ ->
+        perform_comprehensive_trend_analysis(historical_ratings, current_score)
+    end
+  end
+
+  defp perform_comprehensive_trend_analysis(ratings, current_score) do
+    # Sort by timestamp
+    sorted_ratings = Enum.sort_by(ratings, & &1.timestamp, DateTime)
+
+    # Calculate trend direction using linear regression
+    {slope, _intercept} = calculate_linear_trend(sorted_ratings)
+    direction = determine_trend_direction(slope)
+
+    # Calculate velocity (change per day)
+    velocity = calculate_trend_velocity(sorted_ratings)
+
+    # Calculate volatility (standard deviation of changes)
+    volatility = calculate_score_volatility(sorted_ratings)
+
+    # Identify significant events
+    events = identify_rating_events(sorted_ratings)
+
+    # Predict future score
+    prediction = predict_future_rating(sorted_ratings, current_score)
+
+    %{
+      direction: direction,
+      velocity: velocity,
+      volatility: volatility,
+      recent_events: Enum.take(events, 5),
+      prediction: prediction
+    }
+  end
+
+  defp calculate_linear_trend(ratings) do
+    n = length(ratings)
+
+    # Convert timestamps to days since first rating
+    first_timestamp = List.first(ratings).timestamp
+
+    points = Enum.with_index(ratings)
+             |> Enum.map(fn {rating, index} ->
+               days_elapsed = DateTime.diff(rating.timestamp, first_timestamp) / 86400
+               {days_elapsed, rating.score}
+             end)
+
+    # Calculate linear regression
+    sum_x = Enum.sum(Enum.map(points, &elem(&1, 0)))
+    sum_y = Enum.sum(Enum.map(points, &elem(&1, 1)))
+    sum_xy = Enum.sum(Enum.map(points, fn {x, y} -> x * y end))
+    sum_x2 = Enum.sum(Enum.map(points, fn {x, _y} -> x * x end))
+
+    slope = (n * sum_xy - sum_x * sum_y) / (n * sum_x2 - sum_x * sum_x)
+    intercept = (sum_y - slope * sum_x) / n
+
+    {slope, intercept}
+  end
+
+  defp determine_trend_direction(slope) do
+    cond do
+      slope > 2.0 -> :improving
+      slope < -2.0 -> :degrading
+      true -> :stable
+    end
+  end
+
+  defp identify_rating_events(ratings) do
+    # Look for significant jumps or drops in rating
+    ratings
+    |> Enum.chunk_every(2, 1, :discard)
+    |> Enum.map(fn [prev, curr] ->
+      change = curr.score - prev.score
+
+      if abs(change) >= 50 do
+        %{
+          timestamp: curr.timestamp,
+          score: curr.score,
+          cause: classify_rating_change(change, prev, curr),
+          impact: abs(change) / prev.score
+        }
+      else
+        nil
+      end
+    end)
+    |> Enum.reject(&is_nil/1)
+  end
+
+  defp classify_rating_change(change, prev_rating, curr_rating) do
+    cond do
+      change > 100 -> :major_improvement
+      change > 50 -> :improvement
+      change < -100 -> :major_incident
+      change < -50 -> :security_incident
+      true -> :minor_change
+    end
+  end
+
+  defp predict_future_rating(ratings, current_score) do
+    # Simple linear extrapolation for 30-day prediction
+    {slope, _intercept} = calculate_linear_trend(ratings)
+
+    predicted_score = round(current_score + (slope * 30))
+
+    # Confidence based on historical accuracy and volatility
+    volatility = calculate_score_volatility(ratings)
+    confidence = max(0.1, min(0.9, 1.0 - (volatility / 100)))
+
+    # Identify factors that might affect future rating
+    factors = identify_prediction_factors(ratings)
+
+    %{
+      score_in_30_days: max(300, min(900, predicted_score)),
+      confidence: Float.round(confidence, 2),
+      factors: factors
+    }
+  end
+
+  defp identify_prediction_factors(ratings) do
+    recent_ratings = Enum.take(ratings, -10)
+
+    factors = []
+
+    # Check for seasonal patterns
+    factors = if has_seasonal_pattern?(recent_ratings) do
+      [:seasonal_variation | factors]
+    else
+      factors
+    end
+
+    # Check for improvement/degradation patterns
+    factors = case analyze_recent_pattern(recent_ratings) do
+      :consistent_improvement -> [:ongoing_improvements | factors]
+      :consistent_degradation -> [:ongoing_degradation | factors]
+      _ -> factors
+    end
+
+    factors
+  end
+
+  defp has_seasonal_pattern?(ratings) do
+    # Simple heuristic: look for cyclical patterns in monthly data
+    false  # Placeholder - would implement proper seasonal analysis
+  end
+
+  defp analyze_recent_pattern(ratings) do
+    if length(ratings) < 5 do
+      :insufficient_data
+    else
+      changes = ratings
+                |> Enum.chunk_every(2, 1, :discard)
+                |> Enum.map(fn [prev, curr] -> curr.score - prev.score end)
+
+      positive_changes = Enum.count(changes, &(&1 > 0))
+      negative_changes = Enum.count(changes, &(&1 < 0))
+
+      cond do
+        positive_changes >= length(changes) * 0.7 -> :consistent_improvement
+        negative_changes >= length(changes) * 0.7 -> :consistent_degradation
+        true -> :mixed_pattern
+      end
+    end
+  end
+end
+
+defmodule PrismaticPerimeter.Rating.BenchmarkingEngine do
+  @moduledoc """
+  Provides industry benchmarking and comparative analysis for security ratings.
+  """
+
+  @type benchmark_result :: %{
+    industry_avg: float(),
+    percentile: integer(),
+    peer_comparison: [peer_comparison()],
+    improvement_recommendations: [recommendation()]
+  }
+
+  @type peer_comparison :: %{
+    organization_size: atom(),
+    industry_sector: String.t(),
+    average_score: float(),
+    score_range: {integer(), integer()},
+    sample_size: integer()
+  }
+
+  @type recommendation :: %{
+    priority: :high | :medium | :low,
+    category: atom(),
+    description: String.t(),
+    estimated_impact: integer(),
+    implementation_effort: :low | :medium | :high
+  }
+
+  def generate_benchmark_report(domain, current_rating) do
+    organization_profile = analyze_organization_profile(domain)
+
+    %{
+      industry_avg: calculate_industry_average(organization_profile.sector),
+      percentile: current_rating.industry_percentile,
+      peer_comparison: generate_peer_comparisons(organization_profile, current_rating.score),
+      improvement_recommendations: generate_improvement_recommendations(current_rating)
+    }
+  end
+
+  defp analyze_organization_profile(domain) do
+    # Analyze organization characteristics from external data
+    %{
+      sector: classify_industry_sector(domain),
+      size: estimate_organization_size(domain),
+      geographic_region: determine_geographic_region(domain)
+    }
+  end
+
+  defp classify_industry_sector(domain) do
+    # Use domain name, whois data, and other indicators to classify
+    cond do
+      String.contains?(domain, "bank") or String.contains?(domain, "financial") -> "Financial Services"
+      String.contains?(domain, "health") or String.contains?(domain, "medical") -> "Healthcare"
+      String.contains?(domain, "edu") -> "Education"
+      String.contains?(domain, "gov") -> "Government"
+      true -> "Technology"  # Default classification
+    end
+  end
+
+  defp generate_improvement_recommendations(rating) do
+    recommendations = []
+
+    # Analyze each dimension and generate specific recommendations
+    recommendations = recommendations ++ analyze_vulnerability_dimension(rating.dimensions.vulnerabilities)
+    recommendations = recommendations ++ analyze_tls_dimension(rating.dimensions.tls_configuration)
+    recommendations = recommendations ++ analyze_dns_dimension(rating.dimensions.dns_security)
+
+    # Sort by priority and estimated impact
+    Enum.sort_by(recommendations, fn rec ->
+      {priority_weight(rec.priority), -rec.estimated_impact}
+    end)
+  end
+
+  defp analyze_vulnerability_dimension(vuln_dimension) do
+    recommendations = []
+
+    if vuln_dimension.score < 70 do
+      recommendations = [%{
+        priority: :high,
+        category: :vulnerability_management,
+        description: "Implement automated vulnerability scanning and establish regular patching cadence",
+        estimated_impact: 30,
+        implementation_effort: :medium
+      } | recommendations]
+    end
+
+    if vuln_dimension.score < 50 do
+      recommendations = [%{
+        priority: :high,
+        category: :critical_vulnerabilities,
+        description: "Address critical and high-severity vulnerabilities immediately",
+        estimated_impact: 50,
+        implementation_effort: :high
+      } | recommendations]
+    end
+
+    recommendations
+  end
+
+  defp priority_weight(:high), do: 1
+  defp priority_weight(:medium), do: 2
+  defp priority_weight(:low), do: 3
+end
     last_updated: DateTime.t()
   }
 

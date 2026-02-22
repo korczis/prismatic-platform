@@ -243,6 +243,448 @@ This approach is efficient because recompilation only occurs on the next request
 
 **Test Upgrades in Staging**: Hot code upgrades should be tested in staging environments before production. The appup and relup files must be validated against actual running processes to ensure state migration works correctly.
 
+## Advanced Hot Code Reload Patterns
+
+### State Machine Upgrades
+
+When upgrading stateful processes that implement state machines, careful consideration must be given to state transition compatibility:
+
+```elixir
+defmodule StateMachineUpgrade do
+  @moduledoc """
+  Pattern for upgrading state machines while preserving state validity.
+  """
+
+  # Version 1.0 state machine
+  @v1_states [:idle, :processing, :completed, :failed]
+
+  # Version 2.0 adds new intermediate states
+  @v2_states [:idle, :validating, :processing, :finalizing, :completed, :failed, :retrying]
+
+  def code_change("1.0", %{state: :idle} = old_state, _extra) do
+    # Idle state maps directly
+    {:ok, %{old_state | state: :idle}}
+  end
+
+  def code_change("1.0", %{state: :processing} = old_state, _extra) do
+    # Processing in v1 maps to validating in v2 (more specific)
+    {:ok, %{old_state | state: :validating}}
+  end
+
+  def code_change("1.0", %{state: :failed} = old_state, _extra) do
+    # Failed in v1 becomes retrying in v2 (auto-recovery)
+    {:ok, %{old_state | state: :retrying, retry_count: 0}}
+  end
+
+  def code_change("1.0", old_state, _extra) do
+    # Default mapping for other states
+    {:ok, old_state}
+  end
+
+  # State validation after upgrade
+  defp validate_state_consistency(state) do
+    case {state.state, Map.get(state, :retry_count, 0)} do
+      {:retrying, count} when count >= 0 -> :ok
+      {:validating, _} when is_map(state.input_data) -> :ok
+      _ -> {:error, :invalid_state_after_upgrade}
+    end
+  end
+end
+```
+
+### Distributed System Hot Upgrades
+
+When multiple nodes are involved, hot code upgrades must be coordinated to maintain cluster consistency:
+
+```elixir
+defmodule DistributedHotUpgrade do
+  @moduledoc """
+  Coordinates hot code upgrades across a distributed Erlang cluster.
+  """
+
+  @type upgrade_plan :: %{
+    version: String.t(),
+    modules: [module()],
+    node_sequence: [node()],
+    rollback_window: pos_integer()
+  }
+
+  def coordinate_cluster_upgrade(upgrade_plan) do
+    with :ok <- validate_cluster_readiness(),
+         :ok <- prepare_upgrade_package(upgrade_plan),
+         :ok <- execute_rolling_upgrade(upgrade_plan) do
+      :ok
+    else
+      {:error, reason} ->
+        rollback_cluster_upgrade(upgrade_plan)
+        {:error, reason}
+    end
+  end
+
+  defp execute_rolling_upgrade(plan) do
+    # Upgrade nodes one at a time
+    Enum.reduce_while(plan.node_sequence, :ok, fn node, :ok ->
+      case upgrade_single_node(node, plan) do
+        :ok ->
+          # Wait for node to stabilize
+          :timer.sleep(5000)
+          {:cont, :ok}
+        error ->
+          {:halt, error}
+      end
+    end)
+  end
+
+  defp upgrade_single_node(node, plan) do
+    # Redirect traffic away from this node
+    cluster_take_node_offline(node)
+
+    # Perform the upgrade
+    result = :rpc.call(node, :release_handler, :install_release, [plan.version])
+
+    case result do
+      {:ok, _old_vsn, _new_vsn} ->
+        # Validate the upgrade was successful
+        case validate_node_health(node) do
+          :ok ->
+            cluster_bring_node_online(node)
+            :ok
+          error ->
+            # Rollback this node
+            :rpc.call(node, :release_handler, :revert_release, [plan.version])
+            error
+        end
+      error ->
+        error
+    end
+  end
+
+  defp validate_node_health(node) do
+    health_checks = [
+      fn -> :rpc.call(node, :erlang, :system_info, [:process_count]) end,
+      fn -> :rpc.call(node, Application, :started_applications, []) end,
+      fn -> :rpc.call(node, :gen_server, :call, [:some_critical_process, :health_check]) end
+    ]
+
+    Enum.reduce_while(health_checks, :ok, fn check, :ok ->
+      case check.() do
+        result when result != :error -> {:cont, :ok}
+        _ -> {:halt, {:error, :health_check_failed}}
+      end
+    end)
+  end
+end
+```
+
+### Memory and Performance Monitoring During Upgrades
+
+Hot code reloads can impact system performance, especially in memory-constrained environments:
+
+```elixir
+defmodule UpgradeMonitoring do
+  @moduledoc """
+  Monitors system resources during hot code upgrades to detect issues early.
+  """
+
+  def monitor_upgrade_impact(upgrade_fn) do
+    pre_metrics = capture_baseline_metrics()
+
+    spawn_monitor(fn ->
+      continuous_monitoring()
+    end)
+
+    result = upgrade_fn.()
+
+    post_metrics = capture_baseline_metrics()
+    impact_analysis = analyze_upgrade_impact(pre_metrics, post_metrics)
+
+    %{
+      upgrade_result: result,
+      performance_impact: impact_analysis,
+      recommendations: generate_recommendations(impact_analysis)
+    }
+  end
+
+  defp capture_baseline_metrics do
+    %{
+      memory_total: :erlang.memory(:total),
+      memory_processes: :erlang.memory(:processes),
+      memory_code: :erlang.memory(:code),
+      process_count: :erlang.system_info(:process_count),
+      loaded_modules: length(:code.all_loaded()),
+      message_queue_lengths: sample_message_queue_lengths(),
+      gc_metrics: sample_gc_metrics(),
+      timestamp: :erlang.monotonic_time(:millisecond)
+    }
+  end
+
+  defp analyze_upgrade_impact(pre, post) do
+    %{
+      memory_delta: %{
+        total: post.memory_total - pre.memory_total,
+        processes: post.memory_processes - pre.memory_processes,
+        code: post.memory_code - pre.memory_code
+      },
+      process_delta: post.process_count - pre.process_count,
+      modules_delta: post.loaded_modules - pre.loaded_modules,
+      duration_ms: post.timestamp - pre.timestamp,
+      memory_efficiency: calculate_memory_efficiency(pre, post)
+    }
+  end
+
+  defp generate_recommendations(impact) do
+    recommendations = []
+
+    recommendations = if impact.memory_delta.total > 100_000_000 do  # 100MB
+      ["Consider memory optimization - upgrade increased memory by #{div(impact.memory_delta.total, 1_000_000)}MB" | recommendations]
+    else
+      recommendations
+    end
+
+    recommendations = if impact.process_delta > 1000 do
+      ["Unusual process count increase: #{impact.process_delta} processes" | recommendations]
+    else
+      recommendations
+    end
+
+    recommendations = if impact.duration_ms > 30_000 do  # 30 seconds
+      ["Slow upgrade detected: #{impact.duration_ms}ms - consider optimization" | recommendations]
+    else
+      recommendations
+    end
+
+    case recommendations do
+      [] -> ["Upgrade completed successfully with minimal system impact"]
+      _ -> recommendations
+    end
+  end
+
+  defp continuous_monitoring do
+    # Sample system metrics every second during upgrade
+    receive do
+      :stop_monitoring -> :ok
+    after
+      1000 ->
+        metrics = capture_baseline_metrics()
+        check_for_anomalies(metrics)
+        continuous_monitoring()
+    end
+  end
+
+  defp check_for_anomalies(metrics) do
+    # Check for concerning patterns during upgrade
+    cond do
+      metrics.memory_total > 2_000_000_000 ->  # 2GB
+        Logger.warning("High memory usage during upgrade", memory_mb: div(metrics.memory_total, 1_000_000))
+
+      metrics.process_count > 100_000 ->
+        Logger.warning("High process count during upgrade", process_count: metrics.process_count)
+
+      length(metrics.message_queue_lengths |> Enum.filter(&(&1 > 1000))) > 10 ->
+        Logger.warning("Multiple processes with large message queues during upgrade")
+
+      true ->
+        :ok
+    end
+  end
+end
+```
+
+### Hot Code Reload for WebSocket Connections
+
+LiveView connections present special challenges during hot code reloads:
+
+```elixir
+defmodule LiveViewUpgradeHandler do
+  @moduledoc """
+  Handles hot code upgrades for LiveView processes while maintaining
+  WebSocket connections and user state.
+  """
+
+  def upgrade_liveview_processes(module, old_version, new_version) do
+    # Find all LiveView processes for this module
+    liveview_processes = find_liveview_processes(module)
+
+    Logger.info("Upgrading #{length(liveview_processes)} LiveView processes",
+      module: module,
+      from_version: old_version,
+      to_version: new_version
+    )
+
+    results = for pid <- liveview_processes do
+      upgrade_single_liveview(pid, module, old_version, new_version)
+    end
+
+    successful = Enum.count(results, &(&1 == :ok))
+    total = length(results)
+
+    %{
+      total_processes: total,
+      successful_upgrades: successful,
+      failed_upgrades: total - successful,
+      success_rate: successful / total
+    }
+  end
+
+  defp upgrade_single_liveview(pid, module, old_version, new_version) do
+    try do
+      # Suspend the LiveView process
+      :sys.suspend(pid)
+
+      # Capture current state
+      current_state = :sys.get_state(pid)
+
+      # Migrate state to new version
+      case migrate_liveview_state(current_state, module, old_version, new_version) do
+        {:ok, new_state} ->
+          # Replace state
+          :sys.replace_state(pid, fn _old -> new_state end)
+
+          # Resume the process
+          :sys.resume(pid)
+
+          # Trigger a re-render to update the client
+          send(pid, {:internal, :force_rerender})
+
+          :ok
+
+        {:error, reason} ->
+          # Resume with old state on migration failure
+          :sys.resume(pid)
+          {:error, {:state_migration_failed, reason}}
+      end
+    rescue
+      error ->
+        # Ensure process is resumed even on error
+        :sys.resume(pid)
+        {:error, {:upgrade_exception, error}}
+    end
+  end
+
+  defp migrate_liveview_state(state, module, old_version, new_version) do
+    case apply(module, :code_change, [old_version, state, new_version]) do
+      {:ok, new_state} -> {:ok, new_state}
+      {:error, reason} -> {:error, reason}
+      other -> {:error, {:invalid_code_change_return, other}}
+    end
+  end
+
+  defp find_liveview_processes(module) do
+    # Use process registry to find all LiveView processes for the module
+    Registry.select(Phoenix.LiveView.Registry, [
+      {{:"$1", :"$2", :"$3"}, [{:==, :"$2", module}], [:"$1"]}
+    ])
+  end
+end
+```
+
+### Testing Hot Code Reloads
+
+Comprehensive testing of hot code reload scenarios requires specialized tooling:
+
+```elixir
+defmodule HotReloadTestSuite do
+  use ExUnit.Case, async: false
+
+  @moduletag :hot_reload
+
+  setup do
+    # Start a test process running old code
+    {:ok, pid} = TestTarget.start_link(version: "1.0")
+    %{test_process: pid}
+  end
+
+  test "state migration preserves critical data", %{test_process: pid} do
+    # Set up initial state
+    :ok = TestTarget.set_state(pid, %{counter: 42, name: "test"})
+
+    # Verify initial state
+    assert %{counter: 42, name: "test"} = TestTarget.get_state(pid)
+
+    # Simulate hot code reload
+    :ok = simulate_code_reload(TestTarget, "1.0", "2.0")
+
+    # Verify state migration
+    new_state = TestTarget.get_state(pid)
+    assert new_state.counter == 42
+    assert new_state.name == "test"
+    assert Map.has_key?(new_state, :created_at)  # New field in v2.0
+  end
+
+  test "external calls use new code after reload", %{test_process: pid} do
+    # Call function that will be changed
+    assert "v1.0" = TestTarget.version_info(pid)
+
+    # Reload code
+    :ok = simulate_code_reload(TestTarget, "1.0", "2.0")
+
+    # External call should now use new code
+    assert "v2.0" = TestTarget.version_info(pid)
+  end
+
+  test "upgrade handles process crashes gracefully" do
+    # Start process with state that will cause migration to fail
+    {:ok, pid} = TestTarget.start_link(invalid_state: true)
+
+    # Attempt upgrade
+    result = HotCodeReloadManager.upgrade_process(pid, "1.0", "2.0")
+
+    # Should handle failure gracefully
+    assert {:error, :state_migration_failed} = result
+
+    # Process should still be alive with old state
+    assert Process.alive?(pid)
+  end
+
+  test "upgrade rollback works correctly", %{test_process: pid} do
+    original_state = TestTarget.get_state(pid)
+
+    # Upgrade to new version
+    :ok = simulate_code_reload(TestTarget, "1.0", "2.0")
+
+    # Verify upgrade worked
+    new_state = TestTarget.get_state(pid)
+    refute new_state == original_state
+
+    # Rollback
+    :ok = simulate_code_reload(TestTarget, "2.0", "1.0")
+
+    # State should be compatible with original version
+    rollback_state = TestTarget.get_state(pid)
+    assert Map.take(rollback_state, [:counter, :name]) ==
+           Map.take(original_state, [:counter, :name])
+  end
+
+  defp simulate_code_reload(module, old_version, new_version) do
+    # In a real test, this would involve compiling new beam files
+    # and using the code server to load them
+    :code.purge(module)
+    :code.load_file(module)
+
+    # Trigger code_change for all processes of this module
+    upgrade_all_processes(module, old_version, new_version)
+  end
+
+  defp upgrade_all_processes(module, old_version, new_version) do
+    processes = Process.list()
+    |> Enum.filter(fn pid ->
+      case Process.info(pid, :dictionary) do
+        {:dictionary, dict} ->
+          Keyword.get(dict, :module) == module
+        _ ->
+          false
+      end
+    end)
+
+    Enum.each(processes, fn pid ->
+      :sys.change_code(pid, module, old_version, new_version)
+    end)
+
+    :ok
+  end
+end
+```
+
 ## Related Terms
 
 - [BEAM](@/glossary/beam.md) - Virtual machine providing the hot code reload infrastructure

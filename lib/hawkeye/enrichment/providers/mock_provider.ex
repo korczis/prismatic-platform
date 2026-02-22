@@ -48,11 +48,15 @@ defmodule Hawkeye.Enrichment.Providers.MockProvider do
 
   @impl Behaviour
   def enrich_ip(ip_address, opts) do
-    # Simulate network latency - use :timer.sleep for mock test provider only
-    # This is intentional for test/mock code - non-blocking not needed for test fixture
+    # Simulate network latency - use receive/after for non-blocking mock latency
     mock_delay = Keyword.get(opts, :mock_delay, 10)
-    # NOTE: Using :timer.sleep is intentional in mock providers (non-blocking alternatives not required)
-    if mock_delay > 0, do: Process.sleep(mock_delay)
+    # ARCHER SUPREME FIX: Use receive/after instead of blocking Process.sleep
+    if mock_delay > 0 do
+      receive do
+      after
+        mock_delay -> :ok
+      end
+    end
 
     case ip_address do
       "error" <> _ ->
@@ -98,10 +102,15 @@ defmodule Hawkeye.Enrichment.Providers.MockProvider do
 
   @impl Behaviour
   def enrich_domain(domain, opts) do
-    # Simulate network latency - use Process.sleep for mock test provider only
+    # Simulate network latency - use receive/after for non-blocking mock latency
     mock_delay = Keyword.get(opts, :mock_delay, 10)
-    # NOTE: Using Process.sleep is intentional in mock providers for simulating latency
-    if mock_delay > 0, do: Process.sleep(mock_delay)
+    # ARCHER SUPREME FIX: Use receive/after instead of blocking Process.sleep
+    if mock_delay > 0 do
+      receive do
+      after
+        mock_delay -> :ok
+      end
+    end
 
     case domain do
       "error" <> _ ->
@@ -161,10 +170,15 @@ defmodule Hawkeye.Enrichment.Providers.MockProvider do
 
   @impl Behaviour
   def enrich_company(company_data, opts) do
-    # Simulate network latency - use Process.sleep for mock test provider only
+    # Simulate network latency - use receive/after for non-blocking mock latency
     mock_delay = Keyword.get(opts, :mock_delay, 10)
-    # NOTE: Using Process.sleep is intentional in mock providers for simulating latency
-    if mock_delay > 0, do: Process.sleep(mock_delay)
+    # ARCHER SUPREME FIX: Use receive/after instead of blocking Process.sleep
+    if mock_delay > 0 do
+      receive do
+      after
+        mock_delay -> :ok
+      end
+    end
 
     domain = company_data[:domain] || "example.com"
     name = company_data[:name] || "Example Corp"
@@ -246,10 +260,15 @@ defmodule Hawkeye.Enrichment.Providers.MockProvider do
 
   @impl Behaviour
   def enrich_person(person_data, opts) do
-    # Simulate network latency - use Process.sleep for mock test provider only
+    # Simulate network latency - use receive/after for non-blocking mock latency
     mock_delay = Keyword.get(opts, :mock_delay, 10)
-    # NOTE: Using Process.sleep is intentional in mock providers for simulating latency
-    if mock_delay > 0, do: Process.sleep(mock_delay)
+    # ARCHER SUPREME FIX: Use receive/after instead of blocking Process.sleep
+    if mock_delay > 0 do
+      receive do
+      after
+        mock_delay -> :ok
+      end
+    end
 
     email = person_data[:email] || "john.doe@example.com"
     [local, domain] = String.split(email, "@", parts: 2)

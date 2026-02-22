@@ -320,6 +320,332 @@ export default Hooks;
 
 **Not testing LiveView mount and events.** LiveView provides `Phoenix.LiveViewTest` for testing mount, events, and DOM assertions. Every LiveView should have tests verifying mount succeeds, critical data is displayed, and user events produce expected state changes.
 
+## Advanced LiveView Patterns
+
+### Real-Time Data Updates
+
+The platform's real-time nature requires sophisticated data synchronization:
+
+```elixir
+defmodule PrismaticWeb.RealTimeUpdates do
+  @moduledoc """
+  Manages real-time data synchronization across multiple
+  LiveView processes with conflict resolution.
+  """
+
+  @spec broadcast_update(String.t(), map()) :: :ok
+  def broadcast_update(topic, data) do
+    Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, topic, {:data_update, data})
+  end
+
+  @spec handle_concurrent_updates(Phoenix.LiveView.Socket.t(), map(), map()) :: Phoenix.LiveView.Socket.t()
+  def handle_concurrent_updates(socket, incoming_data, current_data) do
+    # Implement conflict resolution strategy
+    resolved_data = resolve_conflicts(incoming_data, current_data)
+
+    socket
+    |> assign(:data, resolved_data)
+    |> assign(:last_update, DateTime.utc_now())
+    |> maybe_notify_conflicts(incoming_data, current_data)
+  end
+
+  defp resolve_conflicts(incoming, current) do
+    # Last-write-wins with timestamp comparison
+    if DateTime.compare(incoming.updated_at, current.updated_at) == :gt do
+      incoming
+    else
+      current
+    end
+  end
+end
+```
+
+### Performance Optimization Strategies
+
+Meeting sub-250ms requirements demands aggressive optimization:
+
+```elixir
+defmodule PrismaticWeb.PerformanceOptimizer do
+  @moduledoc """
+  Implements performance optimizations for LiveView applications
+  including caching, lazy loading, and resource optimization.
+  """
+
+  @spec optimize_render(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
+  def optimize_render(socket) do
+    # Implement view caching for expensive computations
+    cached_view_data = get_cached_view_data(socket)
+
+    socket
+    |> assign(:cached_computations, cached_view_data)
+    |> assign(:render_timestamp, System.monotonic_time())
+  end
+
+  defp get_cached_view_data(socket) do
+    cache_key = generate_cache_key(socket.assigns)
+
+    case ETS.lookup(:view_cache, cache_key) do
+      [{_key, data}] -> data
+      [] -> compute_and_cache_view_data(socket, cache_key)
+    end
+  end
+
+  defp compute_and_cache_view_data(socket, cache_key) do
+    data = expensive_computation(socket.assigns)
+    ETS.insert(:view_cache, {cache_key, data})
+    data
+  end
+end
+```
+
+### Component Composition Patterns
+
+Building reusable UI components following Flowbite design patterns:
+
+```elixir
+defmodule PrismaticWeb.Components.DataTable do
+  @moduledoc """
+  Reusable data table component with sorting, filtering,
+  and pagination built using Flowbite table patterns.
+  """
+  use PrismaticWeb, :component
+
+  attr :items, :list, required: true
+  attr :columns, :list, required: true
+  attr :sortable, :boolean, default: true
+  attr :filterable, :boolean, default: true
+  attr :pagination, :map, default: %{}
+
+  def data_table(assigns) do
+    ~H"""
+    <div class="bg-gray-800 rounded-lg border border-gray-700">
+      <!-- Table Header with Filters -->
+      <div :if={@filterable} class="p-4 border-b border-gray-700">
+        <div class="flex items-center space-x-4">
+          <div class="flex-1">
+            <input type="search"
+                   placeholder="Search..."
+                   class="bg-gray-900 border border-gray-600 text-white rounded-lg px-3 py-2 w-full" />
+          </div>
+          <button class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            Filter
+          </button>
+        </div>
+      </div>
+
+      <!-- Table Content -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left text-gray-300">
+          <thead class="text-xs text-gray-400 uppercase bg-gray-700">
+            <tr>
+              <th :for={column <- @columns}
+                  class="px-6 py-3 cursor-pointer hover:bg-gray-600"
+                  phx-click={@sortable && "sort"}
+                  phx-value-field={column.key}>
+                <%= column.title %>
+                <span :if={@sortable} class="ml-1">↕</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr :for={item <- @items}
+                class="bg-gray-800 border-b border-gray-700 hover:bg-gray-750">
+              <td :for={column <- @columns} class="px-6 py-4">
+                <%= render_cell_content(item, column) %>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div :if={@pagination != %{}} class="p-4 border-t border-gray-700">
+        <div class="flex items-center justify-between">
+          <span class="text-sm text-gray-400">
+            Showing <%= @pagination.start %>-<%= @pagination.end %> of <%= @pagination.total %>
+          </span>
+          <div class="flex space-x-2">
+            <button class="px-3 py-1 bg-gray-700 text-white rounded hover:bg-gray-600"
+                    phx-click="prev_page">
+              Previous
+            </button>
+            <button class="px-3 py-1 bg-gray-700 text-white rounded hover:bg-gray-600"
+                    phx-click="next_page">
+              Next
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp render_cell_content(item, column) do
+    case column.type do
+      :text -> Map.get(item, column.key)
+      :date -> format_date(Map.get(item, column.key))
+      :status -> render_status_badge(Map.get(item, column.key))
+      :custom -> column.renderer.(item)
+    end
+  end
+end
+```
+
+## Security & Access Control
+
+### RBAC Integration
+
+Prismatic Web implements comprehensive role-based access control:
+
+```elixir
+defmodule PrismaticWeb.LiveAuth do
+  @moduledoc """
+  Authentication and authorization utilities for LiveView.
+  Integrates with platform RBAC system.
+  """
+
+  @spec require_auth(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
+  def require_auth(socket) do
+    case get_current_user(socket) do
+      nil ->
+        socket
+        |> Phoenix.LiveView.redirect(to: "/login")
+        |> Phoenix.LiveView.halt()
+
+      user ->
+        assign(socket, :current_user, user)
+    end
+  end
+
+  @spec require_role(Phoenix.LiveView.Socket.t(), atom() | [atom()]) :: Phoenix.LiveView.Socket.t()
+  def require_role(socket, required_roles) when is_list(required_roles) do
+    user = socket.assigns.current_user
+
+    if PrismaticAuth.has_any_role?(user, required_roles) do
+      socket
+    else
+      socket
+      |> Phoenix.LiveView.put_flash(:error, "Insufficient permissions")
+      |> Phoenix.LiveView.redirect(to: "/unauthorized")
+      |> Phoenix.LiveView.halt()
+    end
+  end
+
+  def require_role(socket, required_role) do
+    require_role(socket, [required_role])
+  end
+
+  @spec authorize_component(Phoenix.LiveView.Socket.t(), atom(), map()) :: boolean()
+  def authorize_component(socket, component_name, params \\ %{}) do
+    user = socket.assigns.current_user
+    PrismaticAuth.authorize_component?(user, component_name, params)
+  end
+end
+```
+
+### Security Monitoring
+
+Real-time security monitoring integrated into the web interface:
+
+```elixir
+defmodule PrismaticWeb.SecurityMonitorLive do
+  @moduledoc """
+  Real-time security monitoring dashboard with threat
+  visualization and incident response capabilities.
+  """
+  use PrismaticWeb, :live_view
+
+  @impl Phoenix.LiveView
+  def mount(_params, _session, socket) do
+    socket = PrismaticWeb.LiveAuth.require_role(socket, [:security_analyst, :admin])
+
+    if connected?(socket) do
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "security:alerts")
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "security:incidents")
+    end
+
+    socket =
+      socket
+      |> assign(:page_title, "Security Monitor")
+      |> assign(:active_threats, load_active_threats())
+      |> assign(:recent_incidents, load_recent_incidents())
+      |> assign(:threat_level, calculate_threat_level())
+
+    {:ok, socket}
+  end
+
+  @impl Phoenix.LiveView
+  def handle_info({:security_alert, alert}, socket) do
+    # Real-time security alert handling
+    updated_socket =
+      socket
+      |> update(:active_threats, fn threats -> [alert | threats] end)
+      |> assign(:threat_level, recalculate_threat_level(socket.assigns))
+      |> maybe_trigger_incident_response(alert)
+
+    {:noreply, updated_socket}
+  end
+
+  defp maybe_trigger_incident_response(socket, alert) do
+    if alert.severity == :critical do
+      # Trigger incident response workflow
+      PrismaticSafety.IncidentResponse.create_incident(alert)
+
+      socket
+      |> put_flash(:error, "Critical security alert: #{alert.description}")
+      |> assign(:incident_response_active, true)
+    else
+      socket
+    end
+  end
+end
+```
+
+## Integration Ecosystem
+
+### Backend Service Integration
+
+Comprehensive integration with all platform services:
+
+```elixir
+defmodule PrismaticWeb.ServiceIntegration do
+  @moduledoc """
+  Manages integration between LiveView and backend services
+  with error handling and fallback strategies.
+  """
+
+  @services [
+    :prismatic_perimeter,
+    :prismatic_agents,
+    :prismatic_hawkeye,
+    :prismatic_storage,
+    :prismatic_safety
+  ]
+
+  @spec call_service(atom(), atom(), list()) :: {:ok, any()} | {:error, term()}
+  def call_service(service, function, args) when service in @services do
+    try do
+      result = apply(service_module(service), function, args)
+      {:ok, result}
+    rescue
+      error ->
+        Logger.error("Service call failed", service: service, function: function, error: error)
+        {:error, error}
+    catch
+      :exit, reason ->
+        Logger.error("Service exit", service: service, reason: reason)
+        {:error, :service_unavailable}
+    end
+  end
+
+  defp service_module(:prismatic_perimeter), do: PrismaticPerimeter
+  defp service_module(:prismatic_agents), do: PrismaticAgents
+  defp service_module(:prismatic_hawkeye), do: PrismaticHawkeye
+  defp service_module(:prismatic_storage), do: PrismaticStorage
+  defp service_module(:prismatic_safety), do: PrismaticSafety
+end
+```
+
 ## Related Concepts
 
 - [Phoenix](@/glossary/phoenix.md) -- Web framework powering prismatic_web
@@ -329,6 +655,11 @@ export default Hooks;
 - [EASM](@/glossary/easm.md) -- External attack surface management dashboards
 - [Prismatic API](@/glossary/prismatic-api.md) -- Companion REST API application on port 4004
 - [Prismatic Perimeter](@/glossary/prismatic-perimeter.md) -- Backend providing security data for dashboards
+- [WebSocket](@/glossary/websocket.md) -- Real-time communication protocol for LiveView
+- [PubSub](@/glossary/pubsub.md) -- Message broadcasting for real-time updates
+- [RBAC](@/glossary/rbac.md) -- Role-based access control system
+- [Performance](@/glossary/performance.md) -- Performance engineering and optimization
+- [Telemetry](@/glossary/telemetry.md) -- Monitoring and observability framework
 
 ## See Also
 

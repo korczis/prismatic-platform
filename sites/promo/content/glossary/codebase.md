@@ -48,6 +48,405 @@ Two primary organizational strategies exist for large codebases: the monorepo (s
 
 A comprehensive codebase contains several categories of artifacts:
 
+| Category | Purpose | Examples | Quality Considerations |
+|----------|---------|----------|------------------------|
+| **Source Code** | Executable business logic | `.ex`, `.exs`, `.eex` files | Readability, maintainability, testability |
+| **Configuration** | Runtime and build-time parameters | `config/*.exs`, `mix.exs` | Externalization, environment separation |
+| **Tests** | Quality assurance and behavior specification | `test/**/*.exixr` | Coverage, clarity, execution speed |
+| **Documentation** | Human-readable explanations | `README.md`, `@moduledoc`, `@doc` | Completeness, accuracy, currency |
+| **Build Scripts** | Automation for compilation and deployment | `mix.exs`, `Dockerfile`, CI/CD configs | Reproducibility, reliability |
+| **Schema** | Data structure definitions | Ecto migrations, GraphQL schemas | Versioning, backward compatibility |
+| **Assets** | UI resources and static files | CSS, JS, images, templates | Optimization, caching strategies |
+| **Tooling** | Development productivity enhancers | Linters, formatters, analysis tools | Automation, consistency enforcement |
+
+### Codebase Metrics and Analysis
+
+Understanding codebase health requires quantitative measurement across multiple dimensions:
+
+```elixir
+defmodule PrismaticPlatform.CodebaseAnalyzer do
+  @moduledoc """
+  Comprehensive codebase analysis and metrics collection.
+
+  Provides insights into codebase structure, quality, and evolution
+  patterns to support development decisions and architectural reviews.
+  """
+
+  alias PrismaticPlatform.GitTrees
+  alias PrismaticStorage.ETS
+
+  @type metric_result :: %{
+    metric: atom(),
+    value: term(),
+    timestamp: DateTime.t(),
+    metadata: map()
+  }
+
+  @spec analyze_comprehensive() :: {:ok, map()} | {:error, term()}
+  def analyze_comprehensive do
+    start_time = System.monotonic_time(:microsecond)
+
+    with {:ok, file_metrics} <- analyze_file_distribution(),
+         {:ok, complexity_metrics} <- analyze_code_complexity(),
+         {:ok, quality_metrics} <- analyze_quality_indicators(),
+         {:ok, evolution_metrics} <- analyze_evolution_patterns(),
+         {:ok, dependency_metrics} <- analyze_dependency_structure() do
+
+      duration = System.monotonic_time(:microsecond) - start_time
+
+      result = %{
+        file_metrics: file_metrics,
+        complexity_metrics: complexity_metrics,
+        quality_metrics: quality_metrics,
+        evolution_metrics: evolution_metrics,
+        dependency_metrics: dependency_metrics,
+        analysis_duration_us: duration,
+        analyzed_at: DateTime.utc_now()
+      }
+
+      # Cache results for performance
+      ETS.put(:codebase_analysis, :latest, result)
+      {:ok, result}
+    end
+  end
+
+  @spec analyze_file_distribution() :: {:ok, map()}
+  def analyze_file_distribution do
+    files_by_extension = GitTrees.files_by_extension()
+
+    total_files = files_by_extension |> Map.values() |> Enum.sum()
+
+    distribution = Map.new(files_by_extension, fn {ext, count} ->
+      {ext, %{
+        count: count,
+        percentage: Float.round(count / total_files * 100, 2)
+      }}
+    end)
+
+    size_analysis = analyze_file_sizes()
+
+    {:ok, %{
+      total_files: total_files,
+      distribution_by_extension: distribution,
+      size_analysis: size_analysis,
+      largest_files: identify_largest_files(20)
+    }}
+  end
+
+  @spec analyze_code_complexity() :: {:ok, map()}
+  def analyze_code_complexity do
+    elixir_files = GitTrees.list_files(".", type: :elixir)
+
+    complexity_data = Enum.map(elixir_files, fn file ->
+      analyze_single_file_complexity(file)
+    end)
+    |> Enum.reject(&is_nil/1)
+
+    average_complexity = complexity_data
+                        |> Enum.map(& &1.cyclomatic_complexity)
+                        |> Statistics.mean()
+
+    high_complexity_files = Enum.filter(complexity_data,
+                                      & &1.cyclomatic_complexity > 10)
+
+    {:ok, %{
+      total_elixir_files: length(elixir_files),
+      average_complexity: Float.round(average_complexity, 2),
+      high_complexity_count: length(high_complexity_files),
+      high_complexity_files: high_complexity_files,
+      complexity_distribution: calculate_complexity_distribution(complexity_data)
+    }}
+  end
+
+  @spec analyze_quality_indicators() :: {:ok, map()}
+  def analyze_quality_indicators do
+    # Analyze various quality indicators across the codebase
+    with {:ok, typespec_coverage} <- calculate_typespec_coverage(),
+         {:ok, documentation_coverage} <- calculate_documentation_coverage(),
+         {:ok, test_coverage} <- calculate_test_coverage_distribution(),
+         {:ok, code_style_compliance} <- analyze_code_style_compliance() do
+
+      {:ok, %{
+        typespec_coverage: typespec_coverage,
+        documentation_coverage: documentation_coverage,
+        test_coverage: test_coverage,
+        style_compliance: code_style_compliance,
+        quality_score: calculate_composite_quality_score([
+          typespec_coverage.percentage,
+          documentation_coverage.percentage,
+          test_coverage.average_percentage,
+          code_style_compliance.compliance_percentage
+        ])
+      }}
+    end
+  end
+
+  @spec analyze_evolution_patterns() :: {:ok, map()}
+  def analyze_evolution_patterns do
+    # Analyze how the codebase has evolved over time
+    with {:ok, commit_history} <- get_recent_commit_history(90),
+         {:ok, file_churn} <- analyze_file_churn(commit_history),
+         {:ok, contributor_patterns} <- analyze_contributor_patterns(commit_history) do
+
+      {:ok, %{
+        commits_last_90_days: length(commit_history),
+        most_active_files: Enum.take(file_churn, 10),
+        contributor_distribution: contributor_patterns,
+        evolution_velocity: calculate_evolution_velocity(commit_history)
+      }}
+    end
+  end
+
+  defp analyze_single_file_complexity(file_path) do
+    case File.read(file_path) do
+      {:ok, content} ->
+        case Code.string_to_quoted(content) do
+          {:ok, ast} ->
+            %{
+              file: file_path,
+              lines_of_code: count_lines_of_code(content),
+              cyclomatic_complexity: calculate_cyclomatic_complexity(ast),
+              function_count: count_functions(ast),
+              module_count: count_modules(ast),
+              average_function_length: calculate_average_function_length(ast)
+            }
+          {:error, _} ->
+            nil
+        end
+      {:error, _} ->
+        nil
+    end
+  end
+
+  defp calculate_cyclomatic_complexity(ast) do
+    # Traverse AST and count decision points
+    complexity = 1  # Base complexity
+
+    Macro.prewalk(ast, complexity, fn
+      {:if, _, _}, acc -> {nil, acc + 1}
+      {:case, _, _}, acc -> {nil, acc + 1}
+      {:cond, _, _}, acc -> {nil, acc + 1}
+      {:unless, _, _}, acc -> {nil, acc + 1}
+      {:try, _, _}, acc -> {nil, acc + 1}
+      {:receive, _, _}, acc -> {nil, acc + 1}
+      {:|>, _, _}, acc -> {nil, acc + 1}  # Pipe adds decision complexity
+      node, acc -> {node, acc}
+    end)
+    |> elem(1)
+  end
+
+  defp count_functions(ast) do
+    {_, count} = Macro.prewalk(ast, 0, fn
+      {:def, _, _}, acc -> {nil, acc + 1}
+      {:defp, _, _}, acc -> {nil, acc + 1}
+      node, acc -> {node, acc}
+    end)
+    count
+  end
+
+  defp calculate_composite_quality_score(percentages) do
+    # Weighted average of quality indicators
+    weights = [0.3, 0.25, 0.35, 0.1]  # typespec, docs, tests, style
+
+    weighted_sum = percentages
+                  |> Enum.zip(weights)
+                  |> Enum.map(fn {score, weight} -> score * weight end)
+                  |> Enum.sum()
+
+    Float.round(weighted_sum, 1)
+  end
+end
+```
+
+### Codebase Navigation and Search
+
+Efficient codebase navigation becomes critical at scale. The platform provides several tools for code discovery:
+
+```elixir
+defmodule PrismaticPlatform.CodebaseNavigator do
+  @moduledoc """
+  Advanced codebase navigation and code discovery utilities.
+
+  Provides semantic search, pattern matching, and relationship
+  analysis across the entire platform codebase.
+  """
+
+  alias PrismaticStorage.{ETS, Meilisearch}
+  alias PrismaticPlatform.GitTrees
+
+  @spec semantic_search(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
+  def semantic_search(query, opts \\ []) do
+    # Multi-faceted search across code, documentation, and comments
+    search_scopes = Keyword.get(opts, :scopes, [:code, :docs, :comments])
+
+    tasks = Enum.map(search_scopes, fn scope ->
+      Task.async(fn -> search_in_scope(query, scope) end)
+    end)
+
+    results = Task.await_many(tasks, 10_000)
+    combined_results = combine_and_rank_results(results, query)
+
+    {:ok, combined_results}
+  end
+
+  @spec find_related_code(String.t()) :: {:ok, [map()]}
+  def find_related_code(file_path) do
+    with {:ok, dependencies} <- analyze_file_dependencies(file_path),
+         {:ok, callers} <- find_code_callers(file_path),
+         {:ok, similar_patterns} <- find_similar_patterns(file_path) do
+
+      related_code = %{
+        direct_dependencies: dependencies,
+        calling_code: callers,
+        similar_patterns: similar_patterns,
+        relationship_strength: calculate_relationship_strength(dependencies, callers)
+      }
+
+      {:ok, related_code}
+    end
+  end
+
+  @spec analyze_codebase_hotspots() :: {:ok, map()}
+  def analyze_codebase_hotspots do
+    # Identify frequently modified, highly coupled, or complex areas
+    with {:ok, change_frequency} <- analyze_change_frequency(),
+         {:ok, coupling_analysis} <- analyze_coupling_hotspots(),
+         {:ok, complexity_hotspots} <- identify_complexity_hotspots() do
+
+      hotspots = %{
+        high_churn_files: change_frequency.high_churn,
+        coupling_hotspots: coupling_analysis.hotspots,
+        complexity_hotspots: complexity_hotspots,
+        composite_risk_areas: identify_composite_risk_areas(
+          change_frequency, coupling_analysis, complexity_hotspots
+        )
+      }
+
+      {:ok, hotspots}
+    end
+  end
+
+  defp search_in_scope(query, :code) do
+    # Search in actual source code
+    GitTrees.find(query, type: :elixir)
+    |> Enum.map(&extract_code_context(&1, query))
+  end
+
+  defp search_in_scope(query, :docs) do
+    # Search in documentation and comments
+    Meilisearch.search(query, index: "documentation")
+  end
+
+  defp search_in_scope(query, :comments) do
+    # Search in inline comments and module docs
+    find_in_comments(query)
+  end
+
+  defp analyze_file_dependencies(file_path) do
+    case File.read(file_path) do
+      {:ok, content} ->
+        {:ok, ast} = Code.string_to_quoted(content)
+        dependencies = extract_dependencies_from_ast(ast)
+        {:ok, dependencies}
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  defp extract_dependencies_from_ast(ast) do
+    # Extract all module references, function calls, and imports
+    dependencies = %{
+      aliases: [],
+      imports: [],
+      module_references: [],
+      function_calls: []
+    }
+
+    Macro.prewalk(ast, dependencies, fn
+      {:alias, _, [{:__aliases__, _, modules}]}, acc ->
+        module_name = Module.concat(modules)
+        {nil, %{acc | aliases: [module_name | acc.aliases]}}
+
+      {:import, _, [{:__aliases__, _, modules}]}, acc ->
+        module_name = Module.concat(modules)
+        {nil, %{acc | imports: [module_name | acc.imports]}}
+
+      {{:., _, [{:__aliases__, _, modules}, _]}, _, _}, acc ->
+        module_name = Module.concat(modules)
+        {nil, %{acc | module_references: [module_name | acc.module_references]}}
+
+      node, acc ->
+        {node, acc}
+    end)
+    |> elem(1)
+    |> Map.new(fn {key, list} -> {key, Enum.uniq(list)} end)
+  end
+end
+```
+
+## Codebase Evolution and Maintenance
+
+Large codebases require systematic approaches to evolution and maintenance. The Prismatic Platform employs several strategies:
+
+### Automated Quality Gates
+
+Every code change passes through quality gates that enforce consistency and prevent regression:
+
+```elixir
+defmodule PrismaticPlatform.QualityGates do
+  @moduledoc """
+  Automated quality enforcement for codebase changes.
+  """
+
+  @spec validate_changeset([String.t()]) :: {:ok, :passed} | {:error, [violation()]}
+  def validate_changeset(changed_files) do
+    validations = [
+      &validate_compilation/1,
+      &validate_tests/1,
+      &validate_documentation/1,
+      &validate_type_coverage/1,
+      &validate_style_consistency/1,
+      &validate_performance_impact/1
+    ]
+
+    violations = Enum.flat_map(validations, fn validator ->
+      case validator.(changed_files) do
+        {:ok, _} -> []
+        {:error, violations} -> violations
+      end
+    end)
+
+    case violations do
+      [] -> {:ok, :passed}
+      violations -> {:error, violations}
+    end
+  end
+
+  defp validate_type_coverage(changed_files) do
+    elixir_files = Enum.filter(changed_files, &String.ends_with?(&1, ".ex"))
+
+    violations = Enum.flat_map(elixir_files, fn file ->
+      case check_typespec_coverage(file) do
+        coverage when coverage < 0.95 ->
+          [%{
+            type: :insufficient_type_coverage,
+            file: file,
+            coverage: coverage,
+            required: 0.95
+          }]
+        _ ->
+          []
+      end
+    end)
+
+    case violations do
+      [] -> {:ok, :passed}
+      violations -> {:error, violations}
+    end
+  end
+end
+```
+
 | Category | Description | Prismatic Examples |
 |----------|-------------|-------------------|
 | **Source Code** | Executable logic, modules, functions | `apps/*/lib/**/*.ex` |

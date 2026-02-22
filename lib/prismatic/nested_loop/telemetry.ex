@@ -214,7 +214,7 @@ defmodule Prismatic.NestedLoop.Telemetry do
   end
 
   defp normalize_event_name(event) when is_binary(event) do
-    [String.to_atom(event)]
+    [String.to_existing_atom(event)]
   end
 
   defp detect_domain(metadata) do

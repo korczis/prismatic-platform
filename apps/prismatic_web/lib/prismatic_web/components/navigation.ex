@@ -20,7 +20,6 @@ defmodule PrismaticWeb.Components.Navigation do
   alias Prismatic.MCP.Blackboard
   alias PrismaticWeb.RoutingContext
 
-  defp platform_version, do: "8.0.0"
 
   # ---------------------------------------------------------------------------
   # Main Navbar
@@ -262,7 +261,7 @@ defmodule PrismaticWeb.Components.Navigation do
               <span class="hidden sm:inline text-sm">GitHub</span>
             </a>
             <span class="hidden md:inline-flex items-center px-2.5 py-1 text-xs font-semibold text-emerald-400 bg-emerald-900/20 rounded-full border border-emerald-500/20">
-              v<%= platform_version() %>
+              v8.0.0
             </span>
           </div>
 
@@ -346,20 +345,19 @@ defmodule PrismaticWeb.Components.Navigation do
   end
 
   defp count_active_agents do
-    {:ok, stats} = Blackboard.frame_stats("agents")
-    Map.get(stats, :total, 0)
+    case Blackboard.frame_stats("agents") do
+      {:ok, stats} -> Map.get(stats, :total, 0)
+      _ -> 0
+    end
   rescue
     _ -> 0
   end
 
   defp count_mcp_alerts do
-    {:ok, entries} =
-      Blackboard.query("coordination",
-        filter: %{"type" => "alert"},
-        limit: 100
-      )
-
-    length(entries)
+    case Blackboard.query("coordination", filter: %{"type" => "alert"}, limit: 100) do
+      {:ok, entries} -> length(entries)
+      _ -> 0
+    end
   rescue
     _ -> 0
   end
@@ -368,18 +366,28 @@ defmodule PrismaticWeb.Components.Navigation do
   # URL Helpers
   # ---------------------------------------------------------------------------
 
+  @api_swagger_url Application.compile_env(:prismatic_web, :api_swagger_url, nil)
+
   @spec get_api_swagger_url() :: String.t()
   defp get_api_swagger_url do
-    case Mix.env() do
-      :dev ->
-        "http://localhost:4004/api/v1/swagger"
+    @api_swagger_url ||
+      (fn ->
+         base_url = PrismaticWeb.Endpoint.url()
 
-      _ ->
-        # In production, derive API URL from web endpoint
-        base_url = PrismaticWeb.Endpoint.url()
-        api_url = String.replace(base_url, ":4000", ":4004")
-        "#{api_url}/api/v1/swagger"
-    end
+         api_url =
+           cond do
+             String.contains?(base_url, ":4000") ->
+               String.replace(base_url, ":4000", ":4004")
+
+             String.ends_with?(base_url, ".com") or String.ends_with?(base_url, ".dev") ->
+               "#{base_url}:4004"
+
+             true ->
+               "#{base_url}:4004"
+           end
+
+         "#{api_url}/api/v1/swagger"
+       end).()
   end
 
   # ---------------------------------------------------------------------------
@@ -1115,6 +1123,24 @@ defmodule PrismaticWeb.Components.Navigation do
 
   @doc false
   @spec get_user_initials(map() | nil) :: String.t()
+  @doc """
+  Extracts user initials from user email for avatar display.
+
+  Returns "?" for nil users, otherwise extracts first letter before @
+  and first letter of domain for two-letter initials.
+
+  ## Examples
+
+      iex> get_user_initials(nil)
+      "?"
+
+      iex> get_user_initials(%{email: "john.doe@acme.com"})
+      "JA"
+
+      iex> get_user_initials(%{email: "user@x.co"})
+      "UX"
+  """
+  @spec get_user_initials(nil | %{email: String.t()}) :: String.t()
   def get_user_initials(nil), do: "?"
 
   def get_user_initials(user) do

@@ -357,6 +357,34 @@ Phoenix's key differentiator is that its real-time capabilities are not bolted o
 
 - **IoT Command and Control**: Phoenix Channels provide bidirectional communication with IoT devices, with Presence tracking device online/offline status across the cluster.
 
+## Advanced Phoenix Patterns
+
+The Prismatic Platform employs several advanced Phoenix patterns for scalability and maintainability:
+
+### Real-time Communication Architecture
+
+```elixir
+defmodule PrismaticWeb.RealtimeSystem do
+  @moduledoc """
+  Advanced real-time communication patterns using Phoenix Channels and PubSub.
+  """
+
+  @spec broadcast_to_agents(String.t(), map()) :: :ok
+  def broadcast_to_agents(event_type, payload) do
+    Phoenix.PubSub.broadcast(
+      PrismaticWeb.PubSub,
+      "agents:global",
+      {event_type, payload}
+    )
+  end
+
+  @spec subscribe_to_agent_updates(String.t()) :: :ok | {:error, term()}
+  def subscribe_to_agent_updates(agent_id) do
+    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "agent:#{agent_id}")
+  end
+end
+```
+
 ## Related Concepts
 
 - [Elixir](@/glossary/elixir.md) - The programming language that Phoenix is written in and runs on

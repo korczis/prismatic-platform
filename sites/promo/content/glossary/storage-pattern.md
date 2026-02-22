@@ -570,6 +570,34 @@ Each step is independently verifiable and reversible, eliminating big-bang migra
 | **Single backend for all patterns** | Using PostgreSQL for search | Use Meilisearch for full-text search |
 | **No contract tests** | Assuming backends behave identically | Run contract tests against all backends |
 
+## Advanced Implementation Patterns
+
+The storage pattern supports several advanced implementation patterns for complex data scenarios:
+
+### Multi-Backend Composition
+
+```elixir
+defmodule PrismaticAgents.CompositeStorage do
+  @moduledoc """
+  Composite storage pattern using multiple backends simultaneously.
+  """
+
+  @spec store_agent_with_search(map()) :: {:ok, String.t()} | {:error, term()}
+  def store_agent_with_search(agent_data) do
+    # Store in primary backend (PostgreSQL) for consistency
+    with {:ok, agent_id} <- Ecto.insert(agent_data),
+         # Index in search backend (Meilisearch) for discoverability
+         {:ok, _} <- Meilisearch.insert([prepare_for_search(agent_data)]),
+         # Cache in fast backend (ETS) for performance
+         :ok <- ETS.put(:agents, agent_id, agent_data) do
+      {:ok, agent_id}
+    else
+      error -> rollback_composite_operation(agent_data, error)
+    end
+  end
+end
+```
+
 ## Related Concepts
 
 - [Adapter Pattern](@/glossary/adapter-pattern.md) -- The structural pattern underlying storage adapters

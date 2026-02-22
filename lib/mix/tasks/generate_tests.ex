@@ -525,7 +525,7 @@ defmodule Mix.Tasks.GenerateTests do
     ~r/defmodule\s+([A-Z][A-Za-z0-9.]+)/
     |> Regex.run(line)
     |> case do
-      [_, module_name] -> String.to_atom(module_name)
+      [_, module_name] -> String.to_existing_atom(module_name)
       _ -> nil
     end
   end
