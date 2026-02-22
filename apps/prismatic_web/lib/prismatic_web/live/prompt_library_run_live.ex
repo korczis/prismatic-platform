@@ -136,7 +136,7 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
                 <%= for var <- @variables do %>
                   <div>
                     <label class="block text-xs font-medium text-gray-400 mb-1 font-mono">
-                      &lbrace;&lbrace;{var}&rbrace;&rbrace;
+                      &lbrace;&lbrace;#{var}&rbrace;&rbrace;
                     </label>
                     <input
                       type="text"

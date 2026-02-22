@@ -133,7 +133,7 @@ defmodule PrismaticWeb.PromptLibraryResultLive do
                 <%= for {key, value} <- @run.params_used do %>
                   <div class="flex items-start gap-2">
                     <span class="px-2 py-0.5 text-xs bg-purple-500/10 text-purple-400 rounded font-mono shrink-0">
-                      &lbrace;&lbrace;{key}&rbrace;&rbrace;
+                      &lbrace;&lbrace;#{key}&rbrace;&rbrace;
                     </span>
                     <span class="text-sm text-gray-300 break-all">{value}</span>
                   </div>
