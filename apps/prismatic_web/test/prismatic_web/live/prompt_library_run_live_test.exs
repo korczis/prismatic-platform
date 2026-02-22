@@ -7,9 +7,9 @@ defmodule PrismaticWeb.PromptLibraryRunLiveTest do
 
   import Phoenix.LiveViewTest
 
-  describe "GET /prompts/:prompt_id" do
+  describe "GET /hub/prompts/:prompt_id" do
     test "redirects to library for non-existent prompt", %{conn: conn} do
-      {:ok, _view, _html} = live(conn, ~p"/prompts/nonexistent-slug-xyz")
+      {:ok, _view, _html} = live(conn, ~p"/hub/prompts/nonexistent-slug-xyz")
       # Should redirect or show error
     end
   end

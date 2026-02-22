@@ -86,7 +86,7 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
           |> assign(:page_title, "Prompt Not Found")
           |> assign(:current_page, :prompt_library)
           |> put_flash(:error, "Prompt '#{prompt_id}' not found")
-          |> push_navigate(to: ~p"/prompts")
+          |> push_navigate(to: ~p"/hub/prompts")
 
         {:ok, socket}
     end
@@ -99,7 +99,7 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
     <div class="p-6 bg-gray-950 min-h-screen">
       <%!-- Breadcrumb --%>
       <div class="mb-6 flex items-center gap-2 text-sm text-gray-500">
-        <.link navigate={~p"/prompts"} class="hover:text-indigo-400 transition-colors">
+        <.link navigate={~p"/hub/prompts"} class="hover:text-indigo-400 transition-colors">
           Prompt Library
         </.link>
         <.icon name="hero-chevron-right" class="w-3 h-3" />
@@ -239,7 +239,7 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
               <h2 class="text-lg font-semibold text-white">Output</h2>
               <%= if @completed and @run_id do %>
                 <.link
-                  navigate={~p"/prompts/#{@prompt.id}/runs/#{@run_id}"}
+                  navigate={~p"/hub/prompts/#{@prompt.id}/runs/#{@run_id}"}
                   class="text-sm text-indigo-400 hover:text-indigo-300 flex items-center gap-1 transition-colors"
                 >
                   <.icon name="hero-share" class="w-4 h-4" />

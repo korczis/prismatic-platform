@@ -321,7 +321,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
                 <span class="text-xs text-gray-500">{prompt.token_estimate}</span>
               </td>
               <td class="px-4 py-3">
-                <.link navigate={~p"/prompts/#{prompt.id}"} class="text-indigo-400 hover:text-indigo-300 transition-colors" title="Run prompt">
+                <.link navigate={~p"/hub/prompts/#{prompt.id}"} class="text-indigo-400 hover:text-indigo-300 transition-colors" title="Run prompt">
                   <.icon name="hero-play" class="w-4 h-4" />
                 </.link>
               </td>
@@ -350,7 +350,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
         >
           <div class="flex items-start justify-between mb-2">
             <h3 class="text-base font-semibold text-white line-clamp-1">{prompt.title}</h3>
-            <.link navigate={~p"/prompts/#{prompt.id}"} class="text-indigo-400 hover:text-indigo-300 ml-2 shrink-0" title="Run">
+            <.link navigate={~p"/hub/prompts/#{prompt.id}"} class="text-indigo-400 hover:text-indigo-300 ml-2 shrink-0" title="Run">
               <.icon name="hero-play" class="w-4 h-4" />
             </.link>
           </div>
@@ -404,7 +404,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
             </div>
             <p class="text-sm text-gray-500 truncate mt-0.5">{prompt.description}</p>
           </div>
-          <.link navigate={~p"/prompts/#{prompt.id}"} class="text-indigo-400 hover:text-indigo-300 shrink-0" title="Run">
+          <.link navigate={~p"/hub/prompts/#{prompt.id}"} class="text-indigo-400 hover:text-indigo-300 shrink-0" title="Run">
             <.icon name="hero-play" class="w-4 h-4" />
           </.link>
         </div>
@@ -482,7 +482,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
 
       <%!-- Run Button --%>
       <.link
-        navigate={~p"/prompts/#{@prompt.id}"}
+        navigate={~p"/hub/prompts/#{@prompt.id}"}
         class="block w-full text-center px-4 py-2.5 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition-colors"
       >
         <.icon name="hero-play" class="w-4 h-4 inline mr-1" />

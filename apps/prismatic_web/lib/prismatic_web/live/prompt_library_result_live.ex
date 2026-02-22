@@ -53,7 +53,7 @@ defmodule PrismaticWeb.PromptLibraryResultLive do
     <div class="p-6 bg-gray-950 min-h-screen">
       <%!-- Breadcrumb --%>
       <div class="mb-6 flex items-center gap-2 text-sm text-gray-500">
-        <.link navigate={~p"/prompts"} class="hover:text-indigo-400 transition-colors">
+        <.link navigate={~p"/hub/prompts"} class="hover:text-indigo-400 transition-colors">
           Prompt Library
         </.link>
         <.icon name="hero-chevron-right" class="w-3 h-3" />
@@ -69,7 +69,7 @@ defmodule PrismaticWeb.PromptLibraryResultLive do
           <p class="text-sm text-gray-500 max-w-md mx-auto mb-4">
             The prompt run result could not be found. It may have been deleted or the ID is invalid.
           </p>
-          <.link navigate={~p"/prompts"} class="text-sm text-indigo-400 hover:text-indigo-300">
+          <.link navigate={~p"/hub/prompts"} class="text-sm text-indigo-400 hover:text-indigo-300">
             Back to Prompt Library
           </.link>
         </div>
@@ -163,7 +163,7 @@ defmodule PrismaticWeb.PromptLibraryResultLive do
 
           <%!-- Actions --%>
           <div class="flex gap-3">
-            <.link navigate={~p"/prompts"} class="px-4 py-2 text-sm font-medium text-gray-400 hover:text-white border border-white/10 rounded-lg transition-colors">
+            <.link navigate={~p"/hub/prompts"} class="px-4 py-2 text-sm font-medium text-gray-400 hover:text-white border border-white/10 rounded-lg transition-colors">
               Back to Library
             </.link>
           </div>

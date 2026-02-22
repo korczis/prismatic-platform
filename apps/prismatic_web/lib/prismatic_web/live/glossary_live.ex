@@ -32,6 +32,30 @@ defmodule PrismaticWeb.GlossaryLive do
   }
 
   @impl true
+  @spec handle_params(map(), String.t(), Phoenix.LiveView.Socket.t()) ::
+          {:noreply, Phoenix.LiveView.Socket.t()}
+  def handle_params(%{"term_id" => term_id}, _uri, socket) do
+    term = safe_get_term_by_slug(term_id)
+
+    case term do
+      {:ok, found} ->
+        {:noreply, socket |> assign(:expanded_term_id, found.id) |> assign(:expanded_term, found)}
+
+      {:error, :not_found} ->
+        term_by_id = safe_get_term(term_id)
+
+        if term_by_id do
+          {:noreply,
+           socket |> assign(:expanded_term_id, term_by_id.id) |> assign(:expanded_term, term_by_id)}
+        else
+          {:noreply, socket}
+        end
+    end
+  end
+
+  def handle_params(_params, _uri, socket), do: {:noreply, socket}
+
+  @impl true
   @spec mount(term(), term(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
   def mount(_params, _session, socket) do
     all_terms = safe_list_terms([])

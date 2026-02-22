@@ -264,7 +264,7 @@ defmodule PrismaticWeb.Router do
     end
 
     # Platform product pages - with main navbar (root layout)
-    # Developer Portal, SDK, and developer tooling pages need full platform navigation context
+    # Developer Portal, SDK, Glossary, and developer tooling pages need full platform navigation context
     live_session :platform_pages,
       root_layout: {PrismaticWeb.Layouts, :root},
       on_mount: [PrismaticWeb.SocialMetaHook] do
@@ -280,6 +280,11 @@ defmodule PrismaticWeb.Router do
       live "/plugin-kit", PluginKitLive, :index
       live "/ui-components", UiComponentsLive, :index
       live "/security", SecurityFrameworkLive, :index
+
+      # Glossary - Public-facing terminology browser (also available at /hub/glossary for authenticated users)
+      # Consolidated from /hub/glossary (legacy stub) to public access with main navbar
+      live "/glossary", GlossaryLive, :index
+      live "/glossary/:term_id", GlossaryLive, :term
     end
 
     # Simple landing page controller for UI_PREVIEW mode (no database dependencies)
