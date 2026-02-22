@@ -8,15 +8,13 @@ defmodule PrismaticWeb.SdkPlaygroundTestHelpersTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticWeb.SdkPlaygroundTestHelpers.{
-    ApiClientTestHelper,
-    CodeGeneratorTestHelper,
-    AuthManagerTestHelper,
-    WebSocketManagerTestHelper,
-    CircuitBreakerMonitorTestHelper,
-    PerformanceTrackerTestHelper,
-    ErrorAnalyzerTestHelper
-  }
+  alias PrismaticWeb.SdkPlaygroundTestHelpers.ApiClientTestHelper
+  alias PrismaticWeb.SdkPlaygroundTestHelpers.AuthManagerTestHelper
+  alias PrismaticWeb.SdkPlaygroundTestHelpers.CircuitBreakerMonitorTestHelper
+  alias PrismaticWeb.SdkPlaygroundTestHelpers.CodeGeneratorTestHelper
+  alias PrismaticWeb.SdkPlaygroundTestHelpers.ErrorAnalyzerTestHelper
+  alias PrismaticWeb.SdkPlaygroundTestHelpers.PerformanceTrackerTestHelper
+  alias PrismaticWeb.SdkPlaygroundTestHelpers.WebSocketManagerTestHelper
 
   describe "ApiClientTestHelper" do
     test "discover_endpoints returns expected structure" do
@@ -149,7 +147,7 @@ defmodule PrismaticWeb.SdkPlaygroundTestHelpersTest do
     end
 
     test "update_config succeeds" do
-      config = %{failure_threshold: 5, timeout: 30000}
+      config = %{failure_threshold: 5, timeout: 30_000}
 
       result = CircuitBreakerMonitorTestHelper.update_config("api_service", config)
 
@@ -176,8 +174,13 @@ defmodule PrismaticWeb.SdkPlaygroundTestHelpersTest do
       assert is_map(result)
 
       required_fields = [
-        :total_requests, :successful_requests, :failed_requests,
-        :average_response_time, :error_rate, :uptime, :last_updated
+        :total_requests,
+        :successful_requests,
+        :failed_requests,
+        :average_response_time,
+        :error_rate,
+        :uptime,
+        :last_updated
       ]
 
       for field <- required_fields do
@@ -194,17 +197,25 @@ defmodule PrismaticWeb.SdkPlaygroundTestHelpersTest do
       endpoint = %{path: "/api/test", method: "GET"}
 
       # Test success recording
-      success_metrics = PerformanceTrackerTestHelper.record_request(
-        initial_metrics, endpoint, :success, %{"data" => "test"}
-      )
+      success_metrics =
+        PerformanceTrackerTestHelper.record_request(
+          initial_metrics,
+          endpoint,
+          :success,
+          %{"data" => "test"}
+        )
 
       assert success_metrics.total_requests == 11
       assert success_metrics.successful_requests == 9
 
       # Test error recording
-      error_metrics = PerformanceTrackerTestHelper.record_request(
-        initial_metrics, endpoint, :error, %{"error" => "test"}
-      )
+      error_metrics =
+        PerformanceTrackerTestHelper.record_request(
+          initial_metrics,
+          endpoint,
+          :error,
+          %{"error" => "test"}
+        )
 
       assert error_metrics.total_requests == 11
       assert error_metrics.failed_requests == 3
@@ -237,6 +248,7 @@ defmodule PrismaticWeb.SdkPlaygroundTestHelpersTest do
       assert is_map(result)
 
       required_fields = [:category, :severity, :suggestions, :error_code, :timestamp]
+
       for field <- required_fields do
         assert Map.has_key?(result, field)
       end

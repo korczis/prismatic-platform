@@ -7,49 +7,50 @@ defmodule PrismaticWeb.SdkPlaygroundLive.PerformanceTracker do
   """
 
   use GenServer
+
   require Logger
 
   @type endpoint_metrics :: %{
-    endpoint_path: String.t(),
-    method: String.t(),
-    total_requests: non_neg_integer(),
-    successful_requests: non_neg_integer(),
-    failed_requests: non_neg_integer(),
-    average_response_time: float(),
-    min_response_time: non_neg_integer() | nil,
-    max_response_time: non_neg_integer() | nil,
-    p50_response_time: non_neg_integer() | nil,
-    p95_response_time: non_neg_integer() | nil,
-    p99_response_time: non_neg_integer() | nil,
-    last_request_at: DateTime.t() | nil,
-    response_time_samples: list(non_neg_integer())
-  }
+          endpoint_path: String.t(),
+          method: String.t(),
+          total_requests: non_neg_integer(),
+          successful_requests: non_neg_integer(),
+          failed_requests: non_neg_integer(),
+          average_response_time: float(),
+          min_response_time: non_neg_integer() | nil,
+          max_response_time: non_neg_integer() | nil,
+          p50_response_time: non_neg_integer() | nil,
+          p95_response_time: non_neg_integer() | nil,
+          p99_response_time: non_neg_integer() | nil,
+          last_request_at: DateTime.t() | nil,
+          response_time_samples: list(non_neg_integer())
+        }
 
   @type global_metrics :: %{
-    total_requests: non_neg_integer(),
-    successful_requests: non_neg_integer(),
-    failed_requests: non_neg_integer(),
-    average_response_time: float(),
-    min_response_time: non_neg_integer() | nil,
-    max_response_time: non_neg_integer() | nil,
-    p95_response_time: non_neg_integer() | nil,
-    p99_response_time: non_neg_integer() | nil,
-    requests_per_second: float(),
-    error_rate: float(),
-    uptime: float(),
-    last_updated: DateTime.t(),
-    started_at: DateTime.t()
-  }
+          total_requests: non_neg_integer(),
+          successful_requests: non_neg_integer(),
+          failed_requests: non_neg_integer(),
+          average_response_time: float(),
+          min_response_time: non_neg_integer() | nil,
+          max_response_time: non_neg_integer() | nil,
+          p95_response_time: non_neg_integer() | nil,
+          p99_response_time: non_neg_integer() | nil,
+          requests_per_second: float(),
+          error_rate: float(),
+          uptime: float(),
+          last_updated: DateTime.t(),
+          started_at: DateTime.t()
+        }
 
   @type request_record :: %{
-    id: String.t(),
-    endpoint_path: String.t(),
-    method: String.t(),
-    status: :success | :error,
-    response_time: non_neg_integer(),
-    timestamp: DateTime.t(),
-    error_type: String.t() | nil
-  }
+          id: String.t(),
+          endpoint_path: String.t(),
+          method: String.t(),
+          status: :success | :error,
+          response_time: non_neg_integer(),
+          timestamp: DateTime.t(),
+          error_type: String.t() | nil
+        }
 
   # Maximum number of samples to keep for percentile calculations
   @max_samples 1000
@@ -113,7 +114,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.PerformanceTracker do
       global_metrics: metrics,
       endpoint_metrics: list_endpoint_metrics(),
       request_history: get_request_history(limit: 100),
-      export_timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+      export_timestamp: DateTime.to_iso8601(DateTime.utc_now())
     }
 
     Jason.encode!(export_data, pretty: true)
@@ -158,13 +159,15 @@ defmodule PrismaticWeb.SdkPlaygroundLive.PerformanceTracker do
     }
 
     # Start cleanup timer for old request history
-    timer = Process.send_after(self(), :cleanup_old_records, 300_000) # 5 minutes
+    # 5 minutes
+    timer = Process.send_after(self(), :cleanup_old_records, 300_000)
     {:ok, %{state | cleanup_timer: timer}}
   end
 
   @impl true
   def handle_call({:record_request, _current_metrics, endpoint, status, response_data}, _from, state) do
-    request_time = :rand.uniform(500) + 50 # Simulate response time 50-550ms
+    # Simulate response time 50-550ms
+    request_time = :rand.uniform(500) + 50
     timestamp = DateTime.utc_now()
 
     # Create request record
@@ -180,32 +183,35 @@ defmodule PrismaticWeb.SdkPlaygroundLive.PerformanceTracker do
 
     # Update endpoint-specific metrics
     endpoint_key = "#{request_record.method} #{request_record.endpoint_path}"
-    updated_endpoint_metrics = update_endpoint_metrics(
-      state.endpoint_metrics,
-      endpoint_key,
-      request_record
-    )
+
+    updated_endpoint_metrics =
+      update_endpoint_metrics(
+        state.endpoint_metrics,
+        endpoint_key,
+        request_record
+      )
 
     # Update global metrics
-    updated_global_metrics = update_global_metrics(
-      state.global_metrics,
-      request_record,
-      state.started_at
-    )
+    updated_global_metrics =
+      update_global_metrics(
+        state.global_metrics,
+        request_record,
+        state.started_at
+      )
 
     # Add to request history (keep last 500 requests)
-    updated_history = [request_record | state.request_history]
-                     |> Enum.take(500)
+    updated_history = Enum.take([request_record | state.request_history], 500)
 
     # Store in ETS
     :ets.insert(:performance_metrics, {:global, updated_global_metrics})
     :ets.insert(:endpoint_metrics, {endpoint_key, Map.get(updated_endpoint_metrics, endpoint_key)})
     :ets.insert(:request_history, {System.unique_integer([:positive]), request_record})
 
-    new_state = %{state |
-      global_metrics: updated_global_metrics,
-      endpoint_metrics: updated_endpoint_metrics,
-      request_history: updated_history
+    new_state = %{
+      state
+      | global_metrics: updated_global_metrics,
+        endpoint_metrics: updated_endpoint_metrics,
+        request_history: updated_history
     }
 
     # Broadcast metrics update
@@ -226,6 +232,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.PerformanceTracker do
   @impl true
   def handle_call({:get_endpoint_metrics, method, path}, _from, state) do
     endpoint_key = "#{method} #{path}"
+
     case Map.get(state.endpoint_metrics, endpoint_key) do
       nil -> {:reply, {:error, "Endpoint not found"}, state}
       metrics -> {:reply, {:ok, metrics}, state}
@@ -257,11 +264,12 @@ defmodule PrismaticWeb.SdkPlaygroundLive.PerformanceTracker do
     # Reset all metrics to initial state
     started_at = DateTime.utc_now()
 
-    new_state = %{state |
-      global_metrics: build_initial_global_metrics(started_at),
-      endpoint_metrics: %{},
-      request_history: [],
-      started_at: started_at
+    new_state = %{
+      state
+      | global_metrics: build_initial_global_metrics(started_at),
+        endpoint_metrics: %{},
+        request_history: [],
+        started_at: started_at
     }
 
     # Clear ETS tables
@@ -278,25 +286,25 @@ defmodule PrismaticWeb.SdkPlaygroundLive.PerformanceTracker do
     # Clean up request history older than 1 hour
     cutoff_time = DateTime.add(DateTime.utc_now(), -3600, :second)
 
-    updated_history =
-      state.request_history
-      |> Enum.filter(&(DateTime.compare(&1.timestamp, cutoff_time) == :gt))
+    updated_history = Enum.filter(state.request_history, &DateTime.after?(&1.timestamp, cutoff_time))
 
     # Clean up ETS request history
-    :ets.foldl(fn {key, record}, acc ->
-      if DateTime.compare(record.timestamp, cutoff_time) == :lt do
-        :ets.delete(:request_history, key)
-      end
-      acc
-    end, nil, :request_history)
+    :ets.foldl(
+      fn {key, record}, acc ->
+        if DateTime.before?(record.timestamp, cutoff_time) do
+          :ets.delete(:request_history, key)
+        end
+
+        acc
+      end,
+      nil,
+      :request_history
+    )
 
     # Schedule next cleanup
     timer = Process.send_after(self(), :cleanup_old_records, 300_000)
 
-    new_state = %{state |
-      request_history: updated_history,
-      cleanup_timer: timer
-    }
+    new_state = %{state | request_history: updated_history, cleanup_timer: timer}
 
     {:noreply, new_state}
   end
@@ -335,11 +343,12 @@ defmodule PrismaticWeb.SdkPlaygroundLive.PerformanceTracker do
 
   @spec generate_request_id() :: String.t()
   defp generate_request_id do
-    "req_" <> (:crypto.strong_rand_bytes(8) |> Base.url_encode64(padding: false))
+    "req_" <> (8 |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false))
   end
 
   @spec extract_error_type(term(), atom()) :: String.t() | nil
   defp extract_error_type(_, :success), do: nil
+
   defp extract_error_type(%{status_code: code}, :error) when is_integer(code) do
     case code do
       400 -> "bad_request"
@@ -354,43 +363,48 @@ defmodule PrismaticWeb.SdkPlaygroundLive.PerformanceTracker do
       _ -> "http_error_#{code}"
     end
   end
+
   defp extract_error_type(%{connection_error: _}, :error), do: "connection_error"
   defp extract_error_type(_, :error), do: "unknown_error"
 
   @spec update_endpoint_metrics(map(), String.t(), request_record()) :: map()
   defp update_endpoint_metrics(current_metrics, endpoint_key, request) do
-    current = Map.get(current_metrics, endpoint_key, %{
-      endpoint_path: request.endpoint_path,
-      method: request.method,
-      total_requests: 0,
-      successful_requests: 0,
-      failed_requests: 0,
-      average_response_time: 0.0,
-      min_response_time: nil,
-      max_response_time: nil,
-      p50_response_time: nil,
-      p95_response_time: nil,
-      p99_response_time: nil,
-      last_request_at: nil,
-      response_time_samples: []
-    })
+    current =
+      Map.get(current_metrics, endpoint_key, %{
+        endpoint_path: request.endpoint_path,
+        method: request.method,
+        total_requests: 0,
+        successful_requests: 0,
+        failed_requests: 0,
+        average_response_time: 0.0,
+        min_response_time: nil,
+        max_response_time: nil,
+        p50_response_time: nil,
+        p95_response_time: nil,
+        p99_response_time: nil,
+        last_request_at: nil,
+        response_time_samples: []
+      })
 
     # Update counts
     total_requests = current.total_requests + 1
-    successful_requests = if request.status == :success do
-      current.successful_requests + 1
-    else
-      current.successful_requests
-    end
-    failed_requests = if request.status == :error do
-      current.failed_requests + 1
-    else
-      current.failed_requests
-    end
+
+    successful_requests =
+      if request.status == :success do
+        current.successful_requests + 1
+      else
+        current.successful_requests
+      end
+
+    failed_requests =
+      if request.status == :error do
+        current.failed_requests + 1
+      else
+        current.failed_requests
+      end
 
     # Update response time samples
-    new_samples = [request.response_time | current.response_time_samples]
-                 |> Enum.take(@max_samples)
+    new_samples = Enum.take([request.response_time | current.response_time_samples], @max_samples)
 
     # Calculate statistics
     avg_response_time = Enum.sum(new_samples) / length(new_samples)
@@ -403,18 +417,19 @@ defmodule PrismaticWeb.SdkPlaygroundLive.PerformanceTracker do
     p95 = percentile(sorted_samples, 95)
     p99 = percentile(sorted_samples, 99)
 
-    updated_metrics = %{current |
-      total_requests: total_requests,
-      successful_requests: successful_requests,
-      failed_requests: failed_requests,
-      average_response_time: Float.round(avg_response_time, 2),
-      min_response_time: min_response_time,
-      max_response_time: max_response_time,
-      p50_response_time: p50,
-      p95_response_time: p95,
-      p99_response_time: p99,
-      last_request_at: request.timestamp,
-      response_time_samples: new_samples
+    updated_metrics = %{
+      current
+      | total_requests: total_requests,
+        successful_requests: successful_requests,
+        failed_requests: failed_requests,
+        average_response_time: Float.round(avg_response_time, 2),
+        min_response_time: min_response_time,
+        max_response_time: max_response_time,
+        p50_response_time: p50,
+        p95_response_time: p95,
+        p99_response_time: p99,
+        last_request_at: request.timestamp,
+        response_time_samples: new_samples
     }
 
     Map.put(current_metrics, endpoint_key, updated_metrics)
@@ -423,23 +438,28 @@ defmodule PrismaticWeb.SdkPlaygroundLive.PerformanceTracker do
   @spec update_global_metrics(global_metrics(), request_record(), DateTime.t()) :: global_metrics()
   defp update_global_metrics(current, request, started_at) do
     total_requests = current.total_requests + 1
-    successful_requests = if request.status == :success do
-      current.successful_requests + 1
-    else
-      current.successful_requests
-    end
-    failed_requests = if request.status == :error do
-      current.failed_requests + 1
-    else
-      current.failed_requests
-    end
+
+    successful_requests =
+      if request.status == :success do
+        current.successful_requests + 1
+      else
+        current.successful_requests
+      end
+
+    failed_requests =
+      if request.status == :error do
+        current.failed_requests + 1
+      else
+        current.failed_requests
+      end
 
     # Calculate average response time (simplified)
-    new_avg = if current.total_requests == 0 do
-      request.response_time * 1.0
-    else
-      ((current.average_response_time * current.total_requests) + request.response_time) / total_requests
-    end
+    new_avg =
+      if current.total_requests == 0 do
+        request.response_time * 1.0
+      else
+        (current.average_response_time * current.total_requests + request.response_time) / total_requests
+      end
 
     # Update min/max
     min_response_time = safe_min(current.min_response_time, request.response_time)
@@ -450,22 +470,24 @@ defmodule PrismaticWeb.SdkPlaygroundLive.PerformanceTracker do
     requests_per_second = total_requests / duration_seconds
 
     # Calculate error rate
-    error_rate = if total_requests > 0 do
-      (failed_requests / total_requests) * 100
-    else
-      0.0
-    end
+    error_rate =
+      if total_requests > 0 do
+        failed_requests / total_requests * 100
+      else
+        0.0
+      end
 
-    %{current |
-      total_requests: total_requests,
-      successful_requests: successful_requests,
-      failed_requests: failed_requests,
-      average_response_time: Float.round(new_avg, 2),
-      min_response_time: min_response_time,
-      max_response_time: max_response_time,
-      requests_per_second: Float.round(requests_per_second, 2),
-      error_rate: Float.round(error_rate, 2),
-      last_updated: DateTime.utc_now()
+    %{
+      current
+      | total_requests: total_requests,
+        successful_requests: successful_requests,
+        failed_requests: failed_requests,
+        average_response_time: Float.round(new_avg, 2),
+        min_response_time: min_response_time,
+        max_response_time: max_response_time,
+        requests_per_second: Float.round(requests_per_second, 2),
+        error_rate: Float.round(error_rate, 2),
+        last_updated: DateTime.utc_now()
     }
   end
 
@@ -483,6 +505,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.PerformanceTracker do
 
   @spec percentile(list(number()), number()) :: number() | nil
   defp percentile([], _), do: nil
+
   defp percentile(sorted_list, percentile) do
     n = length(sorted_list)
     index = Float.floor(n * percentile / 100)
@@ -507,6 +530,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.PerformanceTracker do
 
   @spec filter_by_endpoint(list(request_record()), String.t() | nil) :: list(request_record())
   defp filter_by_endpoint(history, nil), do: history
+
   defp filter_by_endpoint(history, endpoint) do
     Enum.filter(history, &String.contains?(&1.endpoint_path, endpoint))
   end

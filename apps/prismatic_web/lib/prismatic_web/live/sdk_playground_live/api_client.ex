@@ -7,26 +7,25 @@ defmodule PrismaticWeb.SdkPlaygroundLive.ApiClient do
   """
 
   require Logger
-  alias Jason
 
   @api_base_url "http://localhost:4004/api/v1"
   @timeout 30_000
 
   @type endpoint :: %{
-    path: String.t(),
-    method: String.t(),
-    description: String.t(),
-    parameters: list(map()),
-    responses: map(),
-    tags: list(String.t())
-  }
+          path: String.t(),
+          method: String.t(),
+          description: String.t(),
+          parameters: list(map()),
+          responses: map(),
+          tags: list(String.t())
+        }
 
   @type auth_config :: %{
-    method: :bearer | :api_key | :oauth,
-    token: String.t(),
-    api_key: String.t(),
-    oauth: map()
-  }
+          method: :bearer | :api_key | :oauth,
+          token: String.t(),
+          api_key: String.t(),
+          oauth: map()
+        }
 
   @doc """
   Discovers all available API endpoints from the Prismatic API.
@@ -95,17 +94,19 @@ defmodule PrismaticWeb.SdkPlaygroundLive.ApiClient do
 
     case HTTPoison.request(method, url, request_body, request_headers, timeout: @timeout) do
       {:ok, %HTTPoison.Response{status_code: status, body: response_body}}
-        when status in 200..299 ->
+      when status in 200..299 ->
         case Jason.decode(response_body) do
           {:ok, parsed} -> {:ok, parsed}
           {:error, _} -> {:ok, response_body}
         end
 
       {:ok, %HTTPoison.Response{status_code: status, body: response_body}} ->
-        error_data = case Jason.decode(response_body) do
-          {:ok, parsed} -> parsed
-          {:error, _} -> %{"error" => response_body}
-        end
+        error_data =
+          case Jason.decode(response_body) do
+            {:ok, parsed} -> parsed
+            {:error, _} -> %{"error" => response_body}
+          end
+
         {:error, %{status_code: status, error: error_data}}
 
       {:error, %HTTPoison.Error{reason: reason}} ->
@@ -130,11 +131,10 @@ defmodule PrismaticWeb.SdkPlaygroundLive.ApiClient do
 
   @spec build_url_with_query_params(String.t(), map()) :: String.t()
   defp build_url_with_query_params(path, params) when params == %{}, do: path
+
   defp build_url_with_query_params(path, params) do
     query_string =
-      params
-      |> Enum.map(fn {key, value} -> "#{key}=#{URI.encode_www_form(to_string(value))}" end)
-      |> Enum.join("&")
+      Enum.map_join(params, "&", fn {key, value} -> "#{key}=#{URI.encode_www_form(to_string(value))}" end)
 
     "#{path}?#{query_string}"
   end

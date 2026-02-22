@@ -100,17 +100,15 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CodeGenerator do
 
   @spec generate_typescript_param_types(list()) :: String.t()
   defp generate_typescript_param_types(parameters) do
-    parameters
-    |> Enum.map(fn param ->
+    Enum.map_join(parameters, "\n", fn param ->
       required_marker = if Map.get(param, "required", false), do: "", else: "?"
       type = typescript_type_mapping(Map.get(param, "type", "string"))
       description = Map.get(param, "description", "")
 
-      comment = if description != "", do: "  /** #{description} */\n", else: ""
+      comment = if description == "", do: "", else: "  /** #{description} */\n"
 
       "#{comment}  #{param["name"]}#{required_marker}: #{type};"
     end)
-    |> Enum.join("\n")
   end
 
   @spec generate_typescript_response_type(endpoint()) :: String.t()
@@ -148,11 +146,10 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CodeGenerator do
 
   @spec format_typescript_params(map()) :: String.t()
   defp format_typescript_params(params) when params == %{}, do: "{}"
+
   defp format_typescript_params(params) do
     formatted_params =
-      params
-      |> Enum.map(fn {key, value} -> "            #{key}: #{format_typescript_value(value)}" end)
-      |> Enum.join(",\n")
+      Enum.map_join(params, ",\n", fn {key, value} -> "            #{key}: #{format_typescript_value(value)}" end)
 
     "{\n#{formatted_params}\n          }"
   end
@@ -295,11 +292,10 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CodeGenerator do
 
   @spec format_python_params(map()) :: String.t()
   defp format_python_params(params) when params == %{}, do: "{}"
+
   defp format_python_params(params) do
     formatted_params =
-      params
-      |> Enum.map(fn {key, value} -> "                '#{key}': #{format_python_value(value)}" end)
-      |> Enum.join(",\n")
+      Enum.map_join(params, ",\n", fn {key, value} -> "                '#{key}': #{format_python_value(value)}" end)
 
     "{\n#{formatted_params}\n            }"
   end
@@ -307,9 +303,11 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CodeGenerator do
   @spec format_python_value(term()) :: String.t()
   defp format_python_value(value) when is_binary(value), do: "'#{value}'"
   defp format_python_value(value) when is_number(value), do: to_string(value)
+
   defp format_python_value(value) when is_boolean(value) do
     if value, do: "True", else: "False"
   end
+
   defp format_python_value(value) when is_list(value), do: Jason.encode!(value)
   defp format_python_value(value) when is_map(value), do: Jason.encode!(value)
   defp format_python_value(nil), do: "None"
@@ -394,7 +392,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CodeGenerator do
 
   @spec generate_elixir_request(endpoint(), map()) :: String.t()
   defp generate_elixir_request(endpoint, params) do
-    method_atom = String.downcase(endpoint.method) |> String.to_atom()
+    method_atom = endpoint.method |> String.downcase() |> String.to_atom()
     params_map = format_elixir_params(params)
 
     case endpoint.method do
@@ -417,11 +415,10 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CodeGenerator do
 
   @spec format_elixir_params(map()) :: String.t()
   defp format_elixir_params(params) when params == %{}, do: "%{}"
+
   defp format_elixir_params(params) do
     formatted_params =
-      params
-      |> Enum.map(fn {key, value} -> "        #{inspect(key)} => #{inspect(value)}" end)
-      |> Enum.join(",\n")
+      Enum.map_join(params, ",\n", fn {key, value} -> "        #{inspect(key)} => #{inspect(value)}" end)
 
     "%{\n#{formatted_params}\n      }"
   end
@@ -488,14 +485,15 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CodeGenerator do
 
   @spec generate_go_request(endpoint(), map()) :: String.t()
   defp generate_go_request(endpoint, params) do
-    method_func = case endpoint.method do
-      "GET" -> "Get"
-      "POST" -> "Post"
-      "PUT" -> "Put"
-      "PATCH" -> "Patch"
-      "DELETE" -> "Delete"
-      _ -> "Request"
-    end
+    method_func =
+      case endpoint.method do
+        "GET" -> "Get"
+        "POST" -> "Post"
+        "PUT" -> "Put"
+        "PATCH" -> "Patch"
+        "DELETE" -> "Delete"
+        _ -> "Request"
+      end
 
     params_struct = format_go_params(params)
 
@@ -513,11 +511,10 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CodeGenerator do
 
   @spec format_go_params(map()) :: String.t()
   defp format_go_params(params) when params == %{}, do: "nil"
+
   defp format_go_params(params) do
     formatted_params =
-      params
-      |> Enum.map(fn {key, value} -> "\t\t\"#{key}\": #{format_go_value(value)}," end)
-      |> Enum.join("\n")
+      Enum.map_join(params, "\n", fn {key, value} -> "\t\t\"#{key}\": #{format_go_value(value)}," end)
 
     "map[string]interface{}{\n#{formatted_params}\n\t}"
   end
@@ -594,10 +591,9 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CodeGenerator do
 
   @spec format_curl_query_params(map()) :: String.t()
   defp format_curl_query_params(params) when params == %{}, do: ""
+
   defp format_curl_query_params(params) do
-    params
-    |> Enum.map(fn {key, value} -> "#{key}=#{URI.encode_www_form(to_string(value))}" end)
-    |> Enum.join("&")
+    Enum.map_join(params, "&", fn {key, value} -> "#{key}=#{URI.encode_www_form(to_string(value))}" end)
   end
 
   # Utility Functions

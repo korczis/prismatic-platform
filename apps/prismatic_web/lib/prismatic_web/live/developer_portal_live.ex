@@ -89,7 +89,11 @@ defmodule PrismaticWeb.DeveloperPortalLive do
       %{date: "2024-03-12", title: "Plugin Kit v0.3.0", description: "Enhanced scaffolding and testing tools"},
       %{date: "2024-03-08", title: "UI Components v0.6.0", description: "New chart components and theming system"},
       %{date: "2024-03-05", title: "Security Framework Updates", description: "Enhanced compliance monitoring"},
-      %{date: "2024-03-01", title: "API Rate Limits Increased", description: "Higher rate limits for enterprise accounts"}
+      %{
+        date: "2024-03-01",
+        title: "API Rate Limits Increased",
+        description: "Higher rate limits for enterprise accounts"
+      }
     ]
   end
 end

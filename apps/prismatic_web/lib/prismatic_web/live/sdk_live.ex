@@ -49,12 +49,16 @@ defmodule PrismaticWeb.SdkLive do
     case language do
       "typescript" ->
         {:noreply, redirect(socket, external: "https://www.npmjs.com/package/@prismatic/sdk")}
+
       "python" ->
         {:noreply, redirect(socket, external: "https://pypi.org/project/prismatic-sdk/")}
+
       "elixir" ->
         {:noreply, redirect(socket, external: "https://hex.pm/packages/prismatic_sdk")}
+
       "go" ->
         {:noreply, redirect(socket, external: "https://pkg.go.dev/github.com/prismatic/go-sdk")}
+
       _ ->
         {:noreply, put_flash(socket, :info, "SDK download coming soon!")}
     end
@@ -117,177 +121,177 @@ defmodule PrismaticWeb.SdkLive do
       "typescript" => %{
         installation: "npm install @prismatic/sdk",
         usage: """
-import { PrismaticClient } from '@prismatic/sdk';
+        import { PrismaticClient } from '@prismatic/sdk';
 
-const client = new PrismaticClient({
-  apiKey: process.env.PRISMATIC_API_KEY,
-  endpoint: 'https://api.prismatic.dev'
-});
+        const client = new PrismaticClient({
+          apiKey: process.env.PRISMATIC_API_KEY,
+          endpoint: 'https://api.prismatic.dev'
+        });
 
-// Query intelligence data
-const result = await client.intelligence.search({
-  query: 'domain:example.com',
-  sources: ['osint', 'financial'],
-  limit: 100
-});
+        // Query intelligence data
+        const result = await client.intelligence.search({
+          query: 'domain:example.com',
+          sources: ['osint', 'financial'],
+          limit: 100
+        });
 
-// Real-time updates via WebSocket
-client.subscribe('intelligence:updates', (data) => {
-  console.log('New intelligence data:', data);
-});
-""",
+        // Real-time updates via WebSocket
+        client.subscribe('intelligence:updates', (data) => {
+          console.log('New intelligence data:', data);
+        });
+        """,
         types: """
-interface IntelligenceQuery {
-  query: string;
-  sources?: string[];
-  limit?: number;
-  filters?: Record<string, any>;
-}
+        interface IntelligenceQuery {
+          query: string;
+          sources?: string[];
+          limit?: number;
+          filters?: Record<string, any>;
+        }
 
-interface IntelligenceResult {
-  id: string;
-  source: string;
-  data: Record<string, any>;
-  confidence: number;
-  timestamp: string;
-}
-"""
+        interface IntelligenceResult {
+          id: string;
+          source: string;
+          data: Record<string, any>;
+          confidence: number;
+          timestamp: string;
+        }
+        """
       },
       "python" => %{
         installation: "pip install prismatic-sdk",
         usage: """
-from prismatic_sdk import PrismaticClient
-import asyncio
+        from prismatic_sdk import PrismaticClient
+        import asyncio
 
-async def main():
-    client = PrismaticClient(
-        api_key=os.getenv('PRISMATIC_API_KEY'),
-        endpoint='https://api.prismatic.dev'
-    )
+        async def main():
+            client = PrismaticClient(
+                api_key=os.getenv('PRISMATIC_API_KEY'),
+                endpoint='https://api.prismatic.dev'
+            )
 
-    # Query intelligence data
-    result = await client.intelligence.search(
-        query='domain:example.com',
-        sources=['osint', 'financial'],
-        limit=100
-    )
+            # Query intelligence data
+            result = await client.intelligence.search(
+                query='domain:example.com',
+                sources=['osint', 'financial'],
+                limit=100
+            )
 
-    # Async iteration over results
-    async for item in client.intelligence.stream(query):
-        print(f'New data: {item}')
+            # Async iteration over results
+            async for item in client.intelligence.stream(query):
+                print(f'New data: {item}')
 
-asyncio.run(main())
-""",
+        asyncio.run(main())
+        """,
         types: """
-from typing import List, Dict, Any, Optional
-from dataclasses import dataclass
+        from typing import List, Dict, Any, Optional
+        from dataclasses import dataclass
 
-@dataclass
-class IntelligenceQuery:
-    query: str
-    sources: Optional[List[str]] = None
-    limit: Optional[int] = None
-    filters: Optional[Dict[str, Any]] = None
+        @dataclass
+        class IntelligenceQuery:
+            query: str
+            sources: Optional[List[str]] = None
+            limit: Optional[int] = None
+            filters: Optional[Dict[str, Any]] = None
 
-@dataclass
-class IntelligenceResult:
-    id: str
-    source: str
-    data: Dict[str, Any]
-    confidence: float
-    timestamp: str
-"""
+        @dataclass
+        class IntelligenceResult:
+            id: str
+            source: str
+            data: Dict[str, Any]
+            confidence: float
+            timestamp: str
+        """
       },
       "elixir" => %{
         installation: "# mix.exs\n{:prismatic_sdk, \"~> 0.8\"}",
         usage: """
-# Start the SDK client
-{:ok, pid} = PrismaticSDK.start_link([
-  api_key: System.get_env("PRISMATIC_API_KEY"),
-  endpoint: "https://api.prismatic.dev"
-])
+        # Start the SDK client
+        {:ok, pid} = PrismaticSDK.start_link([
+          api_key: System.get_env("PRISMATIC_API_KEY"),
+          endpoint: "https://api.prismatic.dev"
+        ])
 
-# Query intelligence data
-{:ok, results} = PrismaticSDK.Intelligence.search(pid, %{
-  query: "domain:example.com",
-  sources: ["osint", "financial"],
-  limit: 100
-})
+        # Query intelligence data
+        {:ok, results} = PrismaticSDK.Intelligence.search(pid, %{
+          query: "domain:example.com",
+          sources: ["osint", "financial"],
+          limit: 100
+        })
 
-# Subscribe to real-time updates
-PrismaticSDK.subscribe(pid, "intelligence:updates")
+        # Subscribe to real-time updates
+        PrismaticSDK.subscribe(pid, "intelligence:updates")
 
-# Handle messages in your GenServer
-def handle_info({:prismatic_update, data}, state) do
-  Logger.info("New intelligence data: \#{inspect(data)}")
-  {:noreply, state}
-end
-""",
+        # Handle messages in your GenServer
+        def handle_info({:prismatic_update, data}, state) do
+          Logger.info("New intelligence data: \#{inspect(data)}")
+          {:noreply, state}
+        end
+        """,
         types: """
-@type intelligence_query :: %{
-  query: String.t(),
-  sources: [String.t()] | nil,
-  limit: pos_integer() | nil,
-  filters: map() | nil
-}
+        @type intelligence_query :: %{
+          query: String.t(),
+          sources: [String.t()] | nil,
+          limit: pos_integer() | nil,
+          filters: map() | nil
+        }
 
-@type intelligence_result :: %{
-  id: String.t(),
-  source: String.t(),
-  data: map(),
-  confidence: float(),
-  timestamp: String.t()
-}
-"""
+        @type intelligence_result :: %{
+          id: String.t(),
+          source: String.t(),
+          data: map(),
+          confidence: float(),
+          timestamp: String.t()
+        }
+        """
       },
       "go" => %{
         installation: "go get github.com/prismatic/go-sdk@v0.8.0",
         usage: """
-package main
+        package main
 
-import (
-    "context"
-    "github.com/prismatic/go-sdk"
-)
+        import (
+            "context"
+            "github.com/prismatic/go-sdk"
+        )
 
-func main() {
-    client := prismatic.NewClient(&prismatic.Config{
-        APIKey:   os.Getenv("PRISMATIC_API_KEY"),
-        Endpoint: "https://api.prismatic.dev",
-    })
+        func main() {
+            client := prismatic.NewClient(&prismatic.Config{
+                APIKey:   os.Getenv("PRISMATIC_API_KEY"),
+                Endpoint: "https://api.prismatic.dev",
+            })
 
-    ctx := context.Background()
+            ctx := context.Background()
 
-    // Query intelligence data
-    results, err := client.Intelligence.Search(ctx, &prismatic.IntelligenceQuery{
-        Query:   "domain:example.com",
-        Sources: []string{"osint", "financial"},
-        Limit:   100,
-    })
+            // Query intelligence data
+            results, err := client.Intelligence.Search(ctx, &prismatic.IntelligenceQuery{
+                Query:   "domain:example.com",
+                Sources: []string{"osint", "financial"},
+                Limit:   100,
+            })
 
-    // Stream real-time updates
-    updates, err := client.Intelligence.Stream(ctx, query)
-    for update := range updates {
-        fmt.Printf("New data: %+v\\n", update)
-    }
-}
-""",
+            // Stream real-time updates
+            updates, err := client.Intelligence.Stream(ctx, query)
+            for update := range updates {
+                fmt.Printf("New data: %+v\\n", update)
+            }
+        }
+        """,
         types: """
-type IntelligenceQuery struct {
-    Query   string            `json:"query"`
-    Sources []string          `json:"sources,omitempty"`
-    Limit   int               `json:"limit,omitempty"`
-    Filters map[string]any    `json:"filters,omitempty"`
-}
+        type IntelligenceQuery struct {
+            Query   string            `json:"query"`
+            Sources []string          `json:"sources,omitempty"`
+            Limit   int               `json:"limit,omitempty"`
+            Filters map[string]any    `json:"filters,omitempty"`
+        }
 
-type IntelligenceResult struct {
-    ID         string         `json:"id"`
-    Source     string         `json:"source"`
-    Data       map[string]any `json:"data"`
-    Confidence float64        `json:"confidence"`
-    Timestamp  string         `json:"timestamp"`
-}
-"""
+        type IntelligenceResult struct {
+            ID         string         `json:"id"`
+            Source     string         `json:"source"`
+            Data       map[string]any `json:"data"`
+            Confidence float64        `json:"confidence"`
+            Timestamp  string         `json:"timestamp"`
+        }
+        """
       }
     }
   end

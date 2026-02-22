@@ -9,19 +9,19 @@ defmodule PrismaticWeb.SdkPlaygroundLive.AuthManager do
   require Logger
 
   @type auth_config :: %{
-    method: :bearer | :api_key | :oauth,
-    token: String.t(),
-    api_key: String.t(),
-    oauth: map()
-  }
+          method: :bearer | :api_key | :oauth,
+          token: String.t(),
+          api_key: String.t(),
+          oauth: map()
+        }
 
   @type auth_result :: %{
-    valid: boolean(),
-    user_info: map() | nil,
-    permissions: list(String.t()),
-    expires_at: DateTime.t() | nil,
-    error: String.t() | nil
-  }
+          valid: boolean(),
+          user_info: map() | nil,
+          permissions: list(String.t()),
+          expires_at: DateTime.t() | nil,
+          error: String.t() | nil
+        }
 
   @doc """
   Tests the provided authentication configuration.
@@ -76,12 +76,13 @@ defmodule PrismaticWeb.SdkPlaygroundLive.AuthManager do
   def refresh_oauth_token(refresh_token) do
     case make_oauth_refresh_request(refresh_token) do
       {:ok, token_response} ->
-        {:ok, %{
-          access_token: token_response["access_token"],
-          refresh_token: token_response["refresh_token"] || refresh_token,
-          expires_in: token_response["expires_in"] || 3600,
-          token_type: token_response["token_type"] || "Bearer"
-        }}
+        {:ok,
+         %{
+           access_token: token_response["access_token"],
+           refresh_token: token_response["refresh_token"] || refresh_token,
+           expires_in: token_response["expires_in"] || 3600,
+           token_type: token_response["token_type"] || "Bearer"
+         }}
 
       {:error, reason} ->
         {:error, "Token refresh failed: #{reason}"}
@@ -116,27 +117,30 @@ defmodule PrismaticWeb.SdkPlaygroundLive.AuthManager do
 
   @spec test_bearer_token(String.t()) :: {:ok, auth_result()} | {:error, String.t()}
   defp test_bearer_token(""), do: {:error, "Bearer token is empty"}
+
   defp test_bearer_token(token) do
     headers = [{"Authorization", "Bearer #{token}"}]
 
     case make_auth_test_request(headers) do
       {:ok, response} ->
-        {:ok, %{
-          valid: true,
-          user_info: extract_user_info(response),
-          permissions: extract_permissions(response),
-          expires_at: extract_token_expiry(response),
-          error: nil
-        }}
+        {:ok,
+         %{
+           valid: true,
+           user_info: extract_user_info(response),
+           permissions: extract_permissions(response),
+           expires_at: extract_token_expiry(response),
+           error: nil
+         }}
 
       {:error, %{status_code: 401}} ->
-        {:ok, %{
-          valid: false,
-          user_info: nil,
-          permissions: [],
-          expires_at: nil,
-          error: "Invalid or expired Bearer token"
-        }}
+        {:ok,
+         %{
+           valid: false,
+           user_info: nil,
+           permissions: [],
+           expires_at: nil,
+           error: "Invalid or expired Bearer token"
+         }}
 
       {:error, reason} ->
         {:error, "Bearer token test failed: #{inspect(reason)}"}
@@ -145,36 +149,41 @@ defmodule PrismaticWeb.SdkPlaygroundLive.AuthManager do
 
   @spec test_api_key(String.t()) :: {:ok, auth_result()} | {:error, String.t()}
   defp test_api_key(""), do: {:error, "API key is empty"}
+
   defp test_api_key(api_key) do
     headers = [{"X-API-Key", api_key}]
 
     case make_auth_test_request(headers) do
       {:ok, response} ->
-        {:ok, %{
-          valid: true,
-          user_info: extract_user_info(response),
-          permissions: extract_permissions(response),
-          expires_at: nil, # API keys typically don't expire
-          error: nil
-        }}
+        {:ok,
+         %{
+           valid: true,
+           user_info: extract_user_info(response),
+           permissions: extract_permissions(response),
+           # API keys typically don't expire
+           expires_at: nil,
+           error: nil
+         }}
 
       {:error, %{status_code: 401}} ->
-        {:ok, %{
-          valid: false,
-          user_info: nil,
-          permissions: [],
-          expires_at: nil,
-          error: "Invalid API key"
-        }}
+        {:ok,
+         %{
+           valid: false,
+           user_info: nil,
+           permissions: [],
+           expires_at: nil,
+           error: "Invalid API key"
+         }}
 
       {:error, %{status_code: 403}} ->
-        {:ok, %{
-          valid: false,
-          user_info: nil,
-          permissions: [],
-          expires_at: nil,
-          error: "API key lacks required permissions"
-        }}
+        {:ok,
+         %{
+           valid: false,
+           user_info: nil,
+           permissions: [],
+           expires_at: nil,
+           error: "API key lacks required permissions"
+         }}
 
       {:error, reason} ->
         {:error, "API key test failed: #{inspect(reason)}"}
@@ -185,6 +194,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.AuthManager do
   defp test_oauth_token(%{access_token: token}) when token != "" do
     test_bearer_token(token)
   end
+
   defp test_oauth_token(_), do: {:error, "OAuth access token is missing"}
 
   @spec make_auth_test_request(list()) :: {:ok, map()} | {:error, term()}
@@ -206,10 +216,12 @@ defmodule PrismaticWeb.SdkPlaygroundLive.AuthManager do
         end
 
       {:ok, %HTTPoison.Response{status_code: status, body: body}} ->
-        error_data = case Jason.decode(body) do
-          {:ok, parsed} -> parsed
-          {:error, _} -> %{"error" => body}
-        end
+        error_data =
+          case Jason.decode(body) do
+            {:ok, parsed} -> parsed
+            {:error, _} -> %{"error" => body}
+          end
+
         {:error, %{status_code: status, error: error_data}}
 
       {:error, %HTTPoison.Error{reason: reason}} ->
@@ -237,22 +249,23 @@ defmodule PrismaticWeb.SdkPlaygroundLive.AuthManager do
   defp simulate_bearer_validation(token) do
     # Basic simulation: tokens starting with "valid" are considered valid
     if String.starts_with?(token, "valid") or String.length(token) > 20 do
-      {:ok, %{
-        "valid" => true,
-        "user" => %{
-          "id" => "playground-user",
-          "email" => "playground@prismatic.dev",
-          "name" => "SDK Playground User"
-        },
-        "permissions" => [
-          "api:read",
-          "api:write",
-          "intelligence:search",
-          "storage:read",
-          "storage:write"
-        ],
-        "expires_at" => DateTime.utc_now() |> DateTime.add(3600, :second) |> DateTime.to_iso8601()
-      }}
+      {:ok,
+       %{
+         "valid" => true,
+         "user" => %{
+           "id" => "playground-user",
+           "email" => "playground@prismatic.dev",
+           "name" => "SDK Playground User"
+         },
+         "permissions" => [
+           "api:read",
+           "api:write",
+           "intelligence:search",
+           "storage:read",
+           "storage:write"
+         ],
+         "expires_at" => DateTime.utc_now() |> DateTime.add(3600, :second) |> DateTime.to_iso8601()
+       }}
     else
       {:error, %{status_code: 401, error: "Invalid Bearer token"}}
     end
@@ -262,19 +275,20 @@ defmodule PrismaticWeb.SdkPlaygroundLive.AuthManager do
   defp simulate_api_key_validation(api_key) do
     # Basic simulation: keys starting with "pk_" are considered valid
     if String.starts_with?(api_key, "pk_") or String.length(api_key) > 15 do
-      {:ok, %{
-        "valid" => true,
-        "user" => %{
-          "id" => "api-user-" <> String.slice(api_key, -8..-1),
-          "type" => "api_key",
-          "name" => "API Key User"
-        },
-        "permissions" => [
-          "api:read",
-          "intelligence:search",
-          "storage:read"
-        ]
-      }}
+      {:ok,
+       %{
+         "valid" => true,
+         "user" => %{
+           "id" => "api-user-" <> String.slice(api_key, -8..-1),
+           "type" => "api_key",
+           "name" => "API Key User"
+         },
+         "permissions" => [
+           "api:read",
+           "intelligence:search",
+           "storage:read"
+         ]
+       }}
     else
       {:error, %{status_code: 401, error: "Invalid API key"}}
     end
@@ -296,18 +310,21 @@ defmodule PrismaticWeb.SdkPlaygroundLive.AuthManager do
       _ -> nil
     end
   end
+
   defp extract_token_expiry(%{"exp" => exp}) when is_integer(exp) do
-    DateTime.from_unix(exp)
+    exp
+    |> DateTime.from_unix()
     |> case do
       {:ok, datetime} -> datetime
       _ -> nil
     end
   end
+
   defp extract_token_expiry(_), do: nil
 
   @spec generate_oauth_state() :: String.t()
   defp generate_oauth_state do
-    :crypto.strong_rand_bytes(32) |> Base.url_encode64(padding: false)
+    32 |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false)
   end
 
   @spec get_oauth_client_id() :: String.t()
@@ -334,9 +351,10 @@ defmodule PrismaticWeb.SdkPlaygroundLive.AuthManager do
   defp store_oauth_state(state) do
     # In a real implementation, this would store in a secure session store or database
     # For the playground, we'll use ETS or process memory
-    case :ets.insert(:oauth_states, {state, DateTime.utc_now()}) do
-      true -> :ok
-      false -> {:error, "Failed to store OAuth state"}
+    if :ets.insert(:oauth_states, {state, DateTime.utc_now()}) do
+      :ok
+    else
+      {:error, "Failed to store OAuth state"}
     end
   rescue
     ArgumentError ->
@@ -373,13 +391,16 @@ defmodule PrismaticWeb.SdkPlaygroundLive.AuthManager do
     # For the playground, we'll simulate the token exchange
 
     if String.length(code) > 10 do
-      {:ok, %{
-        "access_token" => "playground_access_token_" <> :crypto.strong_rand_bytes(16) |> Base.url_encode64(padding: false),
-        "token_type" => "Bearer",
-        "expires_in" => 3600,
-        "refresh_token" => "playground_refresh_token_" <> :crypto.strong_rand_bytes(16) |> Base.url_encode64(padding: false),
-        "scope" => "api:read api:write intelligence:search storage:read storage:write"
-      }}
+      {:ok,
+       %{
+         "access_token" =>
+           Base.url_encode64("playground_access_token_" <> :crypto.strong_rand_bytes(16), padding: false),
+         "token_type" => "Bearer",
+         "expires_in" => 3600,
+         "refresh_token" =>
+           Base.url_encode64("playground_refresh_token_" <> :crypto.strong_rand_bytes(16), padding: false),
+         "scope" => "api:read api:write intelligence:search storage:read storage:write"
+       }}
     else
       {:error, "Invalid authorization code"}
     end
@@ -391,13 +412,16 @@ defmodule PrismaticWeb.SdkPlaygroundLive.AuthManager do
     # For the playground, we'll simulate the refresh
 
     if String.starts_with?(refresh_token, "playground_refresh_token_") do
-      {:ok, %{
-        "access_token" => "playground_access_token_" <> :crypto.strong_rand_bytes(16) |> Base.url_encode64(padding: false),
-        "token_type" => "Bearer",
-        "expires_in" => 3600,
-        "refresh_token" => refresh_token, # Reuse the same refresh token
-        "scope" => "api:read api:write intelligence:search storage:read storage:write"
-      }}
+      {:ok,
+       %{
+         "access_token" =>
+           Base.url_encode64("playground_access_token_" <> :crypto.strong_rand_bytes(16), padding: false),
+         "token_type" => "Bearer",
+         "expires_in" => 3600,
+         # Reuse the same refresh token
+         "refresh_token" => refresh_token,
+         "scope" => "api:read api:write intelligence:search storage:read storage:write"
+       }}
     else
       {:error, "Invalid refresh token"}
     end
