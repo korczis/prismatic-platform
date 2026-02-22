@@ -45,16 +45,9 @@
             <h1 class="text-4xl md:text-6xl font-black text-white mb-6">
                 <span class="text-white">44</span> Technologies
             </h1>
-            {% if section.content %}
-            <div class="prose prose-invert prose-lg max-w-3xl leading-relaxed text-gray-400">
-                {{ section.content | safe }}
-            </div>
-            {% else %}
-            <p class="text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed">
-                The complete technology stack powering the Prismatic Platform -- from Elixir/OTP and Phoenix LiveView to
-                AI integrations, graph databases, and formal verification.
+            <p class="text-lg text-gray-400 max-w-3xl leading-relaxed">
+                Explore the {{ section.pages | length }}+ technologies powering the Prismatic Platform across 8 architectural layers.
             </p>
-            {% endif %}
         </div>
 
         <!-- Category Stats -->
@@ -549,6 +542,20 @@
                 <p class="text-sm text-gray-400 mb-3">JOSE, Argon2, SSL/TLS encryption.</p>
                 <span class="text-2xl font-bold text-rose-400">3</span>
             </div>
+        </div>
+    </div>
+</section>
+
+<!-- Full Content Section -->
+<section class="bg-gray-900 py-12 lg:py-16 border-t border-white/5">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="grid gap-8 lg:grid-cols-4">
+            <div class="lg:col-span-3">
+                <div class="prose prose-invert prose-lg max-w-none text-gray-300 leading-relaxed">
+                    {{ section.content | safe }}
+                </div>
+            </div>
+            <div class="hidden lg:block"></div>
         </div>
     </div>
 </section>
