@@ -44,8 +44,7 @@ defmodule Mix.Tasks.Helpers.ProductIsolationHelper do
       {:sparkline, SparklineWeb.Endpoint},
       {:prismatic_web, PrismaticWeb.Endpoint},
       {:prismatic_hawkeye_web, PrismaticHawkeyeWeb.Endpoint},
-      {:prismatic_perimeter_web, PrismaticPerimeterWeb.Endpoint},
-      {:ai_drift_web, AiDriftWeb.Endpoint}
+      {:prismatic_perimeter_web, PrismaticPerimeterWeb.Endpoint}
     ]
 
     for {app, endpoint} <- endpoints do

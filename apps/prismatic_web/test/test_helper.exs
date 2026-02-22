@@ -1,3 +1,63 @@
+# SDK Playground behavior definitions for Mox mocking
+defmodule PrismaticWeb.SdkPlaygroundMocks.ApiClientBehavior do
+  @moduledoc false
+  @callback discover_endpoints() :: list(map())
+  @callback execute_request(map(), map(), map()) :: {:ok, term()} | {:error, term()}
+  @callback health_check() :: {:ok, map()} | {:error, term()}
+end
+
+defmodule PrismaticWeb.SdkPlaygroundMocks.CodeGeneratorBehavior do
+  @moduledoc false
+  @callback generate(String.t(), map(), map(), map()) :: String.t()
+end
+
+defmodule PrismaticWeb.SdkPlaygroundMocks.AuthManagerBehavior do
+  @moduledoc false
+  @callback test_authentication(map()) :: {:ok, map()} | {:error, String.t()}
+  @callback start_oauth_flow() :: {:ok, String.t()} | {:error, String.t()}
+  @callback handle_oauth_callback(String.t(), String.t()) :: {:ok, map()} | {:error, String.t()}
+  @callback refresh_oauth_token(map()) :: {:ok, map()} | {:error, String.t()}
+  @callback validate_permissions(map(), list(String.t())) :: {:ok, list(String.t())} | {:error, String.t()}
+end
+
+defmodule PrismaticWeb.SdkPlaygroundMocks.WebSocketManagerBehavior do
+  @moduledoc false
+  @callback connect(map()) :: {:ok, String.t()} | {:error, String.t()}
+  @callback disconnect(String.t()) :: :ok
+  @callback send_message(String.t(), term()) :: :ok | {:error, String.t()}
+  @callback get_connection_status(String.t()) :: {:ok, map()} | {:error, String.t()}
+  @callback list_connections() :: list(map())
+end
+
+defmodule PrismaticWeb.SdkPlaygroundMocks.CircuitBreakerMonitorBehavior do
+  @moduledoc false
+  @callback get_status_all() :: map()
+  @callback get_status(String.t()) :: {:ok, map()} | {:error, String.t()}
+  @callback record_success(String.t()) :: :ok
+  @callback record_failure(String.t(), term()) :: :ok
+  @callback reset_circuit(String.t()) :: :ok
+  @callback update_config(String.t(), map()) :: :ok
+  @callback call_allowed?(String.t()) :: boolean()
+end
+
+defmodule PrismaticWeb.SdkPlaygroundMocks.PerformanceTrackerBehavior do
+  @moduledoc false
+  @callback record_request(map(), map(), atom(), map()) :: map()
+  @callback get_current_metrics() :: map()
+  @callback get_endpoint_metrics(String.t(), String.t()) :: {:ok, map()} | {:error, String.t()}
+  @callback list_endpoint_metrics() :: list(map())
+  @callback get_request_history(keyword()) :: list(map())
+  @callback export_metrics(map()) :: String.t()
+  @callback reset_metrics() :: :ok
+end
+
+defmodule PrismaticWeb.SdkPlaygroundMocks.ErrorAnalyzerBehavior do
+  @moduledoc false
+  @callback analyze_error(map()) :: map()
+  @callback build_error_patterns() :: map()
+  @callback extract_insights(list(map())) :: map()
+end
+
 alias PrismaticWeb.SdkPlaygroundMocks.ApiClientBehavior
 alias PrismaticWeb.SdkPlaygroundMocks.AuthManagerBehavior
 alias PrismaticWeb.SdkPlaygroundMocks.CircuitBreakerMonitorBehavior
@@ -5,6 +65,7 @@ alias PrismaticWeb.SdkPlaygroundMocks.CodeGeneratorBehavior
 alias PrismaticWeb.SdkPlaygroundMocks.ErrorAnalyzerBehavior
 alias PrismaticWeb.SdkPlaygroundMocks.PerformanceTrackerBehavior
 alias PrismaticWeb.SdkPlaygroundMocks.WebSocketManagerBehavior
+
 # Start applications to ensure Repos and GenServers are available
 IO.puts("Starting :prismatic_claude application...")
 
