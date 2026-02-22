@@ -406,4 +406,18 @@ defmodule PrismaticWeb.SocialMeta do
     metadata = for_route(route)
     og_tags(metadata) ++ twitter_tags(metadata)
   end
+
+  @doc """
+  Generates social meta tags from provided metadata map.
+
+  ## Examples
+
+      iex> PrismaticWeb.SocialMeta.generate_tags(%{title: "Test", description: "Test desc"})
+      [{:meta, [...], []}, ...]
+  """
+  @spec generate_tags(map()) :: list()
+  def generate_tags(custom_metadata) do
+    metadata = Map.merge(@default_meta, custom_metadata)
+    og_tags(metadata) ++ twitter_tags(metadata)
+  end
 end

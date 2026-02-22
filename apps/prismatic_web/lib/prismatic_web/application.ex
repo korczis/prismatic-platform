@@ -201,6 +201,8 @@ defmodule PrismaticWeb.Application do
               PrismaticWeb.SdkPlaygroundLive.PerformanceTracker,
               # Task.Supervisor for glossary indexing and other async tasks
               {Task.Supervisor, name: PrismaticWeb.GlossaryTaskSupervisor},
+              # Task.Supervisor for prompt library indexing
+              {Task.Supervisor, name: PrismaticWeb.PromptLibraryTaskSupervisor},
               # Start to serve requests, typically the last entry
               PrismaticWeb.Endpoint
             ]
@@ -216,6 +218,7 @@ defmodule PrismaticWeb.Application do
       # Non-blocking glossary indexing at startup (full mode only)
       if not hawkeye_only_dashboard? and not hawkeye_mode? and not ui_preview? do
         spawn_glossary_indexing()
+        spawn_prompt_library_indexing()
       end
 
       result
@@ -252,6 +255,23 @@ defmodule PrismaticWeb.Application do
     end)
   rescue
     _ -> Logger.warning("[Glossary] Could not start background indexing (supervisor not ready)")
+  end
+
+  # Non-blocking prompt library indexing from priv/prompts markdown files
+  defp spawn_prompt_library_indexing do
+    Task.Supervisor.start_child(PrismaticWeb.PromptLibraryTaskSupervisor, fn ->
+      Logger.info("[PromptLibrary] Starting background indexing from priv/prompts...")
+
+      case Prismatic.PromptLibrary.PromptIndexer.load_all_prompts() do
+        {:ok, stats} ->
+          Logger.info("[PromptLibrary] Background indexing complete: #{inspect(stats)}")
+
+        {:error, reason} ->
+          Logger.warning("[PromptLibrary] Background indexing failed: #{inspect(reason)}")
+      end
+    end)
+  rescue
+    _ -> Logger.warning("[PromptLibrary] Could not start background indexing (supervisor not ready)")
   end
 
   # Private helper to create ETS table only if it doesn't exist

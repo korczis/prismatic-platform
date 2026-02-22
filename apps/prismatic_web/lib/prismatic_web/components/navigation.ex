@@ -360,29 +360,6 @@ defmodule PrismaticWeb.Components.Navigation do
   # URL Helpers
   # ---------------------------------------------------------------------------
 
-  @api_swagger_url Application.compile_env(:prismatic_web, :api_swagger_url, nil)
-
-  @spec get_api_swagger_url() :: String.t()
-  defp get_api_swagger_url do
-    @api_swagger_url ||
-      (fn ->
-         base_url = PrismaticWeb.Endpoint.url()
-
-         api_url =
-           cond do
-             String.contains?(base_url, ":4000") ->
-               String.replace(base_url, ":4000", ":4004")
-
-             String.ends_with?(base_url, ".com") or String.ends_with?(base_url, ".dev") ->
-               "#{base_url}:4004"
-
-             true ->
-               "#{base_url}:4004"
-           end
-
-         "#{api_url}/api/v1/swagger"
-       end).()
-  end
 
   # ---------------------------------------------------------------------------
   # Breadcrumbs
@@ -1115,7 +1092,6 @@ defmodule PrismaticWeb.Components.Navigation do
     end
   end
 
-  @doc false
   @spec get_user_initials(map() | nil) :: String.t()
   @doc """
   Extracts user initials from user email for avatar display.

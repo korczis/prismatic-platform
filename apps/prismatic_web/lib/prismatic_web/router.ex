@@ -222,6 +222,15 @@ defmodule PrismaticWeb.Router do
       root_layout: {PrismaticWeb.Layouts, :landing},
       on_mount: [PrismaticWeb.SocialMetaHook] do
       live "/home", HomeLive, :index
+
+      # Interactive Lab Experiments - SEO-friendly individual experiment routes
+      live "/labs/experiments", Labs.ExperimentCatalogLive, :index
+      live "/labs/experiment/ai-governance-simulator", Labs.ExperimentLive, :show, as: :ai_governance_experiment
+      live "/labs/experiment/security-scanner", Labs.ExperimentLive, :show, as: :security_scanner_experiment
+      live "/labs/experiment/osint-intelligence", Labs.ExperimentLive, :show, as: :osint_intelligence_experiment
+      live "/labs/experiment/compliance-simulator", Labs.ExperimentLive, :show, as: :compliance_simulator_experiment
+      live "/labs/experiment/:id", Labs.ExperimentLive, :show
+
       # Visitor Intelligence Demo - specific routes MUST come before wildcard /labs/:id
       live "/labs/visitor-intelligence/demo", Labs.VisitorIntelligenceDemoLive, :index
       live "/labs/visitor-intelligence/detail/:visitor_id", Labs.VisitorIntelligenceDetailLive, :show
@@ -237,20 +246,13 @@ defmodule PrismaticWeb.Router do
       live "/catch", CatchLive, :index
       live "/contact", ContactLive, :index
 
-      # Developer Portal - Comprehensive documentation and API access
-      live "/developers", DeveloperPortalLive, :index
-      live "/developers/:tab", DeveloperPortalLive, :tab
+      # Executive Command Center - C-level strategic dashboard
+      live "/executive", ExecutiveLive, :index
+      live "/executive/:category", ExecutiveDetailLive, :show
 
       # Enhanced Alpine-Mycelial Framework 2.0 Landing Page (Now serving at root)
       live "/", LandingLiveEnhanced, :index
       live "/landing-enhanced", LandingLiveEnhanced, :index
-
-      # Product Pages - Developer Tools
-      live "/sdk", SdkLive, :index
-      live "/sdk/playground", SdkPlaygroundLive, :index
-      live "/plugin-kit", PluginKitLive, :index
-      live "/ui-components", UiComponentsLive, :index
-      live "/security", SecurityFrameworkLive, :index
 
       # Product Landing Pages - Customer Acquisition (Days 6-8)
       # OSINT Deep Dossier - Private investigators, security firms, law firms
@@ -259,6 +261,25 @@ defmodule PrismaticWeb.Router do
       live "/corporate-dd", Landing.CorporateDdLive, :index
       # CER-lite HR Screening - HR departments, compliance officers
       live "/hr-screening", Landing.HrScreeningLive, :index
+    end
+
+    # Platform product pages - with main navbar (root layout)
+    # Developer Portal, SDK, and developer tooling pages need full platform navigation context
+    live_session :platform_pages,
+      root_layout: {PrismaticWeb.Layouts, :root},
+      on_mount: [PrismaticWeb.SocialMetaHook] do
+      # Developer Portal - Comprehensive documentation and API access
+      live "/developers", DeveloperPortalLive, :index
+      live "/developers/:tab", DeveloperPortalLive, :tab
+
+      # SDK - Language-specific client libraries and playground
+      live "/sdk", SdkLive, :index
+      live "/sdk/playground", SdkPlaygroundLive, :index
+
+      # Developer Tools - Plugin Kit, UI Components, Security Framework
+      live "/plugin-kit", PluginKitLive, :index
+      live "/ui-components", UiComponentsLive, :index
+      live "/security", SecurityFrameworkLive, :index
     end
 
     # Simple landing page controller for UI_PREVIEW mode (no database dependencies)
@@ -549,11 +570,10 @@ defmodule PrismaticWeb.Router do
       # Prompt IDE - Interactive prompt engineering environment
       live "/prompt-ide", PromptIdeLiveSimple, :index
 
-      # Prompt Hub - Comprehensive prompt management and editing
-      live "/prompts", PromptLibraryLive, :index
-      live "/prompts/new", PromptEditorLive, :new
-      live "/prompts/:id", PromptEditorLive, :show
-      live "/prompts/:id/edit", PromptEditorLive, :edit
+      # Prompt Library - Browse, search, and execute prompts
+      live "/prompts", PromptLibraryBrowseLive, :index
+      live "/prompts/:prompt_id", PromptLibraryRunLive, :run
+      live "/prompts/:prompt_id/runs/:run_id", PromptLibraryResultLive, :show
 
       # IDE - Smalltalk-like IDE workspace
       live "/ide", IdeLive, :index
