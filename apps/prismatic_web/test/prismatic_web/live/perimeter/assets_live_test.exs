@@ -13,8 +13,8 @@ defmodule PrismaticWeb.Perimeter.AssetsLiveTest do
 
   import Phoenix.LiveViewTest
 
-  # Mock the PrismaticPerimeter module for testing
-  defmodule MockPrismaticPerimeter do
+  # Test double for PrismaticPerimeter module
+  defmodule TestPrismaticPerimeter do
     @moduledoc false
 
     def list_organizations(_tenant_id) do
@@ -25,7 +25,7 @@ defmodule PrismaticWeb.Perimeter.AssetsLiveTest do
       {:ok,
        %{
          domain: "example.com",
-         discovered_at: DateTime.utc_now() |> DateTime.add(-3600, :second),
+         discovered_at: DateTime.add(DateTime.utc_now(), -3600, :second),
          assets: %{
            domains: ["example.com", "www.example.com"],
            subdomains: ["api.example.com", "staging.example.com"],
@@ -201,7 +201,7 @@ defmodule PrismaticWeb.Perimeter.AssetsLiveTest do
       {:ok, view, _html} = live(conn, ~p"/hub/perimeter/assets")
 
       # Click on an asset row
-      asset_id = "domain-" <> (:crypto.hash(:sha256, "example.com") |> Base.encode16() |> String.slice(0, 8))
+      asset_id = "domain-" <> (:sha256 |> :crypto.hash("example.com") |> Base.encode16() |> String.slice(0, 8))
 
       assert_redirect(view, ~p"/hub/perimeter/assets/#{asset_id}", fn ->
         view |> element("tr[phx-click='view_asset'][phx-value-asset_id='#{asset_id}']") |> render_click()
@@ -211,7 +211,7 @@ defmodule PrismaticWeb.Perimeter.AssetsLiveTest do
     test "view details button works", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/hub/perimeter/assets")
 
-      asset_id = "domain-" <> (:crypto.hash(:sha256, "example.com") |> Base.encode16() |> String.slice(0, 8))
+      asset_id = "domain-" <> (:sha256 |> :crypto.hash("example.com") |> Base.encode16() |> String.slice(0, 8))
 
       assert_redirect(view, ~p"/hub/perimeter/assets/#{asset_id}", fn ->
         view
@@ -376,17 +376,18 @@ defmodule PrismaticWeb.Perimeter.AssetsLiveTest do
 
       # Total count should equal sum of individual counts
       assert all_count == type_counts_sum,
-        "Total count (#{all_count}) doesn't match sum of type counts (#{type_counts_sum})"
+             "Total count (#{all_count}) doesn't match sum of type counts (#{type_counts_sum})"
     end
 
     test "risk levels are valid", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/hub/perimeter/assets")
 
       # All risk level badges should be valid levels
-      risk_levels = Regex.scan(~r/text-red-300">(\w+)</, html, capture: :all_but_first) ++
-                   Regex.scan(~r/text-orange-300">(\w+)</, html, capture: :all_but_first) ++
-                   Regex.scan(~r/text-yellow-300">(\w+)</, html, capture: :all_but_first) ++
-                   Regex.scan(~r/text-green-300">(\w+)</, html, capture: :all_but_first)
+      risk_levels =
+        Regex.scan(~r/text-red-300">(\w+)</, html, capture: :all_but_first) ++
+          Regex.scan(~r/text-orange-300">(\w+)</, html, capture: :all_but_first) ++
+          Regex.scan(~r/text-yellow-300">(\w+)</, html, capture: :all_but_first) ++
+          Regex.scan(~r/text-green-300">(\w+)</, html, capture: :all_but_first)
 
       valid_levels = ["critical", "high", "medium", "low"]
 
@@ -398,7 +399,7 @@ defmodule PrismaticWeb.Perimeter.AssetsLiveTest do
 
   # Helper functions
   defp log_in_admin(conn) do
-    # Mock admin login for testing
+    # Admin login setup for testing
     conn
     |> init_test_session(%{})
     |> put_session(:user_id, "admin")

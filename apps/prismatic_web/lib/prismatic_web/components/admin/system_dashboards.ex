@@ -54,7 +54,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
         </div>
       </div>
       
-      <!-- Key Metrics Grid -->
+    <!-- Key Metrics Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <.metric_card
           title="Domain Health"
@@ -93,14 +93,13 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
         />
       </div>
       
-      <!-- System Health & Activity -->
+    <!-- System Health & Activity -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <!-- Infrastructure Health -->
         <div class="lg:col-span-2 bg-white/[0.02] backdrop-blur-sm rounded-2xl shadow-2xl border border-white/5 overflow-hidden">
           <div class="p-6 bg-white/[0.02] border-b border-white/5 flex items-center justify-between">
             <h2 class="text-lg font-bold text-white flex items-center">
-              <.icon name="hero-shield-check" class="h-5 w-5 mr-2 text-indigo-400" />
-              Infrastructure Domains
+              <.icon name="hero-shield-check" class="h-5 w-5 mr-2 text-indigo-400" /> Infrastructure Domains
             </h2>
             <span class="text-xs font-bold text-gray-500 uppercase">Live Status</span>
           </div>
@@ -111,12 +110,11 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           </div>
         </div>
         
-        <!-- Activity Stream -->
+    <!-- Activity Stream -->
         <div class="bg-white/[0.02] backdrop-blur-sm rounded-2xl shadow-2xl border border-white/5 overflow-hidden flex flex-col">
           <div class="p-6 bg-white/[0.02] border-b border-white/5 flex items-center justify-between">
             <h2 class="text-lg font-bold text-white flex items-center">
-              <.icon name="hero-queue-list" class="h-5 w-5 mr-2 text-indigo-400" />
-              Event Stream
+              <.icon name="hero-queue-list" class="h-5 w-5 mr-2 text-indigo-400" /> Event Stream
             </h2>
             <div class="h-2 w-2 bg-blue-500 rounded-full animate-ping"></div>
           </div>
@@ -135,26 +133,28 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
         </div>
       </div>
       
-      <!-- Resource Trends (Placeholder for Chart.js) -->
+    <!-- Resource Trends (Placeholder for Chart.js) -->
       <div class="bg-gradient-to-br from-white/[0.02] to-transparent backdrop-blur-sm rounded-2xl shadow-2xl border border-white/5 overflow-hidden">
         <div class="p-6 bg-white/[0.02] border-b border-white/5 flex items-center justify-between">
-            <h2 class="text-lg font-bold text-white flex items-center">
-              <.icon name="hero-presentation-chart-line" class="h-5 w-5 mr-2 text-indigo-400" />
-              Resource Saturation Trends
-            </h2>
-            <div class="flex items-center space-x-2">
-              <span class="px-2 py-1 text-[10px] font-bold bg-white/5 text-gray-400 rounded">CPU</span>
-              <span class="px-2 py-1 text-[10px] font-bold bg-white/5 text-gray-400 rounded">MEM</span>
-              <span class="px-2 py-1 text-[10px] font-bold bg-indigo-500/20 text-indigo-400 rounded uppercase">Real-time</span>
-            </div>
+          <h2 class="text-lg font-bold text-white flex items-center">
+            <.icon name="hero-presentation-chart-line" class="h-5 w-5 mr-2 text-indigo-400" /> Resource Saturation Trends
+          </h2>
+          <div class="flex items-center space-x-2">
+            <span class="px-2 py-1 text-[10px] font-bold bg-white/5 text-gray-400 rounded">CPU</span>
+            <span class="px-2 py-1 text-[10px] font-bold bg-white/5 text-gray-400 rounded">MEM</span>
+            <span class="px-2 py-1 text-[10px] font-bold bg-indigo-500/20 text-indigo-400 rounded uppercase">
+              Real-time
+            </span>
           </div>
+        </div>
         <div class="p-10 flex flex-col items-center justify-center min-h-[300px] text-center">
           <div class="relative w-full max-w-2xl h-32 flex items-end justify-between px-4 mb-4">
             <%= for i <- 1..40 do %>
-              <div 
-                class="w-1 bg-indigo-500/40 rounded-full transition-all duration-500 hover:bg-indigo-400" 
+              <div
+                class="w-1 bg-indigo-500/40 rounded-full transition-all duration-500 hover:bg-indigo-400"
                 style={"height: #{:rand.uniform(80) + 20}%"}
-              ></div>
+              >
+              </div>
             <% end %>
             <div class="absolute inset-x-0 bottom-0 h-px bg-white/10"></div>
           </div>
@@ -168,24 +168,26 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
   end
 
   defp domain_card(assigns) do
-    status_colors = case assigns.status do
-      :healthy -> "border-green-500/20 bg-green-500/5 text-green-400"
-      :degraded -> "border-yellow-500/20 bg-yellow-500/5 text-yellow-400"
-      :unhealthy -> "border-red-500/20 bg-red-500/5 text-red-500"
-      _ -> "border-white/5 bg-white/5 text-gray-400"
-    end
+    status_colors =
+      case assigns.status do
+        :healthy -> "border-green-500/20 bg-green-500/5 text-green-400"
+        :degraded -> "border-yellow-500/20 bg-yellow-500/5 text-yellow-400"
+        :unhealthy -> "border-red-500/20 bg-red-500/5 text-red-500"
+        _ -> "border-white/5 bg-white/5 text-gray-400"
+      end
 
-    icon = case assigns.name do
-      :infrastructure -> "hero-server"
-      :mcp -> "hero-cpu-chip"
-      :osint -> "hero-magnifying-glass"
-      :consciousness -> "hero-sparkles"
-      :runtime -> "hero-command-line"
-      :application -> "hero-window"
-      _ -> "hero-cube"
-    end
+    icon =
+      case assigns.name do
+        :infrastructure -> "hero-server"
+        :mcp -> "hero-cpu-chip"
+        :osint -> "hero-magnifying-glass"
+        :consciousness -> "hero-sparkles"
+        :runtime -> "hero-command-line"
+        :application -> "hero-window"
+        _ -> "hero-cube"
+      end
 
-    assigns = assign(assigns, :status_colors, status_colors) |> assign(:icon, icon)
+    assigns = assigns |> assign(:status_colors, status_colors) |> assign(:icon, icon)
 
     ~H"""
     <div class={["flex items-center p-4 rounded-xl border transition-all hover:scale-[1.02]", @status_colors]}>
@@ -198,7 +200,11 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       </div>
       <div class="flex items-center space-x-1">
         <div class={["h-1.5 w-1.5 rounded-full", if(@status == :healthy, do: "bg-green-400", else: "bg-yellow-400")]}></div>
-        <div class={["h-1.5 w-1.5 rounded-full opacity-50", if(@status == :healthy, do: "bg-green-400", else: "bg-yellow-400")]}></div>
+        <div class={[
+          "h-1.5 w-1.5 rounded-full opacity-50",
+          if(@status == :healthy, do: "bg-green-400", else: "bg-yellow-400")
+        ]}>
+        </div>
       </div>
     </div>
     """
@@ -256,8 +262,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
 
         <div class="flex items-center space-x-3">
           <button class="px-4 py-2 bg-white/5 hover:bg-white/10 text-gray-300 text-sm font-semibold rounded-lg border border-white/10 transition-all flex items-center">
-            <.icon name="hero-plus" class="h-4 w-4 mr-2" />
-            Deploy Agent
+            <.icon name="hero-plus" class="h-4 w-4 mr-2" /> Deploy Agent
           </button>
           <button class="px-6 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold rounded-lg transition-all shadow-lg shadow-indigo-500/20 active:scale-95">
             Coordination Report
@@ -265,30 +270,30 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
         </div>
       </div>
       
-      <!-- Agent Summary Grid -->
+    <!-- Agent Summary Grid -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <.agent_category_card
           title="Supreme Command"
-          count={Enum.count(@agents, &Map.get(&1, :type) == :supreme_command)}
+          count={Enum.count(@agents, &(Map.get(&1, :type) == :supreme_command))}
           description="High-level orchestration and policy enforcement"
           color="red"
         />
 
         <.agent_category_card
           title="Strategic Command"
-          count={Enum.count(@agents, &Map.get(&1, :type) == :strategic_command)}
+          count={Enum.count(@agents, &(Map.get(&1, :type) == :strategic_command))}
           description="Multi-domain coordination and planning"
           color="orange"
         />
 
         <.agent_category_card
           title="Domain Specialists"
-          count={Enum.count(@agents, &Map.get(&1, :type) == :specialist)}
+          count={Enum.count(@agents, &(Map.get(&1, :type) == :specialist))}
           description="Task-specific workers and focus groups"
           color="blue"
         />
       </div>
-      
+
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <!-- Live Agent Registry -->
         <div class="lg:col-span-2 bg-gray-900/50 backdrop-blur-sm rounded-2xl border border-white/10 shadow-2xl overflow-hidden flex flex-col h-[600px]">
@@ -300,7 +305,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
               Real-time
             </span>
           </div>
-          
+
           <div class="overflow-auto flex-1">
             <%= if Enum.empty?(@agents) do %>
               <div class="h-full flex flex-col items-center justify-center opacity-30 select-none py-20">
@@ -312,10 +317,18 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
               <table class="w-full text-left border-collapse">
                 <thead class="bg-white/[0.02] sticky top-0 z-10">
                   <tr>
-                    <th class="px-6 py-3 text-[10px] font-black text-gray-500 uppercase tracking-widest border-b border-white/5">Agent</th>
-                    <th class="px-6 py-3 text-[10px] font-black text-gray-500 uppercase tracking-widest border-b border-white/5">Type</th>
-                    <th class="px-6 py-3 text-[10px] font-black text-gray-500 uppercase tracking-widest border-b border-white/5">Status</th>
-                    <th class="px-6 py-3 text-[10px] font-black text-gray-500 uppercase tracking-widest border-b border-white/5 text-right">Actions</th>
+                    <th class="px-6 py-3 text-[10px] font-black text-gray-500 uppercase tracking-widest border-b border-white/5">
+                      Agent
+                    </th>
+                    <th class="px-6 py-3 text-[10px] font-black text-gray-500 uppercase tracking-widest border-b border-white/5">
+                      Type
+                    </th>
+                    <th class="px-6 py-3 text-[10px] font-black text-gray-500 uppercase tracking-widest border-b border-white/5">
+                      Status
+                    </th>
+                    <th class="px-6 py-3 text-[10px] font-black text-gray-500 uppercase tracking-widest border-b border-white/5 text-right">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-white/5">
@@ -328,7 +341,9 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
                           </div>
                           <div>
                             <p class="text-sm font-bold text-white leading-none">{Map.get(agent, :id)}</p>
-                            <p class="text-[10px] text-gray-500 font-mono mt-1 uppercase tracking-tighter">PID: {inspect(Map.get(agent, :pid))}</p>
+                            <p class="text-[10px] text-gray-500 font-mono mt-1 uppercase tracking-tighter">
+                              PID: {inspect(Map.get(agent, :pid))}
+                            </p>
                           </div>
                         </div>
                       </td>
@@ -339,8 +354,15 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
                       </td>
                       <td class="px-6 py-4">
                         <div class="flex items-center">
-                          <div class={["h-1.5 w-1.5 rounded-full mr-2", if(Map.get(agent, :status) == :active, do: "bg-green-400", else: "bg-gray-500")]}></div>
-                          <span class={["text-xs font-bold uppercase", if(Map.get(agent, :status) == :active, do: "text-green-400", else: "text-gray-500")]}>
+                          <div class={[
+                            "h-1.5 w-1.5 rounded-full mr-2",
+                            if(Map.get(agent, :status) == :active, do: "bg-green-400", else: "bg-gray-500")
+                          ]}>
+                          </div>
+                          <span class={[
+                            "text-xs font-bold uppercase",
+                            if(Map.get(agent, :status) == :active, do: "text-green-400", else: "text-gray-500")
+                          ]}>
                             {Map.get(agent, :status)}
                           </span>
                         </div>
@@ -357,8 +379,8 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
             <% end %>
           </div>
         </div>
-
-        <!-- Active Societies -->
+        
+    <!-- Active Societies -->
         <div class="bg-gray-900/50 backdrop-blur-sm rounded-2xl border border-white/10 shadow-2xl overflow-hidden flex flex-col h-[600px]">
           <div class="px-6 py-4 bg-white/5 border-b border-white/10 flex items-center justify-between">
             <h2 class="text-xs font-black text-gray-400 uppercase tracking-widest leading-none">
@@ -368,7 +390,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
               <span class="text-[10px] font-bold text-indigo-400 uppercase">{length(@societies)} Online</span>
             </div>
           </div>
-          
+
           <div class="flex-1 overflow-auto p-4 space-y-4">
             <%= if Enum.empty?(@societies) do %>
               <div class="h-full flex flex-col items-center justify-center text-gray-500 py-10 opacity-30 select-none">
@@ -387,7 +409,9 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
                         <h3 class="text-sm font-bold text-white group-hover:text-orange-400 transition-colors uppercase tracking-tight">
                           {Map.get(society, :id)}
                         </h3>
-                        <p class="text-[10px] text-gray-500 font-mono">UUID: {String.slice(to_string(Map.get(society, :id)), 0, 8)}...</p>
+                        <p class="text-[10px] text-gray-500 font-mono">
+                          UUID: {String.slice(to_string(Map.get(society, :id)), 0, 8)}...
+                        </p>
                       </div>
                     </div>
                     <span class="px-2 py-0.5 bg-indigo-500/20 text-indigo-400 text-[10px] font-bold rounded uppercase">
@@ -401,7 +425,11 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
                       <span class="text-white">{Map.get(society, :progress_percent)}%</span>
                     </div>
                     <div class="w-full bg-white/5 rounded-full h-1 overflow-hidden">
-                      <div class="bg-indigo-500 h-full transition-all duration-1000" style={"width: #{Map.get(society, :progress_percent)}%"}></div>
+                      <div
+                        class="bg-indigo-500 h-full transition-all duration-1000"
+                        style={"width: #{Map.get(society, :progress_percent)}%"}
+                      >
+                      </div>
                     </div>
                     <div class="flex items-center justify-between text-[9px] font-medium text-gray-500 font-mono">
                       <span>RUNS: {Map.get(society, :completed_runs_count)}/{Map.get(society, :total_planned_runs)}</span>
@@ -454,12 +482,11 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
         </div>
       </div>
       
-      <!-- Graph Visualization -->
+    <!-- Graph Visualization -->
       <div class="bg-white/[0.02] backdrop-blur-sm rounded-2xl shadow-2xl border border-white/5 overflow-hidden">
         <div class="p-6 bg-white/[0.02] border-b border-white/5 flex items-center justify-between">
           <h2 class="text-lg font-bold text-white flex items-center">
-            <.icon name="hero-share" class="h-5 w-5 mr-2 text-blue-400" />
-            Epistemic Topology
+            <.icon name="hero-share" class="h-5 w-5 mr-2 text-blue-400" /> Epistemic Topology
           </h2>
           <div class="flex items-center space-x-2">
             <button class="px-3 py-1 text-[10px] font-bold bg-white/5 text-gray-400 rounded hover:bg-white/10 transition-colors uppercase">
@@ -478,10 +505,11 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           <div class="relative w-full max-w-4xl h-96">
             <!-- Mock Epistemic Nodes -->
             <%= for i <- 1..15 do %>
-              <div 
+              <div
                 class="absolute h-3 w-3 rounded-full bg-blue-500/40 shadow-[0_0_15px_rgba(59,130,246,0.5)] animate-pulse"
                 style={"top: #{:rand.uniform(100)}%; left: #{:rand.uniform(100)}%; animation-delay: #{:rand.uniform(2000)}ms"}
-              ></div>
+              >
+              </div>
             <% end %>
             <!-- Connectors (SVG) -->
             <svg class="absolute inset-0 w-full h-full opacity-20 pointer-events-none">
@@ -491,9 +519,12 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
               <line x1="20%" y1="10%" x2="80%" y2="90%" stroke="white" stroke-width="1" />
             </svg>
           </div>
-          
+
           <div class="mt-8">
-            <.icon name="hero-magnifying-glass-plus" class="h-12 w-12 text-white/10 mb-4 group-hover:scale-110 transition-transform" />
+            <.icon
+              name="hero-magnifying-glass-plus"
+              class="h-12 w-12 text-white/10 mb-4 group-hover:scale-110 transition-transform"
+            />
             <h3 class="text-xl font-bold text-white mb-2">Interactive Epistemic Visualization</h3>
             <p class="text-gray-400 max-w-md mx-auto">
               belief propagation, contradictions, and inference activity across 1.2M knowledge nodes.
@@ -537,44 +568,45 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           </button>
         </div>
       </div>
-
-      <!-- Real-time Sparklines -->
+      
+    <!-- Real-time Sparklines -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <.telemetry_card 
-          title="Scheduler Utilization" 
-          value="42%" 
-          color="indigo" 
-          points={[20, 35, 45, 30, 25, 40, 55, 50, 45, 60, 42]} 
+        <.telemetry_card
+          title="Scheduler Utilization"
+          value="42%"
+          color="indigo"
+          points={[20, 35, 45, 30, 25, 40, 55, 50, 45, 60, 42]}
         />
-        <.telemetry_card 
-          title="IO Latency" 
-          value="4.2ms" 
-          color="purple" 
-          points={[5, 12, 18, 10, 8, 14, 22, 15, 10, 5, 4]} 
+        <.telemetry_card
+          title="IO Latency"
+          value="4.2ms"
+          color="purple"
+          points={[5, 12, 18, 10, 8, 14, 22, 15, 10, 5, 4]}
         />
-        <.telemetry_card 
-          title="Reduction Rate" 
-          value="1.2M/s" 
-          color="blue" 
-          points={[80, 85, 90, 82, 88, 95, 100, 92, 85, 98, 105]} 
+        <.telemetry_card
+          title="Reduction Rate"
+          value="1.2M/s"
+          color="blue"
+          points={[80, 85, 90, 82, 88, 95, 100, 92, 85, 98, 105]}
         />
       </div>
-
-      <!-- Distribution Maps -->
+      
+    <!-- Distribution Maps -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div class="bg-white/[0.02] backdrop-blur-sm rounded-2xl border border-white/5 overflow-hidden">
           <div class="p-6 bg-white/[0.02] border-b border-white/5">
             <h2 class="text-lg font-bold text-white">Process Memory Distribution</h2>
           </div>
           <div class="p-8 flex items-center justify-center p-12 min-h-[300px]">
-             <div class="w-full max-w-sm aspect-square relative flex items-center justify-center">
-                <div class="absolute inset-0 rounded-full border-4 border-indigo-500/20"></div>
-                <div class="absolute inset-0 rounded-full border-t-4 border-indigo-500 animate-[spin_3s_linear_infinite]"></div>
-                <div class="text-center">
-                  <span class="block text-4xl font-bold text-white tracking-widest">HEAP</span>
-                  <span class="text-xs font-bold text-gray-500 uppercase">Allocating...</span>
-                </div>
-             </div>
+            <div class="w-full max-w-sm aspect-square relative flex items-center justify-center">
+              <div class="absolute inset-0 rounded-full border-4 border-indigo-500/20"></div>
+              <div class="absolute inset-0 rounded-full border-t-4 border-indigo-500 animate-[spin_3s_linear_infinite]">
+              </div>
+              <div class="text-center">
+                <span class="block text-4xl font-bold text-white tracking-widest">HEAP</span>
+                <span class="text-xs font-bold text-gray-500 uppercase">Allocating...</span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -608,10 +640,11 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       </div>
       <div class="h-16 flex items-end space-x-1">
         <%= for point <- @points do %>
-          <div 
-            class="flex-1 bg-indigo-500/30 rounded-t-sm transition-all duration-500 group-hover:bg-indigo-500/60" 
+          <div
+            class="flex-1 bg-indigo-500/30 rounded-t-sm transition-all duration-500 group-hover:bg-indigo-500/60"
             style={"height: #{point}%"}
-          ></div>
+          >
+          </div>
         <% end %>
       </div>
     </div>
@@ -936,7 +969,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
 
         <div class="flex items-center space-x-4">
           <div class="relative group">
-            <select 
+            <select
               phx-change="select_table"
               class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-64 p-2.5 transition-all appearance-none pr-10 hover:bg-white/10 cursor-pointer"
             >
@@ -949,17 +982,17 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
               <.icon name="hero-chevron-down" class="h-4 w-4" />
             </div>
           </div>
-          
-          <button 
-            phx-click="run_diagnostic" 
+
+          <button
+            phx-click="run_diagnostic"
             class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-lg transition-all shadow-lg active:scale-95"
           >
             Run Diagnostic
           </button>
         </div>
       </div>
-
-      <!-- Explorer View -->
+      
+    <!-- Explorer View -->
       <div class="bg-white/[0.02] backdrop-blur-sm rounded-2xl border border-white/5 shadow-2xl overflow-hidden flex flex-col h-[600px]">
         <div class="p-4 bg-white/[0.02] border-b border-white/5 flex items-center justify-between">
           <div class="flex items-center space-x-6">
@@ -973,12 +1006,12 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
               </div>
             <% end %>
           </div>
-          
+
           <div class="flex items-center space-x-2">
             <button class="p-1.5 text-gray-500 hover:text-white transition-colors">
               <.icon name="hero-magnifying-glass" class="h-4 w-4" />
             </button>
-             <button class="p-1.5 text-gray-500 hover:text-white transition-colors">
+            <button class="p-1.5 text-gray-500 hover:text-white transition-colors">
               <.icon name="hero-arrow-down-tray" class="h-4 w-4" />
             </button>
           </div>
@@ -1009,7 +1042,9 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
                   <tr class="hover:bg-white/[0.02] transition-colors group">
                     <%= for {key, value} <- row do %>
                       <td class="px-6 py-4 text-xs font-medium text-gray-300 font-mono text-center">
-                        <span class={if key == "id" || key == "status", do: "text-indigo-400 font-bold", else: "group-hover:text-white"}>
+                        <span class={
+                          if key == "id" || key == "status", do: "text-indigo-400 font-bold", else: "group-hover:text-white"
+                        }>
                           {inspect(value)}
                         </span>
                       </td>
@@ -1020,8 +1055,8 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
             </table>
           <% end %>
         </div>
-
-        <!-- Pagination / Footer -->
+        
+    <!-- Pagination / Footer -->
         <div class="p-4 bg-white/[0.01] border-t border-white/5 flex items-center justify-between">
           <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none">
             Showing {length(@table_data)} rows of data payload
@@ -1727,8 +1762,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       <div class="flex items-center justify-between">
         <div>
           <h1 class="text-3xl font-bold text-white tracking-tight flex items-center">
-            <.icon name="hero-beaker" class="h-8 w-8 mr-3 text-indigo-400" />
-            Reasoning Sandbox
+            <.icon name="hero-beaker" class="h-8 w-8 mr-3 text-indigo-400" /> Reasoning Sandbox
           </h1>
           <p class="text-gray-400 mt-1 font-medium">
             PVM Bytecode REPL for agent optimization & logic synthesis
@@ -1775,16 +1809,16 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
               name="code"
               phx-blur="update_editor"
               class="absolute inset-0 w-full h-full bg-transparent p-6 font-mono text-sm text-indigo-300 placeholder-indigo-900/50 focus:ring-0 border-none resize-none leading-relaxed"
-              placeholder={";; PVM (Prismatic Virtual Machine) Assembly Entry\n(defmodule AgentLogic\n  (export execute [state inputs])\n\n  (defun execute (state inputs)\n    ;; Logic synthesis here\n    (let ([result (process inputs)])\n      (emit :coherence result))))"}
+              placeholder=";; PVM (Prismatic Virtual Machine) Assembly Entry\n(defmodule AgentLogic\n  (export execute [state inputs])\n\n  (defun execute (state inputs)\n    ;; Logic synthesis here\n    (let ([result (process inputs)])\n      (emit :coherence result))))"
             >{@editor_content}</textarea>
-            
+
             <div class="absolute bottom-4 right-4 text-[10px] font-mono text-indigo-500/30 select-none">
               UTF-8 | PVM-ASSEMBLY | LN 1, COL 1
             </div>
           </div>
         </div>
-
-        <!-- Output Terminal -->
+        
+    <!-- Output Terminal -->
         <div class="bg-gray-950 rounded-2xl border border-white/10 shadow-2xl overflow-hidden flex flex-col border-l-4 border-l-indigo-500/50">
           <div class="px-6 py-4 bg-white/5 border-b border-white/10 flex items-center justify-between">
             <h2 class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Execution Stream</h2>
@@ -1832,21 +1866,21 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
         </div>
       </div>
       
-      <!-- Quick Reference -->
+    <!-- Quick Reference -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <.reference_card 
-          title="Emitted Events" 
-          description="Register global events triggered by successful logic execution." 
+        <.reference_card
+          title="Emitted Events"
+          description="Register global events triggered by successful logic execution."
           icon="hero-signal"
         />
-        <.reference_card 
-          title="Engine Constraints" 
-          description="Verify PVM safety boundaries and execution depth limits." 
+        <.reference_card
+          title="Engine Constraints"
+          description="Verify PVM safety boundaries and execution depth limits."
           icon="hero-shield-exclamation"
         />
-        <.reference_card 
-          title="Agent Affinity" 
-          description="Link bytecode artifacts to specific agent personas via ID." 
+        <.reference_card
+          title="Agent Affinity"
+          description="Link bytecode artifacts to specific agent personas via ID."
           icon="hero-finger-print"
         />
       </div>

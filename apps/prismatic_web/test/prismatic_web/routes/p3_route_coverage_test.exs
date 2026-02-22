@@ -16,6 +16,8 @@ defmodule PrismaticWeb.Routes.P3RouteCoverageTest do
 
   use PrismaticWeb.ConnCase, async: false
 
+  alias Ecto.Query.CastError
+
   @moduletag :route_test
   @moduletag :p3_coverage
 
@@ -45,7 +47,7 @@ defmodule PrismaticWeb.Routes.P3RouteCoverageTest do
         RuntimeError -> :ok
         ArgumentError -> :ok
         ErlangError -> :ok
-        Ecto.Query.CastError -> :ok
+        CastError -> :ok
         Ecto.QueryError -> :ok
         CaseClauseError -> :ok
         WithClauseError -> :ok
@@ -77,7 +79,7 @@ defmodule PrismaticWeb.Routes.P3RouteCoverageTest do
         RuntimeError -> :ok
         ArgumentError -> :ok
         ErlangError -> :ok
-        Ecto.Query.CastError -> :ok
+        CastError -> :ok
         Ecto.QueryError -> :ok
         CaseClauseError -> :ok
         WithClauseError -> :ok
@@ -109,7 +111,7 @@ defmodule PrismaticWeb.Routes.P3RouteCoverageTest do
         RuntimeError -> :ok
         ArgumentError -> :ok
         ErlangError -> :ok
-        Ecto.Query.CastError -> :ok
+        CastError -> :ok
         Ecto.QueryError -> :ok
         CaseClauseError -> :ok
         WithClauseError -> :ok
@@ -139,7 +141,7 @@ defmodule PrismaticWeb.Routes.P3RouteCoverageTest do
         RuntimeError -> :ok
         ArgumentError -> :ok
         ErlangError -> :ok
-        Ecto.Query.CastError -> :ok
+        CastError -> :ok
         Ecto.QueryError -> :ok
         CaseClauseError -> :ok
         WithClauseError -> :ok
@@ -1049,7 +1051,11 @@ defmodule PrismaticWeb.Routes.P3RouteCoverageTest do
     end
 
     test "PUT candidate shortlist update is accessible", %{conn: conn} do
-      assert_put_routes_accessible(conn, ["/api/candidates/shortlist/test-list-id/candidates/test-cand-id"], "Candidates PUT")
+      assert_put_routes_accessible(
+        conn,
+        ["/api/candidates/shortlist/test-list-id/candidates/test-cand-id"],
+        "Candidates PUT"
+      )
     end
   end
 
@@ -1079,10 +1085,14 @@ defmodule PrismaticWeb.Routes.P3RouteCoverageTest do
     end
 
     test "DELETE societies API routes are accessible", %{conn: conn} do
-      assert_delete_routes_accessible(conn, [
-        "/api/societies/test-id",
-        "/api/societies/test-id/members/test-agent-id"
-      ], "Societies DELETE")
+      assert_delete_routes_accessible(
+        conn,
+        [
+          "/api/societies/test-id",
+          "/api/societies/test-id/members/test-agent-id"
+        ],
+        "Societies DELETE"
+      )
     end
   end
 

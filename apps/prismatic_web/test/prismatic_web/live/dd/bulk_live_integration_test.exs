@@ -4,6 +4,7 @@ defmodule PrismaticWeb.DD.BulkLiveIntegrationTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
+
   import Phoenix.LiveViewTest
 
   @endpoint PrismaticWeb.Endpoint
@@ -21,8 +22,18 @@ defmodule PrismaticWeb.DD.BulkLiveIntegrationTest do
       assert has_element?(view, "button[phx-click='seed_all']")
 
       # All 10 entity groups displayed
-      expected_groups = ["Forbes CZ", "Parliament", "Senate", "Local Gov", "Sanctions",
-                        "PEP", "Top Firms", "ARES", "ISIR", "Court Parties"]
+      expected_groups = [
+        "Forbes CZ",
+        "Parliament",
+        "Senate",
+        "Local Gov",
+        "Sanctions",
+        "PEP",
+        "Top Firms",
+        "ARES",
+        "ISIR",
+        "Court Parties"
+      ]
 
       for group <- expected_groups do
         assert html =~ group
@@ -64,7 +75,7 @@ defmodule PrismaticWeb.DD.BulkLiveIntegrationTest do
 
       # Auto-refresh mechanism is active
       initial_time = extract_updated_time(html)
-      assert initial_time != nil
+      assert initial_time
 
       # Send refresh event
       send(view.pid, :refresh)
@@ -74,7 +85,7 @@ defmodule PrismaticWeb.DD.BulkLiveIntegrationTest do
       updated_time = extract_updated_time(updated_html)
 
       # Time should be present
-      assert updated_time != nil
+      assert updated_time
     end
 
     test "progress tracking infrastructure is in place", %{conn: conn} do

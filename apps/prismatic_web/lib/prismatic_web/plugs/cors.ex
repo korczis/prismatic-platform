@@ -173,20 +173,31 @@ defmodule PrismaticWeb.Plugs.CORS do
 
     case env do
       "prod" ->
-        # Production: use protocol-relative origins for flexibility
-        base_domains = [
-          "prismatic-prod.fly.dev",
-          "prismatic-staging.fly.dev",
-          "prismatic-reality.com",
-          "www.prismatic-reality.com"
-        ]
+        # Production: derive origins from environment variables
+        fly_app = System.get_env("FLY_APP_NAME", "prismatic-prod")
+        phx_host = System.get_env("PHX_HOST")
+        cors_origins = System.get_env("CORS_ALLOWED_ORIGINS")
+
+        base_domains =
+          case cors_origins do
+            nil ->
+              [
+                "#{fly_app}.fly.dev",
+                System.get_env("PRISMATIC_DOMAIN", "prismatic-reality.com"),
+                "www.#{System.get_env("PRISMATIC_DOMAIN", "prismatic-reality.com")}"
+              ]
+
+            origins ->
+              String.split(origins, ",", trim: true)
+          end
 
         # Generate both https:// and protocol-relative origins
-        prod_origins = Enum.flat_map(base_domains, fn domain ->
-          ["https://#{domain}", "//#{domain}"]
-        end)
+        prod_origins =
+          Enum.flat_map(base_domains, fn domain ->
+            ["https://#{domain}", "//#{domain}"]
+          end)
 
-        case System.get_env("PHX_HOST") do
+        case phx_host do
           nil -> prod_origins
           host -> ["https://#{host}", "//#{host}" | prod_origins]
         end

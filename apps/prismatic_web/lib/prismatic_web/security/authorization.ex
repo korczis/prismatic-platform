@@ -35,23 +35,26 @@ defmodule PrismaticWeb.Security.Authorization do
   @type resource :: any()
 
   @role_capabilities %{
-    admin: MapSet.new([
-      :read_all,
-      :manage_users,
-      :admin_api,
-      :read_dashboards,
-      :write_reports,
-      :export_data,
-      :manage_agents
-    ]),
-    analyst: MapSet.new([
-      :read_dashboards,
-      :write_reports,
-      :export_data
-    ]),
-    viewer: MapSet.new([
-      :read_dashboards
-    ]),
+    admin:
+      MapSet.new([
+        :read_all,
+        :manage_users,
+        :admin_api,
+        :read_dashboards,
+        :write_reports,
+        :export_data,
+        :manage_agents
+      ]),
+    analyst:
+      MapSet.new([
+        :read_dashboards,
+        :write_reports,
+        :export_data
+      ]),
+    viewer:
+      MapSet.new([
+        :read_dashboards
+      ]),
     guest: MapSet.new()
   }
 

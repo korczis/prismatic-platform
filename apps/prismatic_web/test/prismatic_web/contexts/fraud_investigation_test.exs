@@ -133,11 +133,12 @@ defmodule PrismaticWeb.Contexts.FraudInvestigationTest do
       {:ok, case_data} = FraudInvestigation.initialize_case(@sample_case)
 
       # Simulate pipeline accumulation
-      case_data = Map.put(case_data, :investigation_findings, %{
-        "Partnership Structure Analysis" => %{partnership_count: 2, shared_entity_count: 1},
-        "Financial Relationship Mapping" => %{link_count: 3, anomaly_count: 1},
-        "Legal Relationship Assessment" => %{connection_count: 1}
-      })
+      case_data =
+        Map.put(case_data, :investigation_findings, %{
+          "Partnership Structure Analysis" => %{partnership_count: 2, shared_entity_count: 1},
+          "Financial Relationship Mapping" => %{link_count: 3, anomaly_count: 1},
+          "Legal Relationship Assessment" => %{connection_count: 1}
+        })
 
       assert {:ok, result} = FraudInvestigation.analyze_conspiracy_risk(case_data)
       assert is_float(result.conspiracy_score)
@@ -150,10 +151,11 @@ defmodule PrismaticWeb.Contexts.FraudInvestigationTest do
     test "builds cross-references from findings" do
       {:ok, case_data} = FraudInvestigation.initialize_case(@sample_case)
 
-      case_data = Map.put(case_data, :investigation_findings, %{
-        "Step A" => %{partnerships: [%{subject_a: "subject_1", subject_b: "subject_2"}]},
-        "Step B" => %{financial_links: [%{from: "subject_1", to: "subject_2"}]}
-      })
+      case_data =
+        Map.put(case_data, :investigation_findings, %{
+          "Step A" => %{partnerships: [%{subject_a: "subject_1", subject_b: "subject_2"}]},
+          "Step B" => %{financial_links: [%{from: "subject_1", to: "subject_2"}]}
+        })
 
       assert {:ok, result} = FraudInvestigation.correlate_evidence(case_data)
       assert is_list(result.cross_references)
@@ -167,10 +169,11 @@ defmodule PrismaticWeb.Contexts.FraudInvestigationTest do
     test "generates overall risk score" do
       {:ok, case_data} = FraudInvestigation.initialize_case(@sample_case)
 
-      case_data = Map.put(case_data, :investigation_findings, %{
-        "Conspiracy" => %{conspiracy_score: 0.6},
-        "Legal" => %{legal_risk_score: 0.4}
-      })
+      case_data =
+        Map.put(case_data, :investigation_findings, %{
+          "Conspiracy" => %{conspiracy_score: 0.6},
+          "Legal" => %{legal_risk_score: 0.4}
+        })
 
       assert {:ok, result} = FraudInvestigation.generate_risk_assessment(case_data)
       assert is_float(result.overall_risk_score)

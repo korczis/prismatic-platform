@@ -12,7 +12,7 @@ defmodule PrismaticWeb.RouterTest do
       assert conn.status in [200, 503]
 
       # ApiController.health may return JSON or HTML depending on pipeline
-      if get_resp_header(conn, "content-type") |> List.first("") |> String.contains?("json") do
+      if conn |> get_resp_header("content-type") |> List.first("") |> String.contains?("json") do
         body = json_response(conn, conn.status)
         assert body["status"] in ["healthy", "ok", "degraded", "down"]
       else
@@ -341,7 +341,7 @@ defmodule PrismaticWeb.RouterTest do
             known_underscore_segments = ~w(knowledge_sources evo_stats)
 
             for segment <- static_segments do
-              unless segment in known_underscore_segments do
+              if segment not in known_underscore_segments do
                 refute segment =~ "_",
                        "Route #{path} has segment '#{segment}' with underscore - use hyphens instead"
               end

@@ -1,3 +1,10 @@
+alias PrismaticWeb.SdkPlaygroundMocks.ApiClientBehavior
+alias PrismaticWeb.SdkPlaygroundMocks.AuthManagerBehavior
+alias PrismaticWeb.SdkPlaygroundMocks.CircuitBreakerMonitorBehavior
+alias PrismaticWeb.SdkPlaygroundMocks.CodeGeneratorBehavior
+alias PrismaticWeb.SdkPlaygroundMocks.ErrorAnalyzerBehavior
+alias PrismaticWeb.SdkPlaygroundMocks.PerformanceTrackerBehavior
+alias PrismaticWeb.SdkPlaygroundMocks.WebSocketManagerBehavior
 # Start applications to ensure Repos and GenServers are available
 IO.puts("Starting :prismatic_claude application...")
 
@@ -75,16 +82,6 @@ end
 Mox.defmock(PrismaticCer.Vetting.Mock, for: PrismaticCer.VettingBehavior)
 
 # SDK Playground mocks
-alias PrismaticWeb.SdkPlaygroundMocks.{
-  ApiClientBehavior,
-  CodeGeneratorBehavior,
-  AuthManagerBehavior,
-  WebSocketManagerBehavior,
-  CircuitBreakerMonitorBehavior,
-  PerformanceTrackerBehavior,
-  ErrorAnalyzerBehavior
-}
-
 Mox.defmock(ApiClientMock, for: ApiClientBehavior)
 Mox.defmock(CodeGeneratorMock, for: CodeGeneratorBehavior)
 Mox.defmock(AuthManagerMock, for: AuthManagerBehavior)

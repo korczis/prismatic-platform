@@ -39,6 +39,7 @@ defmodule PrismaticWeb.API.RedirectController do
     |> put_resp_header("location", "/api/v1/visitor-intelligence/beacon")
     |> send_resp(307, "")
   end
+
   @doc """
   Redirects /hub/dd to actual DD dashboard at /dd.
 
@@ -66,7 +67,7 @@ defmodule PrismaticWeb.API.RedirectController do
   @spec dd_sub_redirect(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def dd_sub_redirect(conn, %{"path" => path_segments}) do
     sub_path = Enum.join(path_segments, "/")
-    query = if conn.query_string != "", do: "?#{conn.query_string}", else: ""
+    query = if conn.query_string == "", do: "", else: "?#{conn.query_string}"
     redirect(conn, to: "/dd/#{sub_path}#{query}")
   end
 
@@ -78,7 +79,7 @@ defmodule PrismaticWeb.API.RedirectController do
   """
   @spec agents_redirect(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def agents_redirect(conn, _params) do
-    query = if conn.query_string != "", do: "?#{conn.query_string}", else: ""
+    query = if conn.query_string == "", do: "", else: "?#{conn.query_string}"
     redirect(conn, to: "/agents#{query}")
   end
 
@@ -89,7 +90,7 @@ defmodule PrismaticWeb.API.RedirectController do
   """
   @spec academy_redirect(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def academy_redirect(conn, _params) do
-    query = if conn.query_string != "", do: "?#{conn.query_string}", else: ""
+    query = if conn.query_string == "", do: "", else: "?#{conn.query_string}"
     redirect(conn, to: "/academy#{query}")
   end
 
@@ -101,7 +102,7 @@ defmodule PrismaticWeb.API.RedirectController do
   @spec academy_sub_redirect(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def academy_sub_redirect(conn, %{"path" => path_segments}) do
     sub_path = Enum.join(path_segments, "/")
-    query = if conn.query_string != "", do: "?#{conn.query_string}", else: ""
+    query = if conn.query_string == "", do: "", else: "?#{conn.query_string}"
     redirect(conn, to: "/academy/#{sub_path}#{query}")
   end
 
@@ -113,7 +114,7 @@ defmodule PrismaticWeb.API.RedirectController do
   """
   @spec osint_redirect(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def osint_redirect(conn, _params) do
-    query = if conn.query_string != "", do: "?#{conn.query_string}", else: ""
+    query = if conn.query_string == "", do: "", else: "?#{conn.query_string}"
     redirect(conn, to: "/osint#{query}")
   end
 
@@ -133,7 +134,7 @@ defmodule PrismaticWeb.API.RedirectController do
   @spec osint_sub_redirect(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def osint_sub_redirect(conn, %{"path" => path_segments}) do
     sub_path = Enum.join(path_segments, "/")
-    query = if conn.query_string != "", do: "?#{conn.query_string}", else: ""
+    query = if conn.query_string == "", do: "", else: "?#{conn.query_string}"
     redirect(conn, to: "/osint/#{sub_path}#{query}")
   end
 end
