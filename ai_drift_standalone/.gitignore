@@ -1,9 +1,0 @@
-# Build artifacts
-/_build/
-/deps/
-
-# Generated on crash
-erl_crash.dump
-
-# Mix lock (regenerated from mix.exs)
-/mix.lock

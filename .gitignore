@@ -540,3 +540,22 @@ prismatic-platform-*.tar.manifest.json
 artifacts/ai_drift_cases.jsonl
 artifacts/ai_drift_failures/
 artifacts/*_results.csv
+
+# ------------------------------------------------------------------------------
+# AI DRIFT - PRIVATE REPOSITORY (Moved to private GitLab repo)
+# ------------------------------------------------------------------------------
+
+# AI Drift standalone application
+/ai_drift_standalone/
+
+# AI Drift umbrella apps
+/apps/app_ai_drift/
+/apps/app_ai_drift_web/
+
+# AI Drift scripts and artifacts
+/scripts/ai_drift/
+/artifacts/ai_drift_failures/
+/artifacts/ai_drift_testing/
+/tmp/ai_drift_ci/
+/tmp/ai_drift_evidence/
+
