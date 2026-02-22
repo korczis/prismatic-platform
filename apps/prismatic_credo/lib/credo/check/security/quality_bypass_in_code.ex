@@ -21,7 +21,7 @@ defmodule Credo.Check.Security.QualityBypassInCode do
 
   use Credo.Check,
     id: "EX9002",
-    base_priority: :critical,
+    base_priority: :higher,
     category: :security,
     exit_status: 1,
     explanations: [
@@ -113,8 +113,7 @@ defmodule Credo.Check.Security.QualityBypassInCode do
       message: "🚨 SECURITY: Quality bypass pattern detected with '#{trigger}'",
       trigger: trigger,
       line_no: line,
-      severity: :critical,
-      priority: :critical
+      severity: :higher
     )
   end
 end

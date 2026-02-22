@@ -52,7 +52,7 @@ defmodule Credo.Check.Security.SkipQualityGatesProhibition do
 
   use Credo.Check,
     id: "EX9001",
-    base_priority: :critical,
+    base_priority: :higher,
     category: :security,
     exit_status: 1,
     explanations: [
@@ -157,8 +157,7 @@ defmodule Credo.Check.Security.SkipQualityGatesProhibition do
       trigger: variable,
       line_no: line,
       column: column,
-      severity: :critical,
-      priority: :critical
+      severity: :higher
     )
   end
 end

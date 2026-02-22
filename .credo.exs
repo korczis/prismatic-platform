@@ -88,7 +88,25 @@
 
           # Custom Prismatic regression checks - Forbidden Patterns
           {Credo.Check.Regression.ForbiddenStubRaise, []},
-          {Credo.Check.Regression.ForbiddenPlaceholderComment, []}
+          {Credo.Check.Regression.ForbiddenPlaceholderComment, []},
+
+          # Session 2026-02-22: New guards from production issues
+          {Credo.Check.Regression.DangerousRegexDelimiter, []},
+          {Credo.Check.Regression.EmptyModuleFile, []},
+          {Credo.Check.Regression.AnsiContamination, []},
+
+          # Critical existing checks - previously dormant, now enforced
+          {Credo.Check.Regression.MergeConflictMarkers, []},
+          {Credo.Check.Regression.IoInspectInProduction, []},
+          {Credo.Check.Regression.HardcodedSecrets, []},
+          {Credo.Check.Regression.ProcessSleepInLib, []},
+          {Credo.Check.Regression.SpawnWithoutLink, []},
+          {Credo.Check.Regression.StringToAtomMemoryLeak, []},
+          {Credo.Check.Regression.GenServerCallWithoutTimeout, []},
+
+          # Security enforcement
+          {Credo.Check.Security.NoVerifyProhibition, []},
+          {Credo.Check.Security.QualityBypassInCode, []}
         ],
         disabled: []
       }

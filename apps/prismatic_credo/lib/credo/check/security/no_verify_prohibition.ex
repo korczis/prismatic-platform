@@ -20,7 +20,7 @@ defmodule Credo.Check.Security.NoVerifyProhibition do
 
   use Credo.Check,
     id: "EX9003",
-    base_priority: :critical,
+    base_priority: :higher,
     category: :security,
     exit_status: 1,
     explanations: [
@@ -100,8 +100,7 @@ defmodule Credo.Check.Security.NoVerifyProhibition do
       message: "🚨 SECURITY: --no-verify bypass pattern detected: '#{trigger}'",
       trigger: trigger,
       line_no: line_no,
-      severity: :critical,
-      priority: :critical,
+      severity: :higher,
       column: find_column(line_content, trigger)
     )
   end
