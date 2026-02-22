@@ -48,7 +48,7 @@ All AI interactions (Claude, ChatGPT, Gemini, etc.) automatically trigger:
 ### Installation (Recommended - Using Just)
 
 ```bash
-# Clone repository
+# Clone repository (PUBLIC access)
 git clone https://gitlab.com/korczis/prismatic-platform.git
 cd prismatic-platform
 
@@ -62,6 +62,23 @@ just setup
 # Start development server
 just serve
 ```
+
+### 🔒 For Authorized Contributors (Private Submodules)
+
+```bash
+# Clone with private submodules (SSH access required)
+git clone --recurse-submodules git@gitlab.com:korczis/prismatic-platform.git
+cd prismatic-platform
+
+# Sync and update all submodules
+git submodule sync --recursive
+git submodule update --init --recursive
+
+# Complete setup
+just setup && just serve
+```
+
+**Note**: `ai_drift_standalone` is a **PRIVATE submodule** requiring SSH access. Public users cannot fetch it - the platform works without it for general development.
 
 ### Alternative Installation (Manual)
 

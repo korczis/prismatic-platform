@@ -88,6 +88,7 @@ workflow:
 
 stages:
   - .pre
+  - security
   - quality
   - test
   - build
@@ -107,6 +108,9 @@ default:
 
 variables:
   MIX_ENV: "test"
+
+  # SECURITY: Private submodules not fetched by default (ai_drift_standalone requires SSH access)
+  GIT_SUBMODULE_STRATEGY: "none"
 
   # Database
   POSTGRES_DB: "prismatic_test"
@@ -320,3 +324,30 @@ hawkeye_snapshot_nightly:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: always
+
+# =============================================================================
+# SUBMODULE INTEGRITY GUARD (STOP-THE-LINE)
+# =============================================================================
+# MISSION: Prevent AI Drift code leakage into public repository
+# AUTHORITY: DevOps Security Hardening Agent
+# DOCTRINE: NO MERCY / NO DOUBTS
+# =============================================================================
+
+submodule:integrity:guard:
+  stage: security
+  image: alpine/git:latest
+  script:
+    - echo "🔒 SUBMODULE INTEGRITY GUARD - Validating private submodule isolation"
+    - ./scripts/ci/check_submodule_integrity.sh
+  rules:
+    # Run on all merge requests
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    # Run on default branch commits
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    # Run on scheduled pipelines
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    # Run on manual triggers
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_PIPELINE_SOURCE == "api"'
+  allow_failure: false  # STOP-THE-LINE: Pipeline fails if submodule integrity is compromised
+  timeout: 2 minutes
