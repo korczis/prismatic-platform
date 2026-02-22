@@ -244,6 +244,7 @@ defmodule PrismaticWeb.Router do
 
       # Product Pages - Developer Tools
       live "/sdk", SdkLive, :index
+      live "/sdk/playground", SdkPlaygroundLive, :index
       live "/plugin-kit", PluginKitLive, :index
       live "/ui-components", UiComponentsLive, :index
       live "/security", SecurityFrameworkLive, :index

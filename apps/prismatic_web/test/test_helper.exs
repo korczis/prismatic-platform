@@ -74,6 +74,25 @@ end
 
 Mox.defmock(PrismaticCer.Vetting.Mock, for: PrismaticCer.VettingBehavior)
 
+# SDK Playground mocks
+alias PrismaticWeb.SdkPlaygroundMocks.{
+  ApiClientBehavior,
+  CodeGeneratorBehavior,
+  AuthManagerBehavior,
+  WebSocketManagerBehavior,
+  CircuitBreakerMonitorBehavior,
+  PerformanceTrackerBehavior,
+  ErrorAnalyzerBehavior
+}
+
+Mox.defmock(ApiClientMock, for: ApiClientBehavior)
+Mox.defmock(CodeGeneratorMock, for: CodeGeneratorBehavior)
+Mox.defmock(AuthManagerMock, for: AuthManagerBehavior)
+Mox.defmock(WebSocketManagerMock, for: WebSocketManagerBehavior)
+Mox.defmock(CircuitBreakerMonitorMock, for: CircuitBreakerMonitorBehavior)
+Mox.defmock(PerformanceTrackerMock, for: PerformanceTrackerBehavior)
+Mox.defmock(ErrorAnalyzerMock, for: ErrorAnalyzerBehavior)
+
 # Define Investigations behavior and mock for controller tests
 defmodule PrismaticWeb.Contexts.InvestigationsBehavior do
   @moduledoc false

@@ -54,6 +54,12 @@ defmodule PrismaticWeb.Labs.IndexLive do
       |> assign(:dd_entities, [])
       |> assign(:dd_case_id, nil)
       |> assign(:dd_entity_id, nil)
+      # Unified control panel state
+      |> assign(:active_control_tab, "core")
+      |> assign(:control_panel_expanded, true)
+      |> assign(:mobile_controls_expanded, false)
+      |> assign(:unified_execution_queue, [])
+      |> assign(:batch_selected_functions, [])
       |> assign_async(:initial_quota, fn -> load_initial_quota() end)
 
     {:ok, socket}
@@ -94,6 +100,72 @@ defmodule PrismaticWeb.Labs.IndexLive do
       send(self(), {:execute_epistemic_ping, claim})
       {:noreply, socket}
     end
+  end
+
+  # Unified Control Panel Event Handlers
+  def handle_event("switch_control_tab", %{"tab" => tab}, socket) do
+    {:noreply, assign(socket, :active_control_tab, tab)}
+  end
+
+  def handle_event("toggle_control_panel", _params, socket) do
+    {:noreply, update(socket, :control_panel_expanded, &(!&1))}
+  end
+
+  def handle_event("toggle_mobile_controls", _params, socket) do
+    {:noreply, update(socket, :mobile_controls_expanded, &(!&1))}
+  end
+
+  def handle_event("unified_execute", %{"function" => function, "params" => params}, socket) do
+    # Execute function from unified control panel
+    case function do
+      "epistemic_ping" ->
+        handle_event("epistemic_ping", params, socket)
+      "llm_trace" ->
+        handle_event("llm_trace", params, socket)
+      "blackboard_peek" ->
+        handle_event("blackboard_peek", params, socket)
+      "entity_signal" ->
+        handle_event("entity_signal", params, socket)
+      "tenant_quota" ->
+        handle_event("tenant_quota", params, socket)
+      "replay_proof" ->
+        handle_event("replay_proof", params, socket)
+      "meilisearch_query" ->
+        handle_event("meilisearch_query", params, socket)
+      "system_health" ->
+        handle_event("system_health", params, socket)
+      "audit_trail" ->
+        handle_event("audit_trail", params, socket)
+      "visitor_intelligence" ->
+        handle_event("visitor_intelligence", params, socket)
+      _ ->
+        socket = put_flash(socket, :error, "Unknown function: #{function}")
+        {:noreply, socket}
+    end
+  end
+
+  def handle_event("execute_batch", %{"selected_functions" => functions}, socket) do
+    # Execute multiple functions in batch
+    socket =
+      Enum.reduce(functions, socket, fn function_data, acc_socket ->
+        case handle_event("unified_execute", function_data, acc_socket) do
+          {:noreply, new_socket} -> new_socket
+          _ -> acc_socket
+        end
+      end)
+
+    {:noreply, socket}
+  end
+
+  def handle_event("clear_all_operations", _params, socket) do
+    # Clear all tiles results and reset to initial state
+    socket =
+      socket
+      |> assign(:tiles, @tile_states)
+      |> assign(:unified_execution_queue, [])
+      |> assign(:batch_selected_functions, [])
+
+    {:noreply, socket}
   end
 
   def handle_event("llm_trace", %{"prompt" => prompt}, socket) do
@@ -706,6 +778,14 @@ defmodule PrismaticWeb.Labs.IndexLive do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-950" data-test="labs-index-live">
+      <!-- Unified Control Panel (Sticky Top) -->
+      <.unified_control_panel
+        active_tab={@active_control_tab}
+        tiles={@tiles}
+        expanded={@control_panel_expanded}
+        mobile_expanded={@mobile_controls_expanded}
+      />
+
       <!-- Hero Section -->
       <div class="relative overflow-hidden bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 from-blue-900 via-indigo-900 to-purple-900">
         <div class="absolute inset-0 bg-grid-white/[0.05] bg-[size:20px_20px]"></div>
@@ -717,7 +797,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
               <span class="block text-blue-200">Concept Labs</span>
             </h1>
             <p class="mt-6 max-w-2xl mx-auto text-lg sm:text-xl text-blue-100">
-              Experimental environment for cognitive model development. Build, train, and evaluate AI models with cutting-edge tools and real-time analytics.
+              Interactive environment for platform exploration. Test features, explore capabilities, and interact with live backend systems through a unified control interface.
             </p>
             <div class="mt-10 flex flex-col sm:flex-row justify-center gap-4">
               <.link
@@ -797,81 +877,20 @@ defmodule PrismaticWeb.Labs.IndexLive do
         </div>
       </div>
       
-    <!-- Labs Tiles - Real Backend Showcase -->
-      <div id="labs-tiles" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <!-- Descriptive Content Section -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div class="text-center mb-12">
           <h2 class="text-3xl font-bold text-white">
             Platform Feature Showcase
           </h2>
           <p class="mt-4 text-lg text-gray-400 max-w-3xl mx-auto">
-            Interactive tiles demonstrating real backend functionality. Each tile connects to actual
-            platform services - no stubs, no placeholders, no fake data.
+            Interactive environment connecting to live backend systems. Use the control panel above to interact with real platform services - no stubs, no placeholders, no fake data.
           </p>
         </div>
-        
-    <!-- Tiles Grid: 3x3 desktop, 2x3 tablet, 1xN mobile -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <!-- Tile A: Epistemic Ping -->
-          <.tile_epistemic_ping tile_state={@tiles.epistemic} />
-          
-    <!-- Tile B: LLM Call Trace -->
-          <.tile_llm_trace tile_state={@tiles.llm_trace} />
-          
-    <!-- Tile C: Blackboard Peek -->
-          <.tile_blackboard_peek tile_state={@tiles.blackboard} />
-          
-    <!-- Tile D: Entity → Signal -->
-          <.tile_entity_signal tile_state={@tiles.entity_signal} />
-          
-    <!-- Tile E: Tenant Quota Check -->
-          <.tile_tenant_quota tile_state={@tiles.tenant_quota} />
-          
-    <!-- Tile F: Replay Proof -->
-          <.tile_replay_proof tile_state={@tiles.replay} />
-          
-    <!-- Tile G: Meilisearch Query -->
-          <.tile_meilisearch_query tile_state={@tiles.meilisearch} />
-          
-    <!-- Tile H: System Health -->
-          <.tile_system_health tile_state={@tiles.system_health} />
-          
-    <!-- Tile I: Audit Trail -->
-          <.tile_audit_trail tile_state={@tiles.audit_trail} />
-          
-    <!-- Tile J: Visitor Intelligence -->
-          <.tile_visitor_intelligence
-            tile_state={@tiles.visitor_intelligence}
-            visitor_connections={@visitor_connections}
-            recent_visitors={@recent_visitors}
-          />
-
-          <%!-- Tile K: Agent & Command Executor --%>
-          <div class="bg-white/[0.03] rounded-xl border border-white/10 p-6 hover:border-indigo-500/30 transition-colors group">
-            <div class="flex items-center justify-between mb-4">
-              <div class="flex items-center gap-3">
-                <span class="w-10 h-10 bg-indigo-500/20 rounded-lg flex items-center justify-center">
-                  <.icon name="hero-play" class="w-5 h-5 text-indigo-400" />
-                </span>
-                <div>
-                  <h3 class="font-semibold text-white group-hover:text-indigo-300 transition-colors">
-                    Agent & Command Executor
-                  </h3>
-                  <p class="text-xs text-gray-500">Interactive AIAD execution</p>
-                </div>
-              </div>
-            </div>
-            <p class="text-sm text-gray-400 mb-4">
-              Browse, search, and execute 400+ agents and 210+ commands interactively with real-time results.
-            </p>
-            <.link
-              navigate="/labs/executor"
-              class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition-colors"
-            >
-              <.icon name="hero-arrow-right" class="w-4 h-4" /> Launch Executor
-            </.link>
-          </div>
-        </div>
       </div>
+
+      <!-- Unified Results Section -->
+      <.unified_results_section tiles={@tiles} visitor_connections={@visitor_connections} recent_visitors={@recent_visitors} />
       
     <!-- DD Investigation Panel (shown when navigated from DD case) -->
       <%= if @dd_case do %>
@@ -979,6 +998,705 @@ defmodule PrismaticWeb.Labs.IndexLive do
     </div>
     """
   end
+
+  # Unified Control Panel Components
+  defp unified_control_panel(assigns) do
+    ~H"""
+    <div class="sticky top-0 z-50 bg-gray-950/95 backdrop-blur-sm border-b border-white/5" id="unified-control-panel">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- Mobile Controls Toggle (< lg) -->
+        <div class="lg:hidden py-4">
+          <button
+            phx-click="toggle_mobile_controls"
+            class="w-full flex items-center justify-between text-white py-2 px-4 bg-white/[0.03] rounded-lg hover:bg-white/5 transition-colors"
+          >
+            <div class="flex items-center gap-2">
+              <.icon name="hero-beaker" class="w-5 h-5 text-indigo-400" />
+              <span class="font-medium">Lab Controls</span>
+            </div>
+            <.icon name={if @mobile_expanded, do: "hero-chevron-up", else: "hero-chevron-down"} class="w-4 h-4" />
+          </button>
+
+          <%= if @mobile_expanded do %>
+            <div class="mt-4 space-y-4">
+              <.mobile_control_functions active_tab={@active_tab} tiles={@tiles} />
+            </div>
+          <% end %>
+        </div>
+
+        <!-- Desktop Control Panel (≥ lg) -->
+        <div class="hidden lg:block py-6">
+          <!-- Tab Navigation -->
+          <div class="flex space-x-1 mb-6">
+            <.control_tab_button
+              name="core"
+              active={@active_tab == "core"}
+              label="Core Functions"
+              icon="hero-beaker"
+              color="purple"
+            />
+            <.control_tab_button
+              name="intelligence"
+              active={@active_tab == "intelligence"}
+              label="Intelligence"
+              icon="hero-eye"
+              color="cyan"
+            />
+            <.control_tab_button
+              name="data"
+              active={@active_tab == "data"}
+              label="Data Operations"
+              icon="hero-database"
+              color="green"
+            />
+            <.control_tab_button
+              name="system"
+              active={@active_tab == "system"}
+              label="System Health"
+              icon="hero-cpu-chip"
+              color="amber"
+            />
+          </div>
+
+          <!-- Active Tab Content -->
+          <div class="mb-6">
+            <%= case @active_tab do %>
+              <% "core" -> %>
+                <.control_tab_core tiles={@tiles} />
+              <% "intelligence" -> %>
+                <.control_tab_intelligence tiles={@tiles} />
+              <% "data" -> %>
+                <.control_tab_data tiles={@tiles} />
+              <% "system" -> %>
+                <.control_tab_system tiles={@tiles} />
+            <% end %>
+          </div>
+
+          <!-- Execution Status Bar -->
+          <.execution_status_bar tiles={@tiles} />
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp control_tab_button(assigns) do
+    active_classes = if assigns.active, do: "bg-#{assigns.color}-600 text-white shadow-lg", else: "text-gray-400 hover:text-white hover:bg-white/5"
+
+    assigns = Map.put(assigns, :active_classes, active_classes)
+
+    ~H"""
+    <button
+      phx-click="switch_control_tab"
+      phx-value-tab={@name}
+      class={"px-4 py-2 rounded-lg text-sm font-medium transition-colors #{@active_classes}"}
+    >
+      <div class="flex items-center gap-2">
+        <.icon name={@icon} class="w-4 h-4" />
+        <span class="hidden sm:inline">{@label}</span>
+      </div>
+    </button>
+    """
+  end
+
+  defp control_tab_core(assigns) do
+    ~H"""
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Epistemic Ping -->
+      <.control_function_card
+        title="Epistemic Ping"
+        icon="hero-beaker"
+        color="purple"
+        function="epistemic_ping"
+        tile_state={@tiles.epistemic}
+      >
+        <form phx-submit="unified_execute" phx-value-function="epistemic_ping" class="space-y-3">
+          <textarea
+            name="claim"
+            placeholder="Enter claim to evaluate..."
+            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            rows="2"
+            required
+          ></textarea>
+          <.control_submit_button loading={@tiles.epistemic.loading} color="purple">
+            Ping
+          </.control_submit_button>
+        </form>
+      </.control_function_card>
+
+      <!-- LLM Trace -->
+      <.control_function_card
+        title="LLM Trace"
+        icon="hero-cpu-chip"
+        color="blue"
+        function="llm_trace"
+        tile_state={@tiles.llm_trace}
+      >
+        <form phx-submit="unified_execute" phx-value-function="llm_trace" class="space-y-3">
+          <input
+            type="text"
+            name="prompt"
+            placeholder="Short prompt..."
+            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            required
+          />
+          <.control_submit_button loading={@tiles.llm_trace.loading} color="blue">
+            Trace
+          </.control_submit_button>
+        </form>
+      </.control_function_card>
+
+      <!-- Entity Signal -->
+      <.control_function_card
+        title="Entity Signal"
+        icon="hero-magnifying-glass"
+        color="indigo"
+        function="entity_signal"
+        tile_state={@tiles.entity_signal}
+      >
+        <form phx-submit="unified_execute" phx-value-function="entity_signal" class="space-y-3">
+          <input
+            type="text"
+            name="entity"
+            placeholder="Entity name..."
+            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            required
+          />
+          <.control_submit_button loading={@tiles.entity_signal.loading} color="indigo">
+            Classify
+          </.control_submit_button>
+        </form>
+      </.control_function_card>
+
+      <!-- Blackboard Peek -->
+      <.control_function_card
+        title="Blackboard Peek"
+        icon="hero-rectangle-stack"
+        color="violet"
+        function="blackboard_peek"
+        tile_state={@tiles.blackboard}
+      >
+        <form phx-submit="unified_execute" phx-value-function="blackboard_peek" class="space-y-3">
+          <input
+            type="text"
+            name="frame_id"
+            placeholder="Frame ID..."
+            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-2 focus:ring-violet-500 focus:border-transparent"
+            required
+          />
+          <.control_submit_button loading={@tiles.blackboard.loading} color="violet">
+            Peek
+          </.control_submit_button>
+        </form>
+      </.control_function_card>
+    </div>
+    """
+  end
+
+  defp control_tab_intelligence(assigns) do
+    ~H"""
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Visitor Intelligence -->
+      <.control_function_card
+        title="Visitor Intelligence"
+        icon="hero-eye"
+        color="cyan"
+        function="visitor_intelligence"
+        tile_state={@tiles.visitor_intelligence}
+      >
+        <form phx-submit="unified_execute" phx-value-function="visitor_intelligence" class="space-y-3">
+          <select
+            name="action"
+            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+            required
+          >
+            <option value="">Select action...</option>
+            <option value="get_stats">Get Statistics</option>
+            <option value="get_connections">Active Connections</option>
+            <option value="get_recent">Recent Visitors</option>
+          </select>
+          <.control_submit_button loading={@tiles.visitor_intelligence.loading} color="cyan">
+            Execute
+          </.control_submit_button>
+        </form>
+      </.control_function_card>
+
+      <!-- Audit Trail -->
+      <.control_function_card
+        title="Audit Trail"
+        icon="hero-document-text"
+        color="teal"
+        function="audit_trail"
+        tile_state={@tiles.audit_trail}
+      >
+        <form phx-submit="unified_execute" phx-value-function="audit_trail" class="space-y-3">
+          <input
+            type="text"
+            name="query"
+            placeholder="Search audit events..."
+            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+            required
+          />
+          <.control_submit_button loading={@tiles.audit_trail.loading} color="teal">
+            Search
+          </.control_submit_button>
+        </form>
+      </.control_function_card>
+    </div>
+    """
+  end
+
+  defp control_tab_data(assigns) do
+    ~H"""
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Meilisearch Query -->
+      <.control_function_card
+        title="Meilisearch Query"
+        icon="hero-database"
+        color="green"
+        function="meilisearch_query"
+        tile_state={@tiles.meilisearch}
+      >
+        <form phx-submit="unified_execute" phx-value-function="meilisearch_query" class="space-y-3">
+          <input
+            type="text"
+            name="query"
+            placeholder="Search query..."
+            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            required
+          />
+          <.control_submit_button loading={@tiles.meilisearch.loading} color="green">
+            Search
+          </.control_submit_button>
+        </form>
+      </.control_function_card>
+
+      <!-- Tenant Quota -->
+      <.control_function_card
+        title="Tenant Quota"
+        icon="hero-scale"
+        color="emerald"
+        function="tenant_quota"
+        tile_state={@tiles.tenant_quota}
+      >
+        <form phx-submit="unified_execute" phx-value-function="tenant_quota" class="space-y-3">
+          <input
+            type="text"
+            name="tenant_id"
+            placeholder="Tenant ID..."
+            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+            required
+          />
+          <.control_submit_button loading={@tiles.tenant_quota.loading} color="emerald">
+            Check
+          </.control_submit_button>
+        </form>
+      </.control_function_card>
+
+      <!-- Replay Proof -->
+      <.control_function_card
+        title="Replay Proof"
+        icon="hero-arrow-path"
+        color="lime"
+        function="replay_proof"
+        tile_state={@tiles.replay}
+      >
+        <form phx-submit="unified_execute" phx-value-function="replay_proof" class="space-y-3">
+          <input
+            type="text"
+            name="operation_id"
+            placeholder="Operation ID..."
+            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+            required
+          />
+          <.control_submit_button loading={@tiles.replay.loading} color="lime">
+            Verify
+          </.control_submit_button>
+        </form>
+      </.control_function_card>
+    </div>
+    """
+  end
+
+  defp control_tab_system(assigns) do
+    ~H"""
+    <div class="grid grid-cols-1 lg:grid-cols-1 gap-4">
+      <!-- System Health -->
+      <.control_function_card
+        title="System Health"
+        icon="hero-cpu-chip"
+        color="amber"
+        function="system_health"
+        tile_state={@tiles.system_health}
+      >
+        <form phx-submit="unified_execute" phx-value-function="system_health" class="space-y-3">
+          <div class="text-sm text-gray-400 mb-2">
+            Monitor system resources and health metrics
+          </div>
+          <.control_submit_button loading={@tiles.system_health.loading} color="amber">
+            Check Health
+          </.control_submit_button>
+        </form>
+      </.control_function_card>
+    </div>
+    """
+  end
+
+  defp control_function_card(assigns) do
+    ~H"""
+    <div class="bg-white/[0.03] rounded-lg p-4 border border-white/10 hover:border-white/20 transition-colors">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <div class={"w-8 h-8 bg-#{@color}-500/10 rounded-lg flex items-center justify-center"}>
+            <.icon name={@icon} class={"w-4 h-4 text-#{@color}-400"} />
+          </div>
+          <h4 class="font-medium text-white">{@title}</h4>
+        </div>
+        <.loading_indicator loading={@tile_state.loading} />
+      </div>
+
+      <%= render_slot(@inner_block) %>
+    </div>
+    """
+  end
+
+  defp control_submit_button(assigns) do
+    ~H"""
+    <button
+      type="submit"
+      disabled={@loading}
+      class={"w-full bg-#{@color}-600 hover:bg-#{@color}-700 text-white font-medium py-2 px-4 rounded-md text-sm disabled:opacity-50 transition-colors"}
+    >
+      <%= if @loading do %>
+        <div class="flex items-center justify-center gap-2">
+          <div class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+          <span>Processing...</span>
+        </div>
+      <% else %>
+        <%= render_slot(@inner_block) %>
+      <% end %>
+    </button>
+    """
+  end
+
+  defp execution_status_bar(assigns) do
+    active_count = count_active_operations(assigns.tiles)
+    assigns = Map.put(assigns, :active_count, active_count)
+
+    ~H"""
+    <div class="border-t border-white/10 pt-4">
+      <div class="flex items-center justify-between text-sm">
+        <div class="flex items-center space-x-4 text-gray-400">
+          <span>Active operations: <span class="text-white font-medium">{@active_count}</span></span>
+          <span>Last update: <span class="text-white">just now</span></span>
+        </div>
+
+        <div class="flex items-center space-x-3">
+          <div class="flex space-x-1">
+            <%= for i <- 1..5 do %>
+              <div class={"w-2 h-2 rounded-full #{if i <= @active_count, do: "bg-indigo-500", else: "bg-white/10"}"}>
+              </div>
+            <% end %>
+          </div>
+          <button
+            phx-click="clear_all_operations"
+            class="text-gray-400 hover:text-white text-xs transition-colors"
+          >
+            Clear All
+          </button>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp unified_results_section(assigns) do
+    ~H"""
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" id="unified-results">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold text-white">Live Results</h2>
+        <div class="flex items-center space-x-4">
+          <.result_filter_toggle />
+          <span class="text-sm text-gray-400">
+            {count_results(@tiles)} results
+          </span>
+        </div>
+      </div>
+
+      <!-- Results Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+        <%= for {tile_key, tile_state} <- @tiles do %>
+          <%= if tile_state.result || tile_state.error do %>
+            <.result_card
+              title={tile_title(tile_key)}
+              tile_key={tile_key}
+              tile_state={tile_state}
+              color={tile_color(tile_key)}
+              visitor_connections={@visitor_connections}
+              recent_visitors={@recent_visitors}
+            />
+          <% end %>
+        <% end %>
+      </div>
+
+      <!-- Empty State -->
+      <%= if count_results(@tiles) == 0 do %>
+        <.empty_results_state />
+      <% end %>
+    </div>
+    """
+  end
+
+  defp result_card(assigns) do
+    ~H"""
+    <div class={"bg-white/[0.03] rounded-xl border border-#{@color}-500/20 p-6"}>
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <div class={"w-8 h-8 bg-#{@color}-500/10 rounded-lg flex items-center justify-center"}>
+            <.icon name={tile_icon(@tile_key)} class={"w-4 h-4 text-#{@color}-400"} />
+          </div>
+          <h3 class="font-semibold text-white">{@title}</h3>
+        </div>
+        <%= if @tile_state.error do %>
+          <div class="w-2 h-2 bg-red-500 rounded-full" title="Error"></div>
+        <% else %>
+          <div class="w-2 h-2 bg-green-500 rounded-full" title="Success"></div>
+        <% end %>
+      </div>
+
+      <!-- Result Content -->
+      <div class="text-sm">
+        <%= if @tile_state.error do %>
+          <div class="bg-red-500/10 border border-red-500/20 rounded-lg p-3">
+            <div class="text-red-400 font-medium mb-1">Error</div>
+            <div class="text-red-300">{@tile_state.error}</div>
+          </div>
+        <% else %>
+          <div class="bg-white/[0.03] rounded-lg p-3">
+            <%= case @tile_key do %>
+              <% :visitor_intelligence -> %>
+                <.visitor_intelligence_result
+                  result={@tile_state.result}
+                  visitor_connections={@visitor_connections}
+                  recent_visitors={@recent_visitors}
+                />
+              <% _ -> %>
+                <.generic_result_display result={@tile_state.result} />
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+    """
+  end
+
+  defp generic_result_display(assigns) do
+    ~H"""
+    <%= cond do %>
+      <% is_map(@result) -> %>
+        <div class="space-y-2">
+          <%= for {key, value} <- @result do %>
+            <div class="flex justify-between">
+              <span class="text-gray-400">{humanize(key)}:</span>
+              <span class="text-white font-medium">{format_value(value)}</span>
+            </div>
+          <% end %>
+        </div>
+      <% is_binary(@result) -> %>
+        <div class="text-gray-300">{@result}</div>
+      <% true -> %>
+        <div class="text-gray-300">{inspect(@result)}</div>
+    <% end %>
+    """
+  end
+
+  defp visitor_intelligence_result(assigns) do
+    ~H"""
+    <%= if Map.get(@result, :stats) do %>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="text-center">
+          <div class="text-xs text-gray-400 mb-1">Sessions</div>
+          <div class="text-lg font-bold text-cyan-400">
+            {get_in(@result, [:stats, :active_sessions]) || 0}
+          </div>
+        </div>
+        <div class="text-center">
+          <div class="text-xs text-gray-400 mb-1">Visitors</div>
+          <div class="text-lg font-bold text-cyan-400">
+            {get_in(@result, [:stats, :total_visitors]) || 0}
+          </div>
+        </div>
+      </div>
+    <% else %>
+      <.generic_result_display result={@result} />
+    <% end %>
+    """
+  end
+
+  defp empty_results_state(assigns) do
+    ~H"""
+    <div class="text-center py-12">
+      <div class="w-16 h-16 bg-white/[0.03] rounded-xl flex items-center justify-center mx-auto mb-4">
+        <.icon name="hero-beaker" class="w-8 h-8 text-gray-400" />
+      </div>
+      <h3 class="text-lg font-medium text-white mb-2">No results yet</h3>
+      <p class="text-gray-400 max-w-sm mx-auto">
+        Use the control panel above to execute functions and see live results from backend systems.
+      </p>
+    </div>
+    """
+  end
+
+  defp result_filter_toggle(assigns) do
+    ~H"""
+    <div class="flex items-center space-x-2">
+      <button class="text-sm text-gray-400 hover:text-white transition-colors">
+        Show Errors Only
+      </button>
+    </div>
+    """
+  end
+
+  defp loading_indicator(assigns) do
+    ~H"""
+    <%= if @loading do %>
+      <div class="w-4 h-4 border-2 border-gray-600 border-t-white rounded-full animate-spin"></div>
+    <% end %>
+    """
+  end
+
+  defp mobile_control_functions(assigns) do
+    ~H"""
+    <div class="space-y-3">
+      <!-- Simplified mobile forms based on active tab -->
+      <%= case @active_tab do %>
+        <% "core" -> %>
+          <.mobile_function_form title="Epistemic Ping" function="epistemic_ping" tiles={@tiles} />
+          <.mobile_function_form title="LLM Trace" function="llm_trace" tiles={@tiles} />
+        <% "intelligence" -> %>
+          <.mobile_function_form title="Visitor Intelligence" function="visitor_intelligence" tiles={@tiles} />
+        <% "data" -> %>
+          <.mobile_function_form title="Meilisearch Query" function="meilisearch_query" tiles={@tiles} />
+        <% "system" -> %>
+          <.mobile_function_form title="System Health" function="system_health" tiles={@tiles} />
+      <% end %>
+    </div>
+    """
+  end
+
+  defp mobile_function_form(assigns) do
+    tile_state = Map.get(assigns.tiles, String.to_atom(assigns.function), %{loading: false})
+    assigns = Map.put(assigns, :tile_state, tile_state)
+
+    ~H"""
+    <div class="bg-white/[0.03] rounded-lg p-3">
+      <h4 class="font-medium text-white mb-2">{@title}</h4>
+      <form phx-submit="unified_execute" phx-value-function={@function} class="space-y-2">
+        <%= case @function do %>
+          <% "epistemic_ping" -> %>
+            <textarea name="claim" placeholder="Claim..." class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2" rows="2" required></textarea>
+          <% "llm_trace" -> %>
+            <input type="text" name="prompt" placeholder="Prompt..." class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2" required />
+          <% "visitor_intelligence" -> %>
+            <select name="action" class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2" required>
+              <option value="">Select action...</option>
+              <option value="get_stats">Statistics</option>
+              <option value="get_connections">Connections</option>
+            </select>
+          <% "meilisearch_query" -> %>
+            <input type="text" name="query" placeholder="Search..." class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2" required />
+          <% "system_health" -> %>
+            <div class="text-xs text-gray-400">System health check</div>
+        <% end %>
+        <button
+          type="submit"
+          disabled={@tile_state.loading}
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-3 rounded-md text-sm disabled:opacity-50"
+        >
+          <%= if @tile_state.loading, do: "Processing...", else: "Execute" %>
+        </button>
+      </form>
+    </div>
+    """
+  end
+
+  # Helper functions for the unified control panel
+  defp count_active_operations(tiles) do
+    tiles
+    |> Enum.count(fn {_key, state} -> Map.get(state, :loading, false) end)
+  end
+
+  defp count_results(tiles) do
+    tiles
+    |> Enum.count(fn {_key, state} ->
+      Map.get(state, :result) != nil || Map.get(state, :error) != nil
+    end)
+  end
+
+  defp tile_title(key) do
+    case key do
+      :epistemic -> "Epistemic Ping"
+      :llm_trace -> "LLM Trace"
+      :blackboard -> "Blackboard Peek"
+      :entity_signal -> "Entity Signal"
+      :tenant_quota -> "Tenant Quota"
+      :replay -> "Replay Proof"
+      :meilisearch -> "Meilisearch Query"
+      :system_health -> "System Health"
+      :audit_trail -> "Audit Trail"
+      :visitor_intelligence -> "Visitor Intelligence"
+      :dd_investigation -> "DD Investigation"
+      _ -> humanize(key)
+    end
+  end
+
+  defp tile_color(key) do
+    case key do
+      :epistemic -> "purple"
+      :llm_trace -> "blue"
+      :blackboard -> "violet"
+      :entity_signal -> "indigo"
+      :tenant_quota -> "emerald"
+      :replay -> "lime"
+      :meilisearch -> "green"
+      :system_health -> "amber"
+      :audit_trail -> "teal"
+      :visitor_intelligence -> "cyan"
+      :dd_investigation -> "orange"
+      _ -> "gray"
+    end
+  end
+
+  defp tile_icon(key) do
+    case key do
+      :epistemic -> "hero-beaker"
+      :llm_trace -> "hero-cpu-chip"
+      :blackboard -> "hero-rectangle-stack"
+      :entity_signal -> "hero-magnifying-glass"
+      :tenant_quota -> "hero-scale"
+      :replay -> "hero-arrow-path"
+      :meilisearch -> "hero-database"
+      :system_health -> "hero-cpu-chip"
+      :audit_trail -> "hero-document-text"
+      :visitor_intelligence -> "hero-eye"
+      :dd_investigation -> "hero-magnifying-glass"
+      _ -> "hero-square-3-stack-3d"
+    end
+  end
+
+  defp humanize(atom_or_string) do
+    atom_or_string
+    |> to_string()
+    |> String.replace("_", " ")
+    |> String.split()
+    |> Enum.map(&String.capitalize/1)
+    |> Enum.join(" ")
+  end
+
+  defp format_value(value) when is_number(value), do: Number.Delimit.number_to_delimited(value, precision: 2)
+  defp format_value(value) when is_binary(value), do: value
+  defp format_value(value), do: inspect(value)
 
   # Helper functions for real stats and async loading
   defp get_real_stats do

@@ -31,6 +31,7 @@ defmodule PrismaticWeb.CoreComponents do
 
   alias Phoenix.HTML.FormField
   alias Phoenix.LiveView.JS
+  alias PrismaticCodeComponents.CodeBlock
 
   @doc """
   Renders flash notices.
@@ -797,5 +798,27 @@ defmodule PrismaticWeb.CoreComponents do
     |> JS.hide(to: "##{id}", transition: {"block", "block", "hidden"})
     |> JS.remove_class("overflow-hidden", to: "body")
     |> JS.pop_focus()
+  end
+
+  @doc """
+  Renders a syntax-highlighted code block with enhanced features.
+
+  This is a wrapper around PrismaticCodeComponents.CodeBlock that provides
+  unified syntax highlighting, copy-to-clipboard, line numbers, and themes
+  across both static and dynamic contexts.
+
+  ## Examples
+
+      <.code_block language="elixir" code={@generated_code} />
+
+      <.code_block
+        language="typescript"
+        code={@api_code}
+        features={[:copy, :line_numbers, :badge]}
+        theme="github-dark"
+      />
+  """
+  def code_block(assigns) do
+    CodeBlock.prismatic_code_block(assigns)
   end
 end

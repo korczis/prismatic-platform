@@ -53,6 +53,12 @@ defmodule PrismaticWeb.Application do
         # Initialize Ops subsystem ETS tables
         PrismaticWeb.Ops.CommandBroker.init()
         PrismaticWeb.Ops.AuditStore.init()
+
+        # Initialize SDK Playground ETS tables
+        create_ets_table(:websocket_connections)
+        create_ets_table(:circuit_breakers)
+        create_ets_table(:request_history)
+        create_ets_table(:oauth_states)
       end
 
       children =
@@ -189,6 +195,10 @@ defmodule PrismaticWeb.Application do
               PrismaticWeb.Contexts.AgentExecutionHistory,
               # Agent Workflow Executor - Orchestrates multi-agent DD workflows
               PrismaticWeb.Contexts.AgentWorkflowExecutor,
+              # SDK Playground Components - Interactive API testing environment
+              PrismaticWeb.SdkPlaygroundLive.WebSocketManager,
+              PrismaticWeb.SdkPlaygroundLive.CircuitBreakerMonitor,
+              PrismaticWeb.SdkPlaygroundLive.PerformanceTracker,
               # Start to serve requests, typically the last entry
               PrismaticWeb.Endpoint
             ]
