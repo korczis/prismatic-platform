@@ -542,6 +542,91 @@
       </ul>
     </div>
 
+    <%!-- DEVELOPER TOOLS --%>
+    <div class="mb-4">
+      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+        Developer Tools
+      </span>
+      <ul class="mt-2 space-y-1">
+        <%!-- Developer Tools with sub-items --%>
+        <li>
+          <button
+            type="button"
+            class={
+              sidebar_collapse_button_classes(assigns, ["/dev", "/sdk"], [
+                :dev_docs,
+                :dev_tests,
+                :dev_benchmarks,
+                :sdk_playground
+              ])
+            }
+            aria-controls="sidebar-dev-submenu"
+            data-collapse-toggle="sidebar-dev-submenu"
+          >
+            <.icon name="hero-wrench-screwdriver" class="w-5 h-5" />
+            <span class="flex-1 ms-3 text-left whitespace-nowrap">Development</span>
+            <svg class="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 10 6">
+              <path
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="m1 1 4 4 4-4"
+              />
+            </svg>
+          </button>
+          <ul
+            id="sidebar-dev-submenu"
+            class={
+              sidebar_submenu_classes(assigns, ["/dev", "/sdk"], [
+                :dev_docs,
+                :dev_tests,
+                :dev_benchmarks,
+                :sdk_playground
+              ])
+            }
+          >
+            <li>
+              <.link
+                navigate="/dev/docs"
+                class={sidebar_sublink_classes(assigns, "/dev/docs", [:dev_docs])}
+              >
+                <.icon name="hero-book-open" class="w-4 h-4 me-2" />
+                ExDocs
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/dev/tests"
+                class={sidebar_sublink_classes(assigns, "/dev/tests", [:dev_tests])}
+              >
+                <.icon name="hero-beaker" class="w-4 h-4 me-2" />
+                Test Dashboard
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/dev/benchmarks"
+                class={sidebar_sublink_classes(assigns, "/dev/benchmarks", [:dev_benchmarks])}
+              >
+                <.icon name="hero-chart-bar" class="w-4 h-4 me-2" />
+                Performance
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/sdk/playground"
+                class={sidebar_sublink_classes(assigns, "/sdk/playground", [:sdk_playground])}
+              >
+                <.icon name="hero-play" class="w-4 h-4 me-2" />
+                SDK Playground
+              </.link>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
     <%!-- MONITORING --%>
     <div class="mb-4">
       <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
