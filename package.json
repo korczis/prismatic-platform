@@ -1,0 +1,88 @@
+{
+  "name": "prismatic-platform",
+  "version": "0.3.0",
+  "description": "AI-Assisted Development Platform - Living Intelligence System for autonomous software development with multi-agent orchestration, OSINT capabilities, and self-evolving architecture.",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "release": "semantic-release",
+    "release:dry-run": "semantic-release --dry-run",
+    "release:debug": "SEMANTIC_RELEASE_DEBUG=true semantic-release --dry-run",
+    "version:check": "node scripts/semantic-release-elixir.js",
+    "version:update": "node scripts/semantic-release-elixir.js update-version",
+    "postinstall": "chmod +x scripts/*.sh scripts/*.js",
+    "lint": "eslint scripts/*.js --fix",
+    "test:release": "npm run release:dry-run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://gitlab.com/korczis/prismatic-platform.git"
+  },
+  "author": {
+    "name": "Tomáš Korcak",
+    "email": "korczis@gmail.com",
+    "url": "https://github.com/korczis"
+  },
+  "license": "GHL",
+  "homepage": "https://korczis.github.io/prismatic-promo",
+  "bugs": {
+    "url": "https://gitlab.com/korczis/prismatic-platform/-/issues"
+  },
+  "keywords": [
+    "ai",
+    "artificial-intelligence",
+    "elixir",
+    "phoenix",
+    "liveview",
+    "osint",
+    "automation",
+    "multi-agent",
+    "intelligence",
+    "platform",
+    "self-evolving",
+    "aiad",
+    "czech-republic",
+    "semantic-release",
+    "continuous-deployment"
+  ],
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
+  "devDependencies": {
+    "@semantic-release/changelog": "^6.0.3",
+    "@semantic-release/commit-analyzer": "^11.1.0",
+    "@semantic-release/exec": "^6.0.3",
+    "@semantic-release/git": "^10.0.1",
+    "@semantic-release/gitlab": "^12.1.0",
+    "@semantic-release/release-notes-generator": "^12.1.0",
+    "conventional-changelog-conventionalcommits": "^7.0.2",
+    "eslint": "^8.57.0",
+    "glob": "^10.3.10",
+    "semantic-release": "^22.0.12"
+  },
+  "dependencies": {},
+  "eslintConfig": {
+    "env": {
+      "node": true,
+      "es2022": true
+    },
+    "parserOptions": {
+      "ecmaVersion": "latest",
+      "sourceType": "commonjs"
+    },
+    "rules": {
+      "no-console": "off",
+      "no-unused-vars": "error",
+      "prefer-const": "error",
+      "no-var": "error"
+    }
+  },
+  "release": {
+    "extends": "./.releaserc.js"
+  },
+  "funding": {
+    "type": "individual",
+    "url": "https://github.com/sponsors/korczis"
+  }
+}
