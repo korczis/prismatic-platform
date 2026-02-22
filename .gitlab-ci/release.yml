@@ -121,11 +121,14 @@ version:release:
   image: node:${NODE_VERSION}-alpine
   <<: *cache_pull_template
   rules:
-    # Only run on main/master after successful quality gates
+    # Disabled: replaced by release:auto-patch for always-patch behaviour.
+    # Trigger manually when semantic-release (conventional-commit-based) bump is needed.
     - if: $CI_COMMIT_BRANCH == "main"
-      when: on_success
+      when: manual
+      allow_failure: true
     - if: $CI_COMMIT_BRANCH == "master"
-      when: on_success
+      when: manual
+      allow_failure: true
     # Never run on merge requests
     - when: never
   needs:
@@ -287,6 +290,68 @@ version:release:
     when:
       - runner_system_failure
       - stuck_or_timeout_failure
+
+# =============================================================================
+# AUTO PATCH RELEASE (runs on every successful main build)
+# =============================================================================
+#
+# Bumps patch version on EVERY successful main branch pipeline:
+#   - Reads version from mix.exs, increments patch
+#   - Updates CHANGELOG.md with commits since last tag
+#   - Commits with "[skip ci]" → no infinite loop
+#   - Creates annotated vX.Y.Z tag
+#   - Pushes commit + tag via GITLAB_TOKEN
+#
+# REQUIRED CI VARIABLE: GITLAB_TOKEN (api + write_repository scopes)
+# =============================================================================
+
+release:auto-patch:
+  stage: deploy
+  image: elixir:1.17-slim
+  rules:
+    # Run on successful main/default branch pipelines only
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_MESSAGE =~ /\[skip ci\]/i'
+      when: never
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_MESSAGE =~ /\[ci skip\]/i'
+      when: never
+    - if: '$CI_COMMIT_TAG'
+      when: never
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
+    # Allow manual trigger from any branch for testing
+    - when: manual
+      allow_failure: true
+  needs:
+    - job: quality:ultra
+      artifacts: false
+    - job: test:unit
+      artifacts: false
+  before_script:
+    - apt-get update -qq && apt-get install -qq -y git python3 2>/dev/null
+    - git --version && python3 --version
+    - |
+      if [ -z "${GITLAB_TOKEN:-}" ]; then
+        echo "ERROR: GITLAB_TOKEN is not set - cannot push release commit"
+        exit 1
+      fi
+    # Fetch full history and tags so version detection and changelog work
+    - git fetch --unshallow --tags 2>/dev/null || git fetch --tags
+    - git checkout "$CI_COMMIT_BRANCH"
+  script:
+    - chmod +x scripts/auto-patch-release.sh
+    - bash scripts/auto-patch-release.sh
+  artifacts:
+    reports:
+      dotenv: release-info.env
+    paths:
+      - release-info.env
+      - CHANGELOG.md
+    expire_in: 7 days
+    when: on_success
+  environment:
+    name: release
+  interruptible: false
+  timeout: 10 minutes
 
 # =============================================================================
 # RELEASE DEPLOYMENT STAGE
