@@ -222,6 +222,14 @@ defmodule Prismatic.Labs do
           # No frames found - return empty but successful
           Logger.info("No frames found for session", session_id: session_id)
           {:ok, []}
+
+        {:error, reason} ->
+          Logger.warning("Blackboard get_session_frames failed",
+            session_id: session_id,
+            reason: reason
+          )
+
+          {:error, "Blackboard unavailable: #{inspect(reason)}"}
       end
     rescue
       e ->
@@ -1127,41 +1135,80 @@ defmodule Prismatic.Labs do
   end
 
   defp fetch_recent_audit_events(limit) do
-    # Fetch from multiple audit sources
-    base_events = [
-      %{
-        timestamp: DateTime.add(DateTime.utc_now(), -300, :second),
-        action: "user_login",
-        user: "admin@prismatic.io",
-        details: "Successful authentication from 192.168.1.100"
-      },
-      %{
-        timestamp: DateTime.add(DateTime.utc_now(), -180, :second),
-        action: "investigation_created",
-        user: "analyst@prismatic.io",
-        details: "New investigation: TargetCorp due diligence"
-      },
-      %{
-        timestamp: DateTime.add(DateTime.utc_now(), -120, :second),
-        action: "agent_deployed",
-        user: "system",
-        details: "OSINT agent deployed for domain analysis"
-      },
-      %{
-        timestamp: DateTime.add(DateTime.utc_now(), -75, :second),
-        action: "export_generated",
-        user: "analyst@prismatic.io",
-        details: "Investigation report exported as PDF"
-      },
-      %{
-        timestamp: DateTime.add(DateTime.utc_now(), -30, :second),
-        action: "system_backup",
-        user: "system",
-        details: "Automated database backup completed"
-      }
-    ]
+    # Query real audit events from labs_audit table via PrismaticLabs.Context
+    try do
+      module = Module.concat([PrismaticLabs, Context])
 
-    # Return requested number of events
-    Enum.take(base_events, limit)
+      if Code.ensure_loaded?(module) and function_exported?(module, :list_audit_events, 1) do
+        case apply(module, :list_audit_events, [limit]) do
+          {:ok, events} ->
+            Enum.map(events, fn event ->
+              %{
+                timestamp: Map.get(event, :inserted_at, DateTime.utc_now()),
+                action: Map.get(event, :action, "unknown"),
+                user: format_audit_user(event),
+                details: format_audit_details(event)
+              }
+            end)
+
+          _ ->
+            fetch_audit_from_repo(limit)
+        end
+      else
+        fetch_audit_from_repo(limit)
+      end
+    rescue
+      _ -> fetch_audit_from_repo(limit)
+    end
+  end
+
+  defp fetch_audit_from_repo(limit) do
+    # Direct Ecto query against labs_audit table
+    try do
+      import Ecto.Query, only: [from: 2]
+
+      rows =
+        from(a in "labs_audit",
+          select: %{
+            action: a.action,
+            inserted_at: a.inserted_at,
+            resource_type: a.resource_type,
+            metadata: a.metadata
+          },
+          order_by: [desc: a.inserted_at],
+          limit: ^limit
+        )
+        |> Repo.all()
+
+      Enum.map(rows, fn row ->
+        %{
+          timestamp: Map.get(row, :inserted_at, DateTime.utc_now()),
+          action: Map.get(row, :action, "unknown"),
+          user: "system",
+          details: "#{Map.get(row, :resource_type, "resource")} event"
+        }
+      end)
+    rescue
+      _ -> []
+    end
+  end
+
+  defp format_audit_user(event) do
+    cond do
+      is_binary(Map.get(event, :user_id)) -> "user:#{Map.get(event, :user_id)}"
+      true -> "system"
+    end
+  end
+
+  defp format_audit_details(event) do
+    metadata = Map.get(event, :metadata, %{})
+    resource_type = Map.get(event, :resource_type, "resource")
+    resource_id = Map.get(event, :resource_id)
+
+    if resource_id do
+      "#{resource_type} #{resource_id}: #{inspect(metadata)}"
+    else
+      "#{resource_type}: #{inspect(metadata)}"
+    end
   end
 end

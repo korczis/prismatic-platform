@@ -564,7 +564,7 @@ defmodule PrismaticWeb.VisitorChannel do
     %{
       visitor_id: socket.assigns.visitor_id,
       session_id: socket.assigns.session_id,
-      fingerprint_hash: socket.assigns[:fingerprint_hash],
+      fingerprint_hash: Map.get(socket.assigns, :fingerprint_hash),
       type: payload["type"] || "custom",
       data: payload["data"] || payload,
       timestamp: DateTime.truncate(DateTime.utc_now(), :second),

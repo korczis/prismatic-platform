@@ -161,7 +161,7 @@ defmodule AppAiDriftWeb.DashboardLive do
 
   defp metric_card(assigns) do
     color_classes =
-      case assigns[:color] do
+      case Map.get(assigns, :color) do
         "warning" -> "text-yellow-600 bg-yellow-50"
         "danger" -> "text-red-600 bg-red-50"
         "success" -> "text-green-600 bg-green-50"
@@ -185,7 +185,7 @@ defmodule AppAiDriftWeb.DashboardLive do
 
   defp card(assigns) do
     ~H"""
-    <div class={"bg-white rounded-lg shadow #{assigns[:class]}"}>
+    <div class={"bg-white rounded-lg shadow #{Map.get(assigns, :class, "")}"}>
       <div class="px-6 py-4 border-b border-gray-200">
         <h3 class="text-lg font-medium text-gray-900"><%= @title %></h3>
       </div>

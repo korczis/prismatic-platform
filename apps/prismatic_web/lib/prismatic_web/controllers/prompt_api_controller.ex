@@ -694,7 +694,7 @@ defmodule PrismaticWeb.PromptApiController do
   defp format_error(reason), do: inspect(reason)
 
   defp get_current_user(conn) do
-    conn.assigns[:current_user] || %{id: "anonymous", email: "anonymous@local"}
+    Map.get(conn.assigns, :current_user, %{id: "anonymous", email: "anonymous@local"})
   end
 
   defp parse_date_range(params) do

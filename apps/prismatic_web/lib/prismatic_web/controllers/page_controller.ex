@@ -16,7 +16,7 @@ defmodule PrismaticWeb.PageController do
   """
   @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def index(conn, _params) do
-    case conn.assigns[:current_user] do
+    case Map.get(conn.assigns, :current_user) do
       nil ->
         # Not logged in - redirect to login
         redirect(conn, to: "/auth/login")
@@ -42,7 +42,7 @@ defmodule PrismaticWeb.PageController do
   """
   @spec visitors_redirect(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def visitors_redirect(conn, _params) do
-    case conn.assigns[:current_user] do
+    case Map.get(conn.assigns, :current_user) do
       nil ->
         # Not logged in - redirect to login
         redirect(conn, to: "/auth/login")

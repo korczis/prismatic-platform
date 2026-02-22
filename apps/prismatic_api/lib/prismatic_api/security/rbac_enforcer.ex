@@ -369,9 +369,9 @@ defmodule PrismaticApi.Security.RBACEnforcer do
 
   defp build_context_from_conn(conn) do
     %{
-      user_id: conn.assigns[:current_user_id],
-      roles: conn.assigns[:user_roles] || [:viewer],
-      scopes: conn.assigns[:token_scopes] || [],
+      user_id: Map.get(conn.assigns, :current_user_id),
+      roles: Map.get(conn.assigns, :user_roles, [:viewer]),
+      scopes: Map.get(conn.assigns, :token_scopes, []),
       ip_address: get_client_ip(conn),
       request_path: conn.request_path
     }

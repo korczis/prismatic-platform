@@ -119,7 +119,7 @@ defmodule PrismaticApi.Realtime.SystemChannel do
 
   def handle_in("subscribe_metric", %{"metric" => metric_name}, socket) do
     subscribed_metrics =
-      MapSet.put(socket.assigns[:subscribed_metrics] || MapSet.new(), metric_name)
+      MapSet.put(Map.get(socket.assigns, :subscribed_metrics, MapSet.new()), metric_name)
 
     socket = assign(socket, :subscribed_metrics, subscribed_metrics)
     {:reply, {:ok, %{subscribed: metric_name}}, socket}
@@ -127,7 +127,7 @@ defmodule PrismaticApi.Realtime.SystemChannel do
 
   def handle_in("unsubscribe_metric", %{"metric" => metric_name}, socket) do
     subscribed_metrics =
-      MapSet.delete(socket.assigns[:subscribed_metrics] || MapSet.new(), metric_name)
+      MapSet.delete(Map.get(socket.assigns, :subscribed_metrics, MapSet.new()), metric_name)
 
     socket = assign(socket, :subscribed_metrics, subscribed_metrics)
     {:reply, {:ok, %{unsubscribed: metric_name}}, socket}
@@ -171,7 +171,9 @@ defmodule PrismaticApi.Realtime.SystemChannel do
   defp authorize_join(_subtopic, _socket), do: {:error, "unknown_topic"}
 
   defp authorized_for_admin?(socket) do
-    :admin in (socket.assigns[:user_context][:roles] || [])
+    user_context = Map.get(socket.assigns, :user_context, %{})
+    roles = Map.get(user_context, :roles, [])
+    :admin in roles
   end
 
   defp schedule_health_check do

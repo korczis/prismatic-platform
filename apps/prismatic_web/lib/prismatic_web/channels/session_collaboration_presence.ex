@@ -57,8 +57,8 @@ defmodule PrismaticWeb.SessionCollaborationPresence do
       Map.merge(
         %{
           user_id: user_id,
-          session_id: socket.assigns[:session_id],
-          name: socket.assigns[:user_name] || "Unknown User",
+          session_id: Map.get(socket.assigns, :session_id),
+          name: Map.get(socket.assigns, :user_name, "Unknown User"),
           joined_at: DateTime.truncate(DateTime.utc_now(), :second),
           online_at: System.system_time(:second),
           cursor_position: nil,

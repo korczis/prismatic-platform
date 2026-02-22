@@ -410,7 +410,7 @@ defmodule PrismaticWeb.ObservabilityController do
   end
 
   defp get_current_user_id(conn) do
-    case conn.assigns[:current_user] do
+    case Map.get(conn.assigns, :current_user) do
       %{id: id} -> id
       _ -> "api_user"
     end

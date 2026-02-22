@@ -81,7 +81,8 @@ defmodule PrismaticWeb.SdkPlaygroundLiveTest do
       PubSub.broadcast(Prismatic.PubSub, "api:endpoints", {:endpoint_updated, []})
 
       # Allow message to process
-      :timer.sleep(10)
+      Process.send_after(self(), :async_check, 10)
+      receive do :async_check -> :ok after 50 -> :timeout end
 
       # The view should still be alive and responsive
       assert render(view) =~ "SDK Playground"
@@ -604,7 +605,8 @@ defmodule PrismaticWeb.SdkPlaygroundLiveTest do
       send(view.pid, :refresh_endpoints)
 
       # Allow message to process
-      :timer.sleep(10)
+      Process.send_after(self(), :async_check, 10)
+      receive do :async_check -> :ok after 50 -> :timeout end
 
       # Endpoints should be updated (actual content depends on real endpoint discovery)
       endpoints = view.assigns.endpoints
@@ -619,7 +621,8 @@ defmodule PrismaticWeb.SdkPlaygroundLiveTest do
       send(view.pid, :update_metrics)
 
       # Allow message to process
-      :timer.sleep(10)
+      Process.send_after(self(), :async_check, 10)
+      receive do :async_check -> :ok after 50 -> :timeout end
 
       # Metrics should be updated
       assert is_map(view.assigns.performance_metrics)
@@ -643,7 +646,8 @@ defmodule PrismaticWeb.SdkPlaygroundLiveTest do
       send(view.pid, {:request_completed, {:ok, response_data}})
 
       # Allow message to process
-      :timer.sleep(10)
+      Process.send_after(self(), :async_check, 10)
+      receive do :async_check -> :ok after 50 -> :timeout end
 
       # Request should be completed successfully
       assert view.assigns.request_status == :success
@@ -665,7 +669,8 @@ defmodule PrismaticWeb.SdkPlaygroundLiveTest do
       send(view.pid, {:request_completed, {:error, error_data}})
 
       # Allow message to process
-      :timer.sleep(10)
+      Process.send_after(self(), :async_check, 10)
+      receive do :async_check -> :ok after 50 -> :timeout end
 
       # Request should be completed with error
       assert view.assigns.request_status == :error
@@ -680,7 +685,8 @@ defmodule PrismaticWeb.SdkPlaygroundLiveTest do
       send(view.pid, {:auth_test_completed, {:ok, auth_result}})
 
       # Allow message to process
-      :timer.sleep(10)
+      Process.send_after(self(), :async_check, 10)
+      receive do :async_check -> :ok after 50 -> :timeout end
 
       auth_config = view.assigns.auth_config
       assert auth_config.status == :valid
@@ -695,7 +701,8 @@ defmodule PrismaticWeb.SdkPlaygroundLiveTest do
       send(view.pid, {:auth_test_completed, {:error, error_result}})
 
       # Allow message to process
-      :timer.sleep(10)
+      Process.send_after(self(), :async_check, 10)
+      receive do :async_check -> :ok after 50 -> :timeout end
 
       auth_config = view.assigns.auth_config
       assert auth_config.status == :invalid
@@ -712,7 +719,8 @@ defmodule PrismaticWeb.SdkPlaygroundLiveTest do
       send(view.pid, {:endpoint_updated, new_endpoints})
 
       # Allow message to process
-      :timer.sleep(10)
+      Process.send_after(self(), :async_check, 10)
+      receive do :async_check -> :ok after 50 -> :timeout end
 
       assert view.assigns.endpoints == new_endpoints
     end
@@ -725,7 +733,8 @@ defmodule PrismaticWeb.SdkPlaygroundLiveTest do
       send(view.pid, {:performance_update, new_metrics})
 
       # Allow message to process
-      :timer.sleep(10)
+      Process.send_after(self(), :async_check, 10)
+      receive do :async_check -> :ok after 50 -> :timeout end
 
       assert view.assigns.performance_metrics == new_metrics
     end
@@ -738,7 +747,8 @@ defmodule PrismaticWeb.SdkPlaygroundLiveTest do
       send(view.pid, {:circuit_breaker_update, new_status})
 
       # Allow message to process
-      :timer.sleep(10)
+      Process.send_after(self(), :async_check, 10)
+      receive do :async_check -> :ok after 50 -> :timeout end
 
       assert view.assigns.circuit_breaker_status == new_status
     end
@@ -756,7 +766,8 @@ defmodule PrismaticWeb.SdkPlaygroundLiveTest do
       send(view.pid, {:websocket_message, "conn_123", message_content})
 
       # Allow message to process
-      :timer.sleep(10)
+      Process.send_after(self(), :async_check, 10)
+      receive do :async_check -> :ok after 50 -> :timeout end
 
       messages = view.assigns.websocket_messages
       assert length(messages) == 1
@@ -777,7 +788,8 @@ defmodule PrismaticWeb.SdkPlaygroundLiveTest do
       send(view.pid, {:websocket_message, "conn_456", "Different connection"})
 
       # Allow message to process
-      :timer.sleep(10)
+      Process.send_after(self(), :async_check, 10)
+      receive do :async_check -> :ok after 50 -> :timeout end
 
       # Messages should remain empty
       assert view.assigns.websocket_messages == []
@@ -794,7 +806,8 @@ defmodule PrismaticWeb.SdkPlaygroundLiveTest do
       send(view.pid, {:websocket_disconnected, "conn_123", "Connection lost"})
 
       # Allow message to process
-      :timer.sleep(10)
+      Process.send_after(self(), :async_check, 10)
+      receive do :async_check -> :ok after 50 -> :timeout end
 
       new_ws_status = view.assigns.websocket_status
       assert new_ws_status.status == :disconnected

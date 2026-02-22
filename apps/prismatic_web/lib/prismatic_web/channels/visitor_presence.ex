@@ -50,10 +50,10 @@ defmodule PrismaticWeb.VisitorPresence do
       Map.merge(
         %{
           visitor_id: visitor_id,
-          session_id: socket.assigns[:session_id],
-          fingerprint_hash: socket.assigns[:fingerprint_hash],
-          user_agent: socket.assigns[:user_agent],
-          client_ip: socket.assigns[:client_ip],
+          session_id: Map.get(socket.assigns, :session_id),
+          fingerprint_hash: Map.get(socket.assigns, :fingerprint_hash),
+          user_agent: Map.get(socket.assigns, :user_agent),
+          client_ip: Map.get(socket.assigns, :client_ip),
           joined_at: DateTime.truncate(DateTime.utc_now(), :second),
           online_at: System.system_time(:second)
         },

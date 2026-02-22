@@ -63,17 +63,23 @@ defmodule PrismaticWeb.Labs.SessionsLive do
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("stop_session", %{"session_id" => session_id}, socket) do
     socket =
-      socket
-      |> put_flash(:info, "Session stopped: #{session_id}")
-      |> update(:active_sessions, fn sessions ->
-        Enum.map(sessions, fn session ->
-          if session.id == session_id do
-            %{session | status: :stopped}
-          else
-            session
-          end
-        end)
-      end)
+      case PrismaticLabs.terminate_session(session_id, "manual_stop") do
+        :ok ->
+          socket
+          |> put_flash(:info, "Session stopped: #{session_id}")
+          |> update(:active_sessions, fn sessions ->
+            Enum.map(sessions, fn session ->
+              if session.id == session_id do
+                %{session | status: :stopped}
+              else
+                session
+              end
+            end)
+          end)
+
+        {:error, reason} ->
+          put_flash(socket, :error, "Failed to stop session: #{inspect(reason)}")
+      end
 
     {:noreply, socket}
   end
@@ -511,42 +517,56 @@ defmodule PrismaticWeb.Labs.SessionsLive do
   end
 
   defp load_lab_data(socket) do
-    # Mock lab data
-    lab_data = %{
-      id: socket.assigns.lab_id,
-      name: "Advanced OSINT Cognitive Model",
-      domain: "osint",
-      status: :active
-    }
+    lab_data =
+      case PrismaticLabs.get_session(socket.assigns.lab_id) do
+        {:ok, session_info} ->
+          session = session_info.session
+          config = session.config || %{}
+
+          %{
+            id: session.id,
+            name: config["name"] || "Untitled Lab",
+            domain: config["domain"] || "general",
+            status: String.to_atom(session.status)
+          }
+
+        {:error, _} ->
+          %{
+            id: socket.assigns.lab_id,
+            name: "Lab #{socket.assigns.lab_id}",
+            domain: "unknown",
+            status: :unknown
+          }
+      end
 
     assign(socket, :lab_data, lab_data)
   end
 
   defp load_sessions(socket) do
-    active_sessions = [
-      %{
-        id: "session_001",
-        experiment_name: "OSINT Entity Recognition Training",
-        experiment_type: "training",
-        status: :running,
-        started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-3600, :second),
-        progress: 65,
-        cpu_usage: 78,
-        memory_usage: 45,
-        eta_minutes: 45
-      },
-      %{
-        id: "session_002",
-        experiment_name: "Model Evaluation Run",
-        experiment_type: "evaluation",
-        status: :running,
-        started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-1800, :second),
-        progress: 30,
-        cpu_usage: 45,
-        memory_usage: 32,
-        eta_minutes: 90
-      }
-    ]
+    active_sessions =
+      PrismaticLabs.list_active_sessions()
+      |> Enum.filter(fn s ->
+        session = s.session
+        session.id == socket.assigns.lab_id or
+          Map.get(s, :session_id) == socket.assigns.lab_id
+      end)
+      |> Enum.map(fn s ->
+        session = s.session
+        config = session.config || %{}
+        usage = PrismaticLabs.get_resource_usage(Map.get(s, :sandbox_pid))
+
+        %{
+          id: session.id,
+          experiment_name: config["name"] || "Session #{session.id}",
+          experiment_type: config["experiment_type"] || session.lab_type,
+          status: String.to_atom(session.status),
+          started_at: session.started_at,
+          progress: 0,
+          cpu_usage: Map.get(usage, :cpu_percent, 0) |> trunc(),
+          memory_usage: Map.get(usage, :memory_bytes, 0) |> div(1024 * 1024),
+          eta_minutes: 0
+        }
+      end)
 
     socket
     |> assign(:active_sessions, active_sessions)

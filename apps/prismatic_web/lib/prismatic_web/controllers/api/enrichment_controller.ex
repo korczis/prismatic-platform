@@ -319,7 +319,7 @@ defmodule PrismaticWeb.Api.EnrichmentController do
 
   defp get_workspace_id(conn, params) do
     # Try to get from authenticated user first
-    case conn.assigns[:current_user] do
+    case Map.get(conn.assigns, :current_user) do
       %{workspace_id: workspace_id} when not is_nil(workspace_id) ->
         workspace_id
 

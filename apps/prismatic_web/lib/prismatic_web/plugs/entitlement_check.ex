@@ -107,7 +107,7 @@ defmodule PrismaticWeb.Plugs.EntitlementCheck do
   end
 
   defp get_workspace_from_auth(conn) do
-    case conn.assigns[:current_user] do
+    case Map.get(conn.assigns, :current_user) do
       %{workspace_id: workspace_id} when not is_nil(workspace_id) ->
         workspace_id
 

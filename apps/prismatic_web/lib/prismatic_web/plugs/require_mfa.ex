@@ -59,7 +59,7 @@ defmodule PrismaticWeb.Plugs.RequireMfa do
 
   @spec call(term(), term()) :: term()
   def call(conn, opts) do
-    user = conn.assigns[:current_user]
+    user = Map.get(conn.assigns, :current_user)
 
     cond do
       # No user authenticated - let RequireAuthenticatedUser handle it

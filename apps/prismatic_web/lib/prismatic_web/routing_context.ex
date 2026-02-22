@@ -132,8 +132,8 @@ defmodule PrismaticWeb.RoutingContext do
   """
   @spec current_uri(map()) :: String.t()
   def current_uri(assigns) do
-    assigns[:current_uri] ||
-      assigns[:current_route] ||
+    Map.get(assigns, :current_uri) ||
+      Map.get(assigns, :current_route) ||
       extract_conn_path(assigns) ||
       ""
   end
@@ -151,7 +151,7 @@ defmodule PrismaticWeb.RoutingContext do
 
   """
   @spec current_page(map()) :: atom() | nil
-  def current_page(assigns), do: assigns[:current_page]
+  def current_page(assigns), do: Map.get(assigns, :current_page)
 
   @doc """
   Generates the `aria-current` attribute value for accessibility.
@@ -232,7 +232,7 @@ defmodule PrismaticWeb.RoutingContext do
 
   @spec page_atom_match?(map(), list(atom())) :: boolean()
   defp page_atom_match?(assigns, page_atoms) do
-    current = assigns[:current_page]
+    current = Map.get(assigns, :current_page)
     current != nil && current in page_atoms
   end
 

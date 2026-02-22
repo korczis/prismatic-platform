@@ -43,7 +43,7 @@ defmodule PrismaticWeb.Plugs.RequireAuthenticatedUser do
 
   @spec call(term(), term()) :: term()
   def call(conn, opts) do
-    case conn.assigns[:current_user] do
+    case Map.get(conn.assigns, :current_user) do
       nil ->
         handle_unauthenticated(conn, opts)
 

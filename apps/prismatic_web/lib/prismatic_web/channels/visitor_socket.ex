@@ -90,7 +90,7 @@ defmodule PrismaticWeb.VisitorSocket do
   @impl true
   @spec id(Phoenix.Socket.t()) :: String.t() | nil
   def id(socket) do
-    case socket.assigns[:visitor_id] do
+    case Map.get(socket.assigns, :visitor_id) do
       nil -> nil
       visitor_id -> "visitor_socket:#{visitor_id}"
     end

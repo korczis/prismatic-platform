@@ -361,13 +361,13 @@ defmodule PrismaticWeb.Components.Navigation do
   def breadcrumb(assigns) do
     # Determine breadcrumb items
     items = cond do
-      assigns[:items] -> assigns.items
-      assigns[:current_page] -> generate_auto_breadcrumb_items(assigns.current_page, assigns.page_title)
+      Map.has_key?(assigns, :items) -> assigns.items
+      Map.has_key?(assigns, :current_page) -> generate_auto_breadcrumb_items(assigns.current_page, assigns.page_title)
       true -> []
     end
 
     # Generate schema if requested
-    schema_json = if assigns.schema && assigns[:base_url] do
+    schema_json = if assigns.schema && Map.has_key?(assigns, :base_url) do
       generate_breadcrumb_schema(items, assigns.base_url, assigns.home_label, assigns.home_href)
     else
       nil

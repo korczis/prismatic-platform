@@ -261,7 +261,7 @@ defmodule PrismaticWeb.GraphQL.Intelligence.Controller do
   @spec build_context(Plug.Conn.t()) :: map()
   defp build_context(conn) do
     %{
-      current_user: conn.assigns[:current_user],
+      current_user: Map.get(conn.assigns, :current_user),
       request_id: conn |> Plug.Conn.get_req_header("x-request-id") |> List.first(),
       remote_ip: conn.remote_ip |> Tuple.to_list() |> Enum.join(".")
     }

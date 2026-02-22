@@ -358,7 +358,7 @@ defmodule PrismaticWeb.DD.Capital.FrameLive do
   end
 
   defp get_author(socket) do
-    case socket.assigns[:current_user] do
+    case Map.get(socket.assigns, :current_user) do
       nil -> "anonymous"
       user -> Map.get(user, :email, Map.get(user, :name, "unknown"))
     end

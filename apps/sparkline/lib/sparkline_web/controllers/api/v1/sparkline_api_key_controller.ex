@@ -102,7 +102,7 @@ defmodule SparklineWeb.Api.V1.SparklineApiKeyController do
       get_req_header(conn, "x-workspace-id")
       |> List.first() ||
         params["workspace_id"] ||
-        conn.assigns[:current_workspace_id]
+        Map.get(conn.assigns, :current_workspace_id)
 
     if workspace_id do
       {:ok, workspace_id}

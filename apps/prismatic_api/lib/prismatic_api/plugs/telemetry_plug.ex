@@ -107,7 +107,7 @@ defmodule PrismaticApi.Plugs.TelemetryPlug do
 
     # Add endpoint metadata if available from dispatch
     endpoint_metadata =
-      case conn.assigns[:endpoint_def] do
+      case Map.get(conn.assigns, :endpoint_def) do
         nil ->
           %{}
 
@@ -121,14 +121,14 @@ defmodule PrismaticApi.Plugs.TelemetryPlug do
 
     # Add error info if present
     error_metadata =
-      case conn.assigns[:api_error] do
+      case Map.get(conn.assigns, :api_error) do
         nil -> %{}
         error -> %{error: format_error(error)}
       end
 
     # Add user info if authenticated
     user_metadata =
-      case conn.assigns[:current_user] do
+      case Map.get(conn.assigns, :current_user) do
         nil -> %{}
         user -> %{user_id: user.id}
       end
