@@ -249,6 +249,11 @@
                         </button>
                     </div>
                 </div>
+
+                <!-- Section Content -->
+                <div class="mt-10 prose prose-invert prose-lg max-w-none text-gray-300 leading-relaxed">
+                    {{ section.content | safe }}
+                </div>
             </div>
 
             <!-- Right Sidebar (1/4) -->
@@ -350,19 +355,6 @@
     </div>
 </section>
 
-<!-- Full Content Section -->
-<section class="bg-gray-900 py-12 lg:py-16 border-t border-white/5">
-    <div class="max-w-screen-xl px-4 mx-auto">
-        <div class="grid gap-8 lg:grid-cols-4">
-            <div class="lg:col-span-3">
-                <div class="prose prose-invert prose-lg max-w-none text-gray-300 leading-relaxed">
-                    {{ section.content | safe }}
-                </div>
-            </div>
-            <div class="hidden lg:block"></div>
-        </div>
-    </div>
-</section>
 
 <script id="teams-data" type="application/json">
 [
