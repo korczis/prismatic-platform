@@ -1,9 +1,9 @@
-defmodule PrismaticWeb.SdkPlaygroundMocks do
+defmodule PrismaticWeb.SdkPlaygroundTestHelpers do
   @moduledoc """
-  Mock behaviors and implementations for SDK Playground LiveView testing.
+  Test helper utilities for SDK Playground LiveView testing.
 
-  Provides comprehensive mocking infrastructure for all SDK Playground
-  helper modules to enable isolated, deterministic testing.
+  Provides behavior definitions and test utilities for SDK Playground
+  helper modules to support integration testing.
   """
 
   require Logger
@@ -75,10 +75,10 @@ defmodule PrismaticWeb.SdkPlaygroundMocks do
     @callback analyze_error(map()) :: map()
   end
 
-  # Test implementations with realistic defaults
+  # Test helper implementations for testing purposes
 
-  defmodule ApiClientMock do
-    @moduledoc "Mock implementation of ApiClient"
+  defmodule ApiClientTestHelper do
+    @moduledoc "Test helper implementation for ApiClient testing"
     @behaviour ApiClientBehavior
 
     @impl true
@@ -116,8 +116,8 @@ defmodule PrismaticWeb.SdkPlaygroundMocks do
     end
   end
 
-  defmodule CodeGeneratorMock do
-    @moduledoc "Mock implementation of CodeGenerator"
+  defmodule CodeGeneratorTestHelper do
+    @moduledoc "TestHelper implementation of CodeGenerator"
     @behaviour CodeGeneratorBehavior
 
     @impl true
@@ -125,13 +125,13 @@ defmodule PrismaticWeb.SdkPlaygroundMocks do
       """
       // Generated #{String.capitalize(language)} code for #{endpoint.path}
       // Parameters: #{inspect(params)}
-      console.log("Mock generated code");
+      console.log("TestHelper generated code");
       """
     end
   end
 
-  defmodule AuthManagerMock do
-    @moduledoc "Mock implementation of AuthManager"
+  defmodule AuthManagerTestHelper do
+    @moduledoc "TestHelper implementation of AuthManager"
     @behaviour AuthManagerBehavior
 
     @impl true
@@ -149,8 +149,8 @@ defmodule PrismaticWeb.SdkPlaygroundMocks do
     end
   end
 
-  defmodule WebSocketManagerMock do
-    @moduledoc "Mock implementation of WebSocketManager"
+  defmodule WebSocketManagerTestHelper do
+    @moduledoc "TestHelper implementation of WebSocketManager"
     @behaviour WebSocketManagerBehavior
 
     @impl true
@@ -170,8 +170,8 @@ defmodule PrismaticWeb.SdkPlaygroundMocks do
     end
   end
 
-  defmodule CircuitBreakerMonitorMock do
-    @moduledoc "Mock implementation of CircuitBreakerMonitor"
+  defmodule CircuitBreakerMonitorTestHelper do
+    @moduledoc "TestHelper implementation of CircuitBreakerMonitor"
     @behaviour CircuitBreakerMonitorBehavior
 
     @impl true
@@ -203,8 +203,8 @@ defmodule PrismaticWeb.SdkPlaygroundMocks do
     end
   end
 
-  defmodule PerformanceTrackerMock do
-    @moduledoc "Mock implementation of PerformanceTracker"
+  defmodule PerformanceTrackerTestHelper do
+    @moduledoc "TestHelper implementation of PerformanceTracker"
     @behaviour PerformanceTrackerBehavior
 
     @impl true
@@ -257,8 +257,8 @@ defmodule PrismaticWeb.SdkPlaygroundMocks do
     end
   end
 
-  defmodule ErrorAnalyzerMock do
-    @moduledoc "Mock implementation of ErrorAnalyzer"
+  defmodule ErrorAnalyzerTestHelper do
+    @moduledoc "TestHelper implementation of ErrorAnalyzer"
     @behaviour ErrorAnalyzerBehavior
 
     @impl true

@@ -1,26 +1,26 @@
-defmodule PrismaticWeb.SdkPlaygroundMocksTest do
+defmodule PrismaticWeb.SdkPlaygroundTestHelpersTest do
   @moduledoc """
-  Test the SDK Playground mock implementations to ensure they work correctly.
+  Test the SDK Playground test helper implementations to ensure they work correctly.
 
-  This test validates that our mocks provide the expected behavior patterns
-  without requiring the full application to start.
+  This validates that our test helpers provide the expected behavior patterns
+  for integration testing scenarios.
   """
 
   use ExUnit.Case, async: true
 
-  alias PrismaticWeb.SdkPlaygroundMocks.{
-    ApiClientMock,
-    CodeGeneratorMock,
-    AuthManagerMock,
-    WebSocketManagerMock,
-    CircuitBreakerMonitorMock,
-    PerformanceTrackerMock,
-    ErrorAnalyzerMock
+  alias PrismaticWeb.SdkPlaygroundTestHelpers.{
+    ApiClientTestHelper,
+    CodeGeneratorTestHelper,
+    AuthManagerTestHelper,
+    WebSocketManagerTestHelper,
+    CircuitBreakerMonitorTestHelper,
+    PerformanceTrackerTestHelper,
+    ErrorAnalyzerTestHelper
   }
 
-  describe "ApiClientMock" do
+  describe "ApiClientTestHelper" do
     test "discover_endpoints returns expected structure" do
-      endpoints = ApiClientMock.discover_endpoints()
+      endpoints = ApiClientTestHelper.discover_endpoints()
 
       assert is_list(endpoints)
       assert length(endpoints) > 0
@@ -39,7 +39,7 @@ defmodule PrismaticWeb.SdkPlaygroundMocksTest do
       params = %{"query" => "test"}
       auth_config = %{method: :bearer, token: "test_token"}
 
-      result = ApiClientMock.execute_request(endpoint, params, auth_config)
+      result = ApiClientTestHelper.execute_request(endpoint, params, auth_config)
 
       assert {:ok, response} = result
       assert Map.has_key?(response, "status")
@@ -47,7 +47,7 @@ defmodule PrismaticWeb.SdkPlaygroundMocksTest do
     end
 
     test "health_check returns healthy status" do
-      result = ApiClientMock.health_check()
+      result = ApiClientTestHelper.health_check()
 
       assert {:ok, health} = result
       assert health["status"] == "healthy"
@@ -55,7 +55,7 @@ defmodule PrismaticWeb.SdkPlaygroundMocksTest do
     end
   end
 
-  describe "CodeGeneratorMock" do
+  describe "CodeGeneratorTestHelper" do
     test "generate returns code string for different languages" do
       endpoint = %{path: "/api/test", method: "POST"}
       params = %{"query" => "test"}
@@ -64,7 +64,7 @@ defmodule PrismaticWeb.SdkPlaygroundMocksTest do
       languages = ["typescript", "python", "elixir", "go", "javascript"]
 
       for language <- languages do
-        code = CodeGeneratorMock.generate(language, endpoint, params, auth_config)
+        code = CodeGeneratorTestHelper.generate(language, endpoint, params, auth_config)
 
         assert is_binary(code)
         assert code =~ String.capitalize(language)
@@ -77,19 +77,19 @@ defmodule PrismaticWeb.SdkPlaygroundMocksTest do
       params = %{"name" => "John", "email" => "john@example.com"}
       auth_config = %{method: :bearer, token: "secret"}
 
-      code = CodeGeneratorMock.generate("python", endpoint, params, auth_config)
+      code = CodeGeneratorTestHelper.generate("python", endpoint, params, auth_config)
 
       assert code =~ "Python"
       assert code =~ "/api/users"
-      assert code =~ "Mock generated code"
+      assert code =~ "TestHelper generated code"
     end
   end
 
-  describe "AuthManagerMock" do
+  describe "AuthManagerTestHelper" do
     test "test_authentication succeeds with valid token" do
       config = %{method: :bearer, token: "valid_token"}
 
-      result = AuthManagerMock.test_authentication(config)
+      result = AuthManagerTestHelper.test_authentication(config)
 
       assert {:ok, auth_result} = result
       assert auth_result["valid"] == true
@@ -100,7 +100,7 @@ defmodule PrismaticWeb.SdkPlaygroundMocksTest do
     test "test_authentication fails with empty token" do
       config = %{method: :bearer, token: ""}
 
-      result = AuthManagerMock.test_authentication(config)
+      result = AuthManagerTestHelper.test_authentication(config)
 
       assert {:error, auth_result} = result
       assert auth_result["valid"] == false
@@ -108,7 +108,7 @@ defmodule PrismaticWeb.SdkPlaygroundMocksTest do
     end
 
     test "start_oauth_flow returns URL" do
-      result = AuthManagerMock.start_oauth_flow()
+      result = AuthManagerTestHelper.start_oauth_flow()
 
       assert {:ok, url} = result
       assert is_binary(url)
@@ -117,11 +117,11 @@ defmodule PrismaticWeb.SdkPlaygroundMocksTest do
     end
   end
 
-  describe "WebSocketManagerMock" do
+  describe "WebSocketManagerTestHelper" do
     test "connect returns connection id" do
       config = %{url: "ws://localhost:4004/ws", protocols: ["v1"]}
 
-      result = WebSocketManagerMock.connect(config)
+      result = WebSocketManagerTestHelper.connect(config)
 
       assert {:ok, connection_id} = result
       assert is_binary(connection_id)
@@ -129,21 +129,21 @@ defmodule PrismaticWeb.SdkPlaygroundMocksTest do
     end
 
     test "disconnect succeeds" do
-      result = WebSocketManagerMock.disconnect("mock_connection_123")
+      result = WebSocketManagerTestHelper.disconnect("mock_connection_123")
 
       assert result == :ok
     end
 
     test "send_message succeeds" do
-      result = WebSocketManagerMock.send_message("mock_connection_123", "Hello, WebSocket!")
+      result = WebSocketManagerTestHelper.send_message("mock_connection_123", "Hello, WebSocket!")
 
       assert result == :ok
     end
   end
 
-  describe "CircuitBreakerMonitorMock" do
+  describe "CircuitBreakerMonitorTestHelper" do
     test "reset_circuit succeeds" do
-      result = CircuitBreakerMonitorMock.reset_circuit("api_service")
+      result = CircuitBreakerMonitorTestHelper.reset_circuit("api_service")
 
       assert result == :ok
     end
@@ -151,13 +151,13 @@ defmodule PrismaticWeb.SdkPlaygroundMocksTest do
     test "update_config succeeds" do
       config = %{failure_threshold: 5, timeout: 30000}
 
-      result = CircuitBreakerMonitorMock.update_config("api_service", config)
+      result = CircuitBreakerMonitorTestHelper.update_config("api_service", config)
 
       assert result == :ok
     end
 
     test "get_status_all returns status map" do
-      result = CircuitBreakerMonitorMock.get_status_all()
+      result = CircuitBreakerMonitorTestHelper.get_status_all()
 
       assert is_map(result)
       assert Map.has_key?(result, "api_service")
@@ -169,9 +169,9 @@ defmodule PrismaticWeb.SdkPlaygroundMocksTest do
     end
   end
 
-  describe "PerformanceTrackerMock" do
+  describe "PerformanceTrackerTestHelper" do
     test "get_current_metrics returns metrics map" do
-      result = PerformanceTrackerMock.get_current_metrics()
+      result = PerformanceTrackerTestHelper.get_current_metrics()
 
       assert is_map(result)
 
@@ -194,7 +194,7 @@ defmodule PrismaticWeb.SdkPlaygroundMocksTest do
       endpoint = %{path: "/api/test", method: "GET"}
 
       # Test success recording
-      success_metrics = PerformanceTrackerMock.record_request(
+      success_metrics = PerformanceTrackerTestHelper.record_request(
         initial_metrics, endpoint, :success, %{"data" => "test"}
       )
 
@@ -202,7 +202,7 @@ defmodule PrismaticWeb.SdkPlaygroundMocksTest do
       assert success_metrics.successful_requests == 9
 
       # Test error recording
-      error_metrics = PerformanceTrackerMock.record_request(
+      error_metrics = PerformanceTrackerTestHelper.record_request(
         initial_metrics, endpoint, :error, %{"error" => "test"}
       )
 
@@ -213,7 +213,7 @@ defmodule PrismaticWeb.SdkPlaygroundMocksTest do
     test "export_metrics returns JSON string" do
       metrics = %{total_requests: 100, error_rate: 0.05}
 
-      result = PerformanceTrackerMock.export_metrics(metrics)
+      result = PerformanceTrackerTestHelper.export_metrics(metrics)
 
       assert is_binary(result)
 
@@ -224,7 +224,7 @@ defmodule PrismaticWeb.SdkPlaygroundMocksTest do
     end
   end
 
-  describe "ErrorAnalyzerMock" do
+  describe "ErrorAnalyzerTestHelper" do
     test "analyze_error returns analysis map" do
       error = %{
         id: "error_123",
@@ -232,7 +232,7 @@ defmodule PrismaticWeb.SdkPlaygroundMocksTest do
         timestamp: DateTime.utc_now()
       }
 
-      result = ErrorAnalyzerMock.analyze_error(error)
+      result = ErrorAnalyzerTestHelper.analyze_error(error)
 
       assert is_map(result)
 
@@ -255,7 +255,7 @@ defmodule PrismaticWeb.SdkPlaygroundMocksTest do
       ]
 
       for {error, expected_category} <- test_cases do
-        result = ErrorAnalyzerMock.analyze_error(error)
+        result = ErrorAnalyzerTestHelper.analyze_error(error)
         assert result.category == expected_category
       end
     end
@@ -263,7 +263,7 @@ defmodule PrismaticWeb.SdkPlaygroundMocksTest do
     test "handles errors without messages" do
       error = %{id: "error_456", code: 500}
 
-      result = ErrorAnalyzerMock.analyze_error(error)
+      result = ErrorAnalyzerTestHelper.analyze_error(error)
 
       assert result.category == "unknown"
       assert is_list(result.suggestions)
