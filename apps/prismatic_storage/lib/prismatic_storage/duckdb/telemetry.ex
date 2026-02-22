@@ -56,24 +56,28 @@ defmodule PrismaticStorage.DuckDB.Telemetry do
   """
   @spec collect_performance_metrics() :: {:ok, map()} | {:error, term()}
   def collect_performance_metrics do
-    if Application.get_env(:prismatic_storage, :duckdb_enabled, false) do
-      {:ok,
-       %{
-         query_count: 0,
-         avg_query_time_ms: 0.0,
-         active_connections: 0,
-         healthy: true,
-         status: :configured
-       }}
-    else
-      {:ok,
-       %{
-         query_count: 0,
-         avg_query_time_ms: 0.0,
-         active_connections: 0,
-         healthy: false,
-         status: :not_configured
-       }}
+    try do
+      if Application.get_env(:prismatic_storage, :duckdb_enabled, false) do
+        {:ok,
+         %{
+           query_count: 0,
+           avg_query_time_ms: 0.0,
+           active_connections: 0,
+           healthy: true,
+           status: :configured
+         }}
+      else
+        {:ok,
+         %{
+           query_count: 0,
+           avg_query_time_ms: 0.0,
+           active_connections: 0,
+           healthy: false,
+           status: :not_configured
+         }}
+      end
+    rescue
+      e -> {:error, Exception.message(e)}
     end
   end
 end
