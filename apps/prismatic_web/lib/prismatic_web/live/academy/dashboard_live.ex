@@ -14,10 +14,28 @@ defmodule PrismaticWeb.Academy.DashboardLive do
 
   @impl true
   def mount(_params, _session, socket) do
+    # Load all data
+    {:ok, all_cases} = PrismaticAcademy.list_cases()
+    {:ok, filter_options} = PrismaticAcademy.get_filter_options()
+
     socket =
       socket
       |> assign(:page_title, "Prismatic Academy")
+      |> assign(:all_cases, all_cases)
+      |> assign(:filter_options, filter_options)
+      |> assign(:search_query, "")
+      |> assign(:selected_difficulty, "all")
+      |> assign(:selected_lab_type, "all")
+      |> assign(:selected_duration_range, "all")
+      |> assign(:selected_tags, [])
+      |> assign(:sort_by, nil)
+      |> assign(:sort_order, "asc")
+      |> assign(:page, 1)
+      |> assign(:per_page, 12)
+      |> assign(:view_mode, "grid")
+      |> assign(:filters_expanded, false)
       |> load_dashboard_data()
+      |> load_filtered_cases()
 
     {:ok, socket}
   end
@@ -98,18 +116,172 @@ defmodule PrismaticWeb.Academy.DashboardLive do
           </div>
         </div>
       </div>
-      <!-- Cases Grid -->
+      <!-- Cases Section with Advanced Controls -->
       <div class="mb-8">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-lg font-semibold text-white">
-            Available Cases
-          </h2>
-          <span class="text-sm text-gray-400">
-            {@stats.total_cases} cases available
-          </span>
+        <!-- Header with Search and Controls -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+          <div class="flex-1">
+            <h2 class="text-lg font-semibold text-white mb-2">
+              Academy Cases
+            </h2>
+            <div class="flex items-center gap-4 text-sm text-gray-400">
+              <span>
+                Showing <%= if assigns[:filtered_cases] && assigns[:pagination] do %>
+                  <%= (@pagination.page - 1) * @pagination.per_page + 1 %>-<%= min(@pagination.page * @pagination.per_page, @pagination.total_count) %> of <%= @pagination.total_count %>
+                <% else %>
+                  <%= @stats.total_cases %>
+                <% end %> cases
+              </span>
+              <%= if has_any_filters?(assigns) do %>
+                <button
+                  phx-click="clear_filters"
+                  class="text-blue-400 hover:text-blue-300 transition-colors"
+                >
+                  Clear filters
+                </button>
+              <% end %>
+            </div>
+          </div>
+
+          <!-- Search Bar -->
+          <div class="flex-1 max-w-md">
+            <form phx-change="search" phx-submit="search">
+              <div class="relative">
+                <input
+                  type="text"
+                  name="search[query]"
+                  value={@search_query}
+                  placeholder="Search cases..."
+                  class="w-full pl-10 pr-4 py-2 bg-white/[0.05] border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3">
+                  <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </div>
+              </div>
+            </form>
+          </div>
         </div>
 
-        <%= if Enum.empty?(@cases) do %>
+        <!-- Filter Controls -->
+        <div class="mb-6">
+          <div class="flex items-center justify-between mb-3">
+            <button
+              phx-click="toggle_filters"
+              class="flex items-center gap-2 text-gray-300 hover:text-white transition-colors"
+            >
+              <svg
+                class={"w-4 h-4 transition-transform #{if @filters_expanded, do: "rotate-90", else: ""}"}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+              Filters
+            </button>
+
+            <!-- Sort and View Controls -->
+            <div class="flex items-center gap-4">
+              <!-- Sort Dropdown -->
+              <div class="relative">
+                <select
+                  phx-change="sort"
+                  name="field"
+                  class="appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 pr-8 text-white text-sm focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">Default order</option>
+                  <option value="title" selected={@sort_by == "title"}>Title</option>
+                  <option value="difficulty" selected={@sort_by == "difficulty"}>Difficulty</option>
+                  <option value="duration" selected={@sort_by == "duration"}>Duration</option>
+                </select>
+                <div class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
+                  <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Per Page Selector -->
+              <div class="relative">
+                <select
+                  phx-change="change_per_page"
+                  name="per_page"
+                  class="appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 pr-8 text-white text-sm focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="12" selected={@per_page == 12}>12 per page</option>
+                  <option value="24" selected={@per_page == 24}>24 per page</option>
+                  <option value="48" selected={@per_page == 48}>48 per page</option>
+                </select>
+                <div class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
+                  <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Expanded Filters -->
+          <%= if @filters_expanded do %>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-white/[0.02] rounded-lg">
+              <!-- Difficulty Filter -->
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Difficulty</label>
+                <select
+                  phx-change="filter_difficulty"
+                  name="difficulty"
+                  class="w-full appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="all" selected={@selected_difficulty == "all"}>All levels</option>
+                  <%= for difficulty <- @filter_options.difficulties do %>
+                    <option value={difficulty} selected={@selected_difficulty == difficulty}>
+                      <%= String.capitalize(difficulty) %>
+                    </option>
+                  <% end %>
+                </select>
+              </div>
+
+              <!-- Lab Type Filter -->
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Lab Type</label>
+                <select
+                  phx-change="filter_lab_type"
+                  name="lab_type"
+                  class="w-full appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="all" selected={@selected_lab_type == "all"}>All types</option>
+                  <%= for lab_type <- @filter_options.lab_types do %>
+                    <option value={lab_type} selected={@selected_lab_type == lab_type}>
+                      <%= String.capitalize(lab_type) %>
+                    </option>
+                  <% end %>
+                </select>
+              </div>
+
+              <!-- Duration Filter -->
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Duration</label>
+                <select
+                  phx-change="filter_duration"
+                  name="duration_range"
+                  class="w-full appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="all" selected={@selected_duration_range == "all"}>All durations</option>
+                  <%= for range <- @filter_options.duration_ranges do %>
+                    <option value={range.value} selected={@selected_duration_range == range.value}>
+                      <%= range.label %>
+                    </option>
+                  <% end %>
+                </select>
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <!-- Cases Grid -->
+        <%= if assigns[:filtered_cases] && Enum.empty?(@filtered_cases) do %>
           <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
             <svg
               class="mx-auto h-12 w-12 text-gray-400"
@@ -125,15 +297,21 @@ defmodule PrismaticWeb.Academy.DashboardLive do
               />
             </svg>
             <h3 class="mt-4 text-lg font-medium text-white">
-              No cases available
+              No cases match your filters
             </h3>
             <p class="mt-2 text-sm text-gray-400 max-w-sm mx-auto">
-              Academy cases are being prepared. Check back soon for interactive learning scenarios.
+              Try adjusting your search terms or filters to find relevant cases.
             </p>
+            <button
+              phx-click="clear_filters"
+              class="mt-4 inline-flex items-center px-4 py-2 text-sm font-medium text-blue-400 hover:text-blue-300 transition-colors"
+            >
+              Clear all filters
+            </button>
           </div>
         <% else %>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <%= for academy_case <- @cases do %>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+            <%= for academy_case <- (assigns[:filtered_cases] || @cases || []) do %>
               <div class="bg-white/[0.03] rounded-lg shadow hover:shadow-lg transition-shadow flex flex-col">
                 <div class="p-6 flex-1">
                   <!-- Difficulty + Lab Type -->
@@ -141,7 +319,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
                     <span class={difficulty_badge_class(academy_case.difficulty)}>
                       {academy_case.difficulty}
                     </span>
-                    <span class="px-2 py-0.5 text-xs font-medium rounded bg-gray-100 text-gray-300 bg-white/5 text-gray-300">
+                    <span class="px-2 py-0.5 text-xs font-medium rounded bg-white/5 text-gray-300">
                       {academy_case.lab_type}
                     </span>
                   </div>
@@ -173,7 +351,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
                   <!-- Tags -->
                   <div class="flex flex-wrap gap-1.5">
                     <%= for tag <- academy_case.tags do %>
-                      <span class="px-2 py-0.5 text-xs rounded-full bg-blue-50 text-blue-700 bg-blue-500/10/30 text-blue-300">
+                      <span class="px-2 py-0.5 text-xs rounded-full bg-blue-500/10 text-blue-300">
                         {tag}
                       </span>
                     <% end %>
@@ -210,6 +388,73 @@ defmodule PrismaticWeb.Academy.DashboardLive do
               </div>
             <% end %>
           </div>
+
+          <!-- Pagination -->
+          <%= if assigns[:pagination] && @pagination.total_pages > 1 do %>
+            <div class="flex items-center justify-between">
+              <div class="text-sm text-gray-400">
+                Page <%= @pagination.page %> of <%= @pagination.total_pages %>
+                (<%= @pagination.total_count %> total cases)
+              </div>
+
+              <div class="flex items-center space-x-2">
+                <!-- Previous Page -->
+                <%= if @pagination.has_prev do %>
+                  <button
+                    phx-click="paginate"
+                    phx-value-page={@pagination.page - 1}
+                    class="px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.05] border border-gray-700 rounded-lg hover:bg-white/[0.08] hover:text-white transition-colors"
+                  >
+                    Previous
+                  </button>
+                <% else %>
+                  <button
+                    disabled
+                    class="px-3 py-2 text-sm font-medium text-gray-500 bg-gray-800 border border-gray-700 rounded-lg cursor-not-allowed"
+                  >
+                    Previous
+                  </button>
+                <% end %>
+
+                <!-- Page Numbers -->
+                <%= for page_num <- max(1, @pagination.page - 2)..min(@pagination.total_pages, @pagination.page + 2) do %>
+                  <%= if page_num == @pagination.page do %>
+                    <button
+                      class="px-3 py-2 text-sm font-medium text-white bg-blue-600 border border-blue-600 rounded-lg"
+                    >
+                      <%= page_num %>
+                    </button>
+                  <% else %>
+                    <button
+                      phx-click="paginate"
+                      phx-value-page={page_num}
+                      class="px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.05] border border-gray-700 rounded-lg hover:bg-white/[0.08] hover:text-white transition-colors"
+                    >
+                      <%= page_num %>
+                    </button>
+                  <% end %>
+                <% end %>
+
+                <!-- Next Page -->
+                <%= if @pagination.has_next do %>
+                  <button
+                    phx-click="paginate"
+                    phx-value-page={@pagination.page + 1}
+                    class="px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.05] border border-gray-700 rounded-lg hover:bg-white/[0.08] hover:text-white transition-colors"
+                  >
+                    Next
+                  </button>
+                <% else %>
+                  <button
+                    disabled
+                    class="px-3 py-2 text-sm font-medium text-gray-500 bg-gray-800 border border-gray-700 rounded-lg cursor-not-allowed"
+                  >
+                    Next
+                  </button>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
         <% end %>
       </div>
       <!-- Analytics Summary -->
@@ -306,6 +551,157 @@ defmodule PrismaticWeb.Academy.DashboardLive do
       <% end %>
     </div>
     """
+  end
+
+  # Event handlers for filtering, sorting, and pagination
+
+  @impl true
+  def handle_event("search", %{"search" => %{"query" => query}}, socket) do
+    socket =
+      socket
+      |> assign(:search_query, query)
+      |> assign(:page, 1)  # Reset to first page
+      |> load_filtered_cases()
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("filter_difficulty", %{"difficulty" => difficulty}, socket) do
+    socket =
+      socket
+      |> assign(:selected_difficulty, difficulty)
+      |> assign(:page, 1)  # Reset to first page
+      |> load_filtered_cases()
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("filter_lab_type", %{"lab_type" => lab_type}, socket) do
+    socket =
+      socket
+      |> assign(:selected_lab_type, lab_type)
+      |> assign(:page, 1)  # Reset to first page
+      |> load_filtered_cases()
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("filter_duration", %{"duration_range" => duration_range}, socket) do
+    socket =
+      socket
+      |> assign(:selected_duration_range, duration_range)
+      |> assign(:page, 1)  # Reset to first page
+      |> load_filtered_cases()
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("clear_filters", _params, socket) do
+    socket =
+      socket
+      |> assign(:search_query, "")
+      |> assign(:selected_difficulty, "all")
+      |> assign(:selected_lab_type, "all")
+      |> assign(:selected_duration_range, "all")
+      |> assign(:selected_tags, [])
+      |> assign(:page, 1)
+      |> load_filtered_cases()
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("toggle_filters", _params, socket) do
+    {:noreply, assign(socket, :filters_expanded, !socket.assigns.filters_expanded)}
+  end
+
+  @impl true
+  def handle_event("sort", %{"field" => field}, socket) do
+    {sort_by, sort_order} =
+      if socket.assigns.sort_by == field do
+        {field, if(socket.assigns.sort_order == "asc", do: "desc", else: "asc")}
+      else
+        {field, "asc"}
+      end
+
+    socket =
+      socket
+      |> assign(:sort_by, sort_by)
+      |> assign(:sort_order, sort_order)
+      |> assign(:page, 1)  # Reset to first page
+      |> load_filtered_cases()
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("paginate", %{"page" => page_str}, socket) do
+    page = String.to_integer(page_str)
+
+    socket =
+      socket
+      |> assign(:page, page)
+      |> load_filtered_cases()
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("change_per_page", %{"per_page" => per_page_str}, socket) do
+    per_page = String.to_integer(per_page_str)
+
+    socket =
+      socket
+      |> assign(:per_page, per_page)
+      |> assign(:page, 1)  # Reset to first page
+      |> load_filtered_cases()
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("change_view_mode", %{"mode" => mode}, socket) do
+    {:noreply, assign(socket, :view_mode, mode)}
+  end
+
+  # Helper functions
+
+  defp load_filtered_cases(socket) do
+    filter_options = %{
+      search: socket.assigns.search_query,
+      difficulty: socket.assigns.selected_difficulty,
+      lab_type: socket.assigns.selected_lab_type,
+      duration_range: socket.assigns.selected_duration_range,
+      tags: socket.assigns.selected_tags,
+      sort_by: socket.assigns.sort_by,
+      sort_order: socket.assigns.sort_order,
+      page: socket.assigns.page,
+      per_page: socket.assigns.per_page
+    }
+
+    case PrismaticAcademy.list_cases_filtered(filter_options) do
+      {:ok, result} ->
+        socket
+        |> assign(:filtered_cases, result.cases)
+        |> assign(:pagination, result.pagination)
+
+      {:error, _reason} ->
+        socket
+        |> assign(:filtered_cases, [])
+        |> assign(:pagination, %{page: 1, per_page: 12, total_count: 0, total_pages: 1, has_next: false, has_prev: false})
+    end
+  end
+
+  defp has_any_filters?(assigns) do
+    assigns.search_query != "" or
+      assigns.selected_difficulty != "all" or
+      assigns.selected_lab_type != "all" or
+      assigns.selected_duration_range != "all" or
+      length(assigns.selected_tags) > 0
   end
 
   # Data loading

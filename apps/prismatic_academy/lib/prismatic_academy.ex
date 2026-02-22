@@ -81,6 +81,136 @@ defmodule PrismaticAcademy do
   end
 
   @doc """
+  List Academy cases with advanced filtering, sorting, and pagination.
+
+  Uses the high-performance TopicRegistry for sub-millisecond response times.
+
+  ## Parameters
+
+  - `filters` - Map with filter criteria:
+    - `:search` - Search query string (searches title, description, tags)
+    - `:category` - Filter by category (osint/security/engineering/ai/compliance/formal_methods)
+    - `:difficulty` - Filter by difficulty level (beginner/intermediate/advanced)
+    - `:duration_range` - Filter by duration range (short/medium/long)
+  - `pagination_opts` - Map with pagination options:
+    - `:page` - Page number (default: 1)
+    - `:per_page` - Items per page (default: 20)
+    - `:sort_by` - Sort field (title/difficulty/duration/category)
+    - `:sort_order` - Sort direction (asc/desc)
+
+  ## Examples
+
+      iex> {:ok, result} = PrismaticAcademy.list_cases_filtered(
+      ...>   %{difficulty: :intermediate, category: :osint},
+      ...>   %{page: 1, per_page: 10, sort_by: :duration}
+      ...> )
+      iex> length(result.topics) <= 10
+      true
+  """
+  @spec list_cases_filtered(map(), map()) :: {:ok, map()} | {:error, atom()}
+  def list_cases_filtered(filters \\ %{}, pagination_opts \\ %{}) do
+    # Convert to TopicRegistry format and delegate
+    PrismaticAcademy.TopicRegistry.filter_topics(filters, pagination_opts)
+  end
+
+  @doc """
+  Search Academy topics by query string.
+
+  Uses high-performance ETS-based search index for fast results.
+
+  ## Parameters
+
+  - `query` - Search query string
+
+  ## Examples
+
+      iex> {:ok, topics} = PrismaticAcademy.search_cases("osint")
+      iex> length(topics) >= 1
+      true
+  """
+  @spec search_cases(String.t()) :: {:ok, [map()]} | {:error, atom()}
+  def search_cases(query) when is_binary(query) do
+    PrismaticAcademy.TopicRegistry.search_topics(query)
+  end
+
+  @doc """
+  Get available filter options for Academy topics.
+
+  Returns available categories, difficulties, and duration ranges
+  from the ETS-based topic registry.
+
+  ## Examples
+
+      iex> {:ok, filters} = PrismaticAcademy.get_filter_options()
+      iex> is_list(filters.categories)
+      true
+  """
+  @spec get_filter_options() :: {:ok, map()} | {:error, atom()}
+  def get_filter_options do
+    PrismaticAcademy.TopicRegistry.get_filter_options()
+  end
+
+  @doc """
+  Get Academy topic statistics for dashboard display.
+
+  Returns real-time statistics from the topic registry including
+  category distribution, difficulty breakdown, and other metrics.
+
+  ## Examples
+
+      iex> {:ok, stats} = PrismaticAcademy.get_case_stats()
+      iex> is_integer(stats.total_topics)
+      true
+  """
+  @spec get_case_stats() :: {:ok, map()} | {:error, atom()}
+  def get_case_stats do
+    PrismaticAcademy.TopicRegistry.get_statistics()
+  end
+
+  @doc """
+  Get interconnected content for a specific topic.
+
+  Returns related labs, glossary terms, and other topics that are
+  connected to the specified topic.
+
+  ## Parameters
+
+  - `topic_slug` - Slug of the topic to get interconnections for
+
+  ## Examples
+
+      iex> {:ok, connections} = PrismaticAcademy.get_interconnections("osint-signal-synthesis")
+      iex> is_list(connections)
+      true
+  """
+  @spec get_interconnections(String.t()) :: {:ok, [map()]} | {:error, atom()}
+  def get_interconnections(topic_slug) when is_binary(topic_slug) do
+    PrismaticAcademy.TopicRegistry.get_interconnections(topic_slug)
+  end
+
+  @doc """
+  Get related topics based on interconnections.
+
+  Returns topics that share labs, glossary terms, or other connections
+  with the specified topic.
+
+  ## Parameters
+
+  - `topic_slug` - Slug of the topic to find related topics for
+  - `limit` - Maximum number of related topics to return (default: 5)
+
+  ## Examples
+
+      iex> {:ok, related} = PrismaticAcademy.get_related_topics("osint-signal-synthesis", 3)
+      iex> length(related) <= 3
+      true
+  """
+  @spec get_related_topics(String.t(), pos_integer()) :: {:ok, [map()]} | {:error, atom()}
+  def get_related_topics(topic_slug, limit \\ 5) when is_binary(topic_slug) do
+    PrismaticAcademy.TopicRegistry.get_related_topics(topic_slug, limit)
+  end
+
+  @doc """
   Get detailed information about a specific case.
 
   Returns case metadata, learning objectives, prerequisites,
