@@ -101,97 +101,8 @@ defmodule PrismaticWeb.Components.Navigation do
             </div>
           </.link>
 
-          <%!-- Primary Navigation Links with active states --%>
+          <%!-- Primary Navigation Links - Desktop (lg+) --%>
           <div class="hidden lg:flex items-center space-x-1">
-            <.link
-              navigate="/developers"
-              class={topbar_link_classes(assigns, "/developers", [:developers])}
-            >
-              <.icon name="hero-code-bracket" class="w-4 h-4" />
-              <span>Developers</span>
-            </.link>
-            <.link
-              navigate="/sdk"
-              class={topbar_link_classes(assigns, "/sdk", [:sdk])}
-            >
-              <.icon name="hero-cube" class="w-4 h-4" />
-              <span>SDK</span>
-            </.link>
-            <.link
-              navigate="/dd"
-              class={topbar_link_classes(assigns, "/dd", [:dd, :due_diligence])}
-            >
-              <.icon name="hero-document-magnifying-glass" class="w-4 h-4" />
-              <span>Due Diligence</span>
-            </.link>
-            <.link
-              navigate="/osint"
-              class={topbar_link_classes(assigns, "/osint", [:osint])}
-            >
-              <.icon name="hero-eye" class="w-4 h-4" />
-              <span>OSINT</span>
-            </.link>
-            <.link
-              navigate="/labs"
-              class={topbar_link_classes(assigns, "/labs", [:labs])}
-            >
-              <.icon name="hero-beaker" class="w-4 h-4" />
-              <span>Interactive Labs</span>
-            </.link>
-            <.link
-              navigate="/academy"
-              class={topbar_link_classes(assigns, "/academy", [:academy])}
-            >
-              <.icon name="hero-academic-cap" class="w-4 h-4" />
-              <span>Academy</span>
-            </.link>
-            <.link
-              navigate="/agents"
-              class={topbar_link_classes(assigns, "/agents", [:agents])}
-            >
-              <.icon name="hero-cpu-chip" class="w-4 h-4" />
-              <span>Agents</span>
-            </.link>
-            <.link
-              navigate="/releases"
-              class={topbar_link_classes(assigns, "/releases", [:releases])}
-            >
-              <.icon name="hero-rocket-launch" class="w-4 h-4" />
-              <span>Releases</span>
-            </.link>
-            <.link
-              navigate="/dashboard"
-              class={topbar_link_classes(assigns, "/dashboard", [:dashboard])}
-            >
-              <.icon name="hero-squares-2x2" class="w-4 h-4" />
-              <span>Apps</span>
-            </.link>
-            <.link
-              href={get_api_swagger_url()}
-              target="_blank"
-              rel="noopener noreferrer"
-              class={topbar_link_classes(assigns, "/api", [:api])}
-            >
-              <.icon name="hero-globe-alt" class="w-4 h-4" />
-              <span>API</span>
-            </.link>
-          </div>
-          <%!-- Condensed nav for medium screens --%>
-          <div class="hidden md:flex lg:hidden items-center space-x-1">
-            <.link
-              navigate="/developers"
-              class={topbar_link_classes(assigns, "/developers", [:developers])}
-            >
-              <.icon name="hero-code-bracket" class="w-4 h-4" />
-              <span>Developers</span>
-            </.link>
-            <.link
-              navigate="/sdk"
-              class={topbar_link_classes(assigns, "/sdk", [:sdk])}
-            >
-              <.icon name="hero-cube" class="w-4 h-4" />
-              <span>SDK</span>
-            </.link>
             <.link
               navigate="/dd"
               class={topbar_link_classes(assigns, "/dd", [:dd, :due_diligence])}
@@ -207,6 +118,13 @@ defmodule PrismaticWeb.Components.Navigation do
               <span>OSINT</span>
             </.link>
             <.link
+              navigate="/perimeter"
+              class={topbar_link_classes(assigns, "/perimeter", [:perimeter, :perimeter_assets, :perimeter_compliance, :perimeter_easm])}
+            >
+              <.icon name="hero-shield-check" class="w-4 h-4" />
+              <span>Perimeter</span>
+            </.link>
+            <.link
               navigate="/labs"
               class={topbar_link_classes(assigns, "/labs", [:labs])}
             >
@@ -214,18 +132,25 @@ defmodule PrismaticWeb.Components.Navigation do
               <span>Labs</span>
             </.link>
             <.link
-              navigate="/agents"
-              class={topbar_link_classes(assigns, "/agents", [:agents])}
+              navigate="/mcp"
+              class={topbar_link_classes(assigns, "/mcp", [:mcp])}
             >
               <.icon name="hero-cpu-chip" class="w-4 h-4" />
-              <span>Agents</span>
+              <span>MCP</span>
             </.link>
             <.link
-              navigate="/releases"
-              class={topbar_link_classes(assigns, "/releases", [:releases])}
+              navigate="/ops/center"
+              class={topbar_link_classes(assigns, "/ops/center", [:ops, :ops_center])}
             >
-              <.icon name="hero-rocket-launch" class="w-4 h-4" />
-              <span>Releases</span>
+              <.icon name="hero-cog-6-tooth" class="w-4 h-4" />
+              <span>Ops</span>
+            </.link>
+            <.link
+              navigate="/health-dashboard"
+              class={topbar_link_classes(assigns, "/health-dashboard", [:health_dashboard])}
+            >
+              <.icon name="hero-heart" class="w-4 h-4" />
+              <span>Health</span>
             </.link>
             <.link
               navigate="/dashboard"
@@ -233,6 +158,75 @@ defmodule PrismaticWeb.Components.Navigation do
             >
               <.icon name="hero-squares-2x2" class="w-4 h-4" />
               <span>Apps</span>
+            </.link>
+          </div>
+          <%!-- Condensed nav for medium screens (md to lg) --%>
+          <div class="hidden md:flex lg:hidden items-center space-x-1">
+            <.link
+              navigate="/dd"
+              class={topbar_link_classes(assigns, "/dd", [:dd, :due_diligence])}
+            >
+              <.icon name="hero-document-magnifying-glass" class="w-4 h-4" />
+              <span>DD</span>
+            </.link>
+            <.link
+              navigate="/osint"
+              class={topbar_link_classes(assigns, "/osint", [:osint])}
+            >
+              <.icon name="hero-eye" class="w-4 h-4" />
+              <span>OSINT</span>
+            </.link>
+            <.link
+              navigate="/perimeter"
+              class={topbar_link_classes(assigns, "/perimeter", [:perimeter, :perimeter_assets, :perimeter_compliance, :perimeter_easm])}
+            >
+              <.icon name="hero-shield-check" class="w-4 h-4" />
+              <span>Perimeter</span>
+            </.link>
+            <.link
+              navigate="/labs"
+              class={topbar_link_classes(assigns, "/labs", [:labs])}
+            >
+              <.icon name="hero-beaker" class="w-4 h-4" />
+              <span>Labs</span>
+            </.link>
+            <.link
+              navigate="/dashboard"
+              class={topbar_link_classes(assigns, "/dashboard", [:dashboard])}
+            >
+              <.icon name="hero-squares-2x2" class="w-4 h-4" />
+              <span>Apps</span>
+            </.link>
+          </div>
+          <%!-- Mobile nav - icon-only essential links --%>
+          <div class="flex md:hidden items-center space-x-1">
+            <.link
+              navigate="/dd"
+              class={topbar_link_classes(assigns, "/dd", [:dd, :due_diligence])}
+            >
+              <.icon name="hero-document-magnifying-glass" class="w-4 h-4" />
+              <span class="sr-only">DD</span>
+            </.link>
+            <.link
+              navigate="/osint"
+              class={topbar_link_classes(assigns, "/osint", [:osint])}
+            >
+              <.icon name="hero-eye" class="w-4 h-4" />
+              <span class="sr-only">OSINT</span>
+            </.link>
+            <.link
+              navigate="/labs"
+              class={topbar_link_classes(assigns, "/labs", [:labs])}
+            >
+              <.icon name="hero-beaker" class="w-4 h-4" />
+              <span class="sr-only">Labs</span>
+            </.link>
+            <.link
+              navigate="/dashboard"
+              class={topbar_link_classes(assigns, "/dashboard", [:dashboard])}
+            >
+              <.icon name="hero-squares-2x2" class="w-4 h-4" />
+              <span class="sr-only">Apps</span>
             </.link>
           </div>
         </div>
