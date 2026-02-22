@@ -147,10 +147,10 @@ In 2026, Tomáš made the revolutionary decision to open-source the entire Prism
 - **0.9995 [Fitness Score](@/glossary/fitness-score.md)**: Nearly perfect system optimization through continuous [SEADF](@/glossary/seadf.md) cycles
 
 ### Industry Recognition
-- **Architecture Excellence**: Pioneered [multi-agent systems](@/glossary/multi-agent-system.md) with [autonomous development](@/glossary/autonomous-development.md) and [epistemic coordination](@/glossary/epistemic-coordination.md)
-- **Quality Innovation**: Created the first 100/100 [quality measurement system](@/glossary/quality-measurement.md) through [SEADF](@/glossary/seadf.md) framework and [fitness scoring](@/glossary/fitness-score.md)
-- **Open Source Leadership**: Largest [GHL (General Honest License)](@/glossary/ghl.md) intelligence platform release with complete [transparency](@/glossary/transparency.md) and [community ownership](@/glossary/community-ownership.md)
-- **Community Impact**: 25,000+ developers building on the platform through [developer portal](@/glossary/developer-portal.md) and [API ecosystem](@/glossary/api-ecosystem.md)
+- **Architecture Excellence**: Pioneered multi-agent systems with [autonomous development](@/glossary/autoevolve.md) and epistemic coordination
+- **Quality Innovation**: Created the first 100/100 quality measurement system through [SEADF](@/glossary/seadf.md) framework and [fitness scoring](@/glossary/fitness-score.md)
+- **Open Source Leadership**: Largest GHL (General Honest License) intelligence platform release with complete transparency and community ownership
+- **Community Impact**: 25,000+ developers building on the platform through developer portal and [API ecosystem](@/glossary/prismatic-api.md)
 
 ## Connect with Tomáš
 
@@ -204,7 +204,7 @@ Over two decades of system architecture, Tomáš has developed a precise vocabul
 
 ### Agent & System Architecture
 
-**[Agent](@/glossary/agent.md)**: Autonomous software entities that operate independently within the platform's [multi-agent system](@/glossary/multi-agent-system.md). Each agent specializes in specific domains while coordinating with others through [message passing](@/glossary/message-passing.md).
+**[Agent](@/glossary/agent.md)**: Autonomous software entities that operate independently within the platform's multi-agent system. Each agent specializes in specific domains while coordinating with others through [message passing](@/glossary/message-passing.md).
 
 **[Archer Supreme](@/glossary/archer-supreme.md)**: L5 Supreme authority agent for impossible mission execution and crisis resolution. Represents the highest level of autonomous decision-making capability within the platform.
 
@@ -220,7 +220,7 @@ Over two decades of system architecture, Tomáš has developed a precise vocabul
 
 ### Technical Implementation Foundation
 
-**[Elixir](@/glossary/elixir.md)**: The functional programming language that powers Prismatic Platform, chosen for its [actor model](@/glossary/actor-model.md), [fault tolerance](@/glossary/fault-tolerance.md), and [concurrent programming](@/glossary/concurrent-programming.md) capabilities through [GenServer](@/glossary/genserver.md) processes.
+**[Elixir](@/glossary/elixir.md)**: The functional programming language that powers Prismatic Platform, chosen for its actor model, [fault tolerance](@/glossary/fault-tolerance.md), and concurrent programming capabilities through [GenServer](@/glossary/genserver.md) processes.
 
 **[Belief Graph](@/glossary/belief-graph.md)**: Knowledge representation structure that models relationships between concepts, evidence, and conclusions. Forms the foundation for epistemic reasoning and automated decision-making within the platform.
 
@@ -231,18 +231,18 @@ This lexicon represents not just terminology, but a complete framework for think
 ### Daily Principles
 1. **Question Everything**: Every assumption requires evidence, validated through [epistemic pipelines](@/glossary/epistemic-pipeline.md) and [Trinity Gate](@/glossary/trinity-gate.md) verification
 2. **Measure Continuously**: If it's not measured, it's not managed - implement comprehensive [telemetry](@/glossary/telemetry.md) and [observability](@/glossary/observability.md) at all system levels
-3. **Automate Relentlessly**: Humans should focus on creativity, not repetition - build [self-healing](@/glossary/self-healing.md) systems and [autonomous quality](@/glossary/autonomous-quality.md) mechanisms
-4. **Share Openly**: Knowledge hoarding slows progress - embrace [open source](@/glossary/open-source.md) and collaborative intelligence
+3. **Automate Relentlessly**: Humans should focus on creativity, not repetition - build [self-healing](@/glossary/self-healing.md) systems and autonomous quality mechanisms
+4. **Share Openly**: Knowledge hoarding slows progress - embrace open source and collaborative intelligence
 5. **Iterate Rapidly**: Perfect is the enemy of good, but good is the enemy of great - use [property-based testing](@/glossary/property-based-testing.md) and [continuous deployment](@/glossary/continuous-deployment.md) for fast, safe iteration
 
 ### Long-term Commitment
 *"Prismatic Platform is not just a project - it's a proof of concept for a different way of building software. Every day, through every commit, every architectural decision, and every community interaction, we demonstrate that perfect software is not only possible but inevitable when we refuse to compromise. Through [No Mercy, No Doubts](@/glossary/no-mercy-no-doubts.md) doctrine, [Trinity Gate](@/glossary/trinity-gate.md) verification, and [autonomous evolution](@/glossary/autoevolve.md), we're building the foundation for a software industry that prioritizes truth over convenience, evidence over opinion, and perfection over profit."*
 
-This commitment extends beyond code to philosophy: the belief that [epistemic rigor](@/glossary/epistemic-pipeline.md) combined with [adversarial architecture](@/glossary/adversarial-architecture.md) can create systems that are not just functionally correct, but philosophically sound - software that thinks before it acts, proves before it claims, and evolves because it must.
+This commitment extends beyond code to philosophy: the belief that [epistemic rigor](@/glossary/epistemic-pipeline.md) combined with adversarial architecture can create systems that are not just functionally correct, but philosophically sound - software that thinks before it acts, proves before it claims, and evolves because it must.
 
 ---
 
-**Ready to join the revolution?** Start with the [Developer Portal](/developers/) or dive directly into the [Architecture Guide](/architecture/). Explore key concepts in our [Glossary](/glossary/) to understand the philosophical and technical foundations. The future of software development is [open source](@/glossary/open-source.md), built on [epistemic rigor](@/glossary/epistemic-pipeline.md) and [autonomous quality](@/glossary/autonomous-quality.md) - and it starts with you.
+**Ready to join the revolution?** Start with the [Developer Portal](/developers/) or dive directly into the [Architecture Guide](/architecture/). Explore key concepts in our [Glossary](/glossary/) to understand the philosophical and technical foundations. The future of software development is open source, built on [epistemic rigor](@/glossary/epistemic-pipeline.md) and autonomous quality - and it starts with you.
 
 *"We're not just building software - we're proving that perfect systems are possible when we refuse to compromise on quality, evidence, or truth. Join us in creating the future of intelligent, self-healing, autonomous platforms."* - **Tomáš Korcak**
 
