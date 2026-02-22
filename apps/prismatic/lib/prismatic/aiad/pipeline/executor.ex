@@ -28,41 +28,141 @@ defmodule Prismatic.AIAD.Pipeline.Executor do
   @type pipeline_id :: String.t()
   @type context :: map()
   @type result :: {:ok, map()} | {:error, term()}
-  @type stage :: %{id: String.t(), agent: String.t(), description: String.t(), timeout: pos_integer()}
+  @type stage :: %{
+          id: String.t(),
+          agent: String.t(),
+          description: String.t(),
+          timeout: pos_integer()
+        }
 
   @pipelines %{
     "issue-created.pipe" => [
-      %{id: "classify", agent: "issue-classifier", description: "Classify issue type and priority", timeout: 10_000},
-      %{id: "notify", agent: "notification-agent", description: "Send notifications to stakeholders", timeout: 5_000},
-      %{id: "setup-env", agent: "environment-setup-agent", description: "Prepare development environment", timeout: 15_000}
+      %{
+        id: "classify",
+        agent: "issue-classifier",
+        description: "Classify issue type and priority",
+        timeout: 10_000
+      },
+      %{
+        id: "notify",
+        agent: "notification-agent",
+        description: "Send notifications to stakeholders",
+        timeout: 5_000
+      },
+      %{
+        id: "setup-env",
+        agent: "environment-setup-agent",
+        description: "Prepare development environment",
+        timeout: 15_000
+      }
     ],
     "issue-started.pipe" => [
-      %{id: "metrics", agent: "metrics-collector-agent", description: "Collect baseline metrics", timeout: 5_000},
-      %{id: "notify", agent: "notification-agent", description: "Notify team of work start", timeout: 5_000}
+      %{
+        id: "metrics",
+        agent: "metrics-collector-agent",
+        description: "Collect baseline metrics",
+        timeout: 5_000
+      },
+      %{
+        id: "notify",
+        agent: "notification-agent",
+        description: "Notify team of work start",
+        timeout: 5_000
+      }
     ],
     "issue-review.pipe" => [
-      %{id: "review", agent: "code-review-agent", description: "Perform automated code review", timeout: 30_000},
-      %{id: "metrics", agent: "metrics-collector-agent", description: "Collect review metrics", timeout: 5_000},
-      %{id: "notify", agent: "notification-agent", description: "Notify reviewers", timeout: 5_000}
+      %{
+        id: "review",
+        agent: "code-review-agent",
+        description: "Perform automated code review",
+        timeout: 30_000
+      },
+      %{
+        id: "metrics",
+        agent: "metrics-collector-agent",
+        description: "Collect review metrics",
+        timeout: 5_000
+      },
+      %{
+        id: "notify",
+        agent: "notification-agent",
+        description: "Notify reviewers",
+        timeout: 5_000
+      }
     ],
     "issue-completed.pipe" => [
-      %{id: "metrics", agent: "metrics-collector-agent", description: "Collect completion metrics", timeout: 5_000},
-      %{id: "archive", agent: "archival-agent", description: "Archive issue artifacts", timeout: 10_000},
-      %{id: "notify", agent: "notification-agent", description: "Send completion notifications", timeout: 5_000}
+      %{
+        id: "metrics",
+        agent: "metrics-collector-agent",
+        description: "Collect completion metrics",
+        timeout: 5_000
+      },
+      %{
+        id: "archive",
+        agent: "archival-agent",
+        description: "Archive issue artifacts",
+        timeout: 10_000
+      },
+      %{
+        id: "notify",
+        agent: "notification-agent",
+        description: "Send completion notifications",
+        timeout: 5_000
+      }
     ],
     "issue-blocked.pipe" => [
-      %{id: "analyze", agent: "blocker-analyzer-agent", description: "Analyze blocking dependencies", timeout: 10_000},
-      %{id: "escalate", agent: "escalation-agent", description: "Escalate to appropriate team", timeout: 5_000},
-      %{id: "notify", agent: "notification-agent", description: "Notify stakeholders of blocker", timeout: 5_000}
+      %{
+        id: "analyze",
+        agent: "blocker-analyzer-agent",
+        description: "Analyze blocking dependencies",
+        timeout: 10_000
+      },
+      %{
+        id: "escalate",
+        agent: "escalation-agent",
+        description: "Escalate to appropriate team",
+        timeout: 5_000
+      },
+      %{
+        id: "notify",
+        agent: "notification-agent",
+        description: "Notify stakeholders of blocker",
+        timeout: 5_000
+      }
     ],
     "issue-unblocked.pipe" => [
-      %{id: "metrics", agent: "metrics-collector-agent", description: "Record unblock metrics", timeout: 5_000},
-      %{id: "notify", agent: "notification-agent", description: "Notify team issue is unblocked", timeout: 5_000}
+      %{
+        id: "metrics",
+        agent: "metrics-collector-agent",
+        description: "Record unblock metrics",
+        timeout: 5_000
+      },
+      %{
+        id: "notify",
+        agent: "notification-agent",
+        description: "Notify team issue is unblocked",
+        timeout: 5_000
+      }
     ],
     "issue-reopened.pipe" => [
-      %{id: "classify", agent: "issue-classifier", description: "Reclassify reopened issue", timeout: 10_000},
-      %{id: "metrics", agent: "metrics-collector-agent", description: "Collect reopen metrics", timeout: 5_000},
-      %{id: "notify", agent: "notification-agent", description: "Notify of issue reopen", timeout: 5_000}
+      %{
+        id: "classify",
+        agent: "issue-classifier",
+        description: "Reclassify reopened issue",
+        timeout: 10_000
+      },
+      %{
+        id: "metrics",
+        agent: "metrics-collector-agent",
+        description: "Collect reopen metrics",
+        timeout: 5_000
+      },
+      %{
+        id: "notify",
+        agent: "notification-agent",
+        description: "Notify of issue reopen",
+        timeout: 5_000
+      }
     ]
   }
 
@@ -160,7 +260,9 @@ defmodule Prismatic.AIAD.Pipeline.Executor do
   defp execute_stages(pipeline_id, stages, context) do
     start_time = System.monotonic_time(:millisecond)
 
-    Logger.debug("[AIAD.Pipeline.Executor] Executing pipeline: #{pipeline_id} (#{length(stages)} stages)")
+    Logger.debug(
+      "[AIAD.Pipeline.Executor] Executing pipeline: #{pipeline_id} (#{length(stages)} stages)"
+    )
 
     stage_results =
       Enum.map(stages, fn stage_def ->
@@ -219,7 +321,11 @@ defmodule Prismatic.AIAD.Pipeline.Executor do
 
     :telemetry.execute(
       [:prismatic, :aiad, :pipeline, :execute],
-      %{duration_ms: duration_ms, stages_count: length(stage_results), failed_count: failed_count},
+      %{
+        duration_ms: duration_ms,
+        stages_count: length(stage_results),
+        failed_count: failed_count
+      },
       %{pipeline_id: pipeline_id, status: status}
     )
 

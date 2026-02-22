@@ -441,7 +441,6 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
 
   # Reusable UI Components
 
-
   # Chart Container Component
   defp chart_container(assigns) do
     ~H"""

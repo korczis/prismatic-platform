@@ -12,18 +12,24 @@
         </p>
 
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
-          <a href="/api/docs" class="px-8 py-3 bg-white text-indigo-600 rounded-lg font-semibold hover:bg-white/90 transition-colors shadow-xl">
+          <a
+            href="/api/docs"
+            class="px-8 py-3 bg-white text-indigo-600 rounded-lg font-semibold hover:bg-white/90 transition-colors shadow-xl"
+          >
             API Documentation
           </a>
-          <a href="/sdk" class="px-8 py-3 bg-white/10 backdrop-blur-sm text-white border-2 border-white rounded-lg font-semibold hover:bg-white/20 transition-colors">
+          <a
+            href="/sdk"
+            class="px-8 py-3 bg-white/10 backdrop-blur-sm text-white border-2 border-white rounded-lg font-semibold hover:bg-white/20 transition-colors"
+          >
             Download SDKs
           </a>
         </div>
       </div>
     </div>
   </section>
-
-  <!-- Navigation Tabs -->
+  
+<!-- Navigation Tabs -->
   <section class="bg-gray-900 border-b border-gray-700">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <nav class="flex space-x-8">
@@ -58,8 +64,8 @@
       </nav>
     </div>
   </section>
-
-  <!-- Content Sections -->
+  
+<!-- Content Sections -->
   <%= if @active_tab == "overview" do %>
     <!-- Overview Content -->
     <section class="py-16">
@@ -79,12 +85,14 @@
             <div class="text-sm text-gray-400">API Uptime</div>
           </div>
           <div class="bg-gray-800 rounded-lg p-6 text-center">
-            <div class="text-3xl font-bold text-purple-400 mb-2">{Number.Delimit.number_to_delimited(@api_stats.requests_today)}</div>
+            <div class="text-3xl font-bold text-purple-400 mb-2">
+              {Number.Delimit.number_to_delimited(@api_stats.requests_today)}
+            </div>
             <div class="text-sm text-gray-400">Requests Today</div>
           </div>
         </div>
-
-        <!-- Quick Start -->
+        
+<!-- Quick Start -->
         <div class="grid lg:grid-cols-2 gap-12">
           <div>
             <h2 class="text-2xl font-bold text-white mb-6">Quick Start</h2>
@@ -151,8 +159,8 @@
               </div>
             <% end %>
           <% end %>
-
-          <!-- Show all categories if overview or if active tab doesn't match any specific category -->
+          
+<!-- Show all categories if overview or if active tab doesn't match any specific category -->
           <%= if @active_tab == "overview" or not Enum.any?(@developer_resources, fn group ->
                 (@active_tab == "apis" and group.category == "APIs & SDKs") or
                 (@active_tab == "tools" and group.category == "Development Tools") or
@@ -179,8 +187,8 @@
       </div>
     </section>
   <% end %>
-
-  <!-- Support Section -->
+  
+<!-- Support Section -->
   <section class="py-16 bg-gray-900">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
       <h2 class="text-3xl font-bold text-white mb-6">Need Help?</h2>

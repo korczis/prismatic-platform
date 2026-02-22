@@ -77,24 +77,24 @@ defmodule Prismatic.MCP.CollaborationStream do
   @type stream_mode :: :real_time | :batch | :hybrid
 
   @type stream_config :: %{
-    session_id: String.t(),
-    agents: [agent_id()],
-    mode: stream_mode(),
-    latency_target: pos_integer(),
-    batch_size: pos_integer(),
-    fault_tolerance: :high | :medium | :low
-  }
+          session_id: String.t(),
+          agents: [agent_id()],
+          mode: stream_mode(),
+          latency_target: pos_integer(),
+          batch_size: pos_integer(),
+          fault_tolerance: :high | :medium | :low
+        }
 
   # Stream event structure
   @type stream_event :: %{
-    id: String.t(),
-    type: event_type(),
-    from: agent_id(),
-    to: agent_id(),
-    payload: map(),
-    timestamp: DateTime.t(),
-    correlation_id: String.t()
-  }
+          id: String.t(),
+          type: event_type(),
+          from: agent_id(),
+          to: agent_id(),
+          payload: map(),
+          timestamp: DateTime.t(),
+          correlation_id: String.t()
+        }
 
   # State structure
   defstruct [
@@ -266,7 +266,9 @@ defmodule Prismatic.MCP.CollaborationStream do
       source: "collaboration_stream"
     })
 
-    Logger.info("Collaboration stream #{state.stream_id} initialized with #{length(state.agents)} agents")
+    Logger.info(
+      "Collaboration stream #{state.stream_id} initialized with #{length(state.agents)} agents"
+    )
 
     {:ok, %{state | status: :active}}
   end
@@ -385,6 +387,7 @@ defmodule Prismatic.MCP.CollaborationStream do
 
     # Post final metrics to blackboard
     final_metrics = calculate_current_metrics(state)
+
     post_to_blackboard(%{
       id: "stream_final_#{state.stream_id}",
       type: :metrics,
@@ -479,10 +482,10 @@ defmodule Prismatic.MCP.CollaborationStream do
 
   defp validate_event(event, state) do
     cond do
-      not (event.from in state.agents) ->
+      event.from not in state.agents ->
         {:error, :invalid_sender}
 
-      not (event.to in state.agents) ->
+      event.to not in state.agents ->
         {:error, :invalid_recipient}
 
       is_nil(event.payload) ->
@@ -501,11 +504,20 @@ defmodule Prismatic.MCP.CollaborationStream do
 
     # Update metrics
     end_time = System.monotonic_time(:microsecond)
-    latency = (end_time - start_time) / 1000  # Convert to milliseconds
+    # Convert to milliseconds
+    latency = (end_time - start_time) / 1000
 
-    new_metrics = state.metrics
-    |> Map.update!(:events_processed, &(&1 + 1))
-    |> Map.put(:average_latency, update_average_latency(state.metrics.average_latency, latency, state.metrics.events_processed + 1))
+    new_metrics =
+      state.metrics
+      |> Map.update!(:events_processed, &(&1 + 1))
+      |> Map.put(
+        :average_latency,
+        update_average_latency(
+          state.metrics.average_latency,
+          latency,
+          state.metrics.events_processed + 1
+        )
+      )
 
     new_coordination = update_coordination_state(event, state.coordination_state)
 
@@ -516,7 +528,7 @@ defmodule Prismatic.MCP.CollaborationStream do
     new_buffer = :queue.in(event, state.event_buffer)
 
     # Process buffer if it's full or timeout reached
-    if :queue.len(new_buffer) >= (@buffer_size_limit / 10) do
+    if :queue.len(new_buffer) >= @buffer_size_limit / 10 do
       process_buffer_batch(new_buffer, state)
     else
       %{state | event_buffer: new_buffer}
@@ -583,7 +595,9 @@ defmodule Prismatic.MCP.CollaborationStream do
   defp perform_latency_check(state) do
     # Check if we're meeting latency targets
     if state.metrics.average_latency > state.latency_target do
-      Logger.warning("Stream #{state.stream_id} exceeding latency target: #{state.metrics.average_latency}ms > #{state.latency_target}ms")
+      Logger.warning(
+        "Stream #{state.stream_id} exceeding latency target: #{state.metrics.average_latency}ms > #{state.latency_target}ms"
+      )
 
       # Trigger optimization
       optimize_stream_performance(state)
@@ -594,7 +608,7 @@ defmodule Prismatic.MCP.CollaborationStream do
 
   defp optimize_stream_performance(state) do
     # Switch to batch mode temporarily if latency is too high
-    if state.mode == :real_time and state.metrics.average_latency > (state.latency_target * 2) do
+    if state.mode == :real_time and state.metrics.average_latency > state.latency_target * 2 do
       Logger.info("Stream #{state.stream_id} switching to hybrid mode for performance")
       %{state | mode: :hybrid}
     else
@@ -638,7 +652,8 @@ defmodule Prismatic.MCP.CollaborationStream do
       average_latency_ms: state.metrics.average_latency,
       errors_encountered: state.metrics.errors_encountered,
       uptime_seconds: uptime_seconds,
-      throughput_eps: if(uptime_seconds > 0, do: state.metrics.events_processed / uptime_seconds, else: 0.0),
+      throughput_eps:
+        if(uptime_seconds > 0, do: state.metrics.events_processed / uptime_seconds, else: 0.0),
       buffer_size: :queue.len(state.event_buffer),
       current_agent: state.coordination_state.current_agent,
       last_activity: state.coordination_state.last_activity
@@ -646,9 +661,9 @@ defmodule Prismatic.MCP.CollaborationStream do
   end
 
   # Helper functions
-  defp generate_stream_id(session_id), do: "stream_#{session_id}_#{:rand.uniform(999999)}"
+  defp generate_stream_id(session_id), do: "stream_#{session_id}_#{:rand.uniform(999_999)}"
   defp generate_event_id, do: "evt_#{:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)}"
-  defp generate_correlation_id(state), do: "corr_#{state.stream_id}_#{:rand.uniform(999999)}"
+  defp generate_correlation_id(state), do: "corr_#{state.stream_id}_#{:rand.uniform(999_999)}"
 
   defp next_agent(from_agent, state) do
     case Enum.find_index(state.agents, &(&1 == from_agent)) do
@@ -658,14 +673,14 @@ defmodule Prismatic.MCP.CollaborationStream do
   end
 
   defp update_average_latency(current_avg, new_latency, count) do
-    ((current_avg * (count - 1)) + new_latency) / count
+    (current_avg * (count - 1) + new_latency) / count
   end
 
   defp update_coordination_state(event, coord_state) do
     %{
       coord_state
       | current_agent: event.to,
-        handoff_count: coord_state.handoff_count + (if event.type == :handoff, do: 1, else: 0),
+        handoff_count: coord_state.handoff_count + if(event.type == :handoff, do: 1, else: 0),
         last_activity: DateTime.utc_now()
     }
   end

@@ -7,29 +7,30 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CircuitBreakerMonitor do
   """
 
   use GenServer
+
   require Logger
 
   @type circuit_state :: :closed | :open | :half_open
   @type service_name :: String.t()
 
   @type circuit_config :: %{
-    failure_threshold: pos_integer(),
-    timeout: pos_integer(),
-    recovery_time: pos_integer(),
-    success_threshold: pos_integer()
-  }
+          failure_threshold: pos_integer(),
+          timeout: pos_integer(),
+          recovery_time: pos_integer(),
+          success_threshold: pos_integer()
+        }
 
   @type circuit_status :: %{
-    service: service_name(),
-    state: circuit_state(),
-    failure_count: non_neg_integer(),
-    success_count: non_neg_integer(),
-    last_failure: DateTime.t() | nil,
-    last_success: DateTime.t() | nil,
-    state_changed_at: DateTime.t(),
-    config: circuit_config(),
-    next_retry_at: DateTime.t() | nil
-  }
+          service: service_name(),
+          state: circuit_state(),
+          failure_count: non_neg_integer(),
+          success_count: non_neg_integer(),
+          last_failure: DateTime.t() | nil,
+          last_success: DateTime.t() | nil,
+          state_changed_at: DateTime.t(),
+          config: circuit_config(),
+          next_retry_at: DateTime.t() | nil
+        }
 
   # Default configuration
   @default_config %{
@@ -112,7 +113,8 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CircuitBreakerMonitor do
     # Initialize ETS table for circuit breaker states (if it doesn't exist)
     case :ets.whereis(:circuit_breakers) do
       :undefined -> :ets.new(:circuit_breakers, [:named_table, :public, :set])
-      _table_id -> :ok  # Table already exists
+      # Table already exists
+      _table_id -> :ok
     end
 
     # Initialize with common API services
@@ -178,24 +180,26 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CircuitBreakerMonitor do
         # Circuit is open, check if we can retry
         allowed = DateTime.compare(DateTime.utc_now(), next_retry) != :lt
 
-        updated_state = if allowed do
-          # Transition to half-open state
-          updated_status = %{state.services[service] |
-            state: :half_open,
-            state_changed_at: DateTime.utc_now(),
-            next_retry_at: nil
-          }
+        updated_state =
+          if allowed do
+            # Transition to half-open state
+            updated_status = %{
+              state.services[service]
+              | state: :half_open,
+                state_changed_at: DateTime.utc_now(),
+                next_retry_at: nil
+            }
 
-          services = Map.put(state.services, service, updated_status)
-          :ets.insert(:circuit_breakers, {service, updated_status})
+            services = Map.put(state.services, service, updated_status)
+            :ets.insert(:circuit_breakers, {service, updated_status})
 
-          broadcast_state_change(service, :half_open)
-          Logger.info("Circuit breaker transitioned to half-open", service: service)
+            broadcast_state_change(service, :half_open)
+            Logger.info("Circuit breaker transitioned to half-open", service: service)
 
-          %{state | services: services}
-        else
-          state
-        end
+            %{state | services: services}
+          else
+            state
+          end
 
         {:reply, allowed, updated_state}
 
@@ -216,44 +220,49 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CircuitBreakerMonitor do
         {:noreply, %{state | services: services}}
 
       current_status ->
-        updated_status = %{current_status |
-          success_count: current_status.success_count + 1,
-          last_success: DateTime.utc_now()
+        updated_status = %{
+          current_status
+          | success_count: current_status.success_count + 1,
+            last_success: DateTime.utc_now()
         }
 
         # Handle state transitions based on success
-        updated_status = case current_status.state do
-          :half_open ->
-            # Check if we have enough successes to close the circuit
-            if updated_status.success_count >= current_status.config.success_threshold do
-              %{updated_status |
-                state: :closed,
-                state_changed_at: DateTime.utc_now(),
-                failure_count: 0,
-                success_count: 0
-              }
-            else
+        updated_status =
+          case current_status.state do
+            :half_open ->
+              # Check if we have enough successes to close the circuit
+              if updated_status.success_count >= current_status.config.success_threshold do
+                %{
+                  updated_status
+                  | state: :closed,
+                    state_changed_at: DateTime.utc_now(),
+                    failure_count: 0,
+                    success_count: 0
+                }
+              else
+                updated_status
+              end
+
+            :closed ->
               updated_status
-            end
 
-          :closed ->
-            updated_status
-
-          :open ->
-            # Success while open shouldn't happen, but reset to closed
-            %{updated_status |
-              state: :closed,
-              state_changed_at: DateTime.utc_now(),
-              failure_count: 0,
-              success_count: 0
-            }
-        end
+            :open ->
+              # Success while open shouldn't happen, but reset to closed
+              %{
+                updated_status
+                | state: :closed,
+                  state_changed_at: DateTime.utc_now(),
+                  failure_count: 0,
+                  success_count: 0
+              }
+          end
 
         services = Map.put(state.services, service, updated_status)
         :ets.insert(:circuit_breakers, {service, updated_status})
 
         if current_status.state != updated_status.state do
           broadcast_state_change(service, updated_status.state)
+
           Logger.info("Circuit breaker state changed",
             service: service,
             from: current_status.state,
@@ -270,10 +279,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CircuitBreakerMonitor do
     case Map.get(state.services, service) do
       nil ->
         # Create new service entry with first failure
-        new_status = %{create_initial_status(service) |
-          failure_count: 1,
-          last_failure: DateTime.utc_now()
-        }
+        new_status = %{create_initial_status(service) | failure_count: 1, last_failure: DateTime.utc_now()}
         services = Map.put(state.services, service, new_status)
         :ets.insert(:circuit_breakers, {service, new_status})
 
@@ -281,37 +287,37 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CircuitBreakerMonitor do
         {:noreply, %{state | services: services}}
 
       current_status ->
-        updated_status = %{current_status |
-          failure_count: current_status.failure_count + 1,
-          last_failure: DateTime.utc_now(),
-          success_count: 0  # Reset success count on failure
+        updated_status = %{
+          current_status
+          | failure_count: current_status.failure_count + 1,
+            last_failure: DateTime.utc_now(),
+            # Reset success count on failure
+            success_count: 0
         }
 
         # Check if we need to open the circuit
-        updated_status = if should_open_circuit?(updated_status) do
-          next_retry = DateTime.add(DateTime.utc_now(), updated_status.config.recovery_time, :millisecond)
+        updated_status =
+          if should_open_circuit?(updated_status) do
+            next_retry = DateTime.add(DateTime.utc_now(), updated_status.config.recovery_time, :millisecond)
 
-          %{updated_status |
-            state: :open,
-            state_changed_at: DateTime.utc_now(),
-            next_retry_at: next_retry
-          }
-        else
-          updated_status
-        end
+            %{updated_status | state: :open, state_changed_at: DateTime.utc_now(), next_retry_at: next_retry}
+          else
+            updated_status
+          end
 
         services = Map.put(state.services, service, updated_status)
         :ets.insert(:circuit_breakers, {service, updated_status})
 
-        if current_status.state != updated_status.state do
-          broadcast_state_change(service, updated_status.state)
-          Logger.warning("Circuit breaker opened due to failures",
+        if current_status.state == updated_status.state do
+          Logger.warning("Failure recorded",
             service: service,
             failure_count: updated_status.failure_count,
             reason: reason
           )
         else
-          Logger.warning("Failure recorded",
+          broadcast_state_change(service, updated_status.state)
+
+          Logger.warning("Circuit breaker opened due to failures",
             service: service,
             failure_count: updated_status.failure_count,
             reason: reason
@@ -330,12 +336,13 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CircuitBreakerMonitor do
         {:noreply, state}
 
       current_status ->
-        reset_status = %{current_status |
-          state: :closed,
-          state_changed_at: DateTime.utc_now(),
-          failure_count: 0,
-          success_count: 0,
-          next_retry_at: nil
+        reset_status = %{
+          current_status
+          | state: :closed,
+            state_changed_at: DateTime.utc_now(),
+            failure_count: 0,
+            success_count: 0,
+            next_retry_at: nil
         }
 
         services = Map.put(state.services, service, reset_status)
@@ -381,14 +388,14 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CircuitBreakerMonitor do
     now = DateTime.utc_now()
 
     updated_services =
-      state.services
-      |> Map.new(fn {service, status} ->
+      Map.new(state.services, fn {service, status} ->
         # Reset counts if they're getting too old (1 hour)
-        updated_status = if should_reset_counts?(status, now) do
-          %{status | failure_count: 0, success_count: 0}
-        else
-          status
-        end
+        updated_status =
+          if should_reset_counts?(status, now) do
+            %{status | failure_count: 0, success_count: 0}
+          else
+            status
+          end
 
         :ets.insert(:circuit_breakers, {service, updated_status})
         {service, updated_status}
@@ -446,6 +453,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CircuitBreakerMonitor do
 
   @spec should_open_circuit?(circuit_status()) :: boolean()
   defp should_open_circuit?(%{state: :open}), do: false
+
   defp should_open_circuit?(%{failure_count: count, config: %{failure_threshold: threshold}}) do
     count >= threshold
   end
@@ -453,19 +461,22 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CircuitBreakerMonitor do
   @spec should_reset_counts?(circuit_status(), DateTime.t()) :: boolean()
   defp should_reset_counts?(status, now) do
     # Reset counts if last activity was more than 1 hour ago
-    last_activity = [status.last_failure, status.last_success]
-                   |> Enum.filter(&(&1 != nil))
-                   |> Enum.max(DateTime, fn -> DateTime.add(now, -3600, :second) end)
+    last_activity =
+      [status.last_failure, status.last_success]
+      |> Enum.filter(&(&1 != nil))
+      |> Enum.max(DateTime, fn -> DateTime.add(now, -3600, :second) end)
 
     DateTime.diff(now, last_activity) > 3600
   end
 
   @spec calculate_health_percentage(circuit_status()) :: float()
   defp calculate_health_percentage(%{success_count: 0, failure_count: 0}), do: 100.0
+
   defp calculate_health_percentage(%{success_count: success, failure_count: failure}) do
     total = success + failure
+
     if total > 0 do
-      (success / total * 100.0) |> Float.round(1)
+      Float.round(success / total * 100.0, 1)
     else
       100.0
     end

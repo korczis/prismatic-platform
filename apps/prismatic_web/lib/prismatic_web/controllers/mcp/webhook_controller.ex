@@ -27,7 +27,7 @@ defmodule PrismaticWeb.MCP.WebhookController do
   def handle_webhook(conn, params) do
     event_type = Map.get(params, "event", "unknown")
     target = Map.get(params, "target", "unknown")
-    timestamp = Map.get(params, "timestamp", DateTime.utc_now() |> DateTime.to_iso8601())
+    timestamp = Map.get(params, "timestamp", DateTime.to_iso8601(DateTime.utc_now()))
 
     Logger.info("[MCP Webhook] Context sync: event=#{event_type} target=#{target}")
 
@@ -39,15 +39,13 @@ defmodule PrismaticWeb.MCP.WebhookController do
   end
 
   defp broadcast_context_update(event_type, target, timestamp) do
-    try do
-      Prismatic.MCP.PubSub.broadcast_coordination(:ai_context_updated, %{
-        event: event_type,
-        target: target,
-        timestamp: timestamp
-      })
-    rescue
-      e ->
-        Logger.warning("[MCP Webhook] PubSub broadcast failed: #{inspect(e)}")
-    end
+    Prismatic.MCP.PubSub.broadcast_coordination(:ai_context_updated, %{
+      event: event_type,
+      target: target,
+      timestamp: timestamp
+    })
+  rescue
+    e ->
+      Logger.warning("[MCP Webhook] PubSub broadcast failed: #{inspect(e)}")
   end
 end

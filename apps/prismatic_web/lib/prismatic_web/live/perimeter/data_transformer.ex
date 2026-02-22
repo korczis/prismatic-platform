@@ -112,10 +112,10 @@ defmodule PrismaticWeb.Perimeter.DataTransformer do
         severity: Map.get(e, :severity, :info),
         title: Map.get(e, :finding, "Unknown Finding"),
         description: Map.get(e, :finding, ""),
-        asset: Map.get(e, :source, "unknown") |> to_string(),
+        asset: e |> Map.get(:source, "unknown") |> to_string(),
         discovered_at: Map.get(e, :timestamp, DateTime.utc_now()),
         status: :open,
-        evidence_chain: Map.get(e, :corroborating_sources, []) |> Enum.map(&to_string/1)
+        evidence_chain: e |> Map.get(:corroborating_sources, []) |> Enum.map(&to_string/1)
       }
     end)
     |> Enum.sort_by(& &1.discovered_at, {:desc, DateTime})
@@ -177,7 +177,7 @@ defmodule PrismaticWeb.Perimeter.DataTransformer do
         type: Map.get(c, :type, :unknown),
         severity: Map.get(c, :severity, :info),
         description: Map.get(c, :description, "Threat correlation detected"),
-        source: Map.get(c, :source, "threat_intel") |> to_string(),
+        source: c |> Map.get(:source, "threat_intel") |> to_string(),
         detected_at: Map.get(c, :timestamp, DateTime.utc_now()),
         blocked: Map.get(c, :blocked, false)
       }
@@ -225,7 +225,7 @@ defmodule PrismaticWeb.Perimeter.DataTransformer do
     history
     |> Enum.map(fn entry ->
       %{
-        date: Map.get(entry, :assessed_at, DateTime.utc_now()) |> DateTime.to_date(),
+        date: entry |> Map.get(:assessed_at, DateTime.utc_now()) |> DateTime.to_date(),
         score: Map.get(entry, :score, 0.0)
       }
     end)

@@ -557,12 +557,21 @@ defmodule PrismaticWeb.Routes.P1RouteCoverageTest do
       routes = PrismaticWeb.Router.__routes__()
       live_paths = extract_live_paths(routes)
 
-      osint_core = ["/hub/osint", "/hub/osint/analyze", "/hub/osint/cases",
-                    "/hub/osint/investigations", "/hub/osint/toolbox",
-                    "/hub/osint/email", "/hub/osint/darkweb",
-                    "/hub/osint/czech-legal", "/hub/osint/google-dorks",
-                    "/hub/osint/graph", "/hub/osint/reports",
-                    "/hub/osint/settings", "/hub/osint/health"]
+      osint_core = [
+        "/hub/osint",
+        "/hub/osint/analyze",
+        "/hub/osint/cases",
+        "/hub/osint/investigations",
+        "/hub/osint/toolbox",
+        "/hub/osint/email",
+        "/hub/osint/darkweb",
+        "/hub/osint/czech-legal",
+        "/hub/osint/google-dorks",
+        "/hub/osint/graph",
+        "/hub/osint/reports",
+        "/hub/osint/settings",
+        "/hub/osint/health"
+      ]
 
       for path <- osint_core do
         assert path in live_paths,
@@ -574,10 +583,19 @@ defmodule PrismaticWeb.Routes.P1RouteCoverageTest do
       routes = PrismaticWeb.Router.__routes__()
       live_paths = extract_live_paths(routes)
 
-      ops_core = ["/hub/ops", "/hub/ops/white", "/hub/ops/black",
-                  "/hub/ops/gray", "/hub/ops/tactical", "/hub/ops/strategic",
-                  "/hub/ops/psychological", "/hub/ops/cognitive",
-                  "/hub/ops/defensive", "/hub/ops/recon", "/hub/ops/synthesis"]
+      ops_core = [
+        "/hub/ops",
+        "/hub/ops/white",
+        "/hub/ops/black",
+        "/hub/ops/gray",
+        "/hub/ops/tactical",
+        "/hub/ops/strategic",
+        "/hub/ops/psychological",
+        "/hub/ops/cognitive",
+        "/hub/ops/defensive",
+        "/hub/ops/recon",
+        "/hub/ops/synthesis"
+      ]
 
       for path <- ops_core do
         assert path in live_paths,
@@ -589,9 +607,16 @@ defmodule PrismaticWeb.Routes.P1RouteCoverageTest do
       routes = PrismaticWeb.Router.__routes__()
       live_paths = extract_live_paths(routes)
 
-      mcp_core = ["/hub/mcp", "/hub/mcp/servers", "/hub/mcp/tools",
-                  "/hub/mcp/runs", "/hub/mcp/events", "/hub/mcp/blackboard",
-                  "/hub/mcp/health", "/hub/mcp/config"]
+      mcp_core = [
+        "/hub/mcp",
+        "/hub/mcp/servers",
+        "/hub/mcp/tools",
+        "/hub/mcp/runs",
+        "/hub/mcp/events",
+        "/hub/mcp/blackboard",
+        "/hub/mcp/health",
+        "/hub/mcp/config"
+      ]
 
       for path <- mcp_core do
         assert path in live_paths,
@@ -603,8 +628,14 @@ defmodule PrismaticWeb.Routes.P1RouteCoverageTest do
       routes = PrismaticWeb.Router.__routes__()
       live_paths = extract_live_paths(routes)
 
-      llm_core = ["/hub/llm", "/hub/llm/prompts", "/hub/llm/manager",
-                  "/hub/llm/dashboard", "/hub/llm/models", "/hub/llm/control"]
+      llm_core = [
+        "/hub/llm",
+        "/hub/llm/prompts",
+        "/hub/llm/manager",
+        "/hub/llm/dashboard",
+        "/hub/llm/models",
+        "/hub/llm/control"
+      ]
 
       for path <- llm_core do
         assert path in live_paths,
@@ -616,9 +647,14 @@ defmodule PrismaticWeb.Routes.P1RouteCoverageTest do
       routes = PrismaticWeb.Router.__routes__()
       live_paths = extract_live_paths(routes)
 
-      enterprise_core = ["/hub/enterprise", "/hub/enterprise/financial",
-                         "/hub/enterprise/revenue", "/hub/enterprise/risk",
-                         "/hub/enterprise/market", "/hub/enterprise/dependencies"]
+      enterprise_core = [
+        "/hub/enterprise",
+        "/hub/enterprise/financial",
+        "/hub/enterprise/revenue",
+        "/hub/enterprise/risk",
+        "/hub/enterprise/market",
+        "/hub/enterprise/dependencies"
+      ]
 
       for path <- enterprise_core do
         assert path in live_paths,
@@ -630,8 +666,12 @@ defmodule PrismaticWeb.Routes.P1RouteCoverageTest do
       routes = PrismaticWeb.Router.__routes__()
       live_paths = extract_live_paths(routes)
 
-      investigation_core = ["/hub/investigations", "/hub/investigations/cases",
-                            "/hub/investigations/console", "/hub/investigations/runs"]
+      investigation_core = [
+        "/hub/investigations",
+        "/hub/investigations/cases",
+        "/hub/investigations/console",
+        "/hub/investigations/runs"
+      ]
 
       for path <- investigation_core do
         assert path in live_paths,
@@ -643,8 +683,7 @@ defmodule PrismaticWeb.Routes.P1RouteCoverageTest do
       routes = PrismaticWeb.Router.__routes__()
       live_paths = extract_live_paths(routes)
 
-      cognition_core = ["/hub/cognition", "/hub/cognition/traits",
-                        "/hub/cognition/modalities"]
+      cognition_core = ["/hub/cognition", "/hub/cognition/traits", "/hub/cognition/modalities"]
 
       for path <- cognition_core do
         assert path in live_paths,

@@ -298,8 +298,10 @@ defmodule PrismaticPluginKit.Infrastructure.RateLimiter do
     limits = get_plugin_limits(plugin_id, state)
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    :ets.insert(@table_name, {plugin_id, limits.max_tokens * 1.0, limits.max_tokens,
-                              limits.refill_rate, now, 0, 0})
+    :ets.insert(
+      @table_name,
+      {plugin_id, limits.max_tokens * 1.0, limits.max_tokens, limits.refill_rate, now, 0, 0}
+    )
 
     {:reply, :ok, state}
   end
@@ -354,15 +356,19 @@ defmodule PrismaticPluginKit.Infrastructure.RateLimiter do
 
   defp initialize_plugin(plugin_id, limits \\ nil) do
     # Use provided limits or get from config
-    config = limits || get_plugin_limits(plugin_id, %{
-      default_limits: @default_limits,
-      plugin_limits: %{}
-    })
+    config =
+      limits ||
+        get_plugin_limits(plugin_id, %{
+          default_limits: @default_limits,
+          plugin_limits: %{}
+        })
 
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    :ets.insert(@table_name, {plugin_id, config.max_tokens * 1.0, config.max_tokens,
-                              config.refill_rate, now, 0, 0})
+    :ets.insert(
+      @table_name,
+      {plugin_id, config.max_tokens * 1.0, config.max_tokens, config.refill_rate, now, 0, 0}
+    )
   end
 
   defp get_plugin_limits(plugin_id, state) do
@@ -378,12 +384,14 @@ defmodule PrismaticPluginKit.Infrastructure.RateLimiter do
                      limited_req} ->
       # Calculate tokens to add based on time elapsed
       time_diff = DateTime.diff(now, last_refill, :millisecond)
-      tokens_to_add = (refill_rate * time_diff) / 1000.0
+      tokens_to_add = refill_rate * time_diff / 1000.0
 
       new_tokens = min(current_tokens + tokens_to_add, max_tokens * 1.0)
 
-      :ets.insert(@table_name, {plugin_id, new_tokens, max_tokens, refill_rate, now, total_req,
-                                limited_req})
+      :ets.insert(
+        @table_name,
+        {plugin_id, new_tokens, max_tokens, refill_rate, now, total_req, limited_req}
+      )
     end)
   end
 

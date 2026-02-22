@@ -10,6 +10,7 @@ defmodule PrismaticWeb.RouterPipelineTest do
   """
   use PrismaticWeb.ConnCase, async: true
 
+  alias Phoenix.LiveView.Plug
   alias PrismaticWeb.Router
 
   describe "pipeline correctness" do
@@ -68,8 +69,7 @@ defmodule PrismaticWeb.RouterPipelineTest do
 
       # Group routes by {verb, path} - duplicates indicate potential conflicts
       grouped =
-        routes
-        |> Enum.group_by(fn route -> {route.verb, route.path} end)
+        Enum.group_by(routes, fn route -> {route.verb, route.path} end)
 
       duplicates =
         grouped
@@ -250,8 +250,7 @@ defmodule PrismaticWeb.RouterPipelineTest do
       by_verb =
         routes
         |> Enum.group_by(& &1.verb)
-        |> Enum.map(fn {verb, routes} -> {verb, length(routes)} end)
-        |> Map.new()
+        |> Map.new(fn {verb, routes} -> {verb, length(routes)} end)
 
       # GET routes should be the majority
       get_count = Map.get(by_verb, :get, 0)
@@ -265,10 +264,10 @@ defmodule PrismaticWeb.RouterPipelineTest do
       routes = Router.__routes__()
 
       live_routes =
-        Enum.count(routes, fn r -> r.plug == Phoenix.LiveView.Plug end)
+        Enum.count(routes, fn r -> r.plug == Plug end)
 
       controller_routes =
-        Enum.count(routes, fn r -> r.plug != Phoenix.LiveView.Plug end)
+        Enum.count(routes, fn r -> r.plug != Plug end)
 
       assert live_routes > controller_routes,
              "LiveView routes (#{live_routes}) should outnumber controller routes (#{controller_routes})"

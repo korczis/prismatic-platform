@@ -127,9 +127,7 @@ defmodule Mix.Tasks.Stats do
 
     files =
       all_files
-      |> Enum.reject(
-        &(String.starts_with?(&1, "_build/") or String.starts_with?(&1, "deps/"))
-      )
+      |> Enum.reject(&(String.starts_with?(&1, "_build/") or String.starts_with?(&1, "deps/")))
 
     %{files: length(files)}
   rescue

@@ -55,10 +55,13 @@ defmodule PrismaticWeb.UiComponentsLive do
     case framework do
       "react" ->
         {:noreply, redirect(socket, external: "https://www.npmjs.com/package/@prismatic/react-components")}
+
       "vue" ->
         {:noreply, redirect(socket, external: "https://www.npmjs.com/package/@prismatic/vue-components")}
+
       "web-components" ->
         {:noreply, redirect(socket, external: "https://www.npmjs.com/package/@prismatic/web-components")}
+
       _ ->
         {:noreply, put_flash(socket, :info, "Package download coming soon!")}
     end
@@ -193,171 +196,171 @@ defmodule PrismaticWeb.UiComponentsLive do
     %{
       "charts" => %{
         "react" => """
-import { LineChart, BarChart } from '@prismatic/react-components';
+        import { LineChart, BarChart } from '@prismatic/react-components';
 
-function DashboardCharts() {
-  const timeSeriesData = [
-    { date: '2024-01', value: 120, category: 'incidents' },
-    { date: '2024-02', value: 98, category: 'incidents' },
-    { date: '2024-03', value: 145, category: 'incidents' }
-  ];
+        function DashboardCharts() {
+          const timeSeriesData = [
+            { date: '2024-01', value: 120, category: 'incidents' },
+            { date: '2024-02', value: 98, category: 'incidents' },
+            { date: '2024-03', value: 145, category: 'incidents' }
+          ];
 
-  return (
-    <div className="grid grid-cols-2 gap-6">
-      <LineChart
-        data={timeSeriesData}
-        xAxis="date"
-        yAxis="value"
-        theme="dark"
-        interactive={true}
-        animations={true}
-      />
+          return (
+            <div className="grid grid-cols-2 gap-6">
+              <LineChart
+                data={timeSeriesData}
+                xAxis="date"
+                yAxis="value"
+                theme="dark"
+                interactive={true}
+                animations={true}
+              />
 
-      <BarChart
-        data={timeSeriesData}
-        xAxis="date"
-        yAxis="value"
-        color="emerald"
-        showTooltip={true}
-      />
-    </div>
-  );
-}
-""",
+              <BarChart
+                data={timeSeriesData}
+                xAxis="date"
+                yAxis="value"
+                color="emerald"
+                showTooltip={true}
+              />
+            </div>
+          );
+        }
+        """,
         "vue" => """
-<template>
-  <div class="grid grid-cols-2 gap-6">
-    <PrismaticLineChart
-      :data="timeSeriesData"
-      x-axis="date"
-      y-axis="value"
-      theme="dark"
-      :interactive="true"
-      :animations="true"
-    />
+        <template>
+          <div class="grid grid-cols-2 gap-6">
+            <PrismaticLineChart
+              :data="timeSeriesData"
+              x-axis="date"
+              y-axis="value"
+              theme="dark"
+              :interactive="true"
+              :animations="true"
+            />
 
-    <PrismaticBarChart
-      :data="timeSeriesData"
-      x-axis="date"
-      y-axis="value"
-      color="emerald"
-      :show-tooltip="true"
-    />
-  </div>
-</template>
+            <PrismaticBarChart
+              :data="timeSeriesData"
+              x-axis="date"
+              y-axis="value"
+              color="emerald"
+              :show-tooltip="true"
+            />
+          </div>
+        </template>
 
-<script setup>
-import { PrismaticLineChart, PrismaticBarChart } from '@prismatic/vue-components';
+        <script setup>
+        import { PrismaticLineChart, PrismaticBarChart } from '@prismatic/vue-components';
 
-const timeSeriesData = ref([
-  { date: '2024-01', value: 120, category: 'incidents' },
-  { date: '2024-02', value: 98, category: 'incidents' },
-  { date: '2024-03', value: 145, category: 'incidents' }
-]);
-</script>
-""",
+        const timeSeriesData = ref([
+          { date: '2024-01', value: 120, category: 'incidents' },
+          { date: '2024-02', value: 98, category: 'incidents' },
+          { date: '2024-03', value: 145, category: 'incidents' }
+        ]);
+        </script>
+        """,
         "web-components" => """
-<div class="grid grid-cols-2 gap-6">
-  <prismatic-line-chart
-    data='[{"date":"2024-01","value":120},{"date":"2024-02","value":98}]'
-    x-axis="date"
-    y-axis="value"
-    theme="dark"
-    interactive="true"
-    animations="true">
-  </prismatic-line-chart>
+        <div class="grid grid-cols-2 gap-6">
+          <prismatic-line-chart
+            data='[{"date":"2024-01","value":120},{"date":"2024-02","value":98}]'
+            x-axis="date"
+            y-axis="value"
+            theme="dark"
+            interactive="true"
+            animations="true">
+          </prismatic-line-chart>
 
-  <prismatic-bar-chart
-    data='[{"date":"2024-01","value":120},{"date":"2024-02","value":98}]'
-    x-axis="date"
-    y-axis="value"
-    color="emerald"
-    show-tooltip="true">
-  </prismatic-bar-chart>
-</div>
+          <prismatic-bar-chart
+            data='[{"date":"2024-01","value":120},{"date":"2024-02","value":98}]'
+            x-axis="date"
+            y-axis="value"
+            color="emerald"
+            show-tooltip="true">
+          </prismatic-bar-chart>
+        </div>
 
-<script type="module">
-import '@prismatic/web-components';
-</script>
-"""
+        <script type="module">
+        import '@prismatic/web-components';
+        </script>
+        """
       },
       "tables" => %{
         "react" => """
-import { DataTable, VirtualTable } from '@prismatic/react-components';
+        import { DataTable, VirtualTable } from '@prismatic/react-components';
 
-function IntelligenceTable() {
-  const columns = [
-    { key: 'entity', title: 'Entity', sortable: true, filterable: true },
-    { key: 'riskScore', title: 'Risk Score', type: 'numeric' },
-    { key: 'lastSeen', title: 'Last Seen', type: 'date' },
-    { key: 'sources', title: 'Sources', type: 'array' }
-  ];
+        function IntelligenceTable() {
+          const columns = [
+            { key: 'entity', title: 'Entity', sortable: true, filterable: true },
+            { key: 'riskScore', title: 'Risk Score', type: 'numeric' },
+            { key: 'lastSeen', title: 'Last Seen', type: 'date' },
+            { key: 'sources', title: 'Sources', type: 'array' }
+          ];
 
-  const data = [
-    { entity: 'Company A', riskScore: 75, lastSeen: '2024-03-15', sources: ['osint', 'financial'] },
-    { entity: 'Individual B', riskScore: 42, lastSeen: '2024-03-14', sources: ['social'] }
-  ];
+          const data = [
+            { entity: 'Company A', riskScore: 75, lastSeen: '2024-03-15', sources: ['osint', 'financial'] },
+            { entity: 'Individual B', riskScore: 42, lastSeen: '2024-03-14', sources: ['social'] }
+          ];
 
-  return (
-    <DataTable
-      columns={columns}
-      data={data}
-      pagination={true}
-      export={true}
-      realtime={true}
-      theme="dark"
-      onRowClick={(row) => navigate(`/entity/\${row.entity}`)}
-    />
-  );
-}
-""",
+          return (
+            <DataTable
+              columns={columns}
+              data={data}
+              pagination={true}
+              export={true}
+              realtime={true}
+              theme="dark"
+              onRowClick={(row) => navigate(`/entity/\${row.entity}`)}
+            />
+          );
+        }
+        """,
         "vue" => """
-<template>
-  <PrismaticDataTable
-    :columns="columns"
-    :data="data"
-    :pagination="true"
-    :export="true"
-    :realtime="true"
-    theme="dark"
-    @row-click="navigateToEntity"
-  />
-</template>
+        <template>
+          <PrismaticDataTable
+            :columns="columns"
+            :data="data"
+            :pagination="true"
+            :export="true"
+            :realtime="true"
+            theme="dark"
+            @row-click="navigateToEntity"
+          />
+        </template>
 
-<script setup>
-const columns = [
-  { key: 'entity', title: 'Entity', sortable: true, filterable: true },
-  { key: 'riskScore', title: 'Risk Score', type: 'numeric' },
-  { key: 'lastSeen', title: 'Last Seen', type: 'date' }
-];
+        <script setup>
+        const columns = [
+          { key: 'entity', title: 'Entity', sortable: true, filterable: true },
+          { key: 'riskScore', title: 'Risk Score', type: 'numeric' },
+          { key: 'lastSeen', title: 'Last Seen', type: 'date' }
+        ];
 
-const data = ref([
-  { entity: 'Company A', riskScore: 75, lastSeen: '2024-03-15' }
-]);
+        const data = ref([
+          { entity: 'Company A', riskScore: 75, lastSeen: '2024-03-15' }
+        ]);
 
-function navigateToEntity(row) {
-  router.push(`/entity/\${row.entity}`);
-}
-</script>
-""",
+        function navigateToEntity(row) {
+          router.push(`/entity/\${row.entity}`);
+        }
+        </script>
+        """,
         "web-components" => """
-<prismatic-data-table
-  columns='[{"key":"entity","title":"Entity","sortable":true}]'
-  data='[{"entity":"Company A","riskScore":75}]'
-  pagination="true"
-  export="true"
-  realtime="true"
-  theme="dark">
-</prismatic-data-table>
+        <prismatic-data-table
+          columns='[{"key":"entity","title":"Entity","sortable":true}]'
+          data='[{"entity":"Company A","riskScore":75}]'
+          pagination="true"
+          export="true"
+          realtime="true"
+          theme="dark">
+        </prismatic-data-table>
 
-<script>
-document.querySelector('prismatic-data-table')
-  .addEventListener('row-click', (event) => {
-    const { row } = event.detail;
-    window.location = `/entity/\${row.entity}`;
-  });
-</script>
-"""
+        <script>
+        document.querySelector('prismatic-data-table')
+          .addEventListener('row-click', (event) => {
+            const { row } = event.detail;
+            window.location = `/entity/\${row.entity}`;
+          });
+        </script>
+        """
       }
     }
   end

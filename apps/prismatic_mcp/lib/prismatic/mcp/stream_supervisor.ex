@@ -32,11 +32,20 @@ defmodule Prismatic.MCP.StreamSupervisor do
 
     case DynamicSupervisor.start_child(__MODULE__, child_spec) do
       {:ok, pid} = result ->
-        Logger.info("Started collaboration stream", session_id: session_id, agents: agents, pid: inspect(pid))
+        Logger.info("Started collaboration stream",
+          session_id: session_id,
+          agents: agents,
+          pid: inspect(pid)
+        )
+
         result
 
       {:error, {:already_started, pid}} ->
-        Logger.warning("Collaboration stream already exists", session_id: session_id, pid: inspect(pid))
+        Logger.warning("Collaboration stream already exists",
+          session_id: session_id,
+          pid: inspect(pid)
+        )
+
         {:ok, pid}
 
       {:error, reason} = error ->
@@ -45,6 +54,7 @@ defmodule Prismatic.MCP.StreamSupervisor do
           agents: agents,
           reason: inspect(reason)
         )
+
         error
     end
   end
@@ -95,6 +105,7 @@ defmodule Prismatic.MCP.StreamSupervisor do
             session_id: info.session_id,
             agents: info.agents
           }
+
         {:error, _} ->
           nil
       end
@@ -106,11 +117,11 @@ defmodule Prismatic.MCP.StreamSupervisor do
   Gets stream count and health metrics.
   """
   @spec get_metrics() :: %{
-    active_streams: non_neg_integer(),
-    total_children: non_neg_integer(),
-    healthy_streams: non_neg_integer(),
-    unhealthy_streams: non_neg_integer()
-  }
+          active_streams: non_neg_integer(),
+          total_children: non_neg_integer(),
+          healthy_streams: non_neg_integer(),
+          unhealthy_streams: non_neg_integer()
+        }
   def get_metrics do
     children = DynamicSupervisor.which_children(__MODULE__)
     active_streams = length(children)

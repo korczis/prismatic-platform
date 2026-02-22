@@ -51,12 +51,12 @@ defmodule Prismatic.MCP.Claude46Capabilities do
   @type session_id :: String.t()
   @type capability :: :vision | :computer_use | :streaming | :advanced_reasoning
   @type claude_46_config :: %{
-    model: String.t(),
-    features: [capability()],
-    context_window: pos_integer(),
-    temperature: float(),
-    max_tokens: pos_integer()
-  }
+          model: String.t(),
+          features: [capability()],
+          context_window: pos_integer(),
+          temperature: float(),
+          max_tokens: pos_integer()
+        }
 
   # ===========================================================================
   # PUBLIC API
@@ -391,18 +391,32 @@ defmodule Prismatic.MCP.Claude46Capabilities do
   defp analyze_images(images), do: %{count: length(images), types: [:png, :jpg]}
   defp analyze_documents(docs), do: %{count: length(docs), types: [:pdf, :md]}
   defp create_multimodal_synthesis(_input), do: %{synthesis: "Advanced multimodal analysis"}
-  defp generate_aiad_recommendations(_input), do: ["Use vision specialist", "Route to document analyzer"]
+
+  defp generate_aiad_recommendations(_input),
+    do: ["Use vision specialist", "Route to document analyzer"]
+
   defp simulate_computer_action(action), do: %{status: :simulated, action: action}
   defp validate_computer_safety(_action), do: %{safe: true, risk_level: :low}
   defp coordinate_with_aiad(_action), do: %{agents_notified: ["computer-use-specialist"]}
   defp analyze_current_usage(_agent_id), do: %{tools_used: 5, efficiency: 0.8}
-  defp generate_optimizations(_patterns), do: ["Batch similar operations", "Cache frequent lookups"]
+
+  defp generate_optimizations(_patterns),
+    do: ["Batch similar operations", "Cache frequent lookups"]
+
   defp suggest_mcp_tools(_patterns), do: ["blackboard.write", "agents.route"]
   defp calculate_efficiency_gain(_patterns), do: %{improvement: 1.3, confidence: 0.85}
-  defp create_optimization_plan(_agent_id, _patterns), do: %{steps: ["analyze", "optimize", "deploy"]}
-  defp calculate_context_usage(_session), do: %{used: 45000, available: 200000, utilization: 0.225}
-  defp create_context_optimization_plan(_session, _config), do: %{strategy: "sliding_window_with_compression"}
-  defp estimate_context_improvement(_session, _config), do: %{efficiency_gain: 1.4, memory_savings: 0.3}
+
+  defp create_optimization_plan(_agent_id, _patterns),
+    do: %{steps: ["analyze", "optimize", "deploy"]}
+
+  defp calculate_context_usage(_session),
+    do: %{used: 45000, available: 200_000, utilization: 0.225}
+
+  defp create_context_optimization_plan(_session, _config),
+    do: %{strategy: "sliding_window_with_compression"}
+
+  defp estimate_context_improvement(_session, _config),
+    do: %{efficiency_gain: 1.4, memory_savings: 0.3}
 
   defp generate_session_id do
     "claude46_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))

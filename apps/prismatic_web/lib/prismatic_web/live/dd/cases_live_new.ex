@@ -29,8 +29,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       |> assign(:search_query, "")
       |> assign(:sort_by, :updated_at)
       |> assign(:sort_dir, :desc)
-      |> assign(:case_entities, [])  # Default to empty list to prevent KeyError
-      |> assign(:digital_footprint_aggregate, %{contributing_entities: []})  # Default value
+      # Default to empty list to prevent KeyError
+      |> assign(:case_entities, [])
+      # Default value
+      |> assign(:digital_footprint_aggregate, %{contributing_entities: []})
       |> load_cases()
 
     {:ok, socket}
@@ -633,14 +635,16 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   # Digital Footprint Overview Cards event handlers
   @impl true
   def handle_event("show_footprint_details", %{"focus" => focus}, socket) do
-    {:noreply, socket
+    {:noreply,
+     socket
      |> assign(:show_footprint_modal, true)
      |> assign(:footprint_focus, focus)}
   end
 
   @impl true
   def handle_event("hide_footprint_modal", _params, socket) do
-    {:noreply, socket
+    {:noreply,
+     socket
      |> assign(:show_footprint_modal, false)
      |> assign(:footprint_focus, nil)}
   end
@@ -1960,17 +1964,19 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     <div class="mb-6" x-data="{ showDetails: false }">
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-lg font-semibold text-white">Digital Footprint Analysis</h2>
-        <button phx-click="switch_tab" phx-value-tab="digital_footprint"
-                class="text-sm text-blue-400 hover:underline">
+        <button phx-click="switch_tab" phx-value-tab="digital_footprint" class="text-sm text-blue-400 hover:underline">
           View detailed analysis →
         </button>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Total Score Card -->
-        <div class="bg-gray-950 rounded-lg p-4 border border-white/5 hover:border-blue-500/20
+        <div
+          class="bg-gray-950 rounded-lg p-4 border border-white/5 hover:border-blue-500/20
                     cursor-pointer transition-all group"
-             phx-click="show_footprint_details" phx-value-focus="score">
+          phx-click="show_footprint_details"
+          phx-value-focus="score"
+        >
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2">
               <div class="w-2 h-2 rounded-full bg-blue-400"></div>
@@ -1987,16 +1993,24 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <div class="text-2xl font-bold text-white">
               {@digital_footprint_aggregate.total_score}/10
             </div>
-            <svg class="w-6 h-6 text-gray-400 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            <svg
+              class="w-6 h-6 text-gray-400 group-hover:text-blue-400 transition-colors"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
           </div>
         </div>
-
-        <!-- Platform Coverage Card -->
-        <div class="bg-gray-950 rounded-lg p-4 border border-white/5 hover:border-emerald-500/20
+        
+    <!-- Platform Coverage Card -->
+        <div
+          class="bg-gray-950 rounded-lg p-4 border border-white/5 hover:border-emerald-500/20
                     cursor-pointer transition-all group"
-             phx-click="show_footprint_details" phx-value-focus="platforms">
+          phx-click="show_footprint_details"
+          phx-value-focus="platforms"
+        >
           <div class="flex items-center justify-between mb-3">
             <span class="text-xs text-gray-400">Platform Coverage</span>
             <span class="text-xs bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded-full">
@@ -2006,7 +2020,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <div class="flex items-center justify-between">
             <div class="flex -space-x-1">
               <%= for {category, _count} <- Enum.take(@digital_footprint_aggregate.platform_categories || [], 4) do %>
-                <div class={["w-6 h-6 rounded-full border-2 border-gray-950 flex items-center justify-center text-[8px] font-bold", platform_category_class(category)]}>
+                <div class={[
+                  "w-6 h-6 rounded-full border-2 border-gray-950 flex items-center justify-center text-[8px] font-bold",
+                  platform_category_class(category)
+                ]}>
                   {String.upcase(String.slice(to_string(category), 0, 1))}
                 </div>
               <% end %>
@@ -2016,11 +2033,14 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </span>
           </div>
         </div>
-
-        <!-- Top Contributors Card -->
-        <div class="bg-gray-950 rounded-lg p-4 border border-white/5 hover:border-purple-500/20
+        
+    <!-- Top Contributors Card -->
+        <div
+          class="bg-gray-950 rounded-lg p-4 border border-white/5 hover:border-purple-500/20
                     cursor-pointer transition-all group"
-             phx-click="show_footprint_details" phx-value-focus="entities">
+          phx-click="show_footprint_details"
+          phx-value-focus="entities"
+        >
           <div class="flex items-center justify-between mb-3">
             <span class="text-xs text-gray-400">Top Contributors</span>
             <span class="text-xs bg-purple-500/10 text-purple-400 px-2 py-0.5 rounded-full">
@@ -2030,9 +2050,11 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <div class="flex items-center justify-between">
             <div class="flex -space-x-2">
               <%= for entity <- Enum.take(@digital_footprint_aggregate.contributing_entities || [], 3) do %>
-                <div class="w-8 h-8 rounded-full bg-purple-500/10 border-2 border-gray-950
+                <div
+                  class="w-8 h-8 rounded-full bg-purple-500/10 border-2 border-gray-950
                             flex items-center justify-center text-xs font-bold text-purple-400"
-                     title={entity.name || "Entity"}>
+                  title={entity.name || "Entity"}
+                >
                   {entity.footprint_score || 0}
                 </div>
               <% end %>
@@ -2042,11 +2064,14 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </span>
           </div>
         </div>
-
-        <!-- Analysis Progress Card -->
-        <div class="bg-gray-950 rounded-lg p-4 border border-white/5 hover:border-amber-500/20
+        
+    <!-- Analysis Progress Card -->
+        <div
+          class="bg-gray-950 rounded-lg p-4 border border-white/5 hover:border-amber-500/20
                     cursor-pointer transition-all group"
-             phx-click="show_footprint_details" phx-value-focus="progress">
+          phx-click="show_footprint_details"
+          phx-value-focus="progress"
+        >
           <div class="flex items-center justify-between mb-3">
             <span class="text-xs text-gray-400">Analysis Progress</span>
             <span class="text-xs bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-full">
@@ -2055,8 +2080,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           </div>
           <div class="space-y-2">
             <div class="w-full bg-white/5 rounded-full h-2">
-              <div class="bg-amber-500 h-2 rounded-full transition-all"
-                   style={"width: #{calculate_footprint_progress(@case_entities, @digital_footprint_aggregate)}%"}>
+              <div
+                class="bg-amber-500 h-2 rounded-full transition-all"
+                style={"width: #{calculate_footprint_progress(@case_entities, @digital_footprint_aggregate)}%"}
+              >
               </div>
             </div>
             <div class="flex justify-between text-xs text-gray-400">
@@ -3604,9 +3631,11 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
     <!-- Digital Footprint Details Modal -->
     <%= if @show_footprint_modal do %>
-      <div class="fixed inset-0 z-50 overflow-y-auto"
-           x-data="{}"
-           x-on:keydown.escape="$el.querySelector('[phx-click=hide_footprint_modal]').click()">
+      <div
+        class="fixed inset-0 z-50 overflow-y-auto"
+        x-data="{}"
+        x-on:keydown.escape="$el.querySelector('[phx-click=hide_footprint_modal]').click()"
+      >
         <div class="flex items-center justify-center min-h-screen px-4">
           <div class="fixed inset-0 bg-black bg-opacity-50" phx-click="hide_footprint_modal"></div>
 
@@ -3617,13 +3646,13 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 <h2 class="text-xl font-semibold text-white">Digital Footprint Analysis</h2>
                 <button phx-click="hide_footprint_modal" class="text-gray-400 hover:text-white">
                   <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 </button>
               </div>
             </div>
-
-            <!-- Modal Content -->
+            
+    <!-- Modal Content -->
             <div class="p-6 overflow-y-auto max-h-[70vh]">
               <%= case @footprint_focus do %>
                 <% "score" -> %>
@@ -3648,12 +3677,14 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                           </div>
                           <div class="flex items-center justify-between">
                             <span class="text-gray-400">Contributing Entities</span>
-                            <span class="text-white">{length(@digital_footprint_aggregate.contributing_entities || [])}</span>
+                            <span class="text-white">
+                              {length(@digital_footprint_aggregate.contributing_entities || [])}
+                            </span>
                           </div>
                         </div>
                       </div>
-
-                      <!-- Score Visualization -->
+                      
+    <!-- Score Visualization -->
                       <div class="bg-gray-950 rounded-lg p-4">
                         <h3 class="text-lg font-medium text-white mb-4">Score Distribution</h3>
                         <div class="space-y-3">
@@ -3662,8 +3693,13 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                               <span class="text-gray-400 text-sm">{entity.name || "Unknown Entity"}</span>
                               <div class="flex items-center gap-2">
                                 <div class="w-16 bg-gray-700 rounded-full h-2">
-                                  <div class={["h-2 rounded-full transition-all", footprint_bar_class(entity.footprint_score || 0)]}
-                                       style={"width: #{min((entity.footprint_score || 0) * 10, 100)}%"}>
+                                  <div
+                                    class={[
+                                      "h-2 rounded-full transition-all",
+                                      footprint_bar_class(entity.footprint_score || 0)
+                                    ]}
+                                    style={"width: #{min((entity.footprint_score || 0) * 10, 100)}%"}
+                                  >
                                   </div>
                                 </div>
                                 <span class="text-white text-sm font-medium">{entity.footprint_score || 0}</span>
@@ -3674,7 +3710,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                       </div>
                     </div>
                   </div>
-
                 <% "platforms" -> %>
                   <div class="space-y-6">
                     <h3 class="text-lg font-medium text-white">Platform Coverage Details</h3>
@@ -3690,7 +3725,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                       <% end %>
                     </div>
                   </div>
-
                 <% "entities" -> %>
                   <div class="space-y-6">
                     <h3 class="text-lg font-medium text-white">Entity Breakdown</h3>
@@ -3712,7 +3746,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                       <% end %>
                     </div>
                   </div>
-
                 <% "progress" -> %>
                   <div class="space-y-6">
                     <h3 class="text-lg font-medium text-white">Analysis Progress</h3>
@@ -3720,11 +3753,15 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                       <div class="space-y-4">
                         <div class="flex justify-between items-center">
                           <span class="text-gray-400">Entities Analyzed</span>
-                          <span class="text-white font-bold">{length(@digital_footprint_aggregate.contributing_entities || [])}/{length(@case_entities)}</span>
+                          <span class="text-white font-bold">
+                            {length(@digital_footprint_aggregate.contributing_entities || [])}/{length(@case_entities)}
+                          </span>
                         </div>
                         <div class="w-full bg-gray-700 rounded-full h-3">
-                          <div class="bg-amber-500 h-3 rounded-full transition-all"
-                               style={"width: #{calculate_footprint_progress(@case_entities, @digital_footprint_aggregate)}%"}>
+                          <div
+                            class="bg-amber-500 h-3 rounded-full transition-all"
+                            style={"width: #{calculate_footprint_progress(@case_entities, @digital_footprint_aggregate)}%"}
+                          >
                           </div>
                         </div>
                         <div class="text-center text-gray-400 text-sm">
@@ -3733,7 +3770,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                       </div>
                     </div>
                   </div>
-
                 <% _ -> %>
                   <div class="text-center text-gray-400">
                     <p>Select a focus area to view detailed analysis.</p>
@@ -4484,6 +4520,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   defp avg_entity_score(entities) when length(entities) == 0, do: 0.0
+
   defp avg_entity_score(entities) do
     total_score = entities |> Enum.map(&(&1.footprint_score || 0)) |> Enum.sum()
     Float.round(total_score / length(entities), 1)
@@ -4493,8 +4530,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     platform
     |> String.replace("_", " ")
     |> String.split(" ")
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
   defp platform_display_name(platform) when is_atom(platform) do

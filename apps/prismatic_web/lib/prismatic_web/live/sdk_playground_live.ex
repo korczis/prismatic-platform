@@ -64,17 +64,14 @@ defmodule PrismaticWeb.SdkPlaygroundLive do
   """
   use PrismaticWeb, :live_view
 
-
   alias Phoenix.LiveView.Socket
-  alias PrismaticWeb.SdkPlaygroundLive.{
-    ApiClient,
-    CodeGenerator,
-    AuthManager,
-    WebSocketManager,
-    CircuitBreakerMonitor,
-    PerformanceTracker,
-    ErrorAnalyzer
-  }
+  alias PrismaticWeb.SdkPlaygroundLive.ApiClient
+  alias PrismaticWeb.SdkPlaygroundLive.AuthManager
+  alias PrismaticWeb.SdkPlaygroundLive.CircuitBreakerMonitor
+  alias PrismaticWeb.SdkPlaygroundLive.CodeGenerator
+  alias PrismaticWeb.SdkPlaygroundLive.ErrorAnalyzer
+  alias PrismaticWeb.SdkPlaygroundLive.PerformanceTracker
+  alias PrismaticWeb.SdkPlaygroundLive.WebSocketManager
 
   require Logger
 
@@ -160,6 +157,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive do
     auth_config = socket.assigns.auth_config
 
     pid = self()
+
     Task.start(fn ->
       result = ApiClient.execute_request(endpoint, params, auth_config)
       send(pid, {:request_completed, result})
@@ -174,7 +172,9 @@ defmodule PrismaticWeb.SdkPlaygroundLive do
 
   def handle_event("replay_request", %{"request_id" => request_id}, socket) do
     case find_request_in_history(socket.assigns.request_history, request_id) do
-      nil -> {:noreply, socket}
+      nil ->
+        {:noreply, socket}
+
       historical_request ->
         socket =
           socket
@@ -201,6 +201,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive do
     socket = assign(socket, :auth_status, :testing)
 
     pid = self()
+
     Task.start(fn ->
       result = AuthManager.test_authentication(socket.assigns.auth_config)
       send(pid, {:auth_test_completed, result})
@@ -213,6 +214,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive do
     case AuthManager.start_oauth_flow() do
       {:ok, auth_url} ->
         {:noreply, redirect(socket, external: auth_url)}
+
       {:error, reason} ->
         {:noreply, put_flash(socket, :error, "OAuth flow failed: #{reason}")}
     end
@@ -257,32 +259,36 @@ defmodule PrismaticWeb.SdkPlaygroundLive do
   def handle_event("test_websocket", _params, socket) do
     case WebSocketManager.connect(socket.assigns.websocket_config) do
       {:ok, connection_id} ->
-        websocket_status = %{socket.assigns.websocket_status |
-          connection_id: connection_id,
-          status: :connected,
-          connected_at: DateTime.utc_now()
+        websocket_status = %{
+          socket.assigns.websocket_status
+          | connection_id: connection_id,
+            status: :connected,
+            connected_at: DateTime.utc_now()
         }
+
         {:noreply, assign(socket, :websocket_status, websocket_status)}
 
       {:error, reason} ->
-        websocket_status = %{socket.assigns.websocket_status |
-          status: :error,
-          last_error: reason
-        }
+        websocket_status = %{socket.assigns.websocket_status | status: :error, last_error: reason}
         {:noreply, assign(socket, :websocket_status, websocket_status)}
     end
   end
 
   def handle_event("disconnect_websocket", _params, socket) do
     case socket.assigns.websocket_status.connection_id do
-      nil -> {:noreply, socket}
+      nil ->
+        {:noreply, socket}
+
       connection_id ->
         WebSocketManager.disconnect(connection_id)
-        websocket_status = %{socket.assigns.websocket_status |
-          status: :disconnected,
-          connection_id: nil,
-          disconnected_at: DateTime.utc_now()
+
+        websocket_status = %{
+          socket.assigns.websocket_status
+          | status: :disconnected,
+            connection_id: nil,
+            disconnected_at: DateTime.utc_now()
         }
+
         {:noreply, assign(socket, :websocket_status, websocket_status)}
     end
   end
@@ -345,7 +351,9 @@ defmodule PrismaticWeb.SdkPlaygroundLive do
   # Error Analysis Events
   def handle_event("analyze_error", %{"error_id" => error_id}, socket) do
     case find_error_in_history(socket.assigns.error_history, error_id) do
-      nil -> {:noreply, socket}
+      nil ->
+        {:noreply, socket}
+
       error ->
         analysis = ErrorAnalyzer.analyze_error(error)
         socket = assign(socket, :selected_error_analysis, analysis)
@@ -386,10 +394,11 @@ defmodule PrismaticWeb.SdkPlaygroundLive do
 
   # Async Request Results
   def handle_info({:request_completed, result}, socket) do
-    {status, response_data} = case result do
-      {:ok, data} -> {:success, data}
-      {:error, error} -> {:error, error}
-    end
+    {status, response_data} =
+      case result do
+        {:ok, data} -> {:success, data}
+        {:error, error} -> {:error, error}
+      end
 
     # Add to request history
     request_history = [
@@ -398,12 +407,13 @@ defmodule PrismaticWeb.SdkPlaygroundLive do
     ]
 
     # Update performance metrics
-    performance_metrics = PerformanceTracker.record_request(
-      socket.assigns.performance_metrics,
-      socket.assigns.selected_endpoint,
-      status,
-      response_data
-    )
+    performance_metrics =
+      PerformanceTracker.record_request(
+        socket.assigns.performance_metrics,
+        socket.assigns.selected_endpoint,
+        status,
+        response_data
+      )
 
     socket =
       socket
@@ -416,10 +426,11 @@ defmodule PrismaticWeb.SdkPlaygroundLive do
   end
 
   def handle_info({:auth_test_completed, result}, socket) do
-    {status, auth_result} = case result do
-      {:ok, data} -> {:valid, data}
-      {:error, error} -> {:invalid, error}
-    end
+    {status, auth_result} =
+      case result do
+        {:ok, data} -> {:valid, data}
+        {:error, error} -> {:invalid, error}
+      end
 
     auth_config = %{socket.assigns.auth_config | status: status, last_test: auth_result}
     {:noreply, assign(socket, :auth_config, auth_config)}
@@ -449,12 +460,14 @@ defmodule PrismaticWeb.SdkPlaygroundLive do
 
   def handle_info({:websocket_disconnected, connection_id, reason}, socket) do
     if connection_id == socket.assigns.websocket_status.connection_id do
-      websocket_status = %{socket.assigns.websocket_status |
-        status: :disconnected,
-        connection_id: nil,
-        disconnected_at: DateTime.utc_now(),
-        last_error: reason
+      websocket_status = %{
+        socket.assigns.websocket_status
+        | status: :disconnected,
+          connection_id: nil,
+          disconnected_at: DateTime.utc_now(),
+          last_error: reason
       }
+
       {:noreply, assign(socket, :websocket_status, websocket_status)}
     else
       {:noreply, socket}
@@ -565,17 +578,19 @@ defmodule PrismaticWeb.SdkPlaygroundLive do
 
   @spec build_default_params(map() | nil) :: map()
   defp build_default_params(nil), do: %{}
+
   defp build_default_params(%{parameters: parameters}) do
-    parameters
-    |> Enum.reduce(%{}, fn param, acc ->
-      default_value = case param.type do
-        "string" -> ""
-        "integer" -> 0
-        "boolean" -> false
-        "array" -> []
-        "object" -> %{}
-        _ -> nil
-      end
+    Enum.reduce(parameters, %{}, fn param, acc ->
+      default_value =
+        case param.type do
+          "string" -> ""
+          "integer" -> 0
+          "boolean" -> false
+          "array" -> []
+          "object" -> %{}
+          _ -> nil
+        end
+
       Map.put(acc, param.name, default_value)
     end)
   end
@@ -601,7 +616,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive do
 
   @spec generate_request_id() :: String.t()
   defp generate_request_id do
-    :crypto.strong_rand_bytes(8) |> Base.url_encode64(padding: false)
+    8 |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false)
   end
 
   @spec calculate_request_duration(Socket.t()) :: integer()
@@ -632,7 +647,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive do
 
   @spec generate_message_id() :: String.t()
   defp generate_message_id do
-    :crypto.strong_rand_bytes(6) |> Base.url_encode64(padding: false)
+    6 |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false)
   end
 
   @spec find_error_in_history(list(), String.t()) :: map() | nil

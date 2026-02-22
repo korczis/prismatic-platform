@@ -29,8 +29,8 @@
       </div>
     </div>
   </section>
-
-  <!-- Language Selection -->
+  
+<!-- Language Selection -->
   <section class="py-12 bg-gray-900">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-8">
@@ -40,10 +40,11 @@
 
       <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
         <%= for lang <- @sdk_languages do %>
-          <div class={"p-6 rounded-xl border-2 cursor-pointer transition-all duration-200 #{if @selected_language == lang.id, do: "border-#{lang.color}-500 bg-#{lang.color}-500/10", else: "border-gray-700 bg-gray-800/50 hover:border-gray-600"}"}
-               phx-click="select_language"
-               phx-value-language={lang.id}>
-
+          <div
+            class={"p-6 rounded-xl border-2 cursor-pointer transition-all duration-200 #{if @selected_language == lang.id, do: "border-#{lang.color}-500 bg-#{lang.color}-500/10", else: "border-gray-700 bg-gray-800/50 hover:border-gray-600"}"}
+            phx-click="select_language"
+            phx-value-language={lang.id}
+          >
             <div class="flex items-center justify-between mb-4">
               <div class={"w-12 h-12 rounded-lg bg-#{lang.color}-500/20 flex items-center justify-center"}>
                 <.icon name={lang.icon} class={"w-6 h-6 text-#{lang.color}-400"} />
@@ -65,8 +66,8 @@
       </div>
     </div>
   </section>
-
-  <!-- Code Examples -->
+  
+<!-- Code Examples -->
   <section class="py-16 bg-gray-950">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid lg:grid-cols-2 gap-12">
@@ -102,8 +103,8 @@
             <pre class="p-4 text-sm text-gray-300 overflow-x-auto"><code>{get_in(@code_examples, [@selected_language, :usage])}</code></pre>
           </div>
         </div>
-
-        <!-- Type Definitions -->
+        
+<!-- Type Definitions -->
         <div>
           <h3 class="text-2xl font-bold text-white mb-6">Type Definitions</h3>
 
@@ -120,8 +121,8 @@
             </div>
             <pre class="p-4 text-sm text-gray-300 overflow-x-auto"><code>{get_in(@code_examples, [@selected_language, :types])}</code></pre>
           </div>
-
-          <!-- Features List -->
+          
+<!-- Features List -->
           <div class="mt-6">
             <h4 class="text-lg font-semibold text-white mb-4">Key Features</h4>
             <div class="grid grid-cols-2 gap-3">
@@ -155,8 +156,8 @@
       </div>
     </div>
   </section>
-
-  <!-- Feature Matrix -->
+  
+<!-- Feature Matrix -->
   <section class="py-16 bg-gray-900">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-12">
@@ -214,8 +215,8 @@
       </div>
     </div>
   </section>
-
-  <!-- API Endpoints -->
+  
+<!-- API Endpoints -->
   <section class="py-16 bg-gray-950">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-12">
@@ -250,8 +251,8 @@
       </div>
     </div>
   </section>
-
-  <!-- Call to Action -->
+  
+<!-- Call to Action -->
   <section class="py-16 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
       <h2 class="text-3xl font-bold text-white mb-6">Ready to Build?</h2>
@@ -277,8 +278,8 @@
 
       <div class="mt-8 text-white/80">
         <p class="text-sm">
-          Questions? Check our <a href="/docs/sdk" class="underline hover:text-white">documentation</a> or
-          <a href="/support" class="underline hover:text-white">contact support</a>
+          Questions? Check our <a href="/docs/sdk" class="underline hover:text-white">documentation</a>
+          or <a href="/support" class="underline hover:text-white">contact support</a>
         </p>
       </div>
     </div>

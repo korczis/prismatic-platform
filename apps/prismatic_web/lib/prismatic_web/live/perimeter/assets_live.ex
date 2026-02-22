@@ -13,7 +13,6 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
   """
   use PrismaticWeb, :live_view
 
-  alias PrismaticPerimeter
   require Logger
 
   @update_interval 30_000
@@ -180,7 +179,7 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
       |> Enum.with_index()
       |> Enum.map(fn {domain, _index} ->
         %{
-          id: "domain-#{:crypto.hash(:sha256, domain) |> Base.encode16() |> String.slice(0, 8)}",
+          id: "domain-#{:sha256 |> :crypto.hash(domain) |> Base.encode16() |> String.slice(0, 8)}",
           type: :domain,
           value: domain,
           risk_level: calculate_domain_risk(domain),
@@ -198,7 +197,7 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
       |> Enum.with_index()
       |> Enum.map(fn {subdomain, _index} ->
         %{
-          id: "subdomain-#{:crypto.hash(:sha256, subdomain) |> Base.encode16() |> String.slice(0, 8)}",
+          id: "subdomain-#{:sha256 |> :crypto.hash(subdomain) |> Base.encode16() |> String.slice(0, 8)}",
           type: :subdomain,
           value: subdomain,
           risk_level: calculate_subdomain_risk(subdomain),
@@ -234,7 +233,7 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
       |> Enum.with_index()
       |> Enum.map(fn {host, _index} ->
         %{
-          id: "host-#{:crypto.hash(:sha256, inspect(host)) |> Base.encode16() |> String.slice(0, 8)}",
+          id: "host-#{:sha256 |> :crypto.hash(inspect(host)) |> Base.encode16() |> String.slice(0, 8)}",
           type: :host,
           value: format_host(host),
           risk_level: calculate_host_risk(host),
@@ -252,7 +251,7 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
       |> Enum.with_index()
       |> Enum.map(fn {cert, _index} ->
         %{
-          id: "cert-#{:crypto.hash(:sha256, inspect(cert)) |> Base.encode16() |> String.slice(0, 8)}",
+          id: "cert-#{:sha256 |> :crypto.hash(inspect(cert)) |> Base.encode16() |> String.slice(0, 8)}",
           type: :certificate,
           value: format_certificate(cert),
           risk_level: calculate_certificate_risk(cert),
@@ -539,12 +538,22 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
                         onclick="event.stopPropagation();"
                       >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                          />
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                          />
                         </svg>
                       </button>
-
-                      <!-- Security Rating Button (for domains) -->
+                      
+    <!-- Security Rating Button (for domains) -->
                       <%= if asset.type in [:domain, :subdomain] do %>
                         <button
                           phx-click="view_security_rating"
@@ -554,12 +563,17 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
                           onclick="event.stopPropagation();"
                         >
                           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                            />
                           </svg>
                         </button>
                       <% end %>
-
-                      <!-- Compliance Button (for domains) -->
+                      
+    <!-- Compliance Button (for domains) -->
                       <%= if asset.type in [:domain, :subdomain] do %>
                         <button
                           phx-click="view_compliance"
@@ -569,12 +583,17 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
                           onclick="event.stopPropagation();"
                         >
                           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
+                            />
                           </svg>
                         </button>
                       <% end %>
-
-                      <!-- Start Monitoring Button -->
+                      
+    <!-- Start Monitoring Button -->
                       <%= if asset.status != :monitored and asset.type in [:domain, :subdomain] do %>
                         <button
                           phx-click="start_monitoring"
@@ -584,7 +603,12 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
                           onclick="event.stopPropagation();"
                         >
                           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
+                            />
                           </svg>
                         </button>
                       <% end %>

@@ -641,7 +641,9 @@ defmodule PrismaticStorage.Adapters.Meilisearch do
     ]
 
     request_opts = if body, do: Keyword.put(request_opts, :json, body), else: request_opts
-    request_opts = if params != %{}, do: Keyword.put(request_opts, :params, params), else: request_opts
+
+    request_opts =
+      if params != %{}, do: Keyword.put(request_opts, :params, params), else: request_opts
 
     Req.request(request_opts)
   end

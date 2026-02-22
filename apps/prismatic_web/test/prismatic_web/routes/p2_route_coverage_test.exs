@@ -14,6 +14,8 @@ defmodule PrismaticWeb.Routes.P2RouteCoverageTest do
 
   use PrismaticWeb.ConnCase, async: false
 
+  alias Ecto.Query.CastError
+
   @moduletag :route_test
   @moduletag :p2_coverage
 
@@ -48,7 +50,7 @@ defmodule PrismaticWeb.Routes.P2RouteCoverageTest do
         RuntimeError -> :ok
         ArgumentError -> :ok
         ErlangError -> :ok
-        Ecto.Query.CastError -> :ok
+        CastError -> :ok
       catch
         :exit, _ -> :ok
       end
@@ -76,7 +78,7 @@ defmodule PrismaticWeb.Routes.P2RouteCoverageTest do
         RuntimeError -> :ok
         ArgumentError -> :ok
         ErlangError -> :ok
-        Ecto.Query.CastError -> :ok
+        CastError -> :ok
       catch
         :exit, _ -> :ok
       end

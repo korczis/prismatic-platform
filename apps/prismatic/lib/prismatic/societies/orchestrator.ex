@@ -587,12 +587,14 @@ defmodule Prismatic.Societies.Orchestrator do
           send(parent, {:task_completed, task_id, result})
 
         {:error, reason} ->
-          error_message = case reason do
-            :society_not_found -> "Society not found for task"
-            {:society_not_implemented, type} -> "Society type #{type} not yet implemented"
-            {:task_execution_failed, details} -> "Task execution failed: #{inspect(details)}"
-            other -> "Unknown error: #{inspect(other)}"
-          end
+          error_message =
+            case reason do
+              :society_not_found -> "Society not found for task"
+              {:society_not_implemented, type} -> "Society type #{type} not yet implemented"
+              {:task_execution_failed, details} -> "Task execution failed: #{inspect(details)}"
+              other -> "Unknown error: #{inspect(other)}"
+            end
+
           send(parent, {:task_failed, task_id, error_message})
       end
     end)
@@ -612,7 +614,9 @@ defmodule Prismatic.Societies.Orchestrator do
         case society.type do
           :tech_team ->
             case TechTeam.execute_task(task) do
-              {:ok, result} -> {:ok, result}
+              {:ok, result} ->
+                {:ok, result}
+
               {:error, reason} ->
                 Logger.error("Tech team task execution failed: #{inspect(reason)}")
                 {:error, {:task_execution_failed, reason}}

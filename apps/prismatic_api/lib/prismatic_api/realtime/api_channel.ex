@@ -160,7 +160,9 @@ defmodule PrismaticApi.Realtime.ApiChannel do
 
   @impl true
   def terminate(reason, socket) do
-    Logger.debug("ApiChannel terminated: #{inspect(reason)}, user=#{Map.get(socket.assigns, :user_id)}")
+    Logger.debug(
+      "ApiChannel terminated: #{inspect(reason)}, user=#{Map.get(socket.assigns, :user_id)}"
+    )
 
     # Clean up subscriptions
     Map.get(socket.assigns, :subscriptions, MapSet.new())
@@ -177,6 +179,7 @@ defmodule PrismaticApi.Realtime.ApiChannel do
     # Wildcard subscription requires admin role
     user_context = Map.get(socket.assigns, :user_context, %{})
     roles = Map.get(user_context, :roles, [])
+
     if :admin in roles do
       :ok
     else
@@ -311,8 +314,12 @@ defmodule PrismaticApi.Realtime.ApiChannel do
     end
   end
 
-  defp has_sufficient_role?(roles, :viewer), do: Enum.any?(roles, &(&1 in ["viewer", "operator", "admin"]))
-  defp has_sufficient_role?(roles, :operator), do: Enum.any?(roles, &(&1 in ["operator", "admin"]))
+  defp has_sufficient_role?(roles, :viewer),
+    do: Enum.any?(roles, &(&1 in ["viewer", "operator", "admin"]))
+
+  defp has_sufficient_role?(roles, :operator),
+    do: Enum.any?(roles, &(&1 in ["operator", "admin"]))
+
   defp has_sufficient_role?(roles, :admin), do: Enum.any?(roles, &(&1 in ["admin"]))
 
   defp validate_pattern(pattern) when is_binary(pattern) do

@@ -4,6 +4,7 @@ defmodule PrismaticWeb.DD.BulkLiveEnhancedTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
+
   import Phoenix.LiveViewTest
 
   @endpoint PrismaticWeb.Endpoint
@@ -56,7 +57,7 @@ defmodule PrismaticWeb.DD.BulkLiveEnhancedTest do
 
       # Seed All button should be present and enabled
       assert html =~ "Seed All Groups"
-      assert has_element?(live(conn, ~p"/hub/dd/bulk") |> elem(1), "button[phx-click='seed_all']")
+      assert has_element?(conn |> live(~p"/hub/dd/bulk") |> elem(1), "button[phx-click='seed_all']")
     end
 
     test "individual group seed buttons exist for all groups", %{conn: conn} do
@@ -100,8 +101,8 @@ defmodule PrismaticWeb.DD.BulkLiveEnhancedTest do
       updated_time = extract_update_time(updated_html)
 
       # Both timestamps should be present
-      assert initial_time != nil
-      assert updated_time != nil
+      assert initial_time
+      assert updated_time
     end
 
     test "handles navigation to entity view correctly", %{conn: conn} do

@@ -78,22 +78,22 @@ defmodule Prismatic.MCP.SemanticRouter do
   alias Prismatic.MCP.{Blackboard, Discovery}
 
   @type task_spec :: %{
-    task: String.t(),
-    context: map(),
-    requirements: [atom()],
-    priority: :low | :normal | :high | :critical,
-    deadline: DateTime.t() | nil,
-    complexity: :low | :medium | :high
-  }
+          task: String.t(),
+          context: map(),
+          requirements: [atom()],
+          priority: :low | :normal | :high | :critical,
+          deadline: DateTime.t() | nil,
+          complexity: :low | :medium | :high
+        }
 
   @type routing_result :: %{
-    agent_id: String.t(),
-    confidence: float(),
-    reasoning: String.t(),
-    alternatives: [map()],
-    estimated_duration: pos_integer(),
-    routing_metadata: map()
-  }
+          agent_id: String.t(),
+          confidence: float(),
+          reasoning: String.t(),
+          alternatives: [map()],
+          estimated_duration: pos_integer(),
+          routing_metadata: map()
+        }
 
   @type routing_strategy :: :semantic | :performance | :load_balanced | :context_aware | :hybrid
 
@@ -132,7 +132,8 @@ defmodule Prismatic.MCP.SemanticRouter do
   Routes a task to the most appropriate agent using semantic analysis.
   Accepts either a router pid/atom + task_spec, or just a task description string.
   """
-  @spec route_task(pid() | atom() | String.t(), task_spec() | nil) :: {:ok, routing_result()} | {:error, term()}
+  @spec route_task(pid() | atom() | String.t(), task_spec() | nil) ::
+          {:ok, routing_result()} | {:error, term()}
   def route_task(task_description) when is_binary(task_description) do
     route_task(__MODULE__, %{description: task_description, type: :general})
   end
@@ -246,18 +247,28 @@ defmodule Prismatic.MCP.SemanticRouter do
         case perform_routing(task_spec, state) do
           {:ok, routing_result} ->
             # Cache the result
-            new_cache = Map.put(state.routing_cache, cache_key, %{
-              result: routing_result,
-              timestamp: DateTime.utc_now()
-            })
+            new_cache =
+              Map.put(state.routing_cache, cache_key, %{
+                result: routing_result,
+                timestamp: DateTime.utc_now()
+              })
 
             # Update metrics
             end_time = System.monotonic_time(:microsecond)
-            routing_time = (end_time - start_time) / 1000  # Convert to milliseconds
+            # Convert to milliseconds
+            routing_time = (end_time - start_time) / 1000
 
-            new_metrics = state.metrics
-            |> Map.update!(:routings_completed, &(&1 + 1))
-            |> Map.put(:average_confidence, update_average_confidence(state.metrics.average_confidence, routing_result.confidence, state.metrics.routings_completed + 1))
+            new_metrics =
+              state.metrics
+              |> Map.update!(:routings_completed, &(&1 + 1))
+              |> Map.put(
+                :average_confidence,
+                update_average_confidence(
+                  state.metrics.average_confidence,
+                  routing_result.confidence,
+                  state.metrics.routings_completed + 1
+                )
+              )
 
             new_state = %{state | routing_cache: new_cache, metrics: new_metrics}
 
@@ -272,9 +283,10 @@ defmodule Prismatic.MCP.SemanticRouter do
 
       cached_entry ->
         # Return cached result
-        new_metrics = Map.update!(state.metrics, :cache_hit_rate, fn rate ->
-          update_cache_hit_rate(rate, true, state.metrics.routings_completed + 1)
-        end)
+        new_metrics =
+          Map.update!(state.metrics, :cache_hit_rate, fn rate ->
+            update_cache_hit_rate(rate, true, state.metrics.routings_completed + 1)
+          end)
 
         {:reply, {:ok, cached_entry.result}, %{state | metrics: new_metrics}}
     end
@@ -379,10 +391,11 @@ defmodule Prismatic.MCP.SemanticRouter do
     case Discovery.list_instances() do
       {:ok, instances} ->
         # Filter by basic requirements
-        candidates = instances
-        |> Enum.filter(&agent_meets_requirements?(&1, task_spec.requirements))
-        |> Enum.filter(&agent_available?(&1))
-        |> Enum.take(@max_routing_candidates)
+        candidates =
+          instances
+          |> Enum.filter(&agent_meets_requirements?(&1, task_spec.requirements))
+          |> Enum.filter(&agent_available?(&1))
+          |> Enum.take(@max_routing_candidates)
 
         {:ok, candidates}
 
@@ -393,13 +406,14 @@ defmodule Prismatic.MCP.SemanticRouter do
 
   defp route_by_semantic_similarity(task_spec, candidates, state) do
     # Calculate semantic similarity scores
-    scored_candidates = candidates
-    |> Enum.map(fn candidate ->
-      similarity_score = calculate_semantic_similarity(task_spec, candidate, state)
-      %{agent: candidate, score: similarity_score, type: :semantic}
-    end)
-    |> Enum.filter(&(&1.score >= state.semantic_threshold))
-    |> Enum.sort_by(&(&1.score), :desc)
+    scored_candidates =
+      candidates
+      |> Enum.map(fn candidate ->
+        similarity_score = calculate_semantic_similarity(task_spec, candidate, state)
+        %{agent: candidate, score: similarity_score, type: :semantic}
+      end)
+      |> Enum.filter(&(&1.score >= state.semantic_threshold))
+      |> Enum.sort_by(& &1.score, :desc)
 
     case scored_candidates do
       [best | alternatives] ->
@@ -412,12 +426,13 @@ defmodule Prismatic.MCP.SemanticRouter do
 
   defp route_by_performance(task_spec, candidates, state) do
     # Route based on historical performance
-    scored_candidates = candidates
-    |> Enum.map(fn candidate ->
-      performance_score = calculate_performance_score(candidate, task_spec, state)
-      %{agent: candidate, score: performance_score, type: :performance}
-    end)
-    |> Enum.sort_by(&(&1.score), :desc)
+    scored_candidates =
+      candidates
+      |> Enum.map(fn candidate ->
+        performance_score = calculate_performance_score(candidate, task_spec, state)
+        %{agent: candidate, score: performance_score, type: :performance}
+      end)
+      |> Enum.sort_by(& &1.score, :desc)
 
     [best | alternatives] = scored_candidates
     {:ok, create_routing_result(best, alternatives, task_spec)}
@@ -425,12 +440,14 @@ defmodule Prismatic.MCP.SemanticRouter do
 
   defp route_by_load_balance(task_spec, candidates, _state) do
     # Route to least loaded agent
-    scored_candidates = candidates
-    |> Enum.map(fn candidate ->
-      load_score = 1.0 - get_agent_load(candidate)  # Lower load = higher score
-      %{agent: candidate, score: load_score, type: :load_balanced}
-    end)
-    |> Enum.sort_by(&(&1.score), :desc)
+    scored_candidates =
+      candidates
+      |> Enum.map(fn candidate ->
+        # Lower load = higher score
+        load_score = 1.0 - get_agent_load(candidate)
+        %{agent: candidate, score: load_score, type: :load_balanced}
+      end)
+      |> Enum.sort_by(& &1.score, :desc)
 
     [best | alternatives] = scored_candidates
     {:ok, create_routing_result(best, alternatives, task_spec)}
@@ -440,12 +457,13 @@ defmodule Prismatic.MCP.SemanticRouter do
     # Route based on session context and conversation history
     session_context = task_spec.context || %{}
 
-    scored_candidates = candidates
-    |> Enum.map(fn candidate ->
-      context_score = calculate_context_score(candidate, session_context, state)
-      %{agent: candidate, score: context_score, type: :context_aware}
-    end)
-    |> Enum.sort_by(&(&1.score), :desc)
+    scored_candidates =
+      candidates
+      |> Enum.map(fn candidate ->
+        context_score = calculate_context_score(candidate, session_context, state)
+        %{agent: candidate, score: context_score, type: :context_aware}
+      end)
+      |> Enum.sort_by(& &1.score, :desc)
 
     [best | alternatives] = scored_candidates
     {:ok, create_routing_result(best, alternatives, task_spec)}
@@ -453,32 +471,33 @@ defmodule Prismatic.MCP.SemanticRouter do
 
   defp route_by_hybrid_strategy(task_spec, candidates, state) do
     # Combined scoring: Semantic (40%) + Performance (30%) + Load (20%) + Context (10%)
-    scored_candidates = candidates
-    |> Enum.map(fn candidate ->
-      semantic_score = calculate_semantic_similarity(task_spec, candidate, state)
-      performance_score = calculate_performance_score(candidate, task_spec, state)
-      load_score = 1.0 - get_agent_load(candidate)
-      context_score = calculate_context_score(candidate, task_spec.context || %{}, state)
+    scored_candidates =
+      candidates
+      |> Enum.map(fn candidate ->
+        semantic_score = calculate_semantic_similarity(task_spec, candidate, state)
+        performance_score = calculate_performance_score(candidate, task_spec, state)
+        load_score = 1.0 - get_agent_load(candidate)
+        context_score = calculate_context_score(candidate, task_spec.context || %{}, state)
 
-      hybrid_score =
-        (semantic_score * 0.4) +
-        (performance_score * 0.3) +
-        (load_score * 0.2) +
-        (context_score * 0.1)
+        hybrid_score =
+          semantic_score * 0.4 +
+            performance_score * 0.3 +
+            load_score * 0.2 +
+            context_score * 0.1
 
-      %{
-        agent: candidate,
-        score: hybrid_score,
-        type: :hybrid,
-        component_scores: %{
-          semantic: semantic_score,
-          performance: performance_score,
-          load: load_score,
-          context: context_score
+        %{
+          agent: candidate,
+          score: hybrid_score,
+          type: :hybrid,
+          component_scores: %{
+            semantic: semantic_score,
+            performance: performance_score,
+            load: load_score,
+            context: context_score
+          }
         }
-      }
-    end)
-    |> Enum.sort_by(&(&1.score), :desc)
+      end)
+      |> Enum.sort_by(& &1.score, :desc)
 
     [best | alternatives] = scored_candidates
     {:ok, create_routing_result(best, alternatives, task_spec)}
@@ -503,7 +522,10 @@ defmodule Prismatic.MCP.SemanticRouter do
     task_type = infer_task_type(task_spec.task)
 
     case Map.get(agent_history, task_type) do
-      nil -> 0.5  # Default score for unknown performance
+      # Default score for unknown performance
+      nil ->
+        0.5
+
       history ->
         calculate_weighted_performance(history)
     end
@@ -516,12 +538,16 @@ defmodule Prismatic.MCP.SemanticRouter do
     if session_id do
       # Check if this agent has been used in this session
       case get_session_agent_usage(session_id, agent.id) do
-        0 -> 0.3  # New agent, lower continuity score
-        usage_count when usage_count < 5 -> 0.7  # Some continuity
-        _ -> 0.9  # High continuity
+        # New agent, lower continuity score
+        0 -> 0.3
+        # Some continuity
+        usage_count when usage_count < 5 -> 0.7
+        # High continuity
+        _ -> 0.9
       end
     else
-      0.5  # No session context
+      # No session context
+      0.5
     end
   end
 
@@ -534,12 +560,13 @@ defmodule Prismatic.MCP.SemanticRouter do
     # In production, this would load from a pre-trained model
     case Discovery.list_instances() do
       {:ok, instances} ->
-        embeddings = instances
-        |> Enum.map(fn instance ->
-          embedding = generate_agent_embedding(instance)
-          {instance.id, embedding}
-        end)
-        |> Map.new()
+        embeddings =
+          instances
+          |> Enum.map(fn instance ->
+            embedding = generate_agent_embedding(instance)
+            {instance.id, embedding}
+          end)
+          |> Map.new()
 
         {:ok, %{state | agent_embeddings: embeddings}}
 
@@ -582,11 +609,20 @@ defmodule Prismatic.MCP.SemanticRouter do
 
   defp create_routing_reasoning(candidate, _task_spec) do
     case candidate.type do
-      :semantic -> "Selected based on high semantic similarity (#{Float.round(candidate.score * 100, 1)}%) to task requirements"
-      :performance -> "Selected based on strong historical performance (#{Float.round(candidate.score * 100, 1)}%) for similar tasks"
-      :load_balanced -> "Selected for optimal load distribution (#{Float.round(candidate.score * 100, 1)}% availability)"
-      :context_aware -> "Selected for session continuity and context relevance (#{Float.round(candidate.score * 100, 1)}%)"
-      :hybrid -> "Selected using hybrid scoring across multiple factors (#{Float.round(candidate.score * 100, 1)}% overall)"
+      :semantic ->
+        "Selected based on high semantic similarity (#{Float.round(candidate.score * 100, 1)}%) to task requirements"
+
+      :performance ->
+        "Selected based on strong historical performance (#{Float.round(candidate.score * 100, 1)}%) for similar tasks"
+
+      :load_balanced ->
+        "Selected for optimal load distribution (#{Float.round(candidate.score * 100, 1)}% availability)"
+
+      :context_aware ->
+        "Selected for session continuity and context relevance (#{Float.round(candidate.score * 100, 1)}%)"
+
+      :hybrid ->
+        "Selected using hybrid scoring across multiple factors (#{Float.round(candidate.score * 100, 1)}% overall)"
     end
   end
 
@@ -603,7 +639,8 @@ defmodule Prismatic.MCP.SemanticRouter do
     case get_candidate_agents(task_spec, state) do
       {:ok, candidates} ->
         candidates
-        |> Enum.take(5)  # Top 5 recommendations
+        # Top 5 recommendations
+        |> Enum.take(5)
         |> Enum.map(fn candidate ->
           %{
             agent_id: candidate.id,
@@ -629,7 +666,9 @@ defmodule Prismatic.MCP.SemanticRouter do
   defp calculate_weighted_performance(_history), do: 0.85
   defp get_session_agent_usage(_session_id, _agent_id), do: 2
   defp estimate_task_duration(_task_spec, _agent), do: 300_000
-  defp generate_routing_id, do: "route_#{:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)}"
+
+  defp generate_routing_id,
+    do: "route_#{:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)}"
 
   defp post_routing_to_blackboard(task_spec, routing_result, routing_time) do
     post_to_blackboard(%{
@@ -657,11 +696,17 @@ defmodule Prismatic.MCP.SemanticRouter do
       agent_history = Map.get(history, agent_id, %{})
       task_history = Map.get(agent_history, task_type, [])
 
-      new_task_history = [%{
-        timestamp: DateTime.utc_now(),
-        success_rate: success_rate,
-        routing_id: routing_id
-      } | task_history] |> Enum.take(100)  # Keep last 100 records
+      new_task_history =
+        [
+          %{
+            timestamp: DateTime.utc_now(),
+            success_rate: success_rate,
+            routing_id: routing_id
+          }
+          # Keep last 100 records
+          | task_history
+        ]
+        |> Enum.take(100)
 
       new_agent_history = Map.put(agent_history, task_type, new_task_history)
       Map.put(history, agent_id, new_agent_history)
@@ -684,12 +729,12 @@ defmodule Prismatic.MCP.SemanticRouter do
   end
 
   defp update_average_confidence(current_avg, new_confidence, count) do
-    ((current_avg * (count - 1)) + new_confidence) / count
+    (current_avg * (count - 1) + new_confidence) / count
   end
 
   defp update_cache_hit_rate(current_rate, hit?, count) do
     hit_value = if hit?, do: 1.0, else: 0.0
-    ((current_rate * (count - 1)) + hit_value) / count
+    (current_rate * (count - 1) + hit_value) / count
   end
 
   defp cleanup_expired_cache(cache) do
@@ -724,11 +769,13 @@ defmodule Prismatic.MCP.SemanticRouter do
   end
 
   defp schedule_metrics_report do
-    Process.send_after(self(), :metrics_report, 60_000)  # Every minute
+    # Every minute
+    Process.send_after(self(), :metrics_report, 60_000)
   end
 
   defp schedule_embedding_refresh do
-    Process.send_after(self(), :embedding_refresh, 3_600_000)  # Every hour
+    # Every hour
+    Process.send_after(self(), :embedding_refresh, 3_600_000)
   end
 
   defp post_to_blackboard(%{id: id, content: content, source: source} = _frame) do

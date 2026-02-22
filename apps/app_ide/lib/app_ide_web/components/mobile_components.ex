@@ -264,7 +264,10 @@ defmodule AppIdeWeb.MobileComponents do
           <.nav_icon name={tab.icon} class="h-3.5 w-3.5" />
         </span>
         {tab.label}
-        <span :if={Map.get(tab, :badge)} class="ml-0.5 px-1 py-0.5 rounded-full bg-ide-surface text-[10px]">
+        <span
+          :if={Map.get(tab, :badge)}
+          class="ml-0.5 px-1 py-0.5 rounded-full bg-ide-surface text-[10px]"
+        >
           {tab.badge}
         </span>
       </button>

@@ -93,7 +93,6 @@ defmodule Prismatic.MCP.Claude46IntegrationGuide do
     # Route to appropriate specialist agents based on task type
     with {:ok, routing_result} <- SemanticRouter.route_task(input.task),
          {:ok, multimodal_result} <- Claude46Capabilities.process_multimodal(session_id, input) do
-
       # Combine Claude 4.6 analysis with agent-specific processing
       enhanced_result = %{
         claude_analysis: multimodal_result,
@@ -169,7 +168,6 @@ defmodule Prismatic.MCP.Claude46IntegrationGuide do
     # Add safety validation before computer use
     with :ok <- validate_computer_use_safety(action_config),
          {:ok, result} <- Claude46Capabilities.computer_use(session_id, action_config) do
-
       # Log computer use for audit trail
       log_computer_use_action(session_id, action_config, result)
 
@@ -261,9 +259,11 @@ defmodule Prismatic.MCP.Claude46IntegrationGuide do
   defp setup_semantic_routing(session_id, agents) when length(agents) > 0 do
     SemanticRouter.register_session_agents(session_id, agents)
   end
+
   defp setup_semantic_routing(_session_id, []), do: :ok
 
-  defp setup_streaming_if_enabled(session_id, %{features: features} = config) when is_list(features) do
+  defp setup_streaming_if_enabled(session_id, %{features: features} = config)
+       when is_list(features) do
     if :streaming in features do
       agents = config[:agents] || []
       StreamSupervisor.start_stream(session_id, agents)
@@ -271,6 +271,7 @@ defmodule Prismatic.MCP.Claude46IntegrationGuide do
       {:ok, nil}
     end
   end
+
   defp setup_streaming_if_enabled(_session_id, _config), do: {:ok, nil}
 
   defp setup_cooperation_protocol(_session_id, config) do
@@ -281,6 +282,7 @@ defmodule Prismatic.MCP.Claude46IntegrationGuide do
         task: config[:task] || "Advanced collaboration session",
         mode: config[:coordination_mode]
       }
+
       Cooperation.init_session(cooperation_config)
     else
       {:ok, nil}
@@ -312,8 +314,15 @@ defmodule Prismatic.MCP.Claude46IntegrationGuide do
 
   defp validate_high_safety_command(command) do
     dangerous_patterns = [
-      "rm -rf", "dd if=", "mkfs", "fdisk", "format",
-      "sudo", "su -", "chmod 777", "iptables -F"
+      "rm -rf",
+      "dd if=",
+      "mkfs",
+      "fdisk",
+      "format",
+      "sudo",
+      "su -",
+      "chmod 777",
+      "iptables -F"
     ]
 
     if Enum.any?(dangerous_patterns, &String.contains?(command, &1)) do
@@ -347,6 +356,7 @@ defmodule Prismatic.MCP.Claude46IntegrationGuide do
   end
 
   defp maybe_optimize_context(_session_id, nil), do: {:ok, nil}
+
   defp maybe_optimize_context(session_id, context_config) do
     Claude46Capabilities.manage_context(session_id, context_config)
   end
@@ -357,12 +367,13 @@ defmodule Prismatic.MCP.Claude46IntegrationGuide do
         {:ok, results}
 
       {:error, :timeout} ->
-        {:ok, %{
-          collaboration_completed: false,
-          agent_contributions: [],
-          synthesis_result: %{status: :timeout},
-          processing_time_ms: timeout_ms
-        }}
+        {:ok,
+         %{
+           collaboration_completed: false,
+           agent_contributions: [],
+           synthesis_result: %{status: :timeout},
+           processing_time_ms: timeout_ms
+         }}
 
       {:error, reason} ->
         {:error, reason}
@@ -370,12 +381,13 @@ defmodule Prismatic.MCP.Claude46IntegrationGuide do
   end
 
   defp await_collaboration_results(_stream_pid, _timeout_ms) do
-    {:ok, %{
-      collaboration_completed: true,
-      agent_contributions: [],
-      synthesis_result: %{status: :completed},
-      processing_time_ms: 0
-    }}
+    {:ok,
+     %{
+       collaboration_completed: true,
+       agent_contributions: [],
+       synthesis_result: %{status: :completed},
+       processing_time_ms: 0
+     }}
   end
 
   defp synthesize_workflow_results(components) do

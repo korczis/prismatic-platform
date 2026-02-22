@@ -138,7 +138,8 @@ defmodule Credo.Check.Regression.ForbiddenAbsoluteUrls do
       |> Enum.map(fn _pattern ->
         format_issue(
           issue_meta,
-          message: "Hardcoded localhost URL detected. Use environment variables or relative URLs.",
+          message:
+            "Hardcoded localhost URL detected. Use environment variables or relative URLs.",
           trigger: "localhost",
           line_no: line_no
         )

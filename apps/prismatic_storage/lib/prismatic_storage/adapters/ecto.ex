@@ -531,4 +531,3 @@ defmodule PrismaticStorage.Adapters.Ecto do
     Process.put({:metrics, id}, updated)
   end
 end
-

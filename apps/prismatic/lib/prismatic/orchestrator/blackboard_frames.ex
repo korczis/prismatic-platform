@@ -318,10 +318,14 @@ defmodule Prismatic.Orchestrator.BlackboardFrames do
       []
 
   """
-  @spec get_session_frames(String.t()) :: {:ok, [frame()]}
+  @spec get_session_frames(String.t()) :: {:ok, [frame()]} | {:error, term()}
   def get_session_frames(session_id) when is_binary(session_id) do
-    frames = get_frames_for_entity(@session_frames_key, session_id)
-    {:ok, frames}
+    try do
+      frames = get_frames_for_entity(@session_frames_key, session_id)
+      {:ok, frames}
+    rescue
+      e -> {:error, Exception.message(e)}
+    end
   end
 
   @doc """

@@ -61,13 +61,14 @@ defmodule PrismaticWeb.HealthController do
     health_result = Prismatic.Health.check()
 
     # Enhanced health response with comprehensive version information
-    enhanced_health = Map.merge(health_result, %{
-      version: get_version_info(),
-      build: get_build_info(),
-      deployment: get_deployment_info(),
-      git: get_git_info(),
-      platform: get_platform_info()
-    })
+    enhanced_health =
+      Map.merge(health_result, %{
+        version: get_version_info(),
+        build: get_build_info(),
+        deployment: get_deployment_info(),
+        git: get_git_info(),
+        platform: get_platform_info()
+      })
 
     status_code =
       case health_result.status do
@@ -259,9 +260,9 @@ defmodule PrismaticWeb.HealthController do
   defp get_build_info do
     %{
       elixir_version: System.version(),
-      otp_version: :erlang.system_info(:otp_release) |> to_string(),
+      otp_version: :otp_release |> :erlang.system_info() |> to_string(),
       build_time: get_build_time(),
-      build_env: Mix.env() |> to_string(),
+      build_env: to_string(Mix.env()),
       build_target: get_build_target(),
       dependencies: get_key_dependencies()
     }
@@ -270,7 +271,7 @@ defmodule PrismaticWeb.HealthController do
   defp get_deployment_info do
     %{
       environment: get_deployment_environment(),
-      node_name: Node.self() |> to_string(),
+      node_name: to_string(Node.self()),
       hostname: get_hostname(),
       uptime: get_system_uptime(),
       start_time: get_system_start_time(),
@@ -303,16 +304,14 @@ defmodule PrismaticWeb.HealthController do
   # Version Helper Functions
 
   defp get_current_version do
-    try do
-      # Try to get version from Release module if available
-      if Code.ensure_loaded?(Prismatic.Release) do
-        apply(Prismatic.Release, :current_version, [])
-      else
-        get_mix_version()
-      end
-    rescue
-      _ -> get_mix_version()
+    # Try to get version from Release module if available
+    if Code.ensure_loaded?(Prismatic.Release) do
+      apply(Prismatic.Release, :current_version, [])
+    else
+      get_mix_version()
     end
+  rescue
+    _ -> get_mix_version()
   end
 
   defp get_mix_version do
@@ -324,6 +323,7 @@ defmodule PrismaticWeb.HealthController do
 
   defp extract_version_part(part) do
     version = get_current_version()
+
     case String.split(version, ".") do
       [major, minor, patch | _] ->
         case part do
@@ -331,51 +331,52 @@ defmodule PrismaticWeb.HealthController do
           :minor -> String.to_integer(minor)
           :patch -> String.to_integer(patch)
         end
-      _ -> 0
+
+      _ ->
+        0
     end
   rescue
     _ -> 0
   end
 
   defp get_next_suggested_version do
-    try do
-      if Code.ensure_loaded?(Prismatic.Release) do
-        case apply(Prismatic.Release, :analyze_commits, []) do
-          {:ok, analysis} -> analysis.suggested_version
-          _ -> nil
-        end
-      else
-        nil
+    if Code.ensure_loaded?(Prismatic.Release) do
+      case apply(Prismatic.Release, :analyze_commits, []) do
+        {:ok, analysis} -> analysis.suggested_version
+        _ -> nil
       end
-    rescue
-      _ -> nil
     end
+  rescue
+    _ -> nil
   end
 
   defp get_release_info do
-    try do
-      if Code.ensure_loaded?(Prismatic.Release) do
-        case apply(Prismatic.Release, :list_releases, [limit: 1]) do
-          {:ok, [latest | _]} -> %{
+    if Code.ensure_loaded?(Prismatic.Release) do
+      case apply(Prismatic.Release, :list_releases, limit: 1) do
+        {:ok, [latest | _]} ->
+          %{
             version: latest.version,
             date: latest.date,
             commits: latest.commits
           }
-          _ -> %{}
-        end
-      else
-        %{}
+
+        _ ->
+          %{}
       end
-    rescue
-      _ -> %{}
+    else
+      %{}
     end
+  rescue
+    _ -> %{}
   end
 
   # Build Information Helpers
 
   defp get_build_time do
     case :application.get_key(:prismatic, :build_time) do
-      {:ok, build_time} -> to_string(build_time)
+      {:ok, build_time} ->
+        to_string(build_time)
+
       :undefined ->
         # Fallback to compile time if available
         Application.get_env(:prismatic, :compile_time, "unknown")
@@ -410,8 +411,8 @@ defmodule PrismaticWeb.HealthController do
 
   defp get_deployment_environment do
     System.get_env("DEPLOYMENT_ENV") ||
-    System.get_env("MIX_ENV") ||
-    to_string(Mix.env())
+      System.get_env("MIX_ENV") ||
+      to_string(Mix.env())
   end
 
   defp get_hostname do
@@ -428,6 +429,7 @@ defmodule PrismaticWeb.HealthController do
 
   defp get_system_start_time do
     uptime = get_system_uptime()
+
     DateTime.utc_now()
     |> DateTime.add(-uptime, :millisecond)
     |> DateTime.to_iso8601()
@@ -441,33 +443,39 @@ defmodule PrismaticWeb.HealthController do
 
   defp get_git_commit_hash do
     System.get_env("CI_COMMIT_SHA") ||
-    System.get_env("GITHUB_SHA") ||
-    get_git_value("rev-parse HEAD")
+      System.get_env("GITHUB_SHA") ||
+      get_git_value("rev-parse HEAD")
   end
 
   defp get_git_commit_short do
     case get_git_commit_hash() do
-      nil -> nil
+      nil ->
+        nil
+
       hash when is_binary(hash) and byte_size(hash) >= 7 ->
         String.slice(hash, 0, 7)
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
   defp get_git_branch do
     System.get_env("CI_COMMIT_REF_NAME") ||
-    System.get_env("GITHUB_REF_NAME") ||
-    get_git_value("rev-parse --abbrev-ref HEAD")
+      System.get_env("GITHUB_REF_NAME") ||
+      get_git_value("rev-parse --abbrev-ref HEAD")
   end
 
   defp get_git_tag do
     System.get_env("CI_COMMIT_TAG") ||
-    get_git_value("describe --tags --exact-match HEAD")
+      get_git_value("describe --tags --exact-match HEAD")
   end
 
   defp get_git_commit_date do
     case get_git_value("log -1 --format=%cI") do
-      nil -> nil
+      nil ->
+        nil
+
       date_str ->
         case DateTime.from_iso8601(date_str) do
           {:ok, datetime, _offset} -> DateTime.to_iso8601(datetime)
@@ -485,14 +493,12 @@ defmodule PrismaticWeb.HealthController do
   end
 
   defp get_git_value(command) do
-    try do
-      case System.cmd("git", String.split(command), stderr_to_stdout: true) do
-        {output, 0} -> String.trim(output)
-        _ -> nil
-      end
-    rescue
+    case System.cmd("git", String.split(command), stderr_to_stdout: true) do
+      {output, 0} -> String.trim(output)
       _ -> nil
     end
+  rescue
+    _ -> nil
   end
 
   # Platform Information Helpers
@@ -554,27 +560,33 @@ defmodule PrismaticWeb.HealthController do
 
   defp get_agent_count do
     # Try to get from AIAD registry if available
-    530 # Current known count from CLAUDE.md
+    # Current known count from CLAUDE.md
+    530
   end
 
   defp get_osint_source_count do
-    120 # Current known count
+    # Current known count
+    120
   end
 
   defp get_storage_adapter_count do
-    4 # ETS, Ecto, Meilisearch, KuzuDB
+    # ETS, Ecto, Meilisearch, KuzuDB
+    4
   end
 
   defp get_llm_provider_count do
-    4 # OpenAI, Anthropic, Ollama, LMStudio
+    # OpenAI, Anthropic, Ollama, LMStudio
+    4
   end
 
   defp get_quality_gate_count do
-    13 # From quality domains
+    # From quality domains
+    13
   end
 
   defp get_estimated_loc do
-    "~2.8M" # From CLAUDE.md statistics
+    # From CLAUDE.md statistics
+    "~2.8M"
   end
 
   defp get_test_file_count do
@@ -584,14 +596,17 @@ defmodule PrismaticWeb.HealthController do
         |> String.split("\n")
         |> Enum.reject(&(&1 == ""))
         |> length()
-      _ -> 0
+
+      _ ->
+        0
     end
   rescue
     _ -> 0
   end
 
   defp get_quality_score do
-    100 # Perfect quality score from CLAUDE.md
+    # Perfect quality score from CLAUDE.md
+    100
   end
 
   defp get_platform_generation do
@@ -599,7 +614,8 @@ defmodule PrismaticWeb.HealthController do
   end
 
   defp get_evolutionary_fitness do
-    0.9995 # Apex fitness from CLAUDE.md
+    # Apex fitness from CLAUDE.md
+    0.9995
   end
 
   defp get_test_coverage do
@@ -609,8 +625,10 @@ defmodule PrismaticWeb.HealthController do
 
   defp check_no_todos do
     case System.cmd("grep", ["-r", "TODO", "lib/"], stderr_to_stdout: true) do
-      {_output, 0} -> false # Found TODOs
-      _ -> true # No TODOs or grep failed
+      # Found TODOs
+      {_output, 0} -> false
+      # No TODOs or grep failed
+      _ -> true
     end
   rescue
     _ -> true

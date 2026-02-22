@@ -467,7 +467,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
   defp validate_constraints(errors, constraints) do
     errors
     |> then(fn e ->
-      if (Map.get(constraints, :timeout_minutes, 0)) <= 0, do: ["Timeout must be positive" | e], else: e
+      if Map.get(constraints, :timeout_minutes, 0) <= 0, do: ["Timeout must be positive" | e], else: e
     end)
     |> then(fn e ->
       conf = Map.get(constraints, :min_confidence, 0.0)

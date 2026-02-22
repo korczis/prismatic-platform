@@ -12,7 +12,6 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
   """
   use PrismaticWeb, :live_view
 
-  alias PrismaticPerimeter
   require Logger
 
   @impl true
@@ -132,7 +131,7 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
       |> Enum.with_index()
       |> Enum.map(fn {domain, _index} ->
         %{
-          id: "domain-#{:crypto.hash(:sha256, domain) |> Base.encode16() |> String.slice(0, 8)}",
+          id: "domain-#{:sha256 |> :crypto.hash(domain) |> Base.encode16() |> String.slice(0, 8)}",
           type: :domain,
           value: domain,
           risk_level: calculate_domain_risk(domain),
@@ -150,7 +149,7 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
       |> Enum.with_index()
       |> Enum.map(fn {subdomain, _index} ->
         %{
-          id: "subdomain-#{:crypto.hash(:sha256, subdomain) |> Base.encode16() |> String.slice(0, 8)}",
+          id: "subdomain-#{:sha256 |> :crypto.hash(subdomain) |> Base.encode16() |> String.slice(0, 8)}",
           type: :subdomain,
           value: subdomain,
           risk_level: calculate_subdomain_risk(subdomain),
@@ -186,7 +185,7 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
       |> Enum.with_index()
       |> Enum.map(fn {host, _index} ->
         %{
-          id: "host-#{:crypto.hash(:sha256, inspect(host)) |> Base.encode16() |> String.slice(0, 8)}",
+          id: "host-#{:sha256 |> :crypto.hash(inspect(host)) |> Base.encode16() |> String.slice(0, 8)}",
           type: :host,
           value: format_host(host),
           risk_level: calculate_host_risk(host),
@@ -204,7 +203,7 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
       |> Enum.with_index()
       |> Enum.map(fn {cert, _index} ->
         %{
-          id: "cert-#{:crypto.hash(:sha256, inspect(cert)) |> Base.encode16() |> String.slice(0, 8)}",
+          id: "cert-#{:sha256 |> :crypto.hash(inspect(cert)) |> Base.encode16() |> String.slice(0, 8)}",
           type: :certificate,
           value: format_certificate(cert),
           risk_level: calculate_certificate_risk(cert),
@@ -221,8 +220,6 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
     monitoring_status =
       if asset.type in [:domain, :subdomain] do
         get_monitoring_status(asset.value)
-      else
-        nil
       end
 
     # Generate risk details and recommendations
@@ -454,12 +451,12 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
               </div>
               <%= if @asset do %>
                 <p class="mt-1 text-sm text-gray-400">
-                  {(@asset.type |> Atom.to_string() |> String.replace("_", " ") |> String.capitalize())} • {@asset.value}
+                  {@asset.type |> Atom.to_string() |> String.replace("_", " ") |> String.capitalize()} • {@asset.value}
                 </p>
               <% end %>
             </div>
-
-            <!-- Quick Actions -->
+            
+    <!-- Quick Actions -->
             <%= if @asset && @asset.type in [:domain, :subdomain] do %>
               <div class="flex items-center space-x-3">
                 <button
@@ -468,7 +465,12 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
                   class="inline-flex items-center px-4 py-2 border border-yellow-600 rounded-lg text-sm font-medium text-yellow-300 bg-yellow-500/10 hover:bg-yellow-500/20"
                 >
                   <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
                   </svg>
                   Security Rating
                 </button>
@@ -479,7 +481,12 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
                   class="inline-flex items-center px-4 py-2 border border-green-600 rounded-lg text-sm font-medium text-green-300 bg-green-500/10 hover:bg-green-500/20"
                 >
                   <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
+                    />
                   </svg>
                   Compliance
                 </button>
@@ -491,7 +498,12 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
                     class="inline-flex items-center px-4 py-2 border border-purple-600 rounded-lg text-sm font-medium text-purple-300 bg-purple-500/10 hover:bg-purple-500/20"
                   >
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
+                      />
                     </svg>
                     Start Monitoring
                   </button>
@@ -555,8 +567,8 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
                     </div>
                   </div>
                 </div>
-
-                <!-- Risk Analysis -->
+                
+    <!-- Risk Analysis -->
                 <div class="bg-gray-800 rounded-lg shadow-lg border border-gray-700 p-6">
                   <h2 class="text-xl font-bold text-white mb-4">Risk Analysis</h2>
 
@@ -584,7 +596,12 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
                       <%= for factor <- @risk_details.factors do %>
                         <li class="flex items-center text-gray-300">
                           <svg class="w-4 h-4 text-blue-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                            />
                           </svg>
                           {factor}
                         </li>
@@ -592,15 +609,20 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
                     </ul>
                   </div>
                 </div>
-
-                <!-- Monitoring Status -->
+                
+    <!-- Monitoring Status -->
                 <%= if @monitoring_status do %>
                   <div class="bg-gray-800 rounded-lg shadow-lg border border-gray-700 p-6">
                     <h2 class="text-xl font-bold text-white mb-4">Monitoring Status</h2>
                     <div class="bg-green-500/10 border border-green-500/20 rounded-lg p-4">
                       <div class="flex items-center">
                         <svg class="w-5 h-5 text-green-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                          />
                         </svg>
                         <span class="text-green-300 font-medium">Active Monitoring</span>
                       </div>
@@ -609,8 +631,8 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
                   </div>
                 <% end %>
               </div>
-
-              <!-- Sidebar -->
+              
+    <!-- Sidebar -->
               <div class="space-y-6">
                 <!-- Recommendations -->
                 <div class="bg-gray-800 rounded-lg shadow-lg border border-gray-700 p-6">
@@ -626,8 +648,8 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
                     <% end %>
                   </div>
                 </div>
-
-                <!-- Related Assets -->
+                
+    <!-- Related Assets -->
                 <%= if length(@related_assets) > 0 do %>
                   <div class="bg-gray-800 rounded-lg shadow-lg border border-gray-700 p-6">
                     <h2 class="text-lg font-bold text-white mb-4">Related Assets</h2>
@@ -641,7 +663,9 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
                           <div class="flex items-center justify-between">
                             <div>
                               <p class="text-sm font-medium text-white">{asset.value}</p>
-                              <p class="text-xs text-gray-400 capitalize">{asset.type |> Atom.to_string() |> String.replace("_", " ")}</p>
+                              <p class="text-xs text-gray-400 capitalize">
+                                {asset.type |> Atom.to_string() |> String.replace("_", " ")}
+                              </p>
                             </div>
                             <span class={"inline-flex items-center px-2 py-1 rounded-full text-xs font-medium #{risk_badge_class(asset.risk_level)}"}>
                               {asset.risk_level}
@@ -657,7 +681,12 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
           <% else %>
             <div class="text-center py-12">
               <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 12h6m-6-4h6m2 5.291A7.962 7.962 0 0112 15c-2.34 0-4.29-1.016-5.709-2.581" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9.172 16.172a4 4 0 015.656 0M9 12h6m-6-4h6m2 5.291A7.962 7.962 0 0112 15c-2.34 0-4.29-1.016-5.709-2.581"
+                />
               </svg>
               <h3 class="mt-2 text-sm font-medium text-white">Asset not found</h3>
               <p class="mt-1 text-sm text-gray-400">The asset you're looking for doesn't exist or has been removed.</p>

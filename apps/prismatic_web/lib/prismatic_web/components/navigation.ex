@@ -14,8 +14,8 @@ defmodule PrismaticWeb.Components.Navigation do
     router: PrismaticWeb.Router,
     statics: PrismaticWeb.static_paths()
 
-  import PrismaticWeb.CoreComponents, only: [icon: 1]
   import Phoenix.HTML, only: [raw: 1]
+  import PrismaticWeb.CoreComponents, only: [icon: 1]
 
   alias Prismatic.MCP.Blackboard
   alias PrismaticWeb.RoutingContext
@@ -118,7 +118,14 @@ defmodule PrismaticWeb.Components.Navigation do
             </.link>
             <.link
               navigate="/perimeter"
-              class={topbar_link_classes(assigns, "/perimeter", [:perimeter, :perimeter_assets, :perimeter_compliance, :perimeter_easm])}
+              class={
+                topbar_link_classes(assigns, "/perimeter", [
+                  :perimeter,
+                  :perimeter_assets,
+                  :perimeter_compliance,
+                  :perimeter_easm
+                ])
+              }
             >
               <.icon name="hero-shield-check" class="w-4 h-4" />
               <span>Perimeter</span>
@@ -360,26 +367,27 @@ defmodule PrismaticWeb.Components.Navigation do
 
   def breadcrumb(assigns) do
     # Determine breadcrumb items
-    items = cond do
-      Map.has_key?(assigns, :items) -> assigns.items
-      Map.has_key?(assigns, :current_page) -> generate_auto_breadcrumb_items(assigns.current_page, assigns.page_title)
-      true -> []
-    end
+    items =
+      cond do
+        Map.has_key?(assigns, :items) -> assigns.items
+        Map.has_key?(assigns, :current_page) -> generate_auto_breadcrumb_items(assigns.current_page, assigns.page_title)
+        true -> []
+      end
 
     # Generate schema if requested
-    schema_json = if assigns.schema && Map.has_key?(assigns, :base_url) do
-      generate_breadcrumb_schema(items, assigns.base_url, assigns.home_label, assigns.home_href)
-    else
-      nil
-    end
+    schema_json =
+      if assigns.schema && Map.has_key?(assigns, :base_url) do
+        generate_breadcrumb_schema(items, assigns.base_url, assigns.home_label, assigns.home_href)
+      end
 
-    assigns = assigns
-    |> assign(:computed_items, items)
-    |> assign(:schema_json, schema_json)
-    |> assign(:nav_classes, breadcrumb_nav_classes(assigns.theme, assigns.class))
-    |> assign(:home_classes, breadcrumb_home_classes(assigns.theme))
-    |> assign(:link_classes, breadcrumb_link_classes(assigns.theme))
-    |> assign(:current_classes, breadcrumb_current_classes(assigns.theme))
+    assigns =
+      assigns
+      |> assign(:computed_items, items)
+      |> assign(:schema_json, schema_json)
+      |> assign(:nav_classes, breadcrumb_nav_classes(assigns.theme, assigns.class))
+      |> assign(:home_classes, breadcrumb_home_classes(assigns.theme))
+      |> assign(:link_classes, breadcrumb_link_classes(assigns.theme))
+      |> assign(:current_classes, breadcrumb_current_classes(assigns.theme))
 
     ~H"""
     <nav class={@nav_classes} aria-label="Breadcrumb">
@@ -388,14 +396,14 @@ defmodule PrismaticWeb.Components.Navigation do
         <li class="inline-flex items-center" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
           <.link navigate={@home_href} class={@home_classes} itemprop="item">
             <svg class="w-3 h-3 mr-2.5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-              <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z"/>
+              <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z" />
             </svg>
-            <span itemprop="name"><%= @home_label %></span>
+            <span itemprop="name">{@home_label}</span>
           </.link>
           <meta itemprop="position" content="1" />
         </li>
-
-        <!-- Dynamic breadcrumb items -->
+        
+    <!-- Dynamic breadcrumb items -->
         <%= for {item, index} <- Enum.with_index(@computed_items, 2) do %>
           <li
             class={if Map.get(item, :current, false), do: "inline-flex items-center", else: ""}
@@ -407,17 +415,17 @@ defmodule PrismaticWeb.Components.Navigation do
             <div class="flex items-center">
               <!-- Separator -->
               <svg class="w-3 h-3 text-gray-400 mx-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
               </svg>
-
-              <!-- Item content -->
+              
+    <!-- Item content -->
               <%= if Map.get(item, :current, false) do %>
                 <span class={@current_classes} itemprop="name">
-                  <%= item.label %>
+                  {item.label}
                 </span>
               <% else %>
                 <.link navigate={item.href} class={@link_classes} itemprop="item">
-                  <span itemprop="name"><%= item.label %></span>
+                  <span itemprop="name">{item.label}</span>
                 </.link>
               <% end %>
             </div>
@@ -439,21 +447,44 @@ defmodule PrismaticWeb.Components.Navigation do
   # Auto-generate breadcrumb items from page atom
   defp generate_auto_breadcrumb_items(current_page, page_title) do
     case current_page do
-      :dashboard -> []
-      :osint -> []
-      :osint_sources -> [%{label: "OSINT", href: "/osint"}]
-      :osint_eu_providers -> [
-        %{label: "OSINT", href: "/osint"},
-        %{label: "EU Providers", href: "/osint/eu/providers", current: true}
-      ]
-      :perimeter -> []
-      :perimeter_assets -> [%{label: "Perimeter", href: "/perimeter"}]
-      :perimeter_compliance -> [%{label: "Perimeter", href: "/perimeter"}]
-      :perimeter_easm -> [%{label: "Perimeter", href: "/perimeter"}]
-      :labs -> []
-      :health_dashboard -> []
-      :dd_dashboard -> []
-      _ -> if page_title, do: [%{label: page_title, current: true}], else: []
+      :dashboard ->
+        []
+
+      :osint ->
+        []
+
+      :osint_sources ->
+        [%{label: "OSINT", href: "/osint"}]
+
+      :osint_eu_providers ->
+        [
+          %{label: "OSINT", href: "/osint"},
+          %{label: "EU Providers", href: "/osint/eu/providers", current: true}
+        ]
+
+      :perimeter ->
+        []
+
+      :perimeter_assets ->
+        [%{label: "Perimeter", href: "/perimeter"}]
+
+      :perimeter_compliance ->
+        [%{label: "Perimeter", href: "/perimeter"}]
+
+      :perimeter_easm ->
+        [%{label: "Perimeter", href: "/perimeter"}]
+
+      :labs ->
+        []
+
+      :health_dashboard ->
+        []
+
+      :dd_dashboard ->
+        []
+
+      _ ->
+        if page_title, do: [%{label: page_title, current: true}], else: []
     end
   end
 
@@ -466,17 +497,18 @@ defmodule PrismaticWeb.Components.Navigation do
       "item" => "#{base_url}#{home_href}"
     }
 
-    breadcrumb_items = [home_item] ++
-      (items
-      |> Enum.with_index(2)
-      |> Enum.map(fn {item, position} ->
-        %{
-          "@type" => "ListItem",
-          "position" => position,
-          "name" => item.label,
-          "item" => "#{base_url}#{item.href || ""}"
-        }
-      end))
+    breadcrumb_items =
+      [home_item] ++
+        (items
+         |> Enum.with_index(2)
+         |> Enum.map(fn {item, position} ->
+           %{
+             "@type" => "ListItem",
+             "position" => position,
+             "name" => item.label,
+             "item" => "#{base_url}#{item.href || ""}"
+           }
+         end))
 
     schema = %{
       "@context" => "https://schema.org",
@@ -491,10 +523,15 @@ defmodule PrismaticWeb.Components.Navigation do
   defp breadcrumb_nav_classes(:light, additional_classes), do: "flex mb-6 #{additional_classes}"
   defp breadcrumb_nav_classes(:dark, additional_classes), do: "flex mb-4 #{additional_classes}"
 
-  defp breadcrumb_home_classes(:light), do: "inline-flex items-center text-sm font-medium text-gray-700 hover:text-gray-300 dark:text-gray-400 dark:hover:text-white"
+  defp breadcrumb_home_classes(:light),
+    do:
+      "inline-flex items-center text-sm font-medium text-gray-700 hover:text-gray-300 dark:text-gray-400 dark:hover:text-white"
+
   defp breadcrumb_home_classes(:dark), do: "inline-flex items-center text-sm font-medium text-gray-400 hover:text-white"
 
-  defp breadcrumb_link_classes(:light), do: "ml-1 text-sm font-medium text-gray-700 hover:text-gray-300 md:ml-2 dark:text-gray-400 dark:hover:text-white"
+  defp breadcrumb_link_classes(:light),
+    do: "ml-1 text-sm font-medium text-gray-700 hover:text-gray-300 md:ml-2 dark:text-gray-400 dark:hover:text-white"
+
   defp breadcrumb_link_classes(:dark), do: "ml-1 text-sm font-medium text-gray-400 hover:text-white md:ml-2"
 
   defp breadcrumb_current_classes(:light), do: "ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400"
@@ -654,7 +691,7 @@ defmodule PrismaticWeb.Components.Navigation do
       <%= if @header != [] do %>
         <div class="flex items-center justify-between mb-4">
           <div id={"#{@id}-label"} class="text-lg font-semibold">
-            <%= render_slot(@header) %>
+            {render_slot(@header)}
           </div>
           <%= if @closable do %>
             <button
@@ -667,7 +704,13 @@ defmodule PrismaticWeb.Components.Navigation do
               ]}
             >
               <svg class="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 14 14">
-                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                <path
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
+                />
               </svg>
               <span class="sr-only">Close menu</span>
             </button>
@@ -685,7 +728,8 @@ defmodule PrismaticWeb.Components.Navigation do
         id={"#{@id}-backdrop"}
         class="fixed inset-0 z-30 bg-gray-900/50 opacity-0 hidden"
         data-drawer-backdrop={@id}
-      ></div>
+      >
+      </div>
     <% end %>
     """
   end
@@ -786,17 +830,19 @@ defmodule PrismaticWeb.Components.Navigation do
   slot :sidebar, required: true, doc: "Sidebar content with widgets"
 
   def content_sidebar(assigns) do
-    grid_cols = case assigns.ratio do
-      "2:1" -> "#{assigns.breakpoint}:grid-cols-3"
-      "3:1" -> "#{assigns.breakpoint}:grid-cols-4"
-      "4:1" -> "#{assigns.breakpoint}:grid-cols-5"
-    end
+    grid_cols =
+      case assigns.ratio do
+        "2:1" -> "#{assigns.breakpoint}:grid-cols-3"
+        "3:1" -> "#{assigns.breakpoint}:grid-cols-4"
+        "4:1" -> "#{assigns.breakpoint}:grid-cols-5"
+      end
 
-    main_span = case assigns.ratio do
-      "2:1" -> "#{assigns.breakpoint}:col-span-2"
-      "3:1" -> "#{assigns.breakpoint}:col-span-3"
-      "4:1" -> "#{assigns.breakpoint}:col-span-4"
-    end
+    main_span =
+      case assigns.ratio do
+        "2:1" -> "#{assigns.breakpoint}:col-span-2"
+        "3:1" -> "#{assigns.breakpoint}:col-span-3"
+        "4:1" -> "#{assigns.breakpoint}:col-span-4"
+      end
 
     assigns = assign(assigns, grid_cols: grid_cols, main_span: main_span)
 
@@ -809,15 +855,15 @@ defmodule PrismaticWeb.Components.Navigation do
     ]}>
       <!-- Main Content -->
       <div class={@main_span}>
-        <%= render_slot(@main) %>
+        {render_slot(@main)}
       </div>
-
-      <!-- Sidebar - Hidden on mobile/tablet -->
+      
+    <!-- Sidebar - Hidden on mobile/tablet -->
       <div class={[
         "hidden #{@breakpoint}:block space-y-6",
         if(@position == :left, do: "order-first", else: "")
       ]}>
-        <%= render_slot(@sidebar) %>
+        {render_slot(@sidebar)}
       </div>
     </div>
     """
@@ -873,9 +919,11 @@ defmodule PrismaticWeb.Components.Navigation do
               <svg
                 class="w-4 h-4 text-gray-400 transition-transform"
                 x-bind:class="{'rotate-180': !expanded}"
-                fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
               >
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div x-show="expanded" x-transition class="px-4 pb-4">
@@ -1071,12 +1119,12 @@ defmodule PrismaticWeb.Components.Navigation do
             <% end %>
 
             <span class={tab_label_classes(@size)}>
-              <%= tab[:label] %>
+              {tab[:label]}
             </span>
 
             <%= if Map.has_key?(tab, :badge) && tab[:badge] do %>
               <span class={tab_badge_classes(@style, @size)}>
-                <%= tab[:badge] %>
+                {tab[:badge]}
               </span>
             <% end %>
           </div>
@@ -1110,40 +1158,64 @@ defmodule PrismaticWeb.Components.Navigation do
 
   # Tab button styling based on style variant and state
   defp tab_button_classes(:underline, size, active, disabled) do
-    base = "inline-flex items-center justify-center whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+    base =
+      "inline-flex items-center justify-center whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+
     padding = tab_padding(size)
 
-    state_classes = cond do
-      disabled -> "text-gray-400 dark:text-gray-600 cursor-not-allowed"
-      active -> "text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400"
-      true -> "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 border-b-2 border-transparent hover:border-gray-300 dark:hover:border-gray-600"
-    end
+    state_classes =
+      cond do
+        disabled ->
+          "text-gray-400 dark:text-gray-600 cursor-not-allowed"
+
+        active ->
+          "text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400"
+
+        true ->
+          "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 border-b-2 border-transparent hover:border-gray-300 dark:hover:border-gray-600"
+      end
 
     "#{base} #{padding} #{state_classes}"
   end
 
   defp tab_button_classes(:pills, size, active, disabled) do
-    base = "inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
+    base =
+      "inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
+
     padding = tab_padding(size)
 
-    state_classes = cond do
-      disabled -> "text-gray-400 dark:text-gray-600 cursor-not-allowed"
-      active -> "bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm"
-      true -> "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-white/50 dark:hover:bg-gray-700/50"
-    end
+    state_classes =
+      cond do
+        disabled ->
+          "text-gray-400 dark:text-gray-600 cursor-not-allowed"
+
+        active ->
+          "bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm"
+
+        true ->
+          "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-white/50 dark:hover:bg-gray-700/50"
+      end
 
     "#{base} #{padding} #{state_classes}"
   end
 
   defp tab_button_classes(:cards, size, active, disabled) do
-    base = "inline-flex items-center justify-center whitespace-nowrap border-t border-l border-r rounded-t-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
+    base =
+      "inline-flex items-center justify-center whitespace-nowrap border-t border-l border-r rounded-t-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
+
     padding = tab_padding(size)
 
-    state_classes = cond do
-      disabled -> "text-gray-400 dark:text-gray-600 bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 cursor-not-allowed"
-      active -> "text-blue-600 dark:text-blue-400 bg-white dark:bg-gray-900 border-gray-300 dark:border-gray-600 border-b-transparent"
-      true -> "text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-    end
+    state_classes =
+      cond do
+        disabled ->
+          "text-gray-400 dark:text-gray-600 bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 cursor-not-allowed"
+
+        active ->
+          "text-blue-600 dark:text-blue-400 bg-white dark:bg-gray-900 border-gray-300 dark:border-gray-600 border-b-transparent"
+
+        true ->
+          "text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+      end
 
     "#{base} #{padding} #{state_classes}"
   end
@@ -1165,9 +1237,14 @@ defmodule PrismaticWeb.Components.Navigation do
   defp tab_label_classes(:md), do: "text-sm font-medium"
   defp tab_label_classes(:lg), do: "text-base font-medium"
 
-  defp tab_badge_classes(:underline, :sm), do: "bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs px-1.5 py-0.5 rounded-full"
-  defp tab_badge_classes(:underline, :md), do: "bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs px-2 py-0.5 rounded-full"
-  defp tab_badge_classes(:underline, :lg), do: "bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-sm px-2 py-1 rounded-full"
+  defp tab_badge_classes(:underline, :sm),
+    do: "bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs px-1.5 py-0.5 rounded-full"
+
+  defp tab_badge_classes(:underline, :md),
+    do: "bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs px-2 py-0.5 rounded-full"
+
+  defp tab_badge_classes(:underline, :lg),
+    do: "bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-sm px-2 py-1 rounded-full"
 
   defp tab_badge_classes(:pills, size), do: tab_badge_classes(:underline, size)
   defp tab_badge_classes(:cards, size), do: tab_badge_classes(:underline, size)
@@ -1199,7 +1276,7 @@ defmodule PrismaticWeb.Components.Navigation do
       class={[@class, if(@active_tab == @tab_key, do: "block", else: "hidden")]}
       tabindex={if @active_tab == @tab_key, do: 0, else: -1}
     >
-      <%= render_slot(@inner_block) %>
+      {render_slot(@inner_block)}
     </div>
     """
   end

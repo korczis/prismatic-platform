@@ -52,7 +52,16 @@ defmodule Mix.Tasks.Performance.CheckTest do
     end
 
     test "all categories are known atoms" do
-      known_categories = [:health, :dashboard, :perimeter, :dd, :osint, :platform, :learning, :tools]
+      known_categories = [
+        :health,
+        :dashboard,
+        :perimeter,
+        :dd,
+        :osint,
+        :platform,
+        :learning,
+        :tools
+      ]
 
       for {_path, _budget, category} <- Check.routes() do
         assert category in known_categories,

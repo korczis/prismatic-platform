@@ -75,7 +75,7 @@ defmodule PrismaticWeb.Contexts.FraudInvestigation do
       scope: Map.get(case_params, :scope, %{}),
       priority: Map.get(case_params, :priority, :normal),
       status: :initiated,
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      created_at: DateTime.truncate(DateTime.utc_now(), :second),
       investigation_findings: %{}
     }
 
@@ -111,7 +111,7 @@ defmodule PrismaticWeb.Contexts.FraudInvestigation do
       shared_entity_count: shared_entity_count,
       network_density: network_density,
       complexity_score: complexity_score,
-      analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      analyzed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     Logger.info("Partnership structure analyzed for case #{case_data.case_id}",
@@ -149,7 +149,7 @@ defmodule PrismaticWeb.Contexts.FraudInvestigation do
       total_exposure: total_exposure,
       anomaly_count: length(anomalies),
       risk_indicators: risk_indicators,
-      analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      analyzed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     Logger.info("Financial relationships mapped for case #{case_data.case_id}",
@@ -216,7 +216,7 @@ defmodule PrismaticWeb.Contexts.FraudInvestigation do
       conspiracy_score: conspiracy_score,
       risk_level: risk_level,
       contributing_factors: contributing_factors,
-      analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      analyzed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     Logger.info("Conspiracy risk analyzed for case #{case_data.case_id}",
@@ -251,7 +251,7 @@ defmodule PrismaticWeb.Contexts.FraudInvestigation do
       corroborated_findings: corroborated_findings,
       evidence_strength: evidence_strength,
       confidence_level: confidence_level,
-      analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      analyzed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     Logger.info("Evidence correlated for case #{case_data.case_id}",
@@ -289,7 +289,7 @@ defmodule PrismaticWeb.Contexts.FraudInvestigation do
       subject_risk_scores: subject_risk_scores,
       recommendations: recommendations,
       confidence: confidence,
-      assessed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      assessed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     Logger.info("Risk assessment generated for case #{case_data.case_id}",
@@ -328,7 +328,7 @@ defmodule PrismaticWeb.Contexts.FraudInvestigation do
       executive_summary: executive_summary,
       subject_profiles: subject_profiles,
       findings_summary: findings_summary,
-      generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      generated_at: DateTime.truncate(DateTime.utc_now(), :second),
       metadata: %{
         analysis_steps_completed: analysis_steps,
         total_subjects: length(subjects),
@@ -414,7 +414,7 @@ defmodule PrismaticWeb.Contexts.FraudInvestigation do
     subject_factor = length(subjects) * 0.1
     partnership_factor = partnership_count * 0.3
     entity_factor = shared_entity_count * 0.2
-    (subject_factor + partnership_factor + entity_factor) |> min(1.0)
+    min(subject_factor + partnership_factor + entity_factor, 1.0)
   end
 
   # --- Financial Analysis Helpers --------------------------------------------
@@ -436,7 +436,7 @@ defmodule PrismaticWeb.Contexts.FraudInvestigation do
             to: subject_b.id,
             link_type: :shared_entity,
             strength: 0.8,
-            identified_at: DateTime.utc_now() |> DateTime.truncate(:second)
+            identified_at: DateTime.truncate(DateTime.utc_now(), :second)
           }
         ]
       else
@@ -459,7 +459,7 @@ defmodule PrismaticWeb.Contexts.FraudInvestigation do
         subject_id: subject.id,
         pattern_type: :high_risk_flow,
         risk_level: subject.risk_level,
-        detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        detected_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
     end)
   end
@@ -474,7 +474,7 @@ defmodule PrismaticWeb.Contexts.FraudInvestigation do
         anomaly_type: :elevated_risk_profile,
         severity: subject.risk_level,
         description: "Subject #{subject.id} flagged with #{subject.risk_level} risk level",
-        detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        detected_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
     end)
   end
@@ -538,7 +538,7 @@ defmodule PrismaticWeb.Contexts.FraudInvestigation do
             subject_a: subject_a.id,
             subject_b: subject_b.id,
             connection_type: :shared_registration,
-            identified_at: DateTime.utc_now() |> DateTime.truncate(:second)
+            identified_at: DateTime.truncate(DateTime.utc_now(), :second)
           }
         ]
       else
@@ -571,7 +571,7 @@ defmodule PrismaticWeb.Contexts.FraudInvestigation do
         flag_type: :elevated_risk,
         risk_level: subject.risk_level,
         source: :regulatory_screening,
-        flagged_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        flagged_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
     end)
   end
@@ -590,7 +590,7 @@ defmodule PrismaticWeb.Contexts.FraudInvestigation do
       end)
 
     flag_bonus = length(regulatory_flags) * 0.1
-    (base_score + flag_bonus) |> min(1.0)
+    min(base_score + flag_bonus, 1.0)
   end
 
   # --- Conspiracy Analysis Helpers -------------------------------------------
@@ -678,7 +678,7 @@ defmodule PrismaticWeb.Contexts.FraudInvestigation do
         source_a: step_a,
         source_b: step_b,
         correlation_type: :cross_step_reference,
-        identified_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        identified_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
     end)
   end
@@ -713,8 +713,7 @@ defmodule PrismaticWeb.Contexts.FraudInvestigation do
         list when is_list(list) ->
           list
           |> Enum.flat_map(fn p ->
-            [Map.get(p, :subject_a), Map.get(p, :subject_b)]
-            |> Enum.reject(&is_nil/1)
+            Enum.reject([Map.get(p, :subject_a), Map.get(p, :subject_b)], &is_nil/1)
           end)
           |> Kernel.++(ids)
 
@@ -727,8 +726,7 @@ defmodule PrismaticWeb.Contexts.FraudInvestigation do
         list when is_list(list) ->
           list
           |> Enum.flat_map(fn link ->
-            [Map.get(link, :from), Map.get(link, :to)]
-            |> Enum.reject(&is_nil/1)
+            Enum.reject([Map.get(link, :from), Map.get(link, :to)], &is_nil/1)
           end)
           |> Kernel.++(ids)
 

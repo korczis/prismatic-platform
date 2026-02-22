@@ -178,7 +178,7 @@ defmodule PrismaticWeb.RoutingContext do
   """
   @spec aria_current(map(), String.t(), list(atom())) :: String.t() | nil
   def aria_current(assigns, href_prefix, page_atoms) do
-    if active?(assigns, href_prefix, page_atoms), do: "page", else: nil
+    if active?(assigns, href_prefix, page_atoms), do: "page"
   end
 
   @doc """
@@ -196,7 +196,7 @@ defmodule PrismaticWeb.RoutingContext do
   """
   @spec aria_current_section(map(), list(String.t()), list(atom())) :: String.t() | nil
   def aria_current_section(assigns, href_prefixes, page_atoms) do
-    if section_active?(assigns, href_prefixes, page_atoms), do: "true", else: nil
+    if section_active?(assigns, href_prefixes, page_atoms), do: "true"
   end
 
   @doc """

@@ -114,17 +114,13 @@ defmodule Mix.Tasks.Quality.ForbiddenPatterns do
         blocking = Enum.count(violations, fn v -> v.severity == :block end)
         warnings = Enum.count(violations, fn v -> v.severity == :warn end)
 
-        Mix.shell().info(
-          "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        )
+        Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 
         Mix.shell().info(
           "Total: #{length(violations)} (#{blocking} blocking, #{warnings} warnings)"
         )
 
-        Mix.shell().info(
-          "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-        )
+        Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
 
         if blocking > 0 do
           Mix.raise("Found #{blocking} forbidden pattern violations (blocking)")
@@ -237,13 +233,9 @@ defmodule Mix.Tasks.Quality.ForbiddenPatterns do
         Mix.shell().error("  📁 #{file}")
 
         Enum.each(file_violations, fn violation ->
-          Mix.shell().error(
-            "     Line #{violation.line}: #{violation.content}"
-          )
+          Mix.shell().error("     Line #{violation.line}: #{violation.content}")
 
-          Mix.shell().error(
-            "     └─ #{violation.description}"
-          )
+          Mix.shell().error("     └─ #{violation.description}")
         end)
       end)
 

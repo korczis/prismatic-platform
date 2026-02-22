@@ -29,8 +29,8 @@
       </div>
     </div>
   </section>
-
-  <!-- Framework Selection -->
+  
+<!-- Framework Selection -->
   <section class="py-12 bg-gray-900">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-8">
@@ -40,10 +40,11 @@
 
       <div class="grid md:grid-cols-3 gap-6">
         <%= for framework <- @frameworks do %>
-          <div class={"p-6 rounded-xl border-2 cursor-pointer transition-all duration-200 #{if @selected_framework == framework.id, do: "border-#{framework.color}-500 bg-#{framework.color}-500/10", else: "border-gray-700 bg-gray-800/50 hover:border-gray-600"}"}
-               phx-click="select_framework"
-               phx-value-framework={framework.id}>
-
+          <div
+            class={"p-6 rounded-xl border-2 cursor-pointer transition-all duration-200 #{if @selected_framework == framework.id, do: "border-#{framework.color}-500 bg-#{framework.color}-500/10", else: "border-gray-700 bg-gray-800/50 hover:border-gray-600"}"}
+            phx-click="select_framework"
+            phx-value-framework={framework.id}
+          >
             <div class="flex items-center justify-between mb-4">
               <div class={"w-12 h-12 rounded-lg bg-#{framework.color}-500/20 flex items-center justify-center"}>
                 <.icon name={framework.icon} class={"w-6 h-6 text-#{framework.color}-400"} />
@@ -73,16 +74,16 @@
       </div>
     </div>
   </section>
-
-  <!-- Component Categories -->
+  
+<!-- Component Categories -->
   <section class="py-16 bg-gray-950">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-12">
         <h2 class="text-3xl font-bold text-white mb-4">Component Library</h2>
         <p class="text-lg text-gray-400">Comprehensive set of components for intelligence applications</p>
       </div>
-
-      <!-- Category Tabs -->
+      
+<!-- Category Tabs -->
       <div class="flex flex-wrap justify-center gap-2 mb-8">
         <%= for category <- @component_categories do %>
           <button
@@ -113,8 +114,8 @@
               <% end %>
             </div>
           </div>
-
-          <!-- Code Preview -->
+          
+<!-- Code Preview -->
           <div>
             <h3 class="text-2xl font-bold text-white mb-6">Code Example</h3>
 
@@ -125,7 +126,9 @@
               <div class="bg-gray-900 rounded-lg border border-gray-700">
                 <div class="flex items-center justify-between px-4 py-3 border-b border-gray-700">
                   <div class="flex items-center gap-3">
-                    <span class="text-sm font-medium text-gray-300">{String.capitalize(@selected_framework)} Example</span>
+                    <span class="text-sm font-medium text-gray-300">
+                      {String.capitalize(@selected_framework)} Example
+                    </span>
                   </div>
                   <button
                     phx-click="copy_code"
@@ -139,8 +142,8 @@
                   <pre class="text-sm text-gray-300 overflow-x-auto"><code>{code}</code></pre>
                 </div>
               </div>
-
-              <!-- Installation Instructions -->
+              
+<!-- Installation Instructions -->
               <div class="mt-6 bg-gray-900 rounded-lg border border-gray-700">
                 <div class="px-4 py-3 border-b border-gray-700">
                   <span class="text-sm font-medium text-gray-300">Installation</span>
@@ -156,8 +159,8 @@
       <% end %>
     </div>
   </section>
-
-  <!-- Theme Customization -->
+  
+<!-- Theme Customization -->
   <section class="py-16 bg-gray-900">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-12">
@@ -167,10 +170,11 @@
 
       <div class="grid md:grid-cols-5 gap-6 mb-8">
         <%= for theme <- @theme_options do %>
-          <div class={"p-4 rounded-lg border-2 cursor-pointer transition-all duration-200 #{if @selected_theme == theme.id, do: "border-indigo-500 bg-indigo-500/10", else: "border-gray-700 bg-gray-800/50 hover:border-gray-600"}"}
-               phx-click="select_theme"
-               phx-value-theme={theme.id}>
-
+          <div
+            class={"p-4 rounded-lg border-2 cursor-pointer transition-all duration-200 #{if @selected_theme == theme.id, do: "border-indigo-500 bg-indigo-500/10", else: "border-gray-700 bg-gray-800/50 hover:border-gray-600"}"}
+            phx-click="select_theme"
+            phx-value-theme={theme.id}
+          >
             <div class="flex items-center gap-3 mb-3">
               <div class="w-6 h-6 rounded" style={"background-color: #{theme.primary}"}></div>
               <div class="w-6 h-6 rounded" style={"background-color: #{theme.background}"}></div>
@@ -180,8 +184,8 @@
           </div>
         <% end %>
       </div>
-
-      <!-- Theme Configuration Example -->
+      
+<!-- Theme Configuration Example -->
       <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
         <h3 class="text-lg font-semibold text-white mb-4">Theme Configuration</h3>
         <div class="grid md:grid-cols-2 gap-6">
@@ -202,8 +206,8 @@
       </div>
     </div>
   </section>
-
-  <!-- Features Overview -->
+  
+<!-- Features Overview -->
   <section class="py-16 bg-gray-950">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-12">
@@ -246,8 +250,8 @@
       </div>
     </div>
   </section>
-
-  <!-- Call to Action -->
+  
+<!-- Call to Action -->
   <section class="py-16 bg-gradient-to-br from-purple-600 via-pink-600 to-red-600">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
       <h2 class="text-3xl font-bold text-white mb-6">Build Beautiful Interfaces</h2>
@@ -273,8 +277,8 @@
 
       <div class="mt-8 text-white/80">
         <p class="text-sm">
-          Need help? Check our <a href="/docs/ui-components" class="underline hover:text-white">documentation</a> or
-          <a href="/ui-components/examples" class="underline hover:text-white">browse examples</a>
+          Need help? Check our <a href="/docs/ui-components" class="underline hover:text-white">documentation</a>
+          or <a href="/ui-components/examples" class="underline hover:text-white">browse examples</a>
         </p>
       </div>
     </div>

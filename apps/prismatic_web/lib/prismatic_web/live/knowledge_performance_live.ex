@@ -85,15 +85,15 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
   @impl true
   def handle_event("run_health_check", _params, socket) do
     case ConnectionPool.health_check() do
-      %{status: status, details: _details} ->
+      {:ok, :healthy} ->
         socket =
           socket
-          |> assign(:health_status, status)
-          |> put_flash(:info, "Health check completed: #{status}")
+          |> assign(:health_status, :healthy)
+          |> put_flash(:info, "Health check completed: healthy")
 
         {:noreply, socket}
 
-      _ ->
+      {:error, _reason} ->
         {:noreply, put_flash(socket, :error, "Health check failed")}
     end
   end
@@ -580,7 +580,7 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
       {:ok, metrics} ->
         socket
         |> assign(:metrics, metrics)
-        |> assign(:health_status, if(metrics.healthy, do: :healthy, else: :degraded))
+        |> assign(:health_status, if(Map.get(metrics, :healthy, false), do: :healthy, else: :degraded))
         |> assign(:loading, false)
 
       {:error, reason} ->

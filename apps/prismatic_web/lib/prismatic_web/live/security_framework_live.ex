@@ -67,12 +67,13 @@ defmodule PrismaticWeb.SecurityFrameworkLive do
 
   @impl true
   def handle_info({:scan_complete, scan_type}, socket) do
-    message = case scan_type do
-      "credential" -> "Credential scan complete: 0 exposed secrets found"
-      "vulnerability" -> "Vulnerability scan complete: 2 medium-risk issues found"
-      "ip-leak" -> "IP leak scan complete: All systems secure"
-      "compliance" -> "Compliance scan complete: 98% policy adherence"
-    end
+    message =
+      case scan_type do
+        "credential" -> "Credential scan complete: 0 exposed secrets found"
+        "vulnerability" -> "Vulnerability scan complete: 2 medium-risk issues found"
+        "ip-leak" -> "IP leak scan complete: All systems secure"
+        "compliance" -> "Compliance scan complete: 98% policy adherence"
+      end
 
     {:noreply, put_flash(socket, :info, message)}
   end
@@ -107,7 +108,7 @@ defmodule PrismaticWeb.SecurityFrameworkLive do
           "Database connection string detection",
           "API key pattern recognition"
         ],
-        metrics: %{files_scanned: 52341, secrets_found: 0, last_scan: "2 minutes ago"},
+        metrics: %{files_scanned: 52_341, secrets_found: 0, last_scan: "2 minutes ago"},
         icon: "hero-key",
         color: "blue"
       },
@@ -246,7 +247,7 @@ defmodule PrismaticWeb.SecurityFrameworkLive do
       %{
         type: "Credential Scan",
         status: "passed",
-        files_scanned: 15234,
+        files_scanned: 15_234,
         issues_found: 0,
         last_scan: "5 minutes ago"
       },
@@ -280,9 +281,9 @@ defmodule PrismaticWeb.SecurityFrameworkLive do
 
   defp update_security_metrics(metrics) do
     %{
-      metrics |
-      threats_blocked_today: metrics.threats_blocked_today + :rand.uniform(3),
-      last_update: DateTime.utc_now()
+      metrics
+      | threats_blocked_today: metrics.threats_blocked_today + :rand.uniform(3),
+        last_update: DateTime.utc_now()
     }
   end
 end

@@ -88,22 +88,31 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   """
   @spec put(term(), String.t() | atom(), list() | map(), list()) :: term()
   def put(_adapter, key, data, _opts \\ []) do
-    Telemetry.instrument_api_operation(:put, %{key: key, size: byte_size(:erlang.term_to_binary(data))}, fn ->
-      case detect_entity_type(key, data) do
-        {:agent, agent_data} ->
-          store_agent(agent_data)
-        {:command, command_data} ->
-          store_command(command_data)
-        {:workflow, workflow_data} ->
-          store_workflow(workflow_data)
-        {:documentation, doc_data} ->
-          store_documentation(doc_data)
-        {:session, session_data} ->
-          store_session_context(session_data)
-        {:generic, _} ->
-          store_generic(key, data)
+    Telemetry.instrument_api_operation(
+      :put,
+      %{key: key, size: byte_size(:erlang.term_to_binary(data))},
+      fn ->
+        case detect_entity_type(key, data) do
+          {:agent, agent_data} ->
+            store_agent(agent_data)
+
+          {:command, command_data} ->
+            store_command(command_data)
+
+          {:workflow, workflow_data} ->
+            store_workflow(workflow_data)
+
+          {:documentation, doc_data} ->
+            store_documentation(doc_data)
+
+          {:session, session_data} ->
+            store_session_context(session_data)
+
+          {:generic, _} ->
+            store_generic(key, data)
+        end
       end
-    end)
+    )
   end
 
   @doc """
@@ -115,14 +124,19 @@ defmodule PrismaticStorage.Adapters.Duckdb do
       case detect_key_type(key) do
         {:agent, name} ->
           get_agent(name)
+
         {:command, name} ->
           get_command(name)
+
         {:workflow, id} ->
           get_workflow(id)
+
         {:documentation, id} ->
           get_documentation(id)
+
         {:session, id} ->
           get_session_context(id)
+
         {:generic, _} ->
           get_generic(key)
       end
@@ -138,14 +152,19 @@ defmodule PrismaticStorage.Adapters.Duckdb do
       case detect_key_type(key) do
         {:agent, name} ->
           delete_agent(name)
+
         {:command, name} ->
           delete_command(name)
+
         {:workflow, id} ->
           delete_workflow(id)
+
         {:documentation, id} ->
           delete_documentation(id)
+
         {:session, id} ->
           delete_session_context(id)
+
         {:generic, _} ->
           delete_generic(key)
       end
@@ -174,6 +193,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
       {:ok, %{rows: rows}} ->
         keys = Enum.map(rows, fn [key] -> key end)
         {:ok, filter_keys_by_pattern(keys, pattern)}
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -466,6 +486,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
     """
+
     ConnectionPool.query(sql)
   end
 
@@ -479,6 +500,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
     """
+
     ConnectionPool.query(sql)
   end
 
@@ -492,6 +514,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
     """
+
     ConnectionPool.query(sql)
   end
 
@@ -506,6 +529,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
     """
+
     ConnectionPool.query(sql)
   end
 
@@ -519,6 +543,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
     """
+
     ConnectionPool.query(sql)
   end
 
@@ -527,36 +552,48 @@ defmodule PrismaticStorage.Adapters.Duckdb do
     cond do
       Map.has_key?(data, "agent-spec") or Map.has_key?(data, :agent_spec) ->
         {:agent, data}
+
       Map.has_key?(data, "command-spec") or Map.has_key?(data, :command_spec) ->
         {:command, data}
+
       Map.has_key?(data, "workflow") or Map.has_key?(data, :workflow) ->
         {:workflow, data}
+
       Map.has_key?(data, "session_context") or Map.has_key?(data, :session_context) ->
         {:session, data}
+
       Map.has_key?(data, "documentation") or String.contains?(key, "doc") ->
         {:documentation, data}
+
       true ->
         {:generic, data}
     end
   end
+
   defp detect_entity_type(_key, data), do: {:generic, data}
 
   defp detect_key_type(key) when is_binary(key) do
     cond do
       String.starts_with?(key, "agent:") ->
         {:agent, String.replace_prefix(key, "agent:", "")}
+
       String.starts_with?(key, "command:") ->
         {:command, String.replace_prefix(key, "command:", "")}
+
       String.starts_with?(key, "workflow:") ->
         {:workflow, String.replace_prefix(key, "workflow:", "")}
+
       String.starts_with?(key, "doc:") ->
         {:documentation, String.replace_prefix(key, "doc:", "")}
+
       String.starts_with?(key, "session:") ->
         {:session, String.replace_prefix(key, "session:", "")}
+
       true ->
         {:generic, key}
     end
   end
+
   defp detect_key_type(key), do: {:generic, key}
 
   # Storage Functions - Full Implementation
@@ -573,7 +610,13 @@ defmodule PrismaticStorage.Adapters.Duckdb do
     VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
     """
 
-    case ConnectionPool.query(sql, [name, spec, Jason.encode!(capabilities), domain, hierarchy_level]) do
+    case ConnectionPool.query(sql, [
+           name,
+           spec,
+           Jason.encode!(capabilities),
+           domain,
+           hierarchy_level
+         ]) do
       {:ok, _} -> {:ok, name}
       {:error, reason} -> {:error, reason}
     end
@@ -671,7 +714,9 @@ defmodule PrismaticStorage.Adapters.Duckdb do
           {:ok, _} -> {:ok, key}
           {:error, reason} -> {:error, reason}
         end
-      {:error, reason} -> {:error, reason}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
@@ -688,8 +733,12 @@ defmodule PrismaticStorage.Adapters.Duckdb do
     case ConnectionPool.query("SELECT title, content, type FROM documentation WHERE id = ?", [id]) do
       {:ok, %{rows: [[title, content, type]]}} ->
         {:ok, %{id: id, title: title, content: content, type: type}}
-      {:ok, %{rows: []}} -> {:error, :not_found}
-      {:error, reason} -> {:error, reason}
+
+      {:ok, %{rows: []}} ->
+        {:error, :not_found}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
@@ -792,9 +841,10 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   end
 
   defp extract_workflow_id(data) do
-    id = data
-    |> Map.get("id", Map.get(data, :id, generate_id()))
-    |> to_string()
+    id =
+      data
+      |> Map.get("id", Map.get(data, :id, generate_id()))
+      |> to_string()
 
     # Generate ID if not present
     if id == "" or id == "unknown" do
@@ -811,9 +861,10 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   end
 
   defp extract_doc_id(data) do
-    id = data
-    |> Map.get("id", Map.get(data, :id, generate_id()))
-    |> to_string()
+    id =
+      data
+      |> Map.get("id", Map.get(data, :id, generate_id()))
+      |> to_string()
 
     if id == "" or id == "unknown" do
       generate_id()
@@ -841,9 +892,10 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   end
 
   defp extract_session_id(data) do
-    id = data
-    |> Map.get("id", Map.get(data, :id, generate_id()))
-    |> to_string()
+    id =
+      data
+      |> Map.get("id", Map.get(data, :id, generate_id()))
+      |> to_string()
 
     if id == "" or id == "unknown" do
       generate_id()
@@ -853,8 +905,9 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   end
 
   defp extract_session_date(data) do
-    date = data
-    |> Map.get("date", Map.get(data, :date, Date.utc_today()))
+    date =
+      data
+      |> Map.get("date", Map.get(data, :date, Date.utc_today()))
 
     case date do
       %Date{} -> Date.to_string(date)
@@ -865,6 +918,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
 
   # Utility Functions
   defp filter_keys_by_pattern(keys, "*"), do: keys
+
   defp filter_keys_by_pattern(keys, pattern) do
     regex_pattern =
       pattern

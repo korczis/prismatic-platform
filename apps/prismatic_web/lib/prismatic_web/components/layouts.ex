@@ -10,6 +10,8 @@ defmodule PrismaticWeb.Layouts do
 
   # Embed all files in layouts/* within this module.
   # This creates functions like app/1 and root/1 from the template files.
+  alias PrismaticWeb.RoutingContext
+
   embed_templates "layouts/*"
 
   @doc """
@@ -99,8 +101,6 @@ defmodule PrismaticWeb.Layouts do
   # Used by app.html.heex to compute active states for the Flowbite sidebar.
   # All active state detection delegates to PrismaticWeb.RoutingContext.
   # ---------------------------------------------------------------------------
-
-  alias PrismaticWeb.RoutingContext
 
   @sidebar_link_base "flex items-center p-2 rounded-lg transition-colors duration-150 group"
   @sidebar_link_active "text-white bg-white/10 font-medium"

@@ -532,5 +532,4 @@ defmodule PrismaticWeb.PromptLibraryLive do
     </div>
     """
   end
-
 end

@@ -9,29 +9,29 @@ defmodule PrismaticWeb.SdkPlaygroundLive.ErrorAnalyzer do
   require Logger
 
   @type error_data :: %{
-    id: String.t(),
-    type: String.t(),
-    message: String.t(),
-    status_code: integer() | nil,
-    timestamp: DateTime.t(),
-    endpoint: String.t(),
-    method: String.t(),
-    context: map()
-  }
+          id: String.t(),
+          type: String.t(),
+          message: String.t(),
+          status_code: integer() | nil,
+          timestamp: DateTime.t(),
+          endpoint: String.t(),
+          method: String.t(),
+          context: map()
+        }
 
   @type error_analysis :: %{
-    error_id: String.t(),
-    category: String.t(),
-    severity: :low | :medium | :high | :critical,
-    root_cause: String.t(),
-    description: String.t(),
-    recovery_suggestions: list(String.t()),
-    related_docs: list(map()),
-    code_examples: map(),
-    troubleshooting_steps: list(String.t()),
-    similar_errors: list(String.t()),
-    auto_retry_recommended: boolean()
-  }
+          error_id: String.t(),
+          category: String.t(),
+          severity: :low | :medium | :high | :critical,
+          root_cause: String.t(),
+          description: String.t(),
+          recovery_suggestions: list(String.t()),
+          related_docs: list(map()),
+          code_examples: map(),
+          troubleshooting_steps: list(String.t()),
+          similar_errors: list(String.t()),
+          auto_retry_recommended: boolean()
+        }
 
   @doc """
   Analyzes an error and provides detailed debugging information.
@@ -178,10 +178,10 @@ defmodule PrismaticWeb.SdkPlaygroundLive.ErrorAnalyzer do
     patterns = build_error_patterns()
     error_text = "#{error.message} #{error.status_code} #{error.type}"
 
-    category = patterns
-               |> Enum.find(fn {_category, config} ->
-                 Enum.any?(config.patterns, &Regex.match?(&1, error_text))
-               end)
+    category =
+      Enum.find(patterns, fn {_category, config} ->
+        Enum.any?(config.patterns, &Regex.match?(&1, error_text))
+      end)
 
     case category do
       {category_name, _} -> to_string(category_name)
@@ -260,15 +260,29 @@ defmodule PrismaticWeb.SdkPlaygroundLive.ErrorAnalyzer do
 
   @spec generate_description(error_data(), String.t()) :: String.t()
   defp generate_description(error, category) do
-    base_description = case category do
-      "authentication" -> "This error occurs when the API request lacks proper authentication credentials or the provided credentials are invalid."
-      "network" -> "This error indicates a problem with network connectivity between the client and the API server."
-      "rate_limiting" -> "This error happens when your application exceeds the allowed number of API requests in a given time period."
-      "validation" -> "This error occurs when the request parameters don't meet the API's validation requirements."
-      "service" -> "This error indicates a problem on the server side that prevented the request from being processed successfully."
-      "resource" -> "This error occurs when the requested resource cannot be found or is not accessible."
-      _ -> "This is an unexpected error that requires further investigation."
-    end
+    base_description =
+      case category do
+        "authentication" ->
+          "This error occurs when the API request lacks proper authentication credentials or the provided credentials are invalid."
+
+        "network" ->
+          "This error indicates a problem with network connectivity between the client and the API server."
+
+        "rate_limiting" ->
+          "This error happens when your application exceeds the allowed number of API requests in a given time period."
+
+        "validation" ->
+          "This error occurs when the request parameters don't meet the API's validation requirements."
+
+        "service" ->
+          "This error indicates a problem on the server side that prevented the request from being processed successfully."
+
+        "resource" ->
+          "This error occurs when the requested resource cannot be found or is not accessible."
+
+        _ ->
+          "This is an unexpected error that requires further investigation."
+      end
 
     "#{base_description} Error details: #{error.message} (Status: #{error.status_code || "Unknown"})"
   end
@@ -468,38 +482,39 @@ defmodule PrismaticWeb.SdkPlaygroundLive.ErrorAnalyzer do
       "Review the request parameters and headers"
     ]
 
-    category_steps = case category do
-      "authentication" ->
-        [
-          "Verify your API credentials are valid and not expired",
-          "Test authentication with a simple API call",
-          "Check the authentication header format",
-          "Verify account permissions and access levels"
-        ]
+    category_steps =
+      case category do
+        "authentication" ->
+          [
+            "Verify your API credentials are valid and not expired",
+            "Test authentication with a simple API call",
+            "Check the authentication header format",
+            "Verify account permissions and access levels"
+          ]
 
-      "network" ->
-        [
-          "Test connectivity to the API endpoint using curl or ping",
-          "Check for firewall or proxy restrictions",
-          "Verify DNS resolution for the API domain",
-          "Test from a different network if possible"
-        ]
+        "network" ->
+          [
+            "Test connectivity to the API endpoint using curl or ping",
+            "Check for firewall or proxy restrictions",
+            "Verify DNS resolution for the API domain",
+            "Test from a different network if possible"
+          ]
 
-      "rate_limiting" ->
-        [
-          "Check your current rate limit status",
-          "Review your recent request patterns",
-          "Implement request throttling",
-          "Consider upgrading your API plan if needed"
-        ]
+        "rate_limiting" ->
+          [
+            "Check your current rate limit status",
+            "Review your recent request patterns",
+            "Implement request throttling",
+            "Consider upgrading your API plan if needed"
+          ]
 
-      _ ->
-        [
-          "Enable debug logging for more detailed error information",
-          "Try the request with minimal parameters",
-          "Check the API status page for known issues"
-        ]
-    end
+        _ ->
+          [
+            "Enable debug logging for more detailed error information",
+            "Try the request with minimal parameters",
+            "Check the API status page for known issues"
+          ]
+      end
 
     base_steps ++ category_steps
   end
@@ -545,7 +560,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.ErrorAnalyzer do
   defp count_by_status_code(errors) do
     errors
     |> Enum.map(& &1.status_code)
-    |> Enum.filter(& &1 != nil)
+    |> Enum.filter(&(&1 != nil))
     |> Enum.frequencies()
   end
 
@@ -565,7 +580,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.ErrorAnalyzer do
     now = DateTime.utc_now()
     one_hour_ago = DateTime.add(now, -3600, :second)
 
-    recent_errors = Enum.filter(errors, &(DateTime.compare(&1.timestamp, one_hour_ago) == :gt))
+    recent_errors = Enum.filter(errors, &DateTime.after?(&1.timestamp, one_hour_ago))
 
     %{
       total_last_hour: length(recent_errors),
@@ -612,29 +627,33 @@ defmodule PrismaticWeb.SdkPlaygroundLive.ErrorAnalyzer do
 
     recommendations = []
 
-    recommendations = if Map.get(category_counts, "authentication", 0) > 2 do
-      ["Review and refresh your authentication credentials" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if Map.get(category_counts, "authentication", 0) > 2 do
+        ["Review and refresh your authentication credentials" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if Map.get(category_counts, "rate_limiting", 0) > 0 do
-      ["Implement rate limiting and retry logic in your application" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if Map.get(category_counts, "rate_limiting", 0) > 0 do
+        ["Implement rate limiting and retry logic in your application" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if Map.get(category_counts, "validation", 0) > 1 do
-      ["Add client-side validation to catch parameter errors early" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if Map.get(category_counts, "validation", 0) > 1 do
+        ["Add client-side validation to catch parameter errors early" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if length(errors) > 10 do
-      ["Consider implementing comprehensive error handling and monitoring" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if length(errors) > 10 do
+        ["Consider implementing comprehensive error handling and monitoring" | recommendations]
+      else
+        recommendations
+      end
 
     if Enum.empty?(recommendations) do
       ["Continue monitoring for error patterns and implement proactive error handling"]

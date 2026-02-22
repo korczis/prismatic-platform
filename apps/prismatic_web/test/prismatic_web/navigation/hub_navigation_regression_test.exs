@@ -21,6 +21,8 @@ defmodule PrismaticWeb.Navigation.HubNavigationRegressionTest do
 
   import Phoenix.LiveViewTest
 
+  alias Phoenix.LiveView.Plug
+
   @moduletag :route_test
   @moduletag :regression
   @moduletag :navigation
@@ -87,6 +89,7 @@ defmodule PrismaticWeb.Navigation.HubNavigationRegressionTest do
 
         302 ->
           location = result |> get_resp_header("location") |> List.first()
+
           refute location == "/dd/entities",
                  "REGRESSION: /hub/dd/entities redirected to /dd/entities"
 
@@ -106,6 +109,7 @@ defmodule PrismaticWeb.Navigation.HubNavigationRegressionTest do
 
         302 ->
           location = result |> get_resp_header("location") |> List.first()
+
           refute location == "/dd/cases",
                  "REGRESSION: /hub/dd/cases redirected to /dd/cases"
 
@@ -125,6 +129,7 @@ defmodule PrismaticWeb.Navigation.HubNavigationRegressionTest do
 
         302 ->
           location = result |> get_resp_header("location") |> List.first()
+
           refute location == "/dd/investigate",
                  "REGRESSION: /hub/dd/investigate redirected to /dd/investigate"
 
@@ -144,6 +149,7 @@ defmodule PrismaticWeb.Navigation.HubNavigationRegressionTest do
 
         302 ->
           location = result |> get_resp_header("location") |> List.first()
+
           refute location == "/dd/graph",
                  "REGRESSION: /hub/dd/graph redirected to /dd/graph"
 
@@ -171,6 +177,7 @@ defmodule PrismaticWeb.Navigation.HubNavigationRegressionTest do
 
         302 ->
           location = result |> get_resp_header("location") |> List.first()
+
           refute location == "/osint/analyze",
                  "REGRESSION: /hub/osint/analyze redirected to /osint/analyze"
 
@@ -190,6 +197,7 @@ defmodule PrismaticWeb.Navigation.HubNavigationRegressionTest do
 
         302 ->
           location = result |> get_resp_header("location") |> List.first()
+
           refute location == "/osint/cases",
                  "REGRESSION: /hub/osint/cases redirected to /osint/cases"
 
@@ -215,6 +223,7 @@ defmodule PrismaticWeb.Navigation.HubNavigationRegressionTest do
 
         302 ->
           location = result |> get_resp_header("location") |> List.first()
+
           refute location == "/academy",
                  "REGRESSION: /hub/academy redirected to /academy"
 
@@ -236,11 +245,10 @@ defmodule PrismaticWeb.Navigation.HubNavigationRegressionTest do
       routes = PrismaticWeb.Router.__routes__()
 
       intercepting_routes =
-        routes
-        |> Enum.filter(fn route ->
+        Enum.filter(routes, fn route ->
           route.verb == :get and
             route.path in ["/hub/dd", "/hub/osint", "/hub/academy", "/hub/agents"] and
-            route.plug != Phoenix.LiveView.Plug
+            route.plug != Plug
         end)
 
       assert intercepting_routes == [],
@@ -252,14 +260,13 @@ defmodule PrismaticWeb.Navigation.HubNavigationRegressionTest do
       routes = PrismaticWeb.Router.__routes__()
 
       dd_live_routes =
-        routes
-        |> Enum.filter(fn route ->
+        Enum.filter(routes, fn route ->
           String.starts_with?(route.path, "/hub/dd") and
-            route.plug == Phoenix.LiveView.Plug
+            route.plug == Plug
         end)
 
       # We expect at least the DD dashboard, entities, cases, investigate, graph, bulk
-      dd_paths = Enum.map(dd_live_routes, & &1.path) |> Enum.uniq()
+      dd_paths = dd_live_routes |> Enum.map(& &1.path) |> Enum.uniq()
 
       assert "/hub/dd" in dd_paths, "Missing /hub/dd LiveView route"
       assert "/hub/dd/entities" in dd_paths, "Missing /hub/dd/entities LiveView route"
@@ -272,13 +279,12 @@ defmodule PrismaticWeb.Navigation.HubNavigationRegressionTest do
       routes = PrismaticWeb.Router.__routes__()
 
       osint_live_routes =
-        routes
-        |> Enum.filter(fn route ->
+        Enum.filter(routes, fn route ->
           String.starts_with?(route.path, "/hub/osint") and
-            route.plug == Phoenix.LiveView.Plug
+            route.plug == Plug
         end)
 
-      osint_paths = Enum.map(osint_live_routes, & &1.path) |> Enum.uniq()
+      osint_paths = osint_live_routes |> Enum.map(& &1.path) |> Enum.uniq()
 
       assert "/hub/osint/analyze" in osint_paths, "Missing /hub/osint/analyze LiveView route"
     end

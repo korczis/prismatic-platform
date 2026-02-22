@@ -182,15 +182,16 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     new_activity = %{
       type: Enum.random(["AGENT", "DB", "MCP", "CORE", "OSINT", "SAFETY"]),
       timestamp: DateTime.utc_now(),
-      message: Enum.random([
-        "Anomalous pattern detected in ingress stream.",
-        "Agent coordination optimized for throughput.",
-        "Epistemic graph coherence check: 99.8%.",
-        "Storage sync: DuckDB to PostgreSQL completed.",
-        "MCP server heartbeat verified.",
-        "New investigation session established.",
-        "Safety guardrails holding nominal pressure."
-      ])
+      message:
+        Enum.random([
+          "Anomalous pattern detected in ingress stream.",
+          "Agent coordination optimized for throughput.",
+          "Epistemic graph coherence check: 99.8%.",
+          "Storage sync: DuckDB to PostgreSQL completed.",
+          "MCP server heartbeat verified.",
+          "New investigation session established.",
+          "Safety guardrails holding nominal pressure."
+        ])
     }
 
     {:noreply, update(socket, :recent_activity, &[new_activity | Enum.take(&1, 14)])}
@@ -529,9 +530,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   defp dynamic_view(%{view: :telemetry} = assigns) do
     ~H"""
-    <.telemetry_dashboard
-      telemetry_metrics={@system_metrics}
-    />
+    <.telemetry_dashboard telemetry_metrics={@system_metrics} />
     """
   end
 
@@ -851,20 +850,27 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   defp get_mock_table_data(table) do
     case table do
-      "agents" -> [
-        %{"id" => "A-01", "name" => "Supreme-Command", "status" => "active", "load" => "12%"},
-        %{"id" => "A-02", "name" => "Strategic-Orch", "status" => "active", "load" => "8%"},
-        %{"id" => "S-01", "name" => "OSINT-Specialist", "status" => "idle", "load" => "0%"}
-      ]
-      "knowledge_nodes" -> [
-        %{"id" => "K-1024", "topic" => "epistemic_integrity", "confidence" => "0.99", "linked_nodes" => 12},
-        %{"id" => "K-1025", "topic" => "temporal_consistency", "confidence" => "0.94", "linked_nodes" => 5}
-      ]
-      "audit_log" -> [
-        %{"id" => 5012, "action" => "COMPILE", "user" => "system", "timestamp" => "2026-02-18 12:00:01"},
-        %{"id" => 5013, "action" => "SYNC", "user" => "admin", "timestamp" => "2026-02-18 12:05:22"}
-      ]
-      _ -> []
+      "agents" ->
+        [
+          %{"id" => "A-01", "name" => "Supreme-Command", "status" => "active", "load" => "12%"},
+          %{"id" => "A-02", "name" => "Strategic-Orch", "status" => "active", "load" => "8%"},
+          %{"id" => "S-01", "name" => "OSINT-Specialist", "status" => "idle", "load" => "0%"}
+        ]
+
+      "knowledge_nodes" ->
+        [
+          %{"id" => "K-1024", "topic" => "epistemic_integrity", "confidence" => "0.99", "linked_nodes" => 12},
+          %{"id" => "K-1025", "topic" => "temporal_consistency", "confidence" => "0.94", "linked_nodes" => 5}
+        ]
+
+      "audit_log" ->
+        [
+          %{"id" => 5012, "action" => "COMPILE", "user" => "system", "timestamp" => "2026-02-18 12:00:01"},
+          %{"id" => 5013, "action" => "SYNC", "user" => "admin", "timestamp" => "2026-02-18 12:05:22"}
+        ]
+
+      _ ->
+        []
     end
   end
 
@@ -887,7 +893,11 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     # In a real app, this would come from an event store or audit log
     [
       %{type: "CORE", timestamp: DateTime.utc_now(), message: "System kernel initialized. All subsystems online."},
-      %{type: "DB", timestamp: DateTime.utc_now(), message: "Connection pool scaled to 20 nodes for high availability."},
+      %{
+        type: "DB",
+        timestamp: DateTime.utc_now(),
+        message: "Connection pool scaled to 20 nodes for high availability."
+      },
       %{type: "AGENT", timestamp: DateTime.utc_now(), message: "Supreme-Command-01 coordinating OSINT retrieval..."},
       %{type: "MCP", timestamp: DateTime.utc_now(), message: "Claude Desktop MCP server heartbeat established."},
       %{type: "STORAGE", timestamp: DateTime.utc_now(), message: "DuckDB persistence sync completed in 12ms."}
@@ -1200,5 +1210,4 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
   end
 
   defp get_mcp_server_priority(_server_name), do: 1
-
 end

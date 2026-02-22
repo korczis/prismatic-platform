@@ -72,10 +72,17 @@ defmodule PrismaticStorage.Adapters.Kuzudb do
 
   # Dialyzer configuration for KuzuDB NIF integration
   # The NIF returns various result types that Dialyzer may not fully track
-  @dialyzer {:nowarn_function, [
-    get: 3, put: 4, delete: 3, query: 3, transaction: 3,
-    check_write_read_operations: 1, get_batch: 3, initialize_schema: 1
-  ]}
+  @dialyzer {:nowarn_function,
+             [
+               get: 3,
+               put: 4,
+               delete: 3,
+               query: 3,
+               transaction: 3,
+               check_write_read_operations: 1,
+               get_batch: 3,
+               initialize_schema: 1
+             ]}
 
   # Suppress warnings for optional KuzuNif module (NIF driver for KuzuDB)
   # The module is detected at runtime and fallback mode is used when unavailable
@@ -164,23 +171,24 @@ defmodule PrismaticStorage.Adapters.Kuzudb do
     File.mkdir_p!(config.db_path)
 
     # Runtime detection of KuzuNif availability
-    {database, connection, fallback_mode} = case Code.ensure_loaded(KuzuNif) do
-      {:module, KuzuNif} ->
-        try do
-          # Attempt to create KuzuDB database and connection
-          db = KuzuNif.create_database(config.db_path)
-          conn = KuzuNif.create_connection(db)
-          {db, conn, false}
-        rescue
-          _ ->
-            # KuzuNif loaded but runtime error (e.g., GLIBC issue)
-            {:fallback, nil, true}
-        end
+    {database, connection, fallback_mode} =
+      case Code.ensure_loaded(KuzuNif) do
+        {:module, KuzuNif} ->
+          try do
+            # Attempt to create KuzuDB database and connection
+            db = KuzuNif.create_database(config.db_path)
+            conn = KuzuNif.create_connection(db)
+            {db, conn, false}
+          rescue
+            _ ->
+              # KuzuNif loaded but runtime error (e.g., GLIBC issue)
+              {:fallback, nil, true}
+          end
 
-      {:error, _} ->
-        # KuzuNif not available at all
-        {:fallback, nil, true}
-    end
+        {:error, _} ->
+          # KuzuNif not available at all
+          {:fallback, nil, true}
+      end
 
     adapter = %__MODULE__{
       adapter_id: adapter_id,
@@ -218,15 +226,16 @@ defmodule PrismaticStorage.Adapters.Kuzudb do
     try do
       # Create the KVStore node table if it doesn't exist
       # Note: KuzuDB may not support IF NOT EXISTS, so we handle errors gracefully
-      result = KuzuNif.query(conn, """
-      CREATE NODE TABLE KVStore(
-        key STRING,
-        value STRING,
-        created_at STRING,
-        updated_at STRING,
-        PRIMARY KEY (key)
-      )
-      """)
+      result =
+        KuzuNif.query(conn, """
+        CREATE NODE TABLE KVStore(
+          key STRING,
+          value STRING,
+          created_at STRING,
+          updated_at STRING,
+          PRIMARY KEY (key)
+        )
+        """)
 
       case extract_query_result(result) do
         {:error, _reason} ->
@@ -316,6 +325,7 @@ defmodule PrismaticStorage.Adapters.Kuzudb do
 
       [[{:string, json_value}] | _] ->
         update_metrics(adapter, :hit)
+
         case Jason.decode(json_value) do
           {:ok, decoded} -> {:ok, decoded}
           {:error, _} -> {:ok, json_value}
@@ -463,12 +473,14 @@ defmodule PrismaticStorage.Adapters.Kuzudb do
   Executes a Cypher query with parameters and options.
   """
   @spec query(t(), String.t() | atom(), keyword() | map()) :: {:ok, [term()]} | {:error, term()}
-  def query(%__MODULE__{connection: conn, config: config} = adapter, cypher_query, opts) when is_binary(cypher_query) do
+  def query(%__MODULE__{connection: conn, config: config} = adapter, cypher_query, opts)
+      when is_binary(cypher_query) do
     _timeout = Keyword.get(opts, :timeout, config.timeout)
     _params = Keyword.get(opts, :params, %{})
 
     try do
       result = KuzuNif.query(conn, cypher_query)
+
       case extract_query_result(result) do
         {:error, reason} ->
           update_metrics(adapter, :error)
@@ -543,6 +555,7 @@ defmodule PrismaticStorage.Adapters.Kuzudb do
 
     try do
       result = KuzuNif.query(conn, cypher_query)
+
       case extract_query_result(result) do
         {:error, reason} ->
           update_metrics(adapter, :error)
@@ -591,6 +604,7 @@ defmodule PrismaticStorage.Adapters.Kuzudb do
 
     try do
       result = KuzuNif.query(conn, cypher_query)
+
       case extract_query_result(result) do
         [[{:int64, count}] | _] ->
           update_metrics(adapter, :query)
@@ -629,6 +643,7 @@ defmodule PrismaticStorage.Adapters.Kuzudb do
     Stream.resource(
       fn ->
         result = KuzuNif.query(conn, cypher_query)
+
         case extract_query_result(result) do
           results when is_list(results) -> parse_query_results(results)
           _ -> []
@@ -685,6 +700,7 @@ defmodule PrismaticStorage.Adapters.Kuzudb do
     try do
       # KuzuDB transactions: try BEGIN TRANSACTION
       begin_result = KuzuNif.query(conn, "BEGIN TRANSACTION")
+
       case extract_query_result(begin_result) do
         {:error, _reason} ->
           # Transaction commands not supported, run in auto-commit mode
@@ -697,6 +713,7 @@ defmodule PrismaticStorage.Adapters.Kuzudb do
           result = fun.(adapter)
 
           commit_result = KuzuNif.query(conn, "COMMIT")
+
           case extract_query_result(commit_result) do
             {:error, reason} ->
               KuzuNif.query(conn, "ROLLBACK")
@@ -742,6 +759,7 @@ defmodule PrismaticStorage.Adapters.Kuzudb do
   defp check_connection(%__MODULE__{connection: conn}) do
     try do
       result = KuzuNif.query(conn, "RETURN 1")
+
       case extract_query_result(result) do
         {:error, reason} -> {:error, {:connection_failed, reason}}
         _ -> :ok
@@ -754,6 +772,7 @@ defmodule PrismaticStorage.Adapters.Kuzudb do
   defp check_query_execution(%__MODULE__{connection: conn}) do
     try do
       result = KuzuNif.query(conn, "MATCH (n:KVStore) RETURN COUNT(n) LIMIT 1")
+
       case extract_query_result(result) do
         {:error, reason} -> {:error, {:query_failed, reason}}
         _ -> :ok
@@ -849,6 +868,7 @@ defmodule PrismaticStorage.Adapters.Kuzudb do
       case File.read(fallback_file) do
         {:ok, content} ->
           data = Jason.decode!(content)
+
           case Map.get(data, key) do
             nil ->
               update_metrics(adapter, :miss)
@@ -875,10 +895,11 @@ defmodule PrismaticStorage.Adapters.Kuzudb do
 
     try do
       # Read existing data
-      data = case File.read(fallback_file) do
-        {:ok, content} -> Jason.decode!(content)
-        {:error, _} -> %{}
-      end
+      data =
+        case File.read(fallback_file) do
+          {:ok, content} -> Jason.decode!(content)
+          {:error, _} -> %{}
+        end
 
       # Update data
       updated_data = Map.put(data, key, value)
@@ -905,10 +926,11 @@ defmodule PrismaticStorage.Adapters.Kuzudb do
 
     try do
       # Read existing data
-      data = case File.read(fallback_file) do
-        {:ok, content} -> Jason.decode!(content)
-        {:error, _} -> %{}
-      end
+      data =
+        case File.read(fallback_file) do
+          {:ok, content} -> Jason.decode!(content)
+          {:error, _} -> %{}
+        end
 
       # Remove key
       updated_data = Map.delete(data, key)

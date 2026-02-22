@@ -7,27 +7,28 @@ defmodule PrismaticWeb.SdkPlaygroundLive.WebSocketManager do
   """
 
   use GenServer
+
   require Logger
 
   @type connection_id :: String.t()
   @type websocket_config :: %{
-    url: String.t(),
-    protocols: list(String.t()),
-    headers: map(),
-    reconnect: boolean(),
-    heartbeat_interval: integer()
-  }
+          url: String.t(),
+          protocols: list(String.t()),
+          headers: map(),
+          reconnect: boolean(),
+          heartbeat_interval: integer()
+        }
 
   @type connection_status :: %{
-    id: connection_id(),
-    status: :connecting | :connected | :disconnected | :error,
-    url: String.t(),
-    connected_at: DateTime.t() | nil,
-    last_ping: DateTime.t() | nil,
-    message_count: integer(),
-    bytes_sent: integer(),
-    bytes_received: integer()
-  }
+          id: connection_id(),
+          status: :connecting | :connected | :disconnected | :error,
+          url: String.t(),
+          connected_at: DateTime.t() | nil,
+          last_ping: DateTime.t() | nil,
+          message_count: integer(),
+          bytes_sent: integer(),
+          bytes_received: integer()
+        }
 
   # Client API
 
@@ -87,6 +88,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.WebSocketManager do
     case :ets.whereis(:websocket_connections) do
       :undefined ->
         :ets.new(:websocket_connections, [:named_table, :public, :set])
+
       _table ->
         # Table already exists, clear it
         :ets.delete_all_objects(:websocket_connections)
@@ -146,9 +148,10 @@ defmodule PrismaticWeb.SdkPlaygroundLive.WebSocketManager do
         case send_websocket_message(websocket_pid, message) do
           :ok ->
             # Update message statistics
-            updated_connection = %{connection |
-              message_count: connection.message_count + 1,
-              bytes_sent: connection.bytes_sent + byte_size(message)
+            updated_connection = %{
+              connection
+              | message_count: connection.message_count + 1,
+                bytes_sent: connection.bytes_sent + byte_size(message)
             }
 
             :ets.insert(:websocket_connections, {connection_id, updated_connection})
@@ -231,9 +234,10 @@ defmodule PrismaticWeb.SdkPlaygroundLive.WebSocketManager do
 
       connection ->
         # Update receive statistics
-        updated_connection = %{connection |
-          bytes_received: connection.bytes_received + byte_size(message),
-          last_ping: DateTime.utc_now()
+        updated_connection = %{
+          connection
+          | bytes_received: connection.bytes_received + byte_size(message),
+            last_ping: DateTime.utc_now()
         }
 
         :ets.insert(:websocket_connections, {connection_id, updated_connection})
@@ -315,7 +319,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.WebSocketManager do
 
   @spec generate_connection_id() :: connection_id()
   defp generate_connection_id do
-    "ws_" <> (:crypto.strong_rand_bytes(12) |> Base.url_encode64(padding: false))
+    "ws_" <> (12 |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false))
   end
 
   @spec establish_websocket_connection(connection_id(), websocket_config()) ::
@@ -340,20 +344,16 @@ defmodule PrismaticWeb.SdkPlaygroundLive.WebSocketManager do
 
   @spec send_websocket_message(pid(), String.t()) :: :ok | {:error, term()}
   defp send_websocket_message(websocket_pid, message) do
-    try do
-      GenServer.call(websocket_pid, {:send_message, message})
-    catch
-      :exit, reason -> {:error, reason}
-    end
+    GenServer.call(websocket_pid, {:send_message, message})
+  catch
+    :exit, reason -> {:error, reason}
   end
 
   @spec close_websocket_connection(pid()) :: :ok
   defp close_websocket_connection(websocket_pid) do
-    try do
-      GenServer.cast(websocket_pid, :close)
-    catch
-      :exit, _reason -> :ok
-    end
+    GenServer.cast(websocket_pid, :close)
+  catch
+    :exit, _reason -> :ok
   end
 
   @spec build_connection_status(map()) :: connection_status()
@@ -376,14 +376,15 @@ defmodule PrismaticWeb.SdkPlaygroundLive.WebSocketManager do
     |> Map.values()
     |> Enum.filter(&(&1.status == :connected and &1.config.reconnect))
     |> Enum.map(fn connection ->
-      heartbeat_message = Jason.encode!(%{
-        type: "ping",
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
-      })
+      heartbeat_message =
+        Jason.encode!(%{
+          type: "ping",
+          timestamp: DateTime.to_iso8601(DateTime.utc_now())
+        })
 
       send_websocket_message(connection.websocket_pid, heartbeat_message)
     end)
-    |> Enum.count(& &1 == :ok)
+    |> Enum.count(&(&1 == :ok))
   end
 end
 
@@ -395,6 +396,7 @@ defmodule WebSocketConnection do
   """
 
   use GenServer
+
   require Logger
 
   def start_link(opts) do
@@ -426,7 +428,10 @@ defmodule WebSocketConnection do
   @impl true
   def handle_call({:send_message, message}, _from, state) do
     if state.connected do
-      Logger.debug("Simulating WebSocket send", connection_id: state.connection_id, message: String.slice(message, 0, 100))
+      Logger.debug("Simulating WebSocket send",
+        connection_id: state.connection_id,
+        message: String.slice(message, 0, 100)
+      )
 
       # Simulate message sending
       Process.send_after(self(), {:simulate_echo, message}, 50)
@@ -453,11 +458,12 @@ defmodule WebSocketConnection do
     Logger.info("WebSocket connection established", connection_id: state.connection_id)
 
     # Send initial message
-    welcome_message = Jason.encode!(%{
-      type: "welcome",
-      connection_id: state.connection_id,
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
-    })
+    welcome_message =
+      Jason.encode!(%{
+        type: "welcome",
+        connection_id: state.connection_id,
+        timestamp: DateTime.to_iso8601(DateTime.utc_now())
+      })
 
     if state.parent do
       send(state.parent, {:websocket_message, state.connection_id, welcome_message})
@@ -472,12 +478,13 @@ defmodule WebSocketConnection do
   @impl true
   def handle_info({:simulate_echo, original_message}, state) do
     # Simulate echo response
-    echo_message = Jason.encode!(%{
-      type: "echo",
-      original: original_message,
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
-      connection_id: state.connection_id
-    })
+    echo_message =
+      Jason.encode!(%{
+        type: "echo",
+        original: original_message,
+        timestamp: DateTime.to_iso8601(DateTime.utc_now()),
+        connection_id: state.connection_id
+      })
 
     if state.parent do
       send(state.parent, {:websocket_message, state.connection_id, echo_message})
@@ -489,13 +496,14 @@ defmodule WebSocketConnection do
   @impl true
   def handle_info(:send_status, state) do
     # Send periodic status updates
-    status_message = Jason.encode!(%{
-      type: "status",
-      connection_id: state.connection_id,
-      message_count: state.message_count,
-      uptime_seconds: System.system_time(:second),
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
-    })
+    status_message =
+      Jason.encode!(%{
+        type: "status",
+        connection_id: state.connection_id,
+        message_count: state.message_count,
+        uptime_seconds: System.system_time(:second),
+        timestamp: DateTime.to_iso8601(DateTime.utc_now())
+      })
 
     if state.parent do
       send(state.parent, {:websocket_message, state.connection_id, status_message})

@@ -87,8 +87,7 @@ defmodule Credo.Check.Regression.ForbiddenStubRaise do
 
   # raise :not_implemented
   defp traverse({:raise, meta, [:not_implemented]} = ast, issues, issue_meta) do
-    {ast,
-     [issue_for(issue_meta, Keyword.get(meta, :line), "raise :not_implemented") | issues]}
+    {ast, [issue_for(issue_meta, Keyword.get(meta, :line), "raise :not_implemented") | issues]}
   end
 
   defp traverse(ast, issues, _issue_meta) do

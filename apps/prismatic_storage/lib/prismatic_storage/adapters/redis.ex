@@ -725,7 +725,10 @@ defmodule PrismaticStorage.Adapters.Redis do
 
         {:error, reason} ->
           # ZERO TOLERANCE: Return proper error instead of simulation
-          Logger.warning("[PrismaticStorage.Adapters.Redis] Redis unavailable: #{inspect(reason)}")
+          Logger.warning(
+            "[PrismaticStorage.Adapters.Redis] Redis unavailable: #{inspect(reason)}"
+          )
+
           {:error, {:redis_unavailable, reason}}
       end
     rescue
