@@ -643,5 +643,298 @@
           <% end %>
         </div>
     <% end %>
+    
+<!-- Alpine.js Enhanced Interactive Risk Assessment Panel -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 mt-8">
+      <div
+        x-data="{
+          activeSection: 'risk-calculator',
+          riskForm: {
+            financial_impact: 5,
+            probability: 5,
+            risk_appetite: 3,
+            mitigation_cost: 0,
+            timeline: 12
+          },
+          get calculatedRisk() {
+            return (this.riskForm.financial_impact * this.riskForm.probability) / (this.riskForm.risk_appetite + 1)
+          },
+          get riskLevel() {
+            const risk = this.calculatedRisk
+            if (risk >= 20) return { level: 'Critical', color: 'red', severity: 'high' }
+            if (risk >= 10) return { level: 'High', color: 'orange', severity: 'medium' }
+            if (risk >= 5) return { level: 'Medium', color: 'yellow', severity: 'low' }
+            return { level: 'Low', color: 'green', severity: 'minimal' }
+          },
+          notifications: [],
+          showNotification(message, type = 'info') {
+            const id = Date.now()
+            this.notifications.push({ id, message, type })
+            setTimeout(() => {
+              this.notifications = this.notifications.filter(n => n.id !== id)
+            }, 5000)
+          },
+          submitRiskAssessment() {
+            this.showNotification('Risk assessment submitted successfully!', 'success')
+            // Trigger LiveView event
+            $dispatch('risk-assessment-submitted', {
+              risk_data: this.riskForm,
+              calculated_risk: this.calculatedRisk,
+              risk_level: this.riskLevel
+            })
+          }
+        }"
+        @risk-assessment-submitted="console.log('Risk assessment data:', $event.detail)"
+        class="bg-white/[0.03] rounded-lg border border-white/5 overflow-hidden"
+      >
+        <!-- Enhanced Section Header with Alpine.js -->
+        <div class="px-6 py-4 border-b border-white/5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-2xl font-bold text-white">Interactive Risk Assessment</h2>
+              <p class="mt-1 text-sm text-gray-400">Advanced risk calculation with real-time feedback</p>
+            </div>
+            <!-- Real-time Risk Level Indicator -->
+            <div
+              class="px-4 py-2 rounded-full text-sm font-medium transition-all duration-300"
+              x-bind:class="{
+                'bg-red-900/30 text-red-400': riskLevel.color === 'red',
+                'bg-orange-900/30 text-orange-400': riskLevel.color === 'orange',
+                'bg-yellow-900/30 text-yellow-400': riskLevel.color === 'yellow',
+                'bg-green-900/30 text-green-400': riskLevel.color === 'green'
+              }"
+              x-transition
+            >
+              <span x-text="riskLevel.level + ' Risk'"></span>
+              <span class="ml-2 font-bold" x-text="'(' + calculatedRisk.toFixed(1) + ')'"></span>
+            </div>
+          </div>
+        </div>
+        
+<!-- Interactive Tab Navigation -->
+        <div class="px-6 py-2 border-b border-white/5 bg-gray-900/20">
+          <nav class="flex space-x-1" role="tablist">
+            <template x-for="(tab, index) in [
+              { id: 'risk-calculator', label: 'Risk Calculator', icon: '📊' },
+              { id: 'scenario-analysis', label: 'Scenario Analysis', icon: '🎯' },
+              { id: 'mitigation-planner', label: 'Mitigation Planner', icon: '🛡️' }
+            ]">
+              <button
+                @click="activeSection = tab.id"
+                x-bind:class="activeSection === tab.id
+                  ? 'bg-indigo-600 text-white'
+                  : 'text-gray-400 hover:text-white hover:bg-white/10'"
+                class="px-4 py-2 text-sm font-medium rounded-md transition-colors duration-200"
+                x-text="tab.icon + ' ' + tab.label"
+                x-bind:aria-selected="activeSection === tab.id"
+              >
+              </button>
+            </template>
+          </nav>
+        </div>
+        
+<!-- Dynamic Content Area -->
+        <div class="p-6">
+          <!-- Risk Calculator Section -->
+          <div x-show="activeSection === 'risk-calculator'" x-transition.duration.300ms>
+            <form @submit.prevent="submitRiskAssessment()" class="space-y-6">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Financial Impact Slider -->
+                <div>
+                  <label class="block text-sm font-medium text-gray-300 mb-2">
+                    Financial Impact:
+                    <span x-text="'Level ' + riskForm.financial_impact" class="text-indigo-400 font-semibold"></span>
+                  </label>
+                  <input
+                    type="range"
+                    min="1"
+                    max="10"
+                    x-model="riskForm.financial_impact"
+                    class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider"
+                    @input="$nextTick(() => { $el.style.background = `linear-gradient(to right, #4f46e5 0%, #4f46e5 ${($event.target.value - 1) * 11.11}%, #374151 ${($event.target.value - 1) * 11.11}%, #374151 100%)` })"
+                  />
+                  <div class="flex justify-between text-xs text-gray-500 mt-1">
+                    <span>Low Impact</span>
+                    <span>High Impact</span>
+                  </div>
+                </div>
+                
+<!-- Probability Slider -->
+                <div>
+                  <label class="block text-sm font-medium text-gray-300 mb-2">
+                    Probability:
+                    <span x-text="'Level ' + riskForm.probability" class="text-indigo-400 font-semibold"></span>
+                  </label>
+                  <input
+                    type="range"
+                    min="1"
+                    max="10"
+                    x-model="riskForm.probability"
+                    class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider"
+                  />
+                  <div class="flex justify-between text-xs text-gray-500 mt-1">
+                    <span>Unlikely</span>
+                    <span>Certain</span>
+                  </div>
+                </div>
+                
+<!-- Risk Appetite -->
+                <div>
+                  <label class="block text-sm font-medium text-gray-300 mb-2">Risk Appetite</label>
+                  <select
+                    x-model="riskForm.risk_appetite"
+                    class="block w-full bg-white/5 border border-white/10 rounded-md px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  >
+                    <option value="1">Conservative</option>
+                    <option value="2">Moderate</option>
+                    <option value="3">Aggressive</option>
+                    <option value="4">High-Risk Tolerance</option>
+                  </select>
+                </div>
+                
+<!-- Timeline -->
+                <div>
+                  <label class="block text-sm font-medium text-gray-300 mb-2">Timeline (months)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="60"
+                    x-model="riskForm.timeline"
+                    class="block w-full bg-white/5 border border-white/10 rounded-md px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+              </div>
+              
+<!-- Real-time Risk Calculation Display -->
+              <div class="bg-gray-900/50 rounded-lg p-6 border border-white/5">
+                <h3 class="text-lg font-semibold text-white mb-4">Risk Calculation Results</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div class="text-center">
+                    <div class="text-2xl font-bold text-indigo-400" x-text="calculatedRisk.toFixed(1)"></div>
+                    <div class="text-sm text-gray-400">Risk Score</div>
+                  </div>
+                  <div class="text-center">
+                    <div
+                      class="text-2xl font-bold"
+                      x-bind:class="{
+                        'text-red-400': riskLevel.color === 'red',
+                        'text-orange-400': riskLevel.color === 'orange',
+                        'text-yellow-400': riskLevel.color === 'yellow',
+                        'text-green-400': riskLevel.color === 'green'
+                      }"
+                      x-text="riskLevel.level"
+                    >
+                    </div>
+                    <div class="text-sm text-gray-400">Risk Level</div>
+                  </div>
+                  <div class="text-center">
+                    <div class="text-2xl font-bold text-gray-300" x-text="riskLevel.severity"></div>
+                    <div class="text-sm text-gray-400">Severity</div>
+                  </div>
+                </div>
+                
+<!-- Animated Progress Bar -->
+                <div class="mt-4">
+                  <div class="flex justify-between text-sm text-gray-400 mb-1">
+                    <span>Risk Level Progress</span>
+                    <span x-text="Math.min(100, (calculatedRisk / 25 * 100)).toFixed(0) + '%'"></span>
+                  </div>
+                  <div class="w-full bg-gray-700 rounded-full h-2">
+                    <div
+                      class="h-2 rounded-full transition-all duration-500 ease-out"
+                      x-bind:class="{
+                        'bg-red-500': riskLevel.color === 'red',
+                        'bg-orange-500': riskLevel.color === 'orange',
+                        'bg-yellow-500': riskLevel.color === 'yellow',
+                        'bg-green-500': riskLevel.color === 'green'
+                      }"
+                      x-bind:style="`width: ${Math.min(100, (calculatedRisk / 25 * 100))}%`"
+                    >
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+<!-- Submit Button with Loading State -->
+              <div class="flex justify-end">
+                <button
+                  type="submit"
+                  x-data="{ loading: false }"
+                  @click="loading = true; setTimeout(() => loading = false, 2000)"
+                  x-bind:disabled="loading"
+                  class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors duration-200 flex items-center space-x-2"
+                >
+                  <svg x-show="loading" class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path
+                      class="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    >
+                    </path>
+                  </svg>
+                  <span x-text="loading ? 'Processing...' : 'Submit Risk Assessment'"></span>
+                </button>
+              </div>
+            </form>
+          </div>
+          
+<!-- Other sections can be similarly enhanced -->
+          <div x-show="activeSection === 'scenario-analysis'" x-transition.duration.300ms>
+            <div class="bg-gray-900/50 rounded-lg p-6 border border-white/5">
+              <h3 class="text-lg font-semibold text-white mb-4">Scenario Analysis</h3>
+              <p class="text-gray-400">Advanced scenario modeling and analysis tools.</p>
+            </div>
+          </div>
+
+          <div x-show="activeSection === 'mitigation-planner'" x-transition.duration.300ms>
+            <div class="bg-gray-900/50 rounded-lg p-6 border border-white/5">
+              <h3 class="text-lg font-semibold text-white mb-4">Mitigation Strategy Planner</h3>
+              <p class="text-gray-400">Plan and track risk mitigation strategies.</p>
+            </div>
+          </div>
+        </div>
+        
+<!-- Toast Notifications -->
+        <div class="fixed bottom-4 right-4 z-50 space-y-2">
+          <template x-for="notification in notifications" x-bind:key="notification.id">
+            <div
+              x-show="true"
+              x-transition:enter="transform ease-out duration-300 transition"
+              x-transition:enter-start="translate-y-2 opacity-0 sm:translate-y-0 sm:translate-x-2"
+              x-transition:enter-end="translate-y-0 opacity-100 sm:translate-x-0"
+              x-transition:leave="transition ease-in duration-100"
+              x-transition:leave-start="opacity-100"
+              x-transition:leave-end="opacity-0"
+              class="max-w-sm w-full bg-gray-800 shadow-lg rounded-lg pointer-events-auto ring-1 ring-black ring-opacity-5"
+            >
+              <div class="p-4">
+                <div class="flex items-start">
+                  <div class="ml-3 w-0 flex-1 pt-0.5">
+                    <p class="text-sm font-medium text-white" x-text="notification.message"></p>
+                  </div>
+                  <div class="ml-4 flex-shrink-0 flex">
+                    <button
+                      @click="notifications = notifications.filter(n => n.id !== notification.id)"
+                      class="bg-gray-800 rounded-md inline-flex text-gray-400 hover:text-gray-300"
+                    >
+                      <span class="sr-only">Close</span>
+                      <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path
+                          fill-rule="evenodd"
+                          d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                          clip-rule="evenodd"
+                        >
+                        </path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
   </div>
 </div>

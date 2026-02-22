@@ -4555,5 +4555,309 @@ Hooks.DDMarkdownContent = DDMarkdownContent;
 Hooks.CommitMarkdownRenderer = CommitMarkdownRenderer;
 Hooks.CopyToClipboardHook = CopyToClipboardHook;
 
+// Enterprise Dashboard hooks
+Hooks.EnterpriseChart = EnterpriseHooks.EnterpriseChart;
+
+// Enhanced ChartJs hook with real-time streaming and smooth animations
+Hooks.ChartJs = {
+  mounted() {
+    const chartType = this.el.dataset.chartType || 'line';
+    const chartData = JSON.parse(this.el.dataset.chartData || '{"labels": [], "datasets": []}');
+    const isDark = document.documentElement?.classList.contains('dark');
+    const streaming = this.el.dataset.streaming === 'true';
+    const animationMode = this.el.dataset.animationMode || 'smooth'; // 'smooth', 'fast', 'none'
+    const maxDataPoints = parseInt(this.el.dataset.maxDataPoints) || 50;
+    const updateInterval = parseInt(this.el.dataset.updateInterval) || 1000;
+
+    // Real-time streaming configuration
+    this.streaming = streaming;
+    this.maxDataPoints = maxDataPoints;
+    this.updateInterval = updateInterval;
+    this.animationConfig = this.getAnimationConfig(animationMode);
+
+    // Create Chart.js instance with enhanced options
+    this.chart = new Chart(this.el, {
+      type: chartType,
+      data: chartData,
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          mode: 'nearest',
+          intersect: false,
+        },
+        animation: this.animationConfig,
+        plugins: {
+          legend: {
+            labels: {
+              color: isDark ? '#D1D5DB' : '#374151',
+              usePointStyle: true,
+              padding: 20
+            }
+          },
+          tooltip: {
+            backgroundColor: isDark ? '#1F2937' : '#FFFFFF',
+            titleColor: isDark ? '#F9FAFB' : '#111827',
+            bodyColor: isDark ? '#D1D5DB' : '#374151',
+            borderColor: isDark ? '#374151' : '#D1D5DB',
+            borderWidth: 1,
+            cornerRadius: 8,
+            displayColors: true,
+            callbacks: {
+              // Enhanced tooltip formatting
+              title: (context) => {
+                const title = context[0].label;
+                const timestamp = new Date().toLocaleTimeString();
+                return `${title} (${timestamp})`;
+              },
+              label: (context) => {
+                const label = context.dataset.label || '';
+                const value = typeof context.parsed.y === 'number'
+                  ? context.parsed.y.toLocaleString()
+                  : context.parsed.y;
+                return `${label}: ${value}`;
+              }
+            }
+          }
+        },
+        scales: this.getScalesConfig(chartType, isDark),
+        // Real-time streaming options
+        ...(streaming && {
+          onHover: (event, activeElements) => {
+            if (activeElements.length > 0) {
+              this.pauseStreaming();
+            } else {
+              this.resumeStreaming();
+            }
+          }
+        })
+      }
+    });
+
+    // Initialize real-time streaming if enabled
+    if (streaming) {
+      this.initializeStreaming();
+    }
+
+    // Listen for theme changes
+    this.themeObserver = new MutationObserver(() => {
+      this.updateTheme();
+    });
+    this.themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class']
+    });
+  },
+
+  updated() {
+    if (this.chart) {
+      const newChartData = JSON.parse(this.el.dataset.chartData || '{"labels": [], "datasets": []}');
+      const animationMode = this.el.dataset.animationMode || 'smooth';
+
+      // Update animation configuration if changed
+      this.animationConfig = this.getAnimationConfig(animationMode);
+      this.chart.options.animation = this.animationConfig;
+
+      // Smart data update - only animate if data actually changed
+      const dataChanged = JSON.stringify(this.chart.data) !== JSON.stringify(newChartData);
+
+      if (dataChanged) {
+        if (this.streaming) {
+          // For streaming charts, add new data points smoothly
+          this.addDataPoint(newChartData);
+        } else {
+          // For static charts, replace data with animation
+          this.chart.data = newChartData;
+          this.chart.update(animationMode === 'none' ? 'none' : 'resize');
+        }
+      }
+    }
+  },
+
+  destroyed() {
+    // Clean up resources
+    if (this.streamingTimer) {
+      clearInterval(this.streamingTimer);
+      this.streamingTimer = null;
+    }
+
+    if (this.themeObserver) {
+      this.themeObserver.disconnect();
+      this.themeObserver = null;
+    }
+
+    if (this.chart) {
+      this.chart.destroy();
+      this.chart = null;
+    }
+  },
+
+  // Helper methods for enhanced functionality
+  getAnimationConfig(mode) {
+    const configs = {
+      smooth: {
+        duration: 750,
+        easing: 'easeInOutCubic',
+        tension: {
+          duration: 1000,
+          easing: 'linear',
+          from: 1,
+          to: 0,
+          loop: true
+        }
+      },
+      fast: {
+        duration: 200,
+        easing: 'easeOutQuart'
+      },
+      none: false
+    };
+    return configs[mode] || configs.smooth;
+  },
+
+  getScalesConfig(chartType, isDark) {
+    const baseConfig = {
+      x: {
+        ticks: {
+          color: isDark ? '#9CA3AF' : '#6B7280',
+          maxTicksLimit: 12
+        },
+        grid: {
+          color: isDark ? '#374151' : '#F3F4F6',
+          borderColor: isDark ? '#6B7280' : '#D1D5DB'
+        }
+      },
+      y: {
+        ticks: {
+          color: isDark ? '#9CA3AF' : '#6B7280',
+          callback: function(value) {
+            return typeof value === 'number' ? value.toLocaleString() : value;
+          }
+        },
+        grid: {
+          color: isDark ? '#374151' : '#F3F4F6',
+          borderColor: isDark ? '#6B7280' : '#D1D5DB'
+        }
+      }
+    };
+
+    // Add time scale for streaming charts
+    if (this.streaming && chartType === 'line') {
+      baseConfig.x.type = 'time';
+      baseConfig.x.time = {
+        displayFormats: {
+          millisecond: 'HH:mm:ss.SSS',
+          second: 'HH:mm:ss',
+          minute: 'HH:mm',
+          hour: 'HH:mm'
+        }
+      };
+      baseConfig.x.realtime = {
+        duration: 20000,
+        refresh: 1000,
+        delay: 2000,
+        onRefresh: (chart) => this.onStreamingRefresh(chart)
+      };
+    }
+
+    return baseConfig;
+  },
+
+  initializeStreaming() {
+    this.streamingPaused = false;
+
+    // Start streaming timer
+    this.streamingTimer = setInterval(() => {
+      if (!this.streamingPaused) {
+        this.generateStreamingData();
+      }
+    }, this.updateInterval);
+  },
+
+  addDataPoint(newData) {
+    if (!this.chart || !newData.datasets) return;
+
+    newData.datasets.forEach((newDataset, datasetIndex) => {
+      const existingDataset = this.chart.data.datasets[datasetIndex];
+      if (existingDataset && newDataset.data) {
+        // Add new data points
+        newDataset.data.forEach((point, pointIndex) => {
+          if (pointIndex < newData.labels.length) {
+            existingDataset.data.push(point);
+
+            // Add corresponding label if available
+            if (pointIndex === 0 && newData.labels[pointIndex]) {
+              this.chart.data.labels.push(newData.labels[pointIndex]);
+            }
+          }
+        });
+
+        // Maintain maximum data points for performance
+        while (existingDataset.data.length > this.maxDataPoints) {
+          existingDataset.data.shift();
+          if (this.chart.data.labels.length > 0) {
+            this.chart.data.labels.shift();
+          }
+        }
+      }
+    });
+
+    this.chart.update('resize');
+  },
+
+  generateStreamingData() {
+    // This would be called by LiveView with real data
+    // For now, just trigger a chart update
+    const event = new CustomEvent('streaming-update', {
+      detail: { chartId: this.el.id, timestamp: new Date() }
+    });
+    this.el.dispatchEvent(event);
+  },
+
+  onStreamingRefresh(chart) {
+    // Called when streaming chart refreshes
+    // Emit event to LiveView for new data
+    this.pushEvent('chart-refresh', {
+      chart_id: this.el.id,
+      timestamp: new Date().toISOString()
+    });
+  },
+
+  pauseStreaming() {
+    this.streamingPaused = true;
+  },
+
+  resumeStreaming() {
+    this.streamingPaused = false;
+  },
+
+  updateTheme() {
+    if (!this.chart) return;
+
+    const isDark = document.documentElement?.classList.contains('dark');
+
+    // Update legend colors
+    this.chart.options.plugins.legend.labels.color = isDark ? '#D1D5DB' : '#374151';
+
+    // Update tooltip colors
+    const tooltip = this.chart.options.plugins.tooltip;
+    tooltip.backgroundColor = isDark ? '#1F2937' : '#FFFFFF';
+    tooltip.titleColor = isDark ? '#F9FAFB' : '#111827';
+    tooltip.bodyColor = isDark ? '#D1D5DB' : '#374151';
+    tooltip.borderColor = isDark ? '#374151' : '#D1D5DB';
+
+    // Update scale colors
+    ['x', 'y'].forEach(axis => {
+      if (this.chart.options.scales[axis]) {
+        this.chart.options.scales[axis].ticks.color = isDark ? '#9CA3AF' : '#6B7280';
+        this.chart.options.scales[axis].grid.color = isDark ? '#374151' : '#F3F4F6';
+        this.chart.options.scales[axis].grid.borderColor = isDark ? '#6B7280' : '#D1D5DB';
+      }
+    });
+
+    this.chart.update('none');
+  }
+};
+
 export { ChartUtils };
 export default Hooks;

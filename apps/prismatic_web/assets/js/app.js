@@ -2,6 +2,7 @@
 import 'phoenix_html';
 import 'flowbite';
 import Chart from 'chart.js/auto';
+import Alpine from 'alpinejs';
 // Establish Phoenix Socket and LiveView configuration.
 import { Socket } from 'phoenix';
 import { LiveSocket } from 'phoenix_live_view';
@@ -76,6 +77,13 @@ liveSocket.on('phx:disconnect', () => {
 
 // connect if there are any LiveViews on the page
 liveSocket.connect();
+
+// Initialize Alpine.js for enhanced client-side interactivity
+// This works alongside LiveView for progressive enhancement
+Alpine.start();
+
+// Expose Alpine globally for debugging and custom integrations
+window.Alpine = Alpine;
 
 // Handle download events from LiveView (e.g., JSON export)
 window.addEventListener('phx:download', (event) => {
