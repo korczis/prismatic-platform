@@ -8,7 +8,9 @@ defmodule PrismaticAcademy.Application do
   @impl true
   def start(_type, _args) do
     children = [
-      # Academy case registry
+      # High-performance topic registry (ETS-based)
+      PrismaticAcademy.TopicRegistry,
+      # Academy case registry (legacy support)
       {Registry, keys: :unique, name: PrismaticAcademy.CaseRegistry},
       # Academy progress tracker
       PrismaticAcademy.ProgressTracker,
