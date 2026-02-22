@@ -101,12 +101,16 @@ defmodule Mix.Tasks.Promo.GlossaryDataTest do
 
     test "handles values with special characters" do
       fm = "title = \"ACID Atomicity Consistency Isolation Durability\""
-      assert "ACID Atomicity Consistency Isolation Durability" == GlossaryData.extract_toml_value(fm, "title")
+
+      assert "ACID Atomicity Consistency Isolation Durability" ==
+               GlossaryData.extract_toml_value(fm, "title")
     end
 
     test "handles values with dashes" do
       fm = ~s(description = "Actor model -- universal primitives.")
-      assert "Actor model -- universal primitives." == GlossaryData.extract_toml_value(fm, "description")
+
+      assert "Actor model -- universal primitives." ==
+               GlossaryData.extract_toml_value(fm, "description")
     end
   end
 

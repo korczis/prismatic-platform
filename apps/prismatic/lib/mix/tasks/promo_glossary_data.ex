@@ -90,7 +90,9 @@ defmodule Mix.Tasks.Promo.GlossaryData do
 
   Returns a sorted list of `{slug, %{title: String.t(), description: String.t()}}` tuples.
   """
-  @spec parse_glossary_dir(String.t()) :: [{String.t(), %{title: String.t(), description: String.t()}}]
+  @spec parse_glossary_dir(String.t()) :: [
+          {String.t(), %{title: String.t(), description: String.t()}}
+        ]
   def parse_glossary_dir(glossary_dir) do
     glossary_dir
     |> Path.join("*.md")
@@ -106,7 +108,8 @@ defmodule Mix.Tasks.Promo.GlossaryData do
 
   Returns `{slug, %{title: title, description: description}}` or `nil` if parsing fails.
   """
-  @spec parse_glossary_file(String.t()) :: {String.t(), %{title: String.t(), description: String.t()}} | nil
+  @spec parse_glossary_file(String.t()) ::
+          {String.t(), %{title: String.t(), description: String.t()}} | nil
   def parse_glossary_file(file_path) do
     slug = file_path |> Path.basename(".md")
     content = File.read!(file_path)
@@ -120,10 +123,11 @@ defmodule Mix.Tasks.Promo.GlossaryData do
             description
           end
 
-        {slug, %{
-          title: title,
-          description: truncate(final_description, @max_description_length)
-        }}
+        {slug,
+         %{
+           title: title,
+           description: truncate(final_description, @max_description_length)
+         }}
 
       :error ->
         nil
