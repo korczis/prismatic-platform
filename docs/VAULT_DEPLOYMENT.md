@@ -18,16 +18,16 @@
 
 ### Root Token (CRITICAL - SECURE THIS)
 ```
-***REMOVED***
+[VAULT-ROOT-TOKEN-REDACTED]
 ```
 
 ### Unseal Keys (Store Separately - Need 3 of 5)
 ```
-1. VNpCm4IsJT7QEfnLtprBH0s6DuOs2CVUZju/WG+mBdSi
-2. 22sVFl90rL04gz2Kf4+fHG9DiyBNUWag/TL3JjVCLJR/
-3. NHnnjTFos7QSc1/aBhWGywW8lB15pLaCr7XPsICOgJTl
-4. guvyfw1Im54o2rrOXLYs63E21UboPf01I1i0rXMo3NLC
-5. dlqXjOkkg5av5nc6v+BwW5114VGKdIv5MITry+9T6YCj
+1. [REDACTED - ROTATE AND STORE SECURELY]
+2. [REDACTED - ROTATE AND STORE SECURELY]
+3. [REDACTED - ROTATE AND STORE SECURELY]
+4. [REDACTED - ROTATE AND STORE SECURELY]
+5. [REDACTED - ROTATE AND STORE SECURELY]
 ```
 
 ⚠️ **SECURITY NOTICE**:
@@ -46,7 +46,7 @@ Open browser to: https://prismatic-vault.fly.dev/ui
 
 Login with root token:
 ```
-***REMOVED***
+[VAULT-ROOT-TOKEN-REDACTED]
 ```
 
 ### 2. Using Vault CLI
@@ -54,7 +54,7 @@ Login with root token:
 ```bash
 # Set environment variables
 export VAULT_ADDR="https://prismatic-vault.fly.dev"
-export VAULT_TOKEN="***REMOVED***"
+export VAULT_TOKEN="[VAULT-ROOT-TOKEN-REDACTED]"
 
 # Check status
 vault status
@@ -180,7 +180,7 @@ vault operator raft snapshot restore backup.snap
 elixir scripts/test-vault-integration.exs
 
 # Or use Mix tests
-INTEGRATION_TESTS=true VAULT_TOKEN=***REMOVED*** mix test test/prismatic/vault_client_test.exs
+INTEGRATION_TESTS=true VAULT_TOKEN=[VAULT-ROOT-TOKEN-REDACTED] mix test test/prismatic/vault_client_test.exs
 ```
 
 ### Health Check
@@ -300,7 +300,9 @@ Features:
 
 ---
 
-**CONFIDENTIAL AND PROPRIETARY**
-*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+## Connect & Contribute
 
-[GHL License](ghl/README.md)
+**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

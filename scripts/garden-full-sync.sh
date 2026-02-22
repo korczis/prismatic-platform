@@ -9,7 +9,11 @@ PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 GARDEN_DIR="$PROJECT_ROOT/garden"
 
 # Tokens
-GITHUB_TOKEN="${GITHUB_TOKEN:-***REMOVED***}"
+GITHUB_TOKEN="${GITHUB_TOKEN:-}"
+if [ -z "$GITHUB_TOKEN" ]; then
+    echo "ERROR: GITHUB_TOKEN environment variable required"
+    exit 1
+fi
 GITLAB_TOKEN="${GITLAB_TOKEN:-}"
 
 # Directories

@@ -16,7 +16,7 @@
 
 ### Set New API Key
 ```bash
-fly secrets set MAILGUN_API_KEY="***REMOVED***" --app sparkline
+fly secrets set MAILGUN_API_KEY="[REDACTED-ROTATED]" --app sparkline
 ```
 
 **Output**:
@@ -73,7 +73,7 @@ HTTPCODE:200
 Production Mailgun API key was invalid, causing all email delivery attempts to fail with 401 Forbidden.
 
 ### Solution
-User provided new valid Mailgun API key: `***REMOVED***`
+User provided new valid Mailgun API key: `[REDACTED-ROTATED]`
 
 ### Why Previous Attempts Failed
 1. **Original production key**: Invalid/expired
@@ -147,7 +147,9 @@ The new Mailgun API key (`1b3746...58be1125`) successfully authenticates with Ma
 
 ---
 
-**CONFIDENTIAL AND PROPRIETARY**
-*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+## Connect & Contribute
 
-[GHL License](../../../../docs/ghl/README.md)
+**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

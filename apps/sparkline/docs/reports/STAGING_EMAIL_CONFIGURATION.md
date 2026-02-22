@@ -29,7 +29,7 @@ This document describes the staging email configuration for Sparkline using Mail
 ```bash
 # Required
 ENVIRONMENT=staging
-MAILGUN_API_KEY=***REMOVED***
+MAILGUN_API_KEY=[REDACTED-MAILGUN-KEY-OLD]
 MAILGUN_DOMAIN=viral.expert
 
 # Optional (but recommended)
@@ -108,7 +108,7 @@ end
 
 ```bash
 # Set environment variables
-export MAILGUN_API_KEY='***REMOVED***'
+export MAILGUN_API_KEY='[REDACTED-MAILGUN-KEY-OLD]'
 export STAGING_EMAIL_ALLOWLIST='user@example.com,admin@viral.expert'
 
 # Run deployment script
@@ -121,7 +121,7 @@ export STAGING_EMAIL_ALLOWLIST='user@example.com,admin@viral.expert'
 # Set Fly.io secrets
 fly secrets set \
   ENVIRONMENT=staging \
-  MAILGUN_API_KEY="***REMOVED***" \
+  MAILGUN_API_KEY="[REDACTED-MAILGUN-KEY-OLD]" \
   MAILGUN_DOMAIN="viral.expert" \
   STAGING_EMAIL_ALLOWLIST="user@example.com,admin@viral.expert" \
   --app sparkline-staging
@@ -323,7 +323,9 @@ For issues or questions:
 
 ---
 
-**CONFIDENTIAL AND PROPRIETARY**
-*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+## Connect & Contribute
 
-[GHL License](../../../../docs/ghl/README.md)
+**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
