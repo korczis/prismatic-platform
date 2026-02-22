@@ -31,7 +31,6 @@ defmodule PrismaticWeb.CoreComponents do
 
   alias Phoenix.HTML.FormField
   alias Phoenix.LiveView.JS
-  alias PrismaticCodeComponents.CodeBlock
 
   @doc """
   Renders flash notices.
@@ -801,24 +800,37 @@ defmodule PrismaticWeb.CoreComponents do
   end
 
   @doc """
-  Renders a syntax-highlighted code block with enhanced features.
+  Renders a syntax-highlighted code block.
 
-  This is a wrapper around PrismaticCodeComponents.CodeBlock that provides
-  unified syntax highlighting, copy-to-clipboard, line numbers, and themes
-  across both static and dynamic contexts.
+  ## Attributes
+
+    * `:language` - The programming language for syntax highlighting.
+    * `:code` - The code string to render.
+    * `:title` - Optional title displayed above the code block.
+    * `:theme` - Optional theme name (default: "github-dark").
+    * `:features` - Optional list of features like `:copy`, `:line_numbers`, `:badge`.
+    * `:class` - Optional additional CSS classes.
 
   ## Examples
 
       <.code_block language="elixir" code={@generated_code} />
-
-      <.code_block
-        language="typescript"
-        code={@api_code}
-        features={[:copy, :line_numbers, :badge]}
-        theme="github-dark"
-      />
   """
+  attr :language, :string, default: "text"
+  attr :code, :string, default: ""
+  attr :title, :string, default: nil
+  attr :theme, :string, default: "github-dark"
+  attr :features, :list, default: []
+  attr :class, :string, default: ""
+
   def code_block(assigns) do
-    CodeBlock.prismatic_code_block(assigns)
+    ~H"""
+    <div class={"bg-gray-900 rounded-lg border border-gray-700 overflow-hidden #{@class}"}>
+      <div :if={@title} class="px-4 py-2 bg-gray-800 border-b border-gray-700 flex items-center justify-between">
+        <span class="text-sm text-gray-300">{@title}</span>
+        <span :if={:badge in @features} class="text-xs text-gray-500 uppercase">{@language}</span>
+      </div>
+      <pre class="p-4 overflow-x-auto text-sm"><code class={"language-#{@language} text-gray-300"}>{@code}</code></pre>
+    </div>
+    """
   end
 end
