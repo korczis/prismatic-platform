@@ -344,9 +344,7 @@ defmodule Prismatic.Evolution.Analyzer do
 
     matches =
       Enum.flat_map(search_paths, fn path ->
-        case PrismaticCore.GitTrees.grep_files(path, "# TODO",
-               extensions: [".ex", ".exs"]
-             ) do
+        case PrismaticCore.GitTrees.grep_files(path, "# TODO", extensions: [".ex", ".exs"]) do
           {:ok, results} -> results
           {:error, _} -> []
         end
@@ -465,9 +463,7 @@ defmodule Prismatic.Evolution.Analyzer do
 
     count =
       Enum.reduce(search_paths, 0, fn path, acc ->
-        case PrismaticCore.GitTrees.grep_files(path, "# TODO",
-               extensions: [".ex", ".exs"]
-             ) do
+        case PrismaticCore.GitTrees.grep_files(path, "# TODO", extensions: [".ex", ".exs"]) do
           {:ok, matches} -> acc + length(matches)
           {:error, _} -> acc
         end

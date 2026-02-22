@@ -1241,8 +1241,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
           card_exp_month: Map.get(card_data, :exp_month),
           card_exp_year: Map.get(card_data, :exp_year),
           card_fingerprint: Map.get(card_data, :fingerprint),
-          billing_name:
-            get_in_map(billing_details, :name) || get_in_map(billing_details, "name"),
+          billing_name: get_in_map(billing_details, :name) || get_in_map(billing_details, "name"),
           billing_email:
             get_in_map(billing_details, :email) || get_in_map(billing_details, "email"),
           metadata: %{"provider" => "stripe", "synced" => "true"}
@@ -1331,7 +1330,8 @@ defmodule Sparkline.Billing.Providers.Stripe do
         sub ->
           attrs = %{
             status: to_string(Map.get(sub_data, :status, sub.status)),
-            cancel_at_period_end: Map.get(sub_data, :cancel_at_period_end, sub.cancel_at_period_end)
+            cancel_at_period_end:
+              Map.get(sub_data, :cancel_at_period_end, sub.cancel_at_period_end)
           }
 
           sub |> Subscription.changeset(attrs) |> Repo.update()

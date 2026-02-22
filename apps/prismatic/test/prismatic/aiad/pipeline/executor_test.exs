@@ -154,13 +154,16 @@ defmodule Prismatic.AIAD.Pipeline.ExecutorTest do
       assert {:ok, stages} = Executor.get_stages("issue-review.pipe")
 
       review_stage = Enum.find(stages, &(&1.id == "review"))
-      assert review_stage.timeout == 30_000  # 30 seconds for code review
+      # 30 seconds for code review
+      assert review_stage.timeout == 30_000
 
       metrics_stage = Enum.find(stages, &(&1.id == "metrics"))
-      assert metrics_stage.timeout == 5_000   # 5 seconds for metrics
+      # 5 seconds for metrics
+      assert metrics_stage.timeout == 5_000
 
       notify_stage = Enum.find(stages, &(&1.id == "notify"))
-      assert notify_stage.timeout == 5_000    # 5 seconds for notifications
+      # 5 seconds for notifications
+      assert notify_stage.timeout == 5_000
     end
   end
 
@@ -197,7 +200,8 @@ defmodule Prismatic.AIAD.Pipeline.ExecutorTest do
     test "provides detailed error information" do
       # Unknown pipeline
       assert {:error, {:pipeline_not_found, pipeline_id}} =
-        Executor.execute("unknown-pipeline.pipe", %{})
+               Executor.execute("unknown-pipeline.pipe", %{})
+
       assert pipeline_id == "unknown-pipeline.pipe"
     end
   end
@@ -220,9 +224,10 @@ defmodule Prismatic.AIAD.Pipeline.ExecutorTest do
     test "measures individual stage durations" do
       assert {:ok, result} = Executor.execute("issue-review.pipe", %{})
 
-      total_stage_duration = result.stage_results
-      |> Enum.map(& &1.duration_ms)
-      |> Enum.sum()
+      total_stage_duration =
+        result.stage_results
+        |> Enum.map(& &1.duration_ms)
+        |> Enum.sum()
 
       # Total duration should be close to sum of stage durations
       # (allowing for execution overhead)
@@ -259,10 +264,13 @@ defmodule Prismatic.AIAD.Pipeline.ExecutorTest do
     end
 
     test "emits telemetry events on pipeline execution" do
-      assert {:ok, _result} = Executor.execute("issue-started.pipe", %{issue_id: "telemetry-test"})
+      assert {:ok, _result} =
+               Executor.execute("issue-started.pipe", %{issue_id: "telemetry-test"})
 
       # Should receive telemetry event
-      assert_receive {:telemetry_event, [:prismatic, :aiad, :pipeline, :execute], measurements, metadata}, 1000
+      assert_receive {:telemetry_event, [:prismatic, :aiad, :pipeline, :execute], measurements,
+                      metadata},
+                     1000
 
       # Verify measurements structure
       assert Map.has_key?(measurements, :duration_ms)
@@ -270,7 +278,8 @@ defmodule Prismatic.AIAD.Pipeline.ExecutorTest do
       assert Map.has_key?(measurements, :failed_count)
 
       assert is_integer(measurements.duration_ms)
-      assert measurements.stages_count == 2  # issue-started.pipe has 2 stages
+      # issue-started.pipe has 2 stages
+      assert measurements.stages_count == 2
       assert is_integer(measurements.failed_count)
       assert measurements.failed_count >= 0
 
@@ -309,7 +318,8 @@ defmodule Prismatic.AIAD.Pipeline.ExecutorTest do
       assert length(actual_pipelines) == 6
 
       for expected <- expected_pipelines do
-        if expected != "issue-reopened.pipe" do  # This might not exist yet
+        # This might not exist yet
+        if expected != "issue-reopened.pipe" do
           assert expected in actual_pipelines, "Missing pipeline: #{expected}"
         end
       end
@@ -341,13 +351,14 @@ defmodule Prismatic.AIAD.Pipeline.ExecutorTest do
 
     test "common agents appear across pipelines appropriately" do
       # notification-agent should appear in multiple pipelines
-      pipelines_with_notification = Executor.list_pipelines()
-      |> Enum.map(fn pipeline_id ->
-        {:ok, stages} = Executor.get_stages(pipeline_id)
-        agents = Enum.map(stages, & &1.agent)
-        {pipeline_id, "notification-agent" in agents}
-      end)
-      |> Enum.filter(fn {_, has_notification} -> has_notification end)
+      pipelines_with_notification =
+        Executor.list_pipelines()
+        |> Enum.map(fn pipeline_id ->
+          {:ok, stages} = Executor.get_stages(pipeline_id)
+          agents = Enum.map(stages, & &1.agent)
+          {pipeline_id, "notification-agent" in agents}
+        end)
+        |> Enum.filter(fn {_, has_notification} -> has_notification end)
 
       # At least 3 pipelines should use notification-agent
       assert length(pipelines_with_notification) >= 3
@@ -377,19 +388,20 @@ defmodule Prismatic.AIAD.Pipeline.ExecutorTest do
 
     test "handles concurrent pipeline executions" do
       # Test that multiple pipelines can run concurrently
-      tasks = for i <- 1..3 do
-        Task.async(fn ->
-          Executor.execute("issue-started.pipe", %{issue_id: "concurrent-#{i}"})
-        end)
-      end
+      tasks =
+        for i <- 1..3 do
+          Task.async(fn ->
+            Executor.execute("issue-started.pipe", %{issue_id: "concurrent-#{i}"})
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
       # All should succeed
       assert Enum.all?(results, fn
-        {:ok, result} -> result.status == :completed
-        _ -> false
-      end)
+               {:ok, result} -> result.status == :completed
+               _ -> false
+             end)
     end
   end
 end

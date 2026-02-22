@@ -347,6 +347,7 @@ defmodule PrismaticLabs.ResourceMonitor do
     case :ets.whereis(@cpu_estimation_table) do
       :undefined ->
         :ets.new(@cpu_estimation_table, [:set, :public, :named_table, read_concurrency: true])
+
       _ref ->
         :ok
     end

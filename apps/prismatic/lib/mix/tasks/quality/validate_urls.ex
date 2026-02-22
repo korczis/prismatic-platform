@@ -33,8 +33,16 @@ defmodule Mix.Tasks.Quality.ValidateUrls do
   ]
 
   @file_extensions [
-    ".ex", ".exs", ".js", ".ts", ".heex",
-    ".yml", ".yaml", ".json", ".sh", ".py"
+    ".ex",
+    ".exs",
+    ".js",
+    ".ts",
+    ".heex",
+    ".yml",
+    ".yaml",
+    ".json",
+    ".sh",
+    ".py"
   ]
 
   @allowed_paths [
@@ -47,13 +55,14 @@ defmodule Mix.Tasks.Quality.ValidateUrls do
   ]
 
   def run(args) do
-    {options, _remaining} = OptionParser.parse!(args,
-      switches: [
-        fix: :boolean,
-        json: :boolean,
-        verbose: :boolean
-      ]
-    )
+    {options, _remaining} =
+      OptionParser.parse!(args,
+        switches: [
+          fix: :boolean,
+          json: :boolean,
+          verbose: :boolean
+        ]
+      )
 
     violations = scan_codebase()
 
@@ -99,9 +108,9 @@ defmodule Mix.Tasks.Quality.ValidateUrls do
       false
     else
       # Check if file extension is relevant
-      Enum.any?(@file_extensions, &String.ends_with?(path, &1)) &&
       # Check if path is not explicitly allowed
-      !Enum.any?(@allowed_paths, &Regex.match?(&1, path))
+      Enum.any?(@file_extensions, &String.ends_with?(path, &1)) &&
+        !Enum.any?(@allowed_paths, &Regex.match?(&1, path))
     end
   end
 
@@ -115,7 +124,9 @@ defmodule Mix.Tasks.Quality.ValidateUrls do
           @prohibited_patterns
           |> Enum.flat_map(fn pattern ->
             case Regex.run(pattern, line, return: :index) do
-              nil -> []
+              nil ->
+                []
+
               matches ->
                 Enum.map(matches, fn {start, length} ->
                   %{
@@ -207,23 +218,24 @@ defmodule Mix.Tasks.Quality.ValidateUrls do
     IO.puts("🔧 ATTEMPTING AUTO-FIX...")
     IO.puts("")
 
-    fixes_applied = violations
-    |> Enum.group_by(& &1.file)
-    |> Enum.reduce(0, fn {file, _file_violations}, acc ->
-      case auto_fix_file(file) do
-        :ok ->
-          IO.puts("✅ Fixed: #{file}")
-          acc + 1
+    fixes_applied =
+      violations
+      |> Enum.group_by(& &1.file)
+      |> Enum.reduce(0, fn {file, _file_violations}, acc ->
+        case auto_fix_file(file) do
+          :ok ->
+            IO.puts("✅ Fixed: #{file}")
+            acc + 1
 
-        :skipped ->
-          IO.puts("⚠️  Skipped: #{file} (manual fix required)")
-          acc
+          :skipped ->
+            IO.puts("⚠️  Skipped: #{file} (manual fix required)")
+            acc
 
-        {:error, reason} ->
-          IO.puts("❌ Failed: #{file} - #{reason}")
-          acc
-      end
-    end)
+          {:error, reason} ->
+            IO.puts("❌ Failed: #{file} - #{reason}")
+            acc
+        end
+      end)
 
     IO.puts("")
     IO.puts("🎯 AUTO-FIX SUMMARY:")

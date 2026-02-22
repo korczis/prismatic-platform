@@ -166,11 +166,19 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
     end
   end
 
-  @spec handle_rate_limit(atom(), String.t(), map() | nil, keyword(), non_neg_integer(), Req.Response.t()) ::
+  @spec handle_rate_limit(
+          atom(),
+          String.t(),
+          map() | nil,
+          keyword(),
+          non_neg_integer(),
+          Req.Response.t()
+        ) ::
           {:ok, map()} | {:error, term()}
   defp handle_rate_limit(method, url, body, opts, attempt, resp) do
     if attempt >= @max_retries do
-      {:error, %{code: "rate_limited", message: "Rate limit exceeded after #{@max_retries} retries"}}
+      {:error,
+       %{code: "rate_limited", message: "Rate limit exceeded after #{@max_retries} retries"}}
     else
       retry_after =
         case Req.Response.get_header(resp, "retry-after") do
@@ -983,19 +991,45 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
     )
 
     case event_type do
-      "subscription_created" -> handle_subscription_created(payload)
-      "subscription_updated" -> handle_subscription_updated(payload)
-      "subscription_cancelled" -> handle_subscription_cancelled(payload)
-      "subscription_resumed" -> handle_subscription_resumed(payload)
-      "subscription_expired" -> handle_subscription_expired(payload)
-      "subscription_paused" -> handle_subscription_paused(payload)
-      "subscription_unpaused" -> handle_subscription_unpaused(payload)
-      "subscription_payment_success" -> handle_payment_success(payload)
-      "subscription_payment_failed" -> handle_payment_failed(payload)
-      "subscription_payment_recovered" -> handle_payment_recovered(payload)
-      "order_created" -> handle_order_created(payload)
-      "order_refunded" -> handle_order_refunded(payload)
-      "license_key_created" -> {:ok, %{processed: true, event_type: event_type}}
+      "subscription_created" ->
+        handle_subscription_created(payload)
+
+      "subscription_updated" ->
+        handle_subscription_updated(payload)
+
+      "subscription_cancelled" ->
+        handle_subscription_cancelled(payload)
+
+      "subscription_resumed" ->
+        handle_subscription_resumed(payload)
+
+      "subscription_expired" ->
+        handle_subscription_expired(payload)
+
+      "subscription_paused" ->
+        handle_subscription_paused(payload)
+
+      "subscription_unpaused" ->
+        handle_subscription_unpaused(payload)
+
+      "subscription_payment_success" ->
+        handle_payment_success(payload)
+
+      "subscription_payment_failed" ->
+        handle_payment_failed(payload)
+
+      "subscription_payment_recovered" ->
+        handle_payment_recovered(payload)
+
+      "order_created" ->
+        handle_order_created(payload)
+
+      "order_refunded" ->
+        handle_order_refunded(payload)
+
+      "license_key_created" ->
+        {:ok, %{processed: true, event_type: event_type}}
+
       _ ->
         Logger.info("Unhandled LemonSqueezy webhook event: #{event_type}")
         {:ok, %{processed: false, event_type: event_type}}
@@ -1170,8 +1204,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
 
     case Repo.get_by(Subscription, external_id: sub_id) do
       nil ->
-        {:ok,
-         %{processed: true, event_type: "subscription_payment_success", note: "not_found"}}
+        {:ok, %{processed: true, event_type: "subscription_payment_success", note: "not_found"}}
 
       subscription ->
         renews_at = parse_datetime(attrs["renews_at"])
@@ -1198,8 +1231,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
 
     case Repo.get_by(Subscription, external_id: sub_id) do
       nil ->
-        {:ok,
-         %{processed: true, event_type: "subscription_payment_failed", note: "not_found"}}
+        {:ok, %{processed: true, event_type: "subscription_payment_failed", note: "not_found"}}
 
       subscription ->
         case subscription

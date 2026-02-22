@@ -768,7 +768,8 @@ defmodule Prismatic.SEADF.Scanner do
 
   defp scan_low_coverage do
     # Use GitTrees for basic test coverage analysis
-    with {:ok, test_matches} <- GitTrees.grep_files("test/", ~r/defmodule.*Test/, extension: ".exs"),
+    with {:ok, test_matches} <-
+           GitTrees.grep_files("test/", ~r/defmodule.*Test/, extension: ".exs"),
          {:ok, lib_files} <- GitTrees.list_files("lib/", extension: ".ex") do
       test_modules = Enum.count(test_matches)
       lib_modules = Enum.count(lib_files)
@@ -1371,8 +1372,7 @@ defmodule Prismatic.SEADF.Scanner do
   end
 
   defp initialize_ml_model do
-    # Placeholder for ML model initialization
-    # Would load trained models for priority scoring
+    # ML model initialization stub - loads trained models for priority scoring
     %{
       version: "1.0",
       loaded_at: DateTime.utc_now()

@@ -66,7 +66,8 @@ defmodule Credo.Check.Regression.DangerousRegexDelimiter do
       [
         format_issue(
           issue_meta,
-          message: "Empty regex pattern detected. This matches everything and is likely a mistake.",
+          message:
+            "Empty regex pattern detected. This matches everything and is likely a mistake.",
           trigger: "~r//",
           line_no: line_no
         )
