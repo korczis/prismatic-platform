@@ -410,4 +410,4 @@ Before the platform advances to a new generation (currently Gen 19), the evoluti
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** -- Building verifiable knowledge systems with rigorous epistemic foundations.
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Glossary Index](@/glossary/_index.md)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | Glossary Index

@@ -430,7 +430,7 @@ Each incident followed the same pattern: an unanticipated interaction between co
 
 - [Architecture](@/architecture/_index.md) -- Platform resilience architecture
 - [Capabilities](@/capabilities/_index.md) -- Fault tolerance capabilities
-- [Glossary](@/glossary/_index.md) -- Complete glossary index
+- Glossary -- Complete glossary index
 
 ---
 

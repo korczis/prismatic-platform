@@ -451,7 +451,7 @@ Component failures connect to many reliability and resilience concepts in the Pr
 
 ## See Also
 
-- [Glossary Index](@/glossary/_index.md) -- complete listing of all platform terminology
+- Glossary Index -- complete listing of all platform terminology
 - [BEAM VM](@/glossary/beam-vm.md) -- the virtual machine that provides process-level failure isolation
 - [Cascade Pattern](@/glossary/cascade-pattern.md) -- patterns for managing how failures propagate through interconnected components
 - [Backpressure](@/glossary/backpressure.md) -- flow control that prevents failures caused by overwhelming downstream components

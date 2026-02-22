@@ -432,7 +432,7 @@ The ecosystem concept connects to numerous foundational ideas within the Prismat
 
 ## See Also
 
-- [Glossary Index](@/glossary/_index.md) -- Complete glossary of Prismatic Platform terminology
+- Glossary Index -- Complete glossary of Prismatic Platform terminology
 - [Architecture Section](/architecture/) -- Detailed platform architecture documentation
 - [Domain-Driven Design](@/glossary/domain-driven-design.md) -- Organizing ecosystem boundaries around business domains
 - [Quality Gate](@/glossary/quality-gate.md) -- Automated ecosystem health enforcement

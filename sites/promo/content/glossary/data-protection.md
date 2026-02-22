@@ -680,7 +680,7 @@ External attack surface scanning discovers domain ownership, DNS records, and ce
 - [ICO Guide to Data Protection](https://ico.org.uk/for-organisations/guide-to-data-protection/) -- UK Information Commissioner's Office guidance
 - [EDPB Guidelines](https://edpb.europa.eu/our-work-tools/general-guidance_en) -- European Data Protection Board official guidance
 - [ENISA Data Protection Resources](https://www.enisa.europa.eu/topics/data-protection) -- EU cybersecurity agency privacy resources
-- [Glossary Index](@/glossary/_index.md) -- complete glossary of Prismatic Platform terminology
+- Glossary Index -- complete glossary of Prismatic Platform terminology
 
 ---
 

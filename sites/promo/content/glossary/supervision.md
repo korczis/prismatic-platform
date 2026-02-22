@@ -564,7 +564,7 @@ Supervision does not replace error handling -- it complements it. Expected, reco
 - [Application](@/glossary/application.md) -- OTP application module defining supervision tree roots
 - [Telemetry](@/glossary/telemetry.md) -- Observability instrumentation for supervision events
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
-- [Glossary Index](@/glossary/_index.md) -- Complete glossary of platform concepts
+- Glossary Index -- Complete glossary of platform concepts
 
 ---
 

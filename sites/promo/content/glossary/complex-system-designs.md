@@ -391,7 +391,7 @@ Complex systems cannot be understood through static analysis alone. They require
 
 ## See Also
 
-- [Glossary Index](@/glossary/_index.md) -- complete listing of all platform terminology
+- Glossary Index -- complete listing of all platform terminology
 - [BEAM VM](@/glossary/beam-vm.md) -- the runtime that enables lightweight process-based complex system design
 - [Composability](@/glossary/composability.md) -- the property of building complex systems from simpler, reusable components
 - [Self-Healing](@/glossary/self-healing.md) -- autonomous recovery as an emergent property of well-designed complex systems

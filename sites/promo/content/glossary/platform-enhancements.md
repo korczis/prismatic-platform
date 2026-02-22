@@ -798,7 +798,7 @@ end
 
 - [Architecture](@/architecture/_index.md) - Platform architecture that enhancements improve
 - [Capabilities](@/capabilities/_index.md) - Capabilities built through systematic enhancement
-- [Glossary Index](@/glossary/_index.md) - Complete glossary of platform concepts
+- Glossary Index - Complete glossary of platform concepts
 - [Technologies](@/technologies/_index.md) - Technology stack underlying enhancement infrastructure
 
 ---

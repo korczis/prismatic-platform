@@ -626,7 +626,7 @@ Comprehensive verification connects to many quality and correctness concepts in 
 
 ## See Also
 
-- [Glossary Index](@/glossary/_index.md) -- complete listing of all platform terminology
+- Glossary Index -- complete listing of all platform terminology
 - [Quality DNA](@/glossary/quality-dna.md) -- cross-session quality state tracking and continuity
 - [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) -- autonomous quality monitoring and enforcement
 - [Code Coverage](@/glossary/code-coverage.md) -- quantitative measurement of test suite thoroughness

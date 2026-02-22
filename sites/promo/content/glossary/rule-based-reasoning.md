@@ -411,7 +411,7 @@ This deterministic foundation is what enables the platform to maintain its 100/1
 
 - [Architecture](@/architecture/_index.md) -- Platform enforcement architecture
 - [Capabilities](@/capabilities/_index.md) -- Quality and enforcement capabilities
-- [Glossary](@/glossary/_index.md) -- Related epistemic and quality concepts
+- Glossary -- Related epistemic and quality concepts
 - [Commands](@/commands/_index.md) -- Mix commands implementing rule-based checks
 
 ---

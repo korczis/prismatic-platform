@@ -539,7 +539,7 @@ Enterprise architecture connects to foundational architectural and organizationa
 
 ## See Also
 
-- [Glossary Index](@/glossary/_index.md) -- Complete glossary of Prismatic Platform terminology
+- Glossary Index -- Complete glossary of Prismatic Platform terminology
 - [Architecture Section](/architecture/) -- Detailed platform architecture documentation
 - [Enforcement Policy](@/glossary/enforcement-policy.md) -- How architectural standards are enforced
 - [Quality Gate](@/glossary/quality-gate.md) -- Automated architectural fitness verification

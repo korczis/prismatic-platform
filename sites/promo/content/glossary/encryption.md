@@ -419,7 +419,7 @@ Encryption integrates with numerous security and platform concepts:
 
 ## See Also
 
-- [Glossary Index](@/glossary/_index.md) -- Complete glossary of Prismatic Platform terminology
+- Glossary Index -- Complete glossary of Prismatic Platform terminology
 - [Enforcement Policy](@/glossary/enforcement-policy.md) -- How encryption standards are enforced across the platform
 - [No Mercy No Doubts](@/glossary/no-mercy-no-doubts.md) -- The doctrine that mandates zero tolerance for encryption shortcuts
 - [Quality Gate](@/glossary/quality-gate.md) -- Automated checks that verify encryption compliance

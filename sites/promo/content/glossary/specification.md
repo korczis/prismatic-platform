@@ -1078,7 +1078,7 @@ end
 - [Schema](@/glossary/schema.md) -- Data structure specifications
 - [Trinity Gate](@/glossary/trinity-gate.md) -- Multi-layer verification requiring formal specifications
 
-See the [Glossary index](@/glossary/_index.md) for the complete taxonomy of platform concepts.
+See the Glossary index for the complete taxonomy of platform concepts.
 
 ---
 

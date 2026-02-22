@@ -582,7 +582,7 @@ The AIAD command pipeline system composes individual commands into multi-step wo
 
 ## See Also
 
-- [Glossary Index](@/glossary/_index.md) -- complete listing of all platform terminology
+- Glossary Index -- complete listing of all platform terminology
 - [Supervision Tree](@/glossary/supervision-tree.md) -- OTP supervision as process-level composition
 - [Phoenix Framework](@/glossary/phoenix-framework.md) -- web framework built on Plug composability
 - [LiveView](@/glossary/liveview.md) -- real-time UI composable through Phoenix Components

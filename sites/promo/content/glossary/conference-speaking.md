@@ -442,7 +442,7 @@ Lightning talks and full presentations at local meetups, introducing the platfor
 - [Community Contributions](@/glossary/community-contributions.md) -- How conference speaking drives project contributions
 - [Certification Programs](@/glossary/certification-programs.md) -- Formal knowledge validation complementing conferences
 - [Office Hours](@/glossary/office-hours.md) -- Interactive knowledge sharing in smaller settings
-- [Glossary Index](@/glossary/_index.md) -- Complete listing of all platform concepts
+- Glossary Index -- Complete listing of all platform concepts
 
 ---
 

@@ -473,7 +473,7 @@ The platform's [quality score](@/glossary/quality-gates.md) of 100/100 is mainta
 - [Tactical Execution](@/glossary/tactical-execution.md) -- L3 implementation of Strategic Supreme directives
 - [AIAD](@/glossary/aiad.md) -- Agent framework defining the authority hierarchy
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
-- [Glossary Index](@/glossary/_index.md) -- Complete glossary of platform concepts
+- Glossary Index -- Complete glossary of platform concepts
 
 ---
 

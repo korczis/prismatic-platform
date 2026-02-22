@@ -470,7 +470,7 @@ The `/orchestrate` command demonstrates command composition at its most powerful
 
 ## See Also
 
-- [Glossary Index](@/glossary/_index.md) -- Complete glossary of Prismatic Platform terminology
+- Glossary Index -- Complete glossary of Prismatic Platform terminology
 - [Agent Module](@/glossary/agent-module.md) -- Module-level agent implementation
 - [Mix](@/glossary/mix.md) -- Elixir's build tool for task execution
 

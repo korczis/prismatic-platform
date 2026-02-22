@@ -495,7 +495,7 @@ The platform dashboard displays aggregate statistics about OSINT query volumes, 
 - [ICO Data Minimization Guide](https://ico.org.uk/for-organisations/guide-to-data-protection/guide-to-the-general-data-protection-regulation-gdpr/principles/data-minimisation/) -- UK regulator guidance
 - [EDPB Guidelines](https://edpb.europa.eu/our-work-tools/general-guidance_en) -- European Data Protection Board guidance documents
 - [NIST Privacy Framework](https://www.nist.gov/privacy-framework) -- US privacy risk management framework
-- [Glossary Index](@/glossary/_index.md) -- complete glossary of Prismatic Platform terminology
+- Glossary Index -- complete glossary of Prismatic Platform terminology
 
 ---
 

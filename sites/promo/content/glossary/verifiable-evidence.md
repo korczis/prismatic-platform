@@ -543,7 +543,7 @@ Violations of evidence verifiability requirements trigger escalating enforcement
 
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
 - [Technologies](@/technologies/_index.md) -- Technology stack details
-- [Glossary Index](@/glossary/_index.md) -- Complete glossary of platform concepts
+- Glossary Index -- Complete glossary of platform concepts
 
 ---
 

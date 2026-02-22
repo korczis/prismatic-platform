@@ -494,7 +494,7 @@ A refactoring that introduces warnings, fails Credo checks, or reduces test cove
 
 - [Architecture](@/architecture/_index.md) -- Platform architecture patterns
 - [Capabilities](@/capabilities/_index.md) -- Quality assurance capabilities
-- [Glossary](@/glossary/_index.md) -- Complete glossary index
+- Glossary -- Complete glossary index
 
 ---
 

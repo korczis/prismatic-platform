@@ -594,7 +594,7 @@ TLS certificates for `prismatic-prod.fly.dev` are managed through Fly.io's autom
 - [Phoenix Deployment: Handling Secrets](https://hexdocs.pm/phoenix/deployment.html#handling-of-your-application-secrets) -- official Phoenix secrets documentation
 - [Twelve-Factor App: Config](https://12factor.net/config) -- environment-based configuration principles
 - [NIST SP 800-57: Key Management](https://csrc.nist.gov/publications/detail/sp/800-57-part-1/rev-5/final) -- federal key management recommendations
-- [Glossary Index](@/glossary/_index.md) -- complete glossary of Prismatic Platform terminology
+- Glossary Index -- complete glossary of Prismatic Platform terminology
 
 ---
 

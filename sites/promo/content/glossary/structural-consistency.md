@@ -569,7 +569,7 @@ When AIAD agents produce recommendations, the recommendation's supporting eviden
 - [Epistemic Pipeline](@/glossary/epistemic-pipeline.md) -- Full pipeline in which structural consistency operates
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
 - [Technologies](@/technologies/_index.md) -- Technology stack details
-- [Glossary Index](@/glossary/_index.md) -- Complete glossary of platform concepts
+- Glossary Index -- Complete glossary of platform concepts
 
 ---
 

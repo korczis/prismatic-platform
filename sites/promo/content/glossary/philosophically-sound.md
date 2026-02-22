@@ -272,7 +272,7 @@ This is not boilerplate -- it forces the agent designer to articulate the philos
 ## See Also
 
 - [Architecture](@/architecture/_index.md) - Platform architecture grounded in philosophical soundness
-- [Glossary Index](@/glossary/_index.md) - Complete glossary of platform concepts
+- Glossary Index - Complete glossary of platform concepts
 - [Capabilities](@/capabilities/_index.md) - Platform capabilities justified through first-principles reasoning
 - [Technologies](@/technologies/_index.md) - Technology choices with philosophical justification
 

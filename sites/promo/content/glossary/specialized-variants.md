@@ -377,7 +377,7 @@ Benchmarks show variant dispatch adds less than 1 microsecond of overhead in the
 - [Storage Pattern](@/glossary/storage-pattern.md) -- The most prominent variant family in the platform
 - [Modularity](@/glossary/modularity.md) -- The design principle that variants enforce
 
-See the [Glossary index](@/glossary/_index.md) for the complete taxonomy of platform concepts.
+See the Glossary index for the complete taxonomy of platform concepts.
 
 ---
 

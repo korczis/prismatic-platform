@@ -354,7 +354,7 @@ Every bug fix goes through a review that specifically verifies the inclusion of 
 
 ## See Also
 
-- [Glossary Index](@/glossary/_index.md) -- Complete glossary of Prismatic Platform terminology
+- Glossary Index -- Complete glossary of Prismatic Platform terminology
 - [Mix Task](@/glossary/mix-task.md) -- Elixir build tool task system
 - [Elixir](@/glossary/elixir.md) -- The programming language powering the platform
 

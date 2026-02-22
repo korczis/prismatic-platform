@@ -770,7 +770,7 @@ The promo site at `sites/promo/` demonstrates how a codebase can include public-
 
 ## See Also
 
-- [Glossary Index](@/glossary/_index.md) -- Complete glossary of Prismatic Platform terminology
+- Glossary Index -- Complete glossary of Prismatic Platform terminology
 - [Elixir](@/glossary/elixir.md) -- The primary language of the Prismatic codebase
 - [Quality Gates](@/glossary/quality-gates.md) -- Automated quality enforcement checkpoints
 

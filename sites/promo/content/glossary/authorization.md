@@ -541,7 +541,7 @@ New users start with `viewer` role (read-only dashboard access). As they complet
 - [NIST SP 800-162: Guide to ABAC](https://csrc.nist.gov/publications/detail/sp/800-162/final) -- attribute-based access control standard
 - [OWASP Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) -- security best practices
 - [Phoenix Security Guide](https://hexdocs.pm/phoenix/security.html) -- framework-level security documentation
-- [Glossary Index](@/glossary/_index.md) -- complete glossary of Prismatic Platform terminology
+- Glossary Index -- complete glossary of Prismatic Platform terminology
 
 ---
 

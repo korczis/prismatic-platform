@@ -388,7 +388,7 @@ Each term in the glossary follows the same structure: formal definition, platfor
 - [Documentation](@/glossary/quality-and-transparency.md) -- The written artifacts that depend on vocabulary
 - [Architectural Thinking](@/glossary/architectural-thinking.md) -- Design reasoning expressed through vocabulary
 
-See the [Glossary index](@/glossary/_index.md) for the complete taxonomy of Prismatic Platform concepts.
+See the Glossary index for the complete taxonomy of Prismatic Platform concepts.
 
 ---
 

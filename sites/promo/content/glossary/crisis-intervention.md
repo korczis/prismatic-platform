@@ -607,7 +607,7 @@ BEAM VM memory consumption crosses the critical threshold. The crisis coordinato
 - [PagerDuty Incident Response Guide](https://response.pagerduty.com/) -- comprehensive incident response documentation
 - [Erlang Supervisor Documentation](https://www.erlang.org/doc/man/supervisor.html) -- OTP supervision tree reference
 - [NIST Incident Response Guide (SP 800-61)](https://csrc.nist.gov/publications/detail/sp/800-61/rev-2/final) -- federal incident response framework
-- [Glossary Index](@/glossary/_index.md) -- complete glossary of Prismatic Platform terminology
+- Glossary Index -- complete glossary of Prismatic Platform terminology
 
 ---
 

@@ -507,7 +507,7 @@ Complex architectural decisions benefit from collaborative intelligence where di
 
 ## See Also
 
-- [Glossary Index](@/glossary/_index.md) -- complete listing of all platform terminology
+- Glossary Index -- complete listing of all platform terminology
 - [Red Team](@/glossary/red-team.md) -- adversarial simulation team in the color team architecture
 - [Blue Team](@/glossary/blue-team.md) -- epistemic defense team producing structured evidence
 - [White Team](@/glossary/white-team.md) -- constructive verification team producing formal proofs

@@ -134,9 +134,15 @@ defmodule PrismaticPluginKit.Generator.ModuleNaming do
   """
   @spec plugin_atom(String.t(), atom()) :: atom()
   def plugin_atom(plugin_name, _type) when is_binary(plugin_name) do
-    plugin_name
-    |> name_to_identifier()
-    |> String.to_atom()
+    identifier = name_to_identifier(plugin_name)
+    try do
+      String.to_existing_atom(identifier)
+    rescue
+      ArgumentError ->
+        # SAFE: Plugin generator - controlled atom creation during development only
+        # credo:disable-next-line Credo.Check.Warning.UnsafeToAtom
+        String.to_atom(identifier)
+    end
   end
 
   @doc """

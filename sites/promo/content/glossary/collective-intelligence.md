@@ -565,7 +565,7 @@ IoT and monitoring systems aggregate readings from many independent sensors to p
 
 ## See Also
 
-- [Glossary Index](@/glossary/_index.md) -- complete listing of all platform terminology
+- Glossary Index -- complete listing of all platform terminology
 - [Agent](@/glossary/agent.md) -- the fundamental unit participating in collective intelligence systems
 - [Agent Pool](@/glossary/agent-pool.md) -- managed collections of agents forming collective intelligence groups
 - [Distributed Systems](@/glossary/distributed-systems.md) -- the infrastructure enabling geographically distributed collective intelligence

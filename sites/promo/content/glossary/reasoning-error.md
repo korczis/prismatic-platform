@@ -484,7 +484,7 @@ The platform's [quality gates](@/glossary/quality-gate.md) and [NO MERCY, NO DOU
 
 - [Architecture](@/architecture/_index.md) -- Platform epistemic architecture
 - [Capabilities](@/capabilities/_index.md) -- Reasoning validation capabilities
-- [Glossary](@/glossary/_index.md) -- Complete glossary index
+- Glossary -- Complete glossary index
 
 ---
 

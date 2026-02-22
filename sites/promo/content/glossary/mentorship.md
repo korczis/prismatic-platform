@@ -392,7 +392,7 @@ Production incident response is learned through guided practice. Mentors walk ju
 
 - [Developer Portal](/developers/) -- Entry point for new contributors to the Prismatic Platform
 - [Architecture](@/architecture/_index.md) -- Platform architecture documentation that supports mentorship
-- [Glossary](@/glossary/_index.md) -- 600+ term definitions that codify knowledge for self-directed learning
+- Glossary -- 600+ term definitions that codify knowledge for self-directed learning
 - [AIAD](@/glossary/aiad.md) -- Agent framework whose documentation serves as structured learning material
 
 ---

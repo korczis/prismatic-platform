@@ -370,7 +370,7 @@ Mediocrity can and should be measured. Key indicators include:
 - [Refactoring](@/glossary/refactoring.md) -- The primary tool for eliminating existing mediocrity
 - [Quality Standard](@/glossary/quality-standard.md) -- The formal specification mediocrity violates
 
-See the [Glossary index](@/glossary/_index.md) for the complete taxonomy of Prismatic Platform concepts.
+See the Glossary index for the complete taxonomy of Prismatic Platform concepts.
 
 ---
 

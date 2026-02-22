@@ -697,7 +697,7 @@ Unauthorized API access is detected by the [Blue Team](@/glossary/blue-team.md).
 - [Jeli Howie Guide](https://www.jeli.io/howie/welcome) -- modern incident analysis techniques
 - [Learning from Incidents](https://www.learningfromincidents.io/) -- community of practice for incident learning
 - [NIST SP 800-61: Computer Security Incident Handling](https://csrc.nist.gov/publications/detail/sp/800-61/rev-2/final) -- federal incident response guide
-- [Glossary Index](@/glossary/_index.md) -- complete glossary of Prismatic Platform terminology
+- Glossary Index -- complete glossary of Prismatic Platform terminology
 
 ---
 

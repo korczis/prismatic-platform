@@ -480,7 +480,7 @@ The quality gate system runs 13 different analysis tools concurrently during pre
 - [OTP](@/glossary/otp.md) -- The framework providing GenServer, Supervisor, and other concurrency tools
 - [Concurrent Programming](@/glossary/concurrent-programming.md) -- The broader field of concurrent software development
 - [Dynamic Supervisor](@/glossary/dynamic-supervisor.md) -- Runtime process creation and supervision
-- [Glossary Index](@/glossary/_index.md) -- Complete listing of all platform concepts
+- Glossary Index -- Complete listing of all platform concepts
 
 ---
 

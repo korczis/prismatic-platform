@@ -756,7 +756,7 @@ end
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
 - [Technologies](@/technologies/_index.md) -- Full technology stack details
 - [Apps](@/apps/_index.md) -- Umbrella applications using the component system
-- [Glossary Index](@/glossary/_index.md) -- Complete glossary of platform concepts
+- Glossary Index -- Complete glossary of platform concepts
 
 ---
 

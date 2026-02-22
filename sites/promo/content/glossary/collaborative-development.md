@@ -425,7 +425,7 @@ Collaborative development intersects with many foundational concepts in the Pris
 
 ## See Also
 
-- [Glossary Index](@/glossary/_index.md) -- complete listing of all platform terminology
+- Glossary Index -- complete listing of all platform terminology
 - [Agent Registry](@/glossary/agent-registry.md) -- the registry managing collaborative agent coordination
 - [Quality DNA](@/glossary/quality-dna.md) -- cross-session quality continuity for collaborative workflows
 - [Regression Testing](@/glossary/regression-testing.md) -- automated verification preventing collaborative regressions

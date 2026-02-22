@@ -413,4 +413,4 @@ Infrastructure intersects with numerous other platform concepts:
 
 ---
 
-**Connect & Contribute**: Created by [Tomas Korcak (korczis)](https://github.com/korczis) | Part of the [Prismatic Platform Glossary](@/glossary/_index.md) | Licensed under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Connect & Contribute**: Created by [Tomas Korcak (korczis)](https://github.com/korczis) | Part of the Prismatic Platform Glossary | Licensed under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)

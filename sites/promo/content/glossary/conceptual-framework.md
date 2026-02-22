@@ -359,7 +359,7 @@ Conceptual frameworks connect deeply to many other platform concepts:
 - [AIAD](@/glossary/aiad.md) -- The agent intelligence and design framework standard
 - [Graph Theory](@/glossary/graph-theory.md) -- Mathematical foundation for framework validation
 - [Formal Verification](@/glossary/formal-verification.md) -- Techniques for proving framework consistency
-- [Glossary Index](@/glossary/_index.md) -- Complete listing of all platform concepts
+- Glossary Index -- Complete listing of all platform concepts
 
 ---
 

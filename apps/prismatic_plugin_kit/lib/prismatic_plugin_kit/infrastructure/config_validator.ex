@@ -338,9 +338,11 @@ defmodule PrismaticPluginKit.Infrastructure.ConfigValidator do
 
       {value, :atom, true} when is_binary(value) ->
         try do
-          {:ok, String.to_atom(value)}
+          {:ok, String.to_existing_atom(value)}
         rescue
-          ArgumentError -> {:error, {:invalid_type, field, value, :atom}}
+          ArgumentError ->
+            # Only allow known atoms for configuration values
+            {:error, {:invalid_atom, field, value}}
         end
 
       # Type mismatch

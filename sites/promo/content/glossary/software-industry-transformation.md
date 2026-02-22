@@ -487,7 +487,7 @@ The next decade will likely see the emergence of fully autonomous development en
 - [AIAD](@/glossary/aiad.md) -- Standard for AI agent collaboration driving transformation
 - [Quality Gates](@/glossary/quality-gates.md) -- Mechanical quality enforcement enabling transformation velocity
 
-See the [Glossary index](@/glossary/_index.md) for the complete taxonomy of platform concepts.
+See the Glossary index for the complete taxonomy of platform concepts.
 
 ---
 

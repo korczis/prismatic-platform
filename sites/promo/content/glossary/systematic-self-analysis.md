@@ -456,7 +456,7 @@ The Prismatic Platform's approach goes beyond these industry practices by embedd
 - [Metrics](@/glossary/metrics.md) -- The quantitative outputs of self-analysis
 - [Continuous Validation](@/glossary/continuous-validation.md) -- Ongoing verification powered by self-analysis
 
-See the [Glossary index](@/glossary/_index.md) for the complete taxonomy of Prismatic Platform concepts.
+See the Glossary index for the complete taxonomy of Prismatic Platform concepts.
 
 ---
 

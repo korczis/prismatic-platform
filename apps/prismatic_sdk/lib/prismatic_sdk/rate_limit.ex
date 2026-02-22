@@ -344,7 +344,7 @@ defmodule PrismaticSDK.RateLimit do
         if now - start_time >= timeout_ms do
           {:error, :timeout}
         else
-          # Wait for a short time before retrying
+          # SAFE: Rate limiter wait - controlled timing for backoff strategy
           wait_time = min(1000, timeout_ms - (now - start_time))
           Process.sleep(wait_time)
           do_wait_for_rate_limit(key, config, start_time, timeout_ms)
@@ -434,6 +434,7 @@ defmodule PrismaticSDK.RateLimit do
         total_delay = round(delay_ms + jitter)
 
         Logger.debug("Rate limited, retrying in #{total_delay}ms (attempt #{attempt + 1}/#{max_retries + 1})")
+        # SAFE: Exponential backoff with jitter - essential retry mechanism
         Process.sleep(total_delay)
         do_with_retry(key, config, fun, attempt + 1, max_retries, base_delay_ms)
 

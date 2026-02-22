@@ -347,7 +347,7 @@ defmodule PrismaticPluginKit.Infrastructure.RateLimiter do
           :ok
 
         {:error, :rate_limited} ->
-          # Wait a short time before trying again
+          # SAFE: Rate limiter backoff - essential for proper throttling
           Process.sleep(50)
           wait_loop(plugin_id, start_time, timeout)
       end

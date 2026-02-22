@@ -456,7 +456,7 @@ Strategic advising in complex systems faces several recurring failure modes:
 - [NM/ND Doctrine](@/glossary/nm-nd.md) -- Execution framework activated by validated strategic recommendations
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
 - [Agents](@/agents/_index.md) -- Agent directory including advisory agents
-- [Glossary Index](@/glossary/_index.md) -- Complete glossary of platform concepts
+- Glossary Index -- Complete glossary of platform concepts
 
 ---
 

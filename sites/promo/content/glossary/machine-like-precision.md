@@ -387,7 +387,7 @@ The [Prismatic Perimeter](@/glossary/prismatic-perimeter.md) EASM system applies
 
 - [Architecture](@/architecture/_index.md) -- Platform architecture designed for machine-like precision
 - [Capabilities](@/capabilities/_index.md) -- Quality capabilities enforcing precision across domains
-- [Glossary Index](@/glossary/_index.md) -- Full glossary of platform terminology
+- Glossary Index -- Full glossary of platform terminology
 
 ---
 

@@ -457,7 +457,7 @@ The glossary's cross-referencing system (using `@/glossary/<name>.md` links) cre
 
 - [Architecture](@/architecture/_index.md) -- Platform architecture documentation
 - [Capabilities](@/capabilities/_index.md) -- Platform documentation capabilities
-- [Glossary](@/glossary/_index.md) -- Complete glossary index
+- Glossary -- Complete glossary index
 
 ---
 

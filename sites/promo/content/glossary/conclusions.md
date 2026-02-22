@@ -505,7 +505,7 @@ When a system incident occurs, the automated diagnostics pipeline gathers teleme
 - [Evidence Over Opinion](@/glossary/evidence-over-opinion.md) -- The principle that conclusions must be evidence-based
 - [Confidence Threshold](@/glossary/confidence-threshold.md) -- Minimum confidence levels for different contexts
 - [Audit Trail](@/glossary/audit-trail.md) -- How conclusion provenance is tracked
-- [Glossary Index](@/glossary/_index.md) -- Complete listing of all platform concepts
+- Glossary Index -- Complete listing of all platform concepts
 
 ---
 

@@ -366,4 +366,4 @@ Epistemic development is deeply interconnected with several other concepts in th
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** -- Building epistemic software systems with 20+ years of engineering experience.
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Glossary Index](@/glossary/_index.md)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | Glossary Index

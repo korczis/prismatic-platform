@@ -428,7 +428,7 @@ Concepts connect to many foundational elements in the Prismatic Platform:
 
 ## See Also
 
-- [Glossary Index](@/glossary/_index.md) -- complete listing of all platform terminology
+- Glossary Index -- complete listing of all platform terminology
 - [Software Architecture](@/glossary/software-architecture.md) -- the structural realization of architectural concepts
 - [Doctrine](@/glossary/doctrine.md) -- the platform's operational concepts codified as non-negotiable principles
 - [AIAD](@/glossary/aiad.md) -- the agent standard that operationalizes platform concepts as executable definitions

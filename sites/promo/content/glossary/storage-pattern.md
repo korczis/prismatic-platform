@@ -609,7 +609,7 @@ end
 - [Specialized Variants](@/glossary/specialized-variants.md) -- Storage backends as domain-specific variants
 - [PostgreSQL](@/glossary/postgresql.md) -- Primary relational storage backend
 
-See the [Glossary index](@/glossary/_index.md) for the complete taxonomy of platform concepts.
+See the Glossary index for the complete taxonomy of platform concepts.
 
 ---
 

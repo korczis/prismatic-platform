@@ -394,7 +394,7 @@ Together, these systems create an environment where rationalization is detectabl
 
 - [Architecture](@/architecture/_index.md) -- Platform epistemic architecture
 - [Capabilities](@/capabilities/_index.md) -- Epistemic validation capabilities
-- [Glossary](@/glossary/_index.md) -- Complete glossary index
+- Glossary -- Complete glossary index
 
 ---
 

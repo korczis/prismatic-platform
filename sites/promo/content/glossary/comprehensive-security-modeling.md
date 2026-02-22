@@ -498,7 +498,7 @@ Comprehensive security modeling connects to many security and verification conce
 
 ## See Also
 
-- [Glossary Index](@/glossary/_index.md) -- complete listing of all platform terminology
+- Glossary Index -- complete listing of all platform terminology
 - [Prismatic Perimeter](@/glossary/prismatic-perimeter.md) -- the platform's external attack surface management implementation
 - [Security Rating](@/glossary/security-rating.md) -- quantified security posture scores derived from the security model
 - [Audit Logging](@/glossary/audit-logging.md) -- immutable event recording that supports security model verification

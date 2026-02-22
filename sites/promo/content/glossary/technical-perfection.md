@@ -408,7 +408,7 @@ The doctrine states: "No incomplete implementations, no quality violations, no u
 - [Autonomous Quality](@/glossary/autonomous-quality.md) -- Self-maintaining quality without human intervention
 - [Code Quality](@/glossary/code-quality.md) -- The multi-dimensional measure that constitutes perfection
 
-See the [Glossary index](@/glossary/_index.md) for the complete taxonomy of Prismatic Platform concepts.
+See the Glossary index for the complete taxonomy of Prismatic Platform concepts.
 
 ---
 

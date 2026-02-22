@@ -390,7 +390,7 @@ Only L4 and L5 agents can trigger a platform-wide emergency halt. This prevents 
 - [NIST Least Privilege Principle](https://csrc.nist.gov/glossary/term/least_privilege) -- foundational security concept
 - [Bell-LaPadula Model](https://en.wikipedia.org/wiki/Bell%E2%80%93LaPadula_model) -- multilevel security model that influenced the L1-L5 design
 - [AIAD Standard Documentation](.aiad/README.md) -- complete AIAD framework specification
-- [Glossary Index](@/glossary/_index.md) -- complete glossary of Prismatic Platform terminology
+- Glossary Index -- complete glossary of Prismatic Platform terminology
 
 ---
 

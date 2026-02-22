@@ -375,7 +375,7 @@ Organizations that build platforms capable of autonomous evolution today -- like
 - [Paradigm Shift](@/glossary/paradigm-shift.md) -- Fundamental changes in how problems are approached
 - [Autonomous Platforms](@/glossary/autonomous-platforms.md) -- Self-managing software infrastructure
 
-See the [Glossary index](@/glossary/_index.md) for the complete taxonomy of platform concepts.
+See the Glossary index for the complete taxonomy of platform concepts.
 
 ---
 

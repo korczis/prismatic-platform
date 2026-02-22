@@ -386,7 +386,7 @@ The most significant strategic risk for the Prismatic Platform is complexity gro
 
 - [Architecture](@/architecture/_index.md) - Platform architecture implementing the strategy
 - [Capabilities](@/capabilities/_index.md) - Capabilities delivered through strategic execution
-- [Glossary Index](@/glossary/_index.md) - Complete glossary of platform concepts
+- Glossary Index - Complete glossary of platform concepts
 - [Technologies](@/technologies/_index.md) - Technology stack chosen through strategic analysis
 
 ---

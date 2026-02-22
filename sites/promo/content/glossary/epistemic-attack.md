@@ -520,7 +520,7 @@ Epistemic attacks connect to the platform's security, intelligence, and epistemo
 
 ## See Also
 
-- [Glossary Index](@/glossary/_index.md) -- Complete glossary of Prismatic Platform terminology
+- Glossary Index -- Complete glossary of Prismatic Platform terminology
 - [Black Team](@/glossary/black-team.md) -- Theoretical threat modeling under maximum isolation
 - [Confidence Threshold](@/glossary/confidence-threshold.md) -- The minimum confidence required before acting on beliefs
 - [Provenance Mandatory](@/glossary/provenance-mandatory.md) -- The axiom requiring traceability for all beliefs

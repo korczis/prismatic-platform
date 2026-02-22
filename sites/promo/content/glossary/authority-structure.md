@@ -439,7 +439,7 @@ When a new agent is registered, the authority structure determines its placement
 - [Erlang Supervision Principles](https://www.erlang.org/doc/design_principles/sup_princ) -- OTP supervision design that influences the authority structure
 - [AIAD Standard Documentation](.aiad/README.md) -- complete AIAD framework specification
 - [Color-Team Security Operations](.aiad/agents/) -- agent definitions within the authority structure
-- [Glossary Index](@/glossary/_index.md) -- complete glossary of Prismatic Platform terminology
+- Glossary Index -- complete glossary of Prismatic Platform terminology
 
 ---
 

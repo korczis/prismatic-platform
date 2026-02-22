@@ -534,7 +534,7 @@ Deployment pipelines authenticate to the platform using short-lived, scoped API 
 - [RFC 7519: JSON Web Token](https://datatracker.ietf.org/doc/html/rfc7519) -- JWT specification
 - [RFC 6749: OAuth 2.0 Authorization Framework](https://datatracker.ietf.org/doc/html/rfc6749) -- OAuth2 specification
 - [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) -- security best practices
-- [Glossary Index](@/glossary/_index.md) -- complete glossary of Prismatic Platform terminology
+- Glossary Index -- complete glossary of Prismatic Platform terminology
 
 ---
 

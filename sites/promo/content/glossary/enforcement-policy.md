@@ -497,7 +497,7 @@ Enforcement policies connect to the broader quality and governance ecosystem:
 
 ## See Also
 
-- [Glossary Index](@/glossary/_index.md) -- Complete glossary of Prismatic Platform terminology
+- Glossary Index -- Complete glossary of Prismatic Platform terminology
 - [AIAD](@/glossary/aiad.md) -- The agent standard that includes enforcement specifications
 - [Autonomous Quality](@/glossary/autonomous-quality.md) -- Self-managing quality systems built on enforcement policies
 - [Credo](@/glossary/clean-run.md) -- Static analysis tool integrated into enforcement pipeline
