@@ -88,7 +88,8 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   """
   @spec put(term(), String.t() | atom(), list() | map(), list()) :: term()
   def put(_adapter, key, data, _opts \\ []) do
-    Telemetry.instrument_operation(:duckdb,
+    Telemetry.instrument_operation(
+      :duckdb,
       :put,
       %{key: key, size: byte_size(:erlang.term_to_binary(data))},
       fn ->
@@ -120,7 +121,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   """
   @spec get(term(), String.t() | atom(), list()) :: term()
   def get(_adapter, key, _opts \\ []) do
-    Telemetry.instrument_operation(:duckdb,:get, %{key: key}, fn ->
+    Telemetry.instrument_operation(:duckdb, :get, %{key: key}, fn ->
       case detect_key_type(key) do
         {:agent, name} ->
           get_agent(name)
@@ -148,7 +149,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   """
   @spec delete(term(), String.t() | atom(), list()) :: term()
   def delete(_adapter, key, _opts \\ []) do
-    Telemetry.instrument_operation(:duckdb,:delete, %{key: key}, fn ->
+    Telemetry.instrument_operation(:duckdb, :delete, %{key: key}, fn ->
       case detect_key_type(key) do
         {:agent, name} ->
           delete_agent(name)
@@ -222,7 +223,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   """
   @spec get_agent(String.t()) :: {:ok, term()} | {:error, term()}
   def get_agent(name) do
-    Telemetry.instrument_operation(:duckdb,:get_agent, name, fn ->
+    Telemetry.instrument_operation(:duckdb, :get_agent, name, fn ->
       case execute_duckdb_query("SELECT spec FROM agents WHERE name = ?", [name]) do
         {:ok, %{rows: [[spec]]}} -> {:ok, Jason.decode!(spec)}
         {:ok, %{rows: []}} -> {:error, :not_found}
@@ -244,7 +245,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   """
   @spec list_agents(list()) :: list()
   def list_agents(filters \\ []) do
-    Telemetry.instrument_operation(:duckdb,:list_agents, filters, fn ->
+    Telemetry.instrument_operation(:duckdb, :list_agents, filters, fn ->
       {where_clause, params} = build_where_clause(filters)
 
       sql = """
@@ -968,12 +969,15 @@ defmodule PrismaticStorage.Adapters.Duckdb do
               {:ok, conn} ->
                 Process.put(:duckdb_connection, {db, conn})
                 conn
+
               {:error, reason} ->
                 {:error, reason}
             end
+
           {:error, reason} ->
             {:error, reason}
         end
+
       {_db, conn} ->
         conn
     end
@@ -983,6 +987,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
     case get_connection() do
       {:error, reason} ->
         {:error, reason}
+
       conn ->
         case Duckdbex.query(conn, sql, params) do
           {:ok, ref} ->
@@ -991,19 +996,26 @@ defmodule PrismaticStorage.Adapters.Duckdb do
 
             # For DELETE/INSERT/UPDATE operations, check for affected rows
             sql_upper = String.trim(String.upcase(sql))
-            is_modification = String.starts_with?(sql_upper, "DELETE") or
-                             String.starts_with?(sql_upper, "INSERT") or
-                             String.starts_with?(sql_upper, "UPDATE") or
-                             String.starts_with?(sql_upper, "CREATE")
+
+            is_modification =
+              String.starts_with?(sql_upper, "DELETE") or
+                String.starts_with?(sql_upper, "INSERT") or
+                String.starts_with?(sql_upper, "UPDATE") or
+                String.starts_with?(sql_upper, "CREATE")
 
             if is_modification do
               # For modifications, num_rows represents affected rows
               # DuckDB returns empty rows for successful modifications
-              num_rows = if length(rows) == 0 and not String.starts_with?(sql_upper, "CREATE"), do: 1, else: length(rows)
+              num_rows =
+                if length(rows) == 0 and not String.starts_with?(sql_upper, "CREATE"),
+                  do: 1,
+                  else: length(rows)
+
               {:ok, %{num_rows: num_rows, rows: rows, columns: columns}}
             else
               {:ok, %{rows: rows, columns: columns}}
             end
+
           {:error, reason} ->
             {:error, reason}
         end
