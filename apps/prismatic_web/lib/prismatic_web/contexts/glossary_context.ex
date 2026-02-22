@@ -1,185 +1,119 @@
 defmodule PrismaticWeb.Contexts.GlossaryContext do
   @moduledoc """
-  Context module for glossary term operations.
+  Context module for glossary term operations backed by Meilisearch.
 
-  Provides CRUD operations for glossary terms with UI metadata.
-  This is the existing API that Academy will compose (no new Learn APIs).
+  Provides read-only operations for glossary terms indexed from
+  the promo site's 600+ markdown files via `Prismatic.Glossary.GlossaryIndexer`.
 
-  ## Architecture Compliance
-
-  - Standard Ecto context pattern
-  - Foundation for Academy content composition
-  - No Learn-specific logic (pure data operations)
-  - Integration with existing platform storage
+  All data is served from Meilisearch with full-text search, typo tolerance,
+  and faceted filtering. No PostgreSQL dependency.
   """
 
-  import Ecto.Query, warn: false
-
-  alias Prismatic.Repo
-  alias PrismaticWeb.Schemas.GlossaryTerm
+  alias Prismatic.Glossary.GlossaryIndexer
 
   @doc """
   Returns the list of glossary terms.
 
+  ## Options
+
+  - `:domain` - Filter by domain
+  - `:complexity` - Filter by complexity level
+  - `:limit` - Maximum results (default: 1000)
+
   ## Examples
 
       iex> list_glossary_terms()
-      [%GlossaryTerm{}, ...]
+      [%{"id" => "actor-model", "title" => "Actor Model", ...}, ...]
 
-      iex> list_glossary_terms(domain: "risk_analysis")
-      [%GlossaryTerm{domain: "risk_analysis"}, ...]
+      iex> list_glossary_terms(domain: "security")
+      [%{"domain" => "security", ...}, ...]
   """
-  @spec list_glossary_terms(keyword()) :: [GlossaryTerm.t()]
+  @spec list_glossary_terms(keyword()) :: [map()]
   def list_glossary_terms(opts \\ []) do
-    query = from(g in GlossaryTerm, order_by: [asc: g.title])
-
-    query
-    |> maybe_filter_by_domain(opts[:domain])
-    |> maybe_filter_by_complexity(opts[:complexity_level])
-    |> maybe_filter_by_academy(opts[:has_academy])
-    |> maybe_filter_by_labs(opts[:has_labs])
-    |> Repo.all()
+    case GlossaryIndexer.list_all(opts) do
+      {:ok, terms} -> atomize_terms(terms)
+      {:error, _} -> []
+    end
   end
 
   @doc """
-  Gets a single glossary term by ID.
+  Gets a single glossary term by ID (slug).
 
-  Raises `Ecto.NoResultsError` if the term does not exist.
+  Raises if the term does not exist.
 
   ## Examples
 
-      iex> get_glossary_term!(123)
-      %GlossaryTerm{}
-
-      iex> get_glossary_term!(456)
-      ** (Ecto.NoResultsError)
+      iex> get_glossary_term!("actor-model")
+      %{id: "actor-model", title: "Actor Model", ...}
   """
-  @spec get_glossary_term!(binary()) :: GlossaryTerm.t()
-  def get_glossary_term!(id), do: Repo.get!(GlossaryTerm, id)
+  @spec get_glossary_term!(String.t()) :: map()
+  def get_glossary_term!(id) do
+    case GlossaryIndexer.get_by_slug(id) do
+      {:ok, term} -> atomize_term(term)
+      {:error, _} -> raise "Glossary term not found: #{id}"
+    end
+  end
 
   @doc """
   Gets a single glossary term by slug.
 
   ## Examples
 
-      iex> get_glossary_term_by_slug("bifurcation")
-      {:ok, %GlossaryTerm{}}
+      iex> get_glossary_term_by_slug("actor-model")
+      {:ok, %{id: "actor-model", ...}}
 
       iex> get_glossary_term_by_slug("nonexistent")
       {:error, :not_found}
   """
-  @spec get_glossary_term_by_slug(String.t()) :: {:ok, GlossaryTerm.t()} | {:error, :not_found}
+  @spec get_glossary_term_by_slug(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_glossary_term_by_slug(slug) do
-    case Repo.get_by(GlossaryTerm, slug: slug) do
-      nil -> {:error, :not_found}
-      term -> {:ok, term}
+    case GlossaryIndexer.get_by_slug(slug) do
+      {:ok, term} -> {:ok, atomize_term(term)}
+      {:error, :not_found} -> {:error, :not_found}
+      {:error, _} -> {:error, :not_found}
     end
   end
 
   @doc """
-  Creates a glossary term.
+  Search glossary terms by text using Meilisearch full-text search.
+
+  Supports typo tolerance, relevance ranking, and highlighting.
 
   ## Examples
 
-      iex> create_glossary_term(%{field: value})
-      {:ok, %GlossaryTerm{}}
-
-      iex> create_glossary_term(%{field: bad_value})
-      {:error, %Ecto.Changeset{}}
+      iex> search_glossary_terms("actor model")
+      [%{title: "Actor Model", ...}, ...]
   """
-  @spec create_glossary_term(map()) :: {:ok, GlossaryTerm.t()} | {:error, Ecto.Changeset.t()}
-  def create_glossary_term(attrs \\ %{}) do
-    %GlossaryTerm{}
-    |> GlossaryTerm.changeset(attrs)
-    |> Repo.insert()
-  end
-
-  @doc """
-  Updates a glossary term.
-
-  ## Examples
-
-      iex> update_glossary_term(term, %{field: new_value})
-      {:ok, %GlossaryTerm{}}
-
-      iex> update_glossary_term(term, %{field: bad_value})
-      {:error, %Ecto.Changeset{}}
-  """
-  @spec update_glossary_term(GlossaryTerm.t(), map()) ::
-          {:ok, GlossaryTerm.t()} | {:error, Ecto.Changeset.t()}
-  def update_glossary_term(%GlossaryTerm{} = term, attrs) do
-    term
-    |> GlossaryTerm.changeset(attrs)
-    |> Repo.update()
-  end
-
-  @doc """
-  Deletes a glossary term.
-
-  ## Examples
-
-      iex> delete_glossary_term(term)
-      {:ok, %GlossaryTerm{}}
-
-      iex> delete_glossary_term(term)
-      {:error, %Ecto.Changeset{}}
-  """
-  @spec delete_glossary_term(GlossaryTerm.t()) ::
-          {:ok, GlossaryTerm.t()} | {:error, Ecto.Changeset.t()}
-  def delete_glossary_term(%GlossaryTerm{} = term) do
-    Repo.delete(term)
-  end
-
-  @doc """
-  Returns an `%Ecto.Changeset{}` for tracking term changes.
-
-  ## Examples
-
-      iex> change_glossary_term(term)
-      %Ecto.Changeset{data: %GlossaryTerm{}}
-  """
-  @spec change_glossary_term(GlossaryTerm.t(), map()) :: Ecto.Changeset.t()
-  def change_glossary_term(%GlossaryTerm{} = term, attrs \\ %{}) do
-    GlossaryTerm.changeset(term, attrs)
-  end
-
-  @doc """
-  Search glossary terms by text.
-
-  ## Examples
-
-      iex> search_glossary_terms("risk")
-      [%GlossaryTerm{title: "Risk Scoring"}, ...]
-  """
-  @spec search_glossary_terms(String.t()) :: [GlossaryTerm.t()]
+  @spec search_glossary_terms(String.t()) :: [map()]
   def search_glossary_terms(search_text) when is_binary(search_text) and search_text != "" do
-    search_pattern = "%#{String.downcase(search_text)}%"
-
-    Repo.all(
-      from(g in GlossaryTerm,
-        where:
-          ilike(g.title, ^search_pattern) or ilike(g.definition, ^search_pattern) or ilike(g.slug, ^search_pattern) or
-            fragment("? && ?", g.tags, [^String.downcase(search_text)]),
-        order_by: [desc: fragment("similarity(?, ?)", g.title, ^search_text), asc: g.title]
-      )
-    )
+    case GlossaryIndexer.search(search_text, limit: 100) do
+      {:ok, results} -> atomize_terms(results)
+      {:error, _} -> []
+    end
   end
 
   def search_glossary_terms(_), do: []
 
   @doc """
-  Get related terms for a given term.
+  Get related terms for a given term slug.
 
   ## Examples
 
-      iex> get_related_terms("bifurcation")
-      [%GlossaryTerm{}, ...]
+      iex> get_related_terms("actor-model")
+      [%{id: "genserver", ...}, ...]
   """
-  @spec get_related_terms(String.t()) :: [GlossaryTerm.t()]
+  @spec get_related_terms(String.t()) :: [map()]
   def get_related_terms(slug) do
     case get_glossary_term_by_slug(slug) do
-      {:ok, %GlossaryTerm{related_terms: related_slugs}} when is_list(related_slugs) ->
-        Repo.all(from(g in GlossaryTerm, where: g.slug in ^related_slugs, order_by: [asc: g.title]))
+      {:ok, %{related_terms: related_slugs}} when is_list(related_slugs) ->
+        related_slugs
+        |> Enum.map(fn related_slug ->
+          case GlossaryIndexer.get_by_slug(related_slug) do
+            {:ok, term} -> atomize_term(term)
+            _ -> nil
+          end
+        end)
+        |> Enum.reject(&is_nil/1)
 
       _ ->
         []
@@ -191,44 +125,16 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
 
   ## Examples
 
-      iex> get_terms_by_domain("risk_analysis")
-      [%GlossaryTerm{}, ...]
+      iex> get_terms_by_domain("security")
+      [%{domain: "security", ...}, ...]
   """
-  @spec get_terms_by_domain(String.t()) :: [GlossaryTerm.t()]
+  @spec get_terms_by_domain(String.t()) :: [map()]
   def get_terms_by_domain(domain) when is_binary(domain) do
-    Repo.all(from(g in GlossaryTerm, where: g.domain == ^domain, order_by: [asc: g.complexity_level, asc: g.title]))
+    list_glossary_terms(domain: domain)
   end
 
   @doc """
-  Get terms with Academy content.
-
-  ## Examples
-
-      iex> get_terms_with_academy()
-      [%GlossaryTerm{}, ...]
-  """
-  @spec get_terms_with_academy() :: [GlossaryTerm.t()]
-  def get_terms_with_academy do
-    Repo.all(
-      from(g in GlossaryTerm, where: fragment("?->>'has_academy' = 'true'", g.ui_config), order_by: [asc: g.title])
-    )
-  end
-
-  @doc """
-  Get terms with Labs integration.
-
-  ## Examples
-
-      iex> get_terms_with_labs()
-      [%GlossaryTerm{}, ...]
-  """
-  @spec get_terms_with_labs() :: [GlossaryTerm.t()]
-  def get_terms_with_labs do
-    Repo.all(from(g in GlossaryTerm, where: fragment("?->>'has_labs' = 'true'", g.ui_config), order_by: [asc: g.title]))
-  end
-
-  @doc """
-  Seed the database with initial glossary terms.
+  Trigger glossary term indexing from promo site files.
 
   ## Examples
 
@@ -237,40 +143,72 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
   """
   @spec seed_glossary_terms() :: :ok
   def seed_glossary_terms do
-    terms = GlossaryTerm.seed_data()
-
-    Enum.each(terms, fn term_attrs ->
-      case get_glossary_term_by_slug(term_attrs.slug) do
-        {:error, :not_found} ->
-          create_glossary_term(term_attrs)
-
-        {:ok, existing_term} ->
-          update_glossary_term(existing_term, term_attrs)
-      end
-    end)
-
+    GlossaryIndexer.load_all_terms(force_reload: true)
     :ok
   end
 
-  # Private filter functions
+  @doc """
+  Returns the total count of indexed glossary terms.
+  """
+  @spec term_count() :: non_neg_integer()
+  def term_count do
+    case GlossaryIndexer.count() do
+      {:ok, count} -> count
+      _ -> 0
+    end
+  end
 
-  defp maybe_filter_by_domain(query, nil), do: query
-  defp maybe_filter_by_domain(query, domain), do: where(query, [g], g.domain == ^domain)
+  # ---------------------------------------------------------------------------
+  # Private: Atomize keys for LiveView compatibility
+  # ---------------------------------------------------------------------------
 
-  defp maybe_filter_by_complexity(query, nil), do: query
+  @spec atomize_terms([map()]) :: [map()]
+  defp atomize_terms(terms) when is_list(terms) do
+    Enum.map(terms, &atomize_term/1)
+  end
 
-  defp maybe_filter_by_complexity(query, level), do: where(query, [g], g.complexity_level == ^level)
+  @spec atomize_term(map()) :: map()
+  defp atomize_term(term) when is_map(term) do
+    %{
+      id: get_string(term, "id"),
+      title: get_string(term, "title"),
+      description: get_string(term, "description"),
+      content: get_string(term, "content"),
+      category: get_string(term, "category"),
+      domain: get_string(term, "domain"),
+      complexity: get_string(term, "complexity"),
+      stability: get_string(term, "stability"),
+      tags: get_list(term, "tags"),
+      related_terms: get_list(term, "related_terms"),
+      weight: get_value(term, "weight", 50),
+      date_created: get_string(term, "date_created"),
+      date_updated: get_string(term, "date_updated"),
+      beam_related: get_value(term, "beam_related", false),
+      security_relevant: get_value(term, "security_relevant", false),
+      content_length: get_value(term, "content_length", 0),
+      indexed_at: get_string(term, "indexed_at")
+    }
+  end
 
-  defp maybe_filter_by_academy(query, nil), do: query
+  defp get_string(map, key) do
+    Map.get(map, key) || Map.get(map, String.to_existing_atom(key), "")
+  rescue
+    ArgumentError -> Map.get(map, key, "")
+  end
 
-  defp maybe_filter_by_academy(query, true), do: where(query, [g], fragment("?->>'has_academy' = 'true'", g.ui_config))
+  defp get_list(map, key) do
+    val = Map.get(map, key) || Map.get(map, String.to_existing_atom(key), [])
 
-  defp maybe_filter_by_academy(query, false),
-    do: where(query, [g], fragment("?->>'has_academy' != 'true'", g.ui_config))
+    if is_list(val), do: val, else: []
+  rescue
+    ArgumentError ->
+      val = Map.get(map, key, [])
+      if is_list(val), do: val, else: []
+  end
 
-  defp maybe_filter_by_labs(query, nil), do: query
-
-  defp maybe_filter_by_labs(query, true), do: where(query, [g], fragment("?->>'has_labs' = 'true'", g.ui_config))
-
-  defp maybe_filter_by_labs(query, false), do: where(query, [g], fragment("?->>'has_labs' != 'true'", g.ui_config))
+  defp get_value(map, key, default) do
+    Map.get(map, key) || Map.get(map, String.to_existing_atom(key), default)
+  rescue
+    ArgumentError -> Map.get(map, key, default)
+  end
 end

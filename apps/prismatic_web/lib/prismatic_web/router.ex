@@ -225,10 +225,9 @@ defmodule PrismaticWeb.Router do
       # Visitor Intelligence Demo - specific routes MUST come before wildcard /labs/:id
       live "/labs/visitor-intelligence/demo", Labs.VisitorIntelligenceDemoLive, :index
       live "/labs/visitor-intelligence/detail/:visitor_id", Labs.VisitorIntelligenceDetailLive, :show
-      # Temporarily disabled - incomplete implementation
-      # live "/labs/glossary", Lab.GlossaryLive, :index
-      # live "/labs/glossary/:tab", Lab.GlossaryLive, :tab
-      # live "/labs/glossary/:tab/:term_id", Lab.GlossaryLive, :term_detail
+      live "/labs/glossary", Lab.GlossaryLive, :index
+      live "/labs/glossary/:tab", Lab.GlossaryLive, :tab
+      live "/labs/glossary/:tab/:term_id", Lab.GlossaryLive, :term_detail
       live "/labs/executor", Labs.ExecutorLive, :index
       live "/labs/new", Labs.NewLive, :new
       live "/labs/:id", Labs.ShowLive, :show
@@ -1452,8 +1451,6 @@ defmodule PrismaticWeb.Router do
     # Glossary API (Foundation for Academy content composition)
     # NO Learn-specific endpoints - pure glossary operations only
     get "/glossary", GlossaryController, :index
-    get "/glossary/academy", GlossaryController, :academy_terms
-    get "/glossary/labs", GlossaryController, :labs_terms
     get "/glossary/domain/:domain", GlossaryController, :by_domain
     get "/glossary/:slug", GlossaryController, :show
     get "/glossary/:slug/related", GlossaryController, :related
