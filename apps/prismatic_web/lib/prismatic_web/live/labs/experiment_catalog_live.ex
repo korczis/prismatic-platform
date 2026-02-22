@@ -163,18 +163,20 @@ defmodule PrismaticWeb.Labs.ExperimentCatalogLive do
   end
 
   defp filter_experiments_by_category(experiments, "all"), do: experiments
+
   defp filter_experiments_by_category(experiments, category) do
     Enum.filter(experiments, fn exp -> exp.category == category end)
   end
 
   defp search_experiments(experiments, ""), do: experiments
+
   defp search_experiments(experiments, query) do
     query_lower = String.downcase(query)
 
     Enum.filter(experiments, fn exp ->
       String.contains?(String.downcase(exp.title), query_lower) or
-      String.contains?(String.downcase(exp.short_description), query_lower) or
-      Enum.any?(exp.tags, fn tag -> String.contains?(String.downcase(tag), query_lower) end)
+        String.contains?(String.downcase(exp.short_description), query_lower) or
+        Enum.any?(exp.tags, fn tag -> String.contains?(String.downcase(tag), query_lower) end)
     end)
   end
 

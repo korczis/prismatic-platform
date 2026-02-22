@@ -15,11 +15,12 @@ defmodule PrismaticWeb.PromptLibraryResultLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias Prismatic.Prompts.PromptRun
   alias Prismatic.Repo
 
   @impl true
-  @spec mount(map(), map(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
+  @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
   def mount(%{"prompt_id" => prompt_id, "run_id" => run_id}, _session, socket) do
     case load_run(run_id) do
       {:ok, run} ->
@@ -47,7 +48,7 @@ defmodule PrismaticWeb.PromptLibraryResultLive do
   end
 
   @impl true
-  @spec render(Phoenix.LiveView.Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
+  @spec render(Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-gray-950 min-h-screen">
@@ -163,7 +164,10 @@ defmodule PrismaticWeb.PromptLibraryResultLive do
 
           <%!-- Actions --%>
           <div class="flex gap-3">
-            <.link navigate={~p"/hub/prompts"} class="px-4 py-2 text-sm font-medium text-gray-400 hover:text-white border border-white/10 rounded-lg transition-colors">
+            <.link
+              navigate={~p"/hub/prompts"}
+              class="px-4 py-2 text-sm font-medium text-gray-400 hover:text-white border border-white/10 rounded-lg transition-colors"
+            >
               Back to Library
             </.link>
           </div>

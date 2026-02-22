@@ -16,9 +16,11 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.Contexts.PromptLibraryContext
-  alias Prismatic.Prompts.{PromptQueue, PromptRun}
+  alias Phoenix.LiveView.Socket
+  alias Prismatic.Prompts.PromptQueue
+  alias Prismatic.Prompts.PromptRun
   alias Prismatic.Repo
+  alias PrismaticWeb.Contexts.PromptLibraryContext
 
   require Logger
 
@@ -49,7 +51,7 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
   }
 
   @impl true
-  @spec mount(map(), map(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
+  @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
   def mount(%{"prompt_id" => prompt_id}, _session, socket) do
     case PromptLibraryContext.get_prompt_by_slug(prompt_id) do
       {:ok, prompt} ->
@@ -93,7 +95,7 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
   end
 
   @impl true
-  @spec render(Phoenix.LiveView.Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
+  @spec render(Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-gray-950 min-h-screen">
@@ -197,8 +199,7 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
                 <span class="animate-spin w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full"></span>
                 Running...
               <% else %>
-                <.icon name="hero-play" class="w-4 h-4" />
-                Run Prompt
+                <.icon name="hero-play" class="w-4 h-4" /> Run Prompt
               <% end %>
             </button>
             <button
@@ -242,14 +243,17 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
                   navigate={~p"/hub/prompts/#{@prompt.id}/runs/#{@run_id}"}
                   class="text-sm text-indigo-400 hover:text-indigo-300 flex items-center gap-1 transition-colors"
                 >
-                  <.icon name="hero-share" class="w-4 h-4" />
-                  Share Result
+                  <.icon name="hero-share" class="w-4 h-4" /> Share Result
                 </.link>
               <% end %>
             </div>
 
             <%!-- Output Area --%>
-            <div id="prompt-output" phx-hook="ScrollToBottom" class="flex-1 p-4 bg-gray-900/50 rounded-lg border border-white/5 overflow-y-auto max-h-[600px] min-h-[300px]">
+            <div
+              id="prompt-output"
+              phx-hook="ScrollToBottom"
+              class="flex-1 p-4 bg-gray-900/50 rounded-lg border border-white/5 overflow-y-auto max-h-[600px] min-h-[300px]"
+            >
               <%= cond do %>
                 <% @error -> %>
                   <div class="flex items-start gap-3">
@@ -309,8 +313,8 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
   # ---------------------------------------------------------------------------
 
   @impl true
-  @spec handle_event(String.t(), map(), Phoenix.LiveView.Socket.t()) ::
-          {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_event(String.t(), map(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_event("update_variables", %{"var" => vars}, socket) do
     variable_values = Map.merge(socket.assigns.variable_values, vars)
     resolved = resolve_prompt(socket.assigns.prompt.content, variable_values)
@@ -369,7 +373,7 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
         resolved_prompt: resolved,
         params_used: socket.assigns.variable_values,
         status: "running",
-        started_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        started_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Try to enqueue via PromptQueue, or execute directly
@@ -398,7 +402,7 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
   end
 
   @impl true
-  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_info(term(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_info({:prompt_chunk, chunk}, socket) do
     output = socket.assigns.output <> chunk
 

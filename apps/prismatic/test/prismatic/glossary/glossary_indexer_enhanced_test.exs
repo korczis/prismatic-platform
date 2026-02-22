@@ -239,6 +239,7 @@ defmodule Prismatic.Glossary.GlossaryIndexerEnhancedTest do
         {:error, _} ->
           # Expected in test environment
           :ok
+
         {:ok, term} ->
           assert Map.has_key?(term, "word_count")
           assert Map.has_key?(term, "reading_time_minutes")
@@ -261,7 +262,8 @@ defmodule Prismatic.Glossary.GlossaryIndexerEnhancedTest do
 
       case result do
         {:ok, _stats} -> :ok
-        {:error, _reason} -> :ok  # Expected in test environment
+        # Expected in test environment
+        {:error, _reason} -> :ok
       end
     end
 
@@ -271,20 +273,23 @@ defmodule Prismatic.Glossary.GlossaryIndexerEnhancedTest do
 
       case result do
         {:ok, _results} -> :ok
-        {:error, _reason} -> :ok  # Expected in test environment
+        # Expected in test environment
+        {:error, _reason} -> :ok
       end
     end
 
     test "enhanced search function works" do
       # Test with caching disabled
-      result = GlossaryIndexer.search_enhanced("test query",
-        limit: 10,
-        use_cache: false
-      )
+      result =
+        GlossaryIndexer.search_enhanced("test query",
+          limit: 10,
+          use_cache: false
+        )
 
       case result do
         {:ok, _results} -> :ok
-        {:error, _reason} -> :ok  # Expected in test environment
+        # Expected in test environment
+        {:error, _reason} -> :ok
       end
     end
   end

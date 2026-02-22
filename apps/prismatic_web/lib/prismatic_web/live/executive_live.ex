@@ -60,7 +60,8 @@ defmodule PrismaticWeb.ExecutiveLive do
         id: "ai-governance",
         title: "AI Governance & Compliance",
         subtitle: "Enterprise AI Risk Control",
-        description: "Comprehensive AI governance framework ensuring regulatory compliance, audit readiness, and enterprise risk mitigation across all AI operations.",
+        description:
+          "Comprehensive AI governance framework ensuring regulatory compliance, audit readiness, and enterprise risk mitigation across all AI operations.",
         icon: "shield-check",
         gradient: "from-blue-600 to-blue-800",
         hover_gradient: "from-blue-700 to-blue-900",
@@ -83,7 +84,8 @@ defmodule PrismaticWeb.ExecutiveLive do
         id: "security-perimeter",
         title: "External Attack Surface Management",
         subtitle: "Enterprise Security Ratings",
-        description: "Comprehensive EASM solution providing A-F security ratings, asset discovery, and compliance assessment competing with BitSight and SecurityScorecard.",
+        description:
+          "Comprehensive EASM solution providing A-F security ratings, asset discovery, and compliance assessment competing with BitSight and SecurityScorecard.",
         icon: "shield-exclamation",
         gradient: "from-red-600 to-red-800",
         hover_gradient: "from-red-700 to-red-900",
@@ -106,7 +108,8 @@ defmodule PrismaticWeb.ExecutiveLive do
         id: "business-intelligence",
         title: "Strategic Business Intelligence",
         subtitle: "Data-Driven Decision Making",
-        description: "Advanced analytics and intelligence gathering across 120+ OSINT sources providing competitive intelligence and market insights.",
+        description:
+          "Advanced analytics and intelligence gathering across 120+ OSINT sources providing competitive intelligence and market insights.",
         icon: "chart-bar",
         gradient: "from-emerald-600 to-emerald-800",
         hover_gradient: "from-emerald-700 to-emerald-900",
@@ -129,7 +132,8 @@ defmodule PrismaticWeb.ExecutiveLive do
         id: "due-diligence",
         title: "Corporate Due Diligence Engine",
         subtitle: "M&A and Investment Analysis",
-        description: "Comprehensive due diligence platform for M&A transactions, investment analysis, and corporate risk assessment with Czech registry integration.",
+        description:
+          "Comprehensive due diligence platform for M&A transactions, investment analysis, and corporate risk assessment with Czech registry integration.",
         icon: "building-office",
         gradient: "from-purple-600 to-purple-800",
         hover_gradient: "from-purple-700 to-purple-900",
@@ -152,7 +156,8 @@ defmodule PrismaticWeb.ExecutiveLive do
         id: "visitor-intelligence",
         title: "Visitor Intelligence Platform",
         subtitle: "B2B Lead Generation & Analytics",
-        description: "Advanced visitor tracking and lead generation platform providing real-time intelligence on website visitors and prospects.",
+        description:
+          "Advanced visitor tracking and lead generation platform providing real-time intelligence on website visitors and prospects.",
         icon: "users",
         gradient: "from-orange-600 to-orange-800",
         hover_gradient: "from-orange-700 to-orange-900",
@@ -175,7 +180,8 @@ defmodule PrismaticWeb.ExecutiveLive do
         id: "automation-platform",
         title: "AI Agent Automation Platform",
         subtitle: "Operational Excellence Through AI",
-        description: "Enterprise AI agent platform with 530+ specialized agents for process automation, decision support, and operational excellence.",
+        description:
+          "Enterprise AI agent platform with 530+ specialized agents for process automation, decision support, and operational excellence.",
         icon: "cpu-chip",
         gradient: "from-indigo-600 to-indigo-800",
         hover_gradient: "from-indigo-700 to-indigo-900",
@@ -198,7 +204,8 @@ defmodule PrismaticWeb.ExecutiveLive do
         id: "compliance-framework",
         title: "Regulatory Compliance Engine",
         subtitle: "Multi-Jurisdiction Compliance",
-        description: "Comprehensive compliance management across EU regulations including NIS2, AI Act, GDPR with automated monitoring and reporting.",
+        description:
+          "Comprehensive compliance management across EU regulations including NIS2, AI Act, GDPR with automated monitoring and reporting.",
         icon: "scale",
         gradient: "from-teal-600 to-teal-800",
         hover_gradient: "from-teal-700 to-teal-900",
@@ -221,7 +228,8 @@ defmodule PrismaticWeb.ExecutiveLive do
         id: "enterprise-api",
         title: "Enterprise API Gateway",
         subtitle: "Integration Hub for Enterprise",
-        description: "Auto-introspecting REST API gateway providing seamless integration with enterprise systems and third-party services.",
+        description:
+          "Auto-introspecting REST API gateway providing seamless integration with enterprise systems and third-party services.",
         icon: "globe-alt",
         gradient: "from-cyan-600 to-cyan-800",
         hover_gradient: "from-cyan-700 to-cyan-900",
@@ -242,5 +250,4 @@ defmodule PrismaticWeb.ExecutiveLive do
       }
     ]
   end
-
 end

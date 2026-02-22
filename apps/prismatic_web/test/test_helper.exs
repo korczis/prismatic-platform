@@ -1,3 +1,10 @@
+alias PrismaticWeb.SdkPlaygroundMocks.ApiClientBehavior
+alias PrismaticWeb.SdkPlaygroundMocks.AuthManagerBehavior
+alias PrismaticWeb.SdkPlaygroundMocks.CircuitBreakerMonitorBehavior
+alias PrismaticWeb.SdkPlaygroundMocks.CodeGeneratorBehavior
+alias PrismaticWeb.SdkPlaygroundMocks.ErrorAnalyzerBehavior
+alias PrismaticWeb.SdkPlaygroundMocks.PerformanceTrackerBehavior
+alias PrismaticWeb.SdkPlaygroundMocks.WebSocketManagerBehavior
 # SDK Playground behavior definitions for Mox mocking
 defmodule PrismaticWeb.SdkPlaygroundMocks.ApiClientBehavior do
   @moduledoc false
@@ -57,14 +64,6 @@ defmodule PrismaticWeb.SdkPlaygroundMocks.ErrorAnalyzerBehavior do
   @callback build_error_patterns() :: map()
   @callback extract_insights(list(map())) :: map()
 end
-
-alias PrismaticWeb.SdkPlaygroundMocks.ApiClientBehavior
-alias PrismaticWeb.SdkPlaygroundMocks.AuthManagerBehavior
-alias PrismaticWeb.SdkPlaygroundMocks.CircuitBreakerMonitorBehavior
-alias PrismaticWeb.SdkPlaygroundMocks.CodeGeneratorBehavior
-alias PrismaticWeb.SdkPlaygroundMocks.ErrorAnalyzerBehavior
-alias PrismaticWeb.SdkPlaygroundMocks.PerformanceTrackerBehavior
-alias PrismaticWeb.SdkPlaygroundMocks.WebSocketManagerBehavior
 
 # Start applications to ensure Repos and GenServers are available
 IO.puts("Starting :prismatic_claude application...")

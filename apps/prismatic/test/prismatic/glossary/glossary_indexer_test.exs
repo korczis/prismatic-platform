@@ -19,7 +19,9 @@ defmodule Prismatic.Glossary.GlossaryIndexerTest do
 
   describe "load_all_terms/1 with temp files" do
     setup do
-      tmp_dir = Path.join(System.tmp_dir!(), "glossary_test_#{System.unique_integer([:positive])}")
+      tmp_dir =
+        Path.join(System.tmp_dir!(), "glossary_test_#{System.unique_integer([:positive])}")
+
       File.mkdir_p!(tmp_dir)
 
       on_exit(fn -> File.rm_rf!(tmp_dir) end)
@@ -510,7 +512,9 @@ defmodule Prismatic.Glossary.GlossaryIndexerTest do
 
     @tag :meilisearch
     test "force_reload re-indexes even if already loaded" do
-      tmp_dir = Path.join(System.tmp_dir!(), "glossary_force_#{System.unique_integer([:positive])}")
+      tmp_dir =
+        Path.join(System.tmp_dir!(), "glossary_force_#{System.unique_integer([:positive])}")
+
       File.mkdir_p!(tmp_dir)
 
       File.write!(Path.join(tmp_dir, "force-test.md"), """

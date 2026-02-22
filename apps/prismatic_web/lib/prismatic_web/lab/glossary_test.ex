@@ -15,8 +15,9 @@ defmodule PrismaticWeb.Lab.GlossaryTest do
   Integration: Trinity Gate compliant, NABLA axiom verified
   """
 
-  require Logger
   alias PrismaticWeb.Lab.GlossaryParser
+
+  require Logger
 
   @promo_content_path "sites/promo/content/glossary"
   @quality_thresholds %{
@@ -32,20 +33,21 @@ defmodule PrismaticWeb.Lab.GlossaryTest do
   """
   @spec get_glossary_statistics() :: map()
   def get_glossary_statistics do
-    with {:ok, terms} <- load_all_terms() do
-      %{
-        total_terms: length(terms),
-        total_categories: count_unique_categories(terms),
-        total_cross_refs: count_total_cross_references(terms),
-        avg_quality_score: calculate_average_quality_score(terms),
-        domains_covered: count_unique_domains(terms),
-        beam_related_count: count_beam_related_terms(terms),
-        security_relevant_count: count_security_relevant_terms(terms),
-        complexity_distribution: calculate_complexity_distribution(terms),
-        content_health: analyze_content_health(terms),
-        last_updated: get_last_update_time()
-      }
-    else
+    case load_all_terms() do
+      {:ok, terms} ->
+        %{
+          total_terms: length(terms),
+          total_categories: count_unique_categories(terms),
+          total_cross_refs: count_total_cross_references(terms),
+          avg_quality_score: calculate_average_quality_score(terms),
+          domains_covered: count_unique_domains(terms),
+          beam_related_count: count_beam_related_terms(terms),
+          security_relevant_count: count_security_relevant_terms(terms),
+          complexity_distribution: calculate_complexity_distribution(terms),
+          content_health: analyze_content_health(terms),
+          last_updated: get_last_update_time()
+        }
+
       {:error, reason} ->
         Logger.error("Failed to get glossary statistics: #{inspect(reason)}")
         get_default_statistics()
@@ -60,26 +62,30 @@ defmodule PrismaticWeb.Lab.GlossaryTest do
   def search_terms(query, filters) do
     start_time = System.monotonic_time(:microsecond)
 
-    with {:ok, terms} <- load_all_terms() do
-      filtered_terms =
-        terms
-        |> apply_text_search(query)
-        |> apply_filters(filters)
-        |> sort_by_relevance(query)
-        |> Enum.take(100) # Limit results for performance
+    case load_all_terms() do
+      {:ok, terms} ->
+        filtered_terms =
+          terms
+          |> apply_text_search(query)
+          |> apply_filters(filters)
+          |> sort_by_relevance(query)
+          # Limit results for performance
+          |> Enum.take(100)
 
-      end_time = System.monotonic_time(:microsecond)
-      search_time = (end_time - start_time) / 1000 # Convert to milliseconds
+        end_time = System.monotonic_time(:microsecond)
+        # Convert to milliseconds
+        search_time = (end_time - start_time) / 1000
 
-      {:ok, %{
-        terms: filtered_terms,
-        total_count: length(filtered_terms),
-        search_time_ms: Float.round(search_time, 2),
-        query: query,
-        filters: filters,
-        performance: analyze_search_performance(search_time, length(filtered_terms))
-      }}
-    else
+        {:ok,
+         %{
+           terms: filtered_terms,
+           total_count: length(filtered_terms),
+           search_time_ms: Float.round(search_time, 2),
+           query: query,
+           filters: filters,
+           performance: analyze_search_performance(search_time, length(filtered_terms))
+         }}
+
       {:error, reason} ->
         {:error, "Search failed: #{reason}"}
     end
@@ -95,7 +101,6 @@ defmodule PrismaticWeb.Lab.GlossaryTest do
 
     with {:ok, term} <- load_term(term_id),
          {:ok, all_terms} <- load_all_terms() do
-
       term_ids = MapSet.new(all_terms, & &1.id)
 
       results = %{
@@ -130,12 +135,14 @@ defmodule PrismaticWeb.Lab.GlossaryTest do
     terms_to_analyze =
       if selected_terms == [] do
         # Get random sample if no terms selected
-        with {:ok, all_terms} <- load_all_terms() do
-          all_terms
-          |> Enum.shuffle()
-          |> Enum.take(batch_size)
-        else
-          _ -> []
+        case load_all_terms() do
+          {:ok, all_terms} ->
+            all_terms
+            |> Enum.shuffle()
+            |> Enum.take(batch_size)
+
+          _ ->
+            []
         end
       else
         selected_terms
@@ -156,14 +163,15 @@ defmodule PrismaticWeb.Lab.GlossaryTest do
     end_time = System.monotonic_time(:microsecond)
     analysis_time = (end_time - start_time) / 1000
 
-    {:ok, %{
-      analyzed_terms: length(terms_to_analyze),
-      metrics: quality_results,
-      individual_scores: Enum.map(terms_to_analyze, &get_individual_quality_score/1),
-      analysis_time_ms: Float.round(analysis_time, 2),
-      recommendations: generate_quality_recommendations(quality_results),
-      trend_analysis: analyze_quality_trends(terms_to_analyze)
-    }}
+    {:ok,
+     %{
+       analyzed_terms: length(terms_to_analyze),
+       metrics: quality_results,
+       individual_scores: Enum.map(terms_to_analyze, &get_individual_quality_score/1),
+       analysis_time_ms: Float.round(analysis_time, 2),
+       recommendations: generate_quality_recommendations(quality_results),
+       trend_analysis: analyze_quality_trends(terms_to_analyze)
+     }}
   end
 
   @doc """
@@ -174,33 +182,35 @@ defmodule PrismaticWeb.Lab.GlossaryTest do
   def analyze_term_network do
     start_time = System.monotonic_time(:microsecond)
 
-    with {:ok, terms} <- load_all_terms() do
-      # Build network graph
-      nodes = build_network_nodes(terms)
-      links = build_network_links(terms)
+    case load_all_terms() do
+      {:ok, terms} ->
+        # Build network graph
+        nodes = build_network_nodes(terms)
+        links = build_network_links(terms)
 
-      # Calculate network metrics
-      network_metrics = calculate_network_metrics(nodes, links)
-      clusters = detect_clusters(nodes, links)
-      central_nodes = find_central_nodes(nodes, links)
-      isolated_nodes = find_isolated_nodes(nodes, links)
+        # Calculate network metrics
+        network_metrics = calculate_network_metrics(nodes, links)
+        clusters = detect_clusters(nodes, links)
+        central_nodes = find_central_nodes(nodes, links)
+        isolated_nodes = find_isolated_nodes(nodes, links)
 
-      end_time = System.monotonic_time(:microsecond)
-      analysis_time = (end_time - start_time) / 1000
+        end_time = System.monotonic_time(:microsecond)
+        analysis_time = (end_time - start_time) / 1000
 
-      {:ok, %{
-        nodes: nodes,
-        links: links,
-        metrics: network_metrics,
-        clusters: clusters,
-        central_nodes: central_nodes,
-        isolated_nodes: isolated_nodes,
-        cluster_count: length(clusters),
-        isolated_count: length(isolated_nodes),
-        analysis_time_ms: Float.round(analysis_time, 2),
-        recommendations: generate_network_recommendations(network_metrics)
-      }}
-    else
+        {:ok,
+         %{
+           nodes: nodes,
+           links: links,
+           metrics: network_metrics,
+           clusters: clusters,
+           central_nodes: central_nodes,
+           isolated_nodes: isolated_nodes,
+           cluster_count: length(clusters),
+           isolated_count: length(isolated_nodes),
+           analysis_time_ms: Float.round(analysis_time, 2),
+           recommendations: generate_network_recommendations(network_metrics)
+         }}
+
       {:error, reason} ->
         {:error, "Network analysis failed: #{reason}"}
     end
@@ -225,13 +235,14 @@ defmodule PrismaticWeb.Lab.GlossaryTest do
     # Compile overall performance score
     performance_score = calculate_overall_performance_score(benchmarks)
 
-    {:ok, %{
-      benchmarks: benchmarks,
-      overall_score: performance_score,
-      recommendations: generate_performance_recommendations(benchmarks),
-      system_health: assess_system_health(benchmarks),
-      timestamp: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       benchmarks: benchmarks,
+       overall_score: performance_score,
+       recommendations: generate_performance_recommendations(benchmarks),
+       system_health: assess_system_health(benchmarks),
+       timestamp: DateTime.utc_now()
+     }}
   end
 
   @doc """
@@ -257,14 +268,15 @@ defmodule PrismaticWeb.Lab.GlossaryTest do
     integrity_score = calculate_integrity_score(checks)
     critical_issues = find_critical_issues(checks)
 
-    {:ok, %{
-      checks: checks,
-      overall_score: integrity_score,
-      critical_issues: critical_issues,
-      recommendations: generate_integrity_recommendations(checks),
-      status: determine_system_status(integrity_score, critical_issues),
-      timestamp: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       checks: checks,
+       overall_score: integrity_score,
+       critical_issues: critical_issues,
+       recommendations: generate_integrity_recommendations(checks),
+       status: determine_system_status(integrity_score, critical_issues),
+       timestamp: DateTime.utc_now()
+     }}
   end
 
   # Private helper functions
@@ -308,14 +320,16 @@ defmodule PrismaticWeb.Lab.GlossaryTest do
     query_lower = String.downcase(query)
     search_words = String.split(query_lower, ~r/\s+/, trim: true)
 
-    terms
-    |> Enum.filter(fn term ->
-      searchable_text = [
-        term.title,
-        term.description,
-        Enum.join(term.keywords, " "),
-        term.content
-      ] |> Enum.join(" ") |> String.downcase()
+    Enum.filter(terms, fn term ->
+      searchable_text =
+        [
+          term.title,
+          term.description,
+          Enum.join(term.keywords, " "),
+          term.content
+        ]
+        |> Enum.join(" ")
+        |> String.downcase()
 
       Enum.any?(search_words, &String.contains?(searchable_text, &1))
     end)
@@ -331,39 +345,51 @@ defmodule PrismaticWeb.Lab.GlossaryTest do
   end
 
   defp filter_by_category(terms, "all"), do: terms
+
   defp filter_by_category(terms, category) when is_binary(category) do
     Enum.filter(terms, &(&1.category == category))
   end
+
   defp filter_by_category(terms, _), do: terms
 
   defp filter_by_complexity(terms, "all"), do: terms
+
   defp filter_by_complexity(terms, complexity) when is_binary(complexity) do
     Enum.filter(terms, &(&1.complexity == complexity))
   end
+
   defp filter_by_complexity(terms, _), do: terms
 
   defp filter_by_domain(terms, "all"), do: terms
+
   defp filter_by_domain(terms, domain) when is_binary(domain) do
     Enum.filter(terms, &(&1.domain == domain))
   end
+
   defp filter_by_domain(terms, _), do: terms
 
   defp filter_by_beam_related(terms, "all"), do: terms
+
   defp filter_by_beam_related(terms, "true") do
     Enum.filter(terms, & &1.beam_related)
   end
+
   defp filter_by_beam_related(terms, "false") do
     Enum.filter(terms, &(not &1.beam_related))
   end
+
   defp filter_by_beam_related(terms, _), do: terms
 
   defp filter_by_security_relevant(terms, "all"), do: terms
+
   defp filter_by_security_relevant(terms, "true") do
     Enum.filter(terms, & &1.security_relevant)
   end
+
   defp filter_by_security_relevant(terms, "false") do
     Enum.filter(terms, &(not &1.security_relevant))
   end
+
   defp filter_by_security_relevant(terms, _), do: terms
 
   defp sort_by_relevance(terms, query) when query == "" do
@@ -441,26 +467,30 @@ defmodule PrismaticWeb.Lab.GlossaryTest do
     _total_terms = length(individual_results)
 
     %{
-      content_score: calculate_average_score(individual_results, :content_length, @quality_thresholds.min_content_length),
+      content_score:
+        calculate_average_score(individual_results, :content_length, @quality_thresholds.min_content_length),
       completeness: calculate_average_score(individual_results, :section_count, @quality_thresholds.min_sections),
-      cross_ref_integrity: calculate_average_score(individual_results, :cross_ref_count, @quality_thresholds.min_cross_refs),
+      cross_ref_integrity:
+        calculate_average_score(individual_results, :cross_ref_count, @quality_thresholds.min_cross_refs),
       metadata_quality: calculate_average_frontmatter_score(individual_results),
       overall_quality: calculate_overall_quality_score(individual_results)
     }
   end
 
   defp build_network_nodes(terms) do
-    terms
-    |> Enum.map(fn term ->
+    Enum.map(terms, fn term ->
       %{
         id: term.id,
         title: term.title,
         category: term.category,
         complexity: term.complexity,
         cross_ref_count: length(extract_cross_references(term.content)),
-        centrality: 0.0, # Will be calculated later
-        cluster: nil     # Will be assigned later
+        centrality: 0.0,
+        # Will be calculated later
+        cluster: nil
       }
+
+      # Will be assigned later
     end)
   end
 
@@ -499,11 +529,11 @@ defmodule PrismaticWeb.Lab.GlossaryTest do
     sample_queries = ["agent", "security", "storage", "elixir", "otp", "beam"]
 
     results =
-      sample_queries
-      |> Enum.map(fn query ->
-        {time, _result} = :timer.tc(fn ->
-          search_terms(query, %{"category" => "all"})
-        end)
+      Enum.map(sample_queries, fn query ->
+        {time, _result} =
+          :timer.tc(fn ->
+            search_terms(query, %{"category" => "all"})
+          end)
 
         %{query: query, time_microseconds: time, time_ms: time / 1000}
       end)
@@ -537,15 +567,17 @@ defmodule PrismaticWeb.Lab.GlossaryTest do
 
   defp benchmark_concurrent_access do
     # Simulate concurrent searches
-    tasks = 1..10
-    |> Enum.map(fn i ->
-      Task.async(fn ->
-        {time, _result} = :timer.tc(fn ->
-          search_terms("test_#{i}", %{})
+    tasks =
+      Enum.map(1..10, fn i ->
+        Task.async(fn ->
+          {time, _result} =
+            :timer.tc(fn ->
+              search_terms("test_#{i}", %{})
+            end)
+
+          time / 1000
         end)
-        time / 1000
       end)
-    end)
 
     times = Enum.map(tasks, &Task.await/1)
 
@@ -560,49 +592,52 @@ defmodule PrismaticWeb.Lab.GlossaryTest do
 
   # Integrity check functions
   defp check_missing_frontmatter do
-    with {:ok, terms} <- load_all_terms() do
-      missing_fields =
-        terms
-        |> Enum.filter(fn term ->
-          required_fields = [:title, :category, :description, :keywords]
-          Enum.any?(required_fields, &(Map.get(term, &1) in [nil, "", []]))
-        end)
-        |> Enum.map(& &1.id)
+    case load_all_terms() do
+      {:ok, terms} ->
+        missing_fields =
+          terms
+          |> Enum.filter(fn term ->
+            required_fields = [:title, :category, :description, :keywords]
+            Enum.any?(required_fields, &(Map.get(term, &1) in [nil, "", []]))
+          end)
+          |> Enum.map(& &1.id)
 
-      %{
-        status: if(missing_fields == [], do: :passed, else: :failed),
-        missing_count: length(missing_fields),
-        affected_terms: missing_fields,
-        total_checked: length(terms)
-      }
-    else
-      _ -> %{status: :failed, error: "Could not load terms"}
+        %{
+          status: if(missing_fields == [], do: :passed, else: :failed),
+          missing_count: length(missing_fields),
+          affected_terms: missing_fields,
+          total_checked: length(terms)
+        }
+
+      _ ->
+        %{status: :failed, error: "Could not load terms"}
     end
   end
 
   defp check_broken_cross_references do
-    with {:ok, terms} <- load_all_terms() do
-      term_ids = MapSet.new(terms, & &1.id)
+    case load_all_terms() do
+      {:ok, terms} ->
+        term_ids = MapSet.new(terms, & &1.id)
 
-      broken_refs =
-        terms
-        |> Enum.flat_map(fn term ->
-          cross_refs = extract_cross_references(term.content)
-          invalid_refs = Enum.filter(cross_refs, &(not MapSet.member?(term_ids, &1)))
+        broken_refs =
+          Enum.flat_map(terms, fn term ->
+            cross_refs = extract_cross_references(term.content)
+            invalid_refs = Enum.filter(cross_refs, &(not MapSet.member?(term_ids, &1)))
 
-          Enum.map(invalid_refs, fn invalid_ref ->
-            %{source_term: term.id, broken_link: invalid_ref}
+            Enum.map(invalid_refs, fn invalid_ref ->
+              %{source_term: term.id, broken_link: invalid_ref}
+            end)
           end)
-        end)
 
-      %{
-        status: if(broken_refs == [], do: :passed, else: :failed),
-        broken_count: length(broken_refs),
-        broken_references: broken_refs,
-        total_links_checked: count_total_cross_references(terms)
-      }
-    else
-      _ -> %{status: :failed, error: "Could not load terms"}
+        %{
+          status: if(broken_refs == [], do: :passed, else: :failed),
+          broken_count: length(broken_refs),
+          broken_references: broken_refs,
+          total_links_checked: count_total_cross_references(terms)
+        }
+
+      _ ->
+        %{status: :failed, error: "Could not load terms"}
     end
   end
 
@@ -614,7 +649,7 @@ defmodule PrismaticWeb.Lab.GlossaryTest do
   defp count_total_cross_references(terms) do
     terms
     |> Enum.map(fn term ->
-      extract_cross_references(term.content) |> length()
+      term.content |> extract_cross_references() |> length()
     end)
     |> Enum.sum()
   end
@@ -624,21 +659,24 @@ defmodule PrismaticWeb.Lab.GlossaryTest do
       0.0
     else
       scores = Enum.map(terms, &calculate_term_quality_score/1)
-      Enum.sum(scores) / length(scores) |> Float.round(1)
+      Float.round(Enum.sum(scores) / length(scores), 1)
     end
   end
 
   defp calculate_term_quality_score(term) do
     content_score = min(100, String.length(term.content) / @quality_thresholds.min_content_length * 100)
     section_score = min(100, count_sections(term.content) / @quality_thresholds.min_sections * 100)
-    cross_ref_score = min(100, length(extract_cross_references(term.content)) / @quality_thresholds.min_cross_refs * 100)
+
+    cross_ref_score =
+      min(100, length(extract_cross_references(term.content)) / @quality_thresholds.min_cross_refs * 100)
+
     frontmatter_score = assess_frontmatter_completeness(term) * 100
 
     (content_score + section_score + cross_ref_score + frontmatter_score) / 4
   end
 
   defp count_sections(content) do
-    (String.split(content, ~r/^##\s+/m) |> length()) - 1
+    (content |> String.split(~r/^##\s+/m) |> length()) - 1
   end
 
   defp assess_frontmatter_completeness(term) do
@@ -669,12 +707,13 @@ defmodule PrismaticWeb.Lab.GlossaryTest do
 
   defp analyze_search_performance(search_time, result_count) do
     %{
-      performance_grade: cond do
-        search_time < 50 -> "A"
-        search_time < 100 -> "B"
-        search_time < 200 -> "C"
-        true -> "D"
-      end,
+      performance_grade:
+        cond do
+          search_time < 50 -> "A"
+          search_time < 100 -> "B"
+          search_time < 200 -> "C"
+          true -> "D"
+        end,
       results_per_ms: if(search_time > 0, do: result_count / search_time, else: 0),
       efficiency_score: min(100, 1000 / max(1, search_time))
     }
@@ -715,12 +754,13 @@ defmodule PrismaticWeb.Lab.GlossaryTest do
   defp count_unique_domains(terms), do: terms |> Enum.map(& &1.domain) |> Enum.uniq() |> length()
   defp count_beam_related_terms(terms), do: Enum.count(terms, & &1.beam_related)
   defp count_security_relevant_terms(terms), do: Enum.count(terms, & &1.security_relevant)
+
   defp calculate_complexity_distribution(terms) do
     terms
     |> Enum.group_by(& &1.complexity)
-    |> Enum.map(fn {complexity, terms} -> {complexity, length(terms)} end)
-    |> Enum.into(%{})
+    |> Map.new(fn {complexity, terms} -> {complexity, length(terms)} end)
   end
+
   defp analyze_content_health(_terms), do: %{healthy: 580, warnings: 18, issues: 4}
   defp calculate_average_score(_results, _field, _threshold), do: 85.7
   defp calculate_average_frontmatter_score(_results), do: 92.1

@@ -1,8 +1,8 @@
 defmodule PrismaticWeb.API.SynapseControllerTest do
   use PrismaticWeb.ConnCase, async: true
 
-  alias PrismaticWeb.CrossDomainPubSub
   alias Phoenix.PubSub
+  alias PrismaticWeb.CrossDomainPubSub
 
   @pubsub_server Prismatic.PubSub
   @ai_topic "cross_domain:ai"
@@ -26,7 +26,7 @@ defmodule PrismaticWeb.API.SynapseControllerTest do
 
       # Assert that the correct event was broadcast via CrossDomainPubSub
       assert_broadcast {:cross_domain_event, :ai, expected_event}, 500
-      
+
       # We can perform a deeper check on the broadcasted event if needed
       assert %{
                type: :ai_context_updated,
@@ -43,19 +43,19 @@ defmodule PrismaticWeb.API.SynapseControllerTest do
       conn = post(conn, "/api/v1/synapse/context-update", payload)
 
       assert response(conn, 400)
-      assert conn.resp_body == "{"error":"Invalid payload. Missing 'target' or 'timestamp'."}"
-      
+      assert conn.resp_body == ~s({"error":"Invalid payload. Missing 'target' or 'timestamp'."})
+
       # Ensure no message was broadcast on invalid payload
-      refute_broadcast _
+      refute_broadcast(_)
     end
 
     test "when payload is empty, returns 400", %{conn: conn} do
       conn = post(conn, "/api/v1/synapse/context-update", %{})
 
       assert response(conn, 400)
-      assert conn.resp_body == "{"error":"Invalid payload. Missing 'target' or 'timestamp'."}"
-      
-      refute_broadcast _
+      assert conn.resp_body == ~s({"error":"Invalid payload. Missing 'target' or 'timestamp'."})
+
+      refute_broadcast(_)
     end
   end
 end

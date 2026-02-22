@@ -9,6 +9,7 @@ defmodule PrismaticWeb.Components.ExperimentResults do
   - Interactive result exploration
   """
   use Phoenix.Component
+
   import PrismaticWeb.CoreComponents
 
   attr :results, :map, required: true
@@ -20,16 +21,12 @@ defmodule PrismaticWeb.Components.ExperimentResults do
       <%= case @experiment.id do %>
         <% "ai-governance-simulator" -> %>
           <.ai_governance_results results={@results} />
-
         <% "security-scanner" -> %>
           <.security_scanner_results results={@results} />
-
         <% "osint-intelligence" -> %>
           <.osint_intelligence_results results={@results} />
-
         <% "compliance-simulator" -> %>
           <.compliance_simulator_results results={@results} />
-
         <% _ -> %>
           <.generic_results results={@results} />
       <% end %>
@@ -49,13 +46,14 @@ defmodule PrismaticWeb.Components.ExperimentResults do
             {@results.compliance_score}%
           </div>
         </div>
-
-        <!-- Progress Bar -->
+        
+    <!-- Progress Bar -->
         <div class="w-full bg-gray-700 rounded-full h-3 mb-4">
           <div
             class={"h-3 rounded-full transition-all duration-1000 #{compliance_bar_class(@results.compliance_score)}"}
             style={"width: #{@results.compliance_score}%"}
-          ></div>
+          >
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-4 text-sm">
@@ -71,8 +69,8 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           </div>
         </div>
       </div>
-
-      <!-- Assessment Summary -->
+      
+    <!-- Assessment Summary -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-3">Assessment Summary</h4>
         <p class="text-gray-300 text-sm">{@results.assessment_summary}</p>
@@ -81,8 +79,8 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <span class="text-blue-300 ml-2 font-medium">{@results.estimated_compliance_timeline}</span>
         </div>
       </div>
-
-      <!-- Regulatory Requirements -->
+      
+    <!-- Regulatory Requirements -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Regulatory Requirements</h4>
         <ul class="space-y-2">
@@ -94,8 +92,8 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <% end %>
         </ul>
       </div>
-
-      <!-- Recommendations -->
+      
+    <!-- Recommendations -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Recommendations</h4>
         <ul class="space-y-2">
@@ -109,8 +107,8 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <% end %>
         </ul>
       </div>
-
-      <!-- Next Steps -->
+      
+    <!-- Next Steps -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Next Steps</h4>
         <div class="space-y-3">
@@ -154,8 +152,8 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           </div>
         </div>
       </div>
-
-      <!-- Vulnerabilities -->
+      
+    <!-- Vulnerabilities -->
       <%= if length(@results.vulnerabilities) > 0 do %>
         <div class="bg-white/5 border border-white/10 rounded-xl p-6">
           <h4 class="font-semibold text-white mb-4">Vulnerabilities Detected</h4>
@@ -183,8 +181,8 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <p class="text-green-400 text-sm">Your target appears to be well-secured!</p>
         </div>
       <% end %>
-
-      <!-- Compliance Status -->
+      
+    <!-- Compliance Status -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Compliance Status</h4>
         <div class="space-y-3">
@@ -198,8 +196,8 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <% end %>
         </div>
       </div>
-
-      <!-- Recommendations -->
+      
+    <!-- Recommendations -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Security Recommendations</h4>
         <ul class="space-y-2">
@@ -241,8 +239,8 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           </div>
         </div>
       </div>
-
-      <!-- Confidence Distribution -->
+      
+    <!-- Confidence Distribution -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Confidence Distribution</h4>
         <div class="space-y-3">
@@ -254,7 +252,8 @@ defmodule PrismaticWeb.Components.ExperimentResults do
                   <div
                     class="bg-emerald-500 h-2 rounded-full"
                     style={"width: #{min(100, count * 10)}%"}
-                  ></div>
+                  >
+                  </div>
                 </div>
                 <span class="text-emerald-300 text-sm font-medium">{count}</span>
               </div>
@@ -262,8 +261,8 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <% end %>
         </div>
       </div>
-
-      <!-- Key Findings -->
+      
+    <!-- Key Findings -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Key Findings</h4>
         <ul class="space-y-2">
@@ -275,8 +274,8 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <% end %>
         </ul>
       </div>
-
-      <!-- Risk Indicators -->
+      
+    <!-- Risk Indicators -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Risk Assessment</h4>
         <ul class="space-y-2">
@@ -288,8 +287,8 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <% end %>
         </ul>
       </div>
-
-      <!-- Data Sources -->
+      
+    <!-- Data Sources -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Data Sources Used</h4>
         <div class="flex flex-wrap gap-2">
@@ -300,8 +299,8 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <% end %>
         </div>
       </div>
-
-      <!-- Recommended Actions -->
+      
+    <!-- Recommended Actions -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Recommended Actions</h4>
         <ul class="space-y-2">
@@ -343,8 +342,8 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           </div>
         </div>
       </div>
-
-      <!-- Framework Results -->
+      
+    <!-- Framework Results -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Framework Assessment</h4>
         <div class="space-y-4">
@@ -361,16 +360,17 @@ defmodule PrismaticWeb.Components.ExperimentResults do
                   <span class="text-green-300 font-medium">{framework.target_score}%</span>
                 </div>
               </div>
-
-              <!-- Progress Bar -->
+              
+    <!-- Progress Bar -->
               <div class="w-full bg-gray-700 rounded-full h-2 mb-3">
                 <div
                   class="bg-purple-500 h-2 rounded-full transition-all duration-1000"
                   style={"width: #{framework.current_score}%"}
-                ></div>
+                >
+                </div>
               </div>
-
-              <!-- Priority Actions -->
+              
+    <!-- Priority Actions -->
               <div class="mt-3">
                 <h5 class="text-sm font-medium text-gray-300 mb-2">Priority Actions:</h5>
                 <ul class="text-xs text-gray-400 space-y-1">
@@ -386,8 +386,8 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <% end %>
         </div>
       </div>
-
-      <!-- Critical Gaps -->
+      
+    <!-- Critical Gaps -->
       <div class="bg-red-900/10 border border-red-700/30 rounded-xl p-6">
         <h4 class="font-semibold text-red-300 mb-4">Critical Gaps</h4>
         <ul class="space-y-2">
@@ -399,8 +399,8 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <% end %>
         </ul>
       </div>
-
-      <!-- Implementation Roadmap -->
+      
+    <!-- Implementation Roadmap -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Implementation Roadmap</h4>
         <div class="space-y-4">
@@ -419,8 +419,8 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <% end %>
         </div>
       </div>
-
-      <!-- Cost & Timeline -->
+      
+    <!-- Cost & Timeline -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="bg-white/5 border border-white/10 rounded-xl p-6">
           <h4 class="font-semibold text-white mb-3">Estimated Cost</h4>

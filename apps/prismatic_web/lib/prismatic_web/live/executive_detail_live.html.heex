@@ -24,8 +24,8 @@
       </nav>
     </div>
   </div>
-
-  <!-- Hero Section -->
+  
+<!-- Hero Section -->
   <div class="relative overflow-hidden">
     <!-- Background Pattern -->
     <div class="absolute inset-0 bg-grid-pattern opacity-5"></div>
@@ -37,8 +37,8 @@
         <div class={"w-20 h-20 rounded-2xl bg-gradient-to-br #{@detail.hero_gradient} flex items-center justify-center shadow-xl"}>
           <.icon name={"hero-#{@detail.icon}"} class="w-10 h-10 text-white" />
         </div>
-
-        <!-- Title & Description -->
+        
+<!-- Title & Description -->
         <div class="flex-1">
           <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">
             {@detail.category_title}
@@ -87,8 +87,8 @@
         </div>
       <% end %>
     </div>
-
-    <!-- Executive Overview -->
+    
+<!-- Executive Overview -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16">
       <!-- Challenge -->
       <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8">
@@ -98,8 +98,8 @@
         </div>
         <p class="text-gray-300 leading-relaxed">{@detail.overview.challenge}</p>
       </div>
-
-      <!-- Solution -->
+      
+<!-- Solution -->
       <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8">
         <div class="flex items-center mb-4">
           <.icon name="hero-light-bulb" class="w-6 h-6 text-blue-400 mr-3" />
@@ -107,8 +107,8 @@
         </div>
         <p class="text-gray-300 leading-relaxed">{@detail.overview.solution}</p>
       </div>
-
-      <!-- Business Value -->
+      
+<!-- Business Value -->
       <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8">
         <div class="flex items-center mb-4">
           <.icon name="hero-chart-bar" class="w-6 h-6 text-green-400 mr-3" />
@@ -117,8 +117,8 @@
         <p class="text-gray-300 leading-relaxed">{@detail.overview.business_value}</p>
       </div>
     </div>
-
-    <!-- Framework & Implementation -->
+    
+<!-- Framework & Implementation -->
     <div class="mb-16">
       <h2 class="text-3xl font-bold text-white mb-8 text-center">Implementation Framework</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -138,8 +138,8 @@
         <% end %>
       </div>
     </div>
-
-    <!-- Key Capabilities -->
+    
+<!-- Key Capabilities -->
     <div class="mb-16">
       <h2 class="text-3xl font-bold text-white mb-8 text-center">Key Capabilities</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -151,8 +151,8 @@
         <% end %>
       </div>
     </div>
-
-    <!-- Business Outcomes -->
+    
+<!-- Business Outcomes -->
     <div class="mb-16">
       <h2 class="text-3xl font-bold text-white mb-8 text-center">Proven Business Outcomes</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -165,14 +165,13 @@
         <% end %>
       </div>
     </div>
-
-    <!-- Integration & Cross-References -->
+    
+<!-- Integration & Cross-References -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16">
       <!-- Related Glossary Terms -->
       <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8">
         <h3 class="text-xl font-bold text-white mb-6 flex items-center">
-          <.icon name="hero-book-open-solid" class="w-6 h-6 text-blue-400 mr-3" />
-          Related Glossary
+          <.icon name="hero-book-open-solid" class="w-6 h-6 text-blue-400 mr-3" /> Related Glossary
         </h3>
         <div class="space-y-3">
           <%= for term <- @detail.related_glossary do %>
@@ -187,12 +186,11 @@
           <% end %>
         </div>
       </div>
-
-      <!-- Related Labs -->
+      
+<!-- Related Labs -->
       <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8">
         <h3 class="text-xl font-bold text-white mb-6 flex items-center">
-          <.icon name="hero-beaker-solid" class="w-6 h-6 text-purple-400 mr-3" />
-          Interactive Labs
+          <.icon name="hero-beaker-solid" class="w-6 h-6 text-purple-400 mr-3" /> Interactive Labs
         </h3>
         <div class="space-y-3">
           <%= for lab <- @detail.related_labs do %>
@@ -207,12 +205,11 @@
           <% end %>
         </div>
       </div>
-
-      <!-- Related Apps -->
+      
+<!-- Related Apps -->
       <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8">
         <h3 class="text-xl font-bold text-white mb-6 flex items-center">
-          <.icon name="hero-squares-2x2-solid" class="w-6 h-6 text-emerald-400 mr-3" />
-          Platform Apps
+          <.icon name="hero-squares-2x2-solid" class="w-6 h-6 text-emerald-400 mr-3" /> Platform Apps
         </h3>
         <div class="space-y-3">
           <%= for app <- @detail.related_apps do %>
@@ -228,8 +225,8 @@
         </div>
       </div>
     </div>
-
-    <!-- Final CTA -->
+    
+<!-- Final CTA -->
     <div class="text-center bg-gradient-to-r from-blue-900/20 via-purple-900/20 to-emerald-900/20 backdrop-blur-sm border border-white/10 rounded-3xl p-12">
       <h3 class="text-3xl font-bold text-white mb-4">
         Ready to Get Started?
@@ -251,8 +248,7 @@
           phx-value-path="/executive"
           class="inline-flex items-center px-8 py-4 bg-white/5 backdrop-blur-sm border border-white/20 text-white font-semibold rounded-xl hover:bg-white/10 transition-all duration-300"
         >
-          <.icon name="hero-arrow-left-solid" class="w-5 h-5 mr-2" />
-          Back to Executive Center
+          <.icon name="hero-arrow-left-solid" class="w-5 h-5 mr-2" /> Back to Executive Center
         </button>
       </div>
     </div>
@@ -260,10 +256,10 @@
 </div>
 
 <style>
-.bg-grid-pattern {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
-  background-size: 20px 20px;
-}
+  .bg-grid-pattern {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
 </style>

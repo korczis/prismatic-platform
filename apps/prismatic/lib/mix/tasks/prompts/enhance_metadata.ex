@@ -27,87 +27,367 @@ defmodule Mix.Tasks.Prompts.EnhanceMetadata do
   # Category-specific variable templates for prompts that don't have explicit {{}} vars
   @category_variables %{
     "osint" => [
-      %{id: "target_entity", type: "string", required: true, description: "Target entity to investigate (email, domain, company, person)", ui_component: "text"},
-      %{id: "search_scope", type: "select", required: false, description: "Scope of investigation", ui_component: "select", options: ["comprehensive", "targeted", "quick-scan"]},
-      %{id: "geographic_focus", type: "string", required: false, description: "Geographic region focus (e.g., EU, Czech Republic, Global)", ui_component: "text"},
-      %{id: "source_priority", type: "select", required: false, description: "Priority tier for OSINT sources", ui_component: "select", options: ["tier1-production", "tier2-active", "tier3-research", "all"]},
-      %{id: "output_format", type: "select", required: false, description: "Desired output format", ui_component: "select", options: ["markdown", "json", "structured-report"]}
+      %{
+        id: "target_entity",
+        type: "string",
+        required: true,
+        description: "Target entity to investigate (email, domain, company, person)",
+        ui_component: "text"
+      },
+      %{
+        id: "search_scope",
+        type: "select",
+        required: false,
+        description: "Scope of investigation",
+        ui_component: "select",
+        options: ["comprehensive", "targeted", "quick-scan"]
+      },
+      %{
+        id: "geographic_focus",
+        type: "string",
+        required: false,
+        description: "Geographic region focus (e.g., EU, Czech Republic, Global)",
+        ui_component: "text"
+      },
+      %{
+        id: "source_priority",
+        type: "select",
+        required: false,
+        description: "Priority tier for OSINT sources",
+        ui_component: "select",
+        options: ["tier1-production", "tier2-active", "tier3-research", "all"]
+      },
+      %{
+        id: "output_format",
+        type: "select",
+        required: false,
+        description: "Desired output format",
+        ui_component: "select",
+        options: ["markdown", "json", "structured-report"]
+      }
     ],
     "investigation" => [
-      %{id: "target_identifier", type: "string", required: true, description: "Entity identifier (email, ICO, domain, IP, phone)", ui_component: "text"},
-      %{id: "identifier_type", type: "select", required: true, description: "Type of identifier", ui_component: "select", options: ["email", "ico", "domain", "ip", "phone", "person"]},
-      %{id: "investigation_depth", type: "select", required: false, description: "Depth of investigation", ui_component: "select", options: ["surface", "standard", "deep", "comprehensive"]},
-      %{id: "compliance_framework", type: "multiselect", required: false, description: "Applicable compliance frameworks", ui_component: "multiselect", options: ["NIS2", "ZKB", "GDPR", "AML", "none"]}
+      %{
+        id: "target_identifier",
+        type: "string",
+        required: true,
+        description: "Entity identifier (email, ICO, domain, IP, phone)",
+        ui_component: "text"
+      },
+      %{
+        id: "identifier_type",
+        type: "select",
+        required: true,
+        description: "Type of identifier",
+        ui_component: "select",
+        options: ["email", "ico", "domain", "ip", "phone", "person"]
+      },
+      %{
+        id: "investigation_depth",
+        type: "select",
+        required: false,
+        description: "Depth of investigation",
+        ui_component: "select",
+        options: ["surface", "standard", "deep", "comprehensive"]
+      },
+      %{
+        id: "compliance_framework",
+        type: "multiselect",
+        required: false,
+        description: "Applicable compliance frameworks",
+        ui_component: "multiselect",
+        options: ["NIS2", "ZKB", "GDPR", "AML", "none"]
+      }
     ],
     "system" => [
-      %{id: "module_name", type: "string", required: true, description: "Target module/namespace name", ui_component: "text"},
-      %{id: "context_description", type: "textarea", required: false, description: "Additional context for the system prompt", ui_component: "textarea"},
-      %{id: "constraints", type: "textarea", required: false, description: "Specific constraints or requirements", ui_component: "textarea"}
+      %{
+        id: "module_name",
+        type: "string",
+        required: true,
+        description: "Target module/namespace name",
+        ui_component: "text"
+      },
+      %{
+        id: "context_description",
+        type: "textarea",
+        required: false,
+        description: "Additional context for the system prompt",
+        ui_component: "textarea"
+      },
+      %{
+        id: "constraints",
+        type: "textarea",
+        required: false,
+        description: "Specific constraints or requirements",
+        ui_component: "textarea"
+      }
     ],
     "development" => [
-      %{id: "module_name", type: "string", required: true, description: "Module or component name to generate", ui_component: "text"},
-      %{id: "namespace", type: "string", required: false, description: "Target namespace (e.g., Prismatic.Storage)", ui_component: "text"},
-      %{id: "language", type: "select", required: false, description: "Target programming language", ui_component: "select", options: ["elixir", "typescript", "python", "rust"]},
-      %{id: "include_tests", type: "boolean", required: false, description: "Include test generation", ui_component: "checkbox"}
+      %{
+        id: "module_name",
+        type: "string",
+        required: true,
+        description: "Module or component name to generate",
+        ui_component: "text"
+      },
+      %{
+        id: "namespace",
+        type: "string",
+        required: false,
+        description: "Target namespace (e.g., Prismatic.Storage)",
+        ui_component: "text"
+      },
+      %{
+        id: "language",
+        type: "select",
+        required: false,
+        description: "Target programming language",
+        ui_component: "select",
+        options: ["elixir", "typescript", "python", "rust"]
+      },
+      %{
+        id: "include_tests",
+        type: "boolean",
+        required: false,
+        description: "Include test generation",
+        ui_component: "checkbox"
+      }
     ],
     "persona" => [
-      %{id: "agent_name", type: "string", required: true, description: "Name/identifier for the persona", ui_component: "text"},
-      %{id: "domain_expertise", type: "string", required: false, description: "Domain of expertise", ui_component: "text"},
-      %{id: "communication_style", type: "select", required: false, description: "Preferred communication style", ui_component: "select", options: ["formal", "technical", "casual", "academic"]}
+      %{
+        id: "agent_name",
+        type: "string",
+        required: true,
+        description: "Name/identifier for the persona",
+        ui_component: "text"
+      },
+      %{
+        id: "domain_expertise",
+        type: "string",
+        required: false,
+        description: "Domain of expertise",
+        ui_component: "text"
+      },
+      %{
+        id: "communication_style",
+        type: "select",
+        required: false,
+        description: "Preferred communication style",
+        ui_component: "select",
+        options: ["formal", "technical", "casual", "academic"]
+      }
     ],
     "coordination" => [
-      %{id: "task_description", type: "textarea", required: true, description: "Task or objective to coordinate", ui_component: "textarea"},
-      %{id: "agent_count", type: "number", required: false, description: "Number of agents to coordinate", ui_component: "number"},
-      %{id: "priority", type: "select", required: false, description: "Task priority level", ui_component: "select", options: ["low", "normal", "high", "urgent", "critical"]}
+      %{
+        id: "task_description",
+        type: "textarea",
+        required: true,
+        description: "Task or objective to coordinate",
+        ui_component: "textarea"
+      },
+      %{
+        id: "agent_count",
+        type: "number",
+        required: false,
+        description: "Number of agents to coordinate",
+        ui_component: "number"
+      },
+      %{
+        id: "priority",
+        type: "select",
+        required: false,
+        description: "Task priority level",
+        ui_component: "select",
+        options: ["low", "normal", "high", "urgent", "critical"]
+      }
     ],
     "pattern" => [
-      %{id: "pattern_context", type: "textarea", required: true, description: "Context where the pattern applies", ui_component: "textarea"},
-      %{id: "technology_stack", type: "string", required: false, description: "Technology stack (e.g., Elixir/OTP, Phoenix LiveView)", ui_component: "text"}
+      %{
+        id: "pattern_context",
+        type: "textarea",
+        required: true,
+        description: "Context where the pattern applies",
+        ui_component: "textarea"
+      },
+      %{
+        id: "technology_stack",
+        type: "string",
+        required: false,
+        description: "Technology stack (e.g., Elixir/OTP, Phoenix LiveView)",
+        ui_component: "text"
+      }
     ],
     "fragment" => [
-      %{id: "integration_target", type: "string", required: false, description: "Target module or system for integration", ui_component: "text"},
-      %{id: "customization_notes", type: "textarea", required: false, description: "Notes for customizing this fragment", ui_component: "textarea"}
+      %{
+        id: "integration_target",
+        type: "string",
+        required: false,
+        description: "Target module or system for integration",
+        ui_component: "text"
+      },
+      %{
+        id: "customization_notes",
+        type: "textarea",
+        required: false,
+        description: "Notes for customizing this fragment",
+        ui_component: "textarea"
+      }
     ],
     "general" => [
-      %{id: "user_input", type: "textarea", required: true, description: "Primary user input or query", ui_component: "textarea"},
-      %{id: "context", type: "textarea", required: false, description: "Additional context", ui_component: "textarea"}
+      %{
+        id: "user_input",
+        type: "textarea",
+        required: true,
+        description: "Primary user input or query",
+        ui_component: "textarea"
+      },
+      %{
+        id: "context",
+        type: "textarea",
+        required: false,
+        description: "Additional context",
+        ui_component: "textarea"
+      }
     ]
   }
 
   # Category output schemas for workflow builder
   @category_outputs %{
-    "osint" => %{type: "object", properties: %{findings: "array", risk_assessment: "object", sources_used: "array", confidence_score: "number"}},
-    "investigation" => %{type: "object", properties: %{report: "string", evidence: "array", risk_level: "string", recommendations: "array"}},
-    "system" => %{type: "object", properties: %{generated_code: "string", module_name: "string", documentation: "string"}},
-    "development" => %{type: "object", properties: %{code: "string", tests: "string", documentation: "string", dependencies: "array"}},
-    "persona" => %{type: "object", properties: %{response: "string", reasoning: "string", confidence: "number"}},
-    "coordination" => %{type: "object", properties: %{plan: "object", assigned_agents: "array", timeline: "object", status: "string"}},
-    "pattern" => %{type: "object", properties: %{implementation: "string", examples: "array", trade_offs: "object"}},
-    "fragment" => %{type: "object", properties: %{code_snippet: "string", integration_guide: "string"}},
+    "osint" => %{
+      type: "object",
+      properties: %{
+        findings: "array",
+        risk_assessment: "object",
+        sources_used: "array",
+        confidence_score: "number"
+      }
+    },
+    "investigation" => %{
+      type: "object",
+      properties: %{
+        report: "string",
+        evidence: "array",
+        risk_level: "string",
+        recommendations: "array"
+      }
+    },
+    "system" => %{
+      type: "object",
+      properties: %{generated_code: "string", module_name: "string", documentation: "string"}
+    },
+    "development" => %{
+      type: "object",
+      properties: %{
+        code: "string",
+        tests: "string",
+        documentation: "string",
+        dependencies: "array"
+      }
+    },
+    "persona" => %{
+      type: "object",
+      properties: %{response: "string", reasoning: "string", confidence: "number"}
+    },
+    "coordination" => %{
+      type: "object",
+      properties: %{
+        plan: "object",
+        assigned_agents: "array",
+        timeline: "object",
+        status: "string"
+      }
+    },
+    "pattern" => %{
+      type: "object",
+      properties: %{implementation: "string", examples: "array", trade_offs: "object"}
+    },
+    "fragment" => %{
+      type: "object",
+      properties: %{code_snippet: "string", integration_guide: "string"}
+    },
     "general" => %{type: "object", properties: %{response: "string", structured_output: "object"}}
   }
 
   # Content keyword → additional variables mapping
   @content_variable_signals %{
-    ~w(czech ares justice isir cuzk ico) => %{id: "czech_entity_ico", type: "string", required: false, description: "Czech entity ICO number", ui_component: "text"},
-    ~w(email breach whois) => %{id: "email_address", type: "string", required: false, description: "Email address to investigate", ui_component: "text"},
-    ~w(domain dns subdomain) => %{id: "domain_name", type: "string", required: false, description: "Domain name to analyze", ui_component: "text"},
-    ~w(company organization business enterprise) => %{id: "company_name", type: "string", required: false, description: "Company or organization name", ui_component: "text"},
-    ~w(ip address network cidr) => %{id: "ip_address", type: "string", required: false, description: "IP address or CIDR range", ui_component: "text"},
-    ~w(person individual name identity) => %{id: "person_name", type: "string", required: false, description: "Person's full name", ui_component: "text"},
-    ~w(date period timeline historical) => %{id: "time_range", type: "string", required: false, description: "Time range for analysis (e.g., last 30 days, 2024-2025)", ui_component: "text"},
-    ~w(risk threat vulnerability) => %{id: "risk_threshold", type: "select", required: false, description: "Acceptable risk threshold", ui_component: "select", options: ["low", "medium", "high", "critical"]},
-    ~w(compliance regulation nis2 gdpr) => %{id: "compliance_standard", type: "multiselect", required: false, description: "Applicable compliance standards", ui_component: "multiselect", options: ["NIS2", "ZKB", "GDPR", "AML", "SOC2"]}
+    ~w(czech ares justice isir cuzk ico) => %{
+      id: "czech_entity_ico",
+      type: "string",
+      required: false,
+      description: "Czech entity ICO number",
+      ui_component: "text"
+    },
+    ~w(email breach whois) => %{
+      id: "email_address",
+      type: "string",
+      required: false,
+      description: "Email address to investigate",
+      ui_component: "text"
+    },
+    ~w(domain dns subdomain) => %{
+      id: "domain_name",
+      type: "string",
+      required: false,
+      description: "Domain name to analyze",
+      ui_component: "text"
+    },
+    ~w(company organization business enterprise) => %{
+      id: "company_name",
+      type: "string",
+      required: false,
+      description: "Company or organization name",
+      ui_component: "text"
+    },
+    ~w(ip address network cidr) => %{
+      id: "ip_address",
+      type: "string",
+      required: false,
+      description: "IP address or CIDR range",
+      ui_component: "text"
+    },
+    ~w(person individual name identity) => %{
+      id: "person_name",
+      type: "string",
+      required: false,
+      description: "Person's full name",
+      ui_component: "text"
+    },
+    ~w(date period timeline historical) => %{
+      id: "time_range",
+      type: "string",
+      required: false,
+      description: "Time range for analysis (e.g., last 30 days, 2024-2025)",
+      ui_component: "text"
+    },
+    ~w(risk threat vulnerability) => %{
+      id: "risk_threshold",
+      type: "select",
+      required: false,
+      description: "Acceptable risk threshold",
+      ui_component: "select",
+      options: ["low", "medium", "high", "critical"]
+    },
+    ~w(compliance regulation nis2 gdpr) => %{
+      id: "compliance_standard",
+      type: "multiselect",
+      required: false,
+      description: "Applicable compliance standards",
+      ui_component: "multiselect",
+      options: ["NIS2", "ZKB", "GDPR", "AML", "SOC2"]
+    }
   }
 
   @impl Mix.Task
   @spec run(list(String.t())) :: :ok
   def run(args) do
-    {opts, _, _} = OptionParser.parse(args, switches: [
-      dry_run: :boolean,
-      category: :string,
-      verbose: :boolean
-    ])
+    {opts, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          dry_run: :boolean,
+          category: :string,
+          verbose: :boolean
+        ]
+      )
 
     dry_run = Keyword.get(opts, :dry_run, false)
     filter_category = Keyword.get(opts, :category)
@@ -203,12 +483,16 @@ defmodule Mix.Tasks.Prompts.EnhanceMetadata do
       line = String.trim(line)
 
       cond do
-        String.starts_with?(line, "[") -> acc
+        String.starts_with?(line, "[") ->
+          acc
+
         String.contains?(line, " = ") ->
           [key | rest] = String.split(line, " = ", parts: 2)
           value = Enum.join(rest, " = ") |> String.trim() |> unquote_value()
           Map.put(acc, String.trim(key), value)
-        true -> acc
+
+        true ->
+          acc
       end
     end)
   end
@@ -234,6 +518,7 @@ defmodule Mix.Tasks.Prompts.EnhanceMetadata do
   defp parse_list(nil), do: []
   defp parse_list(val) when is_list(val), do: val
   defp parse_list("[]"), do: []
+
   defp parse_list("[" <> _ = val) do
     val
     |> String.trim("[")
@@ -242,15 +527,18 @@ defmodule Mix.Tasks.Prompts.EnhanceMetadata do
     |> Enum.map(&(&1 |> String.trim() |> String.trim("\"")))
     |> Enum.reject(&(&1 == ""))
   end
+
   defp parse_list(_), do: []
 
   defp parse_int(nil, default), do: default
+
   defp parse_int(val, default) when is_binary(val) do
     case Integer.parse(val) do
       {n, _} -> n
       :error -> default
     end
   end
+
   defp parse_int(val, _default) when is_integer(val), do: val
 
   # ---------------------------------------------------------------------------
@@ -315,11 +603,12 @@ defmodule Mix.Tasks.Prompts.EnhanceMetadata do
     has_good_vars = length(prompt.variables) >= 3 and has_template_vars?(prompt.body)
 
     # 1. Enhance variables
-    enhanced_variables = if has_good_vars do
-      prompt.variables
-    else
-      build_variables(prompt)
-    end
+    enhanced_variables =
+      if has_good_vars do
+        prompt.variables
+      else
+        build_variables(prompt)
+      end
 
     # 2. Build related prompts
     enhanced_related = find_related_prompts(prompt, slug_index)
@@ -328,13 +617,20 @@ defmodule Mix.Tasks.Prompts.EnhanceMetadata do
     enhanced_use_cases = build_use_cases(prompt)
 
     # 4. Build output schema
-    output_schema = Map.get(@category_outputs, prompt.category, %{type: "object", properties: %{response: "string"}})
+    output_schema =
+      Map.get(@category_outputs, prompt.category, %{
+        type: "object",
+        properties: %{response: "string"}
+      })
 
     if verbose do
       vars_count = length(enhanced_variables)
       related_count = length(enhanced_related)
       use_cases_count = length(enhanced_use_cases)
-      Mix.shell().info("  #{prompt.slug}: #{vars_count} vars, #{related_count} related, #{use_cases_count} use_cases")
+
+      Mix.shell().info(
+        "  #{prompt.slug}: #{vars_count} vars, #{related_count} related, #{use_cases_count} use_cases"
+      )
     end
 
     prompt
@@ -370,7 +666,8 @@ defmodule Mix.Tasks.Prompts.EnhanceMetadata do
     all_ids
     |> MapSet.to_list()
     |> Enum.sort()
-    |> Enum.take(10)  # Cap at 10 variables per prompt
+    # Cap at 10 variables per prompt
+    |> Enum.take(10)
   end
 
   @spec detect_content_variables(String.t()) :: list(map())
@@ -400,33 +697,51 @@ defmodule Mix.Tasks.Prompts.EnhanceMetadata do
 
     # Content-based detection
     content = prompt.content_lower
-    cases = if String.contains?(content, "czech") or String.contains?(content, "ares"),
-      do: cases ++ ["Czech entity investigation"],
-      else: cases
-    cases = if String.contains?(content, "email") and String.contains?(content, "intelligence"),
-      do: cases ++ ["Email intelligence gathering"],
-      else: cases
-    cases = if String.contains?(content, "due diligence"),
-      do: cases ++ ["Due diligence assessment"],
-      else: cases
-    cases = if String.contains?(content, "risk") and String.contains?(content, "assessment"),
-      do: cases ++ ["Risk assessment"],
-      else: cases
-    cases = if String.contains?(content, "compliance"),
-      do: cases ++ ["Compliance verification"],
-      else: cases
-    cases = if String.contains?(content, "healthcare") or String.contains?(content, "medical"),
-      do: cases ++ ["Healthcare decision support"],
-      else: cases
-    cases = if String.contains?(content, "chart") or String.contains?(content, "visualization"),
-      do: cases ++ ["Data visualization"],
-      else: cases
-    cases = if String.contains?(content, "elixir") and String.contains?(content, "module"),
-      do: cases ++ ["Elixir module generation"],
-      else: cases
-    cases = if String.contains?(content, "test") and String.contains?(content, "pattern"),
-      do: cases ++ ["Test pattern reference"],
-      else: cases
+
+    cases =
+      if String.contains?(content, "czech") or String.contains?(content, "ares"),
+        do: cases ++ ["Czech entity investigation"],
+        else: cases
+
+    cases =
+      if String.contains?(content, "email") and String.contains?(content, "intelligence"),
+        do: cases ++ ["Email intelligence gathering"],
+        else: cases
+
+    cases =
+      if String.contains?(content, "due diligence"),
+        do: cases ++ ["Due diligence assessment"],
+        else: cases
+
+    cases =
+      if String.contains?(content, "risk") and String.contains?(content, "assessment"),
+        do: cases ++ ["Risk assessment"],
+        else: cases
+
+    cases =
+      if String.contains?(content, "compliance"),
+        do: cases ++ ["Compliance verification"],
+        else: cases
+
+    cases =
+      if String.contains?(content, "healthcare") or String.contains?(content, "medical"),
+        do: cases ++ ["Healthcare decision support"],
+        else: cases
+
+    cases =
+      if String.contains?(content, "chart") or String.contains?(content, "visualization"),
+        do: cases ++ ["Data visualization"],
+        else: cases
+
+    cases =
+      if String.contains?(content, "elixir") and String.contains?(content, "module"),
+        do: cases ++ ["Elixir module generation"],
+        else: cases
+
+    cases =
+      if String.contains?(content, "test") and String.contains?(content, "pattern"),
+        do: cases ++ ["Test pattern reference"],
+        else: cases
 
     cases |> Enum.uniq() |> Enum.take(5)
   end
@@ -463,7 +778,9 @@ defmodule Mix.Tasks.Prompts.EnhanceMetadata do
     output_schema = Map.get(prompt, :output_schema, %{})
     output_type = Map.get(output_schema, :type, "object")
     output_props = Map.get(output_schema, :properties, %{})
-    output_props_str = output_props
+
+    output_props_str =
+      output_props
       |> Enum.map(fn {k, v} -> ~s("#{k}": "#{v}") end)
       |> Enum.join(", ")
 
@@ -493,6 +810,7 @@ defmodule Mix.Tasks.Prompts.EnhanceMetadata do
   end
 
   defp format_toml_list([]), do: "[]"
+
   defp format_toml_list(items) do
     inner = items |> Enum.map(&~s("#{escape_toml(&1)}")) |> Enum.join(", ")
     "[#{inner}]"
@@ -511,8 +829,15 @@ defmodule Mix.Tasks.Prompts.EnhanceMetadata do
     with_related = Enum.count(results, fn p -> length(p.related_prompts) > 0 end)
     with_use_cases = Enum.count(results, fn p -> length(p.use_cases) > 0 end)
 
-    avg_vars = if total > 0, do: Enum.sum(Enum.map(results, fn p -> length(p.variables) end)) / total, else: 0
-    avg_related = if total > 0, do: Enum.sum(Enum.map(results, fn p -> length(p.related_prompts) end)) / total, else: 0
+    avg_vars =
+      if total > 0,
+        do: Enum.sum(Enum.map(results, fn p -> length(p.variables) end)) / total,
+        else: 0
+
+    avg_related =
+      if total > 0,
+        do: Enum.sum(Enum.map(results, fn p -> length(p.related_prompts) end)) / total,
+        else: 0
 
     Mix.shell().info("""
 

@@ -18,6 +18,7 @@ defmodule PrismaticWeb.GlossaryLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Contexts.GlossaryContext
 
   @per_page 20
@@ -32,8 +33,8 @@ defmodule PrismaticWeb.GlossaryLive do
   }
 
   @impl true
-  @spec handle_params(map(), String.t(), Phoenix.LiveView.Socket.t()) ::
-          {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_params(map(), String.t(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_params(%{"term_id" => term_id}, _uri, socket) do
     term = safe_get_term_by_slug(term_id)
 
@@ -45,8 +46,7 @@ defmodule PrismaticWeb.GlossaryLive do
         term_by_id = safe_get_term(term_id)
 
         if term_by_id do
-          {:noreply,
-           socket |> assign(:expanded_term_id, term_by_id.id) |> assign(:expanded_term, term_by_id)}
+          {:noreply, socket |> assign(:expanded_term_id, term_by_id.id) |> assign(:expanded_term, term_by_id)}
         else
           {:noreply, socket}
         end
@@ -56,7 +56,7 @@ defmodule PrismaticWeb.GlossaryLive do
   def handle_params(_params, _uri, socket), do: {:noreply, socket}
 
   @impl true
-  @spec mount(term(), term(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
+  @spec mount(term(), term(), Socket.t()) :: {:ok, Socket.t()}
   def mount(_params, _session, socket) do
     all_terms = safe_list_terms([])
     domains = extract_domains(all_terms)
@@ -92,7 +92,7 @@ defmodule PrismaticWeb.GlossaryLive do
   end
 
   @impl true
-  @spec render(Phoenix.LiveView.Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
+  @spec render(Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-gray-950 min-h-screen">
@@ -184,7 +184,10 @@ defmodule PrismaticWeb.GlossaryLive do
             phx-value-mode="table"
             class={[
               "px-3 py-2.5 text-sm flex items-center gap-1.5 transition-colors",
-              if(@view_mode == "table", do: "bg-indigo-500/20 text-indigo-300", else: "bg-white/[0.03] text-gray-400 hover:text-white")
+              if(@view_mode == "table",
+                do: "bg-indigo-500/20 text-indigo-300",
+                else: "bg-white/[0.03] text-gray-400 hover:text-white"
+              )
             ]}
           >
             <.icon name="hero-table-cells" class="w-4 h-4" />
@@ -195,7 +198,10 @@ defmodule PrismaticWeb.GlossaryLive do
             phx-value-mode="grid"
             class={[
               "px-3 py-2.5 text-sm flex items-center gap-1.5 transition-colors border-x border-white/10",
-              if(@view_mode == "grid", do: "bg-indigo-500/20 text-indigo-300", else: "bg-white/[0.03] text-gray-400 hover:text-white")
+              if(@view_mode == "grid",
+                do: "bg-indigo-500/20 text-indigo-300",
+                else: "bg-white/[0.03] text-gray-400 hover:text-white"
+              )
             ]}
           >
             <.icon name="hero-squares-2x2" class="w-4 h-4" />
@@ -206,7 +212,10 @@ defmodule PrismaticWeb.GlossaryLive do
             phx-value-mode="list"
             class={[
               "px-3 py-2.5 text-sm flex items-center gap-1.5 transition-colors",
-              if(@view_mode == "list", do: "bg-indigo-500/20 text-indigo-300", else: "bg-white/[0.03] text-gray-400 hover:text-white")
+              if(@view_mode == "list",
+                do: "bg-indigo-500/20 text-indigo-300",
+                else: "bg-white/[0.03] text-gray-400 hover:text-white"
+              )
             ]}
           >
             <.icon name="hero-bars-3" class="w-4 h-4" />
@@ -254,8 +263,7 @@ defmodule PrismaticWeb.GlossaryLive do
             phx-click="clear_filters"
             class="text-sm text-indigo-400 hover:text-indigo-300 flex items-center gap-1 transition-colors"
           >
-            <.icon name="hero-x-mark" class="w-3.5 h-3.5" />
-            Clear filters
+            <.icon name="hero-x-mark" class="w-3.5 h-3.5" /> Clear filters
           </button>
         <% end %>
       </div>
@@ -315,30 +323,42 @@ defmodule PrismaticWeb.GlossaryLive do
         <thead class="text-xs text-gray-400 uppercase bg-white/[0.03] border-b border-white/5">
           <tr>
             <th class="px-4 py-3">
-              <button phx-click="sort" phx-value-field="title" class="flex items-center gap-1 hover:text-white transition-colors">
-                Title
-                <.sort_indicator field={:title} sort_field={@sort_field} sort_direction={@sort_direction} />
+              <button
+                phx-click="sort"
+                phx-value-field="title"
+                class="flex items-center gap-1 hover:text-white transition-colors"
+              >
+                Title <.sort_indicator field={:title} sort_field={@sort_field} sort_direction={@sort_direction} />
               </button>
             </th>
             <th class="px-4 py-3 hidden lg:table-cell">Description</th>
             <th class="px-4 py-3">
-              <button phx-click="sort" phx-value-field="domain" class="flex items-center gap-1 hover:text-white transition-colors">
-                Domain
-                <.sort_indicator field={:domain} sort_field={@sort_field} sort_direction={@sort_direction} />
+              <button
+                phx-click="sort"
+                phx-value-field="domain"
+                class="flex items-center gap-1 hover:text-white transition-colors"
+              >
+                Domain <.sort_indicator field={:domain} sort_field={@sort_field} sort_direction={@sort_direction} />
               </button>
             </th>
             <th class="px-4 py-3">
-              <button phx-click="sort" phx-value-field="complexity" class="flex items-center gap-1 hover:text-white transition-colors">
-                Complexity
-                <.sort_indicator field={:complexity} sort_field={@sort_field} sort_direction={@sort_direction} />
+              <button
+                phx-click="sort"
+                phx-value-field="complexity"
+                class="flex items-center gap-1 hover:text-white transition-colors"
+              >
+                Complexity <.sort_indicator field={:complexity} sort_field={@sort_field} sort_direction={@sort_direction} />
               </button>
             </th>
             <th class="px-4 py-3 hidden xl:table-cell">Tags</th>
             <th class="px-4 py-3 hidden xl:table-cell">Related</th>
             <th class="px-4 py-3 hidden md:table-cell">
-              <button phx-click="sort" phx-value-field="date_updated" class="flex items-center gap-1 hover:text-white transition-colors">
-                Updated
-                <.sort_indicator field={:date_updated} sort_field={@sort_field} sort_direction={@sort_direction} />
+              <button
+                phx-click="sort"
+                phx-value-field="date_updated"
+                class="flex items-center gap-1 hover:text-white transition-colors"
+              >
+                Updated <.sort_indicator field={:date_updated} sort_field={@sort_field} sort_direction={@sort_direction} />
               </button>
             </th>
           </tr>
@@ -367,7 +387,10 @@ defmodule PrismaticWeb.GlossaryLive do
                 <% end %>
               </td>
               <td class="px-4 py-3">
-                <span class={["px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap", complexity_badge_class(term.complexity)]}>
+                <span class={[
+                  "px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap",
+                  complexity_badge_class(term.complexity)
+                ]}>
                   {String.capitalize(term.complexity || "unknown")}
                 </span>
               </td>
@@ -419,7 +442,10 @@ defmodule PrismaticWeb.GlossaryLive do
         >
           <div class="flex items-start justify-between mb-2">
             <h3 class="text-lg font-semibold text-white">{term.title}</h3>
-            <span class={["px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap ml-2 shrink-0", complexity_badge_class(term.complexity)]}>
+            <span class={[
+              "px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap ml-2 shrink-0",
+              complexity_badge_class(term.complexity)
+            ]}>
               {String.capitalize(term.complexity || "unknown")}
             </span>
           </div>
@@ -469,13 +495,19 @@ defmodule PrismaticWeb.GlossaryLive do
                   {humanize_domain(term.domain)}
                 </span>
               <% end %>
-              <span class={["px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap shrink-0", complexity_badge_class(term.complexity)]}>
+              <span class={[
+                "px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap shrink-0",
+                complexity_badge_class(term.complexity)
+              ]}>
                 {String.capitalize(term.complexity || "unknown")}
               </span>
             </div>
             <p class="text-sm text-gray-500 truncate mt-0.5">{term.description}</p>
           </div>
-          <.icon name={if @expanded_term_id == term.id, do: "hero-chevron-up", else: "hero-chevron-down"} class="w-4 h-4 text-gray-500 shrink-0" />
+          <.icon
+            name={if @expanded_term_id == term.id, do: "hero-chevron-up", else: "hero-chevron-down"}
+            class="w-4 h-4 text-gray-500 shrink-0"
+          />
         </div>
         <%!-- Inline Expanded Detail --%>
         <%= if @expanded_term_id == term.id do %>
@@ -679,7 +711,10 @@ defmodule PrismaticWeb.GlossaryLive do
         disabled={@page <= 1}
         class={[
           "px-3 py-2 text-sm rounded-lg transition-colors",
-          if(@page <= 1, do: "text-gray-700 cursor-not-allowed", else: "text-gray-400 hover:text-white hover:bg-white/[0.05]")
+          if(@page <= 1,
+            do: "text-gray-700 cursor-not-allowed",
+            else: "text-gray-400 hover:text-white hover:bg-white/[0.05]"
+          )
         ]}
       >
         Previous
@@ -696,7 +731,10 @@ defmodule PrismaticWeb.GlossaryLive do
               phx-value-page={num}
               class={[
                 "px-3 py-2 text-sm rounded-lg transition-colors",
-                if(num == @page, do: "bg-indigo-500/20 text-indigo-300 font-medium", else: "text-gray-400 hover:text-white hover:bg-white/[0.05]")
+                if(num == @page,
+                  do: "bg-indigo-500/20 text-indigo-300 font-medium",
+                  else: "text-gray-400 hover:text-white hover:bg-white/[0.05]"
+                )
               ]}
             >
               {num}
@@ -711,7 +749,10 @@ defmodule PrismaticWeb.GlossaryLive do
         disabled={@page >= @total_pages}
         class={[
           "px-3 py-2 text-sm rounded-lg transition-colors",
-          if(@page >= @total_pages, do: "text-gray-700 cursor-not-allowed", else: "text-gray-400 hover:text-white hover:bg-white/[0.05]")
+          if(@page >= @total_pages,
+            do: "text-gray-700 cursor-not-allowed",
+            else: "text-gray-400 hover:text-white hover:bg-white/[0.05]"
+          )
         ]}
       >
         Next
@@ -725,8 +766,8 @@ defmodule PrismaticWeb.GlossaryLive do
   # ---------------------------------------------------------------------------
 
   @impl true
-  @spec handle_event(String.t(), map(), Phoenix.LiveView.Socket.t()) ::
-          {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_event(String.t(), map(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_event("search", %{"value" => search_text}, socket) do
     socket
     |> assign(:search, search_text)
@@ -895,7 +936,7 @@ defmodule PrismaticWeb.GlossaryLive do
   # Private: Recomputation
   # ---------------------------------------------------------------------------
 
-  @spec recompute_terms(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
+  @spec recompute_terms(Socket.t()) :: Socket.t()
   defp recompute_terms(socket) do
     %{
       search: search,
@@ -918,7 +959,7 @@ defmodule PrismaticWeb.GlossaryLive do
     |> assign(:total_count, page_data.total_count)
   end
 
-  @spec recompute_from_filtered(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
+  @spec recompute_from_filtered(Socket.t()) :: Socket.t()
   defp recompute_from_filtered(socket) do
     %{
       search: search,
@@ -946,16 +987,16 @@ defmodule PrismaticWeb.GlossaryLive do
 
   @spec fetch_terms(String.t(), String.t(), String.t()) :: [map()]
   defp fetch_terms(search, domain_filter, complexity_filter) do
-    if search != "" do
-      terms = safe_search_terms(search)
-      terms |> filter_by_domain(domain_filter) |> filter_by_complexity(complexity_filter)
-    else
+    if search == "" do
       opts =
         []
         |> maybe_add_opt(:domain, domain_filter)
         |> maybe_add_opt(:complexity, complexity_filter)
 
       safe_list_terms(opts)
+    else
+      terms = safe_search_terms(search)
+      terms |> filter_by_domain(domain_filter) |> filter_by_complexity(complexity_filter)
     end
   end
 
@@ -998,8 +1039,7 @@ defmodule PrismaticWeb.GlossaryLive do
   @spec filter_by_complexity([map()], String.t()) :: [map()]
   defp filter_by_complexity(terms, ""), do: terms
 
-  defp filter_by_complexity(terms, level),
-    do: Enum.filter(terms, &(&1.complexity == level))
+  defp filter_by_complexity(terms, level), do: Enum.filter(terms, &(&1.complexity == level))
 
   @spec maybe_add_opt(keyword(), atom(), String.t()) :: keyword()
   defp maybe_add_opt(opts, _key, ""), do: opts
@@ -1098,8 +1138,7 @@ defmodule PrismaticWeb.GlossaryLive do
   @spec humanize_domain(String.t() | atom() | nil) :: String.t()
   defp humanize_domain(nil), do: "Unknown"
 
-  defp humanize_domain(domain) when is_atom(domain),
-    do: humanize_domain(Atom.to_string(domain))
+  defp humanize_domain(domain) when is_atom(domain), do: humanize_domain(Atom.to_string(domain))
 
   defp humanize_domain(domain) when is_binary(domain) do
     domain

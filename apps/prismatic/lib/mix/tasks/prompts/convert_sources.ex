@@ -110,21 +110,22 @@ defmodule Mix.Tasks.Prompts.ConvertSources do
     else
       case File.read(file_path) do
         {:ok, content} ->
-          toml_content = build_toml_prompt(
-            title: humanize(slug),
-            description: "Legacy prompt from GARDEN prismatic-legacy",
-            weight: 50,
-            category: category,
-            prompt_type: infer_prompt_type(content, slug),
-            tags: infer_tags(parts, content),
-            source: "garden/prismatic-legacy",
-            source_file: file_path,
-            provider: "any",
-            variables: extract_variables(content),
-            complexity: "intermediate",
-            stability: "stable",
-            content: String.trim(content)
-          )
+          toml_content =
+            build_toml_prompt(
+              title: humanize(slug),
+              description: "Legacy prompt from GARDEN prismatic-legacy",
+              weight: 50,
+              category: category,
+              prompt_type: infer_prompt_type(content, slug),
+              tags: infer_tags(parts, content),
+              source: "garden/prismatic-legacy",
+              source_file: file_path,
+              provider: "any",
+              variables: extract_variables(content),
+              complexity: "intermediate",
+              stability: "stable",
+              content: String.trim(content)
+            )
 
           if dry_run do
             Mix.shell().info("  [DRY] #{output_path}")
@@ -178,21 +179,22 @@ defmodule Mix.Tasks.Prompts.ConvertSources do
         {:ok, content} ->
           {title, body} = extract_title_and_body(content)
 
-          toml_content = build_toml_prompt(
-            title: title || humanize(slug),
-            description: "Platform prompt from .claude/prompts",
-            weight: 40,
-            category: category,
-            prompt_type: infer_prompt_type(body, slug),
-            tags: infer_tags_from_content(body),
-            source: ".claude/prompts",
-            source_file: file_path,
-            provider: "any",
-            variables: extract_variables(body),
-            complexity: "advanced",
-            stability: "stable",
-            content: String.trim(body)
-          )
+          toml_content =
+            build_toml_prompt(
+              title: title || humanize(slug),
+              description: "Platform prompt from .claude/prompts",
+              weight: 40,
+              category: category,
+              prompt_type: infer_prompt_type(body, slug),
+              tags: infer_tags_from_content(body),
+              source: ".claude/prompts",
+              source_file: file_path,
+              provider: "any",
+              variables: extract_variables(body),
+              complexity: "advanced",
+              stability: "stable",
+              content: String.trim(body)
+            )
 
           if dry_run do
             Mix.shell().info("  [DRY] #{output_path}")
@@ -246,21 +248,22 @@ defmodule Mix.Tasks.Prompts.ConvertSources do
         {:ok, content} ->
           {title, body} = extract_title_and_body(content)
 
-          toml_content = build_toml_prompt(
-            title: title || humanize(slug),
-            description: "Reusable fragment from .claude/fragments",
-            weight: 30,
-            category: "fragment",
-            prompt_type: "fragment",
-            tags: ["fragment" | infer_tags_from_content(body)],
-            source: ".claude/fragments",
-            source_file: file_path,
-            provider: "any",
-            variables: extract_variables(body),
-            complexity: "intermediate",
-            stability: "stable",
-            content: String.trim(body)
-          )
+          toml_content =
+            build_toml_prompt(
+              title: title || humanize(slug),
+              description: "Reusable fragment from .claude/fragments",
+              weight: 30,
+              category: "fragment",
+              prompt_type: "fragment",
+              tags: ["fragment" | infer_tags_from_content(body)],
+              source: ".claude/fragments",
+              source_file: file_path,
+              provider: "any",
+              variables: extract_variables(body),
+              complexity: "intermediate",
+              stability: "stable",
+              content: String.trim(body)
+            )
 
           if dry_run do
             Mix.shell().info("  [DRY] #{output_path}")
@@ -302,7 +305,9 @@ defmodule Mix.Tasks.Prompts.ConvertSources do
     tags_str = tags |> Enum.map(&~s("#{&1}")) |> Enum.join(", ")
     vars_str = variables |> Enum.map(&~s("#{&1}")) |> Enum.join(", ")
     use_cases_str = Keyword.get(opts, :use_cases, []) |> Enum.map(&~s("#{&1}")) |> Enum.join(", ")
-    related_str = Keyword.get(opts, :related_prompts, []) |> Enum.map(&~s("#{&1}")) |> Enum.join(", ")
+
+    related_str =
+      Keyword.get(opts, :related_prompts, []) |> Enum.map(&~s("#{&1}")) |> Enum.join(", ")
 
     """
     +++
@@ -408,7 +413,12 @@ defmodule Mix.Tasks.Prompts.ConvertSources do
     tags = if String.contains?(content_lower, "security"), do: ["security" | tags], else: tags
     tags = if String.contains?(content_lower, "elixir"), do: ["elixir" | tags], else: tags
     tags = if String.contains?(content_lower, "agent"), do: ["agent" | tags], else: tags
-    tags = if String.contains?(content_lower, "investigation"), do: ["investigation" | tags], else: tags
+
+    tags =
+      if String.contains?(content_lower, "investigation"),
+        do: ["investigation" | tags],
+        else: tags
+
     tags = if String.contains?(content_lower, "czech"), do: ["czech" | tags], else: tags
 
     Enum.take(tags, 4)

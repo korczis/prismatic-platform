@@ -16,8 +16,11 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
   """
 
   use PrismaticWeb, :live_view
+
   import PrismaticWeb.Lab.GlossaryLiveComponents
+
   alias PrismaticWeb.Lab.GlossaryTest
+
   require Logger
 
   # Term analysis states
@@ -151,7 +154,7 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
   def handle_event("select_term", %{"term_id" => term_id, "selected" => selected}, socket) do
     selected_terms =
       if selected == "true" do
-        [term_id | socket.assigns.selected_terms] |> Enum.uniq()
+        Enum.uniq([term_id | socket.assigns.selected_terms])
       else
         Enum.reject(socket.assigns.selected_terms, &(&1 == term_id))
       end
@@ -339,8 +342,8 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
               Comprehensive testing and validation environment for 602 enhanced glossary terms.
               Real-time analysis, quality validation, network visualization, and performance benchmarking.
             </p>
-
-            <!-- Statistics Dashboard -->
+            
+    <!-- Statistics Dashboard -->
             <div class="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
               <.glossary_stat_card
                 title="Total Terms"
@@ -370,8 +373,8 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Tab Navigation -->
         <div class="mb-8">
@@ -416,8 +419,8 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
             </nav>
           </div>
         </div>
-
-        <!-- Tab Content -->
+        
+    <!-- Tab Content -->
         <div class="space-y-6">
           <%= case @active_tab do %>
             <% "search" -> %>
@@ -427,32 +430,27 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
                 search_filters={@search_filters}
                 selected_terms={@selected_terms}
               />
-
             <% "cross_refs" -> %>
               <.cross_reference_tab
                 analysis_state={@analysis_states.cross_reference}
                 selected_terms={@selected_terms}
               />
-
             <% "quality" -> %>
               <.quality_analysis_tab
                 analysis_state={@analysis_states.quality_validation}
                 quality_metrics={@quality_metrics}
                 selected_terms={@selected_terms}
               />
-
             <% "network" -> %>
               <.network_visualization_tab
                 analysis_state={@analysis_states.network_analysis}
                 network_data={@network_data}
               />
-
             <% "performance" -> %>
               <.performance_testing_tab
                 analysis_state={@analysis_states.performance_test}
                 performance_data={@performance_data}
               />
-
             <% "integrity" -> %>
               <.integrity_check_tab
                 analysis_state={@analysis_states.integrity_check}
@@ -460,8 +458,8 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
               />
           <% end %>
         </div>
-
-        <!-- Export & Actions Panel -->
+        
+    <!-- Export & Actions Panel -->
         <div class="mt-12 bg-white/[0.03] rounded-xl border border-white/10 p-6">
           <div class="flex items-center justify-between">
             <div>
@@ -477,8 +475,7 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
                 phx-value-format="json"
                 class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
               >
-                <.icon name="hero-code-bracket" class="w-4 h-4 mr-2" />
-                JSON
+                <.icon name="hero-code-bracket" class="w-4 h-4 mr-2" /> JSON
               </button>
 
               <button
@@ -486,8 +483,7 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
                 phx-value-format="csv"
                 class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium transition-colors"
               >
-                <.icon name="hero-table-cells" class="w-4 h-4 mr-2" />
-                CSV
+                <.icon name="hero-table-cells" class="w-4 h-4 mr-2" /> CSV
               </button>
 
               <button
@@ -495,8 +491,7 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
                 phx-value-format="report"
                 class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm font-medium transition-colors"
               >
-                <.icon name="hero-document-text" class="w-4 h-4 mr-2" />
-                Report
+                <.icon name="hero-document-text" class="w-4 h-4 mr-2" /> Report
               </button>
             </div>
           </div>
@@ -575,6 +570,7 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
   end
 
   defp maybe_load_term(socket, nil), do: socket
+
   defp maybe_load_term(socket, term_id) do
     send(self(), {:load_term_details, term_id})
     socket
@@ -592,7 +588,9 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
 
   defp export_json_results(socket) do
     results = compile_all_results(socket)
-    {:noreply, push_event(socket, "download_json", %{data: Jason.encode!(results), filename: "glossary_lab_results.json"})}
+
+    {:noreply,
+     push_event(socket, "download_json", %{data: Jason.encode!(results), filename: "glossary_lab_results.json"})}
   end
 
   defp export_csv_results(socket) do

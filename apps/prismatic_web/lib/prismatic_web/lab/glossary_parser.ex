@@ -18,8 +18,8 @@ defmodule PrismaticWeb.Lab.GlossaryParser do
   def parse_term(file_path) do
     with {:ok, content} <- File.read(file_path),
          {:ok, {frontmatter, markdown_content}} <- split_frontmatter(content),
-         {:ok, parsed_frontmatter} <- parse_frontmatter(frontmatter),
-         term_id <- extract_term_id(file_path) do
+         {:ok, parsed_frontmatter} <- parse_frontmatter(frontmatter) do
+      term_id = extract_term_id(file_path)
 
       term = %{
         id: term_id,
@@ -128,12 +128,13 @@ defmodule PrismaticWeb.Lab.GlossaryParser do
       quality_score = calculate_quality_score(term)
       recommendations = generate_recommendations(term)
 
-      {:ok, %{
-        valid: true,
-        quality_score: quality_score,
-        recommendations: recommendations,
-        validation_timestamp: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         valid: true,
+         quality_score: quality_score,
+         recommendations: recommendations,
+         validation_timestamp: DateTime.utc_now()
+       }}
     else
       {:error, errors}
     end
@@ -153,7 +154,8 @@ defmodule PrismaticWeb.Lab.GlossaryParser do
 
     patterns
     |> Enum.flat_map(fn pattern ->
-      Regex.scan(pattern, content, capture: :all_but_first)
+      pattern
+      |> Regex.scan(content, capture: :all_but_first)
       |> List.flatten()
     end)
     |> Enum.uniq()
@@ -198,21 +200,19 @@ defmodule PrismaticWeb.Lab.GlossaryParser do
   defp parse_frontmatter(""), do: {:ok, %{}}
 
   defp parse_frontmatter(frontmatter_content) do
-    try do
-      case YamlElixir.read_from_string(frontmatter_content) do
-        {:ok, parsed} when is_map(parsed) ->
-          {:ok, parsed}
+    case YamlElixir.read_from_string(frontmatter_content) do
+      {:ok, parsed} when is_map(parsed) ->
+        {:ok, parsed}
 
-        {:ok, _other} ->
-          {:error, "Frontmatter must be a YAML map"}
+      {:ok, _other} ->
+        {:error, "Frontmatter must be a YAML map"}
 
-        {:error, reason} ->
-          {:error, "YAML parsing error: #{inspect(reason)}"}
-      end
-    rescue
-      e ->
-        {:error, "Exception parsing YAML: #{Exception.message(e)}"}
+      {:error, reason} ->
+        {:error, "YAML parsing error: #{inspect(reason)}"}
     end
+  rescue
+    e ->
+      {:error, "Exception parsing YAML: #{Exception.message(e)}"}
   end
 
   defp extract_term_id(file_path) do
@@ -224,7 +224,8 @@ defmodule PrismaticWeb.Lab.GlossaryParser do
   defp get_file_mtime(file_path) do
     case File.stat(file_path) do
       {:ok, %File.Stat{mtime: mtime}} ->
-        NaiveDateTime.from_erl!(mtime)
+        mtime
+        |> NaiveDateTime.from_erl!()
         |> DateTime.from_naive!("Etc/UTC")
 
       {:error, _} ->
@@ -233,7 +234,8 @@ defmodule PrismaticWeb.Lab.GlossaryParser do
   end
 
   defp generate_content_checksum(content) do
-    :crypto.hash(:sha256, content)
+    :sha256
+    |> :crypto.hash(content)
     |> Base.encode16()
     |> String.downcase()
   end
@@ -251,6 +253,7 @@ defmodule PrismaticWeb.Lab.GlossaryParser do
 
     Enum.reduce(required_fields, errors, fn {field, error_msg}, acc ->
       value = Map.get(term, field)
+
       if value in [nil, "", []] do
         [error_msg | acc]
       else
@@ -262,28 +265,32 @@ defmodule PrismaticWeb.Lab.GlossaryParser do
   defp validate_content_structure(term, errors) do
     content = term.content
 
-    errors = if String.length(content) < 500 do
-      ["Content is too short (minimum 500 characters)" | errors]
-    else
-      errors
-    end
+    errors =
+      if String.length(content) < 500 do
+        ["Content is too short (minimum 500 characters)" | errors]
+      else
+        errors
+      end
 
-    errors = if count_sections(content) < 3 do
-      ["Content should have at least 3 sections" | errors]
-    else
-      errors
-    end
+    errors =
+      if count_sections(content) < 3 do
+        ["Content should have at least 3 sections" | errors]
+      else
+        errors
+      end
 
     # Check for required sections
     required_sections = ["## Definition", "## Overview"]
-    missing_sections = Enum.filter(required_sections, fn section ->
-      not String.contains?(content, section)
-    end)
 
-    if missing_sections != [] do
-      ["Missing required sections: #{Enum.join(missing_sections, ", ")}" | errors]
-    else
+    missing_sections =
+      Enum.filter(required_sections, fn section ->
+        not String.contains?(content, section)
+      end)
+
+    if missing_sections == [] do
       errors
+    else
+      ["Missing required sections: #{Enum.join(missing_sections, ", ")}" | errors]
     end
   end
 
@@ -301,22 +308,33 @@ defmodule PrismaticWeb.Lab.GlossaryParser do
   defp validate_metadata_consistency(term, errors) do
     # Validate complexity levels
     valid_complexity = ["basic", "intermediate", "advanced", "expert"]
-    errors = if term.complexity not in valid_complexity do
-      ["Invalid complexity level: #{term.complexity}" | errors]
-    else
-      errors
-    end
+
+    errors =
+      if term.complexity in valid_complexity do
+        errors
+      else
+        ["Invalid complexity level: #{term.complexity}" | errors]
+      end
 
     # Validate category consistency
     valid_categories = [
-      "architecture", "security", "storage", "osint", "quality",
-      "agents", "epistemic", "infrastructure", "framework"
+      "architecture",
+      "security",
+      "storage",
+      "osint",
+      "quality",
+      "agents",
+      "epistemic",
+      "infrastructure",
+      "framework"
     ]
-    errors = if term.category not in valid_categories do
-      ["Invalid category: #{term.category}" | errors]
-    else
-      errors
-    end
+
+    errors =
+      if term.category in valid_categories do
+        errors
+      else
+        ["Invalid category: #{term.category}" | errors]
+      end
 
     errors
   end
@@ -330,7 +348,7 @@ defmodule PrismaticWeb.Lab.GlossaryParser do
   end
 
   defp count_sections(content) do
-    Regex.scan(~r/^##\s+/m, content) |> length()
+    ~r/^##\s+/m |> Regex.scan(content) |> length()
   end
 
   defp count_paragraphs(content) do
@@ -341,8 +359,8 @@ defmodule PrismaticWeb.Lab.GlossaryParser do
 
   defp count_code_blocks(content) do
     # Count both fenced code blocks (```) and inline code (`)
-    fenced_blocks = Regex.scan(~r/```[\s\S]*?```/, content) |> length()
-    inline_code = Regex.scan(~r/`[^`\n]+`/, content) |> length()
+    fenced_blocks = ~r/```[\s\S]*?```/ |> Regex.scan(content) |> length()
+    inline_code = ~r/`[^`\n]+`/ |> Regex.scan(content) |> length()
     fenced_blocks + inline_code
   end
 
@@ -351,6 +369,7 @@ defmodule PrismaticWeb.Lab.GlossaryParser do
       0.0
     else
       content_words = count_words(term.content)
+
       keyword_mentions =
         term.keywords
         |> Enum.map(fn keyword ->
@@ -358,12 +377,12 @@ defmodule PrismaticWeb.Lab.GlossaryParser do
           content_lower = String.downcase(term.content)
 
           # Count occurrences of each keyword
-          (String.split(content_lower, keyword_lower) |> length()) - 1
+          (content_lower |> String.split(keyword_lower) |> length()) - 1
         end)
         |> Enum.sum()
 
       if content_words > 0 do
-        (keyword_mentions / content_words) * 100
+        keyword_mentions / content_words * 100
       else
         0.0
       end
@@ -372,20 +391,21 @@ defmodule PrismaticWeb.Lab.GlossaryParser do
 
   defp calculate_readability_score(content) do
     # Simplified readability score based on sentence and word length
-    sentences = String.split(content, ~r/[.!?]+/) |> Enum.count(fn s -> String.trim(s) != "" end)
+    sentences = content |> String.split(~r/[.!?]+/) |> Enum.count(fn s -> String.trim(s) != "" end)
     words = count_words(content)
 
     if sentences > 0 and words > 0 do
       avg_words_per_sentence = words / sentences
 
       # Score based on average sentence length (optimal: 15-20 words)
-      score = cond do
-        avg_words_per_sentence < 10 -> 60
-        avg_words_per_sentence <= 15 -> 85
-        avg_words_per_sentence <= 20 -> 95
-        avg_words_per_sentence <= 25 -> 80
-        true -> 60
-      end
+      score =
+        cond do
+          avg_words_per_sentence < 10 -> 60
+          avg_words_per_sentence <= 15 -> 85
+          avg_words_per_sentence <= 20 -> 95
+          avg_words_per_sentence <= 25 -> 80
+          true -> 60
+        end
 
       Float.round(score, 1)
     else
@@ -396,19 +416,25 @@ defmodule PrismaticWeb.Lab.GlossaryParser do
   defp extract_technical_terms(content) do
     # Pattern to find technical terms (CamelCase, acronyms, code terms)
     technical_patterns = [
-      ~r/\b[A-Z][a-z]+[A-Z][a-zA-Z]*\b/,  # CamelCase
-      ~r/\b[A-Z]{2,}\b/,                   # Acronyms
-      ~r/`[^`]+`/,                         # Code terms in backticks
-      ~r/\b\w+\.\w+\(\)/                   # Function calls
+      # CamelCase
+      ~r/\b[A-Z][a-z]+[A-Z][a-zA-Z]*\b/,
+      # Acronyms
+      ~r/\b[A-Z]{2,}\b/,
+      # Code terms in backticks
+      ~r/`[^`]+`/,
+      # Function calls
+      ~r/\b\w+\.\w+\(\)/
     ]
 
     technical_patterns
     |> Enum.flat_map(fn pattern ->
-      Regex.scan(pattern, content, capture: :all)
+      pattern
+      |> Regex.scan(content, capture: :all)
       |> List.flatten()
     end)
     |> Enum.uniq()
-    |> Enum.take(20) # Limit to top 20 technical terms
+    # Limit to top 20 technical terms
+    |> Enum.take(20)
   end
 
   defp analyze_complexity_indicators(_term, content) do
@@ -448,59 +474,71 @@ defmodule PrismaticWeb.Lab.GlossaryParser do
 
     score =
       content_score * weights.content +
-      structure_score * weights.structure +
-      cross_ref_score * weights.cross_refs +
-      metadata_score * weights.metadata
+        structure_score * weights.structure +
+        cross_ref_score * weights.cross_refs +
+        metadata_score * weights.metadata
 
     Float.round(score, 1)
   end
 
   defp calculate_metadata_completeness_score(term) do
     optional_fields = [
-      :abbreviation, :related_terms, :related_apps, :elixir_module,
-      :date_created, :date_updated, :version, :keywords
+      :abbreviation,
+      :related_terms,
+      :related_apps,
+      :elixir_module,
+      :date_created,
+      :date_updated,
+      :version,
+      :keywords
     ]
 
-    present_optional_fields = Enum.count(optional_fields, fn field ->
-      value = Map.get(term, field)
-      value not in [nil, "", []]
-    end)
+    present_optional_fields =
+      Enum.count(optional_fields, fn field ->
+        value = Map.get(term, field)
+        value not in [nil, "", []]
+      end)
 
-    (present_optional_fields / length(optional_fields)) * 100
+    present_optional_fields / length(optional_fields) * 100
   end
 
   defp generate_recommendations(term) do
     recommendations = []
 
-    recommendations = if String.length(term.content) < 1500 do
-      ["Consider expanding the content to provide more comprehensive coverage" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if String.length(term.content) < 1500 do
+        ["Consider expanding the content to provide more comprehensive coverage" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if count_sections(term.content) < 5 do
-      ["Add more sections to improve content structure (examples, best practices, etc.)" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if count_sections(term.content) < 5 do
+        ["Add more sections to improve content structure (examples, best practices, etc.)" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if length(extract_cross_references(term.content)) < 3 do
-      ["Add more cross-references to related terms to improve navigation" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if length(extract_cross_references(term.content)) < 3 do
+        ["Add more cross-references to related terms to improve navigation" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if term.keywords == [] do
-      ["Add keywords to improve searchability" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if term.keywords == [] do
+        ["Add keywords to improve searchability" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if not String.contains?(term.content, "```") and term.beam_related do
-      ["Consider adding code examples for this technical term" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if not String.contains?(term.content, "```") and term.beam_related do
+        ["Consider adding code examples for this technical term" | recommendations]
+      else
+        recommendations
+      end
 
     Enum.reverse(recommendations)
   end

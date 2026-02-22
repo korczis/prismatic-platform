@@ -132,7 +132,8 @@ defmodule PrismaticWeb.ReleasesLive.Components do
                 <%= if release.changelog_preview do %>
                   <div class="mt-2 text-gray-400">
                     {String.slice(release.changelog_preview, 0, 150)}{if String.length(release.changelog_preview || "") >
-                                                                           150, do: "..."}
+                                                                           150,
+                                                                         do: "..."}
                   </div>
                 <% end %>
               </div>

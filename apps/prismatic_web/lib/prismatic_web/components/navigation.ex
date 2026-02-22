@@ -20,7 +20,6 @@ defmodule PrismaticWeb.Components.Navigation do
   alias Prismatic.MCP.Blackboard
   alias PrismaticWeb.RoutingContext
 
-
   # ---------------------------------------------------------------------------
   # Main Navbar
   # ---------------------------------------------------------------------------
@@ -119,7 +118,14 @@ defmodule PrismaticWeb.Components.Navigation do
             </.link>
             <.link
               navigate="/perimeter"
-              class={topbar_link_classes(assigns, "/perimeter", [:perimeter, :perimeter_assets, :perimeter_compliance, :perimeter_easm])}
+              class={
+                topbar_link_classes(assigns, "/perimeter", [
+                  :perimeter,
+                  :perimeter_assets,
+                  :perimeter_compliance,
+                  :perimeter_easm
+                ])
+              }
             >
               <.icon name="hero-shield-check" class="w-4 h-4 text-emerald-400" />
               <span>Perimeter</span>
@@ -178,7 +184,14 @@ defmodule PrismaticWeb.Components.Navigation do
             </.link>
             <.link
               navigate="/perimeter"
-              class={topbar_link_classes(assigns, "/perimeter", [:perimeter, :perimeter_assets, :perimeter_compliance, :perimeter_easm])}
+              class={
+                topbar_link_classes(assigns, "/perimeter", [
+                  :perimeter,
+                  :perimeter_assets,
+                  :perimeter_compliance,
+                  :perimeter_easm
+                ])
+              }
             >
               <.icon name="hero-shield-check" class="w-4 h-4 text-emerald-400" />
               <span>Perimeter</span>
@@ -359,7 +372,6 @@ defmodule PrismaticWeb.Components.Navigation do
   # ---------------------------------------------------------------------------
   # URL Helpers
   # ---------------------------------------------------------------------------
-
 
   # ---------------------------------------------------------------------------
   # Breadcrumbs

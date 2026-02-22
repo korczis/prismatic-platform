@@ -508,9 +508,6 @@ config :prismatic_perimeter_web, PrismaticPerimeterWeb.Endpoint,
 
 config :prismatic_web, PrismaticWeb.LLM.RoomLive, llm_client: PrismaticWeb.LLM.Client.Gateway
 
-# API Swagger URL for development
-config :prismatic_web, api_swagger_url: "http://localhost:4004/api/v1/swagger"
-
 # Enable for testing
 
 # MCP Authentication - Bypass in development for localhost
@@ -642,6 +639,9 @@ config :prismatic_web, :together,
   timeout: 60_000,
   max_retries: 3,
   base_url: "https://api.together.xyz/v1"
+
+# API Swagger URL for development
+config :prismatic_web, api_swagger_url: "http://localhost:4004/api/v1/swagger"
 
 # Enable dev routes for dashboard and mailbox
 config :prismatic_web, dev_routes: true

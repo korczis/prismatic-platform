@@ -73,14 +73,14 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
   ]
 
   @type t :: %__MODULE__{
-    cache_enabled: boolean(),
-    cache_table: :ets.table() | nil,
-    batch_size: pos_integer(),
-    max_retries: non_neg_integer(),
-    retry_base_delay: non_neg_integer(),
-    health_check_ref: reference() | nil,
-    stats: map()
-  }
+          cache_enabled: boolean(),
+          cache_table: :ets.table() | nil,
+          batch_size: pos_integer(),
+          max_retries: non_neg_integer(),
+          retry_base_delay: non_neg_integer(),
+          health_check_ref: reference() | nil,
+          stats: map()
+        }
 
   ## Public API
 
@@ -197,17 +197,21 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
     retry_base_delay = Keyword.get(opts, :retry_base_delay, @default_retry_base_delay)
     health_check_interval = Keyword.get(opts, :health_check_interval, @health_check_interval)
 
-    cache_table = if cache_enabled do
-      :ets.new(@cache_table_name, [
-        :set, :public, :named_table,
-        read_concurrency: true,
-        write_concurrency: true
-      ])
-    end
+    cache_table =
+      if cache_enabled do
+        :ets.new(@cache_table_name, [
+          :set,
+          :public,
+          :named_table,
+          read_concurrency: true,
+          write_concurrency: true
+        ])
+      end
 
-    health_check_ref = if health_check_interval > 0 do
-      Process.send_after(self(), :periodic_health_check, health_check_interval)
-    end
+    health_check_ref =
+      if health_check_interval > 0 do
+        Process.send_after(self(), :periodic_health_check, health_check_interval)
+      end
 
     state = %__MODULE__{
       cache_enabled: cache_enabled,
@@ -218,17 +222,20 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
       health_check_ref: health_check_ref
     }
 
-    Logger.info("[GlossaryIndexer] Started with cache_enabled: #{cache_enabled}, batch_size: #{batch_size}")
+    Logger.info(
+      "[GlossaryIndexer] Started with cache_enabled: #{cache_enabled}, batch_size: #{batch_size}"
+    )
 
     {:ok, state}
   end
 
   @impl GenServer
   def handle_call(:get_stats, _from, state) do
-    stats = Map.merge(state.stats, %{
-      cache_hit_ratio: calculate_cache_hit_ratio(state.stats),
-      health_status: get_current_health_status()
-    })
+    stats =
+      Map.merge(state.stats, %{
+        cache_hit_ratio: calculate_cache_hit_ratio(state.stats),
+        health_status: get_current_health_status()
+      })
 
     result = %{
       stats: stats,
@@ -274,15 +281,17 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
 
     result = load_all_terms_internal(opts, state, batch_size, parallel_batches, skip_cache_update)
 
-    updated_stats = case result do
-      {:ok, stats} ->
-        Map.merge(state.stats, %{
-          total_indexed: state.stats.total_indexed + Map.get(stats, :indexed, 0),
-          last_indexing: DateTime.utc_now()
-        })
-      _ ->
-        state.stats
-    end
+    updated_stats =
+      case result do
+        {:ok, stats} ->
+          Map.merge(state.stats, %{
+            total_indexed: state.stats.total_indexed + Map.get(stats, :indexed, 0),
+            last_indexing: DateTime.utc_now()
+          })
+
+        _ ->
+          state.stats
+      end
 
     updated_state = %{state | stats: updated_stats}
 
@@ -305,6 +314,7 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
       case perform_health_check_internal(true) do
         {:ok, %{status: status}} when status in [:degraded, :unhealthy] ->
           Logger.warning("[GlossaryIndexer] Health check failed: #{status}")
+
         _ ->
           :ok
       end
@@ -354,18 +364,20 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
       use_cache: use_cache
     })
 
-    result = if use_cache do
-      search_with_cache(query, opts, cache_key)
-    else
-      search_without_cache(query, opts)
-    end
+    result =
+      if use_cache do
+        search_with_cache(query, opts, cache_key)
+      else
+        search_without_cache(query, opts)
+      end
 
     measurements = %{
       duration: System.monotonic_time() - start_time,
-      result_count: case result do
-        {:ok, results} -> length(results)
-        _ -> 0
-      end
+      result_count:
+        case result do
+          {:ok, results} -> length(results)
+          _ -> 0
+        end
     }
 
     metadata = %{
@@ -466,54 +478,64 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
 
     :telemetry.execute([:glossary_indexer, :indexing, :start], %{}, metadata)
 
-    result = with {:ok, adapter} <- get_adapter(),
-         :ok <- maybe_skip_if_loaded(adapter, force_reload),
-         {:ok, terms} <- parse_glossary_directory(glossary_dir),
-         {:ok, stats} <- index_terms_with_retry(adapter, terms, batch_size, parallel_batches, state) do
-      duration =
-        System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
+    result =
+      with {:ok, adapter} <- get_adapter(),
+           :ok <- maybe_skip_if_loaded(adapter, force_reload),
+           {:ok, terms} <- parse_glossary_directory(glossary_dir),
+           {:ok, stats} <-
+             index_terms_with_retry(adapter, terms, batch_size, parallel_batches, state) do
+        duration =
+          System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
 
-      final_stats = %{
-        total_parsed: length(terms),
-        indexed: stats.indexed,
-        failed: stats.failed,
-        duration_ms: duration,
-        batch_size: batch_size,
-        parallel_batches: parallel_batches
-      }
+        final_stats = %{
+          total_parsed: length(terms),
+          indexed: stats.indexed,
+          failed: stats.failed,
+          duration_ms: duration,
+          batch_size: batch_size,
+          parallel_batches: parallel_batches
+        }
 
-      # Update cache if enabled
-      if state.cache_enabled and not skip_cache_update do
-        update_cache_from_terms(state.cache_table, terms)
+        # Update cache if enabled
+        if state.cache_enabled and not skip_cache_update do
+          update_cache_from_terms(state.cache_table, terms)
+        end
+
+        Logger.info(
+          "[GlossaryIndexer] Indexed #{stats.indexed}/#{length(terms)} terms in #{duration}ms " <>
+            "(batch_size: #{batch_size}, parallel: #{parallel_batches})"
+        )
+
+        :telemetry.execute(
+          [:glossary_indexer, :indexing, :stop],
+          %{
+            duration: System.monotonic_time() - start_time,
+            total_parsed: length(terms),
+            indexed: stats.indexed,
+            failed: stats.failed
+          },
+          metadata
+        )
+
+        {:ok, final_stats}
+      else
+        {:skip, count} ->
+          Logger.info("[GlossaryIndexer] Index already has #{count} terms, skipping reload")
+          {:ok, %{total_parsed: 0, indexed: 0, failed: 0, duration_ms: 0, skipped: true}}
+
+        {:error, reason} = error ->
+          Logger.error("[GlossaryIndexer] Failed to load terms: #{inspect(reason)}")
+
+          :telemetry.execute(
+            [:glossary_indexer, :indexing, :error],
+            %{
+              duration: System.monotonic_time() - start_time
+            },
+            Map.merge(metadata, %{error: reason})
+          )
+
+          error
       end
-
-      Logger.info(
-        "[GlossaryIndexer] Indexed #{stats.indexed}/#{length(terms)} terms in #{duration}ms " <>
-        "(batch_size: #{batch_size}, parallel: #{parallel_batches})"
-      )
-
-      :telemetry.execute([:glossary_indexer, :indexing, :stop], %{
-        duration: System.monotonic_time() - start_time,
-        total_parsed: length(terms),
-        indexed: stats.indexed,
-        failed: stats.failed
-      }, metadata)
-
-      {:ok, final_stats}
-    else
-      {:skip, count} ->
-        Logger.info("[GlossaryIndexer] Index already has #{count} terms, skipping reload")
-        {:ok, %{total_parsed: 0, indexed: 0, failed: 0, duration_ms: 0, skipped: true}}
-
-      {:error, reason} = error ->
-        Logger.error("[GlossaryIndexer] Failed to load terms: #{inspect(reason)}")
-
-        :telemetry.execute([:glossary_indexer, :indexing, :error], %{
-          duration: System.monotonic_time() - start_time
-        }, Map.merge(metadata, %{error: reason}))
-
-        error
-    end
 
     result
   end
@@ -525,6 +547,7 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
           query: query,
           cache_key: cache_key
         })
+
         GenServer.cast(__MODULE__, :cache_hit)
         {:ok, cached_result}
 
@@ -533,12 +556,14 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
           query: query,
           cache_key: cache_key
         })
+
         GenServer.cast(__MODULE__, :cache_miss)
 
         case search_without_cache(query, opts) do
           {:ok, results} = success ->
             put_in_cache(cache_key, results)
             success
+
           error ->
             error
         end
@@ -570,28 +595,33 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
     checks = Map.put(checks, :index_exists, check_index_exists())
 
     # Check 3: Data integrity (unless quick)
-    checks = Map.put(checks, :data_integrity,
-      if quick do
-        :skipped
-      else
-        check_data_integrity()
-      end
-    )
+    checks =
+      Map.put(
+        checks,
+        :data_integrity,
+        if quick do
+          :skipped
+        else
+          check_data_integrity()
+        end
+      )
 
-    response_time_ms = System.convert_time_unit(
-      System.monotonic_time() - start_time,
-      :native,
-      :millisecond
-    )
+    response_time_ms =
+      System.convert_time_unit(
+        System.monotonic_time() - start_time,
+        :native,
+        :millisecond
+      )
 
     # Determine overall status
     status = determine_health_status(checks)
 
-    {:ok, %{
-      status: status,
-      checks: Map.put(checks, :response_time_ms, response_time_ms),
-      timestamp: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       status: status,
+       checks: Map.put(checks, :response_time_ms, response_time_ms),
+       timestamp: DateTime.utc_now()
+     }}
   rescue
     e ->
       Logger.error("[GlossaryIndexer] Health check failed: #{inspect(e)}")
@@ -629,10 +659,13 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
         cond do
           count == 0 ->
             {:error, :no_data}
+
           length(sample) == 0 ->
             {:error, :empty_results}
+
           not Enum.all?(sample, &validate_term_structure/1) ->
             {:error, :invalid_data_structure}
+
           true ->
             :ok
         end
@@ -646,18 +679,23 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
     required_fields = ["id", "title", "content"]
     Enum.all?(required_fields, &Map.has_key?(term, &1))
   end
+
   defp validate_term_structure(_), do: false
 
   defp determine_health_status(checks) do
     cond do
       checks[:meilisearch_connection] != :ok ->
         :unhealthy
+
       checks[:index_exists] != :ok ->
         :unhealthy
+
       checks[:data_integrity] == {:error, :no_data} ->
         :degraded
+
       is_tuple(checks[:data_integrity]) and elem(checks[:data_integrity], 0) == :error ->
         :degraded
+
       true ->
         :healthy
     end
@@ -674,6 +712,7 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
        when hits + misses > 0 do
     hits / (hits + misses)
   end
+
   defp calculate_cache_hit_ratio(_), do: 0.0
 
   defp generate_cache_key(query, opts) do
@@ -683,10 +722,14 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
 
   defp get_from_cache(cache_key) do
     case Process.whereis(__MODULE__) do
-      nil -> :miss
+      nil ->
+        :miss
+
       _pid ->
         case :ets.info(@cache_table_name) do
-          :undefined -> :miss
+          :undefined ->
+            :miss
+
           _ ->
             case :ets.lookup(@cache_table_name, cache_key) do
               [{^cache_key, {result, timestamp}}] ->
@@ -696,6 +739,7 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
                   :ets.delete(@cache_table_name, cache_key)
                   :miss
                 end
+
               [] ->
                 :miss
             end
@@ -705,10 +749,14 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
 
   defp put_in_cache(cache_key, result) do
     case Process.whereis(__MODULE__) do
-      nil -> :ok
+      nil ->
+        :ok
+
       _pid ->
         case :ets.info(@cache_table_name) do
-          :undefined -> :ok
+          :undefined ->
+            :ok
+
           _ ->
             :ets.insert(@cache_table_name, {cache_key, {result, DateTime.utc_now()}})
             :ok
@@ -717,11 +765,13 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
   end
 
   defp update_cache_from_terms(nil, _terms), do: :ok
+
   defp update_cache_from_terms(cache_table, terms) do
     Enum.each(terms, fn term ->
       cache_key = "term:" <> term["id"]
       :ets.insert(cache_table, {cache_key, {term, DateTime.utc_now()}})
     end)
+
     Logger.debug("[GlossaryIndexer] Updated cache with #{length(terms)} terms")
   end
 
@@ -836,7 +886,10 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
         "content" => String.trim(markdown),
         "category" => Map.get(extra, "category", "general"),
         "domain" => Map.get(extra, "domain", Map.get(extra, "category", "general")),
-        "complexity" => normalize_complexity(Map.get(extra, "complexity", Map.get(extra, "difficulty", "intermediate"))),
+        "complexity" =>
+          normalize_complexity(
+            Map.get(extra, "complexity", Map.get(extra, "difficulty", "intermediate"))
+          ),
         "stability" => Map.get(extra, "stability", "stable"),
         "tags" => Map.get(extra, "tags", []),
         "related_terms" => Map.get(extra, "related_terms", []),
@@ -952,12 +1005,12 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
   # ---------------------------------------------------------------------------
 
   @spec index_terms_with_retry(
-    PrismaticStorageMeilisearch.t(),
-    [map()],
-    pos_integer(),
-    pos_integer(),
-    t()
-  ) :: {:ok, map()} | {:error, term()}
+          PrismaticStorageMeilisearch.t(),
+          [map()],
+          pos_integer(),
+          pos_integer(),
+          t()
+        ) :: {:ok, map()} | {:error, term()}
   defp index_terms_with_retry(adapter, terms, batch_size, parallel_batches, state) do
     total = length(terms)
 
@@ -969,7 +1022,9 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
   end
 
   defp index_terms_parallel(adapter, terms, batch_size, parallel_batches, total, state) do
-    Logger.info("[GlossaryIndexer] Starting parallel indexing: #{parallel_batches} workers, batch_size: #{batch_size}")
+    Logger.info(
+      "[GlossaryIndexer] Starting parallel indexing: #{parallel_batches} workers, batch_size: #{batch_size}"
+    )
 
     batches =
       terms
@@ -993,12 +1048,13 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
     # Wait for all tasks and aggregate results
     results = Task.await_many(tasks, :timer.minutes(10))
 
-    final_stats = Enum.reduce(results, %{indexed: 0, failed: 0}, fn stats, acc ->
-      %{
-        indexed: acc.indexed + stats.indexed,
-        failed: acc.failed + stats.failed
-      }
-    end)
+    final_stats =
+      Enum.reduce(results, %{indexed: 0, failed: 0}, fn stats, acc ->
+        %{
+          indexed: acc.indexed + stats.indexed,
+          failed: acc.failed + stats.failed
+        }
+      end)
 
     {:ok, final_stats}
   end
@@ -1040,39 +1096,50 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
         indexed = acc.indexed + length(batch)
         progress = Float.round(indexed / total * 100, 1)
 
-        log_msg = if worker_id do
-          "[GlossaryIndexer] Worker #{worker_id} - Batch #{batch_num}: #{indexed}/#{total} (#{progress}%)"
-        else
-          "[GlossaryIndexer] Progress: #{indexed}/#{total} (#{progress}%) - Batch #{batch_num}"
-        end
+        log_msg =
+          if worker_id do
+            "[GlossaryIndexer] Worker #{worker_id} - Batch #{batch_num}: #{indexed}/#{total} (#{progress}%)"
+          else
+            "[GlossaryIndexer] Progress: #{indexed}/#{total} (#{progress}%) - Batch #{batch_num}"
+          end
 
         Logger.info(log_msg)
 
-        :telemetry.execute([:glossary_indexer, :batch, :stop], %{
-          duration: System.monotonic_time() - start_time,
-          batch_size: length(batch)
-        }, Map.put(metadata, :status, :success))
+        :telemetry.execute(
+          [:glossary_indexer, :batch, :stop],
+          %{
+            duration: System.monotonic_time() - start_time,
+            batch_size: length(batch)
+          },
+          Map.put(metadata, :status, :success)
+        )
 
         %{acc | indexed: indexed}
 
       {:error, reason} ->
-        Logger.error("[GlossaryIndexer] Batch #{batch_num} failed after retries: #{inspect(reason)}")
+        Logger.error(
+          "[GlossaryIndexer] Batch #{batch_num} failed after retries: #{inspect(reason)}"
+        )
 
-        :telemetry.execute([:glossary_indexer, :batch, :stop], %{
-          duration: System.monotonic_time() - start_time,
-          batch_size: length(batch)
-        }, Map.merge(metadata, %{status: :error, error: reason}))
+        :telemetry.execute(
+          [:glossary_indexer, :batch, :stop],
+          %{
+            duration: System.monotonic_time() - start_time,
+            batch_size: length(batch)
+          },
+          Map.merge(metadata, %{status: :error, error: reason})
+        )
 
         %{acc | failed: acc.failed + length(batch)}
     end
   end
 
   @spec index_batch_with_retry(
-    PrismaticStorageMeilisearch.t(),
-    [map()],
-    non_neg_integer(),
-    pos_integer()
-  ) :: :ok | {:error, term()}
+          PrismaticStorageMeilisearch.t(),
+          [map()],
+          non_neg_integer(),
+          pos_integer()
+        ) :: :ok | {:error, term()}
   defp index_batch_with_retry(adapter, batch, max_retries, base_delay) do
     do_index_batch_with_retry(adapter, batch, 0, max_retries, base_delay)
   end
@@ -1083,14 +1150,17 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
         if attempt > 0 do
           Logger.info("[GlossaryIndexer] Batch succeeded on attempt #{attempt + 1}")
         end
+
         :ok
 
       {:error, reason} when attempt < max_retries ->
         delay = base_delay * :math.pow(2, attempt)
+
         Logger.warning(
           "[GlossaryIndexer] Batch failed on attempt #{attempt + 1}/#{max_retries + 1}, " <>
-          "retrying in #{delay}ms: #{inspect(reason)}"
+            "retrying in #{delay}ms: #{inspect(reason)}"
         )
+
         Process.sleep(trunc(delay))
         do_index_batch_with_retry(adapter, batch, attempt + 1, max_retries, base_delay)
 
@@ -1098,6 +1168,7 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
         Logger.error(
           "[GlossaryIndexer] Batch failed after #{max_retries + 1} attempts: #{inspect(reason)}"
         )
+
         {:error, {:max_retries_exceeded, reason}}
     end
   end
@@ -1227,8 +1298,10 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
       time_window_minutes: minutes,
       granularity_seconds: granularity,
       metrics: %{
-        search_requests: generate_time_series_data(stats.stats.total_searches, minutes, granularity),
-        cache_hit_ratio: generate_time_series_data(stats.stats.cache_hit_ratio * 100, minutes, granularity),
+        search_requests:
+          generate_time_series_data(stats.stats.total_searches, minutes, granularity),
+        cache_hit_ratio:
+          generate_time_series_data(stats.stats.cache_hit_ratio * 100, minutes, granularity),
         health_status: %{
           current: stats.stats.health_status,
           history: generate_health_history(minutes, granularity)
@@ -1268,7 +1341,8 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
           info ->
             size = Keyword.get(info, :size, 0)
             memory_words = Keyword.get(info, :memory, 0)
-            memory_mb = memory_words * 8 / (1024 * 1024) # Convert words to MB
+            # Convert words to MB
+            memory_mb = memory_words * 8 / (1024 * 1024)
 
             %{
               enabled: true,
@@ -1289,10 +1363,11 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
     data_points = div(minutes * 60, granularity)
     now = DateTime.utc_now()
 
-    Enum.map(0..(data_points-1), fn i ->
+    Enum.map(0..(data_points - 1), fn i ->
       timestamp = DateTime.add(now, -i * granularity, :second)
       # Add some synthetic variance
-      variance = :rand.uniform() * 0.2 - 0.1 # ±10% variance
+      # ±10% variance
+      variance = :rand.uniform() * 0.2 - 0.1
       value = max(0, base_value + base_value * variance)
 
       %{
@@ -1307,7 +1382,7 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
     data_points = div(minutes * 60, granularity)
     now = DateTime.utc_now()
 
-    Enum.map(0..(data_points-1), fn i ->
+    Enum.map(0..(data_points - 1), fn i ->
       timestamp = DateTime.add(now, -i * granularity, :second)
       # Mostly healthy with occasional degraded status
       status = if :rand.uniform() < 0.95, do: :healthy, else: :degraded
@@ -1354,6 +1429,7 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
         {:ok, term}
     end
   end
+
   def validate_term(_), do: {:error, {:invalid_type, "term must be a map"}}
 
   @doc """
@@ -1363,16 +1439,19 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
   def get_term_details(term_id) when is_binary(term_id) do
     case get_by_slug(term_id) do
       {:ok, term} ->
-        enhanced_term = Map.merge(term, %{
-          "word_count" => count_words(term["content"]),
-          "reading_time_minutes" => calculate_reading_time(term["content"]),
-          "last_accessed" => DateTime.utc_now(),
-          "related_count" => length(Map.get(term, "related_terms", [])),
-          "tag_count" => length(Map.get(term, "tags", []))
-        })
+        enhanced_term =
+          Map.merge(term, %{
+            "word_count" => count_words(term["content"]),
+            "reading_time_minutes" => calculate_reading_time(term["content"]),
+            "last_accessed" => DateTime.utc_now(),
+            "related_count" => length(Map.get(term, "related_terms", [])),
+            "tag_count" => length(Map.get(term, "tags", []))
+          })
+
         {:ok, enhanced_term}
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -1381,6 +1460,7 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
     |> String.split(~r/\s+/, trim: true)
     |> length()
   end
+
   defp count_words(_), do: 0
 
   defp calculate_reading_time(text) when is_binary(text) do
@@ -1388,6 +1468,7 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
     # Average reading speed: 200 words per minute
     max(1, div(word_count, 200))
   end
+
   defp calculate_reading_time(_), do: 0
 
   @doc """
@@ -1421,22 +1502,25 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
 
         recommendations = generate_recommendations(health_result, cache_stats, dashboard_stats)
 
-        {:ok, %{
-          system_status: health_result.status,
-          diagnostics: %{
-            meilisearch: Map.take(health_result.checks, [:meilisearch_connection, :response_time_ms]),
-            cache: cache_stats,
-            data_integrity: Map.take(health_result.checks, [:data_integrity, :index_exists]),
-            performance: %{
-              avg_search_ms: dashboard_stats.performance.avg_search_time_ms,
-              cache_hit_ratio: dashboard_stats.performance.cache_performance.hit_ratio
-            }
-          },
-          recommendations: recommendations,
-          timestamp: DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           system_status: health_result.status,
+           diagnostics: %{
+             meilisearch:
+               Map.take(health_result.checks, [:meilisearch_connection, :response_time_ms]),
+             cache: cache_stats,
+             data_integrity: Map.take(health_result.checks, [:data_integrity, :index_exists]),
+             performance: %{
+               avg_search_ms: dashboard_stats.performance.avg_search_time_ms,
+               cache_hit_ratio: dashboard_stats.performance.cache_performance.hit_ratio
+             }
+           },
+           recommendations: recommendations,
+           timestamp: DateTime.utc_now()
+         }}
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -1444,27 +1528,39 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
     recommendations = []
 
     # Health-based recommendations
-    recommendations = case health_result.status do
-      :unhealthy ->
-        [%{priority: :critical, action: "Fix Meilisearch connection issues"} | recommendations]
-      :degraded ->
-        [%{priority: :high, action: "Investigate data integrity issues"} | recommendations]
-      _ -> recommendations
-    end
+    recommendations =
+      case health_result.status do
+        :unhealthy ->
+          [%{priority: :critical, action: "Fix Meilisearch connection issues"} | recommendations]
+
+        :degraded ->
+          [%{priority: :high, action: "Investigate data integrity issues"} | recommendations]
+
+        _ ->
+          recommendations
+      end
 
     # Cache-based recommendations
-    recommendations = if cache_stats.enabled and cache_stats.total_entries > 1000 do
-      [%{priority: :medium, action: "Consider increasing cache memory allocation"} | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if cache_stats.enabled and cache_stats.total_entries > 1000 do
+        [
+          %{priority: :medium, action: "Consider increasing cache memory allocation"}
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     # Performance-based recommendations
-    recommendations = if dashboard_stats.performance.cache_performance.hit_ratio < 0.7 do
-      [%{priority: :medium, action: "Optimize caching strategy or increase cache TTL"} | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if dashboard_stats.performance.cache_performance.hit_ratio < 0.7 do
+        [
+          %{priority: :medium, action: "Optimize caching strategy or increase cache TTL"}
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     # Add default recommendation if none exist
     if recommendations == [] do

@@ -12,6 +12,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
   """
 
   use Phoenix.Component
+
   import PrismaticWeb.CoreComponents
 
   # ---------------------------------------------------------------------------
@@ -43,8 +44,8 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </div>
           <% end %>
         </div>
-
-        <!-- Search Form -->
+        
+    <!-- Search Form -->
         <form phx-submit="search_terms" phx-change="update_search" class="space-y-4">
           <!-- Main Search Input -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -74,13 +75,12 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
                 disabled={@analysis_state.loading}
                 class="w-full px-6 py-3 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-all flex items-center justify-center shadow-lg shadow-indigo-500/20"
               >
-                <.icon name="hero-magnifying-glass" class="w-5 h-5 mr-2" />
-                Search
+                <.icon name="hero-magnifying-glass" class="w-5 h-5 mr-2" /> Search
               </button>
             </div>
           </div>
-
-          <!-- Advanced Filters -->
+          
+    <!-- Advanced Filters -->
           <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
             <div>
               <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">Category</label>
@@ -153,8 +153,8 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
           </div>
         </form>
       </div>
-
-      <!-- Search Results -->
+      
+    <!-- Search Results -->
       <%= if @analysis_state.result do %>
         <.search_results_display results={@analysis_state.result} selected_terms={@selected_terms} />
       <% end %>
@@ -184,8 +184,8 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </p>
           </div>
         </div>
-
-        <!-- Term Selection for Testing -->
+        
+    <!-- Term Selection for Testing -->
         <div class="space-y-4">
           <div>
             <label class="block text-sm font-medium text-gray-300 mb-3">
@@ -213,19 +213,23 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
                         disabled={@analysis_state.loading}
                         class="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-medium rounded-md transition-colors flex items-center shrink-0"
                       >
-                        <.icon name="hero-play" class="w-3 h-3 mr-1" />
-                        Test Links
+                        <.icon name="hero-play" class="w-3 h-3 mr-1" /> Test Links
                       </button>
                     </div>
 
                     <%= if @analysis_state.term_id == term_id and @analysis_state.loading do %>
                       <div class="flex items-center text-purple-400 text-sm bg-purple-500/5 rounded-md px-3 py-2">
-                        <div class="animate-spin rounded-full h-3 w-3 border-2 border-purple-400/30 border-t-purple-400 mr-2"></div>
+                        <div class="animate-spin rounded-full h-3 w-3 border-2 border-purple-400/30 border-t-purple-400 mr-2">
+                        </div>
                         <span class="font-medium">Testing references...</span>
                       </div>
                     <% else %>
                       <div class="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
-                        <div class="h-full bg-purple-500/30 rounded-full group-hover:bg-purple-500/50 transition-colors" style="width: 0%"></div>
+                        <div
+                          class="h-full bg-purple-500/30 rounded-full group-hover:bg-purple-500/50 transition-colors"
+                          style="width: 0%"
+                        >
+                        </div>
                       </div>
                     <% end %>
                   </div>
@@ -233,8 +237,8 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
               </div>
             <% end %>
           </div>
-
-          <!-- Batch Testing Options -->
+          
+    <!-- Batch Testing Options -->
           <div class="flex items-center justify-between pt-4 border-t border-white/10">
             <div class="flex items-center space-x-3">
               <button
@@ -242,8 +246,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
                 disabled={@selected_terms == [] or @analysis_state.loading}
                 class="px-4 py-2.5 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg transition-all flex items-center shadow-lg shadow-blue-500/10"
               >
-                <.icon name="hero-play" class="w-4 h-4 mr-2" />
-                Test All Selected
+                <.icon name="hero-play" class="w-4 h-4 mr-2" /> Test All Selected
               </button>
 
               <button
@@ -251,20 +254,19 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
                 disabled={@analysis_state.loading}
                 class="px-4 py-2.5 bg-gradient-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-400 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg transition-all flex items-center shadow-lg shadow-green-500/10"
               >
-                <.icon name="hero-sparkles" class="w-4 h-4 mr-2" />
-                Test Random Sample
+                <.icon name="hero-sparkles" class="w-4 h-4 mr-2" /> Test Random Sample
               </button>
             </div>
 
             <div class="flex items-center text-sm text-gray-400">
-              <.icon name="hero-link" class="w-4 h-4 mr-1.5 text-gray-500" />
-              Total cross-references: <span class="font-semibold text-gray-300 ml-1">1,847</span>
+              <.icon name="hero-link" class="w-4 h-4 mr-1.5 text-gray-500" /> Total cross-references:
+              <span class="font-semibold text-gray-300 ml-1">1,847</span>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Cross-Reference Results -->
+      
+    <!-- Cross-Reference Results -->
       <%= if @analysis_state.result do %>
         <.cross_reference_results_display results={@analysis_state.result} />
       <% end %>
@@ -301,8 +303,8 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </div>
           <% end %>
         </div>
-
-        <!-- Quality Analysis Controls -->
+        
+    <!-- Quality Analysis Controls -->
         <form phx-submit="validate_quality" class="space-y-4">
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div>
@@ -338,13 +340,12 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
                 disabled={@analysis_state.loading}
                 class="w-full px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-500 hover:to-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-all flex items-center justify-center shadow-lg shadow-green-500/20"
               >
-                <.icon name="hero-shield-check" class="w-5 h-5 mr-2" />
-                Analyze Quality
+                <.icon name="hero-shield-check" class="w-5 h-5 mr-2" /> Analyze Quality
               </button>
             </div>
           </div>
-
-          <!-- Quality Metrics Summary -->
+          
+    <!-- Quality Metrics Summary -->
           <%= if @quality_metrics != %{} do %>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-white/10">
               <.quality_metric_card
@@ -379,8 +380,8 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
           <% end %>
         </form>
       </div>
-
-      <!-- Quality Analysis Results -->
+      
+    <!-- Quality Analysis Results -->
       <%= if @analysis_state.result do %>
         <.quality_analysis_results_display results={@analysis_state.result} />
       <% end %>
@@ -423,13 +424,12 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
               disabled={@analysis_state.loading}
               class="px-4 py-2.5 bg-gradient-to-r from-cyan-600 to-cyan-500 hover:from-cyan-500 hover:to-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg text-sm font-medium transition-all flex items-center shadow-lg shadow-cyan-500/20"
             >
-              <.icon name="hero-squares-2x2" class="w-4 h-4 mr-2" />
-              Analyze Network
+              <.icon name="hero-squares-2x2" class="w-4 h-4 mr-2" /> Analyze Network
             </button>
           </div>
         </div>
-
-        <!-- Network Statistics -->
+        
+    <!-- Network Statistics -->
         <%= if @network_data.nodes != [] do %>
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <.network_stat_card
@@ -458,8 +458,8 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             />
           </div>
         <% end %>
-
-        <!-- Visualization Controls -->
+        
+    <!-- Visualization Controls -->
         <div class="flex items-center justify-between p-4 bg-white/[0.02] rounded-lg border border-white/5">
           <div class="flex items-center space-x-4">
             <div>
@@ -483,20 +483,29 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
           </div>
 
           <div class="flex items-center space-x-1.5">
-            <button class="p-2 bg-white/5 hover:bg-white/10 rounded-lg text-gray-400 hover:text-white transition-all" title="Zoom In">
+            <button
+              class="p-2 bg-white/5 hover:bg-white/10 rounded-lg text-gray-400 hover:text-white transition-all"
+              title="Zoom In"
+            >
               <.icon name="hero-magnifying-glass-plus" class="w-4 h-4" />
             </button>
-            <button class="p-2 bg-white/5 hover:bg-white/10 rounded-lg text-gray-400 hover:text-white transition-all" title="Zoom Out">
+            <button
+              class="p-2 bg-white/5 hover:bg-white/10 rounded-lg text-gray-400 hover:text-white transition-all"
+              title="Zoom Out"
+            >
               <.icon name="hero-magnifying-glass-minus" class="w-4 h-4" />
             </button>
-            <button class="p-2 bg-white/5 hover:bg-white/10 rounded-lg text-gray-400 hover:text-white transition-all" title="Reset View">
+            <button
+              class="p-2 bg-white/5 hover:bg-white/10 rounded-lg text-gray-400 hover:text-white transition-all"
+              title="Reset View"
+            >
               <.icon name="hero-arrow-path" class="w-4 h-4" />
             </button>
           </div>
         </div>
       </div>
-
-      <!-- Network Visualization Canvas -->
+      
+    <!-- Network Visualization Canvas -->
       <div class="bg-white/[0.03] rounded-xl border border-white/10 overflow-hidden">
         <div id="network-visualization" class="w-full h-96 bg-gray-900/50" phx-hook="NetworkVisualization">
           <%= if @network_data.nodes == [] do %>
@@ -514,8 +523,8 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
           <% end %>
         </div>
       </div>
-
-      <!-- Network Analysis Results -->
+      
+    <!-- Network Analysis Results -->
       <%= if @analysis_state.result do %>
         <.network_analysis_results_display results={@analysis_state.result} />
       <% end %>
@@ -552,8 +561,8 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </div>
           <% end %>
         </div>
-
-        <!-- Performance Test Controls -->
+        
+    <!-- Performance Test Controls -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="bg-white/[0.02] rounded-lg border border-white/5 p-5 hover:border-yellow-500/20 transition-all group">
             <div class="flex items-center mb-3">
@@ -570,8 +579,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
               disabled={@analysis_state.loading}
               class="w-full px-4 py-2.5 bg-yellow-600 hover:bg-yellow-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-colors flex items-center justify-center text-sm"
             >
-              <.icon name="hero-play" class="w-4 h-4 mr-2" />
-              Run Benchmark
+              <.icon name="hero-play" class="w-4 h-4 mr-2" /> Run Benchmark
             </button>
           </div>
 
@@ -590,8 +598,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
               disabled={@analysis_state.loading}
               class="w-full px-4 py-2.5 bg-orange-600 hover:bg-orange-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-colors flex items-center justify-center text-sm"
             >
-              <.icon name="hero-play" class="w-4 h-4 mr-2" />
-              Run Load Test
+              <.icon name="hero-play" class="w-4 h-4 mr-2" /> Run Load Test
             </button>
           </div>
 
@@ -610,13 +617,12 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
               disabled={@analysis_state.loading}
               class="w-full px-4 py-2.5 bg-red-600 hover:bg-red-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-colors flex items-center justify-center text-sm"
             >
-              <.icon name="hero-play" class="w-4 h-4 mr-2" />
-              Run Analysis
+              <.icon name="hero-play" class="w-4 h-4 mr-2" /> Run Analysis
             </button>
           </div>
         </div>
-
-        <!-- Quick Performance Metrics -->
+        
+    <!-- Quick Performance Metrics -->
         <%= if @performance_data != %{} do %>
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6 pt-6 border-t border-white/10">
             <.performance_metric_card
@@ -650,8 +656,8 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
           </div>
         <% end %>
       </div>
-
-      <!-- Performance Results -->
+      
+    <!-- Performance Results -->
       <%= if @analysis_state.result do %>
         <.performance_results_display results={@analysis_state.result} />
       <% end %>
@@ -690,18 +696,16 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
               <div class="animate-spin rounded-full h-4 w-4 border-2 border-white/30 border-t-white mr-2"></div>
               Checking...
             <% else %>
-              <.icon name="hero-shield-exclamation" class="w-5 h-5 mr-2" />
-              Run Integrity Check
+              <.icon name="hero-shield-exclamation" class="w-5 h-5 mr-2" /> Run Integrity Check
             <% end %>
           </button>
         </div>
-
-        <!-- Integrity Check Categories -->
+        
+    <!-- Integrity Check Categories -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="space-y-3">
             <h3 class="text-sm font-semibold text-gray-300 uppercase tracking-wider flex items-center">
-              <.icon name="hero-document-text" class="w-4 h-4 mr-2 text-gray-500" />
-              Content Integrity
+              <.icon name="hero-document-text" class="w-4 h-4 mr-2 text-gray-500" /> Content Integrity
             </h3>
             <div class="space-y-2">
               <.integrity_check_item
@@ -729,8 +733,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
 
           <div class="space-y-3">
             <h3 class="text-sm font-semibold text-gray-300 uppercase tracking-wider flex items-center">
-              <.icon name="hero-server-stack" class="w-4 h-4 mr-2 text-gray-500" />
-              System Integrity
+              <.icon name="hero-server-stack" class="w-4 h-4 mr-2 text-gray-500" /> System Integrity
             </h3>
             <div class="space-y-2">
               <.integrity_check_item
@@ -757,8 +760,8 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
           </div>
         </div>
       </div>
-
-      <!-- Integrity Check Results -->
+      
+    <!-- Integrity Check Results -->
       <%= if @analysis_state.result do %>
         <.integrity_check_results_display results={@analysis_state.result} />
       <% end %>
@@ -779,8 +782,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
     <div class="bg-white/[0.03] rounded-xl border border-white/10 p-6">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-semibold text-white flex items-center">
-          <.icon name="hero-document-magnifying-glass" class="w-5 h-5 text-indigo-400 mr-2" />
-          Search Results
+          <.icon name="hero-document-magnifying-glass" class="w-5 h-5 text-indigo-400 mr-2" /> Search Results
           <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-300">
             {length(@results.terms)} terms
           </span>
@@ -791,8 +793,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             phx-click="select_all_results"
             class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-md transition-colors flex items-center"
           >
-            <.icon name="hero-check" class="w-3.5 h-3.5 mr-1.5" />
-            Select All
+            <.icon name="hero-check" class="w-3.5 h-3.5 mr-1.5" /> Select All
           </button>
           <button
             phx-click="clear_selections"
@@ -816,7 +817,10 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
     ~H"""
     <div class={[
       "rounded-lg p-4 transition-all border cursor-pointer",
-      if(@selected, do: "bg-indigo-500/10 border-indigo-500/30", else: "bg-white/5 border-white/5 hover:bg-white/[0.07] hover:border-white/10")
+      if(@selected,
+        do: "bg-indigo-500/10 border-indigo-500/30",
+        else: "bg-white/5 border-white/5 hover:bg-white/[0.07] hover:border-white/10"
+      )
     ]}>
       <div class="flex items-start justify-between">
         <div class="flex-1 min-w-0">
@@ -860,8 +864,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
 
           <%= if @term.security_relevant do %>
             <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-red-500/10 text-red-300 border border-red-500/20">
-              <.icon name="hero-shield-check" class="w-3 h-3 mr-1" />
-              Security
+              <.icon name="hero-shield-check" class="w-3 h-3 mr-1" /> Security
             </span>
           <% end %>
         </div>
@@ -892,17 +895,41 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
 
   defp network_stat_card(assigns) do
     color_map = %{
-      "cyan" => %{text: "text-cyan-400", bg: "bg-cyan-500/10", border: "border-cyan-500/20", gradient: "from-cyan-500/10 to-cyan-500/5"},
-      "blue" => %{text: "text-blue-400", bg: "bg-blue-500/10", border: "border-blue-500/20", gradient: "from-blue-500/10 to-blue-500/5"},
-      "green" => %{text: "text-green-400", bg: "bg-green-500/10", border: "border-green-500/20", gradient: "from-green-500/10 to-green-500/5"},
-      "amber" => %{text: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/20", gradient: "from-amber-500/10 to-amber-500/5"}
+      "cyan" => %{
+        text: "text-cyan-400",
+        bg: "bg-cyan-500/10",
+        border: "border-cyan-500/20",
+        gradient: "from-cyan-500/10 to-cyan-500/5"
+      },
+      "blue" => %{
+        text: "text-blue-400",
+        bg: "bg-blue-500/10",
+        border: "border-blue-500/20",
+        gradient: "from-blue-500/10 to-blue-500/5"
+      },
+      "green" => %{
+        text: "text-green-400",
+        bg: "bg-green-500/10",
+        border: "border-green-500/20",
+        gradient: "from-green-500/10 to-green-500/5"
+      },
+      "amber" => %{
+        text: "text-amber-400",
+        bg: "bg-amber-500/10",
+        border: "border-amber-500/20",
+        gradient: "from-amber-500/10 to-amber-500/5"
+      }
     }
 
     colors = Map.get(color_map, assigns.color, color_map["cyan"])
     assigns = assign(assigns, :colors, colors)
 
     ~H"""
-    <div class={["bg-gradient-to-br rounded-xl border p-4 transition-all hover:scale-[1.02]", @colors.gradient, @colors.border]}>
+    <div class={[
+      "bg-gradient-to-br rounded-xl border p-4 transition-all hover:scale-[1.02]",
+      @colors.gradient,
+      @colors.border
+    ]}>
       <div class="flex items-center justify-between">
         <div>
           <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">{@title}</p>
@@ -920,7 +947,12 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
     color_map = %{
       "green" => %{text: "text-green-400", bg: "bg-green-500", bar_bg: "bg-green-500/20", icon_bg: "bg-green-500/10"},
       "blue" => %{text: "text-blue-400", bg: "bg-blue-500", bar_bg: "bg-blue-500/20", icon_bg: "bg-blue-500/10"},
-      "purple" => %{text: "text-purple-400", bg: "bg-purple-500", bar_bg: "bg-purple-500/20", icon_bg: "bg-purple-500/10"},
+      "purple" => %{
+        text: "text-purple-400",
+        bg: "bg-purple-500",
+        bar_bg: "bg-purple-500/20",
+        icon_bg: "bg-purple-500/10"
+      },
       "amber" => %{text: "text-amber-400", bg: "bg-amber-500", bar_bg: "bg-amber-500/20", icon_bg: "bg-amber-500/10"}
     }
 
@@ -946,7 +978,8 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
       </div>
       <div class="mt-3">
         <div class={["w-full rounded-full h-1.5", @colors.bar_bg]}>
-          <div class={["h-1.5 rounded-full transition-all duration-500", @colors.bg]} style={"width: #{@percentage}%"}></div>
+          <div class={["h-1.5 rounded-full transition-all duration-500", @colors.bg]} style={"width: #{@percentage}%"}>
+          </div>
         </div>
         <p class="text-xs text-gray-500 mt-1.5">{@percentage}% of target</p>
       </div>
@@ -1005,12 +1038,14 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
     total = valid_links + invalid_count
 
     health_pct = if total > 0, do: round(valid_links / total * 100), else: 100
-    health_status = cond do
-      health_pct >= 95 -> :excellent
-      health_pct >= 80 -> :good
-      health_pct >= 60 -> :warning
-      true -> :critical
-    end
+
+    health_status =
+      cond do
+        health_pct >= 95 -> :excellent
+        health_pct >= 80 -> :good
+        health_pct >= 60 -> :warning
+        true -> :critical
+      end
 
     assigns =
       assigns
@@ -1029,8 +1064,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
       <!-- Header -->
       <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
         <h3 class="text-lg font-semibold text-white flex items-center">
-          <.icon name="hero-link" class="w-5 h-5 text-purple-400 mr-2" />
-          Cross-Reference Test Results
+          <.icon name="hero-link" class="w-5 h-5 text-purple-400 mr-2" /> Cross-Reference Test Results
         </h3>
         <div class="flex items-center space-x-3">
           <span class="text-xs text-gray-500">
@@ -1053,7 +1087,12 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             if(@invalid_count > 0, do: "bg-red-500/5 border-red-500/10", else: "bg-white/5 border-white/5")
           ]}>
             <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">Invalid Links</p>
-            <p class={["mt-1 text-2xl font-bold tabular-nums", if(@invalid_count > 0, do: "text-red-400", else: "text-gray-500")]}>{@invalid_count}</p>
+            <p class={[
+              "mt-1 text-2xl font-bold tabular-nums",
+              if(@invalid_count > 0, do: "text-red-400", else: "text-gray-500")
+            ]}>
+              {@invalid_count}
+            </p>
           </div>
           <div class="bg-blue-500/5 rounded-lg p-4 border border-blue-500/10">
             <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">Backlinks</p>
@@ -1064,18 +1103,25 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             if(length(@orphaned) > 0, do: "bg-amber-500/5 border-amber-500/10", else: "bg-white/5 border-white/5")
           ]}>
             <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">Orphaned</p>
-            <p class={["mt-1 text-2xl font-bold tabular-nums", if(length(@orphaned) > 0, do: "text-amber-400", else: "text-gray-500")]}>{length(@orphaned)}</p>
+            <p class={[
+              "mt-1 text-2xl font-bold tabular-nums",
+              if(length(@orphaned) > 0, do: "text-amber-400", else: "text-gray-500")
+            ]}>
+              {length(@orphaned)}
+            </p>
           </div>
         </div>
-
-        <!-- Health Bar -->
+        
+    <!-- Health Bar -->
         <div>
           <div class="flex items-center justify-between mb-2">
             <span class="text-sm font-medium text-gray-300">Reference Integrity</span>
             <span class={[
               "text-sm font-bold tabular-nums",
               health_pct_color(@health_status)
-            ]}>{@health_pct}%</span>
+            ]}>
+              {@health_pct}%
+            </span>
           </div>
           <div class="w-full bg-gray-700/50 rounded-full h-2.5">
             <div
@@ -1085,13 +1131,12 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </div>
           </div>
         </div>
-
-        <!-- Invalid Links Detail -->
+        
+    <!-- Invalid Links Detail -->
         <%= if @invalid_count > 0 do %>
           <div>
             <h4 class="text-sm font-semibold text-red-400 uppercase tracking-wider mb-3 flex items-center">
-              <.icon name="hero-x-circle" class="w-4 h-4 mr-1.5" />
-              Invalid Links ({@invalid_count})
+              <.icon name="hero-x-circle" class="w-4 h-4 mr-1.5" /> Invalid Links ({@invalid_count})
             </h4>
             <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
               <%= for link <- Enum.take(@invalid_links, 20) do %>
@@ -1121,13 +1166,23 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
     issues = Map.get(assigns.results, :issues, [])
     recommendations = Map.get(assigns.results, :recommendations, [])
 
-    grade = cond do
-      overall_score >= 90 -> %{letter: "A", color: "text-green-400", bg: "bg-green-500/10", border: "border-green-500/20"}
-      overall_score >= 80 -> %{letter: "B", color: "text-blue-400", bg: "bg-blue-500/10", border: "border-blue-500/20"}
-      overall_score >= 70 -> %{letter: "C", color: "text-yellow-400", bg: "bg-yellow-500/10", border: "border-yellow-500/20"}
-      overall_score >= 60 -> %{letter: "D", color: "text-orange-400", bg: "bg-orange-500/10", border: "border-orange-500/20"}
-      true -> %{letter: "F", color: "text-red-400", bg: "bg-red-500/10", border: "border-red-500/20"}
-    end
+    grade =
+      cond do
+        overall_score >= 90 ->
+          %{letter: "A", color: "text-green-400", bg: "bg-green-500/10", border: "border-green-500/20"}
+
+        overall_score >= 80 ->
+          %{letter: "B", color: "text-blue-400", bg: "bg-blue-500/10", border: "border-blue-500/20"}
+
+        overall_score >= 70 ->
+          %{letter: "C", color: "text-yellow-400", bg: "bg-yellow-500/10", border: "border-yellow-500/20"}
+
+        overall_score >= 60 ->
+          %{letter: "D", color: "text-orange-400", bg: "bg-orange-500/10", border: "border-orange-500/20"}
+
+        true ->
+          %{letter: "F", color: "text-red-400", bg: "bg-red-500/10", border: "border-red-500/20"}
+      end
 
     assigns =
       assigns
@@ -1144,8 +1199,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
       <!-- Header -->
       <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
         <h3 class="text-lg font-semibold text-white flex items-center">
-          <.icon name="hero-shield-check" class="w-5 h-5 text-green-400 mr-2" />
-          Quality Analysis Results
+          <.icon name="hero-shield-check" class="w-5 h-5 text-green-400 mr-2" /> Quality Analysis Results
         </h3>
         <div class="flex items-center space-x-3">
           <span class="text-xs text-gray-500">
@@ -1165,8 +1219,8 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
           <div class={["flex items-center justify-center w-20 h-20 rounded-2xl border-2", @grade.bg, @grade.border]}>
             <span class={["text-4xl font-black", @grade.color]}>{@grade.letter}</span>
           </div>
-
-          <!-- Score Details -->
+          
+    <!-- Score Details -->
           <div class="flex-1">
             <div class="flex items-baseline space-x-2">
               <span class={["text-3xl font-bold tabular-nums", @grade.color]}>{@overall_score}</span>
@@ -1182,8 +1236,8 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </div>
           </div>
         </div>
-
-        <!-- Term Scores Distribution -->
+        
+    <!-- Term Scores Distribution -->
         <%= if @term_scores != [] do %>
           <div>
             <h4 class="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-3">
@@ -1202,19 +1256,23 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
                       </div>
                     </div>
                   </div>
-                  <span class={["text-sm font-bold tabular-nums w-10 text-right", score_text_color(Map.get(score, :score, 0))]}>{Map.get(score, :score, 0)}</span>
+                  <span class={[
+                    "text-sm font-bold tabular-nums w-10 text-right",
+                    score_text_color(Map.get(score, :score, 0))
+                  ]}>
+                    {Map.get(score, :score, 0)}
+                  </span>
                 </div>
               <% end %>
             </div>
           </div>
         <% end %>
-
-        <!-- Issues -->
+        
+    <!-- Issues -->
         <%= if @issues != [] do %>
           <div>
             <h4 class="text-sm font-semibold text-amber-400 uppercase tracking-wider mb-3 flex items-center">
-              <.icon name="hero-exclamation-triangle" class="w-4 h-4 mr-1.5" />
-              Issues Found ({length(@issues)})
+              <.icon name="hero-exclamation-triangle" class="w-4 h-4 mr-1.5" /> Issues Found ({length(@issues)})
             </h4>
             <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
               <%= for issue <- Enum.take(@issues, 15) do %>
@@ -1232,13 +1290,12 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </div>
           </div>
         <% end %>
-
-        <!-- Recommendations -->
+        
+    <!-- Recommendations -->
         <%= if @recommendations != [] do %>
           <div>
             <h4 class="text-sm font-semibold text-blue-400 uppercase tracking-wider mb-3 flex items-center">
-              <.icon name="hero-light-bulb" class="w-4 h-4 mr-1.5" />
-              Recommendations
+              <.icon name="hero-light-bulb" class="w-4 h-4 mr-1.5" /> Recommendations
             </h4>
             <div class="space-y-2">
               <%= for rec <- Enum.take(@recommendations, 10) do %>
@@ -1283,8 +1340,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
       <!-- Header -->
       <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
         <h3 class="text-lg font-semibold text-white flex items-center">
-          <.icon name="hero-squares-2x2" class="w-5 h-5 text-cyan-400 mr-2" />
-          Network Analysis Results
+          <.icon name="hero-squares-2x2" class="w-5 h-5 text-cyan-400 mr-2" /> Network Analysis Results
         </h3>
         <span class="text-xs text-gray-500">
           <.icon name="hero-clock" class="w-3.5 h-3.5 inline mr-1" />
@@ -1321,8 +1377,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
           <!-- Hub Nodes -->
           <div>
             <h4 class="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-3 flex items-center">
-              <.icon name="hero-star" class="w-4 h-4 text-yellow-400 mr-1.5" />
-              Hub Nodes (Most Connected)
+              <.icon name="hero-star" class="w-4 h-4 text-yellow-400 mr-1.5" /> Hub Nodes (Most Connected)
             </h4>
             <%= if @hub_nodes == [] do %>
               <p class="text-sm text-gray-500 italic px-3 py-4">No hub nodes identified yet.</p>
@@ -1332,7 +1387,9 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
                   <div class="flex items-center justify-between px-3 py-2 bg-white/[0.03] rounded-md hover:bg-white/[0.05] transition-colors">
                     <div class="flex items-center">
                       <span class="text-xs font-bold text-gray-500 w-6 tabular-nums">{idx + 1}.</span>
-                      <span class="text-sm text-white font-medium">{Map.get(node, :id, Map.get(node, :name, "unknown"))}</span>
+                      <span class="text-sm text-white font-medium">
+                        {Map.get(node, :id, Map.get(node, :name, "unknown"))}
+                      </span>
                     </div>
                     <span class="text-xs font-semibold text-cyan-400 tabular-nums">
                       {Map.get(node, :degree, Map.get(node, :connections, 0))} links
@@ -1342,12 +1399,14 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
               </div>
             <% end %>
           </div>
-
-          <!-- Isolated Nodes -->
+          
+    <!-- Isolated Nodes -->
           <div>
             <h4 class="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-3 flex items-center">
-              <.icon name="hero-exclamation-triangle" class={"w-4 h-4 mr-1.5 #{if(length(@isolated) > 0, do: "text-amber-400", else: "text-gray-500")}"} />
-              Isolated Nodes ({length(@isolated)})
+              <.icon
+                name="hero-exclamation-triangle"
+                class={"w-4 h-4 mr-1.5 #{if(length(@isolated) > 0, do: "text-amber-400", else: "text-gray-500")}"}
+              /> Isolated Nodes ({length(@isolated)})
             </h4>
             <%= if @isolated == [] do %>
               <div class="flex items-center px-3 py-4 bg-green-500/5 rounded-md border border-green-500/10 text-sm">
@@ -1387,12 +1446,13 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
     memory_peak = Map.get(assigns.results, :memory_peak_mb, 0)
     gc_count = Map.get(assigns.results, :gc_count, 0)
 
-    health_class = case system_health do
-      :healthy -> "text-green-400"
-      :degraded -> "text-yellow-400"
-      :critical -> "text-red-400"
-      _ -> "text-gray-400"
-    end
+    health_class =
+      case system_health do
+        :healthy -> "text-green-400"
+        :degraded -> "text-yellow-400"
+        :critical -> "text-red-400"
+        _ -> "text-gray-400"
+      end
 
     assigns =
       assigns
@@ -1412,8 +1472,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
       <!-- Header -->
       <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
         <h3 class="text-lg font-semibold text-white flex items-center">
-          <.icon name="hero-bolt" class="w-5 h-5 text-yellow-400 mr-2" />
-          Performance Benchmark Results
+          <.icon name="hero-bolt" class="w-5 h-5 text-yellow-400 mr-2" /> Performance Benchmark Results
         </h3>
         <div class="flex items-center space-x-3">
           <span class={["text-sm font-semibold capitalize", @health_class]}>
@@ -1451,8 +1510,8 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
               <p class="text-xs text-gray-500 mt-1">Based on latency, throughput, and memory efficiency</p>
             </div>
           </div>
-
-          <!-- Latency Percentiles -->
+          
+    <!-- Latency Percentiles -->
           <div class="space-y-3">
             <h4 class="text-xs font-medium text-gray-400 uppercase tracking-wider">Latency Distribution</h4>
             <div class="space-y-2">
@@ -1462,16 +1521,20 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </div>
           </div>
         </div>
-
-        <!-- Key Metrics -->
+        
+    <!-- Key Metrics -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-white/5 rounded-lg p-3 border border-white/5">
             <p class="text-xs text-gray-400">Throughput</p>
-            <p class="text-lg font-bold text-white tabular-nums">{@throughput} <span class="text-xs text-gray-500 font-normal">req/s</span></p>
+            <p class="text-lg font-bold text-white tabular-nums">
+              {@throughput} <span class="text-xs text-gray-500 font-normal">req/s</span>
+            </p>
           </div>
           <div class="bg-white/5 rounded-lg p-3 border border-white/5">
             <p class="text-xs text-gray-400">Memory Peak</p>
-            <p class="text-lg font-bold text-white tabular-nums">{@memory_peak} <span class="text-xs text-gray-500 font-normal">MB</span></p>
+            <p class="text-lg font-bold text-white tabular-nums">
+              {@memory_peak} <span class="text-xs text-gray-500 font-normal">MB</span>
+            </p>
           </div>
           <div class="bg-white/5 rounded-lg p-3 border border-white/5">
             <p class="text-xs text-gray-400">GC Cycles</p>
@@ -1479,11 +1542,13 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
           </div>
           <div class="bg-white/5 rounded-lg p-3 border border-white/5">
             <p class="text-xs text-gray-400">Avg Latency</p>
-            <p class="text-lg font-bold text-white tabular-nums">{@latency_p50} <span class="text-xs text-gray-500 font-normal">ms</span></p>
+            <p class="text-lg font-bold text-white tabular-nums">
+              {@latency_p50} <span class="text-xs text-gray-500 font-normal">ms</span>
+            </p>
           </div>
         </div>
-
-        <!-- Individual Benchmarks -->
+        
+    <!-- Individual Benchmarks -->
         <%= if @benchmarks != [] do %>
           <div>
             <h4 class="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-3">
@@ -1521,12 +1586,44 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
     warnings = Map.get(assigns.results, :warnings, [])
     timestamp = Map.get(assigns.results, :timestamp, nil)
 
-    status_config = case status do
-      :healthy -> %{text: "System Healthy", color: "text-green-400", bg: "bg-green-500/10", border: "border-green-500/20", icon: "hero-check-circle"}
-      :degraded -> %{text: "Degraded", color: "text-yellow-400", bg: "bg-yellow-500/10", border: "border-yellow-500/20", icon: "hero-exclamation-triangle"}
-      :critical -> %{text: "Critical", color: "text-red-400", bg: "bg-red-500/10", border: "border-red-500/20", icon: "hero-x-circle"}
-      _ -> %{text: "Unknown", color: "text-gray-400", bg: "bg-gray-500/10", border: "border-gray-500/20", icon: "hero-question-mark-circle"}
-    end
+    status_config =
+      case status do
+        :healthy ->
+          %{
+            text: "System Healthy",
+            color: "text-green-400",
+            bg: "bg-green-500/10",
+            border: "border-green-500/20",
+            icon: "hero-check-circle"
+          }
+
+        :degraded ->
+          %{
+            text: "Degraded",
+            color: "text-yellow-400",
+            bg: "bg-yellow-500/10",
+            border: "border-yellow-500/20",
+            icon: "hero-exclamation-triangle"
+          }
+
+        :critical ->
+          %{
+            text: "Critical",
+            color: "text-red-400",
+            bg: "bg-red-500/10",
+            border: "border-red-500/20",
+            icon: "hero-x-circle"
+          }
+
+        _ ->
+          %{
+            text: "Unknown",
+            color: "text-gray-400",
+            bg: "bg-gray-500/10",
+            border: "border-gray-500/20",
+            icon: "hero-question-mark-circle"
+          }
+      end
 
     assigns =
       assigns
@@ -1543,8 +1640,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
       <!-- Header -->
       <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
         <h3 class="text-lg font-semibold text-white flex items-center">
-          <.icon name="hero-shield-exclamation" class="w-5 h-5 text-red-400 mr-2" />
-          Integrity Check Results
+          <.icon name="hero-shield-exclamation" class="w-5 h-5 text-red-400 mr-2" /> Integrity Check Results
         </h3>
         <div class="flex items-center space-x-3">
           <%= if @timestamp do %>
@@ -1553,7 +1649,12 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
               {format_timestamp(@timestamp)}
             </span>
           <% end %>
-          <div class={["inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border", @status_config.bg, @status_config.border, @status_config.color]}>
+          <div class={[
+            "inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border",
+            @status_config.bg,
+            @status_config.border,
+            @status_config.color
+          ]}>
             <.icon name={@status_config.icon} class="w-3.5 h-3.5 mr-1.5" />
             {@status_config.text}
           </div>
@@ -1598,8 +1699,8 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </div>
           </div>
         </div>
-
-        <!-- Individual Check Results -->
+        
+    <!-- Individual Check Results -->
         <%= if @checks != [] do %>
           <div>
             <h4 class="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-3">
@@ -1612,13 +1713,12 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </div>
           </div>
         <% end %>
-
-        <!-- Critical Issues -->
+        
+    <!-- Critical Issues -->
         <%= if @critical_issues != [] do %>
           <div>
             <h4 class="text-sm font-semibold text-red-400 uppercase tracking-wider mb-3 flex items-center">
-              <.icon name="hero-fire" class="w-4 h-4 mr-1.5" />
-              Critical Issues ({length(@critical_issues)})
+              <.icon name="hero-fire" class="w-4 h-4 mr-1.5" /> Critical Issues ({length(@critical_issues)})
             </h4>
             <div class="space-y-2">
               <%= for issue <- @critical_issues do %>
@@ -1633,13 +1733,12 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </div>
           </div>
         <% end %>
-
-        <!-- Warnings -->
+        
+    <!-- Warnings -->
         <%= if @warnings != [] do %>
           <div>
             <h4 class="text-sm font-semibold text-amber-400 uppercase tracking-wider mb-3 flex items-center">
-              <.icon name="hero-exclamation-triangle" class="w-4 h-4 mr-1.5" />
-              Warnings ({length(@warnings)})
+              <.icon name="hero-exclamation-triangle" class="w-4 h-4 mr-1.5" /> Warnings ({length(@warnings)})
             </h4>
             <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
               <%= for warning <- Enum.take(@warnings, 15) do %>
@@ -1666,12 +1765,13 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
   # ---------------------------------------------------------------------------
 
   defp integrity_check_item(assigns) do
-    {status_class, status_icon, bg_class} = case assigns.status do
-      :passed -> {"text-green-400", "hero-check-circle", "bg-green-500/5 border-green-500/10"}
-      :failed -> {"text-red-400", "hero-x-circle", "bg-red-500/5 border-red-500/10"}
-      :warning -> {"text-yellow-400", "hero-exclamation-triangle", "bg-yellow-500/5 border-yellow-500/10"}
-      _ -> {"text-gray-400", "hero-clock", "bg-white/[0.02] border-white/5"}
-    end
+    {status_class, status_icon, bg_class} =
+      case assigns.status do
+        :passed -> {"text-green-400", "hero-check-circle", "bg-green-500/5 border-green-500/10"}
+        :failed -> {"text-red-400", "hero-x-circle", "bg-red-500/5 border-red-500/10"}
+        :warning -> {"text-yellow-400", "hero-exclamation-triangle", "bg-yellow-500/5 border-yellow-500/10"}
+        _ -> {"text-gray-400", "hero-clock", "bg-white/[0.02] border-white/5"}
+      end
 
     assigns =
       assigns
@@ -1697,13 +1797,14 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
   end
 
   defp health_badge(assigns) do
-    {text, color_classes} = case assigns.status do
-      :excellent -> {"Excellent", "bg-green-500/10 text-green-400 border-green-500/20"}
-      :good -> {"Good", "bg-blue-500/10 text-blue-400 border-blue-500/20"}
-      :warning -> {"Needs Attention", "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"}
-      :critical -> {"Critical", "bg-red-500/10 text-red-400 border-red-500/20"}
-      _ -> {"Unknown", "bg-gray-500/10 text-gray-400 border-gray-500/20"}
-    end
+    {text, color_classes} =
+      case assigns.status do
+        :excellent -> {"Excellent", "bg-green-500/10 text-green-400 border-green-500/20"}
+        :good -> {"Good", "bg-blue-500/10 text-blue-400 border-blue-500/20"}
+        :warning -> {"Needs Attention", "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"}
+        :critical -> {"Critical", "bg-red-500/10 text-red-400 border-red-500/20"}
+        _ -> {"Unknown", "bg-gray-500/10 text-gray-400 border-gray-500/20"}
+      end
 
     assigns =
       assigns
@@ -1718,19 +1819,21 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
   end
 
   defp latency_bar(assigns) do
-    bar_color = case assigns.color do
-      "green" -> "bg-green-500"
-      "yellow" -> "bg-yellow-500"
-      "red" -> "bg-red-500"
-      _ -> "bg-gray-500"
-    end
+    bar_color =
+      case assigns.color do
+        "green" -> "bg-green-500"
+        "yellow" -> "bg-yellow-500"
+        "red" -> "bg-red-500"
+        _ -> "bg-gray-500"
+      end
 
-    text_color = case assigns.color do
-      "green" -> "text-green-400"
-      "yellow" -> "text-yellow-400"
-      "red" -> "text-red-400"
-      _ -> "text-gray-400"
-    end
+    text_color =
+      case assigns.color do
+        "green" -> "text-green-400"
+        "yellow" -> "text-yellow-400"
+        "red" -> "text-red-400"
+        _ -> "text-gray-400"
+      end
 
     pct = if assigns.max > 0, do: min(round(assigns.value / assigns.max * 100), 100), else: 0
 
@@ -1755,12 +1858,13 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
     check = assigns.check
     status = Map.get(check, :status, :unknown)
 
-    {icon, color, bg} = case status do
-      :passed -> {"hero-check-circle", "text-green-400", "bg-green-500/5"}
-      :failed -> {"hero-x-circle", "text-red-400", "bg-red-500/5"}
-      :warning -> {"hero-exclamation-triangle", "text-amber-400", "bg-amber-500/5"}
-      _ -> {"hero-minus-circle", "text-gray-400", "bg-white/[0.02]"}
-    end
+    {icon, color, bg} =
+      case status do
+        :passed -> {"hero-check-circle", "text-green-400", "bg-green-500/5"}
+        :failed -> {"hero-x-circle", "text-red-400", "bg-red-500/5"}
+        :warning -> {"hero-exclamation-triangle", "text-amber-400", "bg-amber-500/5"}
+        _ -> {"hero-minus-circle", "text-gray-400", "bg-white/[0.02]"}
+      end
 
     assigns =
       assigns
@@ -1792,15 +1896,16 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
   end
 
   defp benchmark_status_badge(assigns) do
-    {text, classes} = case assigns.status do
-      :pass -> {"Pass", "bg-green-500/10 text-green-400 border-green-500/20"}
-      :passed -> {"Pass", "bg-green-500/10 text-green-400 border-green-500/20"}
-      :fail -> {"Fail", "bg-red-500/10 text-red-400 border-red-500/20"}
-      :failed -> {"Fail", "bg-red-500/10 text-red-400 border-red-500/20"}
-      :slow -> {"Slow", "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"}
-      :warning -> {"Warn", "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"}
-      _ -> {"--", "bg-gray-500/10 text-gray-400 border-gray-500/20"}
-    end
+    {text, classes} =
+      case assigns.status do
+        :pass -> {"Pass", "bg-green-500/10 text-green-400 border-green-500/20"}
+        :passed -> {"Pass", "bg-green-500/10 text-green-400 border-green-500/20"}
+        :fail -> {"Fail", "bg-red-500/10 text-red-400 border-red-500/20"}
+        :failed -> {"Fail", "bg-red-500/10 text-red-400 border-red-500/20"}
+        :slow -> {"Slow", "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"}
+        :warning -> {"Warn", "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"}
+        _ -> {"--", "bg-gray-500/10 text-gray-400 border-gray-500/20"}
+      end
 
     assigns =
       assigns

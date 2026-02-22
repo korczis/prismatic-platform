@@ -117,9 +117,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContextTest do
   describe "get_glossary_term_by_slug/1" do
     test "returns {:error, :not_found} for nonexistent slug" do
       assert {:error, :not_found} =
-               GlossaryContext.get_glossary_term_by_slug(
-                 "nonexistent-slug-#{System.unique_integer([:positive])}"
-               )
+               GlossaryContext.get_glossary_term_by_slug("nonexistent-slug-#{System.unique_integer([:positive])}")
     end
 
     test "returns {:ok, term} for existing slug (if terms are indexed)" do

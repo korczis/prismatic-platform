@@ -30,11 +30,12 @@ defmodule PrismaticWeb.Components.ParameterControl do
   def handle_event("toggle_multi_select", %{"parameter" => param_name, "option" => option}, socket) do
     current_value = socket.assigns.value || []
 
-    new_value = if option in current_value do
-      List.delete(current_value, option)
-    else
-      [option | current_value]
-    end
+    new_value =
+      if option in current_value do
+        List.delete(current_value, option)
+      else
+        [option | current_value]
+      end
 
     send(self(), {:parameter_updated, param_name, new_value})
     {:noreply, assign(socket, :value, new_value)}
@@ -53,24 +54,19 @@ defmodule PrismaticWeb.Components.ParameterControl do
           <p class="text-xs text-gray-400">{@spec.description}</p>
         <% end %>
       </div>
-
-      <!-- Control Based on Type -->
+      
+    <!-- Control Based on Type -->
       <%= case @spec.type do %>
         <% :range -> %>
           <.range_control name={@name} spec={@spec} value={@value} />
-
         <% :toggle -> %>
           <.toggle_control name={@name} spec={@spec} value={@value} />
-
         <% :select -> %>
           <.select_control name={@name} spec={@spec} value={@value} />
-
         <% :multi_select -> %>
           <.multi_select_control name={@name} spec={@spec} value={@value} />
-
         <% :text -> %>
           <.text_control name={@name} spec={@spec} value={@value} />
-
         <% _ -> %>
           <.text_control name={@name} spec={@spec} value={@value} />
       <% end %>

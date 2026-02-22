@@ -17,6 +17,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Contexts.PromptLibraryContext
 
   @per_page 20
@@ -37,7 +38,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
   }
 
   @impl true
-  @spec mount(term(), term(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
+  @spec mount(term(), term(), Socket.t()) :: {:ok, Socket.t()}
   def mount(_params, _session, socket) do
     all_prompts = safe_list_prompts([])
     categories = extract_categories(all_prompts)
@@ -77,7 +78,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
   end
 
   @impl true
-  @spec render(Phoenix.LiveView.Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
+  @spec render(Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-gray-950 min-h-screen">
@@ -133,7 +134,11 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
         </div>
 
         <div class="w-full lg:w-40">
-          <select name="category" phx-change="filter_category" class="block w-full p-2.5 text-sm text-white bg-white/[0.03] border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+          <select
+            name="category"
+            phx-change="filter_category"
+            class="block w-full p-2.5 text-sm text-white bg-white/[0.03] border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+          >
             <option value="">All Categories</option>
             <%= for cat <- @category_options do %>
               <option value={cat} selected={@category_filter == cat}>{String.capitalize(cat)}</option>
@@ -142,7 +147,11 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
         </div>
 
         <div class="w-full lg:w-36">
-          <select name="type" phx-change="filter_type" class="block w-full p-2.5 text-sm text-white bg-white/[0.03] border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+          <select
+            name="type"
+            phx-change="filter_type"
+            class="block w-full p-2.5 text-sm text-white bg-white/[0.03] border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+          >
             <option value="">All Types</option>
             <%= for t <- @type_options do %>
               <option value={t} selected={@type_filter == t}>{String.capitalize(t)}</option>
@@ -151,7 +160,11 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
         </div>
 
         <div class="w-full lg:w-32">
-          <select name="provider" phx-change="filter_provider" class="block w-full p-2.5 text-sm text-white bg-white/[0.03] border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+          <select
+            name="provider"
+            phx-change="filter_provider"
+            class="block w-full p-2.5 text-sm text-white bg-white/[0.03] border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+          >
             <option value="">All AI</option>
             <%= for p <- @provider_options do %>
               <option value={p} selected={@provider_filter == p}>{String.capitalize(p)}</option>
@@ -160,25 +173,62 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
         </div>
 
         <div class="flex rounded-lg border border-white/10 overflow-hidden">
-          <button phx-click="set_view_mode" phx-value-mode="table" class={["px-3 py-2.5 text-sm flex items-center gap-1.5 transition-colors", if(@view_mode == "table", do: "bg-indigo-500/20 text-indigo-300", else: "bg-white/[0.03] text-gray-400 hover:text-white")]}>
+          <button
+            phx-click="set_view_mode"
+            phx-value-mode="table"
+            class={[
+              "px-3 py-2.5 text-sm flex items-center gap-1.5 transition-colors",
+              if(@view_mode == "table",
+                do: "bg-indigo-500/20 text-indigo-300",
+                else: "bg-white/[0.03] text-gray-400 hover:text-white"
+              )
+            ]}
+          >
             <.icon name="hero-table-cells" class="w-4 h-4" />
           </button>
-          <button phx-click="set_view_mode" phx-value-mode="grid" class={["px-3 py-2.5 text-sm flex items-center gap-1.5 transition-colors border-x border-white/10", if(@view_mode == "grid", do: "bg-indigo-500/20 text-indigo-300", else: "bg-white/[0.03] text-gray-400 hover:text-white")]}>
+          <button
+            phx-click="set_view_mode"
+            phx-value-mode="grid"
+            class={[
+              "px-3 py-2.5 text-sm flex items-center gap-1.5 transition-colors border-x border-white/10",
+              if(@view_mode == "grid",
+                do: "bg-indigo-500/20 text-indigo-300",
+                else: "bg-white/[0.03] text-gray-400 hover:text-white"
+              )
+            ]}
+          >
             <.icon name="hero-squares-2x2" class="w-4 h-4" />
           </button>
-          <button phx-click="set_view_mode" phx-value-mode="list" class={["px-3 py-2.5 text-sm flex items-center gap-1.5 transition-colors", if(@view_mode == "list", do: "bg-indigo-500/20 text-indigo-300", else: "bg-white/[0.03] text-gray-400 hover:text-white")]}>
+          <button
+            phx-click="set_view_mode"
+            phx-value-mode="list"
+            class={[
+              "px-3 py-2.5 text-sm flex items-center gap-1.5 transition-colors",
+              if(@view_mode == "list",
+                do: "bg-indigo-500/20 text-indigo-300",
+                else: "bg-white/[0.03] text-gray-400 hover:text-white"
+              )
+            ]}
+          >
             <.icon name="hero-bars-3" class="w-4 h-4" />
           </button>
         </div>
 
         <div class="flex rounded-lg border border-white/10 overflow-hidden">
-          <select name="sort_field" phx-change="change_sort_field" class="px-3 py-2.5 text-sm text-white bg-white/[0.03] border-0 focus:ring-indigo-500 focus:ring-0">
+          <select
+            name="sort_field"
+            phx-change="change_sort_field"
+            class="px-3 py-2.5 text-sm text-white bg-white/[0.03] border-0 focus:ring-indigo-500 focus:ring-0"
+          >
             <option value="title" selected={@sort_field == :title}>Title</option>
             <option value="category" selected={@sort_field == :category}>Category</option>
             <option value="complexity" selected={@sort_field == :complexity}>Complexity</option>
             <option value="token_estimate" selected={@sort_field == :token_estimate}>Tokens</option>
           </select>
-          <button phx-click="toggle_sort_direction" class="px-2 py-2.5 text-gray-400 hover:text-white bg-white/[0.03] border-l border-white/10 transition-colors">
+          <button
+            phx-click="toggle_sort_direction"
+            class="px-2 py-2.5 text-gray-400 hover:text-white bg-white/[0.03] border-l border-white/10 transition-colors"
+          >
             <%= if @sort_direction == :asc do %>
               <.icon name="hero-bars-arrow-up" class="w-4 h-4" />
             <% else %>
@@ -198,9 +248,11 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
           <% end %>
         </p>
         <%= if @search != "" || @category_filter != "" || @type_filter != "" || @provider_filter != "" do %>
-          <button phx-click="clear_filters" class="text-sm text-indigo-400 hover:text-indigo-300 flex items-center gap-1 transition-colors">
-            <.icon name="hero-x-mark" class="w-3.5 h-3.5" />
-            Clear filters
+          <button
+            phx-click="clear_filters"
+            class="text-sm text-indigo-400 hover:text-indigo-300 flex items-center gap-1 transition-colors"
+          >
+            <.icon name="hero-x-mark" class="w-3.5 h-3.5" /> Clear filters
           </button>
         <% end %>
       </div>
@@ -214,13 +266,23 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
           <% else %>
             <%= case @view_mode do %>
               <% "table" -> %>
-                <.table_view prompts={@prompts} sort_field={@sort_field} sort_direction={@sort_direction} selected_prompt_id={@selected_prompt_id} />
+                <.table_view
+                  prompts={@prompts}
+                  sort_field={@sort_field}
+                  sort_direction={@sort_direction}
+                  selected_prompt_id={@selected_prompt_id}
+                />
               <% "grid" -> %>
                 <.grid_view prompts={@prompts} selected_prompt_id={@selected_prompt_id} />
               <% "list" -> %>
                 <.list_view prompts={@prompts} selected_prompt_id={@selected_prompt_id} />
               <% _ -> %>
-                <.table_view prompts={@prompts} sort_field={@sort_field} sort_direction={@sort_direction} selected_prompt_id={@selected_prompt_id} />
+                <.table_view
+                  prompts={@prompts}
+                  sort_field={@sort_field}
+                  sort_direction={@sort_direction}
+                  selected_prompt_id={@selected_prompt_id}
+                />
             <% end %>
           <% end %>
 
@@ -251,29 +313,41 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
         <thead class="text-xs text-gray-400 uppercase bg-white/[0.03] border-b border-white/5">
           <tr>
             <th class="px-4 py-3">
-              <button phx-click="sort" phx-value-field="title" class="flex items-center gap-1 hover:text-white transition-colors">
-                Title
-                <.sort_indicator field={:title} sort_field={@sort_field} sort_direction={@sort_direction} />
+              <button
+                phx-click="sort"
+                phx-value-field="title"
+                class="flex items-center gap-1 hover:text-white transition-colors"
+              >
+                Title <.sort_indicator field={:title} sort_field={@sort_field} sort_direction={@sort_direction} />
               </button>
             </th>
             <th class="px-4 py-3 hidden md:table-cell">
-              <button phx-click="sort" phx-value-field="category" class="flex items-center gap-1 hover:text-white transition-colors">
-                Category
-                <.sort_indicator field={:category} sort_field={@sort_field} sort_direction={@sort_direction} />
+              <button
+                phx-click="sort"
+                phx-value-field="category"
+                class="flex items-center gap-1 hover:text-white transition-colors"
+              >
+                Category <.sort_indicator field={:category} sort_field={@sort_field} sort_direction={@sort_direction} />
               </button>
             </th>
             <th class="px-4 py-3 hidden lg:table-cell">Type</th>
             <th class="px-4 py-3 hidden xl:table-cell">
-              <button phx-click="sort" phx-value-field="complexity" class="flex items-center gap-1 hover:text-white transition-colors">
-                Complexity
-                <.sort_indicator field={:complexity} sort_field={@sort_field} sort_direction={@sort_direction} />
+              <button
+                phx-click="sort"
+                phx-value-field="complexity"
+                class="flex items-center gap-1 hover:text-white transition-colors"
+              >
+                Complexity <.sort_indicator field={:complexity} sort_field={@sort_field} sort_direction={@sort_direction} />
               </button>
             </th>
             <th class="px-4 py-3 hidden xl:table-cell">Variables</th>
             <th class="px-4 py-3 hidden xl:table-cell">
-              <button phx-click="sort" phx-value-field="token_estimate" class="flex items-center gap-1 hover:text-white transition-colors">
-                Tokens
-                <.sort_indicator field={:token_estimate} sort_field={@sort_field} sort_direction={@sort_direction} />
+              <button
+                phx-click="sort"
+                phx-value-field="token_estimate"
+                class="flex items-center gap-1 hover:text-white transition-colors"
+              >
+                Tokens <.sort_indicator field={:token_estimate} sort_field={@sort_field} sort_direction={@sort_direction} />
               </button>
             </th>
             <th class="px-4 py-3 w-10"></th>
@@ -294,7 +368,10 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
                 <p class="text-xs text-gray-500 mt-0.5 line-clamp-1">{prompt.description}</p>
               </td>
               <td class="px-4 py-3 hidden md:table-cell">
-                <span class={["px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap", category_badge_class(prompt.category)]}>
+                <span class={[
+                  "px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap",
+                  category_badge_class(prompt.category)
+                ]}>
                   {String.capitalize(prompt.category || "general")}
                 </span>
               </td>
@@ -304,7 +381,10 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
                 </span>
               </td>
               <td class="px-4 py-3 hidden xl:table-cell">
-                <span class={["px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap", complexity_badge_class(prompt.complexity)]}>
+                <span class={[
+                  "px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap",
+                  complexity_badge_class(prompt.complexity)
+                ]}>
                   {String.capitalize(prompt.complexity || "intermediate")}
                 </span>
               </td>
@@ -321,7 +401,11 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
                 <span class="text-xs text-gray-500">{prompt.token_estimate}</span>
               </td>
               <td class="px-4 py-3">
-                <.link navigate={~p"/hub/prompts/#{prompt.id}"} class="text-indigo-400 hover:text-indigo-300 transition-colors" title="Run prompt">
+                <.link
+                  navigate={~p"/hub/prompts/#{prompt.id}"}
+                  class="text-indigo-400 hover:text-indigo-300 transition-colors"
+                  title="Run prompt"
+                >
                   <.icon name="hero-play" class="w-4 h-4" />
                 </.link>
               </td>
@@ -350,7 +434,11 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
         >
           <div class="flex items-start justify-between mb-2">
             <h3 class="text-base font-semibold text-white line-clamp-1">{prompt.title}</h3>
-            <.link navigate={~p"/hub/prompts/#{prompt.id}"} class="text-indigo-400 hover:text-indigo-300 ml-2 shrink-0" title="Run">
+            <.link
+              navigate={~p"/hub/prompts/#{prompt.id}"}
+              class="text-indigo-400 hover:text-indigo-300 ml-2 shrink-0"
+              title="Run"
+            >
               <.icon name="hero-play" class="w-4 h-4" />
             </.link>
           </div>
@@ -395,10 +483,16 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-3">
               <span class="font-medium text-white truncate">{prompt.title}</span>
-              <span class={["px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap shrink-0", category_badge_class(prompt.category)]}>
+              <span class={[
+                "px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap shrink-0",
+                category_badge_class(prompt.category)
+              ]}>
                 {String.capitalize(prompt.category || "general")}
               </span>
-              <span class={["px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap shrink-0", complexity_badge_class(prompt.complexity)]}>
+              <span class={[
+                "px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap shrink-0",
+                complexity_badge_class(prompt.complexity)
+              ]}>
                 {String.capitalize(prompt.complexity || "intermediate")}
               </span>
             </div>
@@ -485,8 +579,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
         navigate={~p"/hub/prompts/#{@prompt.id}"}
         class="block w-full text-center px-4 py-2.5 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition-colors"
       >
-        <.icon name="hero-play" class="w-4 h-4 inline mr-1" />
-        Run Prompt
+        <.icon name="hero-play" class="w-4 h-4 inline mr-1" /> Run Prompt
       </.link>
 
       <%!-- Related Prompts --%>
@@ -554,7 +647,18 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
 
     ~H"""
     <nav class="mt-6 flex items-center justify-center gap-1">
-      <button phx-click="change_page" phx-value-page={@page - 1} disabled={@page <= 1} class={["px-3 py-2 text-sm rounded-lg transition-colors", if(@page <= 1, do: "text-gray-700 cursor-not-allowed", else: "text-gray-400 hover:text-white hover:bg-white/[0.05]")]}>
+      <button
+        phx-click="change_page"
+        phx-value-page={@page - 1}
+        disabled={@page <= 1}
+        class={[
+          "px-3 py-2 text-sm rounded-lg transition-colors",
+          if(@page <= 1,
+            do: "text-gray-700 cursor-not-allowed",
+            else: "text-gray-400 hover:text-white hover:bg-white/[0.05]"
+          )
+        ]}
+      >
         Previous
       </button>
       <%= for page_item <- @pages do %>
@@ -562,12 +666,33 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
           <% :ellipsis -> %>
             <span class="px-2 py-2 text-gray-600 text-sm">...</span>
           <% num -> %>
-            <button phx-click="change_page" phx-value-page={num} class={["px-3 py-2 text-sm rounded-lg transition-colors", if(num == @page, do: "bg-indigo-500/20 text-indigo-300 font-medium", else: "text-gray-400 hover:text-white hover:bg-white/[0.05]")]}>
+            <button
+              phx-click="change_page"
+              phx-value-page={num}
+              class={[
+                "px-3 py-2 text-sm rounded-lg transition-colors",
+                if(num == @page,
+                  do: "bg-indigo-500/20 text-indigo-300 font-medium",
+                  else: "text-gray-400 hover:text-white hover:bg-white/[0.05]"
+                )
+              ]}
+            >
               {num}
             </button>
         <% end %>
       <% end %>
-      <button phx-click="change_page" phx-value-page={@page + 1} disabled={@page >= @total_pages} class={["px-3 py-2 text-sm rounded-lg transition-colors", if(@page >= @total_pages, do: "text-gray-700 cursor-not-allowed", else: "text-gray-400 hover:text-white hover:bg-white/[0.05]")]}>
+      <button
+        phx-click="change_page"
+        phx-value-page={@page + 1}
+        disabled={@page >= @total_pages}
+        class={[
+          "px-3 py-2 text-sm rounded-lg transition-colors",
+          if(@page >= @total_pages,
+            do: "text-gray-700 cursor-not-allowed",
+            else: "text-gray-400 hover:text-white hover:bg-white/[0.05]"
+          )
+        ]}
+      >
         Next
       </button>
     </nav>
@@ -579,8 +704,8 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
   # ---------------------------------------------------------------------------
 
   @impl true
-  @spec handle_event(String.t(), map(), Phoenix.LiveView.Socket.t()) ::
-          {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_event(String.t(), map(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_event("search", %{"value" => search_text}, socket) do
     socket
     |> assign(:search, search_text)
@@ -710,7 +835,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
   # Private: Recomputation
   # ---------------------------------------------------------------------------
 
-  @spec recompute_prompts(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
+  @spec recompute_prompts(Socket.t()) :: Socket.t()
   defp recompute_prompts(socket) do
     %{
       search: search,
@@ -739,14 +864,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
 
   @spec fetch_prompts(String.t(), String.t(), String.t(), String.t()) :: [map()]
   defp fetch_prompts(search, category_filter, type_filter, provider_filter) do
-    if search != "" do
-      prompts = safe_search_prompts(search)
-
-      prompts
-      |> filter_by(:category, category_filter)
-      |> filter_by(:prompt_type, type_filter)
-      |> filter_by(:provider, provider_filter)
-    else
+    if search == "" do
       opts =
         []
         |> maybe_add_opt(:category, category_filter)
@@ -754,6 +872,13 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
         |> maybe_add_opt(:provider, provider_filter)
 
       safe_list_prompts(opts)
+    else
+      prompts = safe_search_prompts(search)
+
+      prompts
+      |> filter_by(:category, category_filter)
+      |> filter_by(:prompt_type, type_filter)
+      |> filter_by(:provider, provider_filter)
     end
   end
 
@@ -813,7 +938,11 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
   # Private: Pagination
   # ---------------------------------------------------------------------------
 
-  @spec paginate([map()], pos_integer()) :: %{entries: [map()], total_pages: non_neg_integer(), total_count: non_neg_integer()}
+  @spec paginate([map()], pos_integer()) :: %{
+          entries: [map()],
+          total_pages: non_neg_integer(),
+          total_count: non_neg_integer()
+        }
   defp paginate(prompts, page) do
     total = length(prompts)
     total_pages = max(ceil(total / @per_page), 1)

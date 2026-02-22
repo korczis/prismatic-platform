@@ -3,9 +3,10 @@
   <!-- Hero Header -->
   <div class="relative overflow-hidden">
     <!-- Animated Background -->
-    <div class="absolute inset-0 bg-gradient-to-r from-blue-600/10 via-purple-600/10 to-emerald-600/10 animate-pulse"></div>
-
-    <!-- Grid Pattern Overlay -->
+    <div class="absolute inset-0 bg-gradient-to-r from-blue-600/10 via-purple-600/10 to-emerald-600/10 animate-pulse">
+    </div>
+    
+<!-- Grid Pattern Overlay -->
     <div class="absolute inset-0 bg-grid-pattern opacity-5"></div>
 
     <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -15,13 +16,13 @@
         <h1 class="text-5xl md:text-6xl font-bold bg-gradient-to-r from-white via-blue-200 to-emerald-200 bg-clip-text text-transparent mb-6">
           Executive Command Center
         </h1>
-
-        <!-- Subtitle -->
+        
+<!-- Subtitle -->
         <p class="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto">
           Strategic oversight dashboard providing C-level visibility across AI governance, security, intelligence, and enterprise operations.
         </p>
-
-        <!-- Key Metrics Bar -->
+        
+<!-- Key Metrics Bar -->
         <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4 max-w-6xl mx-auto mb-12">
           <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-4 hover:bg-white/10 transition-all duration-300">
             <div class={"text-2xl font-bold text-blue-400 #{if @animated, do: "animate-count-up", else: "opacity-0"}"}>
@@ -82,8 +83,8 @@
       </div>
     </div>
   </div>
-
-  <!-- Executive Cards Grid -->
+  
+<!-- Executive Cards Grid -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
     <!-- Section Title -->
     <div class="text-center mb-12">
@@ -94,8 +95,8 @@
         Comprehensive executive oversight across all critical business domains with real-time intelligence and actionable insights.
       </p>
     </div>
-
-    <!-- Cards Grid -->
+    
+<!-- Cards Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
       <%= for {card, index} <- Enum.with_index(@executive_cards) do %>
         <.live_component
@@ -107,8 +108,8 @@
         />
       <% end %>
     </div>
-
-    <!-- Call to Action Section -->
+    
+<!-- Call to Action Section -->
     <div class="mt-20 text-center">
       <div class="bg-gradient-to-r from-blue-900/20 via-purple-900/20 to-emerald-900/20 backdrop-blur-sm border border-white/10 rounded-3xl p-12">
         <h3 class="text-3xl font-bold text-white mb-4">
@@ -123,16 +124,14 @@
             phx-value-path="/demo"
             class="inline-flex items-center px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-blue-800 transform hover:scale-105 transition-all duration-300"
           >
-            <.icon name="hero-play" class="w-5 h-5 mr-2" />
-            Schedule Executive Demo
+            <.icon name="hero-play" class="w-5 h-5 mr-2" /> Schedule Executive Demo
           </button>
           <button
             phx-click="navigate_to"
             phx-value-path="/developers"
             class="inline-flex items-center px-8 py-4 bg-white/5 backdrop-blur-sm border border-white/20 text-white font-semibold rounded-xl hover:bg-white/10 transition-all duration-300"
           >
-            <.icon name="hero-code-bracket" class="w-5 h-5 mr-2" />
-            Explore Developer Portal
+            <.icon name="hero-code-bracket" class="w-5 h-5 mr-2" /> Explore Developer Portal
           </button>
         </div>
       </div>
@@ -140,79 +139,78 @@
   </div>
 </div>
 
-
 <script>
-// Executive Card Animations
-document.addEventListener('DOMContentLoaded', function() {
-  // Animate metrics counting up
-  const animateCounters = () => {
-    const counters = document.querySelectorAll('.animate-count-up');
-    counters.forEach(counter => {
-      const target = counter.textContent;
-      const isPercentage = target.includes('%');
-      const isMultiplier = target.includes('x');
-      const isCurrency = target.includes('€');
+  // Executive Card Animations
+  document.addEventListener('DOMContentLoaded', function() {
+    // Animate metrics counting up
+    const animateCounters = () => {
+      const counters = document.querySelectorAll('.animate-count-up');
+      counters.forEach(counter => {
+        const target = counter.textContent;
+        const isPercentage = target.includes('%');
+        const isMultiplier = target.includes('x');
+        const isCurrency = target.includes('€');
 
-      if (isPercentage || isMultiplier || isCurrency) {
-        // Skip complex animations for these
-        return;
-      }
+        if (isPercentage || isMultiplier || isCurrency) {
+          // Skip complex animations for these
+          return;
+        }
 
-      const numericValue = parseInt(target.replace(/[^\d]/g, ''));
-      if (numericValue && numericValue > 0) {
-        let current = 0;
-        const increment = numericValue / 50;
-        const timer = setInterval(() => {
-          current += increment;
-          if (current >= numericValue) {
-            counter.textContent = target;
-            clearInterval(timer);
-          } else {
-            counter.textContent = Math.floor(current) + target.replace(/\d+/g, '');
-          }
-        }, 30);
-      }
-    });
-  };
+        const numericValue = parseInt(target.replace(/[^\d]/g, ''));
+        if (numericValue && numericValue > 0) {
+          let current = 0;
+          const increment = numericValue / 50;
+          const timer = setInterval(() => {
+            current += increment;
+            if (current >= numericValue) {
+              counter.textContent = target;
+              clearInterval(timer);
+            } else {
+              counter.textContent = Math.floor(current) + target.replace(/\d+/g, '');
+            }
+          }, 30);
+        }
+      });
+    };
 
-  // Start animation after short delay
-  setTimeout(animateCounters, 500);
-});
+    // Start animation after short delay
+    setTimeout(animateCounters, 500);
+  });
 </script>
 
 <style>
-.bg-grid-pattern {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-
-.animate-count-up {
-  transition: opacity 0.5s ease-in-out;
-}
-
-@keyframes slideInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
+  .bg-grid-pattern {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+    background-size: 20px 20px;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+
+  .animate-count-up {
+    transition: opacity 0.5s ease-in-out;
   }
-}
 
-.animate-slide-in-up {
-  animation: slideInUp 0.6s ease-out forwards;
-}
+  @keyframes slideInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-}
+  .animate-slide-in-up {
+    animation: slideInUp 0.6s ease-out forwards;
+  }
 
-.animate-float {
-  animation: float 6s ease-in-out infinite;
-}
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
 </style>
