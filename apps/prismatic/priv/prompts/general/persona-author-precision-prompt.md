@@ -1,7 +1,7 @@
 +++
 title = "Persona Author Precision Prompt"
 description = "Legacy prompt from GARDEN prismatic-legacy"
-weight = 50
+weight = 100
 
 [extra]
 category = "general"
@@ -10,12 +10,14 @@ tags = ["authoring", "persona-author-precision.prompt", "agent", "elixir"]
 source = "garden/prismatic-legacy"
 source_file = "garden/prismatic-legacy/priv/prompts/authoring/persona-author-precision.prompt.md"
 provider = "any"
-variables = []
+variables = ["compliance_standard", "context", "czech_entity_ico", "ip_address", "person_name", "user_input"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 1233
-use_cases = []
-related_prompts = []
+use_cases = ["General AI assistance"]
+related_prompts = ["persona-author-prompt", "persona-author-strict-prompt", "persona-base-template", "persona-configuration", "persona-prompt"]
+output_type = "object"
+output_properties = {"response": "string", "structured_output": "object"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

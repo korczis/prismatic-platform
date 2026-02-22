@@ -1,7 +1,7 @@
 +++
 title = "Runtime Prompt"
 description = "Legacy prompt from GARDEN prismatic-legacy"
-weight = 50
+weight = 100
 
 [extra]
 category = "system"
@@ -10,12 +10,14 @@ tags = ["runtime", "telemetry", "agent", "elixir"]
 source = "garden/prismatic-legacy"
 source_file = "garden/prismatic-legacy/priv/prompts/prismatic/runtime/telemetry/PROMPT.txt"
 provider = "any"
-variables = []
+variables = ["constraints", "context_description", "ip_address", "module_name", "person_name", "time_range"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 802
-use_cases = []
-related_prompts = []
+use_cases = ["System prompt configuration", "AI agent setup", "Elixir module generation"]
+related_prompts = ["observer-prompt", "scheduler-prompt", "llm-prompt", "interpreter-prompt", "reactor-prompt"]
+output_type = "object"
+output_properties = {"documentation": "string", "module_name": "string", "generated_code": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

@@ -1,7 +1,7 @@
 +++
 title = "Storage Performance Patterns - Code Fragments"
 description = "Reusable fragment from .claude/fragments"
-weight = 30
+weight = 100
 
 [extra]
 category = "fragment"
@@ -10,12 +10,14 @@ tags = ["fragment", "elixir"]
 source = ".claude/fragments"
 source_file = ".claude/fragments/storage-performance-patterns.md"
 provider = "any"
-variables = []
+variables = ["customization_notes", "integration_target", "ip_address", "person_name", "time_range"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 8070
-use_cases = []
-related_prompts = []
+use_cases = ["Code snippet integration", "Reusable component", "Data visualization", "Elixir module generation", "Test pattern reference"]
+related_prompts = ["web-performance-patterns", "storage-telemetry-patterns", "storage-testing-patterns", "development-coordination-patterns", "chart-patterns"]
+output_type = "object"
+output_properties = {"code_snippet": "string", "integration_guide": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

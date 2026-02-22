@@ -1,7 +1,7 @@
 +++
 title = "Systematic Global OSINT Collection Prompts"
 description = "Platform prompt from .claude/prompts"
-weight = 40
+weight = 100
 
 [extra]
 category = "osint"
@@ -10,12 +10,14 @@ tags = ["investigation", "security", "osint"]
 source = ".claude/prompts"
 source_file = ".claude/prompts/systematic-global-osint-collection.md"
 provider = "any"
-variables = []
+variables = ["company_name", "compliance_standard", "domain_name", "email_address", "geographic_focus", "ip_address", "output_format", "person_name", "risk_threshold", "search_scope"]
 complexity = "advanced"
 stability = "stable"
 token_estimate = 7008
-use_cases = []
-related_prompts = []
+use_cases = ["OSINT intelligence collection", "Threat analysis", "Email intelligence gathering", "Risk assessment", "Compliance verification"]
+related_prompts = ["comprehensive-european-osint-prompts-library", "osint-intelligence-development", "ultimate-claude-code-prompt", "global-osint-operational-patterns", "monetization-roi-calculation-fragment"]
+output_type = "object"
+output_properties = {"confidence_score": "number", "findings": "array", "risk_assessment": "object", "sources_used": "array"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

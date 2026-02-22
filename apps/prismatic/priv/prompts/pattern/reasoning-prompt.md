@@ -1,7 +1,7 @@
 +++
 title = "Reasoning Prompt"
 description = "Legacy prompt from GARDEN prismatic-legacy"
-weight = 50
+weight = 100
 
 [extra]
 category = "pattern"
@@ -10,12 +10,14 @@ tags = ["reasoning", "agent", "elixir"]
 source = "garden/prismatic-legacy"
 source_file = "garden/prismatic-legacy/priv/prompts/prismatic/reasoning/PROMPT.txt"
 provider = "any"
-variables = []
+variables = ["ip_address", "pattern_context", "person_name", "technology_stack", "time_range"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 792
-use_cases = []
-related_prompts = []
+use_cases = ["Pattern reference", "Implementation guide", "Elixir module generation"]
+related_prompts = ["simulation-prompt", "reactor-prompt", "code-prompt", "scoring-prompt", "seeder-prompt"]
+output_type = "object"
+output_properties = {"examples": "array", "implementation": "string", "trade_offs": "object"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

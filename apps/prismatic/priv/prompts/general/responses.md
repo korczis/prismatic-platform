@@ -1,7 +1,7 @@
 +++
 title = "Responses"
 description = "Legacy prompt from GARDEN prismatic-legacy"
-weight = 50
+weight = 100
 
 [extra]
 category = "general"
@@ -10,12 +10,14 @@ tags = ["personas", "golden-suit-bastard", "samples"]
 source = "garden/prismatic-legacy"
 source_file = "garden/prismatic-legacy/priv/prompts/personas/golden-suit-bastard/samples/responses.md"
 provider = "any"
-variables = []
+variables = ["context", "ip_address", "user_input"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 337
-use_cases = []
-related_prompts = []
+use_cases = ["General AI assistance"]
+related_prompts = ["persuasion-tactics", "event-05-event", "event-10-event", "event-08-event", "event-06-event"]
+output_type = "object"
+output_properties = {"response": "string", "structured_output": "object"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

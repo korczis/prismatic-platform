@@ -1,7 +1,7 @@
 +++
 title = "Gesture Style"
 description = "Legacy prompt from GARDEN prismatic-legacy"
-weight = 50
+weight = 100
 
 [extra]
 category = "general"
@@ -10,12 +10,14 @@ tags = ["authoring", "templates", "gesture-style"]
 source = "garden/prismatic-legacy"
 source_file = "garden/prismatic-legacy/priv/prompts/authoring/templates/gesture-style.md"
 provider = "any"
-variables = []
+variables = ["context", "ip_address", "user_input"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 111
-use_cases = []
-related_prompts = []
+use_cases = ["General AI assistance"]
+related_prompts = ["sample-script", "event-template", "voice", "persona-base-template", "persona-author-prompt"]
+output_type = "object"
+output_properties = {"response": "string", "structured_output": "object"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

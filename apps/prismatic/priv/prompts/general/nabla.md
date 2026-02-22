@@ -1,7 +1,7 @@
 +++
 title = "Nabla"
 description = "Legacy prompt from GARDEN prismatic-legacy"
-weight = 50
+weight = 100
 
 [extra]
 category = "general"
@@ -10,12 +10,14 @@ tags = ["nabla", "agent", "elixir"]
 source = "garden/prismatic-legacy"
 source_file = "garden/prismatic-legacy/priv/prompts/NABLA.md"
 provider = "any"
-variables = []
+variables = ["context", "czech_entity_ico", "ip_address", "user_input"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 1907
-use_cases = []
-related_prompts = []
+use_cases = ["General AI assistance", "Elixir module generation"]
+related_prompts = ["chatgpt-agent-prompt", "claude-agent-extended-examples-prompt", "global-system-extended-prompt", "claude-agent-extended-prompt", "guide-browser"]
+output_type = "object"
+output_properties = {"response": "string", "structured_output": "object"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

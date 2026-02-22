@@ -1,7 +1,7 @@
 +++
 title = "Network Health Dashboard Fragment"
 description = "Reusable fragment from .claude/fragments"
-weight = 30
+weight = 100
 
 [extra]
 category = "fragment"
@@ -10,12 +10,14 @@ tags = ["fragment", "elixir"]
 source = ".claude/fragments"
 source_file = ".claude/fragments/network-health-dashboard.md"
 provider = "any"
-variables = []
+variables = ["company_name", "customization_notes", "czech_entity_ico", "domain_name", "integration_target", "ip_address", "person_name", "time_range"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 5792
-use_cases = []
-related_prompts = []
+use_cases = ["Code snippet integration", "Reusable component", "Czech entity investigation", "Data visualization", "Elixir module generation"]
+related_prompts = ["liveview-dashboard-patterns", "development-coordination-patterns", "chart-patterns", "tactical-communication-protocols", "typography-ux-patterns"]
+output_type = "object"
+output_properties = {"code_snippet": "string", "integration_guide": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

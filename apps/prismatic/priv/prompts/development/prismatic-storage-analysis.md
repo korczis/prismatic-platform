@@ -1,7 +1,7 @@
 +++
 title = "Prismatic Storage Analysis Prompt"
 description = "Platform prompt from .claude/prompts"
-weight = 40
+weight = 100
 
 [extra]
 category = "development"
@@ -10,12 +10,14 @@ tags = ["elixir"]
 source = ".claude/prompts"
 source_file = ".claude/prompts/prismatic-storage-analysis.md"
 provider = "any"
-variables = []
+variables = ["company_name", "compliance_standard", "include_tests", "ip_address", "language", "module_name", "namespace"]
 complexity = "advanced"
 stability = "stable"
 token_estimate = 969
-use_cases = []
-related_prompts = []
+use_cases = ["Code generation", "Development scaffolding", "Compliance verification", "Data visualization", "Test pattern reference"]
+related_prompts = ["storage-adapter-development", "real-time-dashboard-development", "development-workflow", "reactor-prompt", "code-prompt"]
+output_type = "object"
+output_properties = {"code": "string", "documentation": "string", "dependencies": "array", "tests": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

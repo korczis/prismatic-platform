@@ -1,7 +1,7 @@
 +++
 title = "Eliminator Agent - System Prompt"
 description = "Platform prompt from .claude/prompts"
-weight = 40
+weight = 100
 
 [extra]
 category = "persona"
@@ -10,12 +10,14 @@ tags = ["agent"]
 source = ".claude/prompts"
 source_file = ".claude/prompts/eliminator-agent.md"
 provider = "any"
-variables = []
+variables = ["agent_name", "communication_style", "compliance_standard", "domain_expertise", "ip_address", "person_name", "risk_threshold", "time_range"]
 complexity = "advanced"
 stability = "stable"
 token_estimate = 3438
-use_cases = []
-related_prompts = []
+use_cases = ["Agent persona definition", "Role-playing setup", "Compliance verification"]
+related_prompts = ["agent-prompt", "chatgpt-agent-prompt", "claude-agent-extended-examples-prompt", "claude-agent-extended-prompt", "claude-agent-prompt"]
+output_type = "object"
+output_properties = {"response": "string", "confidence": "number", "reasoning": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

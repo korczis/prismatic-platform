@@ -1,7 +1,7 @@
 +++
 title = "Storage Testing Patterns - Code Fragments"
 description = "Reusable fragment from .claude/fragments"
-weight = 30
+weight = 100
 
 [extra]
 category = "fragment"
@@ -10,12 +10,14 @@ tags = ["fragment", "agent", "elixir"]
 source = ".claude/fragments"
 source_file = ".claude/fragments/storage-testing-patterns.md"
 provider = "any"
-variables = []
+variables = ["customization_notes", "czech_entity_ico", "integration_target", "ip_address", "person_name", "time_range"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 9510
-use_cases = []
-related_prompts = []
+use_cases = ["Code snippet integration", "Reusable component", "Elixir module generation", "Test pattern reference"]
+related_prompts = ["cross-pollination-matrix", "testing-integration-patterns", "cognitive-modeling-patterns", "chatgpt-integration-patterns", "intelligence-fusion-patterns"]
+output_type = "object"
+output_properties = {"code_snippet": "string", "integration_guide": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

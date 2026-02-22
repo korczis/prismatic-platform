@@ -1,7 +1,7 @@
 +++
 title = "Analysis 1"
 description = "Legacy prompt from GARDEN prismatic-legacy"
-weight = 50
+weight = 100
 
 [extra]
 category = "general"
@@ -10,12 +10,14 @@ tags = ["analysis_1"]
 source = "garden/prismatic-legacy"
 source_file = "garden/prismatic-legacy/priv/prompts/ANALYSIS_1.md"
 provider = "any"
-variables = []
+variables = ["context", "ip_address", "person_name", "user_input"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 1609
-use_cases = []
-related_prompts = []
+use_cases = ["General AI assistance"]
+related_prompts = ["analysis", "persuasion-tactics", "prismatic-trait-metodika", "event-05-event", "event-10-event"]
+output_type = "object"
+output_properties = {"response": "string", "structured_output": "object"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

@@ -1,7 +1,7 @@
 +++
 title = "Propagation Report Template"
 description = "Reusable fragment from .claude/fragments"
-weight = 30
+weight = 100
 
 [extra]
 category = "fragment"
@@ -10,12 +10,14 @@ tags = ["fragment", "agent"]
 source = ".claude/fragments"
 source_file = ".claude/fragments/propagation-report-template.md"
 provider = "any"
-variables = []
+variables = ["customization_notes", "domain_name", "integration_target", "ip_address", "person_name", "time_range"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 2147
-use_cases = []
-related_prompts = []
+use_cases = ["Code snippet integration", "Reusable component", "Test pattern reference"]
+related_prompts = ["emergence-analysis-template", "mycelial-pattern-template", "investigation-patterns", "investigation-methodology-detailed", "cross-pollination-matrix"]
+output_type = "object"
+output_properties = {"code_snippet": "string", "integration_guide": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

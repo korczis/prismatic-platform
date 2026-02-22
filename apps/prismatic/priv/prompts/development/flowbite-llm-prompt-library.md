@@ -1,7 +1,7 @@
 +++
 title = "Flowbite LLM Prompt Library"
 description = "Platform prompt from .claude/prompts"
-weight = 40
+weight = 100
 
 [extra]
 category = "development"
@@ -10,12 +10,14 @@ tags = ["agent"]
 source = ".claude/prompts"
 source_file = ".claude/prompts/flowbite-llm-prompt-library.md"
 provider = "any"
-variables = []
+variables = ["company_name", "compliance_standard", "czech_entity_ico", "domain_name", "include_tests", "ip_address", "language", "module_name", "namespace", "person_name"]
 complexity = "advanced"
 stability = "stable"
 token_estimate = 3697
-use_cases = []
-related_prompts = []
+use_cases = ["Code generation", "Development scaffolding", "Compliance verification", "Data visualization", "Test pattern reference"]
+related_prompts = ["reactor-prompt", "code-prompt", "scoring-prompt", "seeder-prompt", "actuator-prompt"]
+output_type = "object"
+output_properties = {"code": "string", "documentation": "string", "dependencies": "array", "tests": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

@@ -1,7 +1,7 @@
 +++
 title = "Chatgpt Agent Prompt"
 description = "Legacy prompt from GARDEN prismatic-legacy"
-weight = 50
+weight = 100
 
 [extra]
 category = "general"
@@ -10,12 +10,14 @@ tags = ["providers", "chatgpt", "chatgpt-agent.prompt", "agent", "elixir"]
 source = "garden/prismatic-legacy"
 source_file = "garden/prismatic-legacy/priv/prompts/providers/chatgpt/chatgpt-agent.prompt.md"
 provider = "any"
-variables = []
+variables = ["context", "czech_entity_ico", "person_name", "time_range", "user_input"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 1080
-use_cases = []
-related_prompts = []
+use_cases = ["General AI assistance", "Elixir module generation"]
+related_prompts = ["chatgpt-agent-extended-prompt", "chatgpt-agent-extended-examples-prompt", "claude-agent-extended-examples-prompt", "claude-agent-extended-prompt", "claude-agent-prompt"]
+output_type = "object"
+output_properties = {"response": "string", "structured_output": "object"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

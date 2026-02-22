@@ -1,7 +1,7 @@
 +++
 title = "Global OSINT Operational Patterns"
 description = "Reusable fragment from .claude/fragments"
-weight = 30
+weight = 100
 
 [extra]
 category = "fragment"
@@ -10,12 +10,14 @@ tags = ["fragment", "investigation", "security", "osint"]
 source = ".claude/fragments"
 source_file = ".claude/fragments/global-osint-operational-patterns.md"
 provider = "any"
-variables = []
+variables = ["company_name", "compliance_standard", "customization_notes", "domain_name", "email_address", "integration_target", "ip_address", "person_name", "risk_threshold", "time_range"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 6727
-use_cases = []
-related_prompts = []
+use_cases = ["Code snippet integration", "Reusable component", "Email intelligence gathering", "Due diligence assessment", "Risk assessment"]
+related_prompts = ["monetization-roi-calculation-fragment", "monetization-competitive-positioning-fragment", "osint-prompts-library", "investigation-patterns", "investigation-methodology-detailed"]
+output_type = "object"
+output_properties = {"code_snippet": "string", "integration_guide": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

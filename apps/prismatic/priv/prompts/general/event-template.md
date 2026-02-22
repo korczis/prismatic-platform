@@ -1,7 +1,7 @@
 +++
 title = "Event Template"
 description = "Legacy prompt from GARDEN prismatic-legacy"
-weight = 50
+weight = 49
 
 [extra]
 category = "general"
@@ -10,12 +10,14 @@ tags = ["authoring", "templates", "event.template"]
 source = "garden/prismatic-legacy"
 source_file = "garden/prismatic-legacy/priv/prompts/authoring/templates/event.template.md"
 provider = "any"
-variables = []
+variables = ["context", "person_name", "user_input"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 49
-use_cases = []
-related_prompts = []
+use_cases = ["General AI assistance"]
+related_prompts = ["sample-script", "persona-base-template", "voice", "gesture-style", "event-05-event"]
+output_type = "object"
+output_properties = {"response": "string", "structured_output": "object"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

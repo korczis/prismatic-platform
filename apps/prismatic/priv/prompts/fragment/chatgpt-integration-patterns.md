@@ -1,7 +1,7 @@
 +++
 title = "ChatGPT Integration Patterns - Prismatic Platform"
 description = "Reusable fragment from .claude/fragments"
-weight = 30
+weight = 100
 
 [extra]
 category = "fragment"
@@ -14,8 +14,10 @@ variables = ["mode", "focus", "target_size", "include_deps", "since", "type", "c
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 3672
-use_cases = []
-related_prompts = []
+use_cases = ["Code snippet integration", "Reusable component", "Compliance verification", "Elixir module generation", "Test pattern reference"]
+related_prompts = ["cross-domain-integration-patterns", "agent-workflow-optimization-patterns", "green-beret-tactical-patterns", "archer-communication-protocols", "investigation-patterns"]
+output_type = "object"
+output_properties = {"code_snippet": "string", "integration_guide": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

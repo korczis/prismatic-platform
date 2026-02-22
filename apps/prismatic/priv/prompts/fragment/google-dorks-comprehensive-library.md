@@ -1,7 +1,7 @@
 +++
 title = "Comprehensive Google Dorks Library - Complete OSINT Arsenal"
 description = "Reusable fragment from .claude/fragments"
-weight = 30
+weight = 100
 
 [extra]
 category = "fragment"
@@ -10,12 +10,14 @@ tags = ["fragment", "czech", "agent", "security", "osint"]
 source = ".claude/fragments"
 source_file = ".claude/fragments/google-dorks-comprehensive-library.md"
 provider = "any"
-variables = []
+variables = ["company_name", "customization_notes", "czech_entity_ico", "email_address", "integration_target", "ip_address", "person_name", "time_range"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 3936
-use_cases = []
-related_prompts = []
+use_cases = ["Code snippet integration", "Reusable component", "Czech entity investigation", "Email intelligence gathering", "Healthcare decision support"]
+related_prompts = ["osint-prompts-library", "investigation-patterns", "investigation-methodology-detailed", "agent-workflow-optimization-patterns", "green-beret-tactical-patterns"]
+output_type = "object"
+output_properties = {"code_snippet": "string", "integration_guide": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

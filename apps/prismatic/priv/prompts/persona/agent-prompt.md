@@ -1,7 +1,7 @@
 +++
 title = "Agent Prompt"
 description = "Legacy prompt from GARDEN prismatic-legacy"
-weight = 50
+weight = 100
 
 [extra]
 category = "persona"
@@ -10,12 +10,14 @@ tags = ["agent", "elixir"]
 source = "garden/prismatic-legacy"
 source_file = "garden/prismatic-legacy/priv/prompts/prismatic/agent/PROMPT.txt"
 provider = "any"
-variables = []
+variables = ["agent_name", "communication_style", "domain_expertise", "ip_address", "person_name", "time_range"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 787
-use_cases = []
-related_prompts = []
+use_cases = ["Agent persona definition", "Role-playing setup", "Elixir module generation"]
+related_prompts = ["chatgpt-agent-extended-examples-prompt", "eliminator-agent", "reactor-prompt", "code-prompt", "chatgpt-agent-prompt"]
+output_type = "object"
+output_properties = {"response": "string", "confidence": "number", "reasoning": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

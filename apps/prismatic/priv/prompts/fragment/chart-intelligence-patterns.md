@@ -1,7 +1,7 @@
 +++
 title = "Chart Intelligence Patterns"
 description = "Reusable fragment from .claude/fragments"
-weight = 30
+weight = 100
 
 [extra]
 category = "fragment"
@@ -10,12 +10,14 @@ tags = ["fragment", "security", "osint"]
 source = ".claude/fragments"
 source_file = ".claude/fragments/chart-intelligence-patterns.md"
 provider = "any"
-variables = []
+variables = ["company_name", "compliance_standard", "customization_notes", "domain_name", "email_address", "integration_target", "ip_address", "risk_threshold", "time_range"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 5521
-use_cases = []
-related_prompts = []
+use_cases = ["Code snippet integration", "Reusable component", "Risk assessment", "Compliance verification", "Data visualization"]
+related_prompts = ["monetization-roi-calculation-fragment", "monetization-competitive-positioning-fragment", "intelligence-fusion-patterns", "google-dorks-comprehensive-library", "agent-workflow-optimization-patterns"]
+output_type = "object"
+output_properties = {"code_snippet": "string", "integration_guide": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

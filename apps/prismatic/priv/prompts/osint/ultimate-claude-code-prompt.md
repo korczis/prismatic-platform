@@ -1,7 +1,7 @@
 +++
 title = "🚀 ULTIMATE CLAUDE CODE PROMPT - PRISMATIC SUPREME AUTHORITY"
 description = "Platform prompt from .claude/prompts"
-weight = 40
+weight = 100
 
 [extra]
 category = "osint"
@@ -10,12 +10,14 @@ tags = ["investigation", "agent", "osint"]
 source = ".claude/prompts"
 source_file = ".claude/prompts/ULTIMATE-CLAUDE-CODE-PROMPT.md"
 provider = "any"
-variables = []
+variables = ["email_address", "geographic_focus", "ip_address", "output_format", "risk_threshold", "search_scope", "source_priority", "target_entity", "time_range"]
 complexity = "advanced"
 stability = "stable"
 token_estimate = 2317
-use_cases = []
-related_prompts = []
+use_cases = ["OSINT intelligence collection", "Threat analysis", "Data visualization", "Test pattern reference"]
+related_prompts = ["systematic-global-osint-collection", "comprehensive-european-osint-prompts-library", "osint-intelligence-development", "claude-agent-extended-examples-prompt", "cross-pollination-matrix"]
+output_type = "object"
+output_properties = {"confidence_score": "number", "findings": "array", "risk_assessment": "object", "sources_used": "array"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

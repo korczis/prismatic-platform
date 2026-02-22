@@ -1,7 +1,7 @@
 +++
 title = "Cross-Domain Integration Patterns"
 description = "Reusable fragment from .claude/fragments"
-weight = 30
+weight = 100
 
 [extra]
 category = "fragment"
@@ -10,12 +10,14 @@ tags = ["fragment", "agent", "elixir", "security", "osint"]
 source = ".claude/fragments"
 source_file = ".claude/fragments/cross-domain-integration-patterns.md"
 provider = "any"
-variables = []
+variables = ["company_name", "customization_notes", "domain_name", "integration_target", "ip_address", "person_name", "time_range"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 4621
-use_cases = []
-related_prompts = []
+use_cases = ["Code snippet integration", "Reusable component", "Elixir module generation", "Test pattern reference"]
+related_prompts = ["cross-pollination-matrix", "chatgpt-integration-patterns", "agent-workflow-optimization-patterns", "cross-domain-communication-protocols", "green-beret-tactical-patterns"]
+output_type = "object"
+output_properties = {"code_snippet": "string", "integration_guide": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

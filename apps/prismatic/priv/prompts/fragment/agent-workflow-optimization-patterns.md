@@ -1,7 +1,7 @@
 +++
 title = "Agent Workflow Optimization Patterns"
 description = "Reusable fragment from .claude/fragments"
-weight = 30
+weight = 100
 
 [extra]
 category = "fragment"
@@ -10,12 +10,14 @@ tags = ["fragment", "agent", "elixir", "security", "osint"]
 source = ".claude/fragments"
 source_file = ".claude/fragments/agent-workflow-optimization-patterns.md"
 provider = "any"
-variables = []
+variables = ["company_name", "compliance_standard", "customization_notes", "domain_name", "integration_target", "ip_address", "person_name", "time_range"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 10485
-use_cases = []
-related_prompts = []
+use_cases = ["Code snippet integration", "Reusable component", "Compliance verification", "Elixir module generation", "Test pattern reference"]
+related_prompts = ["green-beret-tactical-patterns", "cross-domain-integration-patterns", "cross-pollination-matrix", "chatgpt-integration-patterns", "intelligence-fusion-patterns"]
+output_type = "object"
+output_properties = {"code_snippet": "string", "integration_guide": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

@@ -1,7 +1,7 @@
 +++
 title = "Chart.js Real-time Patterns"
 description = "Reusable fragment from .claude/fragments"
-weight = 30
+weight = 100
 
 [extra]
 category = "fragment"
@@ -10,12 +10,14 @@ tags = ["fragment", "elixir"]
 source = ".claude/fragments"
 source_file = ".claude/fragments/chart-real-time-patterns.md"
 provider = "any"
-variables = []
+variables = ["company_name", "customization_notes", "integration_target", "ip_address", "person_name", "time_range"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 9098
-use_cases = []
-related_prompts = []
+use_cases = ["Code snippet integration", "Reusable component", "Data visualization", "Elixir module generation"]
+related_prompts = ["chart-patterns", "development-coordination-patterns", "tactical-communication-protocols", "typography-ux-patterns", "cross-pollination-matrix"]
+output_type = "object"
+output_properties = {"code_snippet": "string", "integration_guide": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

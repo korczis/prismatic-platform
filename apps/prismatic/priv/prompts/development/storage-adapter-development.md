@@ -1,7 +1,7 @@
 +++
 title = "Storage Adapter Development Prompt"
 description = "Platform prompt from .claude/prompts"
-weight = 40
+weight = 100
 
 [extra]
 category = "development"
@@ -10,12 +10,14 @@ tags = ["elixir"]
 source = ".claude/prompts"
 source_file = ".claude/prompts/storage-adapter-development.md"
 provider = "any"
-variables = []
+variables = ["company_name", "compliance_standard", "czech_entity_ico", "include_tests", "ip_address", "language", "module_name", "namespace", "person_name", "time_range"]
 complexity = "advanced"
 stability = "stable"
 token_estimate = 5131
-use_cases = []
-related_prompts = []
+use_cases = ["Code generation", "Development scaffolding", "Compliance verification", "Elixir module generation", "Test pattern reference"]
+related_prompts = ["real-time-dashboard-development", "development-workflow", "prismatic-storage-analysis", "reactor-prompt", "code-prompt"]
+output_type = "object"
+output_properties = {"code": "string", "documentation": "string", "dependencies": "array", "tests": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

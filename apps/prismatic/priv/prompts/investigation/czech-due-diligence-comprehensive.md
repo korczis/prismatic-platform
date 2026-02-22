@@ -1,7 +1,7 @@
 +++
 title = "🇨🇿 CZECH REPUBLIC COMPREHENSIVE DUE DILIGENCE SYSTEM"
 description = "Platform prompt from .claude/prompts"
-weight = 40
+weight = 100
 
 [extra]
 category = "investigation"
@@ -10,12 +10,14 @@ tags = ["czech", "investigation"]
 source = ".claude/prompts"
 source_file = ".claude/prompts/czech-due-diligence-comprehensive.md"
 provider = "any"
-variables = []
+variables = ["company_name", "compliance_framework", "compliance_standard", "czech_entity_ico", "identifier_type", "investigation_depth", "ip_address", "person_name", "risk_threshold", "target_identifier"]
 complexity = "advanced"
 stability = "stable"
 token_estimate = 1108
-use_cases = []
-related_prompts = []
+use_cases = ["Entity investigation", "Background check", "Czech entity investigation", "Due diligence assessment", "Risk assessment"]
+related_prompts = ["czech-business-registry-mastery", "comprehensive-european-osint-prompts-library", "czech-public-data-sources", "czech-registry-patterns", "investigation-patterns"]
+output_type = "object"
+output_properties = {"report": "string", "recommendations": "array", "evidence": "array", "risk_level": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

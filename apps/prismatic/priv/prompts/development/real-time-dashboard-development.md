@@ -1,7 +1,7 @@
 +++
 title = "Real-Time Dashboard Development Prompt"
 description = "Platform prompt from .claude/prompts"
-weight = 40
+weight = 100
 
 [extra]
 category = "development"
@@ -10,12 +10,14 @@ tags = ["investigation", "elixir", "osint"]
 source = ".claude/prompts"
 source_file = ".claude/prompts/real-time-dashboard-development.md"
 provider = "any"
-variables = []
+variables = ["company_name", "compliance_standard", "czech_entity_ico", "include_tests", "ip_address", "language", "module_name", "namespace", "person_name", "risk_threshold"]
 complexity = "advanced"
 stability = "stable"
 token_estimate = 3040
-use_cases = []
-related_prompts = []
+use_cases = ["Code generation", "Development scaffolding", "Compliance verification", "Data visualization", "Elixir module generation"]
+related_prompts = ["development-workflow", "storage-adapter-development", "osint-intelligence-development", "prismatic-storage-analysis", "reactor-prompt"]
+output_type = "object"
+output_properties = {"code": "string", "documentation": "string", "dependencies": "array", "tests": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

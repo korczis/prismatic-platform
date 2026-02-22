@@ -1,7 +1,7 @@
 +++
 title = "Persona Base Template"
 description = "Legacy prompt from GARDEN prismatic-legacy"
-weight = 50
+weight = 100
 
 [extra]
 category = "general"
@@ -10,12 +10,14 @@ tags = ["authoring", "templates", "persona-base-template", "elixir"]
 source = "garden/prismatic-legacy"
 source_file = "garden/prismatic-legacy/priv/prompts/authoring/templates/persona-base-template.md"
 provider = "any"
-variables = []
+variables = ["context", "person_name", "user_input"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 152
-use_cases = []
-related_prompts = []
+use_cases = ["General AI assistance"]
+related_prompts = ["persona-author-prompt", "persona-author-strict-prompt", "persona-author-precision-prompt", "persona-configuration", "event-template"]
+output_type = "object"
+output_properties = {"response": "string", "structured_output": "object"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

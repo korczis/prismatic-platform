@@ -1,7 +1,7 @@
 +++
 title = "OSINT Intelligence Development Prompt"
 description = "Platform prompt from .claude/prompts"
-weight = 40
+weight = 100
 
 [extra]
 category = "osint"
@@ -10,12 +10,14 @@ tags = ["czech", "investigation", "elixir", "security"]
 source = ".claude/prompts"
 source_file = ".claude/prompts/osint-intelligence-development.md"
 provider = "any"
-variables = []
+variables = ["company_name", "czech_entity_ico", "domain_name", "email_address", "geographic_focus", "ip_address", "output_format", "person_name", "risk_threshold", "search_scope"]
 complexity = "advanced"
 stability = "stable"
 token_estimate = 4544
-use_cases = []
-related_prompts = []
+use_cases = ["OSINT intelligence collection", "Threat analysis", "Czech entity investigation", "Email intelligence gathering", "Risk assessment"]
+related_prompts = ["systematic-global-osint-collection", "comprehensive-european-osint-prompts-library", "ultimate-claude-code-prompt", "osint-prompts-library", "real-time-dashboard-development"]
+output_type = "object"
+output_properties = {"confidence_score": "number", "findings": "array", "risk_assessment": "object", "sources_used": "array"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

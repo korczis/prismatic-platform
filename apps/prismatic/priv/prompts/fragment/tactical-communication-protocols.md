@@ -1,7 +1,7 @@
 +++
 title = "Tactical Communication Protocols - Prismatic Platform"
 description = "Reusable fragment from .claude/fragments"
-weight = 30
+weight = 100
 
 [extra]
 category = "fragment"
@@ -10,12 +10,14 @@ tags = ["fragment", "elixir", "security"]
 source = ".claude/fragments"
 source_file = ".claude/fragments/tactical-communication-protocols.md"
 provider = "any"
-variables = []
+variables = ["company_name", "customization_notes", "integration_target", "ip_address", "person_name", "risk_threshold", "time_range"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 4342
-use_cases = []
-related_prompts = []
+use_cases = ["Code snippet integration", "Reusable component", "Risk assessment", "Healthcare decision support", "Elixir module generation"]
+related_prompts = ["archer-communication-protocols", "cross-domain-communication-protocols", "green-beret-tactical-patterns", "development-coordination-patterns", "chatgpt-integration-patterns"]
+output_type = "object"
+output_properties = {"code_snippet": "string", "integration_guide": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

@@ -1,7 +1,7 @@
 +++
 title = "Evolutionary Coordination Patterns"
 description = "Reusable fragment from .claude/fragments"
-weight = 30
+weight = 100
 
 [extra]
 category = "fragment"
@@ -10,12 +10,14 @@ tags = ["fragment", "agent", "elixir"]
 source = ".claude/fragments"
 source_file = ".claude/fragments/evolutionary-coordination-patterns.md"
 provider = "any"
-variables = []
+variables = ["customization_notes", "domain_name", "integration_target", "ip_address", "person_name", "time_range"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 3634
-use_cases = []
-related_prompts = []
+use_cases = ["Code snippet integration", "Reusable component", "Elixir module generation"]
+related_prompts = ["development-coordination-patterns", "cross-pollination-matrix", "cognitive-modeling-patterns", "chatgpt-integration-patterns", "intelligence-fusion-patterns"]
+output_type = "object"
+output_properties = {"code_snippet": "string", "integration_guide": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

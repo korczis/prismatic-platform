@@ -1,7 +1,7 @@
 +++
 title = "Sparta 300"
 description = "Legacy prompt from GARDEN prismatic-legacy"
-weight = 50
+weight = 100
 
 [extra]
 category = "general"
@@ -10,12 +10,14 @@ tags = ["sparta_300"]
 source = "garden/prismatic-legacy"
 source_file = "garden/prismatic-legacy/priv/prompts/SPARTA_300.md"
 provider = "any"
-variables = []
+variables = ["context", "ip_address", "person_name", "risk_threshold", "user_input"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 6012
-use_cases = []
-related_prompts = []
+use_cases = ["General AI assistance"]
+related_prompts = ["persuasion-tactics", "prismatic-trait-metodika", "event-05-event", "event-10-event", "event-08-event"]
+output_type = "object"
+output_properties = {"response": "string", "structured_output": "object"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

@@ -287,6 +287,8 @@ defmodule Prismatic.PromptLibrary.PromptIndexer do
         "use_cases" => Map.get(extra, "use_cases", []),
         "related_prompts" => Map.get(extra, "related_prompts", []),
         "weight" => Map.get(frontmatter, "weight", 50),
+        "output_type" => Map.get(extra, "output_type", "object"),
+        "output_properties" => Map.get(extra, "output_properties", %{}),
         "date_created" => Map.get(extra, "date_created", ""),
         "date_updated" => Map.get(extra, "date_updated", ""),
         "content_length" => String.length(String.trim(markdown)),

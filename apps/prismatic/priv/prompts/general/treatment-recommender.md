@@ -1,7 +1,7 @@
 +++
 title = "Treatment Recommender"
 description = "Legacy prompt from GARDEN prismatic-legacy"
-weight = 50
+weight = 100
 
 [extra]
 category = "general"
@@ -14,8 +14,10 @@ variables = ["diagnosis", "treatment_goal", "setting", "insurance_constraints", 
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 1564
-use_cases = []
-related_prompts = []
+use_cases = ["General AI assistance", "Healthcare decision support"]
+related_prompts = ["follow-up-care-planner", "symptom-analyzer", "chatgpt-agent-prompt", "claude-agent-extended-examples-prompt", "global-system-extended-prompt"]
+output_type = "object"
+output_properties = {"response": "string", "structured_output": "object"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

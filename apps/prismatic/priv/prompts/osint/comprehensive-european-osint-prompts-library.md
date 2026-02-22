@@ -1,7 +1,7 @@
 +++
 title = "Comprehensive European OSINT Prompts Library"
 description = "Platform prompt from .claude/prompts"
-weight = 40
+weight = 100
 
 [extra]
 category = "osint"
@@ -10,12 +10,14 @@ tags = ["investigation", "security", "osint"]
 source = ".claude/prompts"
 source_file = ".claude/prompts/comprehensive-european-osint-prompts-library.md"
 provider = "any"
-variables = []
+variables = ["company_name", "compliance_standard", "domain_name", "geographic_focus", "ip_address", "output_format", "person_name", "risk_threshold", "search_scope", "source_priority"]
 complexity = "advanced"
 stability = "stable"
 token_estimate = 10573
-use_cases = []
-related_prompts = []
+use_cases = ["OSINT intelligence collection", "Threat analysis", "Due diligence assessment", "Risk assessment", "Compliance verification"]
+related_prompts = ["systematic-global-osint-collection", "osint-prompts-library", "osint-intelligence-development", "ultimate-claude-code-prompt", "google-dorks-comprehensive-library"]
+output_type = "object"
+output_properties = {"confidence_score": "number", "findings": "array", "risk_assessment": "object", "sources_used": "array"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

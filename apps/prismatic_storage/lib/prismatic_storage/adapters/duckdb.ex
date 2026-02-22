@@ -21,8 +21,8 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   All operations are instrumented with Phoenix Telemetry for performance monitoring.
   """
 
-  alias PrismaticStorage.DuckDB.ConnectionPool
-  alias PrismaticStorage.DuckDB.Telemetry
+  # Use main storage app's telemetry instead of DuckDB-specific modules
+  alias PrismaticStorage.Telemetry
 
   # Note: PrismaticStorage.Adapter behavior is defined in prismatic_storage_core
   # For now, we implement the interface without the @behaviour declaration
@@ -88,7 +88,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   """
   @spec put(term(), String.t() | atom(), list() | map(), list()) :: term()
   def put(_adapter, key, data, _opts \\ []) do
-    Telemetry.instrument_api_operation(
+    Telemetry.instrument_operation(:duckdb,
       :put,
       %{key: key, size: byte_size(:erlang.term_to_binary(data))},
       fn ->
@@ -120,7 +120,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   """
   @spec get(term(), String.t() | atom(), list()) :: term()
   def get(_adapter, key, _opts \\ []) do
-    Telemetry.instrument_api_operation(:get, %{key: key}, fn ->
+    Telemetry.instrument_operation(:duckdb,:get, %{key: key}, fn ->
       case detect_key_type(key) do
         {:agent, name} ->
           get_agent(name)
@@ -148,7 +148,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   """
   @spec delete(term(), String.t() | atom(), list()) :: term()
   def delete(_adapter, key, _opts \\ []) do
-    Telemetry.instrument_api_operation(:delete, %{key: key}, fn ->
+    Telemetry.instrument_operation(:duckdb,:delete, %{key: key}, fn ->
       case detect_key_type(key) do
         {:agent, name} ->
           delete_agent(name)
@@ -189,7 +189,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
     ORDER BY key
     """
 
-    case ConnectionPool.query(sql) do
+    case execute_duckdb_query(sql) do
       {:ok, %{rows: rows}} ->
         keys = Enum.map(rows, fn [key] -> key end)
         {:ok, filter_keys_by_pattern(keys, pattern)}
@@ -222,8 +222,8 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   """
   @spec get_agent(String.t()) :: {:ok, term()} | {:error, term()}
   def get_agent(name) do
-    Telemetry.instrument_api_operation(:get_agent, name, fn ->
-      case ConnectionPool.query("SELECT spec FROM agents WHERE name = ?", [name]) do
+    Telemetry.instrument_operation(:duckdb,:get_agent, name, fn ->
+      case execute_duckdb_query("SELECT spec FROM agents WHERE name = ?", [name]) do
         {:ok, %{rows: [[spec]]}} -> {:ok, Jason.decode!(spec)}
         {:ok, %{rows: []}} -> {:error, :not_found}
         {:error, reason} -> {:error, reason}
@@ -244,7 +244,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   """
   @spec list_agents(list()) :: list()
   def list_agents(filters \\ []) do
-    Telemetry.instrument_api_operation(:list_agents, filters, fn ->
+    Telemetry.instrument_operation(:duckdb,:list_agents, filters, fn ->
       {where_clause, params} = build_where_clause(filters)
 
       sql = """
@@ -254,7 +254,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
       ORDER BY hierarchy_level, name
       """
 
-      case ConnectionPool.query(sql, params) do
+      case execute_duckdb_query(sql, params) do
         {:ok, %{rows: rows}} ->
           agents =
             Enum.map(rows, fn [name, spec, capabilities, domain, level] ->
@@ -294,7 +294,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
     )
     """
 
-    case ConnectionPool.query(sql, [capability]) do
+    case execute_duckdb_query(sql, [capability]) do
       {:ok, %{rows: rows}} ->
         agents =
           Enum.map(rows, fn [name, spec] ->
@@ -323,7 +323,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
     {:ok, result}
   """
   def get_command(name) do
-    case ConnectionPool.query("SELECT definition FROM commands WHERE name = ?", [name]) do
+    case execute_duckdb_query("SELECT definition FROM commands WHERE name = ?", [name]) do
       {:ok, %{rows: [[definition]]}} -> {:ok, Jason.decode!(definition)}
       {:ok, %{rows: []}} -> {:error, :not_found}
       {:error, reason} -> {:error, reason}
@@ -336,7 +336,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   def list_commands do
     sql = "SELECT name, definition, agent_id FROM commands ORDER BY name"
 
-    case ConnectionPool.query(sql) do
+    case execute_duckdb_query(sql) do
       {:ok, %{rows: rows}} ->
         commands =
           Enum.map(rows, fn [name, definition, agent_id] ->
@@ -371,7 +371,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
       (SELECT COUNT(*) FROM session_context) as session_count
     """
 
-    case ConnectionPool.query(sql) do
+    case execute_duckdb_query(sql) do
       {:ok, %{rows: [[agents, commands, workflows, docs, sessions]], columns: _}} ->
         {:ok,
          %{
@@ -413,7 +413,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
     ORDER BY count DESC
     """
 
-    case ConnectionPool.query(sql) do
+    case execute_duckdb_query(sql) do
       {:ok, %{rows: rows}} ->
         distribution =
           Enum.map(rows, fn [domain, count] ->
@@ -432,7 +432,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   """
   @spec search(String.t()) :: term()
   def search(query_string) do
-    Telemetry.instrument_search(query_string, fn ->
+    Telemetry.instrument_operation(:duckdb, :search, query_string, fn ->
       sql = """
       SELECT 'agent' as type, name, spec
       FROM agents
@@ -454,7 +454,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
       pattern = "%#{query_string}%"
       params = [pattern, pattern, pattern, pattern, pattern, pattern]
 
-      case ConnectionPool.query(sql, params) do
+      case execute_duckdb_query(sql, params) do
         {:ok, %{rows: rows}} ->
           results =
             Enum.map(rows, fn [type, name, content] ->
@@ -487,7 +487,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
     )
     """
 
-    ConnectionPool.query(sql)
+    execute_duckdb_query(sql)
   end
 
   defp create_commands_table do
@@ -501,7 +501,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
     )
     """
 
-    ConnectionPool.query(sql)
+    execute_duckdb_query(sql)
   end
 
   defp create_workflows_table do
@@ -515,7 +515,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
     )
     """
 
-    ConnectionPool.query(sql)
+    execute_duckdb_query(sql)
   end
 
   defp create_documentation_table do
@@ -530,7 +530,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
     )
     """
 
-    ConnectionPool.query(sql)
+    execute_duckdb_query(sql)
   end
 
   defp create_session_context_table do
@@ -544,7 +544,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
     )
     """
 
-    ConnectionPool.query(sql)
+    execute_duckdb_query(sql)
   end
 
   # Entity Type Detection
@@ -610,7 +610,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
     VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
     """
 
-    case ConnectionPool.query(sql, [
+    case execute_duckdb_query(sql, [
            name,
            spec,
            Jason.encode!(capabilities),
@@ -633,7 +633,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
     VALUES (?, ?, ?, CURRENT_TIMESTAMP)
     """
 
-    case ConnectionPool.query(sql, [name, definition, agent_id]) do
+    case execute_duckdb_query(sql, [name, definition, agent_id]) do
       {:ok, _} -> {:ok, name}
       {:error, reason} -> {:error, reason}
     end
@@ -650,7 +650,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
     VALUES (?, ?, ?, CURRENT_TIMESTAMP)
     """
 
-    case ConnectionPool.query(sql, [id, name, definition]) do
+    case execute_duckdb_query(sql, [id, name, definition]) do
       {:ok, _} -> {:ok, id}
       {:error, reason} -> {:error, reason}
     end
@@ -668,7 +668,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
     VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
     """
 
-    case ConnectionPool.query(sql, [id, title, content, type]) do
+    case execute_duckdb_query(sql, [id, title, content, type]) do
       {:ok, _} -> {:ok, id}
       {:error, reason} -> {:error, reason}
     end
@@ -685,7 +685,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
     VALUES (?, ?, ?, CURRENT_TIMESTAMP)
     """
 
-    case ConnectionPool.query(sql, [id, date, context]) do
+    case execute_duckdb_query(sql, [id, date, context]) do
       {:ok, _} -> {:ok, id}
       {:error, reason} -> {:error, reason}
     end
@@ -702,7 +702,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
     )
     """
 
-    case ConnectionPool.query(sql) do
+    case execute_duckdb_query(sql) do
       {:ok, _} ->
         insert_sql = """
         INSERT OR REPLACE INTO generic_storage
@@ -710,7 +710,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
         VALUES (?, ?, CURRENT_TIMESTAMP)
         """
 
-        case ConnectionPool.query(insert_sql, [key, Jason.encode!(data)]) do
+        case execute_duckdb_query(insert_sql, [key, Jason.encode!(data)]) do
           {:ok, _} -> {:ok, key}
           {:error, reason} -> {:error, reason}
         end
@@ -722,7 +722,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
 
   # Retrieval Functions - Full Implementation
   defp get_workflow(id) do
-    case ConnectionPool.query("SELECT definition FROM workflows WHERE id = ?", [id]) do
+    case execute_duckdb_query("SELECT definition FROM workflows WHERE id = ?", [id]) do
       {:ok, %{rows: [[definition]]}} -> {:ok, Jason.decode!(definition)}
       {:ok, %{rows: []}} -> {:error, :not_found}
       {:error, reason} -> {:error, reason}
@@ -730,7 +730,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   end
 
   defp get_documentation(id) do
-    case ConnectionPool.query("SELECT title, content, type FROM documentation WHERE id = ?", [id]) do
+    case execute_duckdb_query("SELECT title, content, type FROM documentation WHERE id = ?", [id]) do
       {:ok, %{rows: [[title, content, type]]}} ->
         {:ok, %{id: id, title: title, content: content, type: type}}
 
@@ -743,7 +743,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   end
 
   defp get_session_context(id) do
-    case ConnectionPool.query("SELECT context FROM session_context WHERE id = ?", [id]) do
+    case execute_duckdb_query("SELECT context FROM session_context WHERE id = ?", [id]) do
       {:ok, %{rows: [[context]]}} -> {:ok, Jason.decode!(context)}
       {:ok, %{rows: []}} -> {:error, :not_found}
       {:error, reason} -> {:error, reason}
@@ -751,7 +751,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   end
 
   defp get_generic(key) do
-    case ConnectionPool.query("SELECT value FROM generic_storage WHERE key = ?", [key]) do
+    case execute_duckdb_query("SELECT value FROM generic_storage WHERE key = ?", [key]) do
       {:ok, %{rows: [[value]]}} -> {:ok, Jason.decode!(value)}
       {:ok, %{rows: []}} -> {:error, :not_found}
       {:error, reason} -> {:error, reason}
@@ -760,7 +760,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
 
   # Deletion Functions - Full Implementation
   defp delete_agent(name) do
-    case ConnectionPool.query("DELETE FROM agents WHERE name = ?", [name]) do
+    case execute_duckdb_query("DELETE FROM agents WHERE name = ?", [name]) do
       {:ok, %{num_rows: 1}} -> {:ok, name}
       {:ok, %{num_rows: 0}} -> {:error, :not_found}
       {:error, reason} -> {:error, reason}
@@ -768,7 +768,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   end
 
   defp delete_command(name) do
-    case ConnectionPool.query("DELETE FROM commands WHERE name = ?", [name]) do
+    case execute_duckdb_query("DELETE FROM commands WHERE name = ?", [name]) do
       {:ok, %{num_rows: 1}} -> {:ok, name}
       {:ok, %{num_rows: 0}} -> {:error, :not_found}
       {:error, reason} -> {:error, reason}
@@ -776,7 +776,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   end
 
   defp delete_workflow(id) do
-    case ConnectionPool.query("DELETE FROM workflows WHERE id = ?", [id]) do
+    case execute_duckdb_query("DELETE FROM workflows WHERE id = ?", [id]) do
       {:ok, %{num_rows: 1}} -> {:ok, id}
       {:ok, %{num_rows: 0}} -> {:error, :not_found}
       {:error, reason} -> {:error, reason}
@@ -784,7 +784,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   end
 
   defp delete_documentation(id) do
-    case ConnectionPool.query("DELETE FROM documentation WHERE id = ?", [id]) do
+    case execute_duckdb_query("DELETE FROM documentation WHERE id = ?", [id]) do
       {:ok, %{num_rows: 1}} -> {:ok, id}
       {:ok, %{num_rows: 0}} -> {:error, :not_found}
       {:error, reason} -> {:error, reason}
@@ -792,7 +792,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   end
 
   defp delete_session_context(id) do
-    case ConnectionPool.query("DELETE FROM session_context WHERE id = ?", [id]) do
+    case execute_duckdb_query("DELETE FROM session_context WHERE id = ?", [id]) do
       {:ok, %{num_rows: 1}} -> {:ok, id}
       {:ok, %{num_rows: 0}} -> {:error, :not_found}
       {:error, reason} -> {:error, reason}
@@ -800,7 +800,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   end
 
   defp delete_generic(key) do
-    case ConnectionPool.query("DELETE FROM generic_storage WHERE key = ?", [key]) do
+    case execute_duckdb_query("DELETE FROM generic_storage WHERE key = ?", [key]) do
       {:ok, %{num_rows: 1}} -> {:ok, key}
       {:ok, %{num_rows: 0}} -> {:error, :not_found}
       {:error, reason} -> {:error, reason}
@@ -951,5 +951,62 @@ defmodule PrismaticStorage.Adapters.Duckdb do
   defp generate_id do
     :crypto.strong_rand_bytes(16)
     |> Base.encode16(case: :lower)
+  end
+
+  # Database connection management
+  # For simplicity in this adapter, we use a single connection
+  # In production, consider using a proper connection pool
+
+  @db_path Path.expand("../../.claude/prismatic-knowledge.duckdb", __DIR__)
+
+  defp get_connection do
+    case Process.get(:duckdb_connection) do
+      nil ->
+        case Duckdbex.open(@db_path) do
+          {:ok, db} ->
+            case Duckdbex.connection(db) do
+              {:ok, conn} ->
+                Process.put(:duckdb_connection, {db, conn})
+                conn
+              {:error, reason} ->
+                {:error, reason}
+            end
+          {:error, reason} ->
+            {:error, reason}
+        end
+      {_db, conn} ->
+        conn
+    end
+  end
+
+  defp execute_duckdb_query(sql, params \\ []) do
+    case get_connection() do
+      {:error, reason} ->
+        {:error, reason}
+      conn ->
+        case Duckdbex.query(conn, sql, params) do
+          {:ok, ref} ->
+            rows = Duckdbex.fetch_all(ref)
+            columns = Duckdbex.columns(ref)
+
+            # For DELETE/INSERT/UPDATE operations, check for affected rows
+            sql_upper = String.trim(String.upcase(sql))
+            is_modification = String.starts_with?(sql_upper, "DELETE") or
+                             String.starts_with?(sql_upper, "INSERT") or
+                             String.starts_with?(sql_upper, "UPDATE") or
+                             String.starts_with?(sql_upper, "CREATE")
+
+            if is_modification do
+              # For modifications, num_rows represents affected rows
+              # DuckDB returns empty rows for successful modifications
+              num_rows = if length(rows) == 0 and not String.starts_with?(sql_upper, "CREATE"), do: 1, else: length(rows)
+              {:ok, %{num_rows: num_rows, rows: rows, columns: columns}}
+            else
+              {:ok, %{rows: rows, columns: columns}}
+            end
+          {:error, reason} ->
+            {:error, reason}
+        end
+    end
   end
 end

@@ -1,7 +1,7 @@
 +++
 title = "Task Prompt"
 description = "Legacy prompt from GARDEN prismatic-legacy"
-weight = 50
+weight = 100
 
 [extra]
 category = "coordination"
@@ -10,12 +10,14 @@ tags = ["task", "agent", "elixir"]
 source = "garden/prismatic-legacy"
 source_file = "garden/prismatic-legacy/priv/prompts/prismatic/task/PROMPT.txt"
 provider = "any"
-variables = []
+variables = ["agent_count", "ip_address", "person_name", "priority", "task_description", "time_range"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 786
-use_cases = []
-related_prompts = []
+use_cases = ["Multi-agent coordination", "Task orchestration", "Elixir module generation"]
+related_prompts = ["planner-prompt", "reactor-prompt", "code-prompt", "scoring-prompt", "seeder-prompt"]
+output_type = "object"
+output_properties = {"status": "string", "plan": "object", "assigned_agents": "array", "timeline": "object"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

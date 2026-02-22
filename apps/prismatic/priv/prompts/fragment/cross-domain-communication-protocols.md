@@ -1,7 +1,7 @@
 +++
 title = "Cross-Domain Communication Protocols"
 description = "Reusable fragment from .claude/fragments"
-weight = 30
+weight = 100
 
 [extra]
 category = "fragment"
@@ -10,12 +10,14 @@ tags = ["fragment", "agent", "elixir"]
 source = ".claude/fragments"
 source_file = ".claude/fragments/cross-domain-communication-protocols.md"
 provider = "any"
-variables = []
+variables = ["company_name", "customization_notes", "domain_name", "integration_target", "ip_address", "time_range"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 5409
-use_cases = []
-related_prompts = []
+use_cases = ["Code snippet integration", "Reusable component", "Elixir module generation"]
+related_prompts = ["cross-domain-integration-patterns", "archer-communication-protocols", "tactical-communication-protocols", "cross-pollination-matrix", "cognitive-modeling-patterns"]
+output_type = "object"
+output_properties = {"code_snippet": "string", "integration_guide": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

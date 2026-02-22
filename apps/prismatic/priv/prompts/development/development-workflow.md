@@ -1,7 +1,7 @@
 +++
 title = "Prismatic Storage Development Workflow Prompt"
 description = "Platform prompt from .claude/prompts"
-weight = 40
+weight = 100
 
 [extra]
 category = "development"
@@ -10,12 +10,14 @@ tags = ["agent", "elixir", "security"]
 source = ".claude/prompts"
 source_file = ".claude/prompts/development-workflow.md"
 provider = "any"
-variables = []
+variables = ["include_tests", "ip_address", "language", "module_name", "namespace", "person_name", "time_range"]
 complexity = "advanced"
 stability = "stable"
 token_estimate = 1742
-use_cases = []
-related_prompts = []
+use_cases = ["Code generation", "Development scaffolding", "Data visualization", "Elixir module generation", "Test pattern reference"]
+related_prompts = ["real-time-dashboard-development", "storage-adapter-development", "reactor-prompt", "code-prompt", "scoring-prompt"]
+output_type = "object"
+output_properties = {"code": "string", "documentation": "string", "dependencies": "array", "tests": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

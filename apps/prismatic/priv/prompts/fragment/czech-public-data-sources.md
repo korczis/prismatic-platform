@@ -1,7 +1,7 @@
 +++
 title = "🇨🇿 CZECH REPUBLIC PUBLIC DATA SOURCES DATABASE"
 description = "Reusable fragment from .claude/fragments"
-weight = 30
+weight = 100
 
 [extra]
 category = "fragment"
@@ -10,12 +10,14 @@ tags = ["fragment", "czech", "investigation", "agent"]
 source = ".claude/fragments"
 source_file = ".claude/fragments/czech-public-data-sources.md"
 provider = "any"
-variables = []
+variables = ["company_name", "compliance_standard", "customization_notes", "czech_entity_ico", "integration_target", "ip_address", "person_name", "risk_threshold", "time_range"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 2398
-use_cases = []
-related_prompts = []
+use_cases = ["Code snippet integration", "Reusable component", "Czech entity investigation", "Risk assessment", "Compliance verification"]
+related_prompts = ["investigation-patterns", "investigation-methodology-detailed", "osint-prompts-library", "czech-registry-patterns", "advanced-osint-patterns"]
+output_type = "object"
+output_properties = {"code_snippet": "string", "integration_guide": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

@@ -1,7 +1,7 @@
 +++
 title = "Mycelial Pattern Template"
 description = "Reusable fragment from .claude/fragments"
-weight = 30
+weight = 100
 
 [extra]
 category = "fragment"
@@ -10,12 +10,14 @@ tags = ["fragment", "investigation", "agent", "elixir", "osint"]
 source = ".claude/fragments"
 source_file = ".claude/fragments/mycelial-pattern-template.md"
 provider = "any"
-variables = []
+variables = ["customization_notes", "domain_name", "email_address", "integration_target", "ip_address", "person_name", "risk_threshold", "time_range"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 1747
-use_cases = []
-related_prompts = []
+use_cases = ["Code snippet integration", "Reusable component", "Email intelligence gathering", "Elixir module generation", "Test pattern reference"]
+related_prompts = ["cross-pollination-matrix", "intelligence-fusion-patterns", "agent-workflow-optimization-patterns", "green-beret-tactical-patterns", "advanced-osint-patterns"]
+output_type = "object"
+output_properties = {"code_snippet": "string", "integration_guide": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

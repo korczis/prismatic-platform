@@ -1,7 +1,7 @@
 +++
 title = "OSINT Prompts and Fragments Library"
 description = "Reusable fragment from .claude/fragments"
-weight = 30
+weight = 100
 
 [extra]
 category = "fragment"
@@ -10,12 +10,14 @@ tags = ["fragment", "czech", "investigation", "agent", "security"]
 source = ".claude/fragments"
 source_file = ".claude/fragments/osint-prompts-library.md"
 provider = "any"
-variables = []
+variables = ["company_name", "compliance_standard", "customization_notes", "czech_entity_ico", "domain_name", "email_address", "integration_target", "ip_address", "person_name", "risk_threshold"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 6431
-use_cases = []
-related_prompts = []
+use_cases = ["Code snippet integration", "Reusable component", "Czech entity investigation", "Email intelligence gathering", "Risk assessment"]
+related_prompts = ["investigation-patterns", "investigation-methodology-detailed", "google-dorks-comprehensive-library", "advanced-osint-patterns", "global-osint-operational-patterns"]
+output_type = "object"
+output_properties = {"code_snippet": "string", "integration_guide": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

@@ -1,7 +1,7 @@
 +++
 title = "Actuator Prompt"
 description = "Legacy prompt from GARDEN prismatic-legacy"
-weight = 50
+weight = 100
 
 [extra]
 category = "development"
@@ -10,12 +10,14 @@ tags = ["actuator", "agent", "elixir"]
 source = "garden/prismatic-legacy"
 source_file = "garden/prismatic-legacy/priv/prompts/prismatic/actuator/PROMPT.txt"
 provider = "any"
-variables = []
+variables = ["include_tests", "ip_address", "language", "module_name", "namespace", "person_name", "time_range"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 791
-use_cases = []
-related_prompts = []
+use_cases = ["Code generation", "Development scaffolding", "Elixir module generation"]
+related_prompts = ["reactor-prompt", "code-prompt", "scoring-prompt", "seeder-prompt", "actor-prompt"]
+output_type = "object"
+output_properties = {"code": "string", "documentation": "string", "dependencies": "array", "tests": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

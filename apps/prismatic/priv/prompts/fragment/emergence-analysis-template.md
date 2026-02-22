@@ -1,7 +1,7 @@
 +++
 title = "Emergence Analysis Template"
 description = "Reusable fragment from .claude/fragments"
-weight = 30
+weight = 100
 
 [extra]
 category = "fragment"
@@ -10,12 +10,14 @@ tags = ["fragment", "agent"]
 source = ".claude/fragments"
 source_file = ".claude/fragments/emergence-analysis-template.md"
 provider = "any"
-variables = []
+variables = ["company_name", "customization_notes", "domain_name", "integration_target", "ip_address", "person_name", "risk_threshold", "time_range"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 2729
-use_cases = []
-related_prompts = []
+use_cases = ["Code snippet integration", "Reusable component", "Risk assessment", "Data visualization"]
+related_prompts = ["propagation-report-template", "mycelial-pattern-template", "investigation-patterns", "investigation-methodology-detailed", "cross-pollination-matrix"]
+output_type = "object"
+output_properties = {"code_snippet": "string", "integration_guide": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++

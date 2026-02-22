@@ -1,7 +1,7 @@
 +++
 title = "Cognitive Modeling Patterns"
 description = "Reusable fragment from .claude/fragments"
-weight = 30
+weight = 100
 
 [extra]
 category = "fragment"
@@ -10,12 +10,14 @@ tags = ["fragment", "agent", "elixir"]
 source = ".claude/fragments"
 source_file = ".claude/fragments/cognitive-modeling-patterns.md"
 provider = "any"
-variables = []
+variables = ["compliance_standard", "customization_notes", "domain_name", "integration_target", "ip_address", "person_name", "time_range"]
 complexity = "intermediate"
 stability = "stable"
 token_estimate = 4689
-use_cases = []
-related_prompts = []
+use_cases = ["Code snippet integration", "Reusable component", "Elixir module generation"]
+related_prompts = ["cross-pollination-matrix", "chatgpt-integration-patterns", "intelligence-fusion-patterns", "agent-workflow-optimization-patterns", "mycelial-pattern-template"]
+output_type = "object"
+output_properties = {"code_snippet": "string", "integration_guide": "string"}
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 +++
