@@ -27,7 +27,7 @@ total_teams = 6
 total_agents = 20
 +++
 
-Six color-coded security teams with 20 specialized agents implement adversarial-defensive epistemic security through simulation-based threat modeling, formal verification, and continuous synthesis. Every operation executes in sandboxed environments with synthetic data only -- no production access, no real data, no network connectivity for adversarial operations.
+Six color-coded [security teams](@/glossary/color-teams.md) with 20 specialized [agents](@/glossary/agent.md) implement [adversarial-defensive](@/glossary/adversarial-architecture.md) [epistemic security](@/glossary/epistemic-robustness.md) through simulation-based [threat modeling](@/glossary/threat-intelligence.md), [formal verification](@/glossary/formal-verification.md), and continuous synthesis. Every operation executes in [sandboxed](@/glossary/process-isolation.md) environments with synthetic data only -- no production access, no real data, no network connectivity for adversarial operations.
 
 <!-- more -->
 
@@ -35,9 +35,9 @@ Six color-coded security teams with 20 specialized agents implement adversarial-
 
 The Prismatic Platform's color team architecture implements epistemic security through adversarial-defensive synthesis: a coordinated system of six specialized teams comprising 20 autonomous agents that continuously probe, defend, verify, and synthesize the platform's cognitive integrity. Unlike traditional security operations that focus on infrastructure vulnerabilities and network perimeters, the color team framework targets a deeper class of threats -- epistemic attacks that degrade the quality of beliefs, decisions, and inferences made by AI-driven systems.
 
-The six teams (Gray, Red, Blue, Purple, White, Black) form a closed-loop security cycle where boundary exploration seeds adversarial scenarios, which generate defensive evidence, which undergoes synthesis and closure verification, which feeds back into refined boundary exploration. This cycle operates continuously under the NABLA Infinity epistemic framework, ensuring that every security assessment meets formal consistency requirements through the Trinity Gate validation process.
+The six teams (Gray, Red, Blue, Purple, White, Black) form a closed-loop security cycle where boundary exploration seeds adversarial scenarios, which generate defensive evidence, which undergoes synthesis and closure verification, which feeds back into refined boundary exploration. This cycle operates continuously under the [NABLA Infinity](@/glossary/nabla-infinity.md) epistemic framework, ensuring that every security assessment meets formal consistency requirements through the [Trinity Gate](@/glossary/trinity-gate.md) validation process.
 
-All color team operations are simulation-only, executing exclusively with synthetic data in sandboxed environments. No team has production access. No team processes real personally identifiable information. Authorization is limited to CTF challenges, defensive security research, and explicitly authorized penetration testing scenarios.
+All color team operations are simulation-only, executing exclusively with synthetic data in [sandboxed](@/glossary/process-isolation.md) environments. No team has production access. No team processes real personally identifiable information. Authorization is limited to CTF challenges, defensive security research, and explicitly authorized [penetration testing](@/glossary/penetration-testing.md) scenarios.
 
 ## 1. Introduction
 
@@ -45,7 +45,7 @@ All color team operations are simulation-only, executing exclusively with synthe
 
 Traditional cybersecurity frameworks address well-understood threat categories: network intrusion, malware deployment, data exfiltration, privilege escalation. These threats operate at the infrastructure layer, targeting systems, data, and access controls. The Prismatic Platform faces an additional category of threats that traditional frameworks do not address: epistemic attacks.
 
-An epistemic attack degrades the quality of a system's beliefs without necessarily compromising its infrastructure. Consider a platform that makes decisions based on synthesized intelligence from multiple sources. An adversary need not breach the platform's network -- instead, they can poison upstream data sources, manipulate confidence scores through carefully crafted edge cases, or induce gradual drift in baseline assumptions until the system's decisions diverge from reality while all traditional security indicators remain green.
+An epistemic attack degrades the quality of a system's beliefs without necessarily compromising its infrastructure. Consider a platform that makes decisions based on synthesized intelligence from multiple sources. An adversary need not breach the platform's network -- instead, they can poison upstream data sources, manipulate [confidence scores](@/glossary/confidence-scoring.md) through carefully crafted edge cases, or induce gradual drift in baseline assumptions until the system's decisions diverge from reality while all traditional security indicators remain green.
 
 These threats are particularly dangerous for AI-driven platforms because they exploit the same cognitive mechanisms that provide the system's value. A system that synthesizes intelligence from diverse sources is inherently vulnerable to source manipulation. A system that adapts its behavior based on observed patterns can be led to adapt in adversary-favorable directions. A system that trusts its own confidence metrics can be deceived when those metrics are subtly corrupted.
 
@@ -75,12 +75,12 @@ The six-color framework draws from established security industry conventions whi
 
 | Color | Traditional Role | Prismatic Extension |
 |-------|-----------------|---------------------|
-| **Gray** | Not standard | Boundary exploration -- probes the spaces between defined behaviors |
-| **Red** | Offensive security | Epistemic attack simulation -- targets belief formation, not infrastructure |
-| **Blue** | Defensive security | Epistemic defense -- protects cognitive integrity through evidence synthesis |
-| **Purple** | Red-Blue integration | Synthesis and closure -- ensures adversarial findings produce defensive improvements |
-| **White** | Neutral/referee | Constructive verification -- provides formal proofs that systems hold |
-| **Black** | Hostile/unknown | Theoretical threat modeling -- models worst-case adversarial optimization under MAXIMUM isolation |
+| **[Gray](@/glossary/gray-team.md)** | Not standard | Boundary exploration -- probes the spaces between defined behaviors |
+| **[Red](@/glossary/red-team.md)** | Offensive security | Epistemic attack simulation -- targets belief formation, not infrastructure |
+| **[Blue](@/glossary/blue-team.md)** | Defensive security | Epistemic defense -- protects cognitive integrity through evidence synthesis |
+| **[Purple](@/glossary/purple-team.md)** | Red-Blue integration | Synthesis and closure -- ensures adversarial findings produce defensive improvements |
+| **[White](@/glossary/white-team.md)** | Neutral/referee | Constructive verification -- provides formal proofs that systems hold |
+| **[Black](@/glossary/black-team.md)** | Hostile/unknown | Theoretical threat modeling -- models worst-case adversarial optimization under MAXIMUM isolation |
 
 The addition of Gray (boundary exploration) and White (constructive verification) teams reflects the platform's emphasis on proactive security. Gray identifies ambiguities before they become vulnerabilities. White proves that defenses hold through formal methods rather than relying solely on the absence of successful attacks.
 
@@ -102,7 +102,7 @@ This flow is not a rigid pipeline but a continuous cycle. Gray team findings see
 
 ### 2.3 Authority and Coordination
 
-Each team has a designated commander (L3 authority) who coordinates the team's specialists and interfaces with other team commanders. Cross-team coordination follows defined protocols:
+Each team has a designated commander ([L3 authority](@/glossary/agent-tier.md)) who coordinates the team's specialists and interfaces with other team commanders. Cross-team coordination follows defined protocols:
 
 ```elixir
 defmodule PrismaticDark.ColorTeam.Coordinator do
@@ -241,10 +241,10 @@ The Blue team maintains the platform's epistemic defensive posture through conti
 
 ### 5.3 NABLA Integration
 
-Blue team operations are deeply integrated with the NABLA Infinity epistemic framework. Every defensive assessment must satisfy NABLA's seven non-negotiable axioms:
+Blue team operations are deeply integrated with the [NABLA Infinity](@/glossary/nabla-infinity.md) [epistemic framework](@/glossary/epistemic-pipeline.md). Every defensive assessment must satisfy NABLA's seven non-negotiable axioms:
 
-- **Signal Plurality**: No defensive assessment based on a single signal source. Minimum two independent sources required.
-- **Contradiction Evidence**: When defensive signals contradict each other (e.g., one metric shows health, another shows degradation), both signals are preserved and surfaced rather than one being discarded.
+- **[Signal Plurality](@/glossary/signal-plurality.md)**: No defensive assessment based on a single signal source. Minimum two independent sources required.
+- **[Contradiction Preservation](@/glossary/contradiction-preservation.md)**: When defensive signals contradict each other (e.g., one metric shows health, another shows degradation), both signals are preserved and surfaced rather than one being discarded.
 - **Absence Informative**: Missing expected signals are tracked as meaningful -- a sensor that stops reporting is itself a signal.
 - **Time Decay**: All defensive assessments carry timestamps and decay functions. A clean security assessment from last week carries less weight than a concerning assessment from today.
 - **Provenance Mandatory**: Every defensive claim traces back to originating evidence through a verifiable chain.

@@ -38,9 +38,9 @@ see_also = ["architecture", "apps", "capabilities", "developers", "agents", "app
 
 ## Perex
 
-The Prismatic Platform's production stack integrates 45+ carefully selected technologies into a unified architecture that serves intelligence analysis, security assessment, formal verification, and autonomous AI operations. From the BEAM virtual machine foundation through Phoenix LiveView interfaces to AI model integration and graph-native storage, every technology was chosen through rigorous evaluation against fault tolerance, developer productivity, and long-term maintainability.
+The Prismatic Platform's production stack integrates 45+ carefully selected technologies into a unified [architecture](@/glossary/software-architecture.md) that serves [intelligence analysis](@/glossary/intelligence-analysis.md), [security assessment](@/glossary/security-assessment.md), [formal verification](@/glossary/formal-verification.md), and autonomous [AI](@/glossary/artificial-intelligence.md) operations. From the [BEAM](@/glossary/beam-vm.md) [virtual machine](@/glossary/virtual-machine.md) foundation through [Phoenix](@/glossary/phoenix-framework.md) [LiveView](@/glossary/liveview.md) interfaces to [AI model](@/glossary/ai-model.md) integration and graph-native storage, every technology was chosen through rigorous evaluation against [fault tolerance](@/glossary/fault-tolerance.md), developer productivity, and long-term maintainability.
 
-This technology selection transforms platform capabilities into reliable, scalable infrastructure supporting 2.8M+ lines of code across 106 applications, delivering enterprise-grade performance with academic research rigor.
+This technology selection transforms platform capabilities into reliable, [scalable](@/glossary/scalability.md) infrastructure supporting 2.8M+ lines of code across 106 applications, delivering [enterprise-grade](@/glossary/enterprise-architecture.md) performance with academic research rigor.
 
 ## Key Technology Resources
 
@@ -52,14 +52,14 @@ The platform combines proven open-source technologies with cutting-edge AI integ
 
 | Layer | Technologies | Focus Area | Key Components |
 |-------|-------------|------------|----------------|
-| **Runtime Foundation** | 8 techs | BEAM VM, OTP, Elixir | Virtual machine, supervision trees, concurrency |
-| **Web Platform** | 6 techs | Phoenix, LiveView, HTTP | Real-time interfaces, WebSocket handling |
-| **Data Persistence** | 8 techs | PostgreSQL, KuzuDB, ETS | Polyglot storage, graph databases, caching |
-| **AI Integration** | 5 techs | Claude, Ollama, OpenAI | Frontier models, local inference, agent coordination |
-| **Frontend & UI** | 4 techs | TailwindCSS, Flowbite, Alpine.js | Modern responsive interfaces |
-| **Security & Auth** | 3 techs | Guardian, RBAC, Encryption | Authentication, authorization, data protection |
-| **Development Tools** | 6 techs | Credo, Dialyzer, Mix | Code quality, static analysis, build tooling |
-| **Infrastructure** | 5 techs | Fly.io, GitLab CI, Docker | Deployment, CI/CD, containerization |
+| **Runtime Foundation** | 8 techs | [BEAM](@/glossary/beam-vm.md) VM, [OTP](@/glossary/otp.md), [Elixir](@/glossary/elixir.md) | [Virtual machine](@/glossary/virtual-machine.md), [supervision trees](@/glossary/supervision-tree.md), [concurrency](@/glossary/concurrency.md) |
+| **Web Platform** | 6 techs | [Phoenix](@/glossary/phoenix-framework.md), [LiveView](@/glossary/liveview.md), HTTP | Real-time interfaces, [WebSocket](@/glossary/websocket.md) handling |
+| **Data Persistence** | 8 techs | [PostgreSQL](@/glossary/postgresql.md), [KuzuDB](@/glossary/kuzu-db.md), [ETS](@/glossary/ets.md) | Polyglot storage, [graph databases](@/glossary/graph-database.md), [caching](@/glossary/caching.md) |
+| **AI Integration** | 5 techs | [Claude](@/glossary/claude-ai.md), [Ollama](@/glossary/ollama.md), OpenAI | Frontier models, local inference, [agent](@/glossary/agent.md) coordination |
+| **Frontend & UI** | 4 techs | [TailwindCSS](@/glossary/tailwindcss.md), [Flowbite](@/glossary/flowbite.md), Alpine.js | Modern responsive interfaces |
+| **Security & Auth** | 3 techs | Guardian, [RBAC](@/glossary/rbac.md), [Encryption](@/glossary/encryption.md) | [Authentication](@/glossary/authentication.md), [authorization](@/glossary/authorization.md), [data protection](@/glossary/data-protection.md) |
+| **Development Tools** | 6 techs | [Credo](@/glossary/credo.md), [Dialyzer](@/glossary/dialyzer.md), Mix | [Code quality](@/glossary/code-quality.md), [static analysis](@/glossary/static-analysis.md), build tooling |
+| **Infrastructure** | 5 techs | Fly.io, GitLab CI, Docker | Deployment, [CI/CD](@/glossary/ci-cd.md), [containerization](@/glossary/containerization.md) |
 
 ### Platform Statistics
 
@@ -109,17 +109,17 @@ The stack is organized into eight layers, from the BEAM runtime at the foundatio
 
 ### Selection Philosophy
 
-The Prismatic Platform's technology choices reflect a pragmatic engineering philosophy: **select for operational characteristics first, developer experience second, and feature richness third**. A technology that is pleasant to use but unreliable under load, or feature-rich but poorly documented, will be rejected in favour of a simpler alternative that can be fully understood, monitored, and debugged in production.
+The Prismatic Platform's technology choices reflect a pragmatic engineering philosophy: **select for operational characteristics first, [developer experience](@/glossary/developer-experience.md) second, and feature richness third**. A technology that is pleasant to use but unreliable under load, or feature-rich but poorly documented, will be rejected in favour of a simpler alternative that can be fully understood, [monitored](@/glossary/monitoring.md), and debugged in production.
 
 This philosophy produces several observable patterns in the stack:
 
-1. **BEAM-native when possible**: If a capability can be implemented as an Erlang/Elixir library running on the BEAM VM, that approach is preferred over introducing an external service. ETS replaces Redis for many caching scenarios. Phoenix PubSub replaces message brokers for intra-node event distribution. GenServer-based state machines replace external workflow engines.
+1. **[BEAM](@/glossary/beam-vm.md)-native when possible**: If a capability can be implemented as an [Erlang](@/glossary/erlang.md)/[Elixir](@/glossary/elixir.md) library running on the [BEAM VM](@/glossary/beam-vm.md), that approach is preferred over introducing an external service. [ETS](@/glossary/ets.md) replaces [Redis](@/glossary/redis.md) for many [caching](@/glossary/caching.md) scenarios. [Phoenix PubSub](@/glossary/pubsub.md) replaces message brokers for intra-node event distribution. [GenServer](@/glossary/genserver.md)-based [state machines](@/glossary/state-machine.md) replace external workflow engines.
 
-2. **Polyglot storage**: No single database technology optimally serves all access patterns. PostgreSQL handles relational data and ACID transactions. ETS provides microsecond key-value lookups. Meilisearch powers full-text search with typo tolerance. KuzuDB models graph relationships. DuckDB handles analytical queries on columnar data. Each storage engine is accessed through the platform's unified storage adapter layer, so application code never couples to a specific backend.
+2. **[Polyglot storage](@/glossary/polyglot-persistence.md)**: No single [database](@/glossary/database.md) technology optimally serves all access patterns. [PostgreSQL](@/glossary/postgresql.md) handles [relational data](@/glossary/relational-database.md) and [ACID transactions](@/glossary/acid-transactions.md). [ETS](@/glossary/ets.md) provides microsecond [key-value](@/glossary/key-value-store.md) lookups. [Meilisearch](@/glossary/meilisearch.md) powers [full-text search](@/glossary/full-text-search.md) with typo tolerance. [KuzuDB](@/glossary/kuzu-db.md) models [graph relationships](@/glossary/graph-database.md). DuckDB handles [analytical queries](@/glossary/analytics.md) on columnar data. Each storage engine is accessed through the platform's unified storage [adapter](@/glossary/adapter-pattern.md) layer, so application code never couples to a specific backend.
 
-3. **AI as a tool, not a foundation**: AI models (Claude, Ollama, OpenAI) are integrated as callable services with well-defined interfaces, not as load-bearing architectural components. If every AI endpoint became unavailable simultaneously, the platform's core intelligence analysis, storage, and web serving would continue operating. AI enhances; it does not define.
+3. **[AI](@/glossary/artificial-intelligence.md) as a tool, not a foundation**: [AI models](@/glossary/ai-model.md) ([Claude](@/glossary/claude-ai.md), [Ollama](@/glossary/ollama.md), OpenAI) are integrated as callable services with well-defined interfaces, not as load-bearing architectural components. If every AI endpoint became unavailable simultaneously, the platform's core [intelligence analysis](@/glossary/intelligence-analysis.md), storage, and web serving would continue operating. AI enhances; it does not define.
 
-4. **Formal verification as a peer**: Lean 4 and SWI-Prolog are not afterthoughts or academic curiosities -- they are first-class components in the platform's epistemic pipeline, providing mathematical proof verification and logical reasoning that complement statistical AI inference.
+4. **[Formal verification](@/glossary/formal-verification.md) as a peer**: [Lean 4](@/glossary/lean4.md) and [SWI-Prolog](@/glossary/prolog.md) are not afterthoughts or academic curiosities -- they are first-class components in the platform's [epistemic pipeline](@/glossary/epistemic-pipeline.md), providing [mathematical proof](@/glossary/formal-proof.md) [verification](@/glossary/verification.md) and [logical reasoning](@/glossary/logical-reasoning.md) that complement statistical [AI inference](@/glossary/ai-inference.md).
 
 ### Selection Criteria
 
@@ -127,17 +127,17 @@ Every technology in the stack was evaluated against five weighted criteria:
 
 | Criterion | Weight | Description |
 |-----------|--------|-------------|
-| **Reliability** | 30% | Proven stability in production environments at scale |
-| **Composability** | 25% | Clean integration with existing stack components |
-| **Maintainability** | 20% | Documentation quality, community activity, update frequency |
-| **Performance** | 15% | Meets throughput and latency requirements for intended use |
-| **Security** | 10% | Vulnerability history, security audit availability, hardening options |
+| **[Reliability](@/glossary/reliability.md)** | 30% | Proven stability in [production environments](@/glossary/production-environment.md) at scale |
+| **[Composability](@/glossary/composability.md)** | 25% | Clean integration with existing stack components |
+| **[Maintainability](@/glossary/maintainability.md)** | 20% | Documentation quality, community activity, update frequency |
+| **[Performance](@/glossary/performance.md)** | 15% | Meets [throughput](@/glossary/throughput.md) and [latency](@/glossary/latency.md) requirements for intended use |
+| **Security** | 10% | [Vulnerability](@/glossary/vulnerability.md) history, [security audit](@/glossary/security-audit.md) availability, hardening options |
 
 Technologies scoring below 70% aggregate are rejected. Technologies scoring above 85% are preferred candidates. The current stack represents the cumulative result of applying these criteria across four years of platform evolution.
 
 ## Technology Layers
 
-The complete stack is organized into eight architectural layers. Each layer depends only on layers below it; no upward or circular dependencies exist.
+The complete stack is organized into eight [architectural layers](@/glossary/layered-architecture.md). Each layer depends only on layers below it; no upward or [circular dependencies](@/glossary/circular-dependency.md) exist.
 
 | Layer | Domain | Key Technologies | Purpose |
 |-------|--------|------------------|---------|

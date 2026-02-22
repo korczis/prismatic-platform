@@ -43,9 +43,9 @@ see_also = ["lab", "api", "agents", "capabilities", "developers", "architecture"
 
 ## Perex
 
-The Prismatic Academy provides comprehensive structured learning paths that take developers from initial platform orientation through mastery of autonomous agent development, epistemic reasoning systems, and production-grade architecture. This living curriculum evolves with the platform itself, incorporating lessons from Lab experiments, production patterns, and developer community feedback.
+The Prismatic Academy provides comprehensive structured [learning paths](@/glossary/learning-path.md) that take developers from initial platform orientation through mastery of [autonomous agent](@/glossary/autonomous-agent.md) development, [epistemic reasoning](@/glossary/epistemic-reasoning.md) systems, and production-grade [architecture](@/glossary/software-architecture.md). This living [curriculum](@/glossary/curriculum.md) evolves with the platform itself, incorporating lessons from [Lab](@/glossary/laboratory.md) experiments, production patterns, and [developer community](@/glossary/developer-community.md) feedback.
 
-Built on progressive disclosure, hands-on primacy, and production realism, every theoretical concept includes executable code with observable results using the same quality standards that govern the production platform.
+Built on [progressive disclosure](@/glossary/progressive-disclosure.md), hands-on primacy, and production realism, every theoretical concept includes [executable code](@/glossary/executable-code.md) with observable results using the same [quality standards](@/glossary/quality-standard.md) that govern the [production platform](@/glossary/production-environment.md).
 
 ## Key Academy Resources
 
@@ -57,9 +57,9 @@ The Academy spans beginner through advanced tracks with progressive skill develo
 
 | Track | Duration | Focus Area | Skills Developed |
 |-------|----------|------------|------------------|
-| **Beginner** | 12 hours | Platform foundations | First agent, quality standards, OTP fundamentals |
-| **Intermediate** | 16 hours | Agent orchestration | Multi-agent systems, NABLA Infinity, AIAD standard |
-| **Advanced** | 12+ hours | Advanced systems | Color Team security, EASM, formal verification |
+| **Beginner** | 12 hours | Platform foundations | First [agent](@/glossary/agent.md), [quality standards](@/glossary/quality-standard.md), [OTP](@/glossary/otp.md) fundamentals |
+| **Intermediate** | 16 hours | [Agent orchestration](@/glossary/agent-orchestration.md) | [Multi-agent systems](@/glossary/multi-agent-system.md), [NABLA Infinity](@/glossary/nabla-infinity.md), [AIAD](@/glossary/aiad.md) standard |
+| **Advanced** | 12+ hours | Advanced systems | [Color Team](@/glossary/color-teams.md) security, [EASM](@/glossary/easm.md), [formal verification](@/glossary/formal-verification.md) |
 
 ### Academy Statistics
 
@@ -99,7 +99,7 @@ Start with the [beginner track](#beginner-track) for platform foundations, explo
 
 ## Overview
 
-The curriculum spans 15 courses organized across three tracks, totaling over 40 hours of structured content. Each course combines explanatory text, annotated code examples, guided exercises, and assessment checkpoints. The Academy integrates tightly with the [Lab](@/lab/_index.md) for hands-on experimentation and the [API](@/api/_index.md) for reference documentation, forming a triangle of learning resources that reinforces understanding from multiple angles.
+The [curriculum](@/glossary/curriculum.md) spans 15 courses organized across three tracks, totaling over 40 hours of structured content. Each course combines explanatory text, annotated [code examples](@/glossary/code-example.md), guided exercises, and [assessment](@/glossary/assessment.md) checkpoints. The Academy integrates tightly with the [Lab](@/lab/_index.md) for hands-on experimentation and the [API](@/api/_index.md) for [reference documentation](@/glossary/reference-documentation.md), forming a triangle of [learning resources](@/glossary/learning-resource.md) that reinforces understanding from multiple angles.
 
 The Academy does not assume prior experience with the Prismatic Platform, but it does assume baseline programming competence. Developers comfortable with at least one general-purpose programming language and familiar with basic concepts like version control, HTTP APIs, and relational databases will find the beginner track immediately accessible.
 
@@ -109,11 +109,11 @@ The Academy organizes its curriculum into three progressive tracks. Each track b
 
 The track structure is not merely organizational convenience. It reflects a deliberate pedagogical design that matches the cognitive load of each topic to the learner's preparation. Agent orchestration, for example, requires understanding individual agent behavior first; NABLA Infinity requires understanding why epistemic rigor matters before diving into axiom enforcement. The tracks encode these dependencies.
 
-**Beginner Track** (12 hours): Platform foundations, first agent, quality standards, development workflow, OTP fundamentals. The learner emerges able to navigate the codebase, build simple agents, and contribute code that passes quality gates.
+**Beginner Track** (12 hours): Platform foundations, first [agent](@/glossary/agent.md), [quality standards](@/glossary/quality-standard.md), [development workflow](@/glossary/development-workflow.md), [OTP](@/glossary/otp.md) fundamentals. The learner emerges able to navigate the [codebase](@/glossary/codebase.md), build simple [agents](@/glossary/agent.md), and contribute code that passes [quality gates](@/glossary/quality-gate.md).
 
-**Intermediate Track** (16 hours): Agent orchestration, NABLA Infinity, storage patterns, LiveView dashboards, AIAD standard. The learner emerges able to design multi-agent systems, implement epistemic validation, and build production dashboards.
+**Intermediate Track** (16 hours): [Agent orchestration](@/glossary/agent-orchestration.md), [NABLA Infinity](@/glossary/nabla-infinity.md), [storage patterns](@/glossary/storage-pattern.md), [LiveView](@/glossary/liveview.md) dashboards, [AIAD](@/glossary/aiad.md) standard. The learner emerges able to design [multi-agent systems](@/glossary/multi-agent-system.md), implement [epistemic validation](@/glossary/epistemic-validation.md), and build production dashboards.
 
-**Advanced Track** (12+ hours): Color Team security, EASM development, formal verification, evolution patterns, API integration. The learner emerges able to contribute to the platform's most sophisticated subsystems and lead architectural decisions.
+**Advanced Track** (12+ hours): [Color Team](@/glossary/color-teams.md) security, [EASM](@/glossary/easm.md) development, [formal verification](@/glossary/formal-verification.md), evolution patterns, [API integration](@/glossary/api-integration.md). The learner emerges able to contribute to the platform's most sophisticated subsystems and lead architectural decisions.
 
 ## Beginner Track
 
@@ -155,7 +155,7 @@ This course covers the practical mechanics of contributing to the platform: git 
 
 ### OTP Fundamentals
 
-The OTP fundamentals course provides a focused introduction to the OTP behaviors that underpin the platform: GenServer for stateful processes, Supervisor for fault tolerance, and Application for lifecycle management. Rather than covering OTP in abstract, this course teaches it through platform-specific examples, showing how real Prismatic modules use these patterns.
+The [OTP](@/glossary/otp.md) fundamentals course provides a focused introduction to the [OTP behaviours](@/glossary/otp-behaviour.md) that underpin the platform: [GenServer](@/glossary/genserver.md) for stateful processes, [Supervisor](@/glossary/supervisor.md) for [fault tolerance](@/glossary/fault-tolerance.md), and Application for [lifecycle management](@/glossary/lifecycle-management.md). Rather than covering [OTP](@/glossary/otp.md) in abstract, this course teaches it through platform-specific examples, showing how real Prismatic modules use these patterns.
 
 ```elixir
 defmodule MyAgent.Server do
@@ -195,7 +195,7 @@ This course teaches the patterns for coordinating multiple agents to accomplish 
 
 ### NABLA Infinity
 
-The NABLA Infinity course is one of the Academy's most distinctive offerings. It teaches the platform's epistemic framework: the seven non-negotiable axioms (Signal Plurality, Contradiction Preservation, Absence Informative, Time Decay, Unknown Valid, Source Independence, Provenance Mandatory), the Trinity Gate's three-layer validation, and the confidence threshold system. Learners implement axiom enforcement in practice scenarios and experience firsthand how the framework prevents common reasoning errors.
+The [NABLA Infinity](@/glossary/nabla-infinity.md) course is one of the Academy's most distinctive offerings. It teaches the platform's [epistemic framework](@/glossary/epistemic-pipeline.md): the seven non-negotiable [axioms](@/glossary/nabla-axioms.md) ([Signal Plurality](@/glossary/signal-plurality.md), [Contradiction Preservation](@/glossary/contradiction-preservation.md), Absence Informative, Time Decay, Unknown Valid, Source Independence, Provenance Mandatory), the [Trinity Gate's](@/glossary/trinity-gate.md) three-layer [validation](@/glossary/validation.md), and the [confidence threshold](@/glossary/confidence-scoring.md) system. Learners implement [axiom enforcement](@/glossary/axiom-enforcement.md) in practice scenarios and experience firsthand how the framework prevents common [reasoning errors](@/glossary/reasoning-error.md).
 
 ### Storage Patterns
 

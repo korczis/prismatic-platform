@@ -29,11 +29,11 @@ categories_count = 7
 
 ## Abstract
 
-The Prismatic Platform integrates 121+ Open Source Intelligence (OSINT) providers into a unified, adapter-driven intelligence gathering framework. Organized across seven distinct intelligence categories -- Czech Registries, Global Infrastructure, Threat Intelligence, Social Intelligence, Email Intelligence, Domain Intelligence, and Financial Intelligence -- these sources provide investigators, compliance officers, and security analysts with comprehensive situational awareness from a single programmatic interface.
+The Prismatic Platform integrates 121+ Open Source Intelligence ([OSINT](@/glossary/osint.md)) providers into a unified, [adapter](@/glossary/adapter-pattern.md)-driven [intelligence gathering](@/glossary/intelligence-analysis.md) framework. Organized across seven distinct intelligence categories -- Czech Registries, Global Infrastructure, [Threat Intelligence](@/glossary/threat-intelligence.md), Social Intelligence, Email Intelligence, Domain Intelligence, and Financial Intelligence -- these sources provide investigators, compliance officers, and [security analysts](@/glossary/security-analyst.md) with comprehensive situational awareness from a single programmatic interface.
 
-Each source is implemented as a standardized adapter conforming to the `PrismaticOsintCore.Behaviours.Source` behaviour, ensuring consistent error handling, rate limiting, health monitoring, and telemetry across all providers. Intelligence findings from disparate sources are normalized into typed `Finding` structs with confidence scores ranging from 0.0 to 1.0, enabling downstream epistemic analysis through the NABLA Infinity framework and its Trinity Gate verification pipeline.
+Each source is implemented as a standardized [adapter](@/glossary/adapter-pattern.md) conforming to the `PrismaticOsintCore.Behaviours.Source` [behaviour](@/glossary/behaviour-pattern.md), ensuring consistent [error handling](@/glossary/error-handling.md), [rate limiting](@/glossary/rate-limiting.md), [health monitoring](@/glossary/health-monitoring.md), and [telemetry](@/glossary/telemetry.md) across all providers. Intelligence findings from disparate sources are normalized into typed `Finding` structs with [confidence scores](@/glossary/confidence-scoring.md) ranging from 0.0 to 1.0, enabling downstream epistemic analysis through the [NABLA Infinity](@/glossary/nabla-infinity.md) framework and its [Trinity Gate](@/glossary/trinity-gate.md) verification pipeline.
 
-This document presents the technical architecture, catalogues all seven intelligence categories with their constituent sources, describes the rate limiting and credential management infrastructure, and outlines the epistemic verification framework that transforms raw OSINT data into evidence-grade intelligence suitable for due diligence, threat assessment, and regulatory compliance workflows.
+This document presents the technical [architecture](@/glossary/software-architecture.md), catalogues all seven intelligence categories with their constituent sources, describes the [rate limiting](@/glossary/rate-limiting.md) and [credential management](@/glossary/credential-management.md) infrastructure, and outlines the epistemic verification framework that transforms raw [OSINT](@/glossary/osint.md) data into evidence-grade intelligence suitable for [due diligence](@/glossary/due-diligence.md), [threat assessment](@/glossary/threat-assessment.md), and regulatory [compliance](@/glossary/compliance-framework.md) workflows.
 
 ## Introduction
 
@@ -51,7 +51,7 @@ All intelligence gathering conducted through the Prismatic Platform operates exc
 - **Voluntarily published information** on social media platforms and professional networks
 - **Regulatory filings** required by law to be publicly accessible
 
-The platform enforces GDPR compliance at the infrastructure level, with data minimization principles applied to all collection operations, configurable retention policies, and full audit trails documenting the provenance of every finding.
+The platform enforces [GDPR](@/glossary/gdpr.md) [compliance](@/glossary/compliance-framework.md) at the infrastructure level, with [data minimization](@/glossary/data-minimization.md) principles applied to all collection operations, configurable retention policies, and full [audit trails](@/glossary/audit-logging.md) documenting the [provenance](@/glossary/data-provenance.md) of every finding.
 
 ## Source Architecture
 
@@ -59,7 +59,7 @@ The Prismatic OSINT architecture is organized into two complementary OTP applica
 
 ### The Adapter Pattern
 
-Every OSINT source in the Prismatic Platform implements one of two core behaviours. The `Source` behaviour provides a query-oriented interface suitable for search-and-retrieve operations, while the `Provider` behaviour supports stateful investigation workflows where findings are accumulated over the course of an orchestrated inquiry.
+Every [OSINT](@/glossary/osint.md) source in the Prismatic Platform implements one of two core [behaviours](@/glossary/behaviour-pattern.md). The `Source` [behaviour](@/glossary/behaviour-pattern.md) provides a query-oriented interface suitable for search-and-retrieve operations, while the `Provider` [behaviour](@/glossary/behaviour-pattern.md) supports stateful investigation workflows where findings are accumulated over the course of an orchestrated inquiry.
 
 The `Source` behaviour defines four mandatory callbacks:
 
@@ -122,7 +122,7 @@ end
 
 ### Response Normalization
 
-All source adapters transform their provider-specific response formats into a standardized result structure containing the originating source identifier, a human-readable title, the raw data payload, a confidence score, a UTC timestamp, and arbitrary metadata. This normalization enables downstream consumers -- whether LiveView dashboards, investigation orchestrators, or epistemic evaluation pipelines -- to process results from any source without knowledge of the underlying provider.
+All source [adapters](@/glossary/adapter-pattern.md) transform their provider-specific response formats into a standardized result structure containing the originating source identifier, a human-readable title, the raw data payload, a [confidence score](@/glossary/confidence-scoring.md), a UTC timestamp, and arbitrary [metadata](@/glossary/metadata-management.md). This normalization enables downstream consumers -- whether [LiveView](@/glossary/liveview.md) dashboards, investigation orchestrators, or epistemic evaluation pipelines -- to process results from any source without knowledge of the underlying provider.
 
 ```elixir
 %{
@@ -349,7 +349,7 @@ OSINT findings are consumed by the platform's 400+ AIAD agents, which apply doma
 
 ## Confidence and Verification
 
-Raw OSINT data varies dramatically in reliability. A record from an official government registry (ARES, Justice.cz) carries near-certain accuracy for the data it contains, while a social media mention or an unverified breach database entry may be speculative or fraudulent. The Prismatic Platform addresses this through a layered confidence and verification framework rooted in the NABLA Infinity epistemic doctrine.
+Raw [OSINT](@/glossary/osint.md) data varies dramatically in reliability. A record from an official government registry (ARES, Justice.cz) carries near-certain accuracy for the data it contains, while a social media mention or an unverified breach database entry may be speculative or fraudulent. The Prismatic Platform addresses this through a layered [confidence](@/glossary/confidence-scoring.md) and [verification](@/glossary/verification.md) framework rooted in the [NABLA Infinity](@/glossary/nabla-infinity.md) epistemic doctrine.
 
 ### Confidence Scoring
 
@@ -365,15 +365,15 @@ Every finding produced by an OSINT adapter carries a confidence score between 0.
 
 ### Multi-Source Corroboration
 
-The NABLA Infinity framework enforces a **Signal Plurality** axiom: no belief should rest on a single source. When multiple independent sources corroborate a finding, the composite confidence increases according to a Bayesian update model. Conversely, contradictions between sources trigger the **Contradiction Evidence** axiom, which requires both signals to be preserved rather than discarded, and may escalate the finding for human review.
+The [NABLA Infinity](@/glossary/nabla-infinity.md) framework enforces a **[Signal Plurality](@/glossary/signal-plurality.md)** axiom: no belief should rest on a single source. When multiple independent sources corroborate a finding, the composite [confidence](@/glossary/confidence-scoring.md) increases according to a [Bayesian](@/glossary/bayesian-reasoning.md) update model. Conversely, contradictions between sources trigger the **[Contradiction Preservation](@/glossary/contradiction-preservation.md)** axiom, which requires both signals to be preserved rather than discarded, and may escalate the finding for human review.
 
 ### Trinity Gate Verification
 
-Critical findings pass through the Trinity Gate -- a three-layer verification pipeline that evaluates hypotheses from structural, logical, and formal perspectives:
+Critical findings pass through the [Trinity Gate](@/glossary/trinity-gate.md) -- a three-layer [verification](@/glossary/verification.md) pipeline that evaluates hypotheses from structural, logical, and formal perspectives:
 
-1. **Kuzu Layer** (Structural) -- Validates that the finding is consistent with the known entity graph. A company claimed to be headquartered in Prague should have Czech registry entries.
-2. **Prolog Layer** (Logical) -- Applies rule-based inference to detect logical inconsistencies. A company cannot simultaneously be dissolved in one registry and active in another without explanation.
-3. **Lean Layer** (Formal) -- Provides mathematical proof verification for high-stakes assessments where formal guarantees are required.
+1. **[Kuzu](@/glossary/kuzu-db.md) Layer** (Structural) -- Validates that the finding is consistent with the known [entity graph](@/glossary/entity-graph.md). A company claimed to be headquartered in Prague should have Czech registry entries.
+2. **[Prolog](@/glossary/prolog.md) Layer** (Logical) -- Applies [rule-based inference](@/glossary/rule-based-reasoning.md) to detect logical inconsistencies. A company cannot simultaneously be dissolved in one registry and active in another without explanation.
+3. **[Lean](@/glossary/lean4.md) Layer** (Formal) -- Provides mathematical proof [verification](@/glossary/formal-verification.md) for high-stakes assessments where formal guarantees are required.
 
 The Trinity Gate never "approves" a finding. It can only **hold** (retain for further investigation), **drop** (falsified), or **escalate** (requires human judgment). This conservative design prevents false certainty from propagating through the intelligence pipeline.
 
@@ -383,13 +383,13 @@ Operating 121+ external sources at scale requires sophisticated rate limiting to
 
 ### Rate Limiter Architecture
 
-The `PrismaticOsintCore.RateLimiter` is a production-grade GenServer implementing token bucket rate limiting with the following capabilities:
+The `PrismaticOsintCore.RateLimiter` is a production-grade [GenServer](@/glossary/genserver.md) implementing [token bucket](@/glossary/token-bucket.md) [rate limiting](@/glossary/rate-limiting.md) with the following capabilities:
 
-- **Per-source configuration** -- Each source has independently configurable limits (requests per window), burst allowances, and backoff parameters
-- **Exponential backoff with jitter** -- Failed or rate-limited requests trigger exponential delays with random jitter to prevent thundering herd scenarios
-- **Circuit breaker integration** -- Sources that consistently fail are temporarily removed from the query pool, with automatic recovery testing
-- **Broadway/GenStage backpressure** -- High-throughput pipelines automatically slow down when downstream sources approach their rate limits
-- **Telemetry emission** -- Every rate limit event emits telemetry for real-time monitoring dashboards
+- **Per-source configuration** -- Each source has independently configurable limits (requests per window), burst allowances, and [backoff](@/glossary/exponential-backoff.md) parameters
+- **[Exponential backoff](@/glossary/exponential-backoff.md) with jitter** -- Failed or rate-limited requests trigger exponential delays with random jitter to prevent thundering herd scenarios
+- **[Circuit breaker](@/glossary/circuit-breaker.md) integration** -- Sources that consistently fail are temporarily removed from the query pool, with automatic recovery testing
+- **Broadway/GenStage backpressure** -- High-throughput pipelines automatically slow down when downstream sources approach their [rate limits](@/glossary/rate-limiting.md)
+- **[Telemetry](@/glossary/telemetry.md) emission** -- Every rate limit event emits [telemetry](@/glossary/telemetry.md) for real-time monitoring dashboards
 
 ```elixir
 # Per-source rate limit configuration examples
@@ -439,16 +439,16 @@ The Prismatic OSINT infrastructure is benchmarked across 419 test scenarios span
 
 ### GDPR Compliance
 
-The platform implements data protection by design and by default, in accordance with EU General Data Protection Regulation (GDPR) requirements:
+The platform implements [data protection](@/glossary/data-protection.md) by design and by default, in accordance with EU General Data Protection Regulation ([GDPR](@/glossary/gdpr.md)) requirements:
 
-- **Data minimization**: Adapters collect only the fields required for the investigation type. Source responses are filtered before storage, discarding irrelevant personal data.
-- **Purpose limitation**: Collected data is tagged with the investigation identifier and purpose code. Data cannot be repurposed without explicit authorization.
-- **Storage limitation**: Configurable retention policies automatically purge OSINT findings after their defined TTL (default: 90 days for standard investigations, 7 years for regulatory compliance records).
+- **[Data minimization](@/glossary/data-minimization.md)**: [Adapters](@/glossary/adapter-pattern.md) collect only the fields required for the investigation type. Source responses are filtered before storage, discarding irrelevant personal data.
+- **Purpose limitation**: Collected data is tagged with the investigation identifier and purpose code. Data cannot be repurposed without explicit [authorization](@/glossary/authorization.md).
+- **Storage limitation**: Configurable retention policies automatically purge [OSINT](@/glossary/osint.md) findings after their defined TTL (default: 90 days for standard investigations, 7 years for regulatory [compliance](@/glossary/compliance-framework.md) records).
 - **Right of access and erasure**: The platform supports data subject access requests and deletion requests, with cascading removal across all storage backends (PostgreSQL, ETS, Meilisearch).
 
 ### Audit Trail
 
-Every OSINT query generates an immutable audit record containing: the requesting user or agent identity, the queried source, the input parameters, the response status, and the timestamp. These audit records are stored separately from investigation data and are retained for the legally required period (typically 5 years for financial investigations).
+Every [OSINT](@/glossary/osint.md) query generates an immutable [audit record](@/glossary/audit-logging.md) containing: the requesting user or [agent](@/glossary/agent.md) identity, the queried source, the input parameters, the response status, and the timestamp. These [audit records](@/glossary/audit-logging.md) are stored separately from investigation data and are retained for the legally required period (typically 5 years for financial investigations).
 
 ```elixir
 # Audit event emitted for every source query
@@ -468,9 +468,9 @@ Every OSINT query generates an immutable audit record containing: the requesting
 
 ### Security Hardening
 
-- **Credential isolation**: API keys are stored in environment variables and loaded at runtime. No credentials exist in source control, configuration files, or ETS tables.
-- **TLS enforcement**: All external API calls use HTTPS with certificate verification enabled. Downgrade attacks are rejected at the HTTP client level.
-- **Input sanitization**: All user-provided query parameters are sanitized before being passed to external APIs to prevent injection attacks against third-party services.
+- **[Credential isolation](@/glossary/credential-management.md)**: API keys are stored in environment variables and loaded at runtime. No credentials exist in source control, configuration files, or ETS tables.
+- **[TLS](@/glossary/tls.md) enforcement**: All external API calls use HTTPS with certificate verification enabled. Downgrade attacks are rejected at the HTTP client level.
+- **[Input sanitization](@/glossary/input-sanitization.md)**: All user-provided query parameters are sanitized before being passed to external APIs to prevent [injection attacks](@/glossary/injection-vulnerability.md) against third-party services.
 - **Output filtering**: Source responses are scanned for sensitive data patterns (credit card numbers, social security numbers) and flagged for review before inclusion in investigation reports.
 
 ## Conclusion and Future Expansion
