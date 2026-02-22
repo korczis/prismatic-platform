@@ -23,9 +23,12 @@ defmodule PrismaticStorage.DuckDB.Application do
   @impl true
   @spec start(atom(), list()) :: term()
   def start(_type, _args) do
-    children = [
-      {PrismaticStorage.DuckDB.ConnectionPool, []}
-    ]
+    children =
+      if Application.get_env(:prismatic_storage_duckdb, :disabled, false) do
+        []
+      else
+        [PrismaticStorage.DuckDB.ConnectionPool]
+      end
 
     opts = [strategy: :one_for_one, name: PrismaticStorage.DuckDB.Supervisor]
     Supervisor.start_link(children, opts)

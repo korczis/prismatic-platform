@@ -293,8 +293,8 @@ config :prismatic_storage, PrismaticStorage.Telemetry.SystemCollector,
 # ============================================================================
 # DUCKDB TEST CONFIGURATION
 # ============================================================================
-# Use in-memory database for tests to avoid file lock contention
-config :prismatic_storage_duckdb, use_memory_db: true
+# Disable DuckDB in test to avoid native driver startup issues
+config :prismatic_storage_duckdb, use_memory_db: true, disabled: true
 
 # PrismaticTooling test configuration
 config :prismatic_tooling,
