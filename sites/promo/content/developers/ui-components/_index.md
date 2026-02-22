@@ -77,6 +77,25 @@ D3.js-powered network visualizations for entity relationships and attack surface
 
 ---
 
+## 🎯 Interactive Component Demonstrations
+
+Experience our components in action! These fully functional demos showcase real capabilities with working interactions, data visualization, and responsive design.
+
+<div class="component-demo-grid">
+  <div id="security-rating-demo" class="fade-in"></div>
+  <div id="intelligence-grid-demo" class="fade-in"></div>
+  <div id="risk-heatmap-demo" class="fade-in"></div>
+  <div id="network-graph-demo" class="fade-in"></div>
+</div>
+
+### 🛠️ Framework Integration Showcase
+
+Switch between React, Vue.js, and Web Components implementations to see how each framework integrates with Prismatic components:
+
+<div id="component-showcase" class="mt-8"></div>
+
+---
+
 ## Quick Start
 
 ### React Installation
