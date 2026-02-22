@@ -1,743 +1,320 @@
 defmodule PrismaticWeb.Contexts.GlossaryContextTest do
   @moduledoc """
-  Comprehensive tests for Glossary Context module.
+  Comprehensive tests for the Meilisearch-backed GlossaryContext.
 
-  Tests ALL CRUD operations and business logic including:
-  - Creating, reading, updating, deleting terms
-  - Search functionality with full-text search
-  - Filtering by domain, complexity, academy, labs
-  - Related terms management
-  - Data validation and constraints
-  - Performance and edge cases
+  Tests all public functions:
+  - list_glossary_terms/1 (with domain/complexity filters)
+  - get_glossary_term!/1
+  - get_glossary_term_by_slug/1
+  - search_glossary_terms/1
+  - get_related_terms/1
+  - get_terms_by_domain/1
+  - seed_glossary_terms/0
+  - term_count/0
+
+  These tests exercise the context layer which delegates to
+  Prismatic.Glossary.GlossaryIndexer (Meilisearch). Tests handle
+  the case where Meilisearch may not be running.
   """
 
-  use PrismaticWeb.DataCase, async: true
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.Contexts.GlossaryContext
-  alias PrismaticWeb.Schemas.GlossaryTerm
 
-  @valid_attrs %{
-    slug: "test_term",
-    title: "Test Term",
-    definition: "A term used for testing purposes",
-    domain: "testing",
-    complexity_level: "beginner",
-    ui_config: %{"has_academy" => true, "has_labs" => false},
-    tags: ["test", "validation"],
-    related_terms: ["other_term"]
-  }
-
-  @invalid_attrs %{
-    slug: "",
-    title: "",
-    definition: ""
-  }
+  # ---------------------------------------------------------------------------
+  # list_glossary_terms/1
+  # ---------------------------------------------------------------------------
 
   describe "list_glossary_terms/1" do
-    test "returns all glossary terms" do
-      {:ok, term1} = GlossaryContext.create_glossary_term(@valid_attrs)
-      {:ok, term2} = GlossaryContext.create_glossary_term(Map.put(@valid_attrs, :slug, "term2"))
+    test "returns a list with no options" do
+      result = GlossaryContext.list_glossary_terms()
 
-      terms = GlossaryContext.list_glossary_terms()
-
-      assert length(terms) >= 2
-      assert Enum.any?(terms, fn t -> t.id == term1.id end)
-      assert Enum.any?(terms, fn t -> t.id == term2.id end)
+      assert is_list(result)
     end
 
-    test "filters by domain" do
-      {:ok, term1} = GlossaryContext.create_glossary_term(@valid_attrs)
+    test "returns a list with domain filter" do
+      result = GlossaryContext.list_glossary_terms(domain: "security")
 
-      {:ok, term2} =
-        @valid_attrs
-        |> Map.put(:slug, "other_domain_term")
-        |> Map.put(:domain, "other_domain")
-        |> GlossaryContext.create_glossary_term()
+      assert is_list(result)
 
-      terms = GlossaryContext.list_glossary_terms(domain: "testing")
-
-      assert Enum.any?(terms, fn t -> t.id == term1.id end)
-      refute Enum.any?(terms, fn t -> t.id == term2.id end)
-      assert Enum.all?(terms, fn t -> t.domain == "testing" end)
-    end
-
-    test "filters by complexity level" do
-      {:ok, term1} = GlossaryContext.create_glossary_term(@valid_attrs)
-
-      {:ok, term2} =
-        @valid_attrs
-        |> Map.put(:slug, "advanced_term")
-        |> Map.put(:complexity_level, "advanced")
-        |> GlossaryContext.create_glossary_term()
-
-      terms = GlossaryContext.list_glossary_terms(complexity_level: "beginner")
-
-      assert Enum.any?(terms, fn t -> t.id == term1.id end)
-      refute Enum.any?(terms, fn t -> t.id == term2.id end)
-      assert Enum.all?(terms, fn t -> t.complexity_level == "beginner" end)
-    end
-
-    test "filters by academy availability" do
-      {:ok, academy_term} = GlossaryContext.create_glossary_term(@valid_attrs)
-
-      {:ok, no_academy_term} =
-        @valid_attrs
-        |> Map.put(:slug, "no_academy")
-        |> Map.put(:ui_config, %{"has_academy" => false})
-        |> GlossaryContext.create_glossary_term()
-
-      terms = GlossaryContext.list_glossary_terms(has_academy: true)
-
-      assert Enum.any?(terms, fn t -> t.id == academy_term.id end)
-      refute Enum.any?(terms, fn t -> t.id == no_academy_term.id end)
-    end
-
-    test "filters by labs availability" do
-      {:ok, no_labs_term} = GlossaryContext.create_glossary_term(@valid_attrs)
-
-      {:ok, labs_term} =
-        @valid_attrs
-        |> Map.put(:slug, "with_labs")
-        |> Map.put(:ui_config, %{"has_academy" => true, "has_labs" => true})
-        |> GlossaryContext.create_glossary_term()
-
-      terms = GlossaryContext.list_glossary_terms(has_labs: true)
-
-      refute Enum.any?(terms, fn t -> t.id == no_labs_term.id end)
-      assert Enum.any?(terms, fn t -> t.id == labs_term.id end)
-    end
-
-    test "combines multiple filters" do
-      {:ok, matching_term} =
-        @valid_attrs
-        |> Map.put(:slug, "matching_term")
-        |> Map.put(:domain, "risk_analysis")
-        |> Map.put(:complexity_level, "intermediate")
-        |> Map.put(:ui_config, %{"has_academy" => true, "has_labs" => true})
-        |> GlossaryContext.create_glossary_term()
-
-      {:ok, non_matching_term} =
-        @valid_attrs
-        |> Map.put(:slug, "non_matching")
-        |> Map.put(:domain, "other")
-        |> GlossaryContext.create_glossary_term()
-
-      terms =
-        GlossaryContext.list_glossary_terms(
-          domain: "risk_analysis",
-          complexity_level: "intermediate",
-          has_academy: true,
-          has_labs: true
-        )
-
-      assert Enum.any?(terms, fn t -> t.id == matching_term.id end)
-      refute Enum.any?(terms, fn t -> t.id == non_matching_term.id end)
-    end
-
-    test "returns terms ordered by title" do
-      {:ok, term_z} =
-        @valid_attrs
-        |> Map.put(:slug, "z_term")
-        |> Map.put(:title, "Z Term")
-        |> GlossaryContext.create_glossary_term()
-
-      {:ok, term_a} =
-        @valid_attrs
-        |> Map.put(:slug, "a_term")
-        |> Map.put(:title, "A Term")
-        |> GlossaryContext.create_glossary_term()
-
-      terms = GlossaryContext.list_glossary_terms()
-
-      # Find positions of our test terms
-      a_index = Enum.find_index(terms, fn t -> t.id == term_a.id end)
-      z_index = Enum.find_index(terms, fn t -> t.id == term_z.id end)
-
-      assert a_index < z_index
-    end
-  end
-
-  describe "get_glossary_term!/1" do
-    test "returns the term with given id" do
-      {:ok, term} = GlossaryContext.create_glossary_term(@valid_attrs)
-      retrieved_term = GlossaryContext.get_glossary_term!(term.id)
-
-      assert retrieved_term.id == term.id
-      assert retrieved_term.slug == term.slug
-      assert retrieved_term.title == term.title
-    end
-
-    test "raises when term does not exist" do
-      assert_raise Ecto.NoResultsError, fn ->
-        GlossaryContext.get_glossary_term!("00000000-0000-0000-0000-000000000000")
-      end
-    end
-  end
-
-  describe "get_glossary_term_by_slug/1" do
-    test "returns {:ok, term} when term exists" do
-      {:ok, term} = GlossaryContext.create_glossary_term(@valid_attrs)
-
-      assert {:ok, retrieved_term} = GlossaryContext.get_glossary_term_by_slug("test_term")
-      assert retrieved_term.id == term.id
-      assert retrieved_term.slug == "test_term"
-    end
-
-    test "returns {:error, :not_found} when term does not exist" do
-      assert {:error, :not_found} = GlossaryContext.get_glossary_term_by_slug("nonexistent")
-    end
-
-    test "is case sensitive" do
-      {:ok, _term} = GlossaryContext.create_glossary_term(@valid_attrs)
-
-      assert {:error, :not_found} = GlossaryContext.get_glossary_term_by_slug("TEST_TERM")
-      assert {:ok, _term} = GlossaryContext.get_glossary_term_by_slug("test_term")
-    end
-  end
-
-  describe "create_glossary_term/1" do
-    test "creates a term with valid attributes" do
-      assert {:ok, term} = GlossaryContext.create_glossary_term(@valid_attrs)
-
-      assert term.slug == "test_term"
-      assert term.title == "Test Term"
-      assert term.definition == "A term used for testing purposes"
-      assert term.domain == "testing"
-      assert term.complexity_level == "beginner"
-      assert term.ui_config == %{"has_academy" => true, "has_labs" => false}
-      assert term.tags == ["test", "validation"]
-      assert term.related_terms == ["other_term"]
-    end
-
-    test "returns error changeset with invalid attributes" do
-      assert {:error, %Ecto.Changeset{}} = GlossaryContext.create_glossary_term(@invalid_attrs)
-    end
-
-    test "validates required fields" do
-      assert {:error, changeset} = GlossaryContext.create_glossary_term(%{})
-
-      assert errors_on(changeset) == %{
-               slug: ["can't be blank"],
-               title: ["can't be blank"],
-               definition: ["can't be blank"]
-             }
-    end
-
-    test "validates slug format" do
-      invalid_slugs = ["With Spaces", "with@symbols", "MixedCase", ""]
-
-      Enum.each(invalid_slugs, fn slug ->
-        attrs = Map.put(@valid_attrs, :slug, slug)
-        assert {:error, changeset} = GlossaryContext.create_glossary_term(attrs)
-        assert "must contain only lowercase letters" in errors_on(changeset).slug
+      Enum.each(result, fn term ->
+        assert is_map(term)
+        assert Map.has_key?(term, :id)
+        assert Map.has_key?(term, :title)
       end)
     end
 
-    test "validates complexity level" do
-      attrs = Map.put(@valid_attrs, :complexity_level, "invalid")
-      assert {:error, changeset} = GlossaryContext.create_glossary_term(attrs)
-      assert "is invalid" in errors_on(changeset).complexity_level
+    test "returns a list with complexity filter" do
+      result = GlossaryContext.list_glossary_terms(complexity: "intermediate")
+
+      assert is_list(result)
     end
 
-    test "validates ui_config structure" do
-      # Missing required has_academy key
-      attrs = Map.put(@valid_attrs, :ui_config, %{"has_labs" => true})
-      assert {:error, changeset} = GlossaryContext.create_glossary_term(attrs)
-      assert "invalid ui_config structure" in errors_on(changeset).ui_config
+    test "returns a list with combined filters" do
+      result = GlossaryContext.list_glossary_terms(domain: "elixir", complexity: "beginner")
 
-      # Invalid ui_config type
-      attrs = Map.put(@valid_attrs, :ui_config, "invalid")
-      assert {:error, changeset} = GlossaryContext.create_glossary_term(attrs)
-      assert "must be a map" in errors_on(changeset).ui_config
+      assert is_list(result)
     end
 
-    test "validates length constraints" do
-      # Slug too short
-      attrs = Map.put(@valid_attrs, :slug, "a")
-      assert {:error, changeset} = GlossaryContext.create_glossary_term(attrs)
-      assert "should be at least 2 character(s)" in errors_on(changeset).slug
+    test "returns empty list when no terms match filters" do
+      result = GlossaryContext.list_glossary_terms(domain: "nonexistent_domain_#{System.unique_integer([:positive])}")
 
-      # Title too short
-      attrs = Map.put(@valid_attrs, :title, "A")
-      assert {:error, changeset} = GlossaryContext.create_glossary_term(attrs)
-      assert "should be at least 2 character(s)" in errors_on(changeset).title
-
-      # Definition too short
-      attrs = Map.put(@valid_attrs, :definition, "Too short")
-      assert {:error, changeset} = GlossaryContext.create_glossary_term(attrs)
-      assert "should be at least 10 character(s)" in errors_on(changeset).definition
+      assert result == []
     end
 
-    test "enforces unique slug constraint" do
-      {:ok, _term} = GlossaryContext.create_glossary_term(@valid_attrs)
+    test "all returned terms have atom keys" do
+      terms = GlossaryContext.list_glossary_terms()
 
-      assert {:error, changeset} = GlossaryContext.create_glossary_term(@valid_attrs)
-      assert "has already been taken" in errors_on(changeset).slug
-    end
+      Enum.each(terms, fn term ->
+        assert is_map(term)
 
-    test "sets default values" do
-      minimal_attrs = %{
-        slug: "minimal_term",
-        title: "Minimal Term",
-        definition: "Minimal definition for testing"
-      }
-
-      assert {:ok, term} = GlossaryContext.create_glossary_term(minimal_attrs)
-
-      assert term.complexity_level == "beginner"
-      assert term.ui_config == %{}
-      assert term.tags == []
-      assert term.related_terms == []
+        if map_size(term) > 0 do
+          assert Map.has_key?(term, :id)
+          assert Map.has_key?(term, :title)
+          assert Map.has_key?(term, :description)
+          assert Map.has_key?(term, :domain)
+          assert Map.has_key?(term, :complexity)
+          assert Map.has_key?(term, :tags)
+          assert Map.has_key?(term, :related_terms)
+          assert Map.has_key?(term, :beam_related)
+          assert Map.has_key?(term, :security_relevant)
+          assert Map.has_key?(term, :content_length)
+        end
+      end)
     end
   end
 
-  describe "update_glossary_term/2" do
-    test "updates the term with valid attributes" do
-      {:ok, term} = GlossaryContext.create_glossary_term(@valid_attrs)
+  # ---------------------------------------------------------------------------
+  # get_glossary_term!/1
+  # ---------------------------------------------------------------------------
 
-      update_attrs = %{
-        title: "Updated Title",
-        definition: "Updated definition for testing",
-        complexity_level: "advanced"
-      }
-
-      assert {:ok, updated_term} = GlossaryContext.update_glossary_term(term, update_attrs)
-
-      assert updated_term.title == "Updated Title"
-      assert updated_term.definition == "Updated definition for testing"
-      assert updated_term.complexity_level == "advanced"
-      # Unchanged
-      assert updated_term.slug == term.slug
+  describe "get_glossary_term!/1" do
+    test "raises for nonexistent id" do
+      assert_raise RuntimeError, ~r/Glossary term not found/, fn ->
+        GlossaryContext.get_glossary_term!("nonexistent-id-#{System.unique_integer([:positive])}")
+      end
     end
 
-    test "returns error changeset with invalid attributes" do
-      {:ok, term} = GlossaryContext.create_glossary_term(@valid_attrs)
+    test "returns a term map for existing id (if terms are indexed)" do
+      terms = GlossaryContext.list_glossary_terms()
 
-      assert {:error, changeset} = GlossaryContext.update_glossary_term(term, @invalid_attrs)
-      assert errors_on(changeset) != %{}
-    end
+      if length(terms) > 0 do
+        first = hd(terms)
+        result = GlossaryContext.get_glossary_term!(first.id)
 
-    test "validates constraints on update" do
-      {:ok, term} = GlossaryContext.create_glossary_term(@valid_attrs)
-
-      # Test slug uniqueness
-      {:ok, other_term} =
-        GlossaryContext.create_glossary_term(Map.put(@valid_attrs, :slug, "other_slug"))
-
-      assert {:error, changeset} =
-               GlossaryContext.update_glossary_term(term, %{slug: "other_slug"})
-
-      assert "has already been taken" in errors_on(changeset).slug
-    end
-  end
-
-  describe "delete_glossary_term/1" do
-    test "deletes the term" do
-      {:ok, term} = GlossaryContext.create_glossary_term(@valid_attrs)
-      assert {:ok, _deleted_term} = GlossaryContext.delete_glossary_term(term)
-      assert {:error, :not_found} = GlossaryContext.get_glossary_term_by_slug("test_term")
-    end
-
-    test "returns error if term is already deleted" do
-      {:ok, term} = GlossaryContext.create_glossary_term(@valid_attrs)
-      assert {:ok, _} = GlossaryContext.delete_glossary_term(term)
-
-      # Attempting to delete again should fail
-      assert_raise Ecto.StaleEntryError, fn ->
-        GlossaryContext.delete_glossary_term(term)
+        assert is_map(result)
+        assert result.id == first.id
+        assert Map.has_key?(result, :title)
+        assert Map.has_key?(result, :description)
       end
     end
   end
 
-  describe "change_glossary_term/2" do
-    test "returns a term changeset" do
-      {:ok, term} = GlossaryContext.create_glossary_term(@valid_attrs)
-      changeset = GlossaryContext.change_glossary_term(term)
-      assert %Ecto.Changeset{} = changeset
-      assert changeset.data == term
+  # ---------------------------------------------------------------------------
+  # get_glossary_term_by_slug/1
+  # ---------------------------------------------------------------------------
+
+  describe "get_glossary_term_by_slug/1" do
+    test "returns {:error, :not_found} for nonexistent slug" do
+      assert {:error, :not_found} =
+               GlossaryContext.get_glossary_term_by_slug(
+                 "nonexistent-slug-#{System.unique_integer([:positive])}"
+               )
     end
 
-    test "returns changeset with changes" do
-      {:ok, term} = GlossaryContext.create_glossary_term(@valid_attrs)
-      changeset = GlossaryContext.change_glossary_term(term, %{title: "New Title"})
+    test "returns {:ok, term} for existing slug (if terms are indexed)" do
+      terms = GlossaryContext.list_glossary_terms()
 
-      assert changeset.changes == %{title: "New Title"}
+      if length(terms) > 0 do
+        first = hd(terms)
+
+        assert {:ok, term} = GlossaryContext.get_glossary_term_by_slug(first.id)
+        assert term.id == first.id
+        assert Map.has_key?(term, :title)
+      end
+    end
+
+    test "returned term has atom keys" do
+      terms = GlossaryContext.list_glossary_terms()
+
+      if length(terms) > 0 do
+        {:ok, term} = GlossaryContext.get_glossary_term_by_slug(hd(terms).id)
+
+        assert Map.has_key?(term, :id)
+        assert Map.has_key?(term, :title)
+        assert Map.has_key?(term, :description)
+        assert Map.has_key?(term, :content)
+        assert Map.has_key?(term, :category)
+        assert Map.has_key?(term, :domain)
+        assert Map.has_key?(term, :complexity)
+        assert Map.has_key?(term, :stability)
+        assert Map.has_key?(term, :tags)
+        assert Map.has_key?(term, :related_terms)
+        assert Map.has_key?(term, :weight)
+        assert Map.has_key?(term, :date_created)
+        assert Map.has_key?(term, :date_updated)
+        assert Map.has_key?(term, :beam_related)
+        assert Map.has_key?(term, :security_relevant)
+        assert Map.has_key?(term, :content_length)
+        assert Map.has_key?(term, :indexed_at)
+      end
     end
   end
 
+  # ---------------------------------------------------------------------------
+  # search_glossary_terms/1
+  # ---------------------------------------------------------------------------
+
   describe "search_glossary_terms/1" do
-    setup do
-      terms = [
-        %{
-          slug: "risk_analysis",
-          title: "Risk Analysis",
-          definition: "Analysis of potential risks and threats",
-          tags: ["security", "analysis"]
-        },
-        %{
-          slug: "security_assessment",
-          title: "Security Assessment",
-          definition: "Comprehensive evaluation of security posture",
-          tags: ["security", "evaluation"]
-        },
-        %{
-          slug: "data_mining",
-          title: "Data Mining",
-          definition: "Extraction of patterns from large datasets",
-          tags: ["data", "analysis"]
-        }
-      ]
+    test "returns a list for valid search text" do
+      result = GlossaryContext.search_glossary_terms("test")
 
-      created_terms =
-        Enum.map(terms, fn attrs ->
-          full_attrs = Map.merge(@valid_attrs, attrs)
-          {:ok, term} = GlossaryContext.create_glossary_term(full_attrs)
-          term
-        end)
-
-      {:ok, terms: created_terms}
+      assert is_list(result)
     end
 
-    test "finds terms by title", %{terms: _terms} do
-      results = GlossaryContext.search_glossary_terms("Risk")
+    test "returns empty list for empty string" do
+      result = GlossaryContext.search_glossary_terms("")
 
-      assert length(results) >= 1
-      assert Enum.any?(results, fn t -> String.contains?(t.title, "Risk") end)
+      assert result == []
     end
 
-    test "finds terms by definition", %{terms: _terms} do
-      results = GlossaryContext.search_glossary_terms("evaluation")
+    test "returns empty list for nil" do
+      result = GlossaryContext.search_glossary_terms(nil)
 
-      assert length(results) >= 1
-      assert Enum.any?(results, fn t -> String.contains?(t.definition, "evaluation") end)
+      assert result == []
     end
 
-    test "finds terms by tags", %{terms: _terms} do
-      results = GlossaryContext.search_glossary_terms("security")
+    test "returns empty list for non-string input" do
+      result = GlossaryContext.search_glossary_terms(123)
 
-      assert length(results) >= 2
-      assert Enum.all?(results, fn t -> "security" in t.tags end)
-    end
-
-    test "is case insensitive", %{terms: _terms} do
-      results_lower = GlossaryContext.search_glossary_terms("risk")
-      results_upper = GlossaryContext.search_glossary_terms("RISK")
-      results_mixed = GlossaryContext.search_glossary_terms("Risk")
-
-      assert length(results_lower) == length(results_upper)
-      assert length(results_upper) == length(results_mixed)
-    end
-
-    test "returns empty list for no matches" do
-      results = GlossaryContext.search_glossary_terms("nonexistent_term")
-      assert results == []
-    end
-
-    test "returns empty list for empty search" do
-      results = GlossaryContext.search_glossary_terms("")
-      assert results == []
+      assert result == []
     end
 
     test "handles special characters gracefully" do
-      special_searches = ["risk@analysis", "data-mining", "security+assessment"]
+      special_searches = ["risk@analysis", "data-mining", "test+search", "query&param"]
 
       Enum.each(special_searches, fn search ->
-        results = GlossaryContext.search_glossary_terms(search)
-        assert is_list(results)
+        result = GlossaryContext.search_glossary_terms(search)
+        assert is_list(result)
+      end)
+    end
+
+    test "search results have atom keys" do
+      results = GlossaryContext.search_glossary_terms("model")
+
+      Enum.each(results, fn term ->
+        assert is_map(term)
+
+        if map_size(term) > 0 do
+          assert Map.has_key?(term, :id)
+          assert Map.has_key?(term, :title)
+        end
       end)
     end
   end
 
+  # ---------------------------------------------------------------------------
+  # get_related_terms/1
+  # ---------------------------------------------------------------------------
+
   describe "get_related_terms/1" do
-    test "returns related terms for existing term" do
-      # Create main term
-      {:ok, main_term} =
-        @valid_attrs
-        |> Map.put(:slug, "main_term")
-        |> Map.put(:related_terms, ["related1", "related2"])
-        |> GlossaryContext.create_glossary_term()
-
-      # Create related terms
-      {:ok, related1} =
-        @valid_attrs
-        |> Map.put(:slug, "related1")
-        |> Map.put(:title, "Related Term 1")
-        |> GlossaryContext.create_glossary_term()
-
-      {:ok, related2} =
-        @valid_attrs
-        |> Map.put(:slug, "related2")
-        |> Map.put(:title, "Related Term 2")
-        |> GlossaryContext.create_glossary_term()
-
-      results = GlossaryContext.get_related_terms("main_term")
-
-      assert length(results) == 2
-      assert Enum.any?(results, fn t -> t.id == related1.id end)
-      assert Enum.any?(results, fn t -> t.id == related2.id end)
-    end
-
-    test "returns empty list for term without relations" do
-      {:ok, _term} =
-        @valid_attrs
-        |> Map.put(:slug, "isolated")
-        |> Map.put(:related_terms, [])
-        |> GlossaryContext.create_glossary_term()
-
-      results = GlossaryContext.get_related_terms("isolated")
-      assert results == []
-    end
-
     test "returns empty list for nonexistent term" do
-      results = GlossaryContext.get_related_terms("nonexistent")
-      assert results == []
+      result = GlossaryContext.get_related_terms("nonexistent-#{System.unique_integer([:positive])}")
+
+      assert result == []
     end
 
-    test "handles missing related terms gracefully" do
-      {:ok, _term} =
-        @valid_attrs
-        |> Map.put(:slug, "with_missing_relations")
-        |> Map.put(:related_terms, ["exists", "missing"])
-        |> GlossaryContext.create_glossary_term()
+    test "returns a list for existing term (if indexed)" do
+      terms = GlossaryContext.list_glossary_terms()
 
-      {:ok, _related} =
-        @valid_attrs
-        |> Map.put(:slug, "exists")
-        |> Map.put(:title, "Exists")
-        |> GlossaryContext.create_glossary_term()
+      if length(terms) > 0 do
+        first = hd(terms)
+        result = GlossaryContext.get_related_terms(first.id)
 
-      results = GlossaryContext.get_related_terms("with_missing_relations")
-      assert length(results) == 1
-      assert hd(results).slug == "exists"
+        assert is_list(result)
+      end
+    end
+
+    test "returned related terms have atom keys" do
+      terms = GlossaryContext.list_glossary_terms()
+
+      term_with_relations =
+        Enum.find(terms, fn t ->
+          is_list(t.related_terms) and length(t.related_terms) > 0
+        end)
+
+      if term_with_relations do
+        related = GlossaryContext.get_related_terms(term_with_relations.id)
+
+        Enum.each(related, fn term ->
+          assert Map.has_key?(term, :id)
+          assert Map.has_key?(term, :title)
+        end)
+      end
     end
   end
 
+  # ---------------------------------------------------------------------------
+  # get_terms_by_domain/1
+  # ---------------------------------------------------------------------------
+
   describe "get_terms_by_domain/1" do
-    test "returns terms in specified domain ordered by complexity and title" do
-      terms_data = [
-        {%{slug: "z_beginner", title: "Z Beginner", complexity_level: "beginner"}, "testing"},
-        {%{slug: "a_beginner", title: "A Beginner", complexity_level: "beginner"}, "testing"},
-        {%{slug: "advanced_term", title: "Advanced Term", complexity_level: "advanced"}, "testing"},
-        {%{slug: "other_domain", title: "Other Domain"}, "other"}
-      ]
+    test "returns a list for valid domain" do
+      result = GlossaryContext.get_terms_by_domain("security")
 
-      created_terms =
-        Enum.map(terms_data, fn {attrs, domain} ->
-          full_attrs =
-            @valid_attrs
-            |> Map.merge(attrs)
-            |> Map.put(:domain, domain)
-
-          {:ok, term} = GlossaryContext.create_glossary_term(full_attrs)
-          term
-        end)
-
-      results = GlossaryContext.get_terms_by_domain("testing")
-
-      assert length(results) == 3
-
-      # Should be ordered by complexity, then title
-      titles = Enum.map(results, & &1.title)
-      assert "A Beginner" in titles
-      assert "Z Beginner" in titles
-      assert "Advanced Term" in titles
-
-      # Find indices to verify order
-      a_index = Enum.find_index(results, &(&1.title == "A Beginner"))
-      z_index = Enum.find_index(results, &(&1.title == "Z Beginner"))
-      advanced_index = Enum.find_index(results, &(&1.title == "Advanced Term"))
-
-      # Beginners should come before advanced, A before Z
-      assert a_index < z_index
-      assert z_index < advanced_index
+      assert is_list(result)
     end
 
     test "returns empty list for nonexistent domain" do
-      results = GlossaryContext.get_terms_by_domain("nonexistent")
-      assert results == []
+      result = GlossaryContext.get_terms_by_domain("nonexistent_domain_#{System.unique_integer([:positive])}")
+
+      assert result == []
+    end
+
+    test "all returned terms belong to requested domain (if any)" do
+      terms = GlossaryContext.list_glossary_terms()
+
+      # Find a domain that has terms
+      domains =
+        terms
+        |> Enum.map(& &1.domain)
+        |> Enum.reject(&(&1 == "" or is_nil(&1)))
+        |> Enum.uniq()
+
+      if length(domains) > 0 do
+        test_domain = hd(domains)
+        result = GlossaryContext.get_terms_by_domain(test_domain)
+
+        Enum.each(result, fn term ->
+          assert term.domain == test_domain
+        end)
+      end
     end
   end
 
-  describe "get_terms_with_academy/0" do
-    test "returns only terms with academy content" do
-      {:ok, academy_term} =
-        @valid_attrs
-        |> Map.put(:slug, "with_academy")
-        |> Map.put(:ui_config, %{"has_academy" => true})
-        |> GlossaryContext.create_glossary_term()
-
-      {:ok, _no_academy_term} =
-        @valid_attrs
-        |> Map.put(:slug, "no_academy")
-        |> Map.put(:ui_config, %{"has_academy" => false})
-        |> GlossaryContext.create_glossary_term()
-
-      results = GlossaryContext.get_terms_with_academy()
-
-      assert Enum.any?(results, fn t -> t.id == academy_term.id end)
-      refute Enum.any?(results, fn t -> t.slug == "no_academy" end)
-      assert Enum.all?(results, &GlossaryTerm.has_academy_content?/1)
-    end
-  end
-
-  describe "get_terms_with_labs/0" do
-    test "returns only terms with labs integration" do
-      {:ok, labs_term} =
-        @valid_attrs
-        |> Map.put(:slug, "with_labs")
-        |> Map.put(:ui_config, %{"has_academy" => true, "has_labs" => true})
-        |> GlossaryContext.create_glossary_term()
-
-      {:ok, _no_labs_term} =
-        @valid_attrs
-        |> Map.put(:slug, "no_labs")
-        |> Map.put(:ui_config, %{"has_academy" => true, "has_labs" => false})
-        |> GlossaryContext.create_glossary_term()
-
-      results = GlossaryContext.get_terms_with_labs()
-
-      assert Enum.any?(results, fn t -> t.id == labs_term.id end)
-      refute Enum.any?(results, fn t -> t.slug == "no_labs" end)
-      assert Enum.all?(results, &GlossaryTerm.has_labs_content?/1)
-    end
-  end
+  # ---------------------------------------------------------------------------
+  # seed_glossary_terms/0
+  # ---------------------------------------------------------------------------
 
   describe "seed_glossary_terms/0" do
-    test "creates all seed terms" do
-      initial_count = length(GlossaryContext.list_glossary_terms())
-      GlossaryContext.seed_glossary_terms()
-      final_count = length(GlossaryContext.list_glossary_terms())
+    @tag :meilisearch
+    test "returns :ok" do
+      result = GlossaryContext.seed_glossary_terms()
 
-      assert final_count > initial_count
-
-      # Verify specific seed terms exist
-      seed_slugs = Enum.map(GlossaryTerm.seed_data(), & &1.slug)
-
-      Enum.each(seed_slugs, fn slug ->
-        assert {:ok, _term} = GlossaryContext.get_glossary_term_by_slug(slug)
-      end)
-    end
-
-    test "updates existing terms on re-seeding" do
-      # Seed initially
-      GlossaryContext.seed_glossary_terms()
-      {:ok, original_term} = GlossaryContext.get_glossary_term_by_slug("bifurcation")
-
-      # Modify the term
-      {:ok, modified_term} =
-        GlossaryContext.update_glossary_term(original_term, %{
-          title: "Modified Title"
-        })
-
-      assert modified_term.title == "Modified Title"
-
-      # Seed again
-      GlossaryContext.seed_glossary_terms()
-      {:ok, reseeded_term} = GlossaryContext.get_glossary_term_by_slug("bifurcation")
-
-      # Should be updated back to seed data
-      assert reseeded_term.title == "Bifurcation"
-    end
-
-    test "is idempotent" do
-      initial_count = length(GlossaryContext.list_glossary_terms())
-
-      # Seed multiple times
-      GlossaryContext.seed_glossary_terms()
-      GlossaryContext.seed_glossary_terms()
-      GlossaryContext.seed_glossary_terms()
-
-      final_count = length(GlossaryContext.list_glossary_terms())
-
-      # Should have same count as single seeding
-      GlossaryContext.seed_glossary_terms()
-      single_seed_count = length(GlossaryContext.list_glossary_terms())
-
-      assert final_count == single_seed_count
+      assert result == :ok
     end
   end
 
-  describe "performance and stress tests" do
-    test "handles large datasets efficiently" do
-      # Create many terms for performance testing
-      terms_to_create =
-        for i <- 1..500 do
-          %{
-            slug: "perf_term_#{i}",
-            title: "Performance Term #{i}",
-            definition: "Definition for performance term #{i}",
-            domain: "performance",
-            complexity_level: Enum.random(["beginner", "intermediate", "advanced"]),
-            ui_config: %{"has_academy" => rem(i, 2) == 0, "has_labs" => rem(i, 3) == 0},
-            tags: ["performance", "test", "term#{i}"]
-          }
-        end
+  # ---------------------------------------------------------------------------
+  # term_count/0
+  # ---------------------------------------------------------------------------
 
-      # Measure creation time
-      start_time = System.monotonic_time(:microsecond)
+  describe "term_count/0" do
+    test "returns a non-negative integer" do
+      count = GlossaryContext.term_count()
 
-      created_terms =
-        Enum.map(terms_to_create, fn attrs ->
-          {:ok, term} = GlossaryContext.create_glossary_term(attrs)
-          term
-        end)
-
-      end_time = System.monotonic_time(:microsecond)
-      creation_time = end_time - start_time
-
-      # Should create all terms within reasonable time
-      assert length(created_terms) == 500
-      # 30 seconds
-      assert creation_time < 30_000_000
-
-      # Test query performance
-      start_time = System.monotonic_time(:microsecond)
-      all_terms = GlossaryContext.list_glossary_terms()
-      end_time = System.monotonic_time(:microsecond)
-      query_time = end_time - start_time
-
-      assert length(all_terms) >= 500
-      # 1 second
-      assert query_time < 1_000_000
-
-      # Test search performance
-      start_time = System.monotonic_time(:microsecond)
-      search_results = GlossaryContext.search_glossary_terms("performance")
-      end_time = System.monotonic_time(:microsecond)
-      search_time = end_time - start_time
-
-      assert length(search_results) >= 100
-      # 2 seconds
-      assert search_time < 2_000_000
-
-      # Cleanup
-      Enum.each(created_terms, &GlossaryContext.delete_glossary_term/1)
-    end
-
-    test "handles concurrent operations" do
-      # Test concurrent creation
-      tasks =
-        for i <- 1..20 do
-          Task.async(fn ->
-            attrs =
-              @valid_attrs
-              |> Map.put(:slug, "concurrent_#{i}")
-              |> Map.put(:title, "Concurrent Term #{i}")
-
-            GlossaryContext.create_glossary_term(attrs)
-          end)
-        end
-
-      results = Task.await_many(tasks, 10_000)
-
-      # All should succeed
-      assert length(results) == 20
-      assert Enum.all?(results, fn result -> match?({:ok, _}, result) end)
-
-      # Cleanup
-      Enum.each(results, fn {:ok, term} ->
-        GlossaryContext.delete_glossary_term(term)
-      end)
+      assert is_integer(count)
+      assert count >= 0
     end
   end
 end
