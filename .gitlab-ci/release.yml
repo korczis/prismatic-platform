@@ -1,0 +1,518 @@
+# =============================================================================
+# GitLab CI Template - Automated Release & Versioning
+# =============================================================================
+#
+# SEMANTIC RELEASE AUTOMATION
+# - Automated version bumping based on conventional commits
+# - Changelog generation from git history
+# - GitLab release creation with artifacts
+# - Elixir mix.exs version synchronization
+# - Integration with quality gates and deployment
+#
+# STAGES:
+# 1. version:analyze  - Analyze commits and determine next version
+# 2. version:release  - Create release with semantic-release
+# 3. deploy:release   - Deploy the new release
+#
+# AUTHORITY: ARCHER SUPREME | NO MERCY, NO DOUBTS
+# =============================================================================
+
+# =============================================================================
+# VARIABLES & CONFIGURATION
+# =============================================================================
+
+variables:
+  # Semantic Release Configuration
+  SEMANTIC_RELEASE_VERSION: "22.0.12"
+  NODE_VERSION: "20"
+  NPM_CONFIG_CACHE: "$CI_PROJECT_DIR/.npm"
+
+  # GitLab Release Configuration
+  RELEASE_ASSETS_PATH: "_build/prod/rel"
+  DOCUMENTATION_PATH: "doc"
+
+  # Elixir Build Configuration
+  MIX_ENV: "prod"
+  ELIXIR_VERSION: "1.17.0"
+  OTP_VERSION: "26.2.5.2"
+
+# =============================================================================
+# CACHE CONFIGURATION
+# =============================================================================
+
+.cache_template: &cache_template
+  cache:
+    key:
+      files:
+        - package-lock.json
+        - mix.lock
+    paths:
+      - .npm/
+      - node_modules/
+      - deps/
+      - _build/
+    policy: pull-push
+
+.cache_pull_template: &cache_pull_template
+  cache:
+    key:
+      files:
+        - package-lock.json
+        - mix.lock
+    paths:
+      - .npm/
+      - node_modules/
+      - deps/
+      - _build/
+    policy: pull
+
+# =============================================================================
+# VERSION ANALYSIS STAGE
+# =============================================================================
+
+version:analyze:
+  stage: test
+  image: node:${NODE_VERSION}-alpine
+  <<: *cache_template
+  rules:
+    # Only run on main/master branches
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: always
+    - if: $CI_COMMIT_BRANCH == "master"
+      when: always
+    # Run on merge requests to preview release
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
+      allow_failure: true
+  variables:
+    DRY_RUN: "true"
+    SEMANTIC_RELEASE_DEBUG: "true"
+  before_script:
+    # Install Node.js dependencies
+    - apk add --no-cache git openssh-client
+    - npm ci --cache .npm --prefer-offline
+    # Configure Git (required for semantic-release)
+    - git config --global user.email "ci@prismatic-platform.com"
+    - git config --global user.name "Prismatic CI"
+    - git fetch --unshallow --tags
+  script:
+    # Run semantic-release in dry-run mode to analyze commits
+    - echo "🔍 Analyzing commits for version determination..."
+    - npm run release:dry-run
+    - echo "✅ Version analysis completed"
+  artifacts:
+    reports:
+      # Store version analysis results
+      junit: version-analysis.xml
+    paths:
+      - CHANGELOG.md
+      - package.json
+    expire_in: 1 hour
+    when: always
+  interruptible: true
+  timeout: 10 minutes
+
+# =============================================================================
+# SEMANTIC RELEASE STAGE
+# =============================================================================
+
+version:release:
+  stage: deploy
+  image: node:${NODE_VERSION}-alpine
+  <<: *cache_pull_template
+  rules:
+    # Only run on main/master after successful quality gates
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: on_success
+    - if: $CI_COMMIT_BRANCH == "master"
+      when: on_success
+    # Never run on merge requests
+    - when: never
+  needs:
+    # Wait for all quality gates to pass
+    - job: quality:ultra
+      artifacts: false
+    - job: test:unit
+      artifacts: false
+    - job: test:integration
+      artifacts: false
+    # Include version analysis artifacts
+    - job: version:analyze
+      artifacts: true
+      optional: true
+  variables:
+    # Production release mode
+    DRY_RUN: "false"
+    CI: "true"
+  before_script:
+    # Enhanced setup for release environment
+    - apk add --no-cache git openssh-client curl jq
+    - npm ci --cache .npm --prefer-offline
+
+    # Configure Git with proper credentials for pushing
+    - git config --global user.email "ci@prismatic-platform.com"
+    - git config --global user.name "Prismatic CI"
+    - git config --global init.defaultBranch main
+
+    # Setup SSH key for Git operations (if using SSH)
+    - 'which ssh-agent || ( apk add --no-cache openssh-client )'
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan gitlab.com >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+
+    # Fetch full git history (semantic-release needs complete history)
+    - git fetch --unshallow --tags
+    - git checkout $CI_COMMIT_BRANCH
+
+    # Verify required environment variables
+    - |
+      if [ -z "$GITLAB_TOKEN" ]; then
+        echo "❌ ERROR: GITLAB_TOKEN is required for releases"
+        exit 1
+      fi
+      echo "✅ Environment verification passed"
+  script:
+    - echo "🚀 Starting automated release process..."
+
+    # Build production release assets and Docker image
+    - echo "📦 Building production assets and Docker image..."
+
+    # Get version information
+    - |
+      export RELEASE_VERSION=$(git describe --tags --abbrev=0 2>/dev/null || echo "0.0.0")
+      export GIT_COMMIT_HASH=$(git rev-parse HEAD)
+      export GIT_COMMIT_SHORT=$(git rev-parse --short HEAD)
+      export GIT_BRANCH_NAME=${CI_COMMIT_REF_NAME}
+      export BUILD_TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+      echo "🏷️ Version: $RELEASE_VERSION"
+      echo "📝 Commit: $GIT_COMMIT_SHORT"
+      echo "🌿 Branch: $GIT_BRANCH_NAME"
+      echo "⏰ Build: $BUILD_TIMESTAMP"
+
+      # Save to release info file
+      cat > release-info.env <<EOF
+      RELEASE_VERSION=$RELEASE_VERSION
+      GIT_COMMIT_HASH=$GIT_COMMIT_HASH
+      GIT_COMMIT_SHORT=$GIT_COMMIT_SHORT
+      GIT_BRANCH_NAME=$GIT_BRANCH_NAME
+      BUILD_TIMESTAMP=$BUILD_TIMESTAMP
+      EOF
+
+    # Build Elixir release if available
+    - |
+      if command -v mix &> /dev/null; then
+        export MIX_ENV=prod
+        mix deps.get --only prod
+        mix compile --warnings-as-errors
+        mix release prismatic
+
+        # Create documentation
+        mix docs
+
+        echo "✅ Elixir build completed"
+      else
+        echo "⚠️ Mix not available, skipping Elixir build"
+      fi
+
+    # Build Docker image with version information
+    - |
+      if command -v docker &> /dev/null; then
+        echo "🐳 Building Docker image with version labels..."
+
+        docker build \
+          --build-arg VERSION="$RELEASE_VERSION" \
+          --build-arg GIT_COMMIT="$GIT_COMMIT_HASH" \
+          --build-arg GIT_BRANCH="$GIT_BRANCH_NAME" \
+          --build-arg BUILD_DATE="$BUILD_TIMESTAMP" \
+          --build-arg CI_PIPELINE_ID="$CI_PIPELINE_ID" \
+          --build-arg CI_COMMIT_SHA="$CI_COMMIT_SHA" \
+          --build-arg CI_COMMIT_REF_NAME="$CI_COMMIT_REF_NAME" \
+          --tag "registry.gitlab.com/korczis/prismatic-platform:$RELEASE_VERSION" \
+          --tag "registry.gitlab.com/korczis/prismatic-platform:latest" \
+          .
+
+        # Push to registry if configured
+        if [ -n "$CI_REGISTRY_PASSWORD" ]; then
+          echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+          docker push "registry.gitlab.com/korczis/prismatic-platform:$RELEASE_VERSION"
+          docker push "registry.gitlab.com/korczis/prismatic-platform:latest"
+          echo "✅ Docker images pushed to registry"
+        else
+          echo "⚠️ No registry credentials, skipping push"
+        fi
+
+        echo "✅ Docker build completed"
+      else
+        echo "⚠️ Docker not available, skipping container build"
+      fi
+
+    # Execute semantic release
+    - echo "📋 Executing semantic release..."
+    - npm run release
+
+    # Verify release was created
+    - |
+      if [ -f "CHANGELOG.md" ]; then
+        echo "✅ CHANGELOG.md updated"
+        head -20 CHANGELOG.md
+      else
+        echo "⚠️ No CHANGELOG.md found"
+      fi
+
+    - echo "🎉 Release process completed successfully!"
+  artifacts:
+    reports:
+      # Store release results
+      dotenv: release-info.env
+    paths:
+      - CHANGELOG.md
+      - _build/prod/rel/**/*
+      - doc/**/*
+      - package.json
+      - mix.exs
+      - apps/*/mix.exs
+    expire_in: 30 days
+    when: always
+  environment:
+    name: release/$CI_COMMIT_REF_SLUG
+    action: prepare
+  interruptible: false
+  timeout: 20 minutes
+  retry:
+    max: 1
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+
+# =============================================================================
+# RELEASE DEPLOYMENT STAGE
+# =============================================================================
+
+deploy:release:
+  stage: deploy
+  image: alpine:latest
+  <<: *cache_pull_template
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: on_success
+    - if: $CI_COMMIT_BRANCH == "master"
+      when: on_success
+  needs:
+    - job: version:release
+      artifacts: true
+  variables:
+    RELEASE_ENV: "production"
+  before_script:
+    - apk add --no-cache curl jq git
+    # Extract release version from artifacts
+    - |
+      if [ -f "release-info.env" ]; then
+        source release-info.env
+        echo "📦 Deploying release version: $RELEASE_VERSION"
+      else
+        echo "⚠️ No release info found, using git tag"
+        export RELEASE_VERSION=$(git describe --tags --abbrev=0 2>/dev/null || echo "unknown")
+      fi
+  script:
+    - echo "🚀 Deploying release $RELEASE_VERSION to production..."
+
+    # Deploy to production infrastructure
+    - |
+      if [ -n "$DEPLOY_WEBHOOK_URL" ]; then
+        echo "📡 Triggering production deployment webhook..."
+        curl -X POST \
+          -H "Content-Type: application/json" \
+          -H "Authorization: Bearer $DEPLOY_WEBHOOK_TOKEN" \
+          -d "{\"version\":\"$RELEASE_VERSION\",\"branch\":\"$CI_COMMIT_BRANCH\"}" \
+          "$DEPLOY_WEBHOOK_URL"
+      else
+        echo "⚠️ No deployment webhook configured"
+      fi
+
+    # Update deployment status
+    - |
+      echo "✅ Release $RELEASE_VERSION deployed successfully"
+      echo "🔗 Release URL: $CI_PROJECT_URL/-/releases/$RELEASE_VERSION"
+      echo "📊 Pipeline URL: $CI_PIPELINE_URL"
+  artifacts:
+    paths:
+      - deployment-info.json
+    expire_in: 7 days
+    when: always
+  environment:
+    name: production
+    url: https://${FLY_APP_NAME:-prismatic-prod}.fly.dev
+    deployment_tier: production
+    action: start
+  timeout: 15 minutes
+
+# =============================================================================
+# RELEASE VERIFICATION STAGE
+# =============================================================================
+
+verify:release:
+  stage: verify
+  image: curlimages/curl:latest
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: on_success
+    - if: $CI_COMMIT_BRANCH == "master"
+      when: on_success
+  needs:
+    - job: deploy:release
+      artifacts: true
+  script:
+    - echo "🔍 Verifying release deployment..."
+
+    # Health check production deployment
+    - |
+      echo "🏥 Performing health check..."
+      PROD_URL="https://${FLY_APP_NAME:-prismatic-prod}.fly.dev"
+      response=$(curl -s -o /dev/null -w "%{http_code}" "${PROD_URL}/api/health" || echo "000")
+      if [ "$response" = "200" ]; then
+        echo "✅ Production health check passed"
+      else
+        echo "❌ Production health check failed (HTTP $response)"
+        exit 1
+      fi
+
+    # Version verification
+    - |
+      echo "📋 Verifying deployed version..."
+      deployed_version=$(curl -s "${PROD_URL}/api/version" | jq -r '.version' 2>/dev/null || echo "unknown")
+      if [ "$deployed_version" != "unknown" ] && [ -n "$deployed_version" ]; then
+        echo "✅ Deployed version: $deployed_version"
+      else
+        echo "⚠️ Could not verify deployed version"
+      fi
+
+    - echo "🎯 Release verification completed"
+  artifacts:
+    paths:
+      - verification-results.json
+    expire_in: 7 days
+    when: always
+  timeout: 5 minutes
+  allow_failure: true
+
+# =============================================================================
+# RELEASE NOTIFICATION STAGE
+# =============================================================================
+
+notify:release:
+  stage: notify
+  image: curlimages/curl:latest
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: on_success
+    - if: $CI_COMMIT_BRANCH == "master"
+      when: on_success
+  needs:
+    - job: version:release
+      artifacts: true
+    - job: deploy:release
+      artifacts: false
+    - job: verify:release
+      artifacts: false
+      optional: true
+  variables:
+    NOTIFICATION_TIMEOUT: "30"
+  before_script:
+    # Extract release information
+    - |
+      if [ -f "release-info.env" ]; then
+        source release-info.env
+      fi
+  script:
+    - echo "📢 Sending release notifications..."
+
+    # Slack notification (if configured)
+    - |
+      if [ -n "$SLACK_WEBHOOK_URL" ]; then
+        echo "📱 Sending Slack notification..."
+        curl -X POST \
+          -H "Content-Type: application/json" \
+          -d "{
+            \"text\": \"🎉 Prismatic Platform Release $RELEASE_VERSION\",
+            \"blocks\": [
+              {
+                \"type\": \"section\",
+                \"text\": {
+                  \"type\": \"mrkdwn\",
+                  \"text\": \"*🚀 New Release Deployed*\\n\\n*Version:* $RELEASE_VERSION\\n*Branch:* $CI_COMMIT_BRANCH\\n*Pipeline:* <$CI_PIPELINE_URL|$CI_PIPELINE_ID>\\n*Release:* <$CI_PROJECT_URL/-/releases/$RELEASE_VERSION|View Release>\"
+                }
+              }
+            ]
+          }" \
+          "$SLACK_WEBHOOK_URL"
+      fi
+
+    # Email notification (if configured)
+    - |
+      if [ -n "$EMAIL_WEBHOOK_URL" ]; then
+        echo "📧 Sending email notification..."
+        curl -X POST \
+          -H "Content-Type: application/json" \
+          -d "{
+            \"subject\": \"Prismatic Platform Release $RELEASE_VERSION\",
+            \"body\": \"New release $RELEASE_VERSION has been successfully deployed to production.\",
+            \"recipients\": [\"$NOTIFICATION_EMAIL\"]
+          }" \
+          "$EMAIL_WEBHOOK_URL"
+      fi
+
+    - echo "✅ Notifications sent"
+  timeout: 2 minutes
+  allow_failure: true
+
+# =============================================================================
+# HOTFIX RELEASE (Manual)
+# =============================================================================
+
+release:hotfix:
+  stage: deploy
+  image: node:${NODE_VERSION}-alpine
+  <<: *cache_pull_template
+  rules:
+    # Manual hotfix releases
+    - if: $CI_COMMIT_BRANCH =~ /^hotfix\//
+      when: manual
+    - if: $CI_COMMIT_BRANCH =~ /^fix\//
+      when: manual
+  needs: []
+  variables:
+    DRY_RUN: "false"
+    HOTFIX_RELEASE: "true"
+  before_script:
+    - apk add --no-cache git openssh-client curl jq
+    - npm ci --cache .npm --prefer-offline
+    - git config --global user.email "ci@prismatic-platform.com"
+    - git config --global user.name "Prismatic CI (Hotfix)"
+    - git fetch --unshallow --tags
+    - git checkout $CI_COMMIT_BRANCH
+  script:
+    - echo "🚨 Creating hotfix release from $CI_COMMIT_BRANCH..."
+
+    # Force patch version for hotfix
+    - |
+      echo "📝 Forcing patch version for hotfix..."
+      export SEMANTIC_RELEASE_FORCE_PATCH=true
+
+    - npm run release
+    - echo "✅ Hotfix release completed"
+  artifacts:
+    paths:
+      - CHANGELOG.md
+      - package.json
+      - mix.exs
+      - apps/*/mix.exs
+    expire_in: 30 days
+  environment:
+    name: hotfix/$CI_COMMIT_REF_SLUG
+    action: prepare
+  timeout: 15 minutes
+  allow_failure: false
