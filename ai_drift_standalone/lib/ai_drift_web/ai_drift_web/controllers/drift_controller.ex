@@ -41,7 +41,8 @@ defmodule AiDriftWeb.DriftController do
           magnitude: detection_result.confidence,
           confidence: detection_result.confidence,
           algorithm: to_string(detection_result.drift_type),
-          detected_at: DateTime.to_iso8601(detection_result.timestamp)
+          detected_at: DateTime.to_iso8601(detection_result.timestamp),
+          details: detection_result.details
         },
         recommendations: generate_recommendations(detection_result)
       }
@@ -357,8 +358,8 @@ defmodule AiDriftWeb.DriftController do
   end
 
   defp perform_stateless_detection(%{baseline_values: baseline, current_values: current}) do
-    # Simple statistical comparison - placeholder implementation
-    # In production, this would use proper drift detection algorithms
+    # Statistical comparison using t-test approximation
+    # Compares means and variances to detect distribution drift
 
     baseline_mean = Enum.sum(baseline) / length(baseline)
     current_mean = Enum.sum(current) / length(current)
