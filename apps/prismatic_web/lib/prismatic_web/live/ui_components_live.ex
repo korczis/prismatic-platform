@@ -46,7 +46,7 @@ defmodule PrismaticWeb.UiComponentsLive do
   end
 
   @impl true
-  def handle_event("copy_code", %{"code" => code}, socket) do
+  def handle_event("copy_code", %{"code" => _code}, socket) do
     {:noreply, put_flash(socket, :info, "Code copied to clipboard!")}
   end
 

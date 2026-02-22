@@ -243,7 +243,11 @@
               </div>
               <div class="w-full bg-gray-700 rounded-full h-2">
                 <div
-                  class={"h-2 rounded-full #{if framework.compliance >= 95, do: "bg-green-500", else: if framework.compliance >= 85, do: "bg-amber-500", else: "bg-red-500"}"}
+                  class={"h-2 rounded-full #{cond do
+                    framework.compliance >= 95 -> "bg-green-500"
+                    framework.compliance >= 85 -> "bg-amber-500"
+                    true -> "bg-red-500"
+                  end}"}
                   style={"width: #{framework.compliance}%"}>
                 </div>
               </div>

@@ -93,7 +93,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
                       <p class="text-xs text-gray-400"><%= format_date(release.date) %></p>
                     </div>
                   </div>
-                  <.button class="text-sm" class="bg-gray-600 hover:bg-gray-500 text-white text-xs px-2 py-1">
+                  <.button class="text-sm bg-gray-600 hover:bg-gray-500 text-white text-xs px-2 py-1">
                     View
                   </.button>
                 </div>
@@ -130,7 +130,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
                   </div>
                 <% end %>
               </div>
-              <.button class="text-sm" class="bg-gray-600 hover:bg-gray-500 text-white mt-2" phx-click="view-release" phx-value-version={release.version}>
+              <.button class="text-sm bg-gray-600 hover:bg-gray-500 text-white mt-2" phx-click="view-release" phx-value-version={release.version}>
                 View Full Release →
               </.button>
             </div>
@@ -195,11 +195,11 @@ defmodule PrismaticWeb.ReleasesLive.Components do
                     </div>
                   </div>
                   <div class="flex items-center space-x-3">
-                    <.button class="text-sm" class="bg-indigo-600 hover:bg-indigo-700 text-white" phx-click="view-release" phx-value-version={release.version}>
+                    <.button class="text-sm bg-indigo-600 hover:bg-indigo-700 text-white" phx-click="view-release" phx-value-version={release.version}>
                       📋 View Changelog
                     </.button>
                     <%= if release.artifacts do %>
-                      <.button class="text-sm" class="bg-green-600 hover:bg-green-700 text-white">
+                      <.button class="text-sm bg-green-600 hover:bg-green-700 text-white">
                         📦 Download
                       </.button>
                     <% end %>

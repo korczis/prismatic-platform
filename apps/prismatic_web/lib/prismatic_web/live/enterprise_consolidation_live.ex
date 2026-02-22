@@ -441,22 +441,6 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
 
   # Reusable UI Components
 
-  # Basic Metric Card Component (legacy)
-  defp basic_metric_card(assigns) do
-    ~H"""
-    <div
-      class="bg-white/[0.03] rounded-lg border border-white/5 p-6"
-      x-data="{ hover: false }"
-      x-on:mouseenter="hover = true"
-      x-on:mouseleave="hover = false"
-    >
-      <dt class="text-sm font-medium text-gray-400 truncate">{@label}</dt>
-      <dd class={"mt-1 text-3xl font-semibold #{@class}"} x-bind:class="hover ? 'scale-105' : ''" x-transition>
-        {@value}
-      </dd>
-    </div>
-    """
-  end
 
   # Chart Container Component
   defp chart_container(assigns) do
@@ -720,13 +704,6 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
     </div>
     """
   end
-
-  # Helper Functions
-  defp format_currency(value) when is_number(value) do
-    "$#{:erlang.float_to_binary(value / 1_000_000, decimals: 1)}M"
-  end
-
-  defp format_currency(_), do: "$0M"
 
   @impl true
   @spec render(term()) :: term()

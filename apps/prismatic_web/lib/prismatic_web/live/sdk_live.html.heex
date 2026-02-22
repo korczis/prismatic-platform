@@ -230,7 +230,12 @@
             <div class="space-y-3">
               <%= for endpoint <- category.endpoints do %>
                 <div class="flex items-start gap-3">
-                  <span class={"inline-flex items-center px-2 py-1 rounded text-xs font-medium #{if endpoint.method == "GET", do: "bg-blue-500/10 text-blue-400", else: if endpoint.method == "POST", do: "bg-green-500/10 text-green-400", else: if endpoint.method == "PUT", do: "bg-yellow-500/10 text-yellow-400", else: "bg-red-500/10 text-red-400"}"}>
+                  <span class={"inline-flex items-center px-2 py-1 rounded text-xs font-medium #{cond do
+                    endpoint.method == "GET" -> "bg-blue-500/10 text-blue-400"
+                    endpoint.method == "POST" -> "bg-green-500/10 text-green-400"
+                    endpoint.method == "PUT" -> "bg-yellow-500/10 text-yellow-400"
+                    true -> "bg-red-500/10 text-red-400"
+                  end}"}>
                     {endpoint.method}
                   </span>
                   <div class="flex-1 min-w-0">
