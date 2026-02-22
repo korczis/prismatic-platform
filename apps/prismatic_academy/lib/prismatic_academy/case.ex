@@ -45,7 +45,8 @@ defmodule PrismaticAcademy.Case do
       %{
         slug: "intro-security-scanning",
         title: "Introduction to Security Scanning",
-        description: "Learn basics of vulnerability scanning with practical examples and tool comparisons.",
+        description:
+          "Learn basics of vulnerability scanning with practical examples and tool comparisons.",
         difficulty: :beginner,
         estimated_duration: 25,
         lab_type: "blackboard",
@@ -54,7 +55,8 @@ defmodule PrismaticAcademy.Case do
       %{
         slug: "code-quality-basics",
         title: "Code Quality Fundamentals",
-        description: "Understanding basic quality metrics, linting rules, and testing coverage principles.",
+        description:
+          "Understanding basic quality metrics, linting rules, and testing coverage principles.",
         difficulty: :beginner,
         estimated_duration: 35,
         lab_type: "playbook",
@@ -84,7 +86,8 @@ defmodule PrismaticAcademy.Case do
       %{
         slug: "api-security-analysis",
         title: "API Security Analysis with OpenAPI Specs",
-        description: "Analyze REST API security using OpenAPI specifications and automated testing tools.",
+        description:
+          "Analyze REST API security using OpenAPI specifications and automated testing tools.",
         difficulty: :intermediate,
         estimated_duration: 55,
         lab_type: "blackboard",
@@ -93,7 +96,8 @@ defmodule PrismaticAcademy.Case do
       %{
         slug: "social-media-osint",
         title: "Social Media Intelligence Gathering",
-        description: "Extract and correlate intelligence from multiple social media platforms with privacy awareness.",
+        description:
+          "Extract and correlate intelligence from multiple social media platforms with privacy awareness.",
         difficulty: :intermediate,
         estimated_duration: 50,
         lab_type: "playbook",
@@ -102,7 +106,8 @@ defmodule PrismaticAcademy.Case do
       %{
         slug: "compliance-framework-mapping",
         title: "Multi-Framework Compliance Mapping",
-        description: "Map security controls across NIS2, ISO 27001, and NIST frameworks with gap analysis.",
+        description:
+          "Map security controls across NIS2, ISO 27001, and NIST frameworks with gap analysis.",
         difficulty: :intermediate,
         estimated_duration: 75,
         lab_type: "blackboard",
@@ -123,7 +128,8 @@ defmodule PrismaticAcademy.Case do
       %{
         slug: "advanced-threat-hunting",
         title: "Advanced Persistent Threat (APT) Hunting",
-        description: "Hunt sophisticated adversaries using behavioral analysis and machine learning techniques.",
+        description:
+          "Hunt sophisticated adversaries using behavioral analysis and machine learning techniques.",
         difficulty: :advanced,
         estimated_duration: 120,
         lab_type: "playbook",
@@ -132,7 +138,8 @@ defmodule PrismaticAcademy.Case do
       %{
         slug: "formal-security-proofs",
         title: "Formal Security Property Verification",
-        description: "Use formal methods to prove security properties of cryptographic protocols and systems.",
+        description:
+          "Use formal methods to prove security properties of cryptographic protocols and systems.",
         difficulty: :advanced,
         estimated_duration: 150,
         lab_type: "lean4",
@@ -141,7 +148,8 @@ defmodule PrismaticAcademy.Case do
       %{
         slug: "distributed-system-analysis",
         title: "Distributed System Security Analysis",
-        description: "Analyze security properties of distributed systems under network partitions and Byzantine faults.",
+        description:
+          "Analyze security properties of distributed systems under network partitions and Byzantine faults.",
         difficulty: :advanced,
         estimated_duration: 135,
         lab_type: "lean4",
@@ -150,7 +158,8 @@ defmodule PrismaticAcademy.Case do
       %{
         slug: "ai-adversarial-analysis",
         title: "AI Model Adversarial Attack Analysis",
-        description: "Analyze adversarial attacks against machine learning models and develop defense strategies.",
+        description:
+          "Analyze adversarial attacks against machine learning models and develop defense strategies.",
         difficulty: :advanced,
         estimated_duration: 110,
         lab_type: "blackboard",
@@ -435,7 +444,8 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "basic-whois-analysis",
       title: "Basic WHOIS Domain Analysis",
-      description: "Learn fundamental WHOIS data interpretation and domain reputation assessment techniques.",
+      description:
+        "Learn fundamental WHOIS data interpretation and domain reputation assessment techniques.",
       narrative: """
       # Basic WHOIS Domain Analysis
 
@@ -497,7 +507,8 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "intro-security-scanning",
       title: "Introduction to Security Scanning",
-      description: "Learn basics of vulnerability scanning with practical examples and tool comparisons.",
+      description:
+        "Learn basics of vulnerability scanning with practical examples and tool comparisons.",
       narrative: """
       # Introduction to Security Scanning
 
@@ -560,7 +571,8 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "code-quality-basics",
       title: "Code Quality Fundamentals",
-      description: "Understanding basic quality metrics, linting rules, and testing coverage principles.",
+      description:
+        "Understanding basic quality metrics, linting rules, and testing coverage principles.",
       narrative: """
       # Code Quality Fundamentals
 
@@ -623,7 +635,8 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "api-security-analysis",
       title: "API Security Analysis with OpenAPI Specs",
-      description: "Analyze REST API security using OpenAPI specifications and automated testing tools.",
+      description:
+        "Analyze REST API security using OpenAPI specifications and automated testing tools.",
       narrative: """
       # API Security Analysis with OpenAPI Specs
 
@@ -689,7 +702,8 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "social-media-osint",
       title: "Social Media Intelligence Gathering",
-      description: "Extract and correlate intelligence from multiple social media platforms with privacy awareness.",
+      description:
+        "Extract and correlate intelligence from multiple social media platforms with privacy awareness.",
       narrative: """
       # Social Media Intelligence Gathering
 
@@ -755,7 +769,8 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "compliance-framework-mapping",
       title: "Multi-Framework Compliance Mapping",
-      description: "Map security controls across NIS2, ISO 27001, and NIST frameworks with gap analysis.",
+      description:
+        "Map security controls across NIS2, ISO 27001, and NIST frameworks with gap analysis.",
       narrative: """
       # Multi-Framework Compliance Mapping
 
@@ -821,7 +836,8 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "advanced-threat-hunting",
       title: "Advanced Persistent Threat (APT) Hunting",
-      description: "Hunt sophisticated adversaries using behavioral analysis and machine learning techniques.",
+      description:
+        "Hunt sophisticated adversaries using behavioral analysis and machine learning techniques.",
       narrative: """
       # Advanced Persistent Threat (APT) Hunting
 
@@ -887,7 +903,8 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "formal-security-proofs",
       title: "Formal Security Property Verification",
-      description: "Use formal methods to prove security properties of cryptographic protocols and systems.",
+      description:
+        "Use formal methods to prove security properties of cryptographic protocols and systems.",
       narrative: """
       # Formal Security Property Verification
 
@@ -953,7 +970,8 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "distributed-system-analysis",
       title: "Distributed System Security Analysis",
-      description: "Analyze security properties of distributed systems under network partitions and Byzantine faults.",
+      description:
+        "Analyze security properties of distributed systems under network partitions and Byzantine faults.",
       narrative: """
       # Distributed System Security Analysis
 
@@ -1000,7 +1018,11 @@ defmodule PrismaticAcademy.Case do
         "Practice consensus verification",
         "Develop partition tolerance proofs"
       ],
-      prerequisites: ["distributed-systems-fundamentals", "formal-methods-advanced", "lean4-advanced"],
+      prerequisites: [
+        "distributed-systems-fundamentals",
+        "formal-methods-advanced",
+        "lean4-advanced"
+      ],
       tags: ["distributed-systems", "byzantine-faults", "consensus", "formal-analysis"],
       evidence_types: ["system_model", "fault_analysis", "consensus_proofs"],
       success_criteria: %{
@@ -1019,7 +1041,8 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "ai-adversarial-analysis",
       title: "AI Model Adversarial Attack Analysis",
-      description: "Analyze adversarial attacks against machine learning models and develop defense strategies.",
+      description:
+        "Analyze adversarial attacks against machine learning models and develop defense strategies.",
       narrative: """
       # AI Model Adversarial Attack Analysis
 
@@ -1093,15 +1116,17 @@ defmodule PrismaticAcademy.Case do
     {:ok, all_cases} = list_all()
 
     # Apply filters
-    filtered_cases = all_cases
-    |> filter_by_search(Map.get(options, :search))
-    |> filter_by_difficulty(Map.get(options, :difficulty))
-    |> filter_by_lab_type(Map.get(options, :lab_type))
-    |> filter_by_duration_range(Map.get(options, :duration_range))
-    |> filter_by_tags(Map.get(options, :tags))
+    filtered_cases =
+      all_cases
+      |> filter_by_search(Map.get(options, :search))
+      |> filter_by_difficulty(Map.get(options, :difficulty))
+      |> filter_by_lab_type(Map.get(options, :lab_type))
+      |> filter_by_duration_range(Map.get(options, :duration_range))
+      |> filter_by_tags(Map.get(options, :tags))
 
     # Apply sorting
-    sorted_cases = sort_cases(filtered_cases, Map.get(options, :sort_by), Map.get(options, :sort_order, "asc"))
+    sorted_cases =
+      sort_cases(filtered_cases, Map.get(options, :sort_by), Map.get(options, :sort_order, "asc"))
 
     # Apply pagination
     page = Map.get(options, :page, 1)
@@ -1136,17 +1161,19 @@ defmodule PrismaticAcademy.Case do
 
     query_lower = String.downcase(query)
 
-    matching_cases = Enum.filter(all_cases, fn case_item ->
-      searchable_text = [
-        case_item.title,
-        case_item.description,
-        Enum.join(case_item.tags, " ")
-      ]
-      |> Enum.join(" ")
-      |> String.downcase()
+    matching_cases =
+      Enum.filter(all_cases, fn case_item ->
+        searchable_text =
+          [
+            case_item.title,
+            case_item.description,
+            Enum.join(case_item.tags, " ")
+          ]
+          |> Enum.join(" ")
+          |> String.downcase()
 
-      String.contains?(searchable_text, query_lower)
-    end)
+        String.contains?(searchable_text, query_lower)
+      end)
 
     {:ok, matching_cases}
   end
@@ -1158,20 +1185,23 @@ defmodule PrismaticAcademy.Case do
   def get_filter_options do
     {:ok, all_cases} = list_all()
 
-    difficulties = all_cases
-    |> Enum.map(& &1.difficulty)
-    |> Enum.uniq()
-    |> Enum.sort()
+    difficulties =
+      all_cases
+      |> Enum.map(& &1.difficulty)
+      |> Enum.uniq()
+      |> Enum.sort()
 
-    lab_types = all_cases
-    |> Enum.map(& &1.lab_type)
-    |> Enum.uniq()
-    |> Enum.sort()
+    lab_types =
+      all_cases
+      |> Enum.map(& &1.lab_type)
+      |> Enum.uniq()
+      |> Enum.sort()
 
-    all_tags = all_cases
-    |> Enum.flat_map(& &1.tags)
-    |> Enum.uniq()
-    |> Enum.sort()
+    all_tags =
+      all_cases
+      |> Enum.flat_map(& &1.tags)
+      |> Enum.uniq()
+      |> Enum.sort()
 
     duration_ranges = [
       %{label: "Short (< 60 min)", value: "short", min: 0, max: 59},
@@ -1179,12 +1209,13 @@ defmodule PrismaticAcademy.Case do
       %{label: "Long (> 120 min)", value: "long", min: 121, max: 999}
     ]
 
-    {:ok, %{
-      difficulties: Enum.map(difficulties, &Atom.to_string/1),
-      lab_types: lab_types,
-      tags: all_tags,
-      duration_ranges: duration_ranges
-    }}
+    {:ok,
+     %{
+       difficulties: Enum.map(difficulties, &Atom.to_string/1),
+       lab_types: lab_types,
+       tags: all_tags,
+       duration_ranges: duration_ranges
+     }}
   end
 
   @doc """
@@ -1196,49 +1227,55 @@ defmodule PrismaticAcademy.Case do
 
     total_cases = length(all_cases)
 
-    difficulty_distribution = all_cases
-    |> Enum.group_by(& &1.difficulty)
-    |> Enum.map(fn {difficulty, cases} ->
-      {Atom.to_string(difficulty), length(cases)}
-    end)
-    |> Enum.into(%{})
+    difficulty_distribution =
+      all_cases
+      |> Enum.group_by(& &1.difficulty)
+      |> Enum.map(fn {difficulty, cases} ->
+        {Atom.to_string(difficulty), length(cases)}
+      end)
+      |> Enum.into(%{})
 
-    lab_type_distribution = all_cases
-    |> Enum.group_by(& &1.lab_type)
-    |> Enum.map(fn {lab_type, cases} ->
-      {lab_type, length(cases)}
-    end)
-    |> Enum.into(%{})
+    lab_type_distribution =
+      all_cases
+      |> Enum.group_by(& &1.lab_type)
+      |> Enum.map(fn {lab_type, cases} ->
+        {lab_type, length(cases)}
+      end)
+      |> Enum.into(%{})
 
-    avg_duration = all_cases
-    |> Enum.map(& &1.estimated_duration)
-    |> Enum.sum()
-    |> div(max(total_cases, 1))
+    avg_duration =
+      all_cases
+      |> Enum.map(& &1.estimated_duration)
+      |> Enum.sum()
+      |> div(max(total_cases, 1))
 
-    {:ok, %{
-      total_cases: total_cases,
-      difficulty_distribution: difficulty_distribution,
-      lab_type_distribution: lab_type_distribution,
-      average_duration: avg_duration,
-      total_duration: Enum.sum(Enum.map(all_cases, & &1.estimated_duration))
-    }}
+    {:ok,
+     %{
+       total_cases: total_cases,
+       difficulty_distribution: difficulty_distribution,
+       lab_type_distribution: lab_type_distribution,
+       average_duration: avg_duration,
+       total_duration: Enum.sum(Enum.map(all_cases, & &1.estimated_duration))
+     }}
   end
 
   # Private helper functions
 
   defp filter_by_search(cases, nil), do: cases
   defp filter_by_search(cases, ""), do: cases
+
   defp filter_by_search(cases, query) do
     query_lower = String.downcase(query)
 
     Enum.filter(cases, fn case_item ->
-      searchable_text = [
-        case_item.title,
-        case_item.description,
-        Enum.join(case_item.tags, " ")
-      ]
-      |> Enum.join(" ")
-      |> String.downcase()
+      searchable_text =
+        [
+          case_item.title,
+          case_item.description,
+          Enum.join(case_item.tags, " ")
+        ]
+        |> Enum.join(" ")
+        |> String.downcase()
 
       String.contains?(searchable_text, query_lower)
     end)
@@ -1246,33 +1283,40 @@ defmodule PrismaticAcademy.Case do
 
   defp filter_by_difficulty(cases, nil), do: cases
   defp filter_by_difficulty(cases, "all"), do: cases
+
   defp filter_by_difficulty(cases, difficulty) when is_binary(difficulty) do
     difficulty_atom = String.to_existing_atom(difficulty)
     Enum.filter(cases, &(&1.difficulty == difficulty_atom))
   rescue
-    ArgumentError -> cases # Invalid difficulty, return all
+    # Invalid difficulty, return all
+    ArgumentError -> cases
   end
 
   defp filter_by_lab_type(cases, nil), do: cases
   defp filter_by_lab_type(cases, "all"), do: cases
+
   defp filter_by_lab_type(cases, lab_type) when is_binary(lab_type) do
     Enum.filter(cases, &(&1.lab_type == lab_type))
   end
 
   defp filter_by_duration_range(cases, nil), do: cases
   defp filter_by_duration_range(cases, "all"), do: cases
+
   defp filter_by_duration_range(cases, "short") do
     Enum.filter(cases, &(&1.estimated_duration < 60))
   end
+
   defp filter_by_duration_range(cases, "medium") do
     Enum.filter(cases, &(&1.estimated_duration >= 60 and &1.estimated_duration <= 120))
   end
+
   defp filter_by_duration_range(cases, "long") do
     Enum.filter(cases, &(&1.estimated_duration > 120))
   end
 
   defp filter_by_tags(cases, nil), do: cases
   defp filter_by_tags(cases, []), do: cases
+
   defp filter_by_tags(cases, tags) when is_list(tags) do
     Enum.filter(cases, fn case_item ->
       # Check if case has any of the specified tags
@@ -1281,26 +1325,33 @@ defmodule PrismaticAcademy.Case do
   end
 
   defp sort_cases(cases, nil, _order), do: cases
+
   defp sort_cases(cases, "title", "asc") do
     Enum.sort_by(cases, & &1.title)
   end
+
   defp sort_cases(cases, "title", "desc") do
     Enum.sort_by(cases, & &1.title, :desc)
   end
+
   defp sort_cases(cases, "difficulty", "asc") do
     difficulty_order = %{beginner: 1, intermediate: 2, advanced: 3}
     Enum.sort_by(cases, &Map.get(difficulty_order, &1.difficulty, 99))
   end
+
   defp sort_cases(cases, "difficulty", "desc") do
     difficulty_order = %{beginner: 1, intermediate: 2, advanced: 3}
     Enum.sort_by(cases, &Map.get(difficulty_order, &1.difficulty, 99), :desc)
   end
+
   defp sort_cases(cases, "duration", "asc") do
     Enum.sort_by(cases, & &1.estimated_duration)
   end
+
   defp sort_cases(cases, "duration", "desc") do
     Enum.sort_by(cases, & &1.estimated_duration, :desc)
   end
+
   defp sort_cases(cases, _sort_by, _order), do: cases
 
   defp paginate_cases(cases, page, per_page) do

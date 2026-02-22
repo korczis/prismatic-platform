@@ -18,6 +18,9 @@ import './operations-hooks';
 import { MirrorTest } from './mirror_test';
 import LearnHooks from './learn_hooks';
 import './prismatic-code';
+// Academy interactive components
+import './academy_components';
+import './academy_dashboard';
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute('content');
 

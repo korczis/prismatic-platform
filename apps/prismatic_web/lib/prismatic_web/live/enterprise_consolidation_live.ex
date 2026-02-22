@@ -441,6 +441,117 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
 
   # Reusable UI Components
 
+  defp get_integration_phases do
+    [
+      %{name: "Discovery", status: :completed, duration: "2 weeks"},
+      %{name: "Due Diligence", status: :in_progress, duration: "4 weeks"},
+      %{name: "Integration Planning", status: :pending, duration: "3 weeks"},
+      %{name: "Execution", status: :pending, duration: "12 weeks"}
+    ]
+  end
+
+  defp get_phase_status_color(:completed), do: "bg-green-500"
+  defp get_phase_status_color(:in_progress), do: "bg-blue-500"
+  defp get_phase_status_color(:pending), do: "bg-gray-500"
+  defp get_phase_status_color(_), do: "bg-gray-500"
+
+  defp get_integration_workstreams do
+    [
+      %{name: "Technology Integration", status: :in_progress, progress: 35},
+      %{name: "People & Culture", status: :in_progress, progress: 20},
+      %{name: "Operations", status: :pending, progress: 0},
+      %{name: "Finance", status: :in_progress, progress: 45}
+    ]
+  end
+
+  defp get_workstream_status_color(:completed), do: "bg-green-500"
+  defp get_workstream_status_color(:in_progress), do: "bg-blue-500"
+  defp get_workstream_status_color(:pending), do: "bg-gray-500"
+  defp get_workstream_status_color(_), do: "bg-gray-500"
+
+  defp get_critical_risks do
+    [
+      %{name: "Key Personnel Retention", level: :high, impact: "Talent loss during transition"},
+      %{name: "System Integration Complexity", level: :medium, impact: "Timeline delays"},
+      %{name: "Customer Churn", level: :medium, impact: "Revenue impact"}
+    ]
+  end
+
+  defp get_risk_badge_color(:high), do: "bg-red-500/20 text-red-300"
+  defp get_risk_badge_color(:medium), do: "bg-yellow-500/20 text-yellow-300"
+  defp get_risk_badge_color(:low), do: "bg-green-500/20 text-green-300"
+  defp get_risk_badge_color(_), do: "bg-gray-500/20 text-gray-300"
+
+  defp get_risk_cell_color(impact, probability) when impact >= 0.7 and probability >= 0.7,
+    do: "bg-red-500/30 text-red-300"
+
+  defp get_risk_cell_color(impact, _probability) when impact >= 0.7, do: "bg-orange-500/30 text-orange-300"
+
+  defp get_risk_cell_color(_impact, probability) when probability >= 0.7, do: "bg-yellow-500/30 text-yellow-300"
+
+  defp get_risk_cell_color(_impact, _probability), do: "bg-gray-700/50 text-gray-400"
+
+  defp get_risk_count(_impact, _probability), do: Enum.random(1..5)
+
+  defp get_performance_metrics do
+    [
+      %{name: "Revenue Synergies", value: "$12.5M", trend: :up, change: "+8.3%"},
+      %{name: "Cost Savings", value: "$4.2M", trend: :up, change: "+12.1%"},
+      %{name: "Integration Cost", value: "$8.7M", trend: :down, change: "-3.2%"}
+    ]
+  end
+
+  defp get_operational_metrics do
+    [
+      %{name: "System Uptime", value: "99.7%", trend: :stable, change: "0%"},
+      %{name: "Process Efficiency", value: "82%", trend: :up, change: "+5%"},
+      %{name: "Staff Retention", value: "91%", trend: :down, change: "-2%"}
+    ]
+  end
+
+  defp get_financial_metrics do
+    [
+      %{name: "Deal Value", value: "$245M", trend: :stable, change: "0%"},
+      %{name: "EBITDA Multiple", value: "8.2x", trend: :stable, change: "0%"},
+      %{name: "ROI Projection", value: "24%", trend: :up, change: "+2%"}
+    ]
+  end
+
+  defp get_trend_color(:up), do: "bg-green-500"
+  defp get_trend_color(:down), do: "bg-red-500"
+  defp get_trend_color(:stable), do: "bg-gray-500"
+  defp get_trend_color(_), do: "bg-gray-500"
+
+  defp get_quick_reports do
+    [
+      %{name: "Executive Summary", format: :pdf, description: "C-suite overview"},
+      %{name: "Financial Analysis", format: :excel, description: "Detailed financials"},
+      %{name: "Integration Status", format: :pdf, description: "Progress update"}
+    ]
+  end
+
+  defp get_report_sections do
+    [
+      %{name: "Executive Overview", included: true},
+      %{name: "Financial Analysis", included: true},
+      %{name: "Due Diligence Findings", included: true},
+      %{name: "Risk Assessment", included: true},
+      %{name: "Integration Roadmap", included: false}
+    ]
+  end
+
+  defp get_scheduled_reports do
+    [
+      %{name: "Weekly Status", frequency: "Weekly", next_run: "Mon 09:00", status: :active},
+      %{name: "Monthly Board Report", frequency: "Monthly", next_run: "1st of month", status: :active}
+    ]
+  end
+
+  defp get_report_status_color(:active), do: "bg-green-500/20 text-green-300"
+  defp get_report_status_color(:paused), do: "bg-yellow-500/20 text-yellow-300"
+  defp get_report_status_color(:error), do: "bg-red-500/20 text-red-300"
+  defp get_report_status_color(_), do: "bg-gray-500/20 text-gray-300"
+
   # Chart Container Component
   defp chart_container(assigns) do
     ~H"""
@@ -670,36 +781,441 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
 
   defp integration_planning_panel(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
-      <h3 class="text-lg font-semibold text-white mb-4">Integration Planning</h3>
-      <p class="text-gray-400">Integration planning tools and workflows.</p>
+    <div class="space-y-6">
+      <!-- Integration Timeline -->
+      <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Integration Timeline</h3>
+        <div class="space-y-4">
+          <%= for phase <- get_integration_phases() do %>
+            <div class="flex items-center justify-between p-4 bg-white/[0.02] rounded-lg border border-white/5">
+              <div class="flex items-center space-x-4">
+                <div class={"w-3 h-3 rounded-full #{get_phase_status_color(phase.status)}"}></div>
+                <div>
+                  <h4 class="font-medium text-white">{phase.name}</h4>
+                  <p class="text-sm text-gray-400">{phase.description}</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="text-sm text-gray-300">{phase.duration}</span>
+                <div class="text-xs text-gray-500">{phase.start_date} - {phase.end_date}</div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+      
+    <!-- Key Integration Metrics -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+          <h4 class="font-medium text-white mb-2">Synergy Target</h4>
+          <p class="text-2xl font-bold text-green-400">€12.5M</p>
+          <p class="text-sm text-gray-400">Annual cost savings</p>
+        </div>
+        <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+          <h4 class="font-medium text-white mb-2">Employee Impact</h4>
+          <p class="text-2xl font-bold text-blue-400">1,200</p>
+          <p class="text-sm text-gray-400">Employees affected</p>
+        </div>
+        <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+          <h4 class="font-medium text-white mb-2">Systems Integration</h4>
+          <p class="text-2xl font-bold text-orange-400">24</p>
+          <p class="text-sm text-gray-400">IT systems to merge</p>
+        </div>
+      </div>
+      
+    <!-- Integration Workstreams -->
+      <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Active Workstreams</h3>
+        <div class="space-y-3">
+          <%= for workstream <- get_integration_workstreams() do %>
+            <div class="flex items-center justify-between p-3 bg-white/[0.02] rounded border border-white/5">
+              <div class="flex items-center space-x-3">
+                <div class={"w-2 h-2 rounded-full #{get_workstream_status_color(workstream.status)}"}></div>
+                <span class="text-white">{workstream.name}</span>
+              </div>
+              <div class="flex items-center space-x-4">
+                <span class="text-sm text-gray-400">{workstream.progress}% complete</span>
+                <div class="w-20 bg-gray-700 rounded-full h-2">
+                  <div class="bg-blue-500 h-2 rounded-full transition-all" style={"width: #{workstream.progress}%"}></div>
+                </div>
+                <span class="text-xs text-gray-500">{workstream.owner}</span>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
     </div>
     """
   end
 
   defp risk_assessment_panel(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
-      <h3 class="text-lg font-semibold text-white mb-4">Risk Assessment</h3>
-      <p class="text-gray-400">Risk assessment and mitigation strategies.</p>
+    <div class="space-y-6">
+      <!-- Risk Overview -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="bg-red-900/20 rounded-lg border border-red-500/20 p-6">
+          <h4 class="font-medium text-red-400 mb-2">Critical</h4>
+          <p class="text-2xl font-bold text-red-300">3</p>
+          <p class="text-sm text-red-400/70">Require immediate action</p>
+        </div>
+        <div class="bg-orange-900/20 rounded-lg border border-orange-500/20 p-6">
+          <h4 class="font-medium text-orange-400 mb-2">High</h4>
+          <p class="text-2xl font-bold text-orange-300">7</p>
+          <p class="text-sm text-orange-400/70">Urgent mitigation needed</p>
+        </div>
+        <div class="bg-yellow-900/20 rounded-lg border border-yellow-500/20 p-6">
+          <h4 class="font-medium text-yellow-400 mb-2">Medium</h4>
+          <p class="text-2xl font-bold text-yellow-300">12</p>
+          <p class="text-sm text-yellow-400/70">Monitor closely</p>
+        </div>
+        <div class="bg-green-900/20 rounded-lg border border-green-500/20 p-6">
+          <h4 class="font-medium text-green-400 mb-2">Low</h4>
+          <p class="text-2xl font-bold text-green-300">8</p>
+          <p class="text-sm text-green-400/70">Regular monitoring</p>
+        </div>
+      </div>
+      
+    <!-- Risk Heat Map -->
+      <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Risk Heat Map</h3>
+        <div class="grid grid-cols-5 gap-1 mb-4">
+          <%= for impact <- 5..1//-1 do %>
+            <%= for probability <- 1..5 do %>
+              <div class={"w-12 h-12 rounded border border-white/10 flex items-center justify-center text-xs font-medium #{get_risk_cell_color(impact, probability)}"}>
+                {get_risk_count(impact, probability)}
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+        <div class="flex justify-between text-sm text-gray-400">
+          <span>Low Probability → High Probability</span>
+          <span>↑ High Impact</span>
+        </div>
+      </div>
+      
+    <!-- Critical Risks -->
+      <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Critical Risks</h3>
+        <div class="space-y-4">
+          <%= for risk <- get_critical_risks() do %>
+            <div class="p-4 bg-white/[0.02] rounded-lg border border-white/5">
+              <div class="flex items-start justify-between mb-2">
+                <h4 class="font-medium text-white">{risk.title}</h4>
+                <span class={"px-2 py-1 text-xs font-medium rounded #{get_risk_badge_color(risk.level)}"}>
+                  {risk.level}
+                </span>
+              </div>
+              <p class="text-sm text-gray-400 mb-3">{risk.description}</p>
+              <div class="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <span class="text-gray-500">Impact:</span>
+                  <span class="text-white ml-2">{risk.impact}</span>
+                </div>
+                <div>
+                  <span class="text-gray-500">Probability:</span>
+                  <span class="text-white ml-2">{risk.probability}</span>
+                </div>
+              </div>
+              <div class="mt-3">
+                <h5 class="text-sm font-medium text-white mb-1">Mitigation Strategy:</h5>
+                <p class="text-sm text-gray-300">{risk.mitigation}</p>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
     </div>
     """
   end
 
   defp performance_tracking_panel(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
-      <h3 class="text-lg font-semibold text-white mb-4">Performance Tracking</h3>
-      <p class="text-gray-400">Performance metrics and tracking dashboard.</p>
+    <div class="space-y-6">
+      <!-- Performance KPIs -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+          <div class="flex items-center justify-between">
+            <h4 class="font-medium text-white">Revenue Synergies</h4>
+            <span class="text-green-400 text-sm">+18.5%</span>
+          </div>
+          <p class="text-2xl font-bold text-white mt-2">€8.2M</p>
+          <p class="text-sm text-gray-400">vs. €6.9M target</p>
+          <div class="w-full bg-gray-700 rounded-full h-2 mt-2">
+            <div class="bg-green-500 h-2 rounded-full transition-all" style="width: 119%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+          <div class="flex items-center justify-between">
+            <h4 class="font-medium text-white">Cost Savings</h4>
+            <span class="text-green-400 text-sm">+12.3%</span>
+          </div>
+          <p class="text-2xl font-bold text-white mt-2">€5.6M</p>
+          <p class="text-sm text-gray-400">vs. €5.0M target</p>
+          <div class="w-full bg-gray-700 rounded-full h-2 mt-2">
+            <div class="bg-green-500 h-2 rounded-full transition-all" style="width: 112%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+          <div class="flex items-center justify-between">
+            <h4 class="font-medium text-white">Employee Retention</h4>
+            <span class="text-orange-400 text-sm">-8.2%</span>
+          </div>
+          <p class="text-2xl font-bold text-white mt-2">91.8%</p>
+          <p class="text-sm text-gray-400">vs. 95% target</p>
+          <div class="w-full bg-gray-700 rounded-full h-2 mt-2">
+            <div class="bg-orange-500 h-2 rounded-full transition-all" style="width: 92%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+          <div class="flex items-center justify-between">
+            <h4 class="font-medium text-white">Customer Satisfaction</h4>
+            <span class="text-green-400 text-sm">+3.1%</span>
+          </div>
+          <p class="text-2xl font-bold text-white mt-2">88.5%</p>
+          <p class="text-sm text-gray-400">vs. 85% target</p>
+          <div class="w-full bg-gray-700 rounded-full h-2 mt-2">
+            <div class="bg-green-500 h-2 rounded-full transition-all" style="width: 104%"></div>
+          </div>
+        </div>
+      </div>
+      
+    <!-- Performance Trends -->
+      <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Performance Trends</h3>
+        <div class="space-y-4">
+          <%= for metric <- get_performance_metrics() do %>
+            <div class="flex items-center justify-between p-3 bg-white/[0.02] rounded border border-white/5">
+              <div class="flex items-center space-x-3">
+                <div class={"w-3 h-3 rounded-full #{get_trend_color(metric.trend)}"}></div>
+                <span class="text-white">{metric.name}</span>
+              </div>
+              <div class="flex items-center space-x-4">
+                <span class="text-sm text-gray-400">Current: {metric.current}</span>
+                <span class="text-sm text-gray-400">Target: {metric.target}</span>
+                <span class={"text-sm font-medium #{if metric.on_track, do: "text-green-400", else: "text-orange-400"}"}>
+                  {if metric.on_track, do: "On Track", else: "At Risk"}
+                </span>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+      
+    <!-- Integration Scorecard -->
+      <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Integration Scorecard</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <h4 class="font-medium text-white mb-3">Operational Metrics</h4>
+            <div class="space-y-3">
+              <%= for metric <- get_operational_metrics() do %>
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400 text-sm">{metric.name}</span>
+                  <div class="flex items-center space-x-2">
+                    <span class="text-white text-sm">{metric.score}/10</span>
+                    <div class="w-16 bg-gray-700 rounded-full h-2">
+                      <div class="bg-blue-500 h-2 rounded-full transition-all" style={"width: #{metric.score * 10}%"}></div>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="font-medium text-white mb-3">Financial Metrics</h4>
+            <div class="space-y-3">
+              <%= for metric <- get_financial_metrics() do %>
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400 text-sm">{metric.name}</span>
+                  <div class="flex items-center space-x-2">
+                    <span class="text-white text-sm">{metric.score}/10</span>
+                    <div class="w-16 bg-gray-700 rounded-full h-2">
+                      <div class="bg-green-500 h-2 rounded-full transition-all" style={"width: #{metric.score * 10}%"}>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
     """
   end
 
   defp reporting_panel(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
-      <h3 class="text-lg font-semibold text-white mb-4">Reporting</h3>
-      <p class="text-gray-400">Generate and export consolidation reports.</p>
+    <div class="space-y-6">
+      <!-- Quick Reports -->
+      <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Quick Reports</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <%= for report <- get_quick_reports() do %>
+            <button class="p-4 bg-white/[0.02] rounded-lg border border-white/5 text-left hover:bg-white/[0.05] transition-colors">
+              <h4 class="font-medium text-white mb-2">{report.name}</h4>
+              <p class="text-sm text-gray-400 mb-3">{report.description}</p>
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-gray-500">Last updated: {report.updated}</span>
+                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  >
+                  </path>
+                </svg>
+              </div>
+            </button>
+          <% end %>
+        </div>
+      </div>
+      
+    <!-- Custom Report Builder -->
+      <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Custom Report Builder</h3>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Report Configuration -->
+          <div>
+            <h4 class="font-medium text-white mb-3">Report Configuration</h4>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Report Type</label>
+                <select class="w-full bg-white/[0.05] border border-white/10 rounded-lg px-3 py-2 text-white">
+                  <option>Executive Summary</option>
+                  <option>Detailed Analysis</option>
+                  <option>Financial Report</option>
+                  <option>Risk Assessment</option>
+                  <option>Performance Dashboard</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Time Period</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <input type="date" class="bg-white/[0.05] border border-white/10 rounded-lg px-3 py-2 text-white text-sm" />
+                  <input type="date" class="bg-white/[0.05] border border-white/10 rounded-lg px-3 py-2 text-white text-sm" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Include Sections</label>
+                <div class="space-y-2">
+                  <%= for section <- get_report_sections() do %>
+                    <label class="flex items-center">
+                      <input
+                        type="checkbox"
+                        class="rounded border-gray-300 text-blue-500 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                      />
+                      <span class="ml-2 text-sm text-gray-300">{section}</span>
+                    </label>
+                  <% end %>
+                </div>
+              </div>
+
+              <button class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg font-medium transition-colors">
+                Generate Report
+              </button>
+            </div>
+          </div>
+          
+    <!-- Report Preview -->
+          <div>
+            <h4 class="font-medium text-white mb-3">Report Preview</h4>
+            <div class="bg-white/[0.02] rounded-lg border border-white/5 p-4 min-h-64">
+              <div class="text-center text-gray-400 mt-16">
+                <svg class="mx-auto w-12 h-12 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  >
+                  </path>
+                </svg>
+                <p>Configure report settings to see preview</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+    <!-- Scheduled Reports -->
+      <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Scheduled Reports</h3>
+        <div class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="border-b border-white/10">
+                <th class="text-left py-3 px-4 font-medium text-gray-300">Report Name</th>
+                <th class="text-left py-3 px-4 font-medium text-gray-300">Frequency</th>
+                <th class="text-left py-3 px-4 font-medium text-gray-300">Recipients</th>
+                <th class="text-left py-3 px-4 font-medium text-gray-300">Next Run</th>
+                <th class="text-left py-3 px-4 font-medium text-gray-300">Status</th>
+                <th class="text-left py-3 px-4 font-medium text-gray-300">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <%= for report <- get_scheduled_reports() do %>
+                <tr class="border-b border-white/5">
+                  <td class="py-3 px-4 text-white">{report.name}</td>
+                  <td class="py-3 px-4 text-gray-300">{report.frequency}</td>
+                  <td class="py-3 px-4 text-gray-300">{report.recipients}</td>
+                  <td class="py-3 px-4 text-gray-300">{report.next_run}</td>
+                  <td class="py-3 px-4">
+                    <span class={"px-2 py-1 text-xs font-medium rounded #{get_report_status_color(report.status)}"}>
+                      {report.status}
+                    </span>
+                  </td>
+                  <td class="py-3 px-4">
+                    <button class="text-blue-400 hover:text-blue-300 text-sm mr-3">Edit</button>
+                    <button class="text-red-400 hover:text-red-300 text-sm">Delete</button>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+    <!-- Export Options -->
+      <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Export Options</h3>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <button class="flex flex-col items-center p-4 bg-white/[0.02] rounded-lg border border-white/5 hover:bg-white/[0.05] transition-colors">
+            <svg class="w-8 h-8 text-red-400 mb-2" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8.267 14.68c-.184 0-.308.018-.372.036v1.178c.076.018.171.018.283.018.188 0 .308-.018.372-.036.064-.018.125-.072.125-.18.001-.125-.08-.2-.216-.2-.092 0-.17.018-.192.018v-.834zm3.383.219c-.13 0-.216.036-.265.08-.064.062-.08.133-.08.199v.001c0 .132.016.198.08.256.065.062.134.098.265.098.13 0 .216-.036.265-.098.064-.058.08-.124.08-.256v-.001c0-.066-.016-.137-.08-.199-.049-.044-.135-.08-.265-.08zm-.095-8.999c-.46 0-.92.08-1.36.239-.735.265-1.39.724-1.903 1.333-.513.609-.838 1.34-.947 2.12-.069.494-.044.999.074 1.479.118.48.325.926.605 1.314.28.388.628.719 1.02.973.392.254.828.431 1.283.522.455.091.924.095 1.386.012.462-.083.91-.257 1.315-.51.405-.253.764-.584 1.062-.977.298-.393.533-.838.69-1.31.157-.472.234-.97.227-1.468-.007-.498-.099-.992-.271-1.456-.172-.464-.427-.892-.75-1.263-.323-.371-.709-.679-1.135-.908-.426-.229-.89-.364-1.366-.39-.238-.013-.478 0-.716.026-.24.025-.478.074-.714.148z" />
+            </svg>
+            <span class="text-white text-sm">Export PDF</span>
+          </button>
+
+          <button class="flex flex-col items-center p-4 bg-white/[0.02] rounded-lg border border-white/5 hover:bg-white/[0.05] transition-colors">
+            <svg class="w-8 h-8 text-green-400 mb-2" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z" />
+            </svg>
+            <span class="text-white text-sm">Export Excel</span>
+          </button>
+
+          <button class="flex flex-col items-center p-4 bg-white/[0.02] rounded-lg border border-white/5 hover:bg-white/[0.05] transition-colors">
+            <svg class="w-8 h-8 text-blue-400 mb-2" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z" />
+            </svg>
+            <span class="text-white text-sm">Export CSV</span>
+          </button>
+
+          <button class="flex flex-col items-center p-4 bg-white/[0.02] rounded-lg border border-white/5 hover:bg-white/[0.05] transition-colors">
+            <svg class="w-8 h-8 text-purple-400 mb-2" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M5,3C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19H5V5H12V3H5M17.78,4C17.61,4 17.43,4.07 17.3,4.2L16.08,5.41L18.58,7.91L19.8,6.7C20.06,6.44 20.06,6 19.8,5.75L18.25,4.2C18.12,4.07 17.95,4 17.78,4M15.37,6.12L8,13.5V16H10.5L17.87,8.62L15.37,6.12Z" />
+            </svg>
+            <span class="text-white text-sm">Custom Format</span>
+          </button>
+        </div>
+      </div>
     </div>
     """
   end

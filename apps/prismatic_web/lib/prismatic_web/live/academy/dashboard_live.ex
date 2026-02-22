@@ -12,6 +12,8 @@ defmodule PrismaticWeb.Academy.DashboardLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.AcademyComponents
+
   @impl true
   def mount(_params, _session, socket) do
     # Load all data
@@ -34,8 +36,11 @@ defmodule PrismaticWeb.Academy.DashboardLive do
       |> assign(:per_page, 12)
       |> assign(:view_mode, "grid")
       |> assign(:filters_expanded, false)
+      |> assign(:show_interconnections, true)
+      |> assign(:interconnections, %{})
       |> load_dashboard_data()
       |> load_filtered_cases()
+      |> load_interconnections()
 
     {:ok, socket}
   end
@@ -43,7 +48,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-950 min-h-screen">
+    <div class="p-6 bg-gray-950 min-h-screen" x-data="academyDashboard()" x-init="loadInterconnections()">
       <!-- Breadcrumb -->
       <nav class="flex mb-4" aria-label="Breadcrumb">
         <ol class="inline-flex items-center space-x-1 md:space-x-3">
@@ -63,25 +68,116 @@ defmodule PrismaticWeb.Academy.DashboardLive do
           </li>
         </ol>
       </nav>
-      <!-- Header -->
+      <!-- Header with Interconnections -->
       <div class="mb-8 flex justify-between items-start">
-        <div>
-          <h1 class="text-3xl font-bold text-white">
-            Prismatic Academy
-          </h1>
+        <div class="flex-1">
+          <div class="flex items-center gap-4 mb-2">
+            <h1 class="text-3xl font-bold text-white">
+              Prismatic Academy
+            </h1>
+            <!-- Interconnection Status -->
+            <div class="flex items-center gap-2 text-sm" x-show="interconnectionCount > 0">
+              <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.102m0-9.052a4 4 0 015.656 0l4 4a4 4 0 11-5.656 5.656L13 13"
+                >
+                </path>
+              </svg>
+              <span class="text-blue-300" x-text="`${interconnectionCount} interconnections`"></span>
+            </div>
+          </div>
           <p class="mt-2 text-gray-400">
             Interactive learning platform with evidence-based cases and real-world scenarios
           </p>
+          <!-- Learning Path Recommendations -->
+          <div class="mt-4" x-show="recommendedPath.length > 0">
+            <div class="flex items-center gap-2 text-sm">
+              <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                >
+                </path>
+              </svg>
+              <span class="text-green-300">Recommended learning path available</span>
+              <button
+                @click="showRecommendations = !showRecommendations"
+                class="text-blue-400 hover:text-blue-300 ml-2 text-xs"
+              >
+                <span x-text="showRecommendations ? 'Hide' : 'Show'"></span>
+              </button>
+            </div>
+            <!-- Recommended Path Display -->
+            <div
+              x-show="showRecommendations"
+              x-transition:enter="transition ease-out duration-200"
+              x-transition:enter-start="opacity-0 max-h-0"
+              x-transition:enter-end="opacity-100 max-h-32"
+              class="mt-3 p-3 bg-white/[0.03] rounded-lg border border-green-500/20"
+            >
+              <div class="flex flex-wrap gap-2">
+                <template x-for="(step, index) in recommendedPath.slice(0, 3)">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="px-2 py-1 text-xs bg-green-500/20 text-green-300 rounded-full"
+                      x-text="`${index + 1}. ${step.title}`"
+                    >
+                    </span>
+                    <svg
+                      x-show="index < recommendedPath.length - 1"
+                      class="w-3 h-3 text-gray-500"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
         </div>
-        <.link
-          navigate="/ide"
-          class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-900"
-        >
-          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-          </svg>
-          Launch IDE
-        </.link>
+        
+    <!-- Action Buttons -->
+        <div class="flex items-center gap-3">
+          <button
+            @click="toggleInterconnectionView()"
+            class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.05] rounded-lg hover:bg-white/[0.08] hover:text-white transition-colors"
+            title="Toggle interconnection view"
+          >
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+              >
+              </path>
+            </svg>
+            Connections
+          </button>
+
+          <.link
+            navigate="/labs"
+            class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-900"
+          >
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"
+              />
+            </svg>
+            Launch Labs
+          </.link>
+        </div>
       </div>
       <!-- Stats Grid -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
@@ -116,171 +212,59 @@ defmodule PrismaticWeb.Academy.DashboardLive do
           </div>
         </div>
       </div>
-      <!-- Cases Section with Advanced Controls -->
+      <!-- Interactive Topics Section -->
       <div class="mb-8">
-        <!-- Header with Search and Controls -->
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
-          <div class="flex-1">
-            <h2 class="text-lg font-semibold text-white mb-2">
-              Academy Cases
-            </h2>
-            <div class="flex items-center gap-4 text-sm text-gray-400">
-              <span>
-                Showing <%= if assigns[:filtered_cases] && assigns[:pagination] do %>
-                  <%= (@pagination.page - 1) * @pagination.per_page + 1 %>-<%= min(@pagination.page * @pagination.per_page, @pagination.total_count) %> of <%= @pagination.total_count %>
-                <% else %>
-                  <%= @stats.total_cases %>
-                <% end %> cases
-              </span>
-              <%= if has_any_filters?(assigns) do %>
-                <button
-                  phx-click="clear_filters"
-                  class="text-blue-400 hover:text-blue-300 transition-colors"
-                >
-                  Clear filters
-                </button>
+        <!-- Advanced Topic Filters -->
+        <.academy_filters
+          search_query={@search_query}
+          filters={build_filters(assigns)}
+          filter_options={@filter_options}
+          filters_expanded={@filters_expanded}
+          sort_by={@sort_by}
+          view_mode={@view_mode}
+        />
+        
+    <!-- Topic Statistics -->
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-4 text-sm text-gray-400">
+            <span>
+              Showing
+              <%= if assigns[:filtered_cases] && assigns[:pagination] do %>
+                {(@pagination.page - 1) * @pagination.per_page + 1}-{min(
+                  @pagination.page * @pagination.per_page,
+                  @pagination.total_count
+                )} of {@pagination.total_count}
+              <% else %>
+                {@stats.total_cases}
               <% end %>
-            </div>
-          </div>
-
-          <!-- Search Bar -->
-          <div class="flex-1 max-w-md">
-            <form phx-change="search" phx-submit="search">
-              <div class="relative">
-                <input
-                  type="text"
-                  name="search[query]"
-                  value={@search_query}
-                  placeholder="Search cases..."
-                  class="w-full pl-10 pr-4 py-2 bg-white/[0.05] border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-                <div class="absolute inset-y-0 left-0 flex items-center pl-3">
-                  <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-
-        <!-- Filter Controls -->
-        <div class="mb-6">
-          <div class="flex items-center justify-between mb-3">
-            <button
-              phx-click="toggle_filters"
-              class="flex items-center gap-2 text-gray-300 hover:text-white transition-colors"
-            >
-              <svg
-                class={"w-4 h-4 transition-transform #{if @filters_expanded, do: "rotate-90", else: ""}"}
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
+              topics
+            </span>
+            <%= if has_any_filters?(assigns) do %>
+              <button
+                phx-click="clear_filters"
+                class="text-blue-400 hover:text-blue-300 transition-colors"
               >
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
-              Filters
-            </button>
-
-            <!-- Sort and View Controls -->
-            <div class="flex items-center gap-4">
-              <!-- Sort Dropdown -->
-              <div class="relative">
-                <select
-                  phx-change="sort"
-                  name="field"
-                  class="appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 pr-8 text-white text-sm focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="">Default order</option>
-                  <option value="title" selected={@sort_by == "title"}>Title</option>
-                  <option value="difficulty" selected={@sort_by == "difficulty"}>Difficulty</option>
-                  <option value="duration" selected={@sort_by == "duration"}>Duration</option>
-                </select>
-                <div class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
-                  <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </div>
-              </div>
-
-              <!-- Per Page Selector -->
-              <div class="relative">
-                <select
-                  phx-change="change_per_page"
-                  name="per_page"
-                  class="appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 pr-8 text-white text-sm focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="12" selected={@per_page == 12}>12 per page</option>
-                  <option value="24" selected={@per_page == 24}>24 per page</option>
-                  <option value="48" selected={@per_page == 48}>48 per page</option>
-                </select>
-                <div class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
-                  <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </div>
-              </div>
+                Clear filters
+              </button>
+            <% end %>
+          </div>
+          
+    <!-- Interconnection Controls -->
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2">
+              <input
+                type="checkbox"
+                id="show_interconnections"
+                phx-click="toggle_interconnections"
+                checked={@show_interconnections}
+                class="rounded border-gray-600 text-blue-600 shadow-sm focus:border-blue-500 focus:ring-blue-500 bg-gray-700"
+              />
+              <label for="show_interconnections" class="text-sm text-gray-300">Show connections</label>
             </div>
           </div>
-
-          <!-- Expanded Filters -->
-          <%= if @filters_expanded do %>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-white/[0.02] rounded-lg">
-              <!-- Difficulty Filter -->
-              <div>
-                <label class="block text-sm font-medium text-gray-300 mb-2">Difficulty</label>
-                <select
-                  phx-change="filter_difficulty"
-                  name="difficulty"
-                  class="w-full appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="all" selected={@selected_difficulty == "all"}>All levels</option>
-                  <%= for difficulty <- @filter_options.difficulties do %>
-                    <option value={difficulty} selected={@selected_difficulty == difficulty}>
-                      <%= String.capitalize(difficulty) %>
-                    </option>
-                  <% end %>
-                </select>
-              </div>
-
-              <!-- Lab Type Filter -->
-              <div>
-                <label class="block text-sm font-medium text-gray-300 mb-2">Lab Type</label>
-                <select
-                  phx-change="filter_lab_type"
-                  name="lab_type"
-                  class="w-full appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="all" selected={@selected_lab_type == "all"}>All types</option>
-                  <%= for lab_type <- @filter_options.lab_types do %>
-                    <option value={lab_type} selected={@selected_lab_type == lab_type}>
-                      <%= String.capitalize(lab_type) %>
-                    </option>
-                  <% end %>
-                </select>
-              </div>
-
-              <!-- Duration Filter -->
-              <div>
-                <label class="block text-sm font-medium text-gray-300 mb-2">Duration</label>
-                <select
-                  phx-change="filter_duration"
-                  name="duration_range"
-                  class="w-full appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="all" selected={@selected_duration_range == "all"}>All durations</option>
-                  <%= for range <- @filter_options.duration_ranges do %>
-                    <option value={range.value} selected={@selected_duration_range == range.value}>
-                      <%= range.label %>
-                    </option>
-                  <% end %>
-                </select>
-              </div>
-            </div>
-          <% end %>
         </div>
-
-        <!-- Cases Grid -->
+        
+    <!-- Interactive Topic Grid with Alpine.js Integration -->
         <%= if assigns[:filtered_cases] && Enum.empty?(@filtered_cases) do %>
           <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
             <svg
@@ -388,13 +372,12 @@ defmodule PrismaticWeb.Academy.DashboardLive do
               </div>
             <% end %>
           </div>
-
-          <!-- Pagination -->
+          
+    <!-- Pagination -->
           <%= if assigns[:pagination] && @pagination.total_pages > 1 do %>
             <div class="flex items-center justify-between">
               <div class="text-sm text-gray-400">
-                Page <%= @pagination.page %> of <%= @pagination.total_pages %>
-                (<%= @pagination.total_count %> total cases)
+                Page {@pagination.page} of {@pagination.total_pages} ({@pagination.total_count} total cases)
               </div>
 
               <div class="flex items-center space-x-2">
@@ -415,14 +398,12 @@ defmodule PrismaticWeb.Academy.DashboardLive do
                     Previous
                   </button>
                 <% end %>
-
-                <!-- Page Numbers -->
+                
+    <!-- Page Numbers -->
                 <%= for page_num <- max(1, @pagination.page - 2)..min(@pagination.total_pages, @pagination.page + 2) do %>
                   <%= if page_num == @pagination.page do %>
-                    <button
-                      class="px-3 py-2 text-sm font-medium text-white bg-blue-600 border border-blue-600 rounded-lg"
-                    >
-                      <%= page_num %>
+                    <button class="px-3 py-2 text-sm font-medium text-white bg-blue-600 border border-blue-600 rounded-lg">
+                      {page_num}
                     </button>
                   <% else %>
                     <button
@@ -430,12 +411,12 @@ defmodule PrismaticWeb.Academy.DashboardLive do
                       phx-value-page={page_num}
                       class="px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.05] border border-gray-700 rounded-lg hover:bg-white/[0.08] hover:text-white transition-colors"
                     >
-                      <%= page_num %>
+                      {page_num}
                     </button>
                   <% end %>
                 <% end %>
-
-                <!-- Next Page -->
+                
+    <!-- Next Page -->
                 <%= if @pagination.has_next do %>
                   <button
                     phx-click="paginate"
@@ -560,7 +541,8 @@ defmodule PrismaticWeb.Academy.DashboardLive do
     socket =
       socket
       |> assign(:search_query, query)
-      |> assign(:page, 1)  # Reset to first page
+      # Reset to first page
+      |> assign(:page, 1)
       |> load_filtered_cases()
 
     {:noreply, socket}
@@ -571,7 +553,8 @@ defmodule PrismaticWeb.Academy.DashboardLive do
     socket =
       socket
       |> assign(:selected_difficulty, difficulty)
-      |> assign(:page, 1)  # Reset to first page
+      # Reset to first page
+      |> assign(:page, 1)
       |> load_filtered_cases()
 
     {:noreply, socket}
@@ -582,7 +565,8 @@ defmodule PrismaticWeb.Academy.DashboardLive do
     socket =
       socket
       |> assign(:selected_lab_type, lab_type)
-      |> assign(:page, 1)  # Reset to first page
+      # Reset to first page
+      |> assign(:page, 1)
       |> load_filtered_cases()
 
     {:noreply, socket}
@@ -593,7 +577,8 @@ defmodule PrismaticWeb.Academy.DashboardLive do
     socket =
       socket
       |> assign(:selected_duration_range, duration_range)
-      |> assign(:page, 1)  # Reset to first page
+      # Reset to first page
+      |> assign(:page, 1)
       |> load_filtered_cases()
 
     {:noreply, socket}
@@ -632,7 +617,8 @@ defmodule PrismaticWeb.Academy.DashboardLive do
       socket
       |> assign(:sort_by, sort_by)
       |> assign(:sort_order, sort_order)
-      |> assign(:page, 1)  # Reset to first page
+      # Reset to first page
+      |> assign(:page, 1)
       |> load_filtered_cases()
 
     {:noreply, socket}
@@ -657,7 +643,8 @@ defmodule PrismaticWeb.Academy.DashboardLive do
     socket =
       socket
       |> assign(:per_page, per_page)
-      |> assign(:page, 1)  # Reset to first page
+      # Reset to first page
+      |> assign(:page, 1)
       |> load_filtered_cases()
 
     {:noreply, socket}
@@ -666,6 +653,35 @@ defmodule PrismaticWeb.Academy.DashboardLive do
   @impl true
   def handle_event("change_view_mode", %{"mode" => mode}, socket) do
     {:noreply, assign(socket, :view_mode, mode)}
+  end
+
+  @impl true
+  def handle_event("toggle_interconnections", _params, socket) do
+    {:noreply, assign(socket, :show_interconnections, !socket.assigns.show_interconnections)}
+  end
+
+  @impl true
+  def handle_event("filter_category", %{"category" => category}, socket) do
+    socket =
+      socket
+      |> assign(:selected_category, category)
+      # Reset to first page
+      |> assign(:page, 1)
+      |> load_filtered_cases()
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("clear_search", _params, socket) do
+    socket =
+      socket
+      |> assign(:search_query, "")
+      # Reset to first page
+      |> assign(:page, 1)
+      |> load_filtered_cases()
+
+    {:noreply, socket}
   end
 
   # Helper functions
@@ -692,7 +708,14 @@ defmodule PrismaticWeb.Academy.DashboardLive do
       {:error, _reason} ->
         socket
         |> assign(:filtered_cases, [])
-        |> assign(:pagination, %{page: 1, per_page: 12, total_count: 0, total_pages: 1, has_next: false, has_prev: false})
+        |> assign(:pagination, %{
+          page: 1,
+          per_page: 12,
+          total_count: 0,
+          total_pages: 1,
+          has_next: false,
+          has_prev: false
+        })
     end
   end
 
@@ -848,4 +871,35 @@ defmodule PrismaticWeb.Academy.DashboardLive do
   end
 
   defp get_in_safe(_data, _keys, default), do: default
+
+  # New helper functions for Academy Components integration
+
+  defp load_interconnections(socket) do
+    # Load interconnections from InterconnectionEngine
+    case PrismaticAcademy.InterconnectionEngine.get_recommendations(nil, %{}) do
+      {:ok, recommendations} ->
+        interconnections = %{
+          total_count: length(recommendations),
+          recommendations: recommendations,
+          related_topics: [],
+          labs: [],
+          glossary: []
+        }
+
+        assign(socket, :interconnections, interconnections)
+
+      {:error, _reason} ->
+        assign(socket, :interconnections, %{})
+    end
+  end
+
+  defp build_filters(assigns) do
+    %{
+      search: assigns[:search_query] || "",
+      category: assigns[:selected_category] || "all",
+      difficulty: assigns[:selected_difficulty] || "all",
+      duration_range: assigns[:selected_duration_range] || "all",
+      tags: assigns[:selected_tags] || []
+    }
+  end
 end

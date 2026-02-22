@@ -118,7 +118,6 @@ defmodule PrismaticAcademy.Topics.OSINTSignalSynthesis do
           "confidence_tracker"
         ]
       },
-
       signal_identification: %{
         title: "Signal Identification & Classification",
         content: """
@@ -148,7 +147,6 @@ defmodule PrismaticAcademy.Topics.OSINTSignalSynthesis do
           "quality_assessment_matrix"
         ]
       },
-
       conflict_analysis: %{
         title: "Conflict Analysis & Resolution",
         content: """
@@ -182,7 +180,6 @@ defmodule PrismaticAcademy.Topics.OSINTSignalSynthesis do
           "reliability_weighting_tool"
         ]
       },
-
       synthesis_methodology: %{
         title: "Intelligence Synthesis Methodology",
         content: """
@@ -216,7 +213,6 @@ defmodule PrismaticAcademy.Topics.OSINTSignalSynthesis do
           "methodology_documenter"
         ]
       },
-
       confidence_assessment: %{
         title: "Confidence Tracking & Uncertainty Management",
         content: """
@@ -247,7 +243,6 @@ defmodule PrismaticAcademy.Topics.OSINTSignalSynthesis do
           "confidence_justification_tool"
         ]
       },
-
       practical_exercises: %{
         title: "Hands-On Intelligence Synthesis",
         content: """
@@ -375,10 +370,26 @@ defmodule PrismaticAcademy.Topics.OSINTSignalSynthesis do
         title: "Synthesis Methodology Evaluation",
         type: "rubric",
         criteria: [
-          %{aspect: "source_evaluation", weight: 0.25, levels: ["novice", "proficient", "expert"]},
-          %{aspect: "conflict_resolution", weight: 0.25, levels: ["novice", "proficient", "expert"]},
-          %{aspect: "confidence_tracking", weight: 0.25, levels: ["novice", "proficient", "expert"]},
-          %{aspect: "documentation_quality", weight: 0.25, levels: ["novice", "proficient", "expert"]}
+          %{
+            aspect: "source_evaluation",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          },
+          %{
+            aspect: "conflict_resolution",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          },
+          %{
+            aspect: "confidence_tracking",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          },
+          %{
+            aspect: "documentation_quality",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          }
         ]
       },
       %{

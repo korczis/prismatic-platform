@@ -195,15 +195,32 @@ defmodule PrismaticAcademy.Topic do
   """
   def matches_filters?(topic_config, filters) do
     Enum.all?(filters, fn
-      {:category, :all} -> true
-      {:category, category} -> topic_config.category == category
-      {:difficulty, :all} -> true
-      {:difficulty, difficulty} -> topic_config.difficulty == difficulty
-      {:duration_range, :all} -> true
-      {:duration_range, :short} -> topic_config.estimated_duration < 60
-      {:duration_range, :medium} -> topic_config.estimated_duration >= 60 and topic_config.estimated_duration <= 120
-      {:duration_range, :long} -> topic_config.estimated_duration > 120
-      {_key, _value} -> true
+      {:category, :all} ->
+        true
+
+      {:category, category} ->
+        topic_config.category == category
+
+      {:difficulty, :all} ->
+        true
+
+      {:difficulty, difficulty} ->
+        topic_config.difficulty == difficulty
+
+      {:duration_range, :all} ->
+        true
+
+      {:duration_range, :short} ->
+        topic_config.estimated_duration < 60
+
+      {:duration_range, :medium} ->
+        topic_config.estimated_duration >= 60 and topic_config.estimated_duration <= 120
+
+      {:duration_range, :long} ->
+        topic_config.estimated_duration > 120
+
+      {_key, _value} ->
+        true
     end)
   end
 
@@ -213,11 +230,20 @@ defmodule PrismaticAcademy.Topic do
   def sort_topics(topics, sort_by, sort_order) do
     sorted =
       case sort_by do
-        :title -> Enum.sort_by(topics, fn {_module, config} -> config.title end)
-        :difficulty -> Enum.sort_by(topics, fn {_module, config} -> difficulty_order(config.difficulty) end)
-        :duration -> Enum.sort_by(topics, fn {_module, config} -> config.estimated_duration end)
-        :category -> Enum.sort_by(topics, fn {_module, config} -> Atom.to_string(config.category) end)
-        _ -> topics
+        :title ->
+          Enum.sort_by(topics, fn {_module, config} -> config.title end)
+
+        :difficulty ->
+          Enum.sort_by(topics, fn {_module, config} -> difficulty_order(config.difficulty) end)
+
+        :duration ->
+          Enum.sort_by(topics, fn {_module, config} -> config.estimated_duration end)
+
+        :category ->
+          Enum.sort_by(topics, fn {_module, config} -> Atom.to_string(config.category) end)
+
+        _ ->
+          topics
       end
 
     case sort_order do

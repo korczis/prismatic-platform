@@ -406,6 +406,7 @@ defmodule PrismaticAcademy.TopicRegistry do
 
   defp apply_duration_filter(topics, nil), do: topics
   defp apply_duration_filter(topics, :all), do: topics
+
   defp apply_duration_filter(topics, :short) do
     Enum.filter(topics, fn {_module, config} -> config.estimated_duration < 60 end)
   end
@@ -420,7 +421,12 @@ defmodule PrismaticAcademy.TopicRegistry do
     Enum.filter(topics, fn {_module, config} -> config.estimated_duration > 120 end)
   end
 
-  defp apply_pagination(topics, %{page: page, per_page: per_page, sort_by: sort_by, sort_order: sort_order}) do
+  defp apply_pagination(topics, %{
+         page: page,
+         per_page: per_page,
+         sort_by: sort_by,
+         sort_order: sort_order
+       }) do
     # Apply sorting
     sorted_topics = Topic.sort_topics(topics, sort_by, sort_order)
 

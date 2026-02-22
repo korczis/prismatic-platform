@@ -10,6 +10,8 @@ defmodule PrismaticAcademy.Application do
     children = [
       # High-performance topic registry (ETS-based)
       PrismaticAcademy.TopicRegistry,
+      # Interconnection engine for semantic linking
+      PrismaticAcademy.InterconnectionEngine,
       # Academy case registry (legacy support)
       {Registry, keys: :unique, name: PrismaticAcademy.CaseRegistry},
       # Academy progress tracker

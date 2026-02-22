@@ -307,23 +307,18 @@ defmodule PrismaticWeb.IdeLive.Inspector do
         agent
 
       {:error, :not_found} ->
-        # Fallback to mock data for development
-        require Logger
+        # Attempt to load from database schema if registry lookup fails
+        case load_agent_from_database(agent_id) do
+          {:ok, agent} ->
+            agent
 
-        Logger.debug("Agent #{agent_id} not found in registry, using mock data")
-
-        %{
-          id: agent_id,
-          name: "Claude Sonnet (Mock)",
-          provider: "anthropic",
-          model: "claude-3-sonnet-20240229",
-          temperature: 0.7,
-          max_tokens: 4000,
-          system_prompt_id: "prompt-investigation",
-          active: true,
-          created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-          source: :mock
-        }
+          {:error, :not_found} ->
+            # Create placeholder agent in database for tracking
+            case create_placeholder_agent(agent_id) do
+              {:ok, agent} -> agent
+              {:error, _reason} -> get_error_agent(agent_id)
+            end
+        end
     end
   rescue
     error ->
@@ -382,17 +377,14 @@ defmodule PrismaticWeb.IdeLive.Inspector do
         conversation_data
 
       {:error, :not_found} ->
-        Logger.debug("Conversation #{conversation_id} not found, using mock data")
-
+        # Conversation not found - return error state instead of mock
         %{
           id: conversation_id,
-          title: "Investigation Task #1 (Mock)",
-          status: "active",
-          agent_ref: "agent-1",
-          thread_count: 2,
-          turn_count: 8,
-          created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-          source: :mock
+          title: "Conversation Not Found",
+          status: "not_found",
+          error: :not_found,
+          source: :error,
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }
     end
   rescue
@@ -459,16 +451,14 @@ defmodule PrismaticWeb.IdeLive.Inspector do
         thread_data
 
       {:error, :not_found} ->
-        Logger.debug("Thread #{thread_id} not found, using mock data")
-
+        # Thread not found - return error state instead of mock
         %{
           id: thread_id,
-          topic: "Main Discussion (Mock)",
-          status: "active",
-          conversation_id: "conversation-1",
-          turn_count: 5,
-          created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-          source: :mock
+          topic: "Thread Not Found",
+          status: "not_found",
+          error: :not_found,
+          source: :error,
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }
     end
   rescue
@@ -522,20 +512,14 @@ defmodule PrismaticWeb.IdeLive.Inspector do
         turn_data
 
       {:error, :not_found} ->
-        Logger.debug("Turn #{turn_id} not found, using mock data")
-
+        # Turn not found - return error state instead of mock
         %{
           id: turn_id,
-          role: "assistant",
-          content: "Based on the investigation framework... (Mock)",
-          thread_id: "thread-1",
-          provider: "anthropic",
-          model: "claude-3-sonnet-20240229",
-          tokens_used: 1500,
-          latency_ms: 1200,
-          cost: 0.045,
-          created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-          source: :mock
+          role: "error",
+          content: "Turn Not Found",
+          error: :not_found,
+          source: :error,
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }
     end
   rescue
@@ -593,17 +577,13 @@ defmodule PrismaticWeb.IdeLive.Inspector do
       {:error, :not_found} ->
         require Logger
 
-        Logger.debug("Prompt #{prompt_id} not found in library, using mock data")
-
+        # Prompt not found - return error state instead of mock
         %{
           id: prompt_id,
-          slug: "investigation-framework",
-          name: "Investigation Framework (Mock)",
-          latest_version: "1.2.0",
-          versions: ["1.2.0", "1.1.0", "1.0.0"],
-          tags: ["investigation", "framework"],
-          created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-          source: :mock
+          name: "Prompt Not Found",
+          error: :not_found,
+          source: :error,
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }
     end
   rescue
@@ -656,23 +636,14 @@ defmodule PrismaticWeb.IdeLive.Inspector do
       {:error, :not_found} ->
         require Logger
 
-        Logger.debug("Prompt version #{version_id} not found, using mock data")
-
+        # Prompt version not found - return error state instead of mock
         %{
           id: version_id,
-          prompt_id: "prompt-investigation",
-          semver: "1.2.0",
-          front_matter: %{
-            title: "Investigation Framework (Mock)",
-            author: "admin",
-            tags: ["investigation", "framework"],
-            temperature: 0.7
-          },
-          body:
-            "You are an expert investigator. Follow this systematic approach:\n\n1. **Gather Information**\n   - What is the core question?\n   - What evidence is available?\n\n2. **Analyze Patterns**\n   - Look for connections\n   - Identify inconsistencies\n\n3. **Form Hypotheses**\n   - What are the most likely explanations?\n   - What can be tested?\n\n4. **Draw Conclusions**\n   - Summarize findings\n   - Note limitations",
-          author: "admin",
-          created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-          source: :mock
+          prompt_id: "unknown",
+          body: "Prompt Version Not Found",
+          error: :not_found,
+          source: :error,
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }
     end
   rescue
@@ -844,20 +815,56 @@ defmodule PrismaticWeb.IdeLive.Inspector do
     %{incoming: incoming, outgoing: outgoing}
   end
 
-  defp load_thread_relations(_thread_id) do
-    # Query thread relationships
-    # Thread schema implementation deferred - using mock data for now
-    %{
-      incoming: [
-        %{
-          type: "part_of",
-          from: "conversation-parent",
-          label: "Part of conversation",
-          created_at: DateTime.truncate(DateTime.utc_now(), :second)
-        }
-      ],
-      outgoing: []
-    }
+  defp load_thread_relations(thread_id) do
+    # Query thread relationships from database
+    case load_thread_from_db(thread_id) do
+      {:ok, thread_data} ->
+        incoming = [
+          %{
+            type: "part_of",
+            from: Map.get(thread_data, :conversation_id, "unknown"),
+            label: "Part of conversation",
+            created_at: Map.get(thread_data, :created_at, DateTime.utc_now())
+          }
+        ]
+
+        # Query for turns that belong to this thread
+        outgoing =
+          case query_thread_turns(thread_id) do
+            {:ok, turns} ->
+              Enum.map(turns, fn turn ->
+                %{
+                  type: "contains",
+                  to: turn.id,
+                  label: "Turn: #{String.slice(turn.content || "Empty", 0, 50)}...",
+                  created_at: turn.created_at
+                }
+              end)
+
+            _ ->
+              []
+          end
+
+        %{incoming: incoming, outgoing: outgoing}
+
+      {:error, _} ->
+        # Thread not found - return empty relationships
+        %{incoming: [], outgoing: []}
+    end
+  end
+
+  # Helper: Query turns for a thread
+  defp query_thread_turns(thread_id) do
+    turns =
+      Repo.all(
+        from(turn in LlmTurns, where: turn.thread_id == ^thread_id, order_by: [asc: turn.inserted_at], limit: 10)
+      )
+
+    {:ok, turns}
+  rescue
+    error ->
+      Logger.error("Failed to query thread turns: #{inspect(error)}")
+      {:error, :query_failed}
   end
 
   defp load_agent_relations(agent_id) do
@@ -1091,10 +1098,59 @@ defmodule PrismaticWeb.IdeLive.Inspector do
           {:error, :not_found}
         end
 
+      "thread" ->
+        thread = Repo.get(LlmThreads, entity_id)
+
+        if thread do
+          # Map field to actual thread column
+          mapped_field = map_field_to_column(:thread, field)
+          changes = %{mapped_field => value}
+
+          thread
+          |> LlmThreads.changeset(changes)
+          |> Repo.update()
+        else
+          {:error, :not_found}
+        end
+
+      "turn" ->
+        turn = Repo.get(LlmTurns, entity_id)
+
+        if turn do
+          # Map field to actual turn column
+          mapped_field = map_field_to_column(:turn, field)
+          changes = %{mapped_field => value}
+
+          turn
+          |> LlmTurns.changeset(changes)
+          |> Repo.update()
+        else
+          {:error, :not_found}
+        end
+
+      "prompt" ->
+        # Update in prompt library
+        case update_prompt_in_library(entity_id, field, value) do
+          {:ok, updated_prompt} ->
+            {:ok, updated_prompt}
+
+          {:error, reason} ->
+            {:error, reason}
+        end
+
+      "prompt_version" ->
+        # Update specific prompt version
+        case update_prompt_version_in_library(entity_id, field, value) do
+          {:ok, updated_version} ->
+            {:ok, updated_version}
+
+          {:error, reason} ->
+            {:error, reason}
+        end
+
       _ ->
-        # For other entity types, just return success with mock data
-        Logger.warning("Property update for #{entity_type} not implemented, using mock response")
-        {:ok, Map.put(%{id: entity_id}, field, value)}
+        Logger.error("Property update for #{entity_type} not supported")
+        {:error, :unsupported_entity_type}
     end
   rescue
     error ->
@@ -1128,5 +1184,149 @@ defmodule PrismaticWeb.IdeLive.Inspector do
         Logger.error("Error inserting prompt into agent: #{inspect(error)}")
         {:error, :insertion_failed}
     end
+  end
+
+  # Helper: Map UI field names to database column names
+  defp map_field_to_column(:thread, "topic"), do: :topic
+  defp map_field_to_column(:thread, "summary"), do: :summary
+  defp map_field_to_column(:thread, "status"), do: :status
+  defp map_field_to_column(:thread, "order_idx"), do: :order_idx
+  defp map_field_to_column(:turn, "content"), do: :content
+  defp map_field_to_column(:turn, "role"), do: :role
+  defp map_field_to_column(:turn, "model"), do: :model
+  defp map_field_to_column(:turn, "provider"), do: :provider
+  defp map_field_to_column(_entity_type, field), do: String.to_atom(field)
+
+  # Helper: Update prompt in library
+  defp update_prompt_in_library(prompt_id, field, value) do
+    if Code.ensure_loaded?(Prismatic.Prompts) and
+         function_exported?(Prismatic.Prompts, :update, 2) do
+      case Prismatic.Prompts.update(prompt_id, %{field => value}) do
+        {:ok, prompt} -> {:ok, prompt}
+        {:error, reason} -> {:error, reason}
+      end
+    else
+      # Create local updates table if needed
+      update_via_local_storage(:prompt, prompt_id, field, value)
+    end
+  end
+
+  # Helper: Update prompt version in library
+  defp update_prompt_version_in_library(version_id, field, value) do
+    if Code.ensure_loaded?(Prismatic.Prompts) and
+         function_exported?(Prismatic.Prompts, :update_version, 2) do
+      case Prismatic.Prompts.update_version(version_id, %{field => value}) do
+        {:ok, version} -> {:ok, version}
+        {:error, reason} -> {:error, reason}
+      end
+    else
+      # Create local updates table if needed
+      update_via_local_storage(:prompt_version, version_id, field, value)
+    end
+  end
+
+  # Helper: Load agent from database schema
+  defp load_agent_from_database(agent_id) do
+    alias PrismaticWeb.Schemas.LlmAgents
+
+    case Repo.get(LlmAgents, agent_id) do
+      nil ->
+        {:error, :not_found}
+
+      agent ->
+        {:ok,
+         %{
+           id: agent.id,
+           name: agent.name || "Unknown Agent",
+           provider: agent.provider || "unknown",
+           model: agent.model || "unknown",
+           temperature: agent.temperature || 0.7,
+           max_tokens: agent.max_tokens || 4000,
+           system_prompt_id: agent.system_prompt_id,
+           active: agent.active,
+           created_at: DateTime.to_iso8601(agent.inserted_at),
+           updated_at: DateTime.to_iso8601(agent.updated_at),
+           source: :database
+         }}
+    end
+  rescue
+    error ->
+      Logger.error("Database agent lookup failed: #{inspect(error)}")
+      {:error, :database_error}
+  end
+
+  # Helper: Create placeholder agent in database
+  defp create_placeholder_agent(agent_id) do
+    alias PrismaticWeb.Schemas.LlmAgents
+
+    attrs = %{
+      id: agent_id,
+      name: "Unregistered Agent",
+      provider: "unknown",
+      model: "unknown",
+      temperature: 0.7,
+      max_tokens: 4000,
+      active: false,
+      system_prompt: "This agent was auto-created during inspection.",
+      inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+      updated_at: DateTime.truncate(DateTime.utc_now(), :second)
+    }
+
+    case Repo.insert(LlmAgents.changeset(%LlmAgents{}, attrs)) do
+      {:ok, agent} ->
+        {:ok,
+         %{
+           id: agent.id,
+           name: agent.name,
+           provider: agent.provider,
+           model: agent.model,
+           temperature: agent.temperature,
+           max_tokens: agent.max_tokens,
+           active: agent.active,
+           created_at: DateTime.to_iso8601(agent.inserted_at),
+           source: :created_placeholder
+         }}
+
+      {:error, changeset} ->
+        Logger.error("Failed to create placeholder agent: #{inspect(changeset.errors)}")
+        {:error, :creation_failed}
+    end
+  rescue
+    error ->
+      Logger.error("Placeholder agent creation error: #{inspect(error)}")
+      {:error, :creation_error}
+  end
+
+  # Helper: Get error state agent
+  defp get_error_agent(agent_id) do
+    %{
+      id: agent_id,
+      name: "Agent Load Failed",
+      provider: "error",
+      model: "error",
+      error: :complete_load_failure,
+      source: :error,
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+    }
+  end
+
+  # Helper: Local storage fallback for prompt updates
+  defp update_via_local_storage(entity_type, entity_id, field, value) do
+    # Create ETS table for storing prompt updates if not exists
+    table_name = String.to_atom("#{entity_type}_updates")
+
+    if :ets.whereis(table_name) == :undefined do
+      :ets.new(table_name, [:set, :public, :named_table])
+    end
+
+    # Store the update
+    :ets.insert(table_name, {entity_id, field, value, DateTime.utc_now()})
+
+    # Return updated entity structure
+    {:ok, %{field => value, id: entity_id, updated_at: DateTime.utc_now()}}
+  rescue
+    error ->
+      Logger.error("Local storage update failed: #{inspect(error)}")
+      {:error, :storage_failed}
   end
 end

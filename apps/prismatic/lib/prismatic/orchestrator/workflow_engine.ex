@@ -205,6 +205,141 @@ defmodule Prismatic.Orchestrator.WorkflowEngine do
     GenServer.call(__MODULE__, :get_metrics, 30_000)
   end
 
+  # === Session Management API (for WorkflowMonitorLive compatibility) ===
+
+  @doc """
+  Pause a running session (workflow).
+
+  Maps to workflow pause functionality. Sessions and workflows are treated
+  as equivalent in this context.
+
+  ## Parameters
+
+  - `session_id` - The ID of the session to pause (workflow ID)
+
+  ## Returns
+
+  - `:ok` - Session paused successfully
+  - `{:error, reason}` - Failed to pause session
+  """
+  @spec pause_session(String.t()) :: :ok | {:error, term()}
+  def pause_session(session_id) when is_binary(session_id) do
+    # For now, workflows don't have pause/resume, so we simulate it
+    case get_workflow(session_id) do
+      {:ok, workflow} when workflow.status == :running ->
+        # Mark workflow as paused in ETS
+        GenServer.call(__MODULE__, {:pause_workflow_session, session_id}, 30_000)
+
+      {:ok, _workflow} ->
+        {:error, :not_running}
+
+      {:error, :not_found} ->
+        {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Resume a paused session (workflow).
+
+  Maps to workflow resume functionality.
+
+  ## Parameters
+
+  - `session_id` - The ID of the session to resume (workflow ID)
+
+  ## Returns
+
+  - `:ok` - Session resumed successfully
+  - `{:error, reason}` - Failed to resume session
+  """
+  @spec resume_session(String.t()) :: :ok | {:error, term()}
+  def resume_session(session_id) when is_binary(session_id) do
+    case get_workflow(session_id) do
+      {:ok, workflow} when workflow.status == :paused ->
+        # Mark workflow as running in ETS
+        GenServer.call(__MODULE__, {:resume_workflow_session, session_id}, 30_000)
+
+      {:ok, _workflow} ->
+        {:error, :not_paused}
+
+      {:error, :not_found} ->
+        {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Cancel a session (workflow).
+
+  Maps directly to cancel_workflow/1.
+
+  ## Parameters
+
+  - `session_id` - The ID of the session to cancel (workflow ID)
+
+  ## Returns
+
+  - `:ok` - Session cancelled successfully
+  - `{:error, reason}` - Failed to cancel session
+  """
+  @spec cancel_session(String.t()) :: :ok | {:error, term()}
+  def cancel_session(session_id) when is_binary(session_id) do
+    cancel_workflow(session_id)
+  end
+
+  @doc """
+  Get session details.
+
+  Maps to get_workflow/1 but returns session-compatible data structure.
+
+  ## Parameters
+
+  - `session_id` - The ID of the session to retrieve
+
+  ## Returns
+
+  - `{:ok, session}` - Session retrieved successfully
+  - `{:error, :not_found}` - Session not found
+  """
+  @spec get_session(String.t()) :: {:ok, map()} | {:error, :not_found}
+  def get_session(session_id) when is_binary(session_id) do
+    case get_workflow(session_id) do
+      {:ok, workflow} ->
+        # Convert workflow to session format expected by WorkflowMonitorLive
+        session = workflow_to_session(workflow)
+        {:ok, session}
+
+      {:error, :not_found} ->
+        {:error, :not_found}
+    end
+  end
+
+  @doc """
+  List all active sessions.
+
+  Maps to list_workflows/1 with active status filter.
+
+  ## Returns
+
+  - `{:ok, sessions}` - List of active sessions
+  """
+  @spec list_active_sessions() :: {:ok, [map()]}
+  def list_active_sessions do
+    case list_workflows(status: :running) do
+      {:ok, workflows} ->
+        # Also include paused workflows as "active"
+        {:ok, paused_workflows} = list_workflows(status: :paused)
+        {:ok, pending_workflows} = list_workflows(status: :pending)
+
+        all_active = workflows ++ paused_workflows ++ pending_workflows
+        sessions = Enum.map(all_active, &workflow_to_session/1)
+
+        {:ok, sessions}
+
+      error ->
+        error
+    end
+  end
+
   # === Server Callbacks ===
 
   @impl GenServer
@@ -364,6 +499,72 @@ defmodule Prismatic.Orchestrator.WorkflowEngine do
     }
 
     {:reply, {:ok, metrics}, state}
+  end
+
+  @impl GenServer
+  def handle_call({:pause_workflow_session, workflow_id}, _from, state) do
+    case :ets.lookup(state.ets_table, workflow_id) do
+      [{^workflow_id, workflow, execution_state, submitted_at}] ->
+        if workflow.status == :running do
+          # Update workflow status to paused
+          {:ok, paused_workflow} = Workflow.update_status(workflow, :paused)
+
+          :ets.insert(
+            state.ets_table,
+            {workflow_id, paused_workflow, execution_state, submitted_at}
+          )
+
+          # Emit pause event
+          EventStreamingAdapter.write_event(
+            :workflow_paused,
+            workflow_id,
+            %{name: workflow.name}
+          )
+
+          Logger.info("Workflow session paused", workflow_id: workflow_id)
+          {:reply, :ok, state}
+        else
+          {:reply, {:error, :not_running}, state}
+        end
+
+      [] ->
+        {:reply, {:error, :not_found}, state}
+    end
+  end
+
+  @impl GenServer
+  def handle_call({:resume_workflow_session, workflow_id}, _from, state) do
+    case :ets.lookup(state.ets_table, workflow_id) do
+      [{^workflow_id, workflow, execution_state, submitted_at}] ->
+        if workflow.status == :paused do
+          # Update workflow status to running
+          {:ok, running_workflow} = Workflow.update_status(workflow, :running)
+
+          :ets.insert(
+            state.ets_table,
+            {workflow_id, running_workflow, execution_state, submitted_at}
+          )
+
+          # Emit resume event
+          EventStreamingAdapter.write_event(
+            :workflow_resumed,
+            workflow_id,
+            %{name: workflow.name}
+          )
+
+          Logger.info("Workflow session resumed", workflow_id: workflow_id)
+
+          # Restart execution asynchronously if needed
+          Task.start(fn -> execute_workflow(workflow_id, state.ets_table) end)
+
+          {:reply, :ok, state}
+        else
+          {:reply, {:error, :not_paused}, state}
+        end
+
+      [] ->
+        {:reply, {:error, :not_found}, state}
+    end
   end
 
   # === Private Execution Logic ===
@@ -690,4 +891,86 @@ defmodule Prismatic.Orchestrator.WorkflowEngine do
   @spec offset_results([Workflow.t()], non_neg_integer() | nil) :: [Workflow.t()]
   defp offset_results(workflows, nil), do: workflows
   defp offset_results(workflows, offset), do: Enum.drop(workflows, offset)
+
+  @doc false
+  @spec workflow_to_session(Workflow.t()) :: map()
+  defp workflow_to_session(workflow) do
+    # Convert workflow to session format expected by WorkflowMonitorLive
+    %{
+      id: workflow.id,
+      workflow_name: workflow.name || "Unnamed Workflow",
+      status: workflow.status,
+      progress: calculate_workflow_progress(workflow),
+      current_step: get_current_step_name(workflow),
+      started_at: workflow.created_at,
+      completed_at: get_workflow_completed_at(workflow),
+      created_at: workflow.created_at,
+      artifact_count: count_workflow_artifacts(workflow)
+    }
+  end
+
+  @spec calculate_workflow_progress(Workflow.t()) :: integer()
+  defp calculate_workflow_progress(workflow) do
+    case workflow.status do
+      :completed ->
+        100
+
+      :failed ->
+        0
+
+      :cancelled ->
+        0
+
+      :pending ->
+        0
+
+      :running ->
+        # Estimate progress based on step completion
+        total_steps = length(workflow.steps || [])
+
+        if total_steps > 0 do
+          # This is a simplified estimation
+          # In a real implementation, you'd track actual step completion
+          case workflow.status do
+            # Assume 50% when running
+            :running -> 50
+            _ -> 0
+          end
+        else
+          0
+        end
+
+      _ ->
+        0
+    end
+  end
+
+  @spec get_current_step_name(Workflow.t()) :: String.t() | nil
+  defp get_current_step_name(workflow) do
+    case workflow.status do
+      :running -> "Executing workflow steps..."
+      :pending -> "Waiting to start"
+      :paused -> "Workflow paused"
+      :completed -> "Completed"
+      :failed -> "Failed"
+      :cancelled -> "Cancelled"
+      _ -> nil
+    end
+  end
+
+  @spec get_workflow_completed_at(Workflow.t()) :: DateTime.t() | nil
+  defp get_workflow_completed_at(workflow) do
+    if workflow.status in [:completed, :failed, :cancelled] do
+      DateTime.utc_now() |> DateTime.truncate(:second)
+    else
+      nil
+    end
+  end
+
+  @spec count_workflow_artifacts(Workflow.t()) :: integer()
+  defp count_workflow_artifacts(_workflow) do
+    # This would need to be implemented based on how artifacts are tracked
+    # For now, return a placeholder value
+    0
+  end
 end
