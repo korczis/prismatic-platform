@@ -40,7 +40,7 @@ defmodule PrismaticWeb.Components.Navigation do
   attr :current_user, :map, default: nil
 
   @topbar_link_base "flex items-center gap-1.5 px-2.5 py-2 text-sm font-medium rounded-md transition-colors"
-  @topbar_link_active "text-white bg-white/10"
+  @topbar_link_active "text-white bg-indigo-600/20 ring-1 ring-indigo-500/30"
   @topbar_link_inactive "text-gray-400 hover:text-white hover:bg-white/5"
 
   @spec main_navbar(term()) :: term()
@@ -102,130 +102,130 @@ defmodule PrismaticWeb.Components.Navigation do
           </.link>
 
           <%!-- Primary Navigation Links - Desktop (lg+) --%>
-          <div class="hidden lg:flex items-center space-x-1">
+          <div class="hidden lg:flex items-center space-x-0.5">
             <.link
               navigate="/dd"
               class={topbar_link_classes(assigns, "/dd", [:dd, :due_diligence])}
             >
-              <.icon name="hero-document-magnifying-glass" class="w-4 h-4" />
+              <.icon name="hero-document-magnifying-glass" class="w-4 h-4 text-indigo-400" />
               <span>DD</span>
             </.link>
             <.link
               navigate="/osint"
               class={topbar_link_classes(assigns, "/osint", [:osint])}
             >
-              <.icon name="hero-eye" class="w-4 h-4" />
+              <.icon name="hero-eye" class="w-4 h-4 text-blue-400" />
               <span>OSINT</span>
             </.link>
             <.link
               navigate="/perimeter"
               class={topbar_link_classes(assigns, "/perimeter", [:perimeter, :perimeter_assets, :perimeter_compliance, :perimeter_easm])}
             >
-              <.icon name="hero-shield-check" class="w-4 h-4" />
+              <.icon name="hero-shield-check" class="w-4 h-4 text-emerald-400" />
               <span>Perimeter</span>
             </.link>
             <.link
               navigate="/labs"
               class={topbar_link_classes(assigns, "/labs", [:labs])}
             >
-              <.icon name="hero-beaker" class="w-4 h-4" />
+              <.icon name="hero-beaker" class="w-4 h-4 text-purple-400" />
               <span>Labs</span>
             </.link>
             <.link
               navigate="/mcp"
               class={topbar_link_classes(assigns, "/mcp", [:mcp])}
             >
-              <.icon name="hero-cpu-chip" class="w-4 h-4" />
+              <.icon name="hero-cpu-chip" class="w-4 h-4 text-cyan-400" />
               <span>MCP</span>
             </.link>
             <.link
               navigate="/ops/center"
               class={topbar_link_classes(assigns, "/ops/center", [:ops, :ops_center])}
             >
-              <.icon name="hero-cog-6-tooth" class="w-4 h-4" />
+              <.icon name="hero-cog-6-tooth" class="w-4 h-4 text-amber-400" />
               <span>Ops</span>
             </.link>
             <.link
               navigate="/health-dashboard"
               class={topbar_link_classes(assigns, "/health-dashboard", [:health_dashboard])}
             >
-              <.icon name="hero-heart" class="w-4 h-4" />
+              <.icon name="hero-heart" class="w-4 h-4 text-rose-400" />
               <span>Health</span>
             </.link>
             <.link
               navigate="/dashboard"
               class={topbar_link_classes(assigns, "/dashboard", [:dashboard])}
             >
-              <.icon name="hero-squares-2x2" class="w-4 h-4" />
+              <.icon name="hero-squares-2x2" class="w-4 h-4 text-sky-400" />
               <span>Apps</span>
             </.link>
           </div>
           <%!-- Condensed nav for medium screens (md to lg) --%>
-          <div class="hidden md:flex lg:hidden items-center space-x-1">
+          <div class="hidden md:flex lg:hidden items-center space-x-0.5">
             <.link
               navigate="/dd"
               class={topbar_link_classes(assigns, "/dd", [:dd, :due_diligence])}
             >
-              <.icon name="hero-document-magnifying-glass" class="w-4 h-4" />
+              <.icon name="hero-document-magnifying-glass" class="w-4 h-4 text-indigo-400" />
               <span>DD</span>
             </.link>
             <.link
               navigate="/osint"
               class={topbar_link_classes(assigns, "/osint", [:osint])}
             >
-              <.icon name="hero-eye" class="w-4 h-4" />
+              <.icon name="hero-eye" class="w-4 h-4 text-blue-400" />
               <span>OSINT</span>
             </.link>
             <.link
               navigate="/perimeter"
               class={topbar_link_classes(assigns, "/perimeter", [:perimeter, :perimeter_assets, :perimeter_compliance, :perimeter_easm])}
             >
-              <.icon name="hero-shield-check" class="w-4 h-4" />
+              <.icon name="hero-shield-check" class="w-4 h-4 text-emerald-400" />
               <span>Perimeter</span>
             </.link>
             <.link
               navigate="/labs"
               class={topbar_link_classes(assigns, "/labs", [:labs])}
             >
-              <.icon name="hero-beaker" class="w-4 h-4" />
+              <.icon name="hero-beaker" class="w-4 h-4 text-purple-400" />
               <span>Labs</span>
             </.link>
             <.link
               navigate="/dashboard"
               class={topbar_link_classes(assigns, "/dashboard", [:dashboard])}
             >
-              <.icon name="hero-squares-2x2" class="w-4 h-4" />
+              <.icon name="hero-squares-2x2" class="w-4 h-4 text-sky-400" />
               <span>Apps</span>
             </.link>
           </div>
-          <%!-- Mobile nav - icon-only essential links --%>
-          <div class="flex md:hidden items-center space-x-1">
+          <%!-- Mobile nav - colored icon-only essential links --%>
+          <div class="flex md:hidden items-center space-x-0.5">
             <.link
               navigate="/dd"
               class={topbar_link_classes(assigns, "/dd", [:dd, :due_diligence])}
             >
-              <.icon name="hero-document-magnifying-glass" class="w-4 h-4" />
+              <.icon name="hero-document-magnifying-glass" class="w-4 h-4 text-indigo-400" />
               <span class="sr-only">DD</span>
             </.link>
             <.link
               navigate="/osint"
               class={topbar_link_classes(assigns, "/osint", [:osint])}
             >
-              <.icon name="hero-eye" class="w-4 h-4" />
+              <.icon name="hero-eye" class="w-4 h-4 text-blue-400" />
               <span class="sr-only">OSINT</span>
             </.link>
             <.link
               navigate="/labs"
               class={topbar_link_classes(assigns, "/labs", [:labs])}
             >
-              <.icon name="hero-beaker" class="w-4 h-4" />
+              <.icon name="hero-beaker" class="w-4 h-4 text-purple-400" />
               <span class="sr-only">Labs</span>
             </.link>
             <.link
               navigate="/dashboard"
               class={topbar_link_classes(assigns, "/dashboard", [:dashboard])}
             >
-              <.icon name="hero-squares-2x2" class="w-4 h-4" />
+              <.icon name="hero-squares-2x2" class="w-4 h-4 text-sky-400" />
               <span class="sr-only">Apps</span>
             </.link>
           </div>
