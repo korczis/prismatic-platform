@@ -14,7 +14,6 @@ defmodule PrismaticWeb.Perimeter.SecurityRatingLive do
   """
   use PrismaticWeb, :live_view
 
-  alias PrismaticPerimeter
   require Logger
 
   @update_interval 60_000
@@ -133,11 +132,12 @@ defmodule PrismaticWeb.Perimeter.SecurityRatingLive do
 
   defp generate_fallback_rating(domain) do
     # Generate realistic fallback rating for demonstration
-    base_score = case String.length(domain) do
-      n when n < 10 -> 650
-      n when n < 15 -> 720
-      _ -> 780
-    end
+    base_score =
+      case String.length(domain) do
+        n when n < 10 -> 650
+        n when n < 15 -> 720
+        _ -> 780
+      end
 
     # Add some variation based on domain characteristics
     score_adjustment =
@@ -208,9 +208,11 @@ defmodule PrismaticWeb.Perimeter.SecurityRatingLive do
     # Generate 12 months of historical data
     now = DateTime.utc_now()
 
-    Enum.map(0..11, fn months_ago ->
+    0..11
+    |> Enum.map(fn months_ago ->
       date = DateTime.add(now, -months_ago * 30 * 24 * 3600, :second)
-      score = 720 + :rand.uniform(60) - 30  # Score around 720 ± 30
+      # Score around 720 ± 30
+      score = 720 + :rand.uniform(60) - 30
 
       %{
         date: date,
@@ -305,15 +307,16 @@ defmodule PrismaticWeb.Perimeter.SecurityRatingLive do
   end
 
   defp calculate_factor_score(base_score, factor) do
-    variance = case factor do
-      :network -> 20
-      :application -> 30
-      :patching -> 25
-      :dns_email -> 15
-      :ip_reputation -> 35
-      :ssl_tls -> 20
-      :endpoint -> 25
-    end
+    variance =
+      case factor do
+        :network -> 20
+        :application -> 30
+        :patching -> 25
+        :dns_email -> 15
+        :ip_reputation -> 35
+        :ssl_tls -> 20
+        :endpoint -> 25
+      end
 
     # Add some variation around the base score
     factor_score = base_score + (:rand.uniform(variance * 2) - variance)
@@ -366,7 +369,12 @@ defmodule PrismaticWeb.Perimeter.SecurityRatingLive do
                 class="inline-flex items-center px-4 py-2 border border-green-600 rounded-lg text-sm font-medium text-green-300 bg-green-500/10 hover:bg-green-500/20"
               >
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
+                  />
                 </svg>
                 Compliance
               </button>
@@ -376,7 +384,12 @@ defmodule PrismaticWeb.Perimeter.SecurityRatingLive do
                 class="inline-flex items-center px-4 py-2 border border-gray-600 rounded-lg text-sm font-medium text-gray-300 bg-gray-700 hover:bg-gray-600"
               >
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                  />
                 </svg>
                 Refresh
               </button>
@@ -409,15 +422,16 @@ defmodule PrismaticWeb.Perimeter.SecurityRatingLive do
 
                   <div class="border-t border-gray-700 pt-4 mt-4">
                     <div class="text-sm text-gray-300">
-                      Better than <span class="font-semibold text-white">{@rating.industry_percentile}%</span> of organizations
+                      Better than <span class="font-semibold text-white">{@rating.industry_percentile}%</span>
+                      of organizations
                     </div>
                     <div class="text-xs text-gray-400 mt-1">
                       Last updated: {Calendar.strftime(@rating.last_updated, "%Y-%m-%d %H:%M")}
                     </div>
                   </div>
                 </div>
-
-                <!-- Risk Factors -->
+                
+    <!-- Risk Factors -->
                 <div class="mt-8">
                   <h3 class="text-lg font-bold text-white mb-4">Risk Factor Breakdown</h3>
                   <div class="space-y-4">
@@ -437,8 +451,18 @@ defmodule PrismaticWeb.Perimeter.SecurityRatingLive do
                         <ul class="text-sm text-gray-300 space-y-1">
                           <%= for finding <- factor.findings do %>
                             <li class="flex items-start">
-                              <svg class="w-4 h-4 text-blue-400 mr-2 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                              <svg
+                                class="w-4 h-4 text-blue-400 mr-2 mt-0.5 flex-shrink-0"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  stroke-width="2"
+                                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                                />
                               </svg>
                               {finding}
                             </li>
@@ -449,8 +473,8 @@ defmodule PrismaticWeb.Perimeter.SecurityRatingLive do
                   </div>
                 </div>
               </div>
-
-              <!-- Sidebar -->
+              
+    <!-- Sidebar -->
               <div class="xl:col-span-2 space-y-6">
                 <!-- Industry Comparison -->
                 <div class="bg-gray-800 rounded-lg shadow-lg border border-gray-700 p-6">
@@ -472,8 +496,8 @@ defmodule PrismaticWeb.Perimeter.SecurityRatingLive do
                     </div>
                   </div>
                 </div>
-
-                <!-- Recommendations -->
+                
+    <!-- Recommendations -->
                 <div class="bg-gray-800 rounded-lg shadow-lg border border-gray-700 p-6">
                   <h3 class="text-lg font-bold text-white mb-4">Recommendations</h3>
                   <div class="space-y-3">
@@ -487,8 +511,8 @@ defmodule PrismaticWeb.Perimeter.SecurityRatingLive do
                     <% end %>
                   </div>
                 </div>
-
-                <!-- Compliance Status -->
+                
+    <!-- Compliance Status -->
                 <div class="bg-gray-800 rounded-lg shadow-lg border border-gray-700 p-6">
                   <h3 class="text-lg font-bold text-white mb-4">Compliance Status</h3>
                   <div class="space-y-4">
@@ -500,7 +524,11 @@ defmodule PrismaticWeb.Perimeter.SecurityRatingLive do
                         </span>
                       </div>
                       <div class="w-full bg-gray-700 rounded-full h-2">
-                        <div class="bg-green-600 h-2 rounded-full" style={"width: #{(@compliance_status.nis2.requirements_met / @compliance_status.nis2.total_requirements * 100)}%"}></div>
+                        <div
+                          class="bg-green-600 h-2 rounded-full"
+                          style={"width: #{(@compliance_status.nis2.requirements_met / @compliance_status.nis2.total_requirements * 100)}%"}
+                        >
+                        </div>
                       </div>
                     </div>
 
@@ -512,7 +540,11 @@ defmodule PrismaticWeb.Perimeter.SecurityRatingLive do
                         </span>
                       </div>
                       <div class="w-full bg-gray-700 rounded-full h-2">
-                        <div class="bg-yellow-600 h-2 rounded-full" style={"width: #{(@compliance_status.zkb.requirements_met / @compliance_status.zkb.total_requirements * 100)}%"}></div>
+                        <div
+                          class="bg-yellow-600 h-2 rounded-full"
+                          style={"width: #{(@compliance_status.zkb.requirements_met / @compliance_status.zkb.total_requirements * 100)}%"}
+                        >
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -522,7 +554,12 @@ defmodule PrismaticWeb.Perimeter.SecurityRatingLive do
           <% else %>
             <div class="text-center py-12">
               <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 12h6m-6-4h6m2 5.291A7.962 7.962 0 0112 15c-2.34 0-4.29-1.016-5.709-2.581" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9.172 16.172a4 4 0 015.656 0M9 12h6m-6-4h6m2 5.291A7.962 7.962 0 0112 15c-2.34 0-4.29-1.016-5.709-2.581"
+                />
               </svg>
               <h3 class="mt-2 text-sm font-medium text-white">Rating unavailable</h3>
               <p class="mt-1 text-sm text-gray-400">Unable to load security rating for this domain.</p>

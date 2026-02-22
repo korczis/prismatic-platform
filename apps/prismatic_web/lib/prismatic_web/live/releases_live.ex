@@ -92,7 +92,10 @@ defmodule PrismaticWeb.ReleasesLive do
         socket =
           socket
           |> assign(:version_analysis, analysis)
-          |> put_flash(:info, "Commit analysis completed. Suggested version: #{Map.get(analysis, :suggested_version, "unknown")}")
+          |> put_flash(
+            :info,
+            "Commit analysis completed. Suggested version: #{Map.get(analysis, :suggested_version, "unknown")}"
+          )
 
         {:noreply, socket}
 
@@ -294,7 +297,12 @@ defmodule PrismaticWeb.ReleasesLive do
               <div class="flex-shrink-0">
                 <div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center">
                   <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    />
                   </svg>
                 </div>
               </div>
@@ -305,11 +313,11 @@ defmodule PrismaticWeb.ReleasesLive do
                 </p>
               </div>
             </div>
-
-            <!-- Current Version Badge -->
+            
+    <!-- Current Version Badge -->
             <div class="flex items-center space-x-4">
               <div class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">
-                Current: v<%= @current_version || "..." %>
+                Current: v{@current_version || "..."}
               </div>
               <.button
                 phx-click="refresh-data"
@@ -317,9 +325,19 @@ defmodule PrismaticWeb.ReleasesLive do
                 disabled={@loading}
               >
                 <%= if @loading do %>
-                  <svg class="animate-spin -ml-1 mr-3 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <svg
+                    class="animate-spin -ml-1 mr-3 h-4 w-4 text-white"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    <path
+                      class="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    >
+                    </path>
                   </svg>
                   Refreshing...
                 <% else %>
@@ -330,8 +348,8 @@ defmodule PrismaticWeb.ReleasesLive do
           </div>
         </div>
       </div>
-
-      <!-- Tab Navigation -->
+      
+    <!-- Tab Navigation -->
       <div class="bg-gray-800 border-b border-gray-700">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8" aria-label="Tabs">
@@ -373,8 +391,8 @@ defmodule PrismaticWeb.ReleasesLive do
           </nav>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= case @active_tab do %>
           <% "overview" -> %>
@@ -385,20 +403,17 @@ defmodule PrismaticWeb.ReleasesLive do
               deployment_status={@deployment_status}
               loading={@loading}
             />
-
           <% "releases" -> %>
             <Components.releases_tab
               releases={@releases}
               loading={@loading}
             />
-
           <% "analyze" -> %>
             <Components.analysis_tab
               version_analysis={@version_analysis}
               loading={@loading}
               analyze_commits_event="analyze-commits"
             />
-
           <% "create" -> %>
             <Components.create_release_tab
               version_analysis={@version_analysis}
@@ -406,7 +421,6 @@ defmodule PrismaticWeb.ReleasesLive do
               current_version={@current_version}
               create_release_event="create-release"
             />
-
           <% "changelog" -> %>
             <Components.changelog_tab
               releases={@releases}
@@ -423,11 +437,14 @@ defmodule PrismaticWeb.ReleasesLive do
     <button
       class={[
         "py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200",
-        if(@active, do: "border-indigo-500 text-indigo-400", else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-gray-300")
+        if(@active,
+          do: "border-indigo-500 text-indigo-400",
+          else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-gray-300"
+        )
       ]}
       {@rest}
     >
-      <%= render_slot(@inner_block) %>
+      {render_slot(@inner_block)}
     </button>
     """
   end

@@ -10,8 +10,8 @@ defmodule PrismaticWeb.DD.BulkLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticDd.Persistence.WriteThrough
   alias PrismaticDd.Bulk.CheckpointStore
+  alias PrismaticDd.Persistence.WriteThrough
 
   @refresh_interval_ms 5_000
   @progress_update_interval_ms 1_000
@@ -68,13 +68,16 @@ defmodule PrismaticWeb.DD.BulkLive do
           socket =
             socket
             |> update(:active_seedings, &MapSet.put(&1, group_key))
-            |> assign(:seeding_progress, Map.put(socket.assigns.seeding_progress, group_key, %{
-              status: :in_progress,
-              progress: 0,
-              total: 0,
-              processed: 0,
-              started_at: DateTime.utc_now()
-            }))
+            |> assign(
+              :seeding_progress,
+              Map.put(socket.assigns.seeding_progress, group_key, %{
+                status: :in_progress,
+                progress: 0,
+                total: 0,
+                processed: 0,
+                started_at: DateTime.utc_now()
+              })
+            )
             |> put_flash(:info, "Started seeding #{group_key} group")
             |> load_stats()
 
@@ -88,9 +91,7 @@ defmodule PrismaticWeb.DD.BulkLive do
 
   @impl true
   def handle_event("stop_group", %{"group" => group_key}, socket) do
-    if group_key not in socket.assigns.active_seedings do
-      {:noreply, put_flash(socket, :error, "Group #{group_key} is not being seeded")}
-    else
+    if group_key in socket.assigns.active_seedings do
       stop_group_seeding(group_key)
 
       socket =
@@ -101,14 +102,14 @@ defmodule PrismaticWeb.DD.BulkLive do
         |> load_stats()
 
       {:noreply, socket}
+    else
+      {:noreply, put_flash(socket, :error, "Group #{group_key} is not being seeded")}
     end
   end
 
   @impl true
   def handle_event("seed_all", _params, socket) do
-    if not Enum.empty?(socket.assigns.active_seedings) do
-      {:noreply, put_flash(socket, :error, "Some groups are already being seeded")}
-    else
+    if Enum.empty?(socket.assigns.active_seedings) do
       case start_all_seeding() do
         {:ok, _pids} ->
           all_group_keys = Enum.map(@groups, & &1.key)
@@ -116,15 +117,19 @@ defmodule PrismaticWeb.DD.BulkLive do
           socket =
             socket
             |> assign(:active_seedings, MapSet.new(all_group_keys))
-            |> assign(:seeding_progress, Map.new(all_group_keys, fn key ->
-              {key, %{
-                status: :in_progress,
-                progress: 0,
-                total: 0,
-                processed: 0,
-                started_at: DateTime.utc_now()
-              }}
-            end))
+            |> assign(
+              :seeding_progress,
+              Map.new(all_group_keys, fn key ->
+                {key,
+                 %{
+                   status: :in_progress,
+                   progress: 0,
+                   total: 0,
+                   processed: 0,
+                   started_at: DateTime.utc_now()
+                 }}
+              end)
+            )
             |> put_flash(:info, "Started seeding all groups")
             |> load_stats()
 
@@ -133,6 +138,8 @@ defmodule PrismaticWeb.DD.BulkLive do
         {:error, reason} ->
           {:noreply, put_flash(socket, :error, "Failed to start bulk seeding: #{reason}")}
       end
+    else
+      {:noreply, put_flash(socket, :error, "Some groups are already being seeded")}
     end
   end
 
@@ -157,7 +164,7 @@ defmodule PrismaticWeb.DD.BulkLive do
     |> assign(:total_relationships, total_relationships)
     |> assign(:type_counts, type_counts)
     |> assign(:postgres_enabled, postgres_enabled)
-    |> assign(:last_refreshed, DateTime.utc_now() |> DateTime.truncate(:second))
+    |> assign(:last_refreshed, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   defp fetch_stats do
@@ -191,11 +198,11 @@ defmodule PrismaticWeb.DD.BulkLive do
         else
           entities
           |> Enum.map(fn entity ->
+            # Fallback: try to infer group from entity name/type
             get_in(entity.attributes, ["group"]) ||
               get_in(entity.metadata, ["group"]) ||
               Map.get(entity.attributes, :group) ||
               Map.get(entity.metadata, :group) ||
-              # Fallback: try to infer group from entity name/type
               infer_group_from_entity(entity)
           end)
           |> Enum.reject(&is_nil/1)
@@ -224,6 +231,7 @@ defmodule PrismaticWeb.DD.BulkLive do
   rescue
     e ->
       require Logger
+
       Logger.debug("[BulkLive] safe_call failed: #{inspect(e)}")
       default
   end
@@ -278,15 +286,18 @@ defmodule PrismaticWeb.DD.BulkLive do
 
   defp start_group_seeding(group_key) do
     # Start background task for seeding
-    task = Task.async(fn ->
-      case System.cmd("mix", ["dd.seed.#{group_key}", "--concurrency", "3"],
-                      cd: Application.app_dir(:prismatic_dd, "../../..")) do
-        {output, 0} ->
-          {:ok, output}
-        {error, code} ->
-          {:error, "Exit code #{code}: #{error}"}
-      end
-    end)
+    task =
+      Task.async(fn ->
+        case System.cmd("mix", ["dd.seed.#{group_key}", "--concurrency", "3"],
+               cd: Application.app_dir(:prismatic_dd, "../../..")
+             ) do
+          {output, 0} ->
+            {:ok, output}
+
+          {error, code} ->
+            {:error, "Exit code #{code}: #{error}"}
+        end
+      end)
 
     {:ok, task.pid}
   rescue
@@ -302,15 +313,18 @@ defmodule PrismaticWeb.DD.BulkLive do
 
   defp start_all_seeding do
     # Start orchestrator for all groups
-    task = Task.async(fn ->
-      case System.cmd("mix", ["dd.seed.all", "--concurrency", "2"],
-                      cd: Application.app_dir(:prismatic_dd, "../../..")) do
-        {output, 0} ->
-          {:ok, output}
-        {error, code} ->
-          {:error, "Exit code #{code}: #{error}"}
-      end
-    end)
+    task =
+      Task.async(fn ->
+        case System.cmd("mix", ["dd.seed.all", "--concurrency", "2"],
+               cd: Application.app_dir(:prismatic_dd, "../../..")
+             ) do
+          {output, 0} ->
+            {:ok, output}
+
+          {error, code} ->
+            {:error, "Exit code #{code}: #{error}"}
+        end
+      end)
 
     {:ok, [task.pid]}
   rescue
@@ -330,23 +344,25 @@ defmodule PrismaticWeb.DD.BulkLive do
         processed = loaded + investigated + scored + failed
         progress_pct = if total > 0, do: round(processed / total * 100), else: 0
 
-        status = cond do
-          failed > 0 && processed == total -> :failed
-          processed >= total && total > 0 -> :completed
-          processed > 0 -> :in_progress
-          true -> :pending
-        end
+        status =
+          cond do
+            failed > 0 && processed == total -> :failed
+            processed >= total && total > 0 -> :completed
+            processed > 0 -> :in_progress
+            true -> :pending
+          end
 
-        {:ok, %{
-          status: status,
-          progress: progress_pct,
-          total: total,
-          processed: processed,
-          failed: failed,
-          loaded: loaded,
-          investigated: investigated,
-          scored: scored
-        }}
+        {:ok,
+         %{
+           status: status,
+           progress: progress_pct,
+           total: total,
+           processed: processed,
+           failed: failed,
+           loaded: loaded,
+           investigated: investigated,
+           scored: scored
+         }}
 
       {:error, _} ->
         {:error, :not_found}
@@ -360,8 +376,10 @@ defmodule PrismaticWeb.DD.BulkLive do
     cond do
       group_key in active_seedings ->
         Map.get(seeding_progress, group_key, %{status: :in_progress}).status
+
       count > 0 ->
         :completed
+
       true ->
         :pending
     end
@@ -436,8 +454,8 @@ defmodule PrismaticWeb.DD.BulkLive do
           </li>
         </ol>
       </nav>
-
-      <!-- Header -->
+      
+    <!-- Header -->
       <div class="mb-6">
         <div class="flex items-center justify-between">
           <div>
@@ -453,8 +471,7 @@ defmodule PrismaticWeb.DD.BulkLive do
               disabled={not Enum.empty?(@active_seedings)}
               class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <.icon name="hero-play-solid" class="w-4 h-4 mr-2 inline" />
-              Seed All Groups
+              <.icon name="hero-play-solid" class="w-4 h-4 mr-2 inline" /> Seed All Groups
             </button>
 
             <div class="flex items-center gap-2 text-xs text-gray-500">
@@ -468,8 +485,8 @@ defmodule PrismaticWeb.DD.BulkLive do
           </div>
         </div>
       </div>
-
-      <!-- Active Seeding Alert -->
+      
+    <!-- Active Seeding Alert -->
       <%= if not Enum.empty?(@active_seedings) do %>
         <div class="mb-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4">
           <div class="flex items-center gap-2 mb-2">
@@ -489,8 +506,8 @@ defmodule PrismaticWeb.DD.BulkLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Summary Stats -->
+      
+    <!-- Summary Stats -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
         <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4">
           <div class="text-sm text-gray-400">Total Entities</div>
@@ -503,7 +520,7 @@ defmodule PrismaticWeb.DD.BulkLive do
         <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4">
           <div class="text-sm text-gray-400">Groups Seeded</div>
           <div class="text-2xl font-bold text-white mt-1">
-            {Enum.count(@group_data, & &1.status == :completed)} / {length(@groups)}
+            {Enum.count(@group_data, &(&1.status == :completed))} / {length(@groups)}
           </div>
         </div>
         <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4">
@@ -511,8 +528,8 @@ defmodule PrismaticWeb.DD.BulkLive do
           <div class="text-2xl font-bold text-white mt-1">{map_size(@type_counts)}</div>
         </div>
       </div>
-
-      <!-- Type Breakdown (if any data) -->
+      
+    <!-- Type Breakdown (if any data) -->
       <%= if map_size(@type_counts) > 0 do %>
         <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4 mb-6">
           <h3 class="text-sm font-medium text-gray-300 mb-3">Entity Type Distribution</h3>
@@ -526,8 +543,8 @@ defmodule PrismaticWeb.DD.BulkLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Group Cards Grid -->
+      
+    <!-- Group Cards Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
         <%= for group <- @group_data do %>
           <% is_seeding = group.key in @active_seedings %>
@@ -555,11 +572,11 @@ defmodule PrismaticWeb.DD.BulkLive do
                 {status_label(group.status)}
               </span>
             </div>
-
-            <!-- Description -->
+            
+    <!-- Description -->
             <p class="text-xs text-gray-500 mb-3">{group.description}</p>
-
-            <!-- Progress Bar (if seeding) -->
+            
+    <!-- Progress Bar (if seeding) -->
             <%= if is_seeding do %>
               <div class="mb-3">
                 <div class="flex items-center justify-between text-xs text-gray-400 mb-1">
@@ -570,7 +587,8 @@ defmodule PrismaticWeb.DD.BulkLive do
                   <div
                     class="bg-blue-500 h-2 rounded-full transition-all duration-300"
                     style={"width: #{Map.get(progress, :progress, 0)}%"}
-                  ></div>
+                  >
+                  </div>
                 </div>
                 <div class="flex items-center justify-between text-xs text-gray-500 mt-1">
                   <span>{Map.get(progress, :processed, 0)} / {Map.get(progress, :total, 0)}</span>
@@ -580,15 +598,15 @@ defmodule PrismaticWeb.DD.BulkLive do
                 </div>
               </div>
             <% end %>
-
-            <!-- Count and Controls -->
+            
+    <!-- Count and Controls -->
             <div class="flex items-end justify-between">
               <div>
                 <div class="text-xs text-gray-500">Entities</div>
                 <div class="text-xl font-bold text-white">{format_number(group.count)}</div>
               </div>
-
-              <!-- Seed Controls -->
+              
+    <!-- Seed Controls -->
               <div class="flex items-center gap-2">
                 <%= if is_seeding do %>
                   <button
@@ -625,8 +643,8 @@ defmodule PrismaticWeb.DD.BulkLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Footer Info -->
+      
+    <!-- Footer Info -->
       <div class="mt-6 text-center text-xs text-gray-600">
         Auto-refreshes every {div(@refresh_interval_ms, 1_000)} seconds.
         Data source: {if @postgres_enabled, do: "PostgreSQL (write-through)", else: "ETS (in-memory)"}.

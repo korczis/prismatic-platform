@@ -30,16 +30,16 @@
       </div>
     </div>
   </section>
-
-  <!-- Security Dashboard Overview -->
+  
+<!-- Security Dashboard Overview -->
   <section class="py-12 bg-gray-900">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-8">
         <h2 class="text-3xl font-bold text-white mb-4">Security Dashboard</h2>
         <p class="text-lg text-gray-400">Real-time security metrics and threat monitoring</p>
       </div>
-
-      <!-- Real-time Metrics -->
+      
+<!-- Real-time Metrics -->
       <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
         <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
           <div class="flex items-center justify-between mb-2">
@@ -70,8 +70,8 @@
           <div class="text-xs text-gray-500 mt-1">Last 30 days</div>
         </div>
       </div>
-
-      <!-- Threat Level Breakdown -->
+      
+<!-- Threat Level Breakdown -->
       <div class="bg-gray-800 rounded-lg p-6 border border-gray-700 mb-8">
         <h3 class="text-lg font-semibold text-white mb-4">Current Threats</h3>
         <div class="grid grid-cols-5 gap-4">
@@ -85,16 +85,16 @@
       </div>
     </div>
   </section>
-
-  <!-- Security Modules -->
+  
+<!-- Security Modules -->
   <section class="py-16 bg-gray-950">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-12">
         <h2 class="text-3xl font-bold text-white mb-4">Security Modules</h2>
         <p class="text-lg text-gray-400">Comprehensive protection across all attack vectors</p>
       </div>
-
-      <!-- Module Selection -->
+      
+<!-- Module Selection -->
       <div class="flex flex-wrap justify-center gap-2 mb-8">
         <%= for module <- @security_modules do %>
           <button
@@ -157,8 +157,8 @@
               </div>
             </div>
           </div>
-
-          <!-- Module Metrics -->
+          
+<!-- Module Metrics -->
           <div>
             <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
               <h4 class="text-lg font-semibold text-white mb-4">Live Metrics</h4>
@@ -171,8 +171,8 @@
                   </div>
                 <% end %>
               </div>
-
-              <!-- Visual Metrics -->
+              
+<!-- Visual Metrics -->
               <%= if selected.id == "threat-detection" do %>
                 <div class="mt-6 pt-6 border-t border-gray-700">
                   <h5 class="text-sm font-medium text-gray-300 mb-3">Threat Activity (Last 24h)</h5>
@@ -180,8 +180,10 @@
                     <!-- Simplified chart visualization -->
                     <div class="flex items-end gap-1 h-full">
                       <%= for i <- 1..12 do %>
-                        <div class={"bg-red-500/#{rem(i * 7, 100)} w-3 rounded-t"}
-                             style={"height: #{rem(i * 13, 60) + 20}%"}>
+                        <div
+                          class={"bg-red-500/#{rem(i * 7, 100)} w-3 rounded-t"}
+                          style={"height: #{rem(i * 13, 60) + 20}%"}
+                        >
                         </div>
                       <% end %>
                     </div>
@@ -214,8 +216,8 @@
       <% end %>
     </div>
   </section>
-
-  <!-- Compliance Dashboard -->
+  
+<!-- Compliance Dashboard -->
   <section class="py-16 bg-gray-900">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-12">
@@ -234,8 +236,8 @@
             </div>
 
             <p class="text-sm text-gray-400 mb-4">{framework.description}</p>
-
-            <!-- Compliance Score -->
+            
+<!-- Compliance Score -->
             <div class="mb-4">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-sm text-gray-300">Compliance Score</span>
@@ -248,7 +250,8 @@
                     framework.compliance >= 85 -> "bg-amber-500"
                     true -> "bg-red-500"
                   end}"}
-                  style={"width: #{framework.compliance}%"}>
+                  style={"width: #{framework.compliance}%"}
+                >
                 </div>
               </div>
             </div>
@@ -260,7 +263,9 @@
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Violations</span>
-                <span class={"font-medium #{if framework.violations == 0, do: "text-green-400", else: "text-amber-400"}"}>{framework.violations}</span>
+                <span class={"font-medium #{if framework.violations == 0, do: "text-green-400", else: "text-amber-400"}"}>
+                  {framework.violations}
+                </span>
               </div>
             </div>
           </div>
@@ -268,8 +273,8 @@
       </div>
     </div>
   </section>
-
-  <!-- Security Scan Results -->
+  
+<!-- Security Scan Results -->
   <section class="py-16 bg-gray-950">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-12">
@@ -307,7 +312,9 @@
                   end}
                 </td>
                 <td class="px-6 py-4 text-center text-sm">
-                  <span class={"font-medium #{if result.issues_found == 0, do: "text-green-400", else: "text-amber-400"}"}>{result.issues_found}</span>
+                  <span class={"font-medium #{if result.issues_found == 0, do: "text-green-400", else: "text-amber-400"}"}>
+                    {result.issues_found}
+                  </span>
                 </td>
                 <td class="px-6 py-4 text-center text-sm text-gray-400">{result.last_scan}</td>
               </tr>
@@ -334,8 +341,8 @@
       </div>
     </div>
   </section>
-
-  <!-- Call to Action -->
+  
+<!-- Call to Action -->
   <section class="py-16 bg-gradient-to-br from-red-600 via-orange-600 to-amber-600">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
       <h2 class="text-3xl font-bold text-white mb-6">Secure Your Infrastructure</h2>
@@ -362,14 +369,14 @@
 
       <div class="mt-8 text-white/80">
         <p class="text-sm">
-          Questions about security? <a href="/security/docs" class="underline hover:text-white">View documentation</a> or
-          <a href="/security/contact" class="underline hover:text-white">contact our security team</a>
+          Questions about security? <a href="/security/docs" class="underline hover:text-white">View documentation</a>
+          or <a href="/security/contact" class="underline hover:text-white">contact our security team</a>
         </p>
       </div>
     </div>
   </section>
-
-  <!-- Real-time Status Indicator (Dev only) -->
+  
+<!-- Real-time Status Indicator (Dev only) -->
   <%= if Application.get_env(:prismatic_web, :env) == :dev do %>
     <div class="fixed bottom-4 left-4 bg-gray-900 text-white rounded-lg shadow-xl p-3 text-xs z-50">
       <div class="font-bold text-sm mb-1 text-red-400">Security Status</div>

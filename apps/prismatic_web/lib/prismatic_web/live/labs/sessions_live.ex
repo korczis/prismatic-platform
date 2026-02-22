@@ -547,6 +547,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
       PrismaticLabs.list_active_sessions()
       |> Enum.filter(fn s ->
         session = s.session
+
         session.id == socket.assigns.lab_id or
           Map.get(s, :session_id) == socket.assigns.lab_id
       end)
@@ -562,8 +563,8 @@ defmodule PrismaticWeb.Labs.SessionsLive do
           status: String.to_atom(session.status),
           started_at: session.started_at,
           progress: 0,
-          cpu_usage: Map.get(usage, :cpu_percent, 0) |> trunc(),
-          memory_usage: Map.get(usage, :memory_bytes, 0) |> div(1024 * 1024),
+          cpu_usage: usage |> Map.get(:cpu_percent, 0) |> trunc(),
+          memory_usage: usage |> Map.get(:memory_bytes, 0) |> div(1024 * 1024),
           eta_minutes: 0
         }
       end)

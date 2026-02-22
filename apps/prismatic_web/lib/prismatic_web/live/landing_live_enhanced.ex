@@ -215,12 +215,16 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
       case product_id do
         "sdk" ->
           {:noreply, redirect(socket, to: "/sdk")}
+
         "plugin-kit" ->
           {:noreply, redirect(socket, to: "/plugin-kit")}
+
         "ui-components" ->
           {:noreply, redirect(socket, to: "/ui-components")}
+
         "security-framework" ->
           {:noreply, redirect(socket, to: "/security")}
+
         _ ->
           {:noreply, put_flash(socket, :info, "Product page coming soon!")}
       end
@@ -520,7 +524,8 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
         version: "v0.8.0",
         title: "Prismatic SDK",
         subtitle: "Type-safe client libraries for TypeScript, Python, Elixir, and Go",
-        description: "Complete SDK package with auto-generated API clients, type definitions, authentication handling, and comprehensive documentation.",
+        description:
+          "Complete SDK package with auto-generated API clients, type definitions, authentication handling, and comprehensive documentation.",
         status: "active",
         languages: ["TypeScript", "Python", "Elixir", "Go"],
         features: ["Type Safety", "Auto-generated", "Auth Handling", "Full Documentation"],
@@ -534,7 +539,8 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
         version: "v0.3.0",
         title: "Plugin Kit",
         subtitle: "Build custom intelligence adapters with scaffolding, testing, and validation",
-        description: "Plugin development framework with CLI tooling, adapter templates, testing framework, and seamless platform integration.",
+        description:
+          "Plugin development framework with CLI tooling, adapter templates, testing framework, and seamless platform integration.",
         status: "active",
         languages: ["Elixir", "JavaScript", "Python"],
         features: ["CLI Tooling", "Templates", "Testing", "Validation"],
@@ -548,7 +554,8 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
         version: "v0.6.0",
         title: "UI Components",
         subtitle: "React, Vue, and Web Components for intelligence dashboards",
-        description: "Comprehensive component library with charts, data tables, forms, navigation, theming, and responsive design patterns.",
+        description:
+          "Comprehensive component library with charts, data tables, forms, navigation, theming, and responsive design patterns.",
         status: "active",
         languages: ["React", "Vue", "Web Components"],
         features: ["Charts", "Tables", "Forms", "Theming"],
@@ -562,7 +569,8 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
         version: "Active",
         title: "Security Framework",
         subtitle: "IP protection, secret scanning, and security validation tools",
-        description: "Enterprise security suite with IP leak protection, credential scanning, vulnerability detection, and automated compliance checks.",
+        description:
+          "Enterprise security suite with IP leak protection, credential scanning, vulnerability detection, and automated compliance checks.",
         status: "active",
         languages: ["Security", "Compliance"],
         features: ["IP Protection", "Secret Scanning", "Compliance", "Automation"],

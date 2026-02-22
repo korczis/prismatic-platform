@@ -363,7 +363,9 @@ defmodule PrismaticWeb.DD.DashboardLive do
         <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-sm font-medium text-gray-400">Entity Types</h3>
-            <.link navigate={~p"/hub/dd/entities"} class="text-xs text-blue-600 hover:underline text-blue-400">View All</.link>
+            <.link navigate={~p"/hub/dd/entities"} class="text-xs text-blue-600 hover:underline text-blue-400">
+              View All
+            </.link>
           </div>
           <div style="height: 200px;">
             <canvas
@@ -419,7 +421,9 @@ defmodule PrismaticWeb.DD.DashboardLive do
         <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-sm font-medium text-gray-400">Risk Levels</h3>
-            <.link navigate={~p"/hub/dd/cases"} class="text-xs text-blue-600 hover:underline text-blue-400">View Cases</.link>
+            <.link navigate={~p"/hub/dd/cases"} class="text-xs text-blue-600 hover:underline text-blue-400">
+              View Cases
+            </.link>
           </div>
           <div style="height: 200px;">
             <canvas
@@ -471,7 +475,9 @@ defmodule PrismaticWeb.DD.DashboardLive do
         <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-sm font-medium text-gray-400">Case Status</h3>
-            <.link navigate={~p"/hub/dd/cases"} class="text-xs text-blue-600 hover:underline text-blue-400">View Cases</.link>
+            <.link navigate={~p"/hub/dd/cases"} class="text-xs text-blue-600 hover:underline text-blue-400">
+              View Cases
+            </.link>
           </div>
           <div style="height: 200px;">
             <canvas

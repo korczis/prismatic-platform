@@ -120,24 +120,34 @@ defmodule PrismaticWeb.Labs.IndexLive do
     case function do
       "epistemic_ping" ->
         handle_event("epistemic_ping", params, socket)
+
       "llm_trace" ->
         handle_event("llm_trace", params, socket)
+
       "blackboard_peek" ->
         handle_event("blackboard_peek", params, socket)
+
       "entity_signal" ->
         handle_event("entity_signal", params, socket)
+
       "tenant_quota" ->
         handle_event("tenant_quota", params, socket)
+
       "replay_proof" ->
         handle_event("replay_proof", params, socket)
+
       "meilisearch_query" ->
         handle_event("meilisearch_query", params, socket)
+
       "system_health" ->
         handle_event("system_health", params, socket)
+
       "audit_trail" ->
         handle_event("audit_trail", params, socket)
+
       "visitor_intelligence" ->
         handle_event("visitor_intelligence", params, socket)
+
       _ ->
         socket = put_flash(socket, :error, "Unknown function: #{function}")
         {:noreply, socket}
@@ -785,8 +795,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
         expanded={@control_panel_expanded}
         mobile_expanded={@mobile_controls_expanded}
       />
-
-      <!-- Hero Section -->
+      
+    <!-- Hero Section -->
       <div class="relative overflow-hidden bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 from-blue-900 via-indigo-900 to-purple-900">
         <div class="absolute inset-0 bg-grid-white/[0.05] bg-[size:20px_20px]"></div>
         <div class="absolute inset-0 bg-gradient-to-t from-gray-900/50 to-transparent"></div>
@@ -888,9 +898,13 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </p>
         </div>
       </div>
-
-      <!-- Unified Results Section -->
-      <.unified_results_section tiles={@tiles} visitor_connections={@visitor_connections} recent_visitors={@recent_visitors} />
+      
+    <!-- Unified Results Section -->
+      <.unified_results_section
+        tiles={@tiles}
+        visitor_connections={@visitor_connections}
+        recent_visitors={@recent_visitors}
+      />
       
     <!-- DD Investigation Panel (shown when navigated from DD case) -->
       <%= if @dd_case do %>
@@ -1004,8 +1018,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
     ~H"""
     <div class="sticky top-0 z-50 bg-gray-950/95 backdrop-blur-sm border-b border-white/5" id="unified-control-panel">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-        <!-- Mobile Controls Toggle (< lg) -->
+        
+    <!-- Mobile Controls Toggle (< lg) -->
         <div class="lg:hidden py-4">
           <button
             phx-click="toggle_mobile_controls"
@@ -1024,8 +1038,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
             </div>
           <% end %>
         </div>
-
-        <!-- Desktop Control Panel (≥ lg) -->
+        
+    <!-- Desktop Control Panel (≥ lg) -->
         <div class="hidden lg:block py-6">
           <!-- Tab Navigation -->
           <div class="flex space-x-1 mb-6">
@@ -1058,8 +1072,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
               color="amber"
             />
           </div>
-
-          <!-- Active Tab Content -->
+          
+    <!-- Active Tab Content -->
           <div class="mb-6">
             <%= case @active_tab do %>
               <% "core" -> %>
@@ -1072,8 +1086,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
                 <.control_tab_system tiles={@tiles} />
             <% end %>
           </div>
-
-          <!-- Execution Status Bar -->
+          
+    <!-- Execution Status Bar -->
           <.execution_status_bar tiles={@tiles} />
         </div>
       </div>
@@ -1082,7 +1096,10 @@ defmodule PrismaticWeb.Labs.IndexLive do
   end
 
   defp control_tab_button(assigns) do
-    active_classes = if assigns.active, do: "bg-#{assigns.color}-600 text-white shadow-lg", else: "text-gray-400 hover:text-white hover:bg-white/5"
+    active_classes =
+      if assigns.active,
+        do: "bg-#{assigns.color}-600 text-white shadow-lg",
+        else: "text-gray-400 hover:text-white hover:bg-white/5"
 
     assigns = Map.put(assigns, :active_classes, active_classes)
 
@@ -1124,8 +1141,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </.control_submit_button>
         </form>
       </.control_function_card>
-
-      <!-- LLM Trace -->
+      
+    <!-- LLM Trace -->
       <.control_function_card
         title="LLM Trace"
         icon="hero-cpu-chip"
@@ -1146,8 +1163,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </.control_submit_button>
         </form>
       </.control_function_card>
-
-      <!-- Entity Signal -->
+      
+    <!-- Entity Signal -->
       <.control_function_card
         title="Entity Signal"
         icon="hero-magnifying-glass"
@@ -1168,8 +1185,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </.control_submit_button>
         </form>
       </.control_function_card>
-
-      <!-- Blackboard Peek -->
+      
+    <!-- Blackboard Peek -->
       <.control_function_card
         title="Blackboard Peek"
         icon="hero-rectangle-stack"
@@ -1221,8 +1238,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </.control_submit_button>
         </form>
       </.control_function_card>
-
-      <!-- Audit Trail -->
+      
+    <!-- Audit Trail -->
       <.control_function_card
         title="Audit Trail"
         icon="hero-document-text"
@@ -1271,8 +1288,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </.control_submit_button>
         </form>
       </.control_function_card>
-
-      <!-- Tenant Quota -->
+      
+    <!-- Tenant Quota -->
       <.control_function_card
         title="Tenant Quota"
         icon="hero-scale"
@@ -1293,8 +1310,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </.control_submit_button>
         </form>
       </.control_function_card>
-
-      <!-- Replay Proof -->
+      
+    <!-- Replay Proof -->
       <.control_function_card
         title="Replay Proof"
         icon="hero-arrow-path"
@@ -1356,7 +1373,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
         <.loading_indicator loading={@tile_state.loading} />
       </div>
 
-      <%= render_slot(@inner_block) %>
+      {render_slot(@inner_block)}
     </div>
     """
   end
@@ -1374,7 +1391,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           <span>Processing...</span>
         </div>
       <% else %>
-        <%= render_slot(@inner_block) %>
+        {render_slot(@inner_block)}
       <% end %>
     </button>
     """
@@ -1395,8 +1412,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
         <div class="flex items-center space-x-3">
           <div class="flex space-x-1">
             <%= for i <- 1..5 do %>
-              <div class={"w-2 h-2 rounded-full #{if i <= @active_count, do: "bg-indigo-500", else: "bg-white/10"}"}>
-              </div>
+              <div class={"w-2 h-2 rounded-full #{if i <= @active_count, do: "bg-indigo-500", else: "bg-white/10"}"}></div>
             <% end %>
           </div>
           <button
@@ -1423,8 +1439,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </span>
         </div>
       </div>
-
-      <!-- Results Grid -->
+      
+    <!-- Results Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
         <%= for {tile_key, tile_state} <- @tiles do %>
           <%= if tile_state.result || tile_state.error do %>
@@ -1439,8 +1455,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
           <% end %>
         <% end %>
       </div>
-
-      <!-- Empty State -->
+      
+    <!-- Empty State -->
       <%= if count_results(@tiles) == 0 do %>
         <.empty_results_state />
       <% end %>
@@ -1464,8 +1480,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
           <div class="w-2 h-2 bg-green-500 rounded-full" title="Success"></div>
         <% end %>
       </div>
-
-      <!-- Result Content -->
+      
+    <!-- Result Content -->
       <div class="text-sm">
         <%= if @tile_state.error do %>
           <div class="bg-red-500/10 border border-red-500/20 rounded-lg p-3">
@@ -1595,17 +1611,39 @@ defmodule PrismaticWeb.Labs.IndexLive do
       <form phx-submit="unified_execute" phx-value-function={@function} class="space-y-2">
         <%= case @function do %>
           <% "epistemic_ping" -> %>
-            <textarea name="claim" placeholder="Claim..." class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2" rows="2" required></textarea>
+            <textarea
+              name="claim"
+              placeholder="Claim..."
+              class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2"
+              rows="2"
+              required
+            ></textarea>
           <% "llm_trace" -> %>
-            <input type="text" name="prompt" placeholder="Prompt..." class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2" required />
+            <input
+              type="text"
+              name="prompt"
+              placeholder="Prompt..."
+              class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2"
+              required
+            />
           <% "visitor_intelligence" -> %>
-            <select name="action" class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2" required>
+            <select
+              name="action"
+              class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2"
+              required
+            >
               <option value="">Select action...</option>
               <option value="get_stats">Statistics</option>
               <option value="get_connections">Connections</option>
             </select>
           <% "meilisearch_query" -> %>
-            <input type="text" name="query" placeholder="Search..." class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2" required />
+            <input
+              type="text"
+              name="query"
+              placeholder="Search..."
+              class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2"
+              required
+            />
           <% "system_health" -> %>
             <div class="text-xs text-gray-400">System health check</div>
         <% end %>
@@ -1614,7 +1652,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           disabled={@tile_state.loading}
           class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-3 rounded-md text-sm disabled:opacity-50"
         >
-          <%= if @tile_state.loading, do: "Processing...", else: "Execute" %>
+          {if @tile_state.loading, do: "Processing...", else: "Execute"}
         </button>
       </form>
     </div>
@@ -1623,13 +1661,11 @@ defmodule PrismaticWeb.Labs.IndexLive do
 
   # Helper functions for the unified control panel
   defp count_active_operations(tiles) do
-    tiles
-    |> Enum.count(fn {_key, state} -> Map.get(state, :loading, false) end)
+    Enum.count(tiles, fn {_key, state} -> Map.get(state, :loading, false) end)
   end
 
   defp count_results(tiles) do
-    tiles
-    |> Enum.count(fn {_key, state} ->
+    Enum.count(tiles, fn {_key, state} ->
       Map.get(state, :result) != nil || Map.get(state, :error) != nil
     end)
   end
@@ -1690,8 +1726,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
     |> to_string()
     |> String.replace("_", " ")
     |> String.split()
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
   defp format_value(value) when is_number(value), do: Number.Delimit.number_to_delimited(value, precision: 2)
@@ -1756,1112 +1791,6 @@ defmodule PrismaticWeb.Labs.IndexLive do
   # ==========================================
   # TILE COMPONENTS - LEVEL 2.1.3
   # ==========================================
-
-  # Tile A: Epistemic Ping
-  defp tile_epistemic_ping(assigns) do
-    ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
-      <!-- Tile Header -->
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center">
-          <div class="w-10 h-10 bg-purple-500/10/30 rounded-lg flex items-center justify-center">
-            <.icon name="hero-beaker" class="w-5 h-5 text-purple-400" />
-          </div>
-          <div class="ml-3">
-            <h3 class="text-lg font-semibold text-white">Epistemic Ping</h3>
-            <p class="text-sm text-gray-400">Confidence scoring</p>
-          </div>
-        </div>
-      </div>
-      
-    <!-- Input Form -->
-      <form phx-submit="epistemic_ping" class="mb-4">
-        <div class="mb-3">
-          <label for="claim" class="block text-sm font-medium text-gray-300 mb-1">
-            Claim Text
-          </label>
-          <textarea
-            id="claim"
-            name="claim"
-            rows="2"
-            class="block w-full rounded-md border-white/10 shadow-sm focus:border-blue-500 focus:ring-blue-500 bg-white/5 border-white/5 text-white text-sm"
-            placeholder="Enter a claim to evaluate coherence..."
-          ></textarea>
-        </div>
-        <button
-          type="submit"
-          disabled={@tile_state.loading}
-          class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 disabled:opacity-50"
-        >
-          <%= if @tile_state.loading do %>
-            <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path
-                class="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              >
-              </path>
-            </svg>
-            Evaluating...
-          <% else %>
-            <.icon name="hero-play" class="w-4 h-4 mr-2" /> Ping
-          <% end %>
-        </button>
-      </form>
-      
-    <!-- Result Panel -->
-      <%= if @tile_state.result do %>
-        <div class="bg-white/[0.03] rounded-lg p-4">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-medium text-gray-300">Confidence Score</span>
-            <span class="text-lg font-bold text-purple-400">
-              {@tile_state.result.confidence_score}
-            </span>
-          </div>
-          <div class="mb-2">
-            <span class={[
-              "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium",
-              case @tile_state.result.coherence_badge do
-                :coherent -> "bg-green-100 text-green-800 bg-green-500/10/30 text-green-300"
-                :weak -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/30 text-yellow-300"
-                :contradictory -> "bg-red-100 text-red-800 bg-red-500/10/30 text-red-300"
-              end
-            ]}>
-              {String.capitalize(to_string(@tile_state.result.coherence_badge))}
-            </span>
-          </div>
-          <p class="text-sm text-gray-300">{@tile_state.result.reason}</p>
-        </div>
-      <% end %>
-      
-    <!-- Error State -->
-      <%= if @tile_state.error do %>
-        <div class="bg-red-50 bg-red-500/10/30 border border-red-200 border-red-700 rounded-lg p-4">
-          <p class="text-sm text-red-400">{@tile_state.error}</p>
-        </div>
-      <% end %>
-    </div>
-    """
-  end
-
-  # Tile B: LLM Call Trace
-  defp tile_llm_trace(assigns) do
-    ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
-      <!-- Tile Header -->
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center">
-          <div class="w-10 h-10 bg-blue-500/10/30 rounded-lg flex items-center justify-center">
-            <.icon name="hero-cpu-chip" class="w-5 h-5 text-blue-400" />
-          </div>
-          <div class="ml-3">
-            <h3 class="text-lg font-semibold text-white">LLM Call Trace</h3>
-            <p class="text-sm text-gray-400">Provider telemetry</p>
-          </div>
-        </div>
-      </div>
-      
-    <!-- Input Form -->
-      <form phx-submit="llm_trace" class="mb-4">
-        <div class="mb-3">
-          <label for="prompt" class="block text-sm font-medium text-gray-300 mb-1">
-            Short Prompt
-          </label>
-          <input
-            type="text"
-            id="prompt"
-            name="prompt"
-            class="block w-full rounded-md border-white/10 shadow-sm focus:border-blue-500 focus:ring-blue-500 bg-white/5 border-white/5 text-white text-sm"
-            placeholder="Hello, how are you?"
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={@tile_state.loading}
-          class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
-        >
-          <%= if @tile_state.loading do %>
-            <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path
-                class="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              >
-              </path>
-            </svg>
-            Tracing...
-          <% else %>
-            <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Trace
-          <% end %>
-        </button>
-      </form>
-      
-    <!-- Result Panel -->
-      <%= if @tile_state.result do %>
-        <div class="bg-white/[0.03] rounded-lg p-4 space-y-2">
-          <div class="flex justify-between">
-            <span class="text-sm text-gray-300">Provider</span>
-            <span class="text-sm font-medium text-white">{@tile_state.result.provider}</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-sm text-gray-300">Latency</span>
-            <span class="text-sm font-medium text-white">{@tile_state.result.latency_ms}ms</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-sm text-gray-300">Cache</span>
-            <span class={[
-              "text-sm font-medium",
-              if(@tile_state.result.cache_status == :hit,
-                do: "text-green-400",
-                else: "text-gray-300"
-              )
-            ]}>
-              {String.upcase(to_string(@tile_state.result.cache_status))}
-            </span>
-          </div>
-          <div class="pt-2 border-t border-white/5">
-            <span class="text-xs text-gray-400">
-              ID: {String.slice(@tile_state.result.request_id, 0, 8)}...
-            </span>
-          </div>
-        </div>
-      <% end %>
-      
-    <!-- Error State -->
-      <%= if @tile_state.error do %>
-        <div class="bg-red-50 bg-red-500/10/30 border border-red-200 border-red-700 rounded-lg p-4">
-          <p class="text-sm text-red-400">{@tile_state.error}</p>
-        </div>
-      <% end %>
-    </div>
-    """
-  end
-
-  # Tile C: Blackboard Peek
-  defp tile_blackboard_peek(assigns) do
-    ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
-      <!-- Tile Header -->
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center">
-          <div class="w-10 h-10 bg-green-500/10/30 rounded-lg flex items-center justify-center">
-            <.icon name="hero-clipboard-document-list" class="w-5 h-5 text-green-400" />
-          </div>
-          <div class="ml-3">
-            <h3 class="text-lg font-semibold text-white">Blackboard Peek</h3>
-            <p class="text-sm text-gray-400">Frame events</p>
-          </div>
-        </div>
-      </div>
-      
-    <!-- Input Form -->
-      <form phx-submit="blackboard_peek" class="mb-4">
-        <div class="mb-3">
-          <label for="session_id" class="block text-sm font-medium text-gray-300 mb-1">
-            Session ID
-          </label>
-          <input
-            type="text"
-            id="session_id"
-            name="session_id"
-            class="block w-full rounded-md border-white/10 shadow-sm focus:border-green-500 focus:ring-green-500 bg-white/5 border-white/5 text-white text-sm"
-            placeholder="session_123"
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={@tile_state.loading}
-          class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50"
-        >
-          <%= if @tile_state.loading do %>
-            <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path
-                class="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              >
-              </path>
-            </svg>
-            Peeking...
-          <% else %>
-            <.icon name="hero-eye" class="w-4 h-4 mr-2" /> Peek
-          <% end %>
-        </button>
-      </form>
-      
-    <!-- Result Panel -->
-      <%= if @tile_state.result do %>
-        <div class="bg-white/[0.03] rounded-lg p-4 max-h-40 overflow-y-auto">
-          <%= if @tile_state.result == [] do %>
-            <p class="text-sm text-gray-400 text-center py-2">No frames found</p>
-          <% else %>
-            <div class="space-y-2">
-              <%= for frame <- @tile_state.result do %>
-                <div class="text-xs border-l-2 border-green-400 pl-2">
-                  <div class="flex justify-between items-start">
-                    <span class="font-medium text-green-400">{frame.type}</span>
-                    <span class="text-gray-400">
-                      {Calendar.strftime(frame.timestamp, "%H:%M:%S")}
-                    </span>
-                  </div>
-                  <p class="text-gray-300 mt-1">{frame.payload_excerpt}</p>
-                </div>
-              <% end %>
-            </div>
-          <% end %>
-        </div>
-      <% end %>
-      
-    <!-- Error State -->
-      <%= if @tile_state.error do %>
-        <div class="bg-red-50 bg-red-500/10/30 border border-red-200 border-red-700 rounded-lg p-4">
-          <p class="text-sm text-red-400">{@tile_state.error}</p>
-        </div>
-      <% end %>
-    </div>
-    """
-  end
-
-  # Tile D: Entity → Signal
-  defp tile_entity_signal(assigns) do
-    ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
-      <!-- Tile Header -->
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center">
-          <div class="w-10 h-10 bg-amber-500/10/30 rounded-lg flex items-center justify-center">
-            <.icon name="hero-magnifying-glass-circle" class="w-5 h-5 text-amber-600 text-amber-400" />
-          </div>
-          <div class="ml-3">
-            <h3 class="text-lg font-semibold text-white">Entity → Signal</h3>
-            <p class="text-sm text-gray-400">Fast classification</p>
-          </div>
-        </div>
-      </div>
-      
-    <!-- Input Form -->
-      <form phx-submit="entity_signal" class="mb-4">
-        <div class="mb-3">
-          <label for="entity" class="block text-sm font-medium text-gray-300 mb-1">
-            Entity (Email/Domain/IČO)
-          </label>
-          <input
-            type="text"
-            id="entity"
-            name="entity"
-            class="block w-full rounded-md border-white/10 shadow-sm focus:border-amber-500 focus:ring-amber-500 bg-white/5 border-white/5 text-white text-sm"
-            placeholder="user@domain.com"
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={@tile_state.loading}
-          class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-amber-600 hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500 disabled:opacity-50"
-        >
-          <%= if @tile_state.loading do %>
-            <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path
-                class="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              >
-              </path>
-            </svg>
-            Classifying...
-          <% else %>
-            <.icon name="hero-arrow-right" class="w-4 h-4 mr-2" /> Classify
-          <% end %>
-        </button>
-      </form>
-      
-    <!-- Result Panel -->
-      <%= if @tile_state.result do %>
-        <div class="bg-white/[0.03] rounded-lg p-4">
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-sm font-medium text-gray-300">Entity Type</span>
-            <span class={[
-              "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium",
-              case @tile_state.result.entity_type do
-                :email -> "bg-blue-100 text-blue-800 bg-blue-500/10/30 text-blue-300"
-                :domain -> "bg-green-100 text-green-800 bg-green-500/10/30 text-green-300"
-                :ico -> "bg-purple-100 text-purple-800 bg-purple-500/10/30 text-purple-300"
-                :phone -> "bg-pink-100 text-pink-800 bg-pink-500/10/30 text-pink-300"
-                _ -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
-              end
-            ]}>
-              {String.upcase(to_string(@tile_state.result.entity_type))}
-            </span>
-          </div>
-          <div class="mb-3">
-            <span class="text-sm text-gray-300">Confidence: </span>
-            <span class="text-sm font-bold text-amber-600 text-amber-400">{@tile_state.result.confidence}</span>
-          </div>
-          <div>
-            <span class="text-sm text-gray-300 block mb-1">Signals:</span>
-            <div class="flex flex-wrap gap-1">
-              <%= for signal <- @tile_state.result.signals do %>
-                <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-200">
-                  {signal}
-                </span>
-              <% end %>
-            </div>
-          </div>
-        </div>
-      <% end %>
-      
-    <!-- Error State -->
-      <%= if @tile_state.error do %>
-        <div class="bg-red-50 bg-red-500/10/30 border border-red-200 border-red-700 rounded-lg p-4">
-          <p class="text-sm text-red-400">{@tile_state.error}</p>
-        </div>
-      <% end %>
-    </div>
-    """
-  end
-
-  # Tile E: Tenant Quota Check
-  defp tile_tenant_quota(assigns) do
-    ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
-      <!-- Tile Header -->
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center">
-          <div class="w-10 h-10 bg-indigo-500/10/30 rounded-lg flex items-center justify-center">
-            <.icon name="hero-chart-pie" class="w-5 h-5 text-indigo-400" />
-          </div>
-          <div class="ml-3">
-            <h3 class="text-lg font-semibold text-white">Tenant Quota</h3>
-            <p class="text-sm text-gray-400">Resource usage</p>
-          </div>
-        </div>
-        <button
-          phx-click="refresh_quota"
-          class="p-2 text-gray-400 hover:text-gray-600 hover:text-gray-300 transition-colors"
-          disabled={@tile_state.loading}
-        >
-          <.icon name="hero-arrow-path" class={if @tile_state.loading, do: "w-4 h-4 animate-spin", else: "w-4 h-4"} />
-        </button>
-      </div>
-      
-    <!-- Quota Display -->
-      <%= if @tile_state.result do %>
-        <div class="space-y-4">
-          <!-- Users Quota -->
-          <div>
-            <div class="flex justify-between text-sm mb-1">
-              <span class="text-gray-300">Users</span>
-              <span class="font-medium text-white">
-                {@tile_state.result.users_used}/{@tile_state.result.users_max}
-              </span>
-            </div>
-            <div class="w-full bg-white/10 rounded-full h-2 bg-white/5">
-              <div
-                class="bg-blue-600 h-2 rounded-full"
-                style={"width: #{min(100, (@tile_state.result.users_used / @tile_state.result.users_max) * 100)}%"}
-              >
-              </div>
-            </div>
-          </div>
-          
-    <!-- Cases Quota -->
-          <div>
-            <div class="flex justify-between text-sm mb-1">
-              <span class="text-gray-300">Cases</span>
-              <span class="font-medium text-white">
-                {@tile_state.result.cases_used}/{@tile_state.result.cases_max}
-              </span>
-            </div>
-            <div class="w-full bg-white/10 rounded-full h-2 bg-white/5">
-              <div
-                class="bg-green-600 h-2 rounded-full"
-                style={"width: #{min(100, (@tile_state.result.cases_used / @tile_state.result.cases_max) * 100)}%"}
-              >
-              </div>
-            </div>
-          </div>
-          
-    <!-- Storage Quota -->
-          <div>
-            <div class="flex justify-between text-sm mb-1">
-              <span class="text-gray-300">Storage</span>
-              <span class="font-medium text-white">
-                {@tile_state.result.storage_used_mb}/{@tile_state.result.storage_max_mb}MB
-              </span>
-            </div>
-            <div class="w-full bg-white/10 rounded-full h-2 bg-white/5">
-              <div
-                class="bg-purple-600 h-2 rounded-full"
-                style={"width: #{min(100, (@tile_state.result.storage_used_mb / @tile_state.result.storage_max_mb) * 100)}%"}
-              >
-              </div>
-            </div>
-          </div>
-        </div>
-      <% else %>
-        <div class="text-center py-8">
-          <%= if @tile_state.loading do %>
-            <svg class="animate-spin mx-auto h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path
-                class="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              >
-              </path>
-            </svg>
-            <p class="mt-2 text-sm text-gray-400">Loading quota...</p>
-          <% else %>
-            <p class="text-sm text-gray-400">Click refresh to load quota data</p>
-          <% end %>
-        </div>
-      <% end %>
-      
-    <!-- Error State -->
-      <%= if @tile_state.error do %>
-        <div class="bg-red-50 bg-red-500/10/30 border border-red-200 border-red-700 rounded-lg p-4">
-          <p class="text-sm text-red-400">{@tile_state.error}</p>
-        </div>
-      <% end %>
-    </div>
-    """
-  end
-
-  # Tile F: Replay Proof
-  defp tile_replay_proof(assigns) do
-    ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
-      <!-- Tile Header -->
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center">
-          <div class="w-10 h-10 bg-red-500/10/30 rounded-lg flex items-center justify-center">
-            <.icon name="hero-clock" class="w-5 h-5 text-red-400" />
-          </div>
-          <div class="ml-3">
-            <h3 class="text-lg font-semibold text-white">Replay Proof</h3>
-            <p class="text-sm text-gray-400">Timeline verification</p>
-          </div>
-        </div>
-      </div>
-      
-    <!-- Input Form -->
-      <form phx-submit="replay_proof" class="mb-4">
-        <div class="mb-3">
-          <label for="replay_session_id" class="block text-sm font-medium text-gray-300 mb-1">
-            Session ID
-          </label>
-          <input
-            type="text"
-            id="replay_session_id"
-            name="session_id"
-            class="block w-full rounded-md border-white/10 shadow-sm focus:border-red-500 focus:ring-red-500 bg-white/5 border-white/5 text-white text-sm"
-            placeholder="session_456"
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={@tile_state.loading}
-          class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50"
-        >
-          <%= if @tile_state.loading do %>
-            <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path
-                class="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              >
-              </path>
-            </svg>
-            Reconstructing...
-          <% else %>
-            <.icon name="hero-play" class="w-4 h-4 mr-2" /> Replay
-          <% end %>
-        </button>
-      </form>
-      
-    <!-- Result Panel -->
-      <%= if @tile_state.result do %>
-        <div class="bg-white/[0.03] rounded-lg p-4">
-          <!-- Summary -->
-          <div class="flex justify-between items-center mb-3 pb-2 border-b border-white/5">
-            <span class="text-sm font-medium text-gray-300">
-              Events: {@tile_state.result.total_events}
-            </span>
-            <div class="flex items-center">
-              <%= if @tile_state.result.hash_verified do %>
-                <.icon name="hero-check-badge" class="w-5 h-5 text-green-400 mr-1" />
-                <span class="text-xs text-green-400">Verified</span>
-              <% else %>
-                <.icon name="hero-x-mark" class="w-5 h-5 text-gray-400 mr-1" />
-                <span class="text-xs text-gray-400">No hash</span>
-              <% end %>
-            </div>
-          </div>
-          
-    <!-- Timeline -->
-          <div class="max-h-32 overflow-y-auto space-y-2">
-            <%= for event <- @tile_state.result.timeline do %>
-              <div class="text-xs border-l-2 border-red-400 pl-2">
-                <div class="flex justify-between items-start">
-                  <span class="font-medium text-red-400">{event.event}</span>
-                  <span class="text-gray-400">
-                    {Calendar.strftime(event.timestamp, "%H:%M:%S")}
-                  </span>
-                </div>
-                <p class="text-gray-300 mt-1">{event.details}</p>
-              </div>
-            <% end %>
-          </div>
-        </div>
-      <% end %>
-      
-    <!-- Error State -->
-      <%= if @tile_state.error do %>
-        <div class="bg-red-50 bg-red-500/10/30 border border-red-200 border-red-700 rounded-lg p-4">
-          <p class="text-sm text-red-400">{@tile_state.error}</p>
-        </div>
-      <% end %>
-    </div>
-    """
-  end
-
-  # Tile G: Meilisearch Query
-  defp tile_meilisearch_query(assigns) do
-    ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
-      <!-- Tile Header -->
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center">
-          <div class="w-10 h-10 bg-orange-500/10/30 rounded-lg flex items-center justify-center">
-            <.icon name="hero-magnifying-glass" class="w-5 h-5 text-orange-600 text-orange-400" />
-          </div>
-          <div class="ml-3">
-            <h3 class="text-lg font-semibold text-white">Meilisearch Query</h3>
-            <p class="text-sm text-gray-400">Search index</p>
-          </div>
-        </div>
-      </div>
-      
-    <!-- Input Form -->
-      <form phx-submit="meilisearch_query" class="mb-4">
-        <div class="mb-3">
-          <label for="meilisearch_query_input" class="block text-sm font-medium text-gray-300 mb-1">
-            Search Query
-          </label>
-          <input
-            type="text"
-            id="meilisearch_query_input"
-            name="query"
-            class="block w-full rounded-lg border-white/10 shadow-sm focus:border-orange-500 focus:ring-orange-500 bg-white/5 border-white/5 text-white text-sm"
-            placeholder="Enter search terms..."
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={@tile_state.loading}
-          class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-150"
-        >
-          <%= if @tile_state.loading do %>
-            <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path
-                class="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              >
-              </path>
-            </svg>
-            Searching...
-          <% else %>
-            <.icon name="hero-magnifying-glass" class="w-4 h-4 mr-2" /> Search
-          <% end %>
-        </button>
-      </form>
-      
-    <!-- Result Panel -->
-      <%= if @tile_state.result do %>
-        <div class="bg-white/[0.03] rounded-lg p-4">
-          <div class="flex justify-between items-center mb-3">
-            <span class="text-sm font-medium text-gray-300">
-              Results for "{@tile_state.result.query}"
-            </span>
-            <span class="text-xs text-gray-400">
-              {@tile_state.result.total_hits} hits in {@tile_state.result.search_time_ms}ms
-            </span>
-          </div>
-          <div class="max-h-32 overflow-y-auto space-y-2">
-            <%= if @tile_state.result.results == [] do %>
-              <p class="text-sm text-gray-400 text-center py-2">No results found</p>
-            <% else %>
-              <%= for result <- @tile_state.result.results do %>
-                <div class="text-xs border-l-2 border-orange-400 pl-2">
-                  <div class="font-medium text-orange-600 text-orange-400">{Map.get(result, "title", "Untitled")}</div>
-                  <p class="text-gray-300 mt-1">{Map.get(result, "excerpt", "No description")}</p>
-                </div>
-              <% end %>
-            <% end %>
-          </div>
-          <div class="mt-2 pt-2 border-t border-white/5">
-            <span class="text-xs text-gray-400">
-              Index: {@tile_state.result.index_name}
-            </span>
-          </div>
-        </div>
-      <% end %>
-      
-    <!-- Error State -->
-      <%= if @tile_state.error do %>
-        <div class="bg-red-50 bg-red-500/10/30 border border-red-200 border-red-700 rounded-lg p-4">
-          <p class="text-sm text-red-400">{@tile_state.error}</p>
-        </div>
-      <% end %>
-    </div>
-    """
-  end
-
-  # Tile H: System Health
-  defp tile_system_health(assigns) do
-    ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
-      <!-- Tile Header -->
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center">
-          <div class="w-10 h-10 bg-emerald-100 bg-emerald-500/10/30 rounded-lg flex items-center justify-center">
-            <.icon name="hero-heart" class="w-5 h-5 text-emerald-600 text-emerald-400" />
-          </div>
-          <div class="ml-3">
-            <h3 class="text-lg font-semibold text-white">System Health</h3>
-            <p class="text-sm text-gray-400">Live metrics</p>
-          </div>
-        </div>
-        <button
-          phx-click="system_health_check"
-          class="p-2 text-gray-400 hover:text-gray-600 hover:text-gray-300 transition-colors rounded-lg hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-          disabled={@tile_state.loading}
-        >
-          <.icon name="hero-arrow-path" class={if @tile_state.loading, do: "w-4 h-4 animate-spin", else: "w-4 h-4"} />
-        </button>
-      </div>
-      
-    <!-- Health Display -->
-      <%= if @tile_state.result do %>
-        <div class="space-y-4">
-          <!-- Status Badge -->
-          <div class="text-center">
-            <span class={[
-              "inline-flex items-center px-3 py-1 rounded-full text-sm font-medium",
-              case @tile_state.result.status do
-                :healthy -> "bg-green-100 text-green-800 bg-green-500/10/30 text-green-300"
-                :degraded -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/30 text-yellow-300"
-                :unhealthy -> "bg-red-100 text-red-800 bg-red-500/10/30 text-red-300"
-              end
-            ]}>
-              {case @tile_state.result.status do
-                :healthy -> "🟢 Healthy"
-                :degraded -> "🟡 Degraded"
-                :unhealthy -> "🔴 Unhealthy"
-              end}
-            </span>
-          </div>
-          
-    <!-- Metrics Grid -->
-          <div class="grid grid-cols-2 gap-4">
-            <div class="text-center">
-              <div class="text-xs text-gray-400 mb-1">CPU Usage</div>
-              <div class="text-lg font-bold text-white">
-                {Float.round(@tile_state.result.cpu_usage, 1)}%
-              </div>
-            </div>
-            <div class="text-center">
-              <div class="text-xs text-gray-400 mb-1">Memory</div>
-              <div class="text-lg font-bold text-white">
-                {Float.round(@tile_state.result.memory_usage, 1)}%
-              </div>
-            </div>
-            <div class="text-center">
-              <div class="text-xs text-gray-400 mb-1">Uptime</div>
-              <div class="text-lg font-bold text-white">
-                {Float.round(@tile_state.result.uptime_hours, 1)}h
-              </div>
-            </div>
-            <div class="text-center">
-              <div class="text-xs text-gray-400 mb-1">Connections</div>
-              <div class="text-lg font-bold text-white">
-                {@tile_state.result.active_connections}
-              </div>
-            </div>
-          </div>
-          
-    <!-- Disk Usage Bar -->
-          <div>
-            <div class="flex justify-between text-sm mb-1">
-              <span class="text-gray-300">Disk Usage</span>
-              <span class="font-medium text-white">
-                {Float.round(@tile_state.result.disk_usage, 1)}%
-              </span>
-            </div>
-            <div class="w-full bg-white/10 rounded-full h-2 bg-white/5">
-              <div
-                class="bg-emerald-600 h-2 rounded-full transition-all duration-300"
-                style={"width: #{min(100, @tile_state.result.disk_usage)}%"}
-              >
-              </div>
-            </div>
-          </div>
-        </div>
-      <% else %>
-        <div class="text-center py-8">
-          <%= if @tile_state.loading do %>
-            <svg class="animate-spin mx-auto h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path
-                class="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              >
-              </path>
-            </svg>
-            <p class="mt-2 text-sm text-gray-400">Checking health...</p>
-          <% else %>
-            <p class="text-sm text-gray-400">Click refresh to check system health</p>
-          <% end %>
-        </div>
-      <% end %>
-      
-    <!-- Error State -->
-      <%= if @tile_state.error do %>
-        <div class="bg-red-50 bg-red-500/10/30 border border-red-200 border-red-700 rounded-lg p-4">
-          <p class="text-sm text-red-400">{@tile_state.error}</p>
-        </div>
-      <% end %>
-    </div>
-    """
-  end
-
-  # Tile I: Audit Trail
-  defp tile_audit_trail(assigns) do
-    ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
-      <!-- Tile Header -->
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center">
-          <div class="w-10 h-10 bg-slate-100 bg-slate-900/30 rounded-lg flex items-center justify-center">
-            <.icon name="hero-document-text" class="w-5 h-5 text-slate-600 text-slate-400" />
-          </div>
-          <div class="ml-3">
-            <h3 class="text-lg font-semibold text-white">Audit Trail</h3>
-            <p class="text-sm text-gray-400">Recent events</p>
-          </div>
-        </div>
-        <button
-          phx-click="refresh_audit_trail"
-          class="p-2 text-gray-400 hover:text-gray-600 hover:text-gray-300 transition-colors rounded-lg hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-slate-500"
-          disabled={@tile_state.loading}
-        >
-          <.icon name="hero-arrow-path" class={if @tile_state.loading, do: "w-4 h-4 animate-spin", else: "w-4 h-4"} />
-        </button>
-      </div>
-      
-    <!-- Audit Events -->
-      <%= if @tile_state.result do %>
-        <div class="space-y-1">
-          <div class="flex justify-between items-center mb-3">
-            <span class="text-sm font-medium text-gray-300">
-              Recent Events
-            </span>
-            <span class="text-xs text-gray-400">
-              {@tile_state.result.total_events} total | {@tile_state.result.time_range}
-            </span>
-          </div>
-          <div class="max-h-40 overflow-y-auto space-y-2">
-            <%= if @tile_state.result.events == [] do %>
-              <p class="text-sm text-gray-400 text-center py-4">No recent events</p>
-            <% else %>
-              <%= for event <- @tile_state.result.events do %>
-                <div class="text-xs border-l-2 border-slate-400 pl-3 py-1">
-                  <div class="flex justify-between items-start">
-                    <div class="flex-1">
-                      <div class="font-medium text-slate-600 text-slate-400">
-                        {event.action}
-                      </div>
-                      <div class="text-gray-300 mt-1">
-                        {event.details}
-                      </div>
-                    </div>
-                    <div class="ml-2 text-right">
-                      <div class="text-gray-400">
-                        {Calendar.strftime(event.timestamp, "%H:%M:%S")}
-                      </div>
-                      <div class="text-xs text-gray-500">
-                        {event.user}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              <% end %>
-            <% end %>
-          </div>
-        </div>
-      <% else %>
-        <div class="text-center py-8">
-          <%= if @tile_state.loading do %>
-            <svg class="animate-spin mx-auto h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path
-                class="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              >
-              </path>
-            </svg>
-            <p class="mt-2 text-sm text-gray-400">Loading audit trail...</p>
-          <% else %>
-            <p class="text-sm text-gray-400">Click refresh to load recent audit events</p>
-          <% end %>
-        </div>
-      <% end %>
-      
-    <!-- Error State -->
-      <%= if @tile_state.error do %>
-        <div class="bg-red-50 bg-red-500/10/30 border border-red-200 border-red-700 rounded-lg p-4">
-          <p class="text-sm text-red-400">{@tile_state.error}</p>
-        </div>
-      <% end %>
-    </div>
-    """
-  end
-
-  # Tile J: Visitor Intelligence - Real-time visitor tracking with Phoenix Channel
-  defp tile_visitor_intelligence(assigns) do
-    ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
-      <!-- Tile Header with Live Connection Count -->
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center">
-          <div class="relative">
-            <div class="w-10 h-10 bg-cyan-500/10/30 rounded-lg flex items-center justify-center">
-              <.icon name="hero-user-group" class="w-5 h-5 text-cyan-600 text-cyan-400" />
-            </div>
-            <!-- Live connection indicator -->
-            <%= if @visitor_connections.count > 0 do %>
-              <span class="absolute -top-1 -right-1 flex h-4 w-4">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-4 w-4 bg-green-500 text-[10px] font-bold text-white items-center justify-center">
-                  {@visitor_connections.count}
-                </span>
-              </span>
-            <% end %>
-          </div>
-          <div class="ml-3">
-            <h3 class="text-lg font-semibold text-white">Visitor Intelligence</h3>
-            <p class="text-sm text-gray-400">
-              <%= if @visitor_connections.count > 0 do %>
-                <span class="text-green-400">{@visitor_connections.count} connected</span>
-              <% else %>
-                Real-time tracking
-              <% end %>
-            </p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <%= if @tile_state.streaming do %>
-            <span class="flex items-center text-xs text-green-400">
-              <span class="w-2 h-2 bg-green-500 rounded-full mr-1 animate-pulse"></span> LIVE
-            </span>
-            <button
-              phx-click="visitor_intelligence_stop_stream"
-              class="p-2 text-red-400 hover:text-red-600 hover:text-red-300 transition-colors rounded-lg hover:bg-red-50 hover:bg-red-900/30 focus:outline-none focus:ring-2 focus:ring-red-500"
-            >
-              <.icon name="hero-stop" class="w-4 h-4" />
-            </button>
-          <% else %>
-            <button
-              phx-click="visitor_intelligence_stream"
-              class="p-2 text-cyan-400 hover:text-cyan-600 hover:text-cyan-300 transition-colors rounded-lg hover:bg-cyan-50 hover:bg-cyan-900/30 focus:outline-none focus:ring-2 focus:ring-cyan-500"
-              disabled={@tile_state.loading}
-            >
-              <.icon name="hero-play" class={if @tile_state.loading, do: "w-4 h-4 animate-spin", else: "w-4 h-4"} />
-            </button>
-          <% end %>
-          <button
-            phx-click="visitor_intelligence_stats"
-            class="p-2 text-gray-400 hover:text-gray-600 hover:text-gray-300 transition-colors rounded-lg hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-cyan-500"
-            disabled={@tile_state.loading}
-          >
-            <.icon name="hero-arrow-path" class={if @tile_state.loading, do: "w-4 h-4 animate-spin", else: "w-4 h-4"} />
-          </button>
-        </div>
-      </div>
-      
-    <!-- Open Demo Button -->
-      <div class="mb-4">
-        <a
-          href="/labs/visitor-intelligence/demo"
-          target="_blank"
-          class="w-full inline-flex justify-center items-center px-4 py-2 border-2 border-cyan-500 text-sm font-medium rounded-lg text-cyan-700 text-cyan-300 bg-cyan-50 bg-cyan-900/30 hover:bg-cyan-100 hover:bg-cyan-900/50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500 transition-colors"
-        >
-          <.icon name="hero-arrow-top-right-on-square" class="w-4 h-4 mr-2" /> Open Demo in New Window
-        </a>
-      </div>
-      
-    <!-- Live Connections Panel -->
-      <%= if @visitor_connections.count > 0 do %>
-        <div class="bg-green-50 bg-green-500/10/20 rounded-lg p-3 mb-4 border border-green-500/20">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-medium text-green-300 flex items-center">
-              <span class="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span> Live Connections
-            </span>
-            <span class="text-xs text-green-400">
-              {@visitor_connections.count} active
-            </span>
-          </div>
-          <div class="space-y-1 max-h-24 overflow-y-auto">
-            <%= for visitor <- Enum.take(@visitor_connections.visitors, 5) do %>
-              <.link
-                navigate={"/labs/visitor-intelligence/detail/#{visitor.visitor_id}"}
-                class="flex items-center justify-between text-xs p-1.5 rounded hover:bg-green-100 hover:bg-green-900/40 transition-colors cursor-pointer"
-              >
-                <span class="font-mono text-green-800 text-green-300 truncate max-w-[120px]">
-                  {String.slice(visitor.visitor_id || "unknown", 0, 16)}...
-                </span>
-                <span class="text-green-400">
-                  <.icon name="hero-chevron-right" class="w-3 h-3" />
-                </span>
-              </.link>
-            <% end %>
-          </div>
-        </div>
-      <% end %>
-      
-    <!-- Recent Events (from PubSub) -->
-      <%= if @recent_visitors != [] do %>
-        <div class="bg-white/[0.03] rounded-lg p-3 mb-4">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-medium text-gray-300">Recent Events</span>
-            <span class="text-xs text-gray-400">
-              {length(@recent_visitors)} events
-            </span>
-          </div>
-          <div class="space-y-1 max-h-32 overflow-y-auto">
-            <%= for event <- Enum.take(@recent_visitors, 5) do %>
-              <div class="text-xs border-l-2 border-cyan-400 pl-2 py-1">
-                <div class="flex justify-between items-start">
-                  <.link
-                    navigate={"/labs/visitor-intelligence/detail/#{Map.get(event, :visitor_id) || event.visitor_id}"}
-                    class="font-medium text-cyan-600 text-cyan-400 hover:underline"
-                  >
-                    {Map.get(event, :type) || event.type || "event"}
-                  </.link>
-                  <span class="text-gray-400">
-                    <%= if Map.get(event, :timestamp) || event.timestamp do %>
-                      {Calendar.strftime(Map.get(event, :timestamp) || event.timestamp, "%H:%M:%S")}
-                    <% else %>
-                      now
-                    <% end %>
-                  </span>
-                </div>
-                <p class="text-gray-300 truncate">
-                  {String.slice(Map.get(event, :visitor_id) || event.visitor_id || "unknown", 0, 20)}...
-                </p>
-              </div>
-            <% end %>
-          </div>
-        </div>
-      <% end %>
-      
-    <!-- Stats or Lookup Results -->
-      <%= if @tile_state.result do %>
-        <div class="bg-white/[0.03] rounded-lg p-3">
-          <!-- Stats Summary -->
-          <%= if Map.get(@tile_state.result, :stats) do %>
-            <div class="grid grid-cols-2 gap-3">
-              <div class="text-center">
-                <div class="text-xs text-gray-400 mb-1">Sessions</div>
-                <div class="text-lg font-bold text-cyan-600 text-cyan-400">
-                  {get_in(@tile_state.result, [:stats, :active_sessions]) || 0}
-                </div>
-              </div>
-              <div class="text-center">
-                <div class="text-xs text-gray-400 mb-1">Companies</div>
-                <div class="text-lg font-bold text-cyan-600 text-cyan-400">
-                  {get_in(@tile_state.result, [:stats, :companies_identified]) || 0}
-                </div>
-              </div>
-            </div>
-          <% end %>
-          
-    <!-- IP Lookup Result -->
-          <%= if Map.get(@tile_state.result, :lookup) do %>
-            <div class="space-y-2">
-              <div class="flex justify-between">
-                <span class="text-sm text-gray-300">IP</span>
-                <span class="text-sm font-medium text-white font-mono">
-                  {get_in(@tile_state.result, [:lookup, :ip_address])}
-                </span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-sm text-gray-300">Company</span>
-                <span class="text-sm font-medium text-white">
-                  {get_in(@tile_state.result, [:lookup, :company]) || "Unknown"}
-                </span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-sm text-gray-300">Risk</span>
-                <span class={[
-                  "text-sm font-bold",
-                  cond do
-                    (get_in(@tile_state.result, [:lookup, :risk_score]) || 0) < 0.3 ->
-                      "text-green-400"
-
-                    (get_in(@tile_state.result, [:lookup, :risk_score]) || 0) < 0.6 ->
-                      "text-yellow-400"
-
-                    true ->
-                      "text-red-400"
-                  end
-                ]}>
-                  {Float.round((get_in(@tile_state.result, [:lookup, :risk_score]) || 0) * 100, 1)}%
-                </span>
-              </div>
-            </div>
-          <% end %>
-        </div>
-      <% else %>
-        <%= if @visitor_connections.count == 0 && @recent_visitors == [] do %>
-          <div class="text-center py-4">
-            <%= if @tile_state.loading do %>
-              <svg class="animate-spin mx-auto h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path
-                  class="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                >
-                </path>
-              </svg>
-              <p class="mt-2 text-sm text-gray-400">Loading...</p>
-            <% else %>
-              <p class="text-sm text-gray-400">
-                Open demo to start tracking visitors
-              </p>
-            <% end %>
-          </div>
-        <% end %>
-      <% end %>
-      
-    <!-- Error State -->
-      <%= if @tile_state.error do %>
-        <div class="bg-red-50 bg-red-500/10/30 border border-red-200 border-red-700 rounded-lg p-3 mt-3">
-          <p class="text-sm text-red-400">{@tile_state.error}</p>
-        </div>
-      <% end %>
-    </div>
-    """
-  end
 
   # ==========================================
   # DD INVESTIGATION TILE COMPONENTS

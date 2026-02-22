@@ -23,9 +23,9 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
   use PrismaticWeb, :live_view
 
   alias PrismaticPerimeter.AttackSurface.Monitor
-  alias PrismaticPerimeter.Risk.UnifiedScorer
-  alias PrismaticPerimeter.Reporting.SecurityRating
   alias PrismaticPerimeter.Compliance.Assessor
+  alias PrismaticPerimeter.Reporting.SecurityRating
+  alias PrismaticPerimeter.Risk.UnifiedScorer
   alias PrismaticPerimeter.ThreatIntelligence.Aggregator
   alias PrismaticWeb.Perimeter.DataTransformer
 

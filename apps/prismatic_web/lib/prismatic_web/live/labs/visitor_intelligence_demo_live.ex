@@ -90,9 +90,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
 
   @impl true
   def handle_info({:visitor_event, event}, socket) do
-    updated_stream =
-      [event | socket.assigns.event_stream]
-      |> Enum.take(socket.assigns.max_stream_events)
+    updated_stream = Enum.take([event | socket.assigns.event_stream], socket.assigns.max_stream_events)
 
     {:noreply, assign(socket, :event_stream, updated_stream)}
   end
@@ -129,8 +127,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
             </div>
             <div class="flex items-center space-x-2">
               <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-cyan-500/10 text-cyan-300">
-                <span class="w-1.5 h-1.5 rounded-full mr-1.5 bg-cyan-400 animate-pulse"></span>
-                Live
+                <span class="w-1.5 h-1.5 rounded-full mr-1.5 bg-cyan-400 animate-pulse"></span> Live
               </span>
             </div>
           </div>
@@ -177,8 +174,8 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
             color="red"
           />
         </div>
-
-        <!-- IP Lookup -->
+        
+    <!-- IP Lookup -->
         <div class="bg-white/[0.03] rounded-xl border border-white/5 p-6">
           <h2 class="text-lg font-semibold text-white mb-4">IP Intelligence Lookup</h2>
           <div class="flex items-center space-x-4 mb-4">
@@ -224,8 +221,8 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
             <% end %>
           <% end %>
         </div>
-
-        <!-- Real-time Event Stream -->
+        
+    <!-- Real-time Event Stream -->
         <div class="bg-white/[0.03] rounded-xl border border-white/5 overflow-hidden">
           <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
             <h2 class="text-lg font-semibold text-white">Live Event Stream</h2>
@@ -385,7 +382,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
   defp event_type_class(_), do: "bg-white/5 text-gray-300"
 
   defp format_event_time(%DateTime{} = dt) do
-    dt |> Calendar.strftime("%H:%M:%S")
+    Calendar.strftime(dt, "%H:%M:%S")
   end
 
   defp format_event_time(_), do: "--:--:--"

@@ -12,6 +12,8 @@ defmodule PrismaticWebWeb.EnterpriseComponents do
 
   import PrismaticWeb.CoreComponents
 
+  alias Phoenix.LiveView.Rendered
+
   attr :id, :string, required: true
   attr :title, :string, required: true
   attr :value, :any, required: true
@@ -26,7 +28,7 @@ defmodule PrismaticWebWeb.EnterpriseComponents do
 
   slot :inner_block
 
-  @spec metric_card(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec metric_card(map()) :: Rendered.t()
   def metric_card(assigns) do
     ~H"""
     <div
@@ -96,7 +98,7 @@ defmodule PrismaticWebWeb.EnterpriseComponents do
   attr :show_percentage, :boolean, default: true
   attr :striped, :boolean, default: false
 
-  @spec live_progress_bar(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec live_progress_bar(map()) :: Rendered.t()
   def live_progress_bar(assigns) do
     ~H"""
     <div class="w-full">
@@ -118,7 +120,10 @@ defmodule PrismaticWebWeb.EnterpriseComponents do
           ]}
           style={"width: #{min(@value, 100)}%"}
         >
-          <div :if={@animated} class="h-full w-full bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse">
+          <div
+            :if={@animated}
+            class="h-full w-full bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse"
+          >
           </div>
         </div>
       </div>
@@ -134,7 +139,7 @@ defmodule PrismaticWebWeb.EnterpriseComponents do
   attr :size, :string, default: "md"
   attr :variant, :string, default: "solid"
 
-  @spec status_badge(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec status_badge(map()) :: Rendered.t()
   def status_badge(assigns) do
     ~H"""
     <span
@@ -164,7 +169,7 @@ defmodule PrismaticWebWeb.EnterpriseComponents do
   attr :duration, :integer, default: 5000
   attr :closable, :boolean, default: true
 
-  @spec notification_toast(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec notification_toast(map()) :: Rendered.t()
   def notification_toast(assigns) do
     ~H"""
     <div
@@ -172,7 +177,7 @@ defmodule PrismaticWebWeb.EnterpriseComponents do
         "fixed z-50 pointer-events-none",
         toast_position_class(@position)
       ]}
-      x-data={"{ show: true, timeout: null }"}
+      x-data="{ show: true, timeout: null }"
       x-init={"timeout = setTimeout(() => show = false, #{@duration})"}
       x-show="show"
       x-transition:enter="transition ease-out duration-300"

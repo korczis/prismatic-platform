@@ -265,11 +265,11 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
           <div class="flex items-center gap-4 text-sm text-gray-400">
             <div class="flex items-center gap-2">
               <.icon name="hero-cpu-chip" class="w-4 h-4 text-blue-400" />
-              <span><%= length(@agents) %> agents</span>
+              <span>{length(@agents)} agents</span>
             </div>
             <div class="flex items-center gap-2">
               <.icon name="hero-command-line" class="w-4 h-4 text-purple-400" />
-              <span><%= length(@commands) %> commands</span>
+              <span>{length(@commands)} commands</span>
             </div>
           </div>
         </div>
@@ -336,16 +336,16 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
                   >
                     <div class="flex items-center gap-2">
                       <.icon name="hero-cpu-chip" class="w-4 h-4 text-blue-400 flex-shrink-0" />
-                      <span class="text-sm text-white font-mono truncate"><%= agent.id %></span>
+                      <span class="text-sm text-white font-mono truncate">{agent.id}</span>
                     </div>
                     <%= if Map.get(agent, :name) && agent.name != agent.id do %>
-                      <p class="text-xs text-gray-500 mt-0.5 ml-6 truncate"><%= agent.name %></p>
+                      <p class="text-xs text-gray-500 mt-0.5 ml-6 truncate">{agent.name}</p>
                     <% end %>
                   </button>
                 <% end %>
                 <%= if @filtered_agents == [] do %>
                   <div class="text-center py-8 text-gray-500 text-sm">
-                    No agents found matching "<%= @search_query %>"
+                    No agents found matching "{@search_query}"
                   </div>
                 <% end %>
               <% else %>
@@ -362,14 +362,14 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
                         name="hero-command-line"
                         class="w-4 h-4 text-purple-400 flex-shrink-0"
                       />
-                      <span class="text-sm text-white font-mono"><%= command.name %></span>
+                      <span class="text-sm text-white font-mono">{command.name}</span>
                     </div>
-                    <p class="text-xs text-gray-500 mt-0.5 ml-6"><%= command.source %></p>
+                    <p class="text-xs text-gray-500 mt-0.5 ml-6">{command.source}</p>
                   </button>
                 <% end %>
                 <%= if @filtered_commands == [] do %>
                   <div class="text-center py-8 text-gray-500 text-sm">
-                    No commands found matching "<%= @search_query %>"
+                    No commands found matching "{@search_query}"
                   </div>
                 <% end %>
               <% end %>
@@ -396,10 +396,14 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
                       </div>
                       <div>
                         <h3 class="text-lg font-semibold text-white font-mono">
-                          <%= if @selected_item.item_type == :command, do: "/#{@selected_item.id}", else: @selected_item.id %>
+                          {if @selected_item.item_type == :command, do: "/#{@selected_item.id}", else: @selected_item.id}
                         </h3>
                         <p class="text-xs text-gray-500">
-                          <%= String.capitalize(to_string(@selected_item.item_type)) %> &bull; <%= Map.get(@selected_item, :source, "aiad") %>
+                          {String.capitalize(to_string(@selected_item.item_type))} &bull; {Map.get(
+                            @selected_item,
+                            :source,
+                            "aiad"
+                          )}
                         </p>
                       </div>
                     </div>
@@ -416,13 +420,13 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
                     <%= if Map.get(@selected_item, :name) do %>
                       <div>
                         <span class="text-gray-500">Name:</span>
-                        <span class="text-gray-300 ml-2"><%= @selected_item.name %></span>
+                        <span class="text-gray-300 ml-2">{@selected_item.name}</span>
                       </div>
                     <% end %>
                     <%= if Map.get(@selected_item, :path) do %>
                       <div>
                         <span class="text-gray-500">Path:</span>
-                        <span class="text-gray-300 ml-2 font-mono text-xs"><%= @selected_item.path %></span>
+                        <span class="text-gray-300 ml-2 font-mono text-xs">{@selected_item.path}</span>
                       </div>
                     <% end %>
                     <%= if Map.get(@selected_item, :capabilities) do %>
@@ -431,7 +435,7 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
                         <div class="flex flex-wrap gap-1 mt-1">
                           <%= for cap <- @selected_item.capabilities do %>
                             <span class="px-2 py-0.5 bg-blue-600/20 text-blue-300 text-xs rounded">
-                              <%= cap %>
+                              {cap}
                             </span>
                           <% end %>
                         </div>
@@ -443,7 +447,7 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
                         <div class="flex flex-wrap gap-1 mt-1">
                           <%= for domain <- @selected_item.domains do %>
                             <span class="px-2 py-0.5 bg-green-600/20 text-green-300 text-xs rounded">
-                              <%= domain %>
+                              {domain}
                             </span>
                           <% end %>
                         </div>
@@ -541,7 +545,7 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
                         <% end %>
                         <%= if @execution_duration_ms do %>
                           <span class="text-xs text-gray-500">
-                            (<%= format_duration(@execution_duration_ms) %>)
+                            ({format_duration(@execution_duration_ms)})
                           </span>
                         <% end %>
                       </div>
@@ -557,7 +561,7 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
                       <pre class="bg-gray-950 rounded p-3 text-xs text-gray-300 font-mono overflow-x-auto max-h-96 overflow-y-auto whitespace-pre-wrap"><%= format_result(@execution_result) %></pre>
                     <% else %>
                       <div class="bg-red-950/30 rounded p-3 text-sm text-red-300">
-                        <%= @execution_error %>
+                        {@execution_error}
                       </div>
                     <% end %>
                   </div>
@@ -576,7 +580,7 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
                     class="w-12 h-12 text-gray-700 mx-auto mb-4"
                   />
                   <h3 class="text-lg font-medium text-gray-500 mb-1">
-                    Select <%= if @active_tab == :agents, do: "an agent", else: "a command" %>
+                    Select {if @active_tab == :agents, do: "an agent", else: "a command"}
                   </h3>
                   <p class="text-sm text-gray-600">
                     Choose from the list to view details and execute interactively
@@ -619,8 +623,7 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
   end
 
   defp load_commands do
-    Prismatic.Commands.list_all()
-    |> Enum.sort_by(& &1.id)
+    Enum.sort_by(Prismatic.Commands.list_all(), & &1.id)
   rescue
     _ -> []
   end
