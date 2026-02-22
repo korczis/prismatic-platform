@@ -58,7 +58,7 @@ defmodule SparklineWeb.Api.V1.Dev.CreditsController do
     Only available in :dev and :staging environments.
     """
     def grant(conn, %{"amount" => amount} = params) when is_integer(amount) do
-      workspace = conn.assigns[:current_workspace]
+      workspace = Map.get(conn.assigns, :current_workspace)
 
       if workspace do
         note = params["note"] || "Test credits granted via Swagger UI"
@@ -73,7 +73,7 @@ defmodule SparklineWeb.Api.V1.Dev.CreditsController do
                    granted_by: "dev_api",
                    environment: to_string(Application.get_env(:sparkline, :environment, :dev)),
                    timestamp: DateTime.utc_now(),
-                   user_id: conn.assigns[:current_user].id
+                   user_id: Map.get(conn.assigns, :current_user, %{}).id
                  }
                }
              ) do
@@ -85,7 +85,7 @@ defmodule SparklineWeb.Api.V1.Dev.CreditsController do
               workspace_id: workspace.id,
               amount: amount,
               new_balance: new_balance,
-              user_id: conn.assigns[:current_user].id,
+              user_id: Map.get(conn.assigns, :current_user, %{}).id,
               environment: Application.get_env(:sparkline, :environment)
             )
 

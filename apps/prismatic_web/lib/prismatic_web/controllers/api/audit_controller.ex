@@ -226,7 +226,7 @@ defmodule PrismaticWeb.API.AuditController do
   end
 
   defp get_user_info(conn) do
-    case conn.assigns[:current_user] do
+    case Map.get(conn.assigns, :current_user) do
       nil -> "unknown"
       user -> user.email || user.id
     end

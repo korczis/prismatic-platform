@@ -145,7 +145,7 @@ defmodule SparklineWeb.Api.V1.CreditsController do
   Creates a checkout session for the specified package.
   """
   def purchase(conn, %{"package_id" => package_id} = params) do
-    workspace = conn.assigns[:current_workspace]
+    workspace = Map.get(conn.assigns, :current_workspace)
 
     # Validate package_id using ProductMapping
     alias Sparkline.Billing.Providers.Dodo.ProductMapping
@@ -260,7 +260,7 @@ defmodule SparklineWeb.Api.V1.CreditsController do
   Get current credit balance and usage summary.
   """
   def balance(conn, _params) do
-    workspace = conn.assigns[:current_workspace]
+    workspace = Map.get(conn.assigns, :current_workspace)
 
     case LedgerIntegration.get_usage_summary(workspace.id, limit: 1) do
       {:ok, summary} ->

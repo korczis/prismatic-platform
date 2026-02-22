@@ -222,14 +222,14 @@ defmodule PrismaticWeb.Router do
       root_layout: {PrismaticWeb.Layouts, :landing},
       on_mount: [PrismaticWeb.SocialMetaHook] do
       live "/home", HomeLive, :index
-      live "/labs", Labs.IndexLive, :index
-      live "/labs/new", Labs.NewLive, :new
-      live "/labs/executor", Labs.ExecutorLive, :index
-      live "/labs/:id", Labs.ShowLive, :show
-      live "/labs/:id/sessions", Labs.SessionsLive, :sessions
-      # Visitor Intelligence Demo - Opens in new window from Labs tile
+      # Visitor Intelligence Demo - specific routes MUST come before wildcard /labs/:id
       live "/labs/visitor-intelligence/demo", Labs.VisitorIntelligenceDemoLive, :index
       live "/labs/visitor-intelligence/detail/:visitor_id", Labs.VisitorIntelligenceDetailLive, :show
+      live "/labs/executor", Labs.ExecutorLive, :index
+      live "/labs/new", Labs.NewLive, :new
+      live "/labs/:id", Labs.ShowLive, :show
+      live "/labs/:id/sessions", Labs.SessionsLive, :sessions
+      live "/labs", Labs.IndexLive, :index
 
       live "/catch", CatchLive, :index
       live "/contact", ContactLive, :index
@@ -244,6 +244,7 @@ defmodule PrismaticWeb.Router do
 
       # Product Pages - Developer Tools
       live "/sdk", SdkLive, :index
+      live "/sdk/playground", SdkPlaygroundLive, :index
       live "/plugin-kit", PluginKitLive, :index
       live "/ui-components", UiComponentsLive, :index
       live "/security", SecurityFrameworkLive, :index

@@ -91,7 +91,7 @@ defmodule PrismaticApi.Realtime.ApiChannel do
               action,
               params,
               data,
-              socket.assigns[:user_id]
+              Map.get(socket.assigns, :user_id)
             )
 
             {:reply, {:ok, response}, socket}
@@ -115,7 +115,7 @@ defmodule PrismaticApi.Realtime.ApiChannel do
   def handle_in("subscribe_pattern", %{"pattern" => pattern}, socket) do
     case validate_pattern(pattern) do
       :ok ->
-        subscriptions = MapSet.put(socket.assigns[:subscriptions] || MapSet.new(), pattern)
+        subscriptions = MapSet.put(Map.get(socket.assigns, :subscriptions, MapSet.new()), pattern)
         socket = assign(socket, :subscriptions, subscriptions)
         SubscriptionManager.subscribe(self(), pattern)
         {:reply, {:ok, %{subscribed: pattern}}, socket}
@@ -126,7 +126,7 @@ defmodule PrismaticApi.Realtime.ApiChannel do
   end
 
   def handle_in("unsubscribe_pattern", %{"pattern" => pattern}, socket) do
-    subscriptions = MapSet.delete(socket.assigns[:subscriptions] || MapSet.new(), pattern)
+    subscriptions = MapSet.delete(Map.get(socket.assigns, :subscriptions, MapSet.new()), pattern)
     socket = assign(socket, :subscriptions, subscriptions)
     SubscriptionManager.unsubscribe(self(), pattern)
     {:reply, {:ok, %{unsubscribed: pattern}}, socket}
@@ -160,10 +160,10 @@ defmodule PrismaticApi.Realtime.ApiChannel do
 
   @impl true
   def terminate(reason, socket) do
-    Logger.debug("ApiChannel terminated: #{inspect(reason)}, user=#{socket.assigns[:user_id]}")
+    Logger.debug("ApiChannel terminated: #{inspect(reason)}, user=#{Map.get(socket.assigns, :user_id)}")
 
     # Clean up subscriptions
-    (socket.assigns[:subscriptions] || MapSet.new())
+    Map.get(socket.assigns, :subscriptions, MapSet.new())
     |> Enum.each(fn pattern ->
       SubscriptionManager.unsubscribe(self(), pattern)
     end)
@@ -175,7 +175,9 @@ defmodule PrismaticApi.Realtime.ApiChannel do
 
   defp authorize_join("*", socket) do
     # Wildcard subscription requires admin role
-    if :admin in (socket.assigns[:user_context][:roles] || []) do
+    user_context = Map.get(socket.assigns, :user_context, %{})
+    roles = Map.get(user_context, :roles, [])
+    if :admin in roles do
       :ok
     else
       {:error, "admin_required"}
@@ -189,12 +191,12 @@ defmodule PrismaticApi.Realtime.ApiChannel do
 
   defp authorize_call(_app, _action, socket) do
     # Check if user can make API calls
-    cond do
-      socket.assigns[:user_context][:anonymous] == true ->
-        {:error, "authentication_required"}
+    user_context = Map.get(socket.assigns, :user_context, %{})
 
-      true ->
-        :ok
+    if Map.get(user_context, :anonymous, false) == true do
+      {:error, "authentication_required"}
+    else
+      :ok
     end
   end
 
@@ -246,7 +248,7 @@ defmodule PrismaticApi.Realtime.ApiChannel do
   end
 
   defp push_initial_state(socket) do
-    topic_pattern = socket.assigns[:topic_pattern]
+    topic_pattern = Map.get(socket.assigns, :topic_pattern)
 
     case topic_pattern do
       "*" ->

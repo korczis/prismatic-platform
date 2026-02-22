@@ -55,7 +55,7 @@ defmodule PrismaticHawkeyeWeb.Auth do
   Otherwise, allows the request to continue.
   """
   def require_hawkeye_user(conn, _opts) do
-    if conn.assigns[:current_user] do
+    if Map.get(conn.assigns, :current_user) do
       conn
     else
       conn
@@ -71,7 +71,7 @@ defmodule PrismaticHawkeyeWeb.Auth do
   Useful for login/register pages that shouldn't be accessible to logged-in users.
   """
   def redirect_if_hawkeye_authenticated(conn, _opts) do
-    if conn.assigns[:current_user] do
+    if Map.get(conn.assigns, :current_user) do
       conn
       |> redirect(to: "/dashboard")
       |> halt()

@@ -17,6 +17,7 @@ import './singularity-hooks';
 import './operations-hooks';
 import { MirrorTest } from './mirror_test';
 import LearnHooks from './learn_hooks';
+import './prismatic-code';
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute('content');
 

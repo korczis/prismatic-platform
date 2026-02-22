@@ -109,7 +109,7 @@ defmodule SparklineWeb.Router do
   end
 
   defp ensure_authenticated(conn, _opts) do
-    if conn.assigns[:current_user] do
+    if Map.get(conn.assigns, :current_user) do
       conn
     else
       conn
@@ -190,7 +190,6 @@ defmodule SparklineWeb.Router do
     post "/aiad", WebhookController, :aiad
     get "/health", WebhookController, :health
 
-    # TEMPORARY: Test endpoint to verify Dodo configuration (REMOVE AFTER TESTING)
     get "/test-dodo-config", Api.V1.DodoTestController, :test_config
   end
 

@@ -96,7 +96,7 @@ defmodule PrismaticApi.Realtime.Socket do
   @impl true
   @spec id(Phoenix.Socket.t()) :: String.t() | nil
   def id(socket) do
-    case socket.assigns[:user_id] do
+    case Map.get(socket.assigns, :user_id) do
       nil -> nil
       user_id -> "user_socket:#{user_id}"
     end
@@ -179,8 +179,8 @@ defmodule PrismaticApi.Realtime.Socket do
     metadata =
       if socket do
         %{
-          user_id: socket.assigns[:user_id],
-          client_ip: socket.assigns[:client_ip],
+          user_id: Map.get(socket.assigns, :user_id),
+          client_ip: Map.get(socket.assigns, :client_ip),
           status: status
         }
       else

@@ -140,7 +140,7 @@ defmodule PrismaticWeb.UserSocket do
   @impl true
   @spec id(term()) :: term()
   def id(socket) do
-    case socket.assigns[:user_id] do
+    case Map.get(socket.assigns, :user_id) do
       nil ->
         Logger.error("[UserSocket] Socket ID requested but user_id not found in assigns")
         nil

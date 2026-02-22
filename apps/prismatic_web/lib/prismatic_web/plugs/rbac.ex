@@ -24,7 +24,7 @@ defmodule PrismaticWeb.Plugs.RBAC do
   defp enforce_rbac(conn, opts) do
     action = Keyword.get(opts, :action)
     resource = Keyword.get(opts, :resource, nil)
-    user = conn.assigns[:current_user]
+    user = Map.get(conn.assigns, :current_user)
 
     # Combine action and resource into a permission tuple for Policy.can?/2
     permission = if resource, do: {action, resource}, else: action

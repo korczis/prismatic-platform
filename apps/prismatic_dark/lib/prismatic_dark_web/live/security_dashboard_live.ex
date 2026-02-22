@@ -130,7 +130,7 @@ defmodule PrismaticDarkWeb.SecurityDashboardLive do
     security_metrics = calculate_security_metrics(isolation_status, network_activity, integrity_results)
 
     # Load threat assessment
-    threat_assessment = assess_current_threats(socket.assigns[:security_alerts] || [])
+    threat_assessment = assess_current_threats(Map.get(socket.assigns, :security_alerts, []))
 
     socket
     |> assign(:isolation_status, isolation_status)
@@ -138,7 +138,7 @@ defmodule PrismaticDarkWeb.SecurityDashboardLive do
     |> assign(:integrity_results, integrity_results)
     |> assign(:security_metrics, security_metrics)
     |> assign(:threat_assessment, threat_assessment)
-    |> assign(:integrity_violations, socket.assigns[:integrity_violations] || [])
+    |> assign(:integrity_violations, Map.get(socket.assigns, :integrity_violations, []))
     |> assign(:loading, false)
   end
 
@@ -172,7 +172,7 @@ defmodule PrismaticDarkWeb.SecurityDashboardLive do
 
   defp count_active_scans do
     # This would interface with actual scanner processes
-    3 # Placeholder
+    3
   end
 
   defp calculate_integrity_score(integrity_results) do

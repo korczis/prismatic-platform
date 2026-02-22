@@ -293,7 +293,7 @@ defmodule PrismaticWeb.Admin.DeployController do
 
   # Helper function to get current user ID from connection
   defp get_current_user_id(conn) do
-    case conn.assigns[:current_user] do
+    case Map.get(conn.assigns, :current_user) do
       %{id: id} -> id
       _ -> "system"
     end

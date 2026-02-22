@@ -179,8 +179,14 @@ defmodule SparklineWeb.Plugs.QuotaEnforcer do
     # Record additional audit info in background
     Task.start(fn ->
       metadata = %{
-        user_id: conn.assigns[:current_user] && conn.assigns[:current_user].id,
-        api_key_id: conn.assigns[:current_api_key] && conn.assigns[:current_api_key].id,
+        user_id: case Map.get(conn.assigns, :current_user) do
+          nil -> nil
+          user -> user.id
+        end,
+        api_key_id: case Map.get(conn.assigns, :current_api_key) do
+          nil -> nil
+          api_key -> api_key.id
+        end,
         ip_address: get_peer_ip(conn),
         user_agent: get_req_header(conn, "user-agent") |> List.first(),
         request_id: request_id,
@@ -208,8 +214,14 @@ defmodule SparklineWeb.Plugs.QuotaEnforcer do
     # Record usage in background to not block the request
     Task.start(fn ->
       metadata = %{
-        user_id: conn.assigns[:current_user] && conn.assigns[:current_user].id,
-        api_key_id: conn.assigns[:current_api_key] && conn.assigns[:current_api_key].id,
+        user_id: case Map.get(conn.assigns, :current_user) do
+          nil -> nil
+          user -> user.id
+        end,
+        api_key_id: case Map.get(conn.assigns, :current_api_key) do
+          nil -> nil
+          api_key -> api_key.id
+        end,
         ip_address: get_peer_ip(conn),
         user_agent: get_req_header(conn, "user-agent") |> List.first(),
         request_id: conn.assigns[:request_id] || Logger.metadata()[:request_id]

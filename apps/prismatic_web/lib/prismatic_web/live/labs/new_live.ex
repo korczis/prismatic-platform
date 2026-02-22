@@ -13,6 +13,8 @@ defmodule PrismaticWeb.Labs.NewLive do
 
   use PrismaticWeb, :live_view
 
+  on_mount {PrismaticWeb.UserAuth, :ensure_authenticated}
+
   alias Phoenix.LiveView.Socket
 
   @impl true

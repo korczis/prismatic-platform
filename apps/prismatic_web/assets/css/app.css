@@ -5,6 +5,7 @@
 @import 'flowbite/dist/flowbite.min.css';
 @import './link-analysis.css';
 @import './landing-animations.css';
+@import './prismatic-code-themes.css';
 
 /* Animations for HAWKEYE expandable panels */
 @keyframes slideDown {

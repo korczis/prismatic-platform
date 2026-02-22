@@ -10,6 +10,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
   import PrismaticWeb.CoreComponents, only: [icon: 1]
 
   alias Phoenix.LiveView.JS
+  alias PrismaticWeb.RoutingContext
 
   @doc """
   Renders a comprehensive cross-domain navigation sidebar with contextual suggestions.
@@ -208,19 +209,21 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
       </div>
       <div class="space-y-1">
         <%= for item <- @items do %>
+          <% item_active? = RoutingContext.active?(assigns, item.path, [item.page]) %>
           <.link
             navigate={item.path}
             class={[
               "flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200",
-              if(@current_page == item.page,
+              if(item_active?,
                 do: "bg-blue-500/10/30 text-blue-900 text-blue-300 border-l-4 border-blue-500",
                 else: "text-gray-300 hover:bg-white/5 hover:text-white"
               )
             ]}
+            aria-current={if item_active?, do: "page", else: nil}
           >
             <.icon name={item.icon} class="w-4 h-4 flex-shrink-0" />
             <span class="truncate">{item.name}</span>
-            <%= if @current_page == item.page do %>
+            <%= if item_active? do %>
               <div class="w-2 h-2 bg-blue-500 rounded-full ml-auto"></div>
             <% end %>
           </.link>

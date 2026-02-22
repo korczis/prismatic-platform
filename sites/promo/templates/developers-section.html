@@ -2,6 +2,10 @@
 
 {% block title %}{{ section.title }} - {{ config.title }}{% endblock %}
 
+{% block extra_head %}
+  <link rel="stylesheet" href="{{ config.base_url }}/css/prismatic-ui-components.css">
+{% endblock %}
+
 {% block content %}
 <div class="min-h-screen bg-gray-950">
     <!-- Hero Section -->
@@ -192,4 +196,9 @@
         </div>
     </section>
 </div>
+
+<script src="{{ config.base_url }}/js/prismatic-ui-components.js"></script>
+{% if section.path == "developers/ui-components" %}
+<script src="{{ config.base_url }}/js/ui-components-test.js"></script>
+{% endif %}
 {% endblock %}

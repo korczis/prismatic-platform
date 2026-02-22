@@ -97,7 +97,10 @@ defmodule PrismaticWeb.Layouts do
   # ---------------------------------------------------------------------------
   # Sidebar Navigation Helpers
   # Used by app.html.heex to compute active states for the Flowbite sidebar.
+  # All active state detection delegates to PrismaticWeb.RoutingContext.
   # ---------------------------------------------------------------------------
+
+  alias PrismaticWeb.RoutingContext
 
   @sidebar_link_base "flex items-center p-2 rounded-lg transition-colors duration-150 group"
   @sidebar_link_active "text-white bg-white/10 font-medium"
@@ -112,12 +115,11 @@ defmodule PrismaticWeb.Layouts do
   @doc """
   Returns CSS classes for a top-level sidebar navigation link.
 
-  Checks `assigns[:current_page]` against the given `page_atoms` list,
-  falling back to URI prefix matching via `assigns[:current_uri]`.
+  Delegates active state detection to `PrismaticWeb.RoutingContext.active?/3`.
   """
   @spec sidebar_link_classes(map(), String.t(), list(atom())) :: String.t()
   def sidebar_link_classes(assigns, href_prefix, page_atoms) do
-    if sidebar_active?(assigns, href_prefix, page_atoms) do
+    if RoutingContext.active?(assigns, href_prefix, page_atoms) do
       "#{@sidebar_link_base} #{@sidebar_link_active}"
     else
       "#{@sidebar_link_base} #{@sidebar_link_inactive}"
@@ -127,11 +129,11 @@ defmodule PrismaticWeb.Layouts do
   @doc """
   Returns CSS classes for a collapsible sidebar group button.
 
-  Highlights the button when any child route in the section is active.
+  Delegates active state detection to `PrismaticWeb.RoutingContext.section_active?/3`.
   """
   @spec sidebar_collapse_button_classes(map(), list(String.t()), list(atom())) :: String.t()
   def sidebar_collapse_button_classes(assigns, href_prefixes, page_atoms) do
-    if sidebar_section_active?(assigns, href_prefixes, page_atoms) do
+    if RoutingContext.section_active?(assigns, href_prefixes, page_atoms) do
       "#{@sidebar_collapse_base} #{@sidebar_link_active}"
     else
       "#{@sidebar_collapse_base} #{@sidebar_link_inactive}"
@@ -142,10 +144,11 @@ defmodule PrismaticWeb.Layouts do
   Returns CSS classes for a collapsible sidebar submenu container.
 
   Shows the submenu (removes `hidden`) when the section is active.
+  Delegates to `PrismaticWeb.RoutingContext.section_active?/3`.
   """
   @spec sidebar_submenu_classes(map(), list(String.t()), list(atom())) :: String.t()
   def sidebar_submenu_classes(assigns, href_prefixes, page_atoms) do
-    if sidebar_section_active?(assigns, href_prefixes, page_atoms) do
+    if RoutingContext.section_active?(assigns, href_prefixes, page_atoms) do
       "py-1 space-y-1"
     else
       "hidden py-1 space-y-1"
@@ -154,65 +157,17 @@ defmodule PrismaticWeb.Layouts do
 
   @doc """
   Returns CSS classes for a sidebar sub-link inside a collapsible group.
+
+  Delegates active state detection to `PrismaticWeb.RoutingContext.active?/3`.
   """
   @spec sidebar_sublink_classes(map(), String.t(), list(atom())) :: String.t()
   def sidebar_sublink_classes(assigns, href, page_atoms) do
-    if sidebar_active?(assigns, href, page_atoms) do
+    if RoutingContext.active?(assigns, href, page_atoms) do
       "#{@sidebar_sublink_base} #{@sidebar_sublink_active}"
     else
       "#{@sidebar_sublink_base} #{@sidebar_sublink_inactive}"
     end
   end
-
-  # Determines if a sidebar link is active by checking the current_page assign
-  # against a list of matching page atoms, or by checking the current URI against
-  # a path prefix. Falls back to current_route (from SocialMetaHook) and
-  # conn.request_path for initial page renders.
-  @spec sidebar_active?(map(), String.t(), list(atom())) :: boolean()
-  defp sidebar_active?(assigns, href_prefix, page_atoms) do
-    current_page = assigns[:current_page]
-
-    if current_page && current_page in page_atoms do
-      true
-    else
-      uri = resolve_current_uri(assigns)
-
-      is_binary(uri) && uri != "" &&
-        String.starts_with?(uri, href_prefix)
-    end
-  end
-
-  # Determines if a sidebar section (collapsible group) should be expanded.
-  # Checks if any child route under the section is currently active.
-  @spec sidebar_section_active?(map(), list(String.t()), list(atom())) :: boolean()
-  defp sidebar_section_active?(assigns, href_prefixes, page_atoms) do
-    current_page = assigns[:current_page]
-
-    if current_page && current_page in page_atoms do
-      true
-    else
-      uri = resolve_current_uri(assigns)
-
-      is_binary(uri) && uri != "" &&
-        Enum.any?(href_prefixes, &String.starts_with?(uri, &1))
-    end
-  end
-
-  # Resolves the current URI from multiple possible sources in priority order:
-  # 1. current_uri (set by SocialMetaHook or LiveView mount)
-  # 2. current_route (set by SocialMetaHook)
-  # 3. conn.request_path (available during initial dead render)
-  @spec resolve_current_uri(map()) :: String.t()
-  defp resolve_current_uri(assigns) do
-    assigns[:current_uri] ||
-      assigns[:current_route] ||
-      extract_conn_path(assigns) ||
-      ""
-  end
-
-  @spec extract_conn_path(map()) :: String.t() | nil
-  defp extract_conn_path(%{conn: %{request_path: path}}) when is_binary(path), do: path
-  defp extract_conn_path(_assigns), do: nil
 
   # ---------------------------------------------------------------------------
   # Platform Quick Links Helpers
@@ -236,17 +191,11 @@ defmodule PrismaticWeb.Layouts do
   @doc """
   Determines the active PlatformQuickLinks section from the current URI.
 
-  Returns the matching section atom (e.g. `:dd`, `:labs`) or `nil` if no
-  quick-link section matches the current route.
+  Delegates URI resolution to `PrismaticWeb.RoutingContext.match_section/2`.
+  Returns the matching section atom (e.g. `:dd`, `:labs`) or `nil`.
   """
   @spec active_quick_link(map()) :: atom() | nil
   def active_quick_link(assigns) do
-    uri = resolve_current_uri(assigns)
-
-    if is_binary(uri) && uri != "" do
-      Enum.find_value(@quick_link_prefixes, fn {prefix, section} ->
-        if String.starts_with?(uri, prefix), do: section
-      end)
-    end
+    RoutingContext.match_section(assigns, @quick_link_prefixes)
   end
 end

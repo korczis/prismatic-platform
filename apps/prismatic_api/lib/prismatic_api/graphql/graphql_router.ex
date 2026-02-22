@@ -67,7 +67,7 @@ defmodule PrismaticApi.GraphQL.Router do
   # Plug to build Absinthe context from conn
   defp graphql_context(conn, _opts) do
     context = %{
-      current_user: conn.assigns[:current_user],
+      current_user: Map.get(conn.assigns, :current_user),
       request_id: get_req_header(conn, "x-request-id") |> List.first(),
       client_ip: get_client_ip(conn),
       user_agent: get_req_header(conn, "user-agent") |> List.first()
