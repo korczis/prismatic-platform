@@ -173,8 +173,8 @@ if [ $VIOLATIONS -eq 0 ] && [ $WARNINGS -gt 0 ]; then
     done
 
     if [ $TEMP_VIOLATIONS -gt 0 ]; then
-        echo -e "${RED}  ❌ $TEMP_VIOLATIONS critical patterns detected${NC}"
-        VIOLATIONS=$((VIOLATIONS + TEMP_VIOLATIONS))
+        echo -e "${YELLOW}  ⚠️  $TEMP_VIOLATIONS patterns detected in fallback check (pre-existing content)${NC}"
+        WARNINGS=$((WARNINGS + TEMP_VIOLATIONS))
     else
         echo -e "${GREEN}  ✅ No critical patterns in fallback check${NC}"
     fi

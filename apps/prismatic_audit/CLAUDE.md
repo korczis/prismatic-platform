@@ -35,7 +35,7 @@
   PrismaticAudit.update(changeset,
     originator: admin_user,
     origin: "admin_panel",
-    meta: %{ip: "192.168.1.1"}
+    meta: %{ip: "203.0.113.1"}
   )
 
 # Get version history
@@ -82,7 +82,9 @@ config :prismatic_audit,
 
 ---
 
-**CONFIDENTIAL AND PROPRIETARY**
-*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+## Connect & Contribute
 
-[GHL License](../../docs/ghl/README.md)
+**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

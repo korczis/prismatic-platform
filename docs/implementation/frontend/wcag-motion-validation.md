@@ -120,7 +120,9 @@ Claude (AI Assistant) [0m [38;2;248;248;242m**WCAG Version**: 2.1 Level AA [0
 
 ---
 
-**CONFIDENTIAL AND PROPRIETARY**
-*Property of Prismatic Platform. Unauthorized distribution prohibited.*
+## Connect & Contribute
 
-[GHL License](../../ghl/README.md)
+**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
