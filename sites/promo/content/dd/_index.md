@@ -9,28 +9,100 @@ page_template = "dd/page.html"
 date_created = "2026-02-17"
 section_icon = "shield-check"
 total_tools = 122
-key_features = ["Triple-Check Validation", "Graph Traversal", "Czech Registry Integration", "Capital M&A", "Risk Assessment"]
+czech_registries = 30
+validation_method = "triple-check"
+risk_grades = "A-F"
+total_topics = 10
+entity_types = 8
+platform_version = "v8.0"
+key_features = ["Triple-Check Validation", "Graph Traversal", "Czech Registry Integration", "M&A Workflow", "Risk Assessment", "Compliance Framework"]
 author = "Tomas Korcak (korczis)"
-reading_time = "20 min"
-word_count = 3200
+reading_time = "25 min"
+word_count = 3800
 difficulty = "intermediate"
 image = "/images/sections/dd.png"
 image_alt = "Prismatic Platform Due Diligence Intelligence architecture"
 og_type = "article"
 twitter_card = "summary_large_image"
 academic_tier = "whitepaper"
-content_version = "1.0.0"
-last_enhanced = "2026-02-17"
-quality_score = 95
-tags = ["due-diligence", "compliance", "risk-assessment", "osint", "kyc", "aml"]
-see_also = ["osint", "agents", "capabilities", "glossary"]
+content_version = "2.0.0"
+last_enhanced = "2026-02-22"
+quality_score = 98
+tags = ["due-diligence", "compliance", "risk-assessment", "osint", "kyc", "aml", "czech-registries", "graph-analysis"]
+see_also = ["osint", "agents", "capabilities", "glossary", "academy", "lab", "api"]
 +++
 
-## Abstract
+## Perex
 
-The Prismatic Platform provides a comprehensive Due Diligence (DD) Intelligence capability that transforms raw open-source intelligence into actionable investigative insights. By integrating 122 OSINT source adapters, deep Czech registry connectivity, graph-based entity relationship analysis, and a rigorous triple-checked cross-validation methodology, the platform enables compliance officers, M&A analysts, legal professionals, and investigators to conduct thorough due diligence at unprecedented speed and depth.
+The Prismatic Platform transforms due diligence investigations through intelligent automation, comprehensive data integration, and rigorous validation methodologies. Our DD Intelligence capability combines 122 OSINT source adapters with deep Czech registry connectivity, graph-based relationship analysis, and triple-checked cross-validation to deliver actionable insights for compliance officers, M&A analysts, legal professionals, and investigators.
 
-This document presents the architectural foundations of the DD Intelligence subsystem, its core methodologies for entity verification and risk assessment, the integration framework connecting dozens of Czech public registries with global intelligence sources, and the case management system that orchestrates complex multi-entity investigations from inception through final report delivery.
+From entity discovery through final risk assessment, every component has been purpose-built for professional due diligence workflows that satisfy regulatory requirements across EU and Czech frameworks including NIS2, ZKB 264/2025 Sb., and AML/KYC compliance standards.
+
+## Key Capabilities
+
+**122 OSINT Sources** • **30+ Czech Registries** • **3x Cross-Validation** • **A-F Risk Grades**
+
+The platform integrates intelligence from global and Czech sources, applies triple-check validation across independent data streams, and produces standardized risk assessments that meet regulatory compliance requirements for financial services, critical infrastructure, and government contracting.
+
+### DD Topics Available
+
+| Topic | Difficulty | Duration | Focus Area |
+|-------|------------|----------|------------|
+| **Triple-Check Cross-Validation Methodology** | Advanced | 12 min | Validation Framework |
+| **Entity Management System** | Intermediate | 14 min | Data Architecture |
+| **Czech Registry Deep Integration** | Advanced | 15 min | Registry Connectivity |
+| **Graph Analysis and Relationship Traversal** | Advanced | 13 min | Network Analysis |
+| **Case Management and Investigation Workflow** | Intermediate | 13 min | Process Management |
+| **Risk Assessment Framework** | Advanced | 14 min | Risk Modeling |
+| **Compliance Framework Integration** | Advanced | 14 min | Regulatory Mapping |
+| **OSINT Source Integration Framework** | Advanced | 14 min | Technical Integration |
+| **M&A Due Diligence Workflow** | Advanced | 14 min | Transaction Support |
+| **Platform Architecture and Technical Implementation** | Advanced | 14 min | System Design |
+
+### Platform Statistics
+
+- **Total Topics**: 10 comprehensive training modules
+- **OSINT Sources**: 122 intelligence adapters across 7 categories
+- **Czech Registries**: 30+ official government data sources
+- **Entity Types**: 8 supported entity classes (Person, Company, Domain, Email, Phone, IP, Crypto, Document)
+- **Platform Version**: Prismatic v8.0 (Gen 19 Ecosystem Expansion)
+
+### Quick Navigation
+
+- **[OSINT Sources](@/osint/_index.md)** - 122 intelligence sources powering DD investigations
+- **[Academy](@/academy/_index.md)** - Learn DD investigation techniques step by step
+- **[Lab](@/lab/_index.md)** - Experiment with OSINT pipelines and graph analysis
+- **[API Reference](@/api/_index.md)** - Programmatic access to DD and OSINT endpoints
+- **[Agents](@/agents/_index.md)** - 434 autonomous agents driving investigations
+
+### Explore Platform
+
+| Component | Count | Description |
+|-----------|-------|-------------|
+| **OSINT Sources** | 122+ | Intelligence adapters across Czech, Global, Sanctions, and specialized sources |
+| **Interactive Labs** | 15+ | Hands-on experiments with OSINT pipelines and graph analysis |
+| **Academy Courses** | 15+ | Structured learning paths for DD platform mastery |
+| **API Endpoints** | 200+ | Programmatic access to all DD and OSINT capabilities |
+| **Agents** | 434 | Autonomous agents driving investigations and analysis |
+| **Applications** | 106 | Specialized apps for different DD workflows |
+| **Glossary Terms** | 225+ | Comprehensive terminology and cross-references |
+| **Color Teams** | 6 | Red/Blue/Purple/White/Gray/Black security operation teams |
+
+### Platform at a Glance
+
+- **Agents**: 434 autonomous intelligence agents
+- **Commands**: 217 operational commands and workflows
+- **Applications**: 106 specialized DD and OSINT apps
+- **OSINT Sources**: 122+ intelligence sources across 7 categories
+- **Quality Score**: 100/100 (Perfect compliance with NO MERCY standards)
+
+### Want to Know More?
+
+Dive deeper into the Prismatic Platform -- explore our [architecture](@/architecture/_index.md), [agent ecosystem](@/agents/_index.md), and [epistemic framework](@/capabilities/_index.md) that powers intelligent due diligence at scale.
+
+**About Prismatic**: [Agent Ecosystem (434)](@/agents/_index.md) • [Architecture Overview](@/architecture/_index.md) • [Platform Capabilities](@/capabilities/_index.md)
+
+---
 
 ## Introduction
 

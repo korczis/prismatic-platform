@@ -31,7 +31,7 @@ difficulty = "intermediate"
 # Content classification
 content_version = "2.0.0"
 last_enhanced = "2026-02-12"
-quality_score = 94
+quality_score = 95
 date_created = "2026-02-06"
 date_updated = "2026-02-12"
 

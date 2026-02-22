@@ -1,0 +1,412 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} - {{ config.title }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-950">
+    <!-- Hero Section -->
+    <section class="relative py-24 sm:py-32">
+        <div class="absolute inset-0 bg-gradient-to-br from-blue-900/20 via-gray-950 to-purple-900/20"></div>
+        <div class="relative mx-auto max-w-7xl px-6 lg:px-8">
+            <div class="mx-auto max-w-4xl text-center">
+                <div class="mb-8 flex justify-center">
+                    <div class="relative rounded-full px-3 py-1 text-sm leading-6 text-gray-300 ring-1 ring-white/10 hover:ring-white/20">
+                        Open Source Intelligence Development Platform
+                        <a href="#features" class="font-semibold text-blue-400"><span class="absolute inset-0" aria-hidden="true"></span> Explore <span aria-hidden="true">&rarr;</span></a>
+                    </div>
+                </div>
+                <h1 class="text-4xl font-bold tracking-tight text-white sm:text-6xl">
+                    Build the Future of
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">
+                        AI-Orchestrated Intelligence
+                    </span>
+                </h1>
+                <p class="mt-6 text-lg leading-8 text-gray-300 max-w-3xl mx-auto">
+                    Join 25,000+ developers building next-generation OSINT tools with our open source SDK, plugin kit, and UI components.
+                    Start with free tools, scale to enterprise-grade intelligence platforms.
+                </p>
+                <div class="mt-10 flex items-center justify-center gap-x-6">
+                    <a href="/developers/sdk/" class="rounded-md bg-blue-600 px-6 py-3 text-lg font-semibold text-white shadow-sm hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 transition-colors">
+                        Get Started with SDK
+                    </a>
+                    <a href="//github.com/prismatic-platform" class="text-lg font-semibold leading-6 text-gray-300 hover:text-white transition-colors">
+                        Browse GitHub <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+
+                <!-- Community Stats -->
+                <div class="mt-16 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:gap-8">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-blue-400">25k+</div>
+                        <div class="text-sm text-gray-400">Developers</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-green-400">500+</div>
+                        <div class="text-sm text-gray-400">Contributors</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-purple-400">15k+</div>
+                        <div class="text-sm text-gray-400">GitHub Stars</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-orange-400">150+</div>
+                        <div class="text-sm text-gray-400">Organizations</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Start Code Example -->
+    <section class="py-16 sm:py-24">
+        <div class="mx-auto max-w-7xl px-6 lg:px-8">
+            <div class="mx-auto max-w-2xl text-center">
+                <h2 class="text-3xl font-bold tracking-tight text-white sm:text-4xl mb-4">
+                    From Zero to Intelligence in 5 Minutes
+                </h2>
+                <p class="text-lg leading-8 text-gray-300 mb-12">
+                    Get started with your first intelligence query using our TypeScript SDK
+                </p>
+            </div>
+
+            <div class="mx-auto max-w-4xl">
+                <div class="relative">
+                    <pre class="bg-gray-900 border border-gray-700 rounded-xl p-6 text-sm overflow-x-auto"><code class="language-typescript text-gray-300"><span class="text-blue-400">import</span> { <span class="text-green-400">PrismaticSDK</span> } <span class="text-blue-400">from</span> <span class="text-yellow-300">'@prismatic-platform/sdk'</span>;
+
+<span class="text-blue-400">const</span> sdk = <span class="text-blue-400">new</span> <span class="text-green-400">PrismaticSDK</span>({
+  apiKey: process.env.<span class="text-yellow-300">PRISMATIC_API_KEY</span>,
+  endpoint: <span class="text-yellow-300">'//api.prismatic-platform.org'</span>
+});
+
+<span class="text-gray-500">// OSINT domain analysis</span>
+<span class="text-blue-400">const</span> analysis = <span class="text-blue-400">await</span> sdk.osint.<span class="text-green-400">analyzeDomain</span>(<span class="text-yellow-300">'example.com'</span>);
+console.<span class="text-green-400">log</span>(<span class="text-yellow-300">'Security Rating:'</span>, analysis.security_rating);
+console.<span class="text-green-400">log</span>(<span class="text-yellow-300">'Risk Factors:'</span>, analysis.risk_factors);
+
+<span class="text-gray-500">// Real-time threat intelligence</span>
+<span class="text-blue-400">const</span> threats = <span class="text-blue-400">await</span> sdk.threat.<span class="text-green-400">analyzeIndicator</span>(<span class="text-yellow-300">'198.51.100.1'</span>, <span class="text-yellow-300">'ip'</span>);
+console.<span class="text-green-400">log</span>(<span class="text-yellow-300">'Threat Score:'</span>, threats.threat_score);</code></pre>
+                    <div class="absolute top-4 right-4">
+                        <button class="text-gray-400 hover:text-white transition-colors" onclick="copyCode()">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-center">
+                    <a href="/developers/sdk/" class="inline-flex items-center text-blue-400 hover:text-blue-300 font-medium">
+                        View full SDK documentation
+                        <svg class="ml-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Open Source Components -->
+    <section id="features" class="py-16 sm:py-24 bg-gray-900/50">
+        <div class="mx-auto max-w-7xl px-6 lg:px-8">
+            <div class="mx-auto max-w-2xl text-center">
+                <h2 class="text-3xl font-bold tracking-tight text-white sm:text-4xl mb-4">
+                    Open Source Components
+                </h2>
+                <p class="text-lg leading-8 text-gray-300 mb-16">
+                    Production-ready tools for building sophisticated intelligence applications
+                </p>
+            </div>
+
+            <div class="mx-auto mt-16 max-w-2xl sm:mt-20 lg:mt-24 lg:max-w-none">
+                <dl class="grid max-w-xl grid-cols-1 gap-x-8 gap-y-16 lg:max-w-none lg:grid-cols-2 xl:grid-cols-4">
+                    <!-- SDK -->
+                    <div class="flex flex-col bg-gray-900 border border-gray-700 rounded-xl p-6 hover:border-blue-500/50 transition-colors">
+                        <dt class="flex items-center gap-x-3 text-lg font-semibold leading-7 text-white">
+                            <div class="h-10 w-10 flex-none rounded-lg bg-blue-600 p-2 flex items-center justify-center">
+                                <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                                </svg>
+                            </div>
+                            Prismatic SDK
+                        </dt>
+                        <dd class="mt-4 flex flex-auto flex-col text-base leading-7 text-gray-300">
+                            <p class="flex-auto">Type-safe, multi-language SDK with comprehensive OSINT capabilities. TypeScript, Python, Elixir, and Go support.</p>
+                            <div class="mt-6 flex items-center gap-3">
+                                <span class="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">v0.8.0</span>
+                                <span class="inline-flex items-center rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">MIT License</span>
+                            </div>
+                            <p class="mt-4">
+                                <a href="/developers/sdk/" class="text-sm font-semibold leading-6 text-blue-400 hover:text-blue-300 transition-colors">
+                                    Learn more <span aria-hidden="true">→</span>
+                                </a>
+                            </p>
+                        </dd>
+                    </div>
+
+                    <!-- Plugin Kit -->
+                    <div class="flex flex-col bg-gray-900 border border-gray-700 rounded-xl p-6 hover:border-green-500/50 transition-colors">
+                        <dt class="flex items-center gap-x-3 text-lg font-semibold leading-7 text-white">
+                            <div class="h-10 w-10 flex-none rounded-lg bg-green-600 p-2 flex items-center justify-center">
+                                <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+                                </svg>
+                            </div>
+                            Plugin Kit
+                        </dt>
+                        <dd class="mt-4 flex flex-auto flex-col text-base leading-7 text-gray-300">
+                            <p class="flex-auto">Framework for building custom intelligence adapters and analysis plugins with scaffolding and testing tools.</p>
+                            <div class="mt-6 flex items-center gap-3">
+                                <span class="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">v0.3.0</span>
+                                <span class="inline-flex items-center rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">MIT License</span>
+                            </div>
+                            <p class="mt-4">
+                                <a href="/developers/plugins/" class="text-sm font-semibold leading-6 text-green-400 hover:text-green-300 transition-colors">
+                                    Build plugins <span aria-hidden="true">→</span>
+                                </a>
+                            </p>
+                        </dd>
+                    </div>
+
+                    <!-- UI Components -->
+                    <div class="flex flex-col bg-gray-900 border border-gray-700 rounded-xl p-6 hover:border-purple-500/50 transition-colors">
+                        <dt class="flex items-center gap-x-3 text-lg font-semibold leading-7 text-white">
+                            <div class="h-10 w-10 flex-none rounded-lg bg-purple-600 p-2 flex items-center justify-center">
+                                <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zM21 5a2 2 0 00-2-2h-4a2 2 0 00-2 2v12a4 4 0 004 4h4a2 2 0 002-2V5z"></path>
+                                </svg>
+                            </div>
+                            UI Components
+                        </dt>
+                        <dd class="mt-4 flex flex-auto flex-col text-base leading-7 text-gray-300">
+                            <p class="flex-auto">Production-ready React, Vue, and Web Components for building intelligence dashboards and security interfaces.</p>
+                            <div class="mt-6 flex items-center gap-3">
+                                <span class="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">v0.6.0</span>
+                                <span class="inline-flex items-center rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">MIT License</span>
+                            </div>
+                            <p class="mt-4">
+                                <a href="/developers/ui-components/" class="text-sm font-semibold leading-6 text-purple-400 hover:text-purple-300 transition-colors">
+                                    View components <span aria-hidden="true">→</span>
+                                </a>
+                            </p>
+                        </dd>
+                    </div>
+
+                    <!-- Community -->
+                    <div class="flex flex-col bg-gray-900 border border-gray-700 rounded-xl p-6 hover:border-orange-500/50 transition-colors">
+                        <dt class="flex items-center gap-x-3 text-lg font-semibold leading-7 text-white">
+                            <div class="h-10 w-10 flex-none rounded-lg bg-orange-600 p-2 flex items-center justify-center">
+                                <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                </svg>
+                            </div>
+                            Community
+                        </dt>
+                        <dd class="mt-4 flex flex-auto flex-col text-base leading-7 text-gray-300">
+                            <p class="flex-auto">Join 25,000+ developers, contribute to open source projects, and participate in community recognition programs.</p>
+                            <div class="mt-6 flex items-center gap-3">
+                                <span class="inline-flex items-center rounded-md bg-orange-50 px-2 py-1 text-xs font-medium text-orange-700 ring-1 ring-inset ring-orange-600/20">25k+ Members</span>
+                                <span class="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">Active</span>
+                            </div>
+                            <p class="mt-4">
+                                <a href="/developers/community/" class="text-sm font-semibold leading-6 text-orange-400 hover:text-orange-300 transition-colors">
+                                    Join community <span aria-hidden="true">→</span>
+                                </a>
+                            </p>
+                        </dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marketing Funnel -->
+    <section class="py-16 sm:py-24">
+        <div class="mx-auto max-w-7xl px-6 lg:px-8">
+            <div class="mx-auto max-w-2xl text-center">
+                <h2 class="text-3xl font-bold tracking-tight text-white sm:text-4xl mb-4">
+                    Community → Developer → Enterprise
+                </h2>
+                <p class="text-lg leading-8 text-gray-300 mb-16">
+                    Start with open source tools, scale to enterprise-grade intelligence platforms
+                </p>
+            </div>
+
+            <div class="mx-auto mt-16 max-w-2xl sm:mt-20 lg:mt-24 lg:max-w-6xl">
+                <div class="grid grid-cols-1 gap-y-16 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-0">
+                    <!-- Community Tier -->
+                    <div class="text-center lg:text-left">
+                        <div class="flex items-center justify-center lg:justify-start">
+                            <div class="flex items-center justify-center w-12 h-12 bg-blue-600 rounded-lg">
+                                <span class="text-lg font-bold text-white">1</span>
+                            </div>
+                            <h3 class="ml-4 text-xl font-bold text-white">Community</h3>
+                        </div>
+                        <div class="mt-6">
+                            <ul class="space-y-3 text-gray-300">
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-green-400 mt-0.5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    Free SDK and UI components
+                                </li>
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-green-400 mt-0.5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    Open source plugin ecosystem
+                                </li>
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-green-400 mt-0.5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    Community support and contributions
+                                </li>
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-green-400 mt-0.5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    No vendor lock-in
+                                </li>
+                            </ul>
+                            <div class="mt-8">
+                                <a href="//github.com/prismatic-platform" class="inline-flex items-center px-4 py-2 border border-blue-600 text-sm font-medium rounded-md text-blue-400 bg-transparent hover:bg-blue-600 hover:text-white transition-colors">
+                                    Get Started Free
+                                    <svg class="ml-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Developer Tier -->
+                    <div class="text-center lg:text-left">
+                        <div class="flex items-center justify-center lg:justify-start">
+                            <div class="flex items-center justify-center w-12 h-12 bg-green-600 rounded-lg">
+                                <span class="text-lg font-bold text-white">2</span>
+                            </div>
+                            <h3 class="ml-4 text-xl font-bold text-white">Developer</h3>
+                        </div>
+                        <div class="mt-6">
+                            <ul class="space-y-3 text-gray-300">
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-green-400 mt-0.5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    Enhanced API access and quotas
+                                </li>
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-green-400 mt-0.5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    Priority community support
+                                </li>
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-green-400 mt-0.5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    Advanced analytics and insights
+                                </li>
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-green-400 mt-0.5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    Early access to new features
+                                </li>
+                            </ul>
+                            <div class="mt-8">
+                                <a href="mailto:developers@prismatic-platform.org" class="inline-flex items-center px-4 py-2 border border-green-600 text-sm font-medium rounded-md text-green-400 bg-transparent hover:bg-green-600 hover:text-white transition-colors">
+                                    Upgrade Plan
+                                    <svg class="ml-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Enterprise Tier -->
+                    <div class="text-center lg:text-left">
+                        <div class="flex items-center justify-center lg:justify-start">
+                            <div class="flex items-center justify-center w-12 h-12 bg-purple-600 rounded-lg">
+                                <span class="text-lg font-bold text-white">3</span>
+                            </div>
+                            <h3 class="ml-4 text-xl font-bold text-white">Enterprise</h3>
+                        </div>
+                        <div class="mt-6">
+                            <ul class="space-y-3 text-gray-300">
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-green-400 mt-0.5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    SLA guarantees and enterprise support
+                                </li>
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-green-400 mt-0.5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    Advanced AI capabilities (GPT-4, Claude)
+                                </li>
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-green-400 mt-0.5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    Compliance certifications (SOC 2, ISO 27001)
+                                </li>
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-green-400 mt-0.5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    Managed infrastructure and scaling
+                                </li>
+                            </ul>
+                            <div class="mt-8">
+                                <a href="mailto:enterprise@prismatic-platform.org" class="inline-flex items-center px-4 py-2 bg-purple-600 text-sm font-medium rounded-md text-white hover:bg-purple-700 transition-colors">
+                                    Contact Sales
+                                    <svg class="ml-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Community CTA -->
+    <section class="py-16 sm:py-24 bg-gradient-to-r from-blue-900/30 to-purple-900/30">
+        <div class="mx-auto max-w-7xl px-6 lg:px-8">
+            <div class="mx-auto max-w-2xl text-center">
+                <h2 class="text-3xl font-bold tracking-tight text-white sm:text-4xl mb-4">
+                    Ready to Build the Future?
+                </h2>
+                <p class="text-lg leading-8 text-gray-300 mb-8">
+                    Join thousands of developers creating the next generation of AI-orchestrated intelligence tools
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="/developers/sdk/" class="inline-flex items-center justify-center px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors">
+                        Get Started with SDK
+                    </a>
+                    <a href="//discord.gg/prismatic-platform" class="inline-flex items-center justify-center px-6 py-3 border border-white/20 text-white font-semibold rounded-lg hover:bg-white/10 transition-colors">
+                        Join Discord Community
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+function copyCode() {
+    const code = document.querySelector('pre code').textContent;
+    navigator.clipboard.writeText(code).then(() => {
+        // Could show a toast notification here
+        console.log('Code copied to clipboard');
+    });
+}
+</script>
+{% endblock %}

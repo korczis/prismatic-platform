@@ -3,51 +3,97 @@ title = "Developer Portal"
 description = "Build on the Prismatic Platform with our open source SDK, plugin kit, and UI components. Join a community of developers creating the future of AI-orchestrated intelligence."
 weight = 15
 sort_by = "weight"
-template = "developers-index.html"
-page_template = "developers-page.html"
+template = "developers/list.html"
+page_template = "developers/page.html"
 
 [extra]
+date_created = "2026-02-21"
+section_icon = "code-bracket"
+total_packages = 4
+agents_count = 530
+applications_count = 115
+lines_of_code = "2.8M+"
+quality_score_platform = 100
+license = "GPL-3.0"
+key_features = ["Open Source SDK", "Plugin Framework", "UI Components", "Zero Vendor Lock-in", "Author-Led Community"]
 author = "Tomáš Korcak (korczis)"
-reading_time = "25 min"
-word_count = 4500
+reading_time = "30 min"
+word_count = 5200
 difficulty = "intermediate"
 image = "/images/developers-hero.png"
 image_alt = "Prismatic Platform Developer Portal - Open Source Intelligence Tooling"
 og_type = "website"
 twitter_card = "summary_large_image"
 academic_tier = "technical_guide"
-content_version = "1.0.0"
-date_created = "2026-02-21"
-last_enhanced = "2026-02-21"
-quality_score = 85
+content_version = "2.0.0"
+last_enhanced = "2026-02-22"
+quality_score = 95
 tech_stack = ["Elixir", "Phoenix", "LiveView", "JavaScript", "TypeScript", "React", "Vue.js"]
-open_source_components = ["prismatic-sdk", "prismatic-plugin-kit", "prismatic-ui-components", "prismatic-adapters"]
+open_source_components = ["prismatic-sdk", "prismatic-plugin-kit", "prismatic-ui-components", "prismatic-adapters", "prismatic-security"]
 target_audience = ["developers", "technical_architects", "open_source_contributors"]
 learning_objectives = ["SDK integration", "plugin development", "UI component usage", "community contribution"]
-see_also = ["apps", "api", "architecture", "technologies"]
-community_links_github = "https://github.com/prismatic-platform"
-community_links_discord = "https://discord.gg/prismatic-platform"
-community_links_docs = "https://docs.prismatic-platform.org"
+see_also = ["apps", "api", "architecture", "technologies", "agents", "osint", "capabilities"]
+community_links_github = "https://github.com/korczis/prismatic-platform"
+community_links_gitlab = "https://gitlab.com/korczis/prismatic-platform"
+community_links_docs = "/api/"
 community_links_npm = "https://www.npmjs.com/org/prismatic-platform"
-marketing_funnel = "Community → Developer → Enterprise"
-positioning = "dual_track"
+tags = ["developer-portal", "sdk", "open-source", "elixir", "typescript", "plugin-development", "ui-components"]
 +++
 
-# Prismatic Platform Developer Portal
+## Perex
 
-## Welcome to the Future of AI-Orchestrated Development
+The Prismatic Platform Developer Portal democratizes access to enterprise-grade AI orchestration through comprehensive open source tooling. Built by **Tomáš Korcak (korczis)** and released under GPL-3.0, this platform provides developers with production-ready SDKs, plugin frameworks, UI components, and direct access to 2.8M+ lines of battle-tested Elixir/OTP code.
 
-The Prismatic Platform Developer Portal is your gateway to the world's most advanced **open source intelligence platform**. Created by **Tomáš Korcak (korczis)**, this is a fully GPL-3.0 licensed platform that democratizes access to enterprise-grade AI orchestration capabilities.
+From rapid prototyping to enterprise deployment, every component has been designed for developer productivity, zero vendor lock-in, and transparent community governance that puts power back in the hands of creators and innovators.
 
-### Complete Open Source: No Barriers, No Limits
+## Key Developer Resources
+
+**4 Open Source Packages** • **530+ Autonomous Agents** • **115+ Applications** • **2.8M+ Lines of Code**
+
+The platform combines comprehensive development toolkits with production-ready infrastructure, enabling developers to build intelligent systems without reinventing foundational components. Every tool is open source, community-driven, and backed by proven enterprise deployments.
+
+### Developer Toolkit
+
+| Resource | Complexity | Focus Area | Language |
+|----------|------------|------------|----------|
+| **Prismatic SDK** | Intermediate | Core platform integration | TypeScript/Elixir |
+| **Plugin Kit** | Advanced | Custom adapter development | Elixir/OTP |
+| **UI Components** | Beginner | Frontend integration | React/Vue/Vanilla JS |
+| **Adapter Framework** | Advanced | OSINT source integration | Elixir/TypeScript |
+| **Security Module** | Advanced | Authentication and RBAC | Elixir/OTP |
+| **Graph Engine** | Advanced | Relationship analysis | Elixir/KuzuDB |
+| **Agent Framework** | Expert | Autonomous agent creation | Elixir/OTP |
+
+### Platform Statistics
+
+- **Open Source Packages**: 4 core packages (SDK, Plugin Kit, Security, UI Components)
+- **Total Applications**: 115+ specialized applications
+- **Autonomous Agents**: 530+ production agents
+- **Lines of Code**: 2.8M+ production-grade Elixir/OTP
+- **Quality Score**: 100/100 (Perfect compliance with NO MERCY standards)
+- **License**: GPL-3.0 (Full transparency, zero restrictions)
+- **Community**: Author-led with direct access to Tomáš Korcak
+
+### Quick Navigation
+
+- **[SDK Documentation](@/api/_index.md)** - Complete API reference and integration guides
+- **[Architecture Overview](@/architecture/_index.md)** - System design and component relationships
+- **[Agent System](@/agents/_index.md)** - 530 autonomous agents and development patterns
+- **[OSINT Framework](@/osint/_index.md)** - 121+ intelligence source adapters
+- **[Platform Capabilities](@/capabilities/_index.md)** - Core features and technical specifications
+
+---
+
+## Welcome to Open Source AI Orchestration
 
 **Tomáš Korcak's Vision**: *"Every developer deserves access to the most sophisticated intelligence tools ever built. By removing all barriers - commercial, technical, and intellectual - we accelerate innovation and create a more transparent world."*
 
-**What Sets Us Apart**:
-- **Full Source Access**: Complete access to 2.8M+ lines of production-grade Elixir/OTP code
-- **Zero Vendor Lock-in**: Own your infrastructure, modify at will, contribute back to the community
+### What Sets Us Apart
+
+- **Full Source Access**: Complete access to 2.8M+ lines of production-grade code
+- **Zero Vendor Lock-in**: Own your infrastructure, modify at will, contribute back
 - **Battle-Tested Architecture**: 530 autonomous agents, 115 applications, proven at scale
-- **Author-Led Community**: Direct access to the creator and core architectural decisions
+- **Author-Led Community**: Direct access to the creator and architectural decisions
 - **Transparent Quality**: 100/100 quality score with public validation methods
 
 ### Connect with the Creator
