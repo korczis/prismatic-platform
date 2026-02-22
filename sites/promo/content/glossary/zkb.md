@@ -1,16 +1,39 @@
 +++
 title = "ZKB"
-weight = 66
+weight = 50
 [extra]
-description = "Czech cybersecurity regulation 264/2025 Sb. for national security compliance"
+description = "Czech cybersecurity regulation (Zakon o kyberneticke bezpecnosti) 264/2025 Sb. governing critical infrastructure security with NIS2 transposition and Czech-specific requirements"
 category = "security"
+status = "active"
+author = "Tomas Korcak (korczis)"
+reading_time = "12 min"
+difficulty = "advanced"
+quality_score = 95
+technical_level = "advanced"
+domain_category = "compliance-regulation"
+related_concepts = ["nis2", "compliance-framework", "security-rating", "easm", "risk-management"]
+implementation_status = "production"
+authority_level = "regulatory"
+difficulty_rating = 7
+prerequisites = ["nis2", "compliance-framework", "security-assessment", "easm"]
+learning_path = ["compliance-framework", "nis2", "zkb", "security-rating", "security-assessment"]
+interactive_demos = ["/labs/glossary/zkb"]
+code_examples = ["PrismaticPerimeter.Compliance.ZKB", "PrismaticPerimeter.Compliance.ZKB.CzechRequirements", "PrismaticPerimeter.Compliance.UnifiedAssessment"]
+external_resources = ["https://nukib.cz", "https://www.zakonyprolidi.cz/cs/2025-264"]
+version_introduced = "0.9.0"
+stability_level = "stable"
+testing_scenarios = ["compliance-scoring", "czech-requirement-evaluation", "penalty-assessment", "unified-nis2-zkb-check", "incident-notification-timing"]
+keywords = ["ZKB", "zakon o kyberneticke bezpecnosti", "264/2025 Sb", "NUKIB", "Czech cybersecurity", "NIS2 transposition", "critical infrastructure", "compliance"]
+tags = ["glossary", "security", "compliance", "czech", "regulation", "nis2", "zkb"]
+related_terms = ["nis2", "easm", "security-rating", "compliance-framework", "sanctions-screening", "security-assessment", "vulnerability-assessment", "penetration-testing", "attack-surface", "security-operations", "audit-logging", "encryption"]
 abbreviation = "ZKB"
-related_terms = ["nis2", "easm", "security-rating", "compliance-framework", "sanctions-screening"]
 +++
 
-## Definition and Overview
+## Definition
 
-ZKB (Zakon o kyberneticke bezpecnosti, 264/2025 Sb.) is the Czech Republic's comprehensive cybersecurity regulation that transposes EU directives -- primarily the NIS2 Directive (EU 2022/2555) -- into national law while adding Czech-specific requirements reflecting national security priorities and the country's critical infrastructure landscape. The regulation defines obligations for operators of essential services, digital service providers, and public administration entities regarding cybersecurity risk management, incident reporting, security measures, and supply chain security.
+ZKB (Zakon o kyberneticke bezpecnosti, 264/2025 Sb.) is the Czech Republic's comprehensive cybersecurity regulation that transposes EU directives -- primarily the [NIS2](@/glossary/nis2.md) Directive (EU 2022/2555) -- into national law while adding Czech-specific requirements reflecting national security priorities and the country's critical infrastructure landscape. The regulation defines obligations for operators of essential services, digital service providers, and public administration entities regarding cybersecurity risk management, incident reporting, security measures, and supply chain security.
+
+## Overview
 
 The regulation replaced the earlier Czech cybersecurity law (181/2014 Sb.) with a significantly expanded scope and more stringent requirements. Where the previous law applied primarily to operators of critical information infrastructure and selected information systems, ZKB 264/2025 Sb. extends coverage to a broader range of entities, aligning with NIS2's expanded scope while adding Czech-specific sectors and thresholds. This expansion reflects the evolving threat landscape, where cyber attacks increasingly target mid-size organizations and supply chains rather than focusing exclusively on large critical infrastructure operators.
 
@@ -18,13 +41,64 @@ ZKB operates within a multi-layered regulatory framework. At the European level,
 
 The regulation distinguishes between two categories of regulated entities: essential entities (operators of critical infrastructure, large digital service providers, public administration) and important entities (mid-size organizations in covered sectors). Essential entities face more stringent requirements, including proactive security audits by NUKIB, higher fines for non-compliance, and mandatory supply chain security assessments. Important entities have somewhat lighter obligations but must still implement core security measures and report significant incidents.
 
-Within the Prismatic Platform, ZKB compliance assessment is integrated alongside NIS2 in Prismatic Perimeter, reflecting the platform's Czech origin and primary market. The compliance assessment engine evaluates organizations against both EU-level (NIS2) and Czech-specific (ZKB) requirements simultaneously, identifying gaps between current security posture and regulatory obligations. The unified compliance dashboard at `/perimeter/compliance` provides a single view of both frameworks, showing overlap, Czech-specific additions, and actionable remediation recommendations.
+### Regulatory Timeline
 
-## Technical Deep Dive
+| Date | Event |
+|------|-------|
+| 2014 | Original Czech cybersecurity law (181/2014 Sb.) enacted |
+| 2016 | NIS Directive (EU 2016/1148) adopted |
+| 2022 | NIS2 Directive (EU 2022/2555) published |
+| 2024 | Czech government begins ZKB drafting process |
+| 2025 | ZKB 264/2025 Sb. enacted, replacing 181/2014 Sb. |
+| 2025 Q3 | Compliance deadline for essential entities |
+| 2026 Q1 | Compliance deadline for important entities |
+
+## Technical Details
+
+### ZKB Compliance Domains
+
+| Domain | ZKB Section | NIS2 Article | Key Requirements | Essential | Important |
+|--------|-------------|-------------|-----------------|-----------|-----------|
+| Risk Management | Sec. 8-10 | Art. 21(1) | Documented risk assessment methodology | Mandatory | Mandatory |
+| Incident Response | Sec. 12-14 | Art. 23 | 24-hour NUKIB notification (stricter than NIS2) | Mandatory | Mandatory |
+| Supply Chain | Sec. 15-17 | Art. 21(2)(d) | Critical supplier assessment | Mandatory | Recommended |
+| Access Control | Sec. 19 | Art. 21(2)(i) | [RBAC](@/glossary/rbac.md), MFA, privilege management | Mandatory | Mandatory |
+| [Encryption](@/glossary/encryption.md) | Sec. 20 | Art. 21(2)(h) | Data protection at rest and in transit | Mandatory | Mandatory |
+| Business Continuity | Sec. 21 | Art. 21(2)(c) | Recovery plans, backup procedures | Mandatory | Mandatory |
+| [Vulnerability](@/glossary/vulnerability.md) Mgmt | Sec. 23 | Art. 21(2)(e) | Regular scanning, patch management | Mandatory | Mandatory |
+| Security Awareness | Sec. 24 | Art. 21(2)(g) | Staff training, management accountability | Mandatory | Mandatory |
+| Network Security | Sec. 26 | Art. 21(2)(a) | Segmentation, monitoring, filtering | Mandatory | Mandatory |
+| Audit | Sec. 18 | N/A | Certified auditor assessment | Mandatory | Not required |
+
+### NIS2 vs ZKB Comparison
+
+| Aspect | NIS2 Directive | ZKB 264/2025 Sb. |
+|--------|---------------|------------------|
+| Scope | EU-wide baseline | Czech national implementation |
+| Authority | ENISA coordination | NUKIB (national authority) |
+| Incident notification | 72 hours | 24 hours (stricter) |
+| Language | Any EU language | Czech mandatory for NUKIB reports |
+| Audit requirement | Member state discretion | Mandatory for essential entities |
+| Supply chain | General requirement | Specific assessment methodology |
+| Penalties | Up to EUR 10M / 2% revenue | Aligned with NIS2 maximums |
+| Personnel security | Not specified | Clearance required for critical roles |
+
+### Czech-Specific Requirements Beyond NIS2
+
+ZKB adds six major categories of requirements that go beyond the NIS2 baseline:
+
+1. **Stricter incident notification** (24 hours vs 72 hours) -- Czech national security interests demand faster reporting to NUKIB for coordinated response
+2. **Mandatory certified audits** -- Essential entities must undergo regular audits by NUKIB-certified auditors, a requirement not mandated by NIS2
+3. **Personnel security clearance** -- Critical system administrators at essential entities must obtain security clearance from the National Security Authority (NBU)
+4. **Czech-language reporting** -- All formal communications with NUKIB, including incident reports and audit documentation, must be in Czech
+5. **NUKIB-specified risk methodology** -- Risk assessments must follow methodologies published by NUKIB, not just any recognized framework
+6. **Supply chain assessment specifics** -- Assessment methodology and frequency for critical suppliers are specified in implementing regulations
+
+## Implementation in Prismatic Platform
+
+Within the Prismatic Platform, ZKB compliance assessment is integrated alongside [NIS2](@/glossary/nis2.md) in Prismatic Perimeter, reflecting the platform's Czech origin and primary market. The compliance assessment engine evaluates organizations against both EU-level (NIS2) and Czech-specific (ZKB) requirements simultaneously, identifying gaps between current security posture and regulatory obligations.
 
 ### ZKB Compliance Assessment Engine
-
-The platform implements ZKB compliance assessment as part of the Prismatic Perimeter EASM system:
 
 ```elixir
 defmodule PrismaticPerimeter.Compliance.ZKB do
@@ -105,9 +179,7 @@ defmodule PrismaticPerimeter.Compliance.ZKB do
 end
 ```
 
-### Czech-Specific Requirements
-
-ZKB adds requirements beyond the NIS2 baseline:
+### Czech-Specific Requirements Module
 
 ```elixir
 defmodule PrismaticPerimeter.Compliance.ZKB.CzechRequirements do
@@ -167,7 +239,7 @@ defmodule PrismaticPerimeter.Compliance.ZKB.CzechRequirements do
     }
   ]
 
-  @spec assess_czech_requirements(map(), atom()) :: {:ok, [requirement_status()]} | {:error, term()}
+  @spec assess_czech_requirements(map(), atom()) :: {:ok, [map()]} | {:error, term()}
   def assess_czech_requirements(assessment_data, category) do
     results =
       @czech_specific_requirements
@@ -185,8 +257,8 @@ defmodule PrismaticPerimeter.Compliance.ZKB.CzechRequirements do
     {:ok, results}
   end
 
+  @spec evaluate_requirement(map(), map()) :: :met | :partially_met | :not_met
   defp evaluate_requirement(%{id: "ZKB-CZ-01"}, data) do
-    # Check incident response time configuration
     case get_in(data, [:incident_response, :notification_time_hours]) do
       hours when is_number(hours) and hours <= 24 -> :met
       hours when is_number(hours) and hours <= 72 -> :partially_met
@@ -197,16 +269,15 @@ defmodule PrismaticPerimeter.Compliance.ZKB.CzechRequirements do
   defp evaluate_requirement(%{id: "ZKB-CZ-02"}, data) do
     case get_in(data, [:supply_chain, :assessment_completed]) do
       true -> :met
-      false -> :not_met
-      nil -> :not_met
+      _ -> :not_met
     end
   end
+
+  defp evaluate_requirement(_req, _data), do: :not_met
 end
 ```
 
-### Unified NIS2/ZKB Compliance Dashboard
-
-The compliance dashboard presents both frameworks in a unified view:
+### Unified NIS2/ZKB Compliance Assessment
 
 ```elixir
 defmodule PrismaticPerimeter.Compliance.UnifiedAssessment do
@@ -216,8 +287,8 @@ defmodule PrismaticPerimeter.Compliance.UnifiedAssessment do
   """
 
   @type unified_result :: %{
-    nis2: nis2_assessment(),
-    zkb: zkb_assessment(),
+    nis2: map(),
+    zkb: map(),
     overlap_coverage: float(),
     czech_additions: non_neg_integer(),
     unified_score: float(),
@@ -257,6 +328,7 @@ defmodule PrismaticPerimeter.Compliance.UnifiedAssessment do
     }}
   end
 
+  @spec build_framework_comparison(map(), map()) :: [comparison_item()]
   defp build_framework_comparison(nis2, zkb) do
     all_domains = MapSet.union(
       MapSet.new(Map.keys(nis2.domain_results)),
@@ -280,8 +352,6 @@ end
 ```
 
 ### Penalty Structure
-
-ZKB defines graduated penalties aligned with NIS2 maximum thresholds:
 
 ```elixir
 defmodule PrismaticPerimeter.Compliance.ZKB.Penalties do
@@ -316,7 +386,7 @@ defmodule PrismaticPerimeter.Compliance.ZKB.Penalties do
   @spec assess_penalty_risk(atom(), atom()) :: penalty_assessment()
   def assess_penalty_risk(entity_category, violation_severity) do
     penalty = get_in(@penalties, [entity_category, violation_severity])
-    czk_rate = 25.0  # approximate EUR/CZK rate
+    czk_rate = 25.0
 
     %{
       entity_category: entity_category,
@@ -327,6 +397,7 @@ defmodule PrismaticPerimeter.Compliance.ZKB.Penalties do
     }
   end
 
+  @spec additional_sanctions(atom(), atom()) :: [String.t()]
   defp additional_sanctions(:essential, :critical) do
     [
       "Temporary suspension of authorization to operate",
@@ -336,9 +407,7 @@ defmodule PrismaticPerimeter.Compliance.ZKB.Penalties do
     ]
   end
 
-  defp additional_sanctions(:essential, _) do
-    ["NUKIB-mandated corrective action plan"]
-  end
+  defp additional_sanctions(:essential, _), do: ["NUKIB-mandated corrective action plan"]
 
   defp additional_sanctions(:important, :critical) do
     ["Public disclosure of non-compliance", "Corrective action plan required"]
@@ -347,36 +416,6 @@ defmodule PrismaticPerimeter.Compliance.ZKB.Penalties do
   defp additional_sanctions(:important, _), do: []
 end
 ```
-
-## Architecture and Implementation
-
-### ZKB Compliance Domains
-
-| Domain | ZKB Section | NIS2 Article | Key Requirements | Essential | Important |
-|--------|-------------|-------------|-----------------|-----------|-----------|
-| Risk Management | Sec. 8-10 | Art. 21(1) | Documented risk assessment methodology | Mandatory | Mandatory |
-| Incident Response | Sec. 12-14 | Art. 23 | 24-hour NUKIB notification (stricter than NIS2) | Mandatory | Mandatory |
-| Supply Chain | Sec. 15-17 | Art. 21(2)(d) | Critical supplier assessment | Mandatory | Recommended |
-| Access Control | Sec. 19 | Art. 21(2)(i) | RBAC, MFA, privilege management | Mandatory | Mandatory |
-| Encryption | Sec. 20 | Art. 21(2)(h) | Data protection at rest and in transit | Mandatory | Mandatory |
-| Business Continuity | Sec. 21 | Art. 21(2)(c) | Recovery plans, backup procedures | Mandatory | Mandatory |
-| Vulnerability Mgmt | Sec. 23 | Art. 21(2)(e) | Regular scanning, patch management | Mandatory | Mandatory |
-| Security Awareness | Sec. 24 | Art. 21(2)(g) | Staff training, management accountability | Mandatory | Mandatory |
-| Network Security | Sec. 26 | Art. 21(2)(a) | Segmentation, monitoring, filtering | Mandatory | Mandatory |
-| Audit | Sec. 18 | N/A | Certified auditor assessment | Mandatory | Not required |
-
-### NIS2 vs ZKB Comparison
-
-| Aspect | NIS2 Directive | ZKB 264/2025 Sb. |
-|--------|---------------|------------------|
-| Scope | EU-wide baseline | Czech national implementation |
-| Authority | ENISA coordination | NUKIB (national authority) |
-| Incident notification | 72 hours | 24 hours (stricter) |
-| Language | Any EU language | Czech mandatory for NUKIB reports |
-| Audit requirement | Member state discretion | Mandatory for essential entities |
-| Supply chain | General requirement | Specific assessment methodology |
-| Penalties | Up to EUR 10M / 2% revenue | Aligned with NIS2 maximums |
-| Personnel security | Not specified | Clearance required for critical roles |
 
 ### Compliance Assessment Pipeline
 
@@ -407,9 +446,7 @@ Gap Analysis + Remediation Plan
 Dashboard (/perimeter/compliance)
 ```
 
-## Usage in Prismatic Platform
-
-### Running ZKB Assessment
+### Usage Examples
 
 ```elixir
 # Full ZKB compliance assessment
@@ -433,7 +470,7 @@ Dashboard (/perimeter/compliance)
 risk = PrismaticPerimeter.Compliance.ZKB.Penalties.assess_penalty_risk(:essential, :high)
 ```
 
-### Dashboard Access
+### Dashboard and CLI Access
 
 The compliance dashboard at `/perimeter/compliance` provides:
 - Unified NIS2/ZKB compliance score
@@ -442,8 +479,6 @@ The compliance dashboard at `/perimeter/compliance` provides:
 - Remediation action prioritization
 - Penalty risk assessment
 - Historical compliance trend tracking
-
-### CLI Commands
 
 ```bash
 # Run compliance assessment
@@ -456,6 +491,19 @@ The compliance dashboard at `/perimeter/compliance` provides:
 /perimeter report --framework=zkb --format=pdf
 ```
 
+## Comparison with Alternatives
+
+| Framework | Scope | Authority | Focus | Prismatic Support |
+|-----------|-------|-----------|-------|-------------------|
+| **ZKB 264/2025 Sb.** | Czech Republic | NUKIB | Critical infrastructure cybersecurity | Full assessment engine |
+| **[NIS2](@/glossary/nis2.md) (EU 2022/2555)** | EU-wide | ENISA | Baseline cybersecurity for essential/important entities | Full assessment engine |
+| **ISO 27001** | Global | ISO | Information security management systems | Partial mapping |
+| **SOC 2** | Global (US-centric) | AICPA | Service organization controls | Assessment engine |
+| **GDPR** | EU-wide | National DPAs | Data protection and privacy | Partial mapping |
+| **DORA** | EU (financial) | EBA/EIOPA/ESMA | Digital operational resilience | Roadmap |
+
+ZKB is unique among these frameworks in combining EU-level requirements (NIS2 transposition) with Czech-specific additions. Organizations operating in the Czech Republic must comply with ZKB regardless of whether they also comply with NIS2, ISO 27001, or SOC 2 -- though compliance with these other frameworks provides significant evidence toward ZKB compliance.
+
 ## Best Practices
 
 1. **Assess NIS2 and ZKB together**. Since ZKB transposes NIS2, most controls satisfy both frameworks simultaneously. Unified assessment prevents duplication and identifies the Czech-specific additions that require additional attention.
@@ -464,13 +512,17 @@ The compliance dashboard at `/perimeter/compliance` provides:
 
 3. **Engage with NUKIB guidelines**. NUKIB publishes implementation guides and acceptable risk assessment methodologies. Aligning with NUKIB's preferred approaches reduces audit friction.
 
-4. **Implement continuous compliance monitoring**. ZKB compliance is not a one-time assessment. The regulation expects ongoing compliance, which requires continuous monitoring rather than periodic audits.
+4. **Implement continuous compliance monitoring**. ZKB compliance is not a one-time assessment. The regulation expects ongoing compliance, which requires continuous monitoring through [EASM](@/glossary/easm.md) tools rather than periodic audits.
 
 5. **Document everything in Czech**. Official incident reports, audit documentation, and NUKIB communications must be in Czech. Maintain Czech-language documentation alongside English technical documentation.
 
+6. **Plan personnel clearance early**. Security clearance processing through NBU takes months. Essential entities should begin the clearance process for critical administrators well before compliance deadlines.
+
+7. **Map existing controls to ZKB domains**. Organizations with ISO 27001 or SOC 2 controls already in place will find significant overlap with ZKB requirements. Systematic mapping avoids duplicate effort.
+
 ## Common Pitfalls
 
-- **Assuming NIS2 compliance equals ZKB compliance**: ZKB adds Czech-specific requirements not present in NIS2. Organizations that implement only the NIS2 baseline will have gaps in Czech-specific areas.
+- **Assuming NIS2 compliance equals ZKB compliance**: ZKB adds Czech-specific requirements not present in NIS2. Organizations that implement only the NIS2 baseline will have gaps in Czech-specific areas such as 24-hour notification, mandatory audits, and personnel clearance.
 
 - **Missing the 24-hour notification window**: ZKB requires incident notification to NUKIB within 24 hours, stricter than NIS2's 72-hour window. Organizations calibrated to NIS2 timing may violate Czech requirements.
 
@@ -480,27 +532,48 @@ The compliance dashboard at `/perimeter/compliance` provides:
 
 - **Not engaging certified auditors early**: Essential entities must undergo mandatory cybersecurity audits by NUKIB-certified auditors. These auditors have limited availability, and scheduling should begin well before compliance deadlines.
 
+- **Treating compliance as a one-time project**: ZKB mandates ongoing compliance, not just initial certification. Without continuous monitoring and automated [security assessment](@/glossary/security-assessment.md), organizations drift out of compliance between formal audits.
+
+## Use Cases
+
+**Czech Critical Infrastructure Operators**: Energy companies, telecommunications providers, healthcare institutions, and financial services organizations operating in the Czech Republic must achieve and maintain ZKB compliance. The Prismatic Perimeter EASM engine automates technical control verification across these sectors.
+
+**Multi-National Companies with Czech Operations**: Organizations headquartered outside the Czech Republic but operating Czech subsidiaries must comply with ZKB for their Czech operations. The unified NIS2/ZKB assessment engine identifies where EU-wide compliance suffices and where Czech-specific controls are needed.
+
+**Cybersecurity Consulting Firms**: Consultants advising Czech organizations on cybersecurity compliance use the ZKB assessment engine to generate baseline compliance reports, identify gaps, and prioritize remediation actions with effort estimates and deadline recommendations.
+
+**Public Administration IT Security**: Czech government agencies and municipalities subject to ZKB use the compliance dashboard to track their security posture against regulatory requirements and demonstrate compliance during NUKIB audits.
+
+**Supply Chain Security Assessment**: Essential entities required to assess critical suppliers use the [EASM](@/glossary/easm.md) and [attack surface](@/glossary/attack-surface.md) analysis capabilities to evaluate supplier security posture against ZKB supply chain requirements.
+
 ## Related Concepts
 
 - [NIS2 Directive](@/glossary/nis2.md) -- EU-level directive that ZKB implements nationally
 - [EASM](@/glossary/easm.md) -- External attack surface management performing ZKB compliance assessment
 - [Security Rating](@/glossary/security-rating.md) -- Quantified score incorporating ZKB compliance posture
-- [SOC 2](@/glossary/soc2.md) -- Complementary audit framework for service organizations
 - [Compliance Framework](@/glossary/compliance-framework.md) -- Broader category of regulatory frameworks
 - [Sanctions Screening](@/glossary/sanctions-screening.md) -- Related regulatory compliance capability
-- [HAWKEYE](@/glossary/hawkeye.md) -- Visitor intelligence supporting ZKB incident detection
+- [Security Assessment](@/glossary/security-assessment.md) -- Technical evaluation supporting ZKB compliance
+- [Vulnerability Assessment](@/glossary/vulnerability-assessment.md) -- Required scanning under ZKB Sec. 23
+- [Penetration Testing](@/glossary/penetration-testing.md) -- Security testing supporting audit requirements
+- [Attack Surface](@/glossary/attack-surface.md) -- Asset discovery foundational to ZKB scope determination
+- [Audit Logging](@/glossary/audit-logging.md) -- Evidence collection supporting ZKB audit requirements
+- [Encryption](@/glossary/encryption.md) -- Data protection mandated by ZKB Sec. 20
+- [RBAC](@/glossary/rbac.md) -- Access control mechanism satisfying ZKB Sec. 19
 
 ## See Also
 
 - [Architecture](@/architecture/_index.md) -- Platform architecture overview
 - [Technologies](@/technologies/_index.md) -- Technology stack details
 - [Apps](@/apps/_index.md) -- Application directory including Prismatic Perimeter
+- [Security Operations](@/glossary/security-operations.md) -- Operational security practices
+- [Vulnerability](@/glossary/vulnerability.md) -- Vulnerability management required by ZKB
 
 ---
 
 ## Connect & Contribute
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
