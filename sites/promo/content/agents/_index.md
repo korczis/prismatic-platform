@@ -6,50 +6,94 @@ template = "agents/list.html"
 page_template = "agents/detail.html"
 
 [extra]
-# Dates (section-level)
-date = "2026-02-02"
-updated = "2026-02-02"
-
-# Taxonomies (for reference)
-keywords = ["autonomous AI agents", "multi-agent orchestration", "AIAD agent standard", "AI agent ecosystem", "agent authority hierarchy", "Claude-powered agents", "distributed agent coordination", "enterprise AI automation"]
-tags = ["agents", "aiad", "ai-orchestration", "autonomous-systems", "multi-agent"]
-categories = ["platform"]
-# Core metadata
+date_created = "2026-02-02"
+section_icon = "users"
+total_agents = 531
+operational_domains = 16
+authority_levels = 5
+aiad_compliance = "100%"
+claude_powered = true
+key_features = ["AIAD Standard", "Hierarchical Authority", "Cross-Domain Coordination", "Claude-Powered Reasoning", "NO MERCY Governance"]
 author = "Tomas Korcak (korczis)"
-reading_time = "12 min"
-word_count = 3200
-difficulty = "intermediate"
-
-# SEO & Social
+reading_time = "15 min"
+word_count = 3800
+difficulty = "advanced"
 image = "/images/sections/agents.png"
 image_alt = "Prismatic Platform Agent Ecosystem - 531 autonomous AI agents coordinating across 16 operational domains"
 og_type = "website"
 twitter_card = "summary_large_image"
-
-# Academic metadata
 academic_tier = "whitepaper"
 citation_style = "IEEE"
-doi_placeholder = "10.prismatic/agents-ecosystem"
-peer_reviewed = false
-
-# Content classification
-content_version = "2.0.0"
-last_enhanced = "2026-02-02"
-quality_score = 95
-
-# Section-specific
-section_type = "index"
-item_count = 430
-domains = ["supreme", "strategic", "osint", "security", "quality", "development", "infrastructure", "integration", "evolution", "compliance", "intelligence", "documentation", "deployment", "testing"]
-
-# Cross-references
+content_version = "3.0.0"
+last_enhanced = "2026-02-22"
+quality_score = 98
+section_type = "ecosystem_index"
+authority_hierarchy = ["L1-Apex", "L2-Strategic", "L3-Operational", "L4-Tactical", "L5-Utility"]
+domains = ["supreme", "strategic", "osint", "security", "quality", "development", "infrastructure", "integration", "evolution", "compliance", "intelligence", "documentation", "deployment", "testing", "perimeter", "promo"]
+keywords = ["autonomous AI agents", "multi-agent orchestration", "AIAD agent standard", "AI agent ecosystem", "agent authority hierarchy", "Claude-powered agents", "distributed agent coordination", "enterprise AI automation"]
+tags = ["agents", "aiad", "ai-orchestration", "autonomous-systems", "multi-agent", "claude", "hierarchical-authority"]
+see_also = ["commands", "apps", "architecture", "capabilities", "developers", "applications"]
 related_sections = ["commands", "apps", "architecture"]
 glossary_terms = ["aiad", "agent", "multi-agent-system", "orchestration", "nabla-infinity", "trinity-gate"]
 +++
 
+## Perex
+
 The Prismatic Platform operates through a distributed network of 531 autonomous agents, each a specialized Claude-powered entity with precisely defined responsibilities, tool access, and escalation protocols. This agent ecosystem represents the platform's execution layer: where strategic intent transforms into operational reality through coordinated AI action.
 
-<!-- more -->
+Every agent conforms to the AIAD (AI Agent Definition) standard, ensuring predictable behavior, traceable decision-making, and governed coordination across 16 operational domains through a five-level authority hierarchy.
+
+## Key Agent Resources
+
+**531+ Autonomous Agents** • **16 Operational Domains** • **5 Authority Levels** • **AIAD Standard Compliance**
+
+The platform's agent ecosystem enables specialized deep expertise while maintaining broad cross-domain coordination through structured protocols, shared epistemic context, and NO MERCY, NO DOUBTS doctrine enforcement across all autonomous operations.
+
+### Agent Authority Hierarchy
+
+| Level | Role | Agent Count | Focus Area |
+|-------|------|-------------|------------|
+| **L1 Apex** | Platform-wide authority | 3 agents | Cross-domain orchestration, crisis intervention |
+| **L2 Strategic** | Domain-level strategy | 28 agents | Multi-agent coordination, policy enforcement |
+| **L3 Operational** | Complex task execution | 87 agents | Tactical decision-making, team leadership |
+| **L4 Tactical** | Focused execution | 156 agents | Atomic operations, specialized analysis |
+| **L5 Utility** | Support functions | 257 agents | Data processing, monitoring, maintenance |
+
+### Platform Statistics
+
+- **Total Agents**: 531 autonomous entities with Claude-powered reasoning
+- **Operational Domains**: 16 specialized areas of expertise
+- **Authority Levels**: 5-tier hierarchy from apex coordinators to utility functions
+- **Standard Compliance**: AIAD specification across all agents
+- **Communication**: Structured protocols with epistemic framework integration
+- **Governance**: NO MERCY, NO DOUBTS doctrine enforcement
+- **Platform Version**: Prismatic v8.0 (Gen 19 Ecosystem Expansion)
+
+### Quick Navigation
+
+- **[AIAD Standard](@/capabilities/aiad-standard.md)** - AI Agent Definition specification and compliance framework
+- **[Agent Commands](@/commands/_index.md)** - 217 operational commands powered by agent coordination
+- **[Platform Architecture](@/architecture/_index.md)** - System design enabling multi-agent coordination
+- **[Applications Catalog](@/applications/_index.md)** - 625 applications leveraging agent intelligence
+- **[Developer Portal](@/developers/_index.md)** - Tools for building and integrating with agents
+
+### Explore Platform
+
+| Component | Count | Description |
+|-----------|-------|-------------|
+| **Autonomous Agents** | 531 | Claude-powered entities with specialized reasoning capabilities |
+| **Operational Domains** | 16 | Supreme, Strategic, OSINT, Security, Quality, Development, Infrastructure |
+| **Authority Levels** | 5 | L1 Apex → L2 Strategic → L3 Operational → L4 Tactical → L5 Utility |
+| **Commands Available** | 217 | Operational commands coordinated through agent system |
+| **Applications** | 625+ | Production applications leveraging agent intelligence |
+
+### Want to Know More?
+
+Dive deeper into the [AIAD standard](@/capabilities/aiad-standard.md) that governs agent behavior, explore the operational domains below, or review the authority framework that enables coordinated autonomous action.
+
+**About Agents**: Authority Hierarchy • AIAD Standard • Domain Organization (see sections below)
+
+---
 
 ## Abstract
 

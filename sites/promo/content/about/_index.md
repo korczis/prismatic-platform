@@ -6,25 +6,97 @@ page_template = "about/page.html"
 transparent = true
 
 [extra]
-author = "Tomáš Korcak (korczis)"
-description = "What is Prismatic Platform -- an epistemic development operating system that connects AI orchestration, security, drift monitoring, and formal verification."
-section_icon = "info"
-accent_color = "indigo"
-keywords = ["epistemic development platform", "AI orchestration operating system", "autonomous code verification", "formal quality enforcement", "Elixir OTP intelligence platform", "multi-agent development system", "zero-defect software platform", "Trinity Gate verification"]
-tags = ["about", "platform", "overview", "epistemic", "ai-orchestration"]
 date_created = "2026-02-12"
-date_updated = "2026-02-12"
+section_icon = "information-circle"
+total_agents = 531
+total_applications = 106
+lines_of_code = "2.8M+"
+quality_score = 100
+operational_domains = 16
+creator = "Tomáš Korcak (korczis)"
+license = "GPL-3.0"
+key_features = ["Epistemic OS", "531 Autonomous Agents", "100/100 Quality", "NO MERCY Doctrine", "Open Source"]
+author = "Tomáš Korcak (korczis)"
+reading_time = "18 min"
+word_count = 3200
+difficulty = "intermediate"
+description = "What is Prismatic Platform -- an epistemic development operating system that connects AI orchestration, security, drift monitoring, and formal verification."
+accent_color = "indigo"
+og_type = "website"
+twitter_card = "summary_large_image"
+academic_tier = "manifesto"
+content_version = "2.0.0"
+last_enhanced = "2026-02-22"
+quality_score_about = 98
+platform_philosophy = "NO MERCY, NO DOUBTS"
+technology_stack = ["Elixir", "OTP", "Phoenix", "AI", "Formal Verification"]
+keywords = ["epistemic development platform", "AI orchestration operating system", "autonomous code verification", "formal quality enforcement", "Elixir OTP intelligence platform", "multi-agent development system", "zero-defect software platform", "Trinity Gate verification"]
+tags = ["about", "platform", "overview", "epistemic", "ai-orchestration", "creator", "philosophy"]
+see_also = ["agents", "capabilities", "architecture", "developers", "applications"]
 +++
+
+## Perex
+
+Prismatic Platform is the world's most advanced open source intelligence platform - a complete reimagining of what software development can become. Created by **Tomáš Korcak (korczis)**, this GPL-3.0 licensed ecosystem comprises 2.8 million lines of production-grade Elixir/OTP code, 531 autonomous agents, and 106 applications working in concert to create something unprecedented: a software platform that improves itself.
+
+This is not another IDE plugin, copilot, or code generator. Prismatic is an epistemic development operating system where every decision is traceable, every claim is verified, every contradiction is preserved, and every line of code passes through formal quality gates with zero exceptions.
+
+## Key Platform Resources
+
+**531 Autonomous Agents** • **106 Applications** • **2.8M+ Lines of Code** • **100/100 Quality Score**
+
+The platform orchestrates specialized AI agents across operational domains, from strategic command to tactical execution, creating a system where autonomous agents handle development with human strategic direction. Every component adheres to the NO MERCY, NO DOUBTS doctrine that governs all platform operations.
+
+### Platform Components
+
+| Component | Count | Focus Area | Authority Level |
+|-----------|-------|------------|-----------------|
+| **Autonomous Agents** | 531 | Specialized reasoning and execution | L1 Apex → L5 Utility |
+| **Applications** | 106 | Umbrella applications and services | Production deployment |
+| **Commands** | 217 | Operational workflows and automation | Agent-coordinated execution |
+| **OSINT Sources** | 122+ | Intelligence collection and analysis | Global + Czech + specialized |
+| **Technology Stack** | 45+ | Production infrastructure components | BEAM, Phoenix, PostgreSQL, AI |
+| **Quality Domains** | 13 | Measurement and enforcement areas | 100/100 perfect compliance |
+
+### Platform Statistics
+
+- **Total Codebase**: 2.8M+ lines of production-grade Elixir/OTP code
+- **Agent Network**: 531 autonomous entities across 16 operational domains
+- **Quality Score**: 100/100 across 13 measurement domains (PERFECT)
+- **Applications**: 106 umbrella applications in coordinated ecosystem
+- **License**: GPL-3.0 (Full transparency, zero restrictions)
+- **Creator**: Tomáš Korcak (korczis) with direct community access
+- **Governance**: NO MERCY, NO DOUBTS doctrine (zero compromise)
+
+### Quick Navigation
+
+- **[Agent Ecosystem](@/agents/_index.md)** - 531 autonomous agents with specialized capabilities
+- **[Platform Capabilities](@/capabilities/_index.md)** - Core doctrines and technical specifications
+- **[Architecture Overview](@/architecture/_index.md)** - System design and component relationships
+- **[Developer Portal](@/developers/_index.md)** - Open source tools and community resources
+- **[Applications Catalog](@/applications/_index.md)** - 625+ production application blueprints
+
+### Explore Platform
+
+| Component | Description | Access Point |
+|-----------|-------------|--------------|
+| **Epistemic Framework** | NABLA Infinity doctrine with Trinity Gate verification | [@/capabilities/_index.md](@/capabilities/_index.md) |
+| **AI Orchestration** | 531 agents across L1-L5 authority hierarchy | [@/agents/_index.md](@/agents/_index.md) |
+| **Intelligence Operations** | 122+ OSINT sources with Czech registry integration | [@/osint/_index.md](@/osint/_index.md) |
+| **Open Source Ecosystem** | Complete codebase access under GPL-3.0 | [@/developers/_index.md](@/developers/_index.md) |
+| **Quality Enforcement** | 100/100 score across 13 domains, zero exceptions | [@/capabilities/_index.md](@/capabilities/_index.md) |
+
+### Want to Know More?
+
+Explore the [creator's philosophy](@/about/author.md), dive into the [five pillars](#the-five-pillars) that define the platform, or understand why this represents a [complete reimagining](#what-prismatic-is-not) of software development.
+
+**About Prismatic**: [Origin and Philosophy](#origin-and-philosophy) • [Platform Pillars](#the-five-pillars) • [What Makes It Different](#what-prismatic-is-not)
+
+---
 
 ## What is Prismatic Platform?
 
 **Created by Tomáš Korcak (korczis) / Sig Nihl**
-
-Prismatic Platform is not another IDE plugin. It is not a copilot. It is not a code generator with a chat window. If you are looking for "VS Code but with AI," you are looking at the wrong project.
-
-**Prismatic Platform is a complete reimagining of what software development can become.**
-
-This is the **world's most advanced open source intelligence platform** - a fully GPL-3.0 licensed ecosystem comprising 2.8 million lines of production-grade Elixir/OTP code, 530 autonomous agents, and 115 applications working in concert to create something unprecedented: a software platform that improves itself.
 
 **The Creator's Vision**: *"I built Prismatic Platform because the software industry accepts mediocrity as inevitable. We tolerate bugs, accept technical debt, and ship systems we know are flawed. This platform proves that perfect software is not only possible - it's the only acceptable standard."* - **Tomáš Korcak**
 
