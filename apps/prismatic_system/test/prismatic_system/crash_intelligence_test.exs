@@ -39,7 +39,8 @@ defmodule PrismaticSystem.CrashIntelligenceTest do
   describe "start_link/1" do
     test "starts and loads default rules" do
       rules = CrashIntelligence.get_rules()
-      assert length(rules) >= 4  # Default rules loaded
+      # Default rules loaded
+      assert length(rules) >= 4
     end
 
     test "initializes statistics to zero" do
@@ -64,42 +65,46 @@ defmodule PrismaticSystem.CrashIntelligenceTest do
 
   describe "classify/1" do
     test "classifies child start failure from reason pattern" do
-      event = make_event(
-        kind: :crash,
-        reason: {:shutdown, {:failed_to_start_child, TestWorker, :enoent}}
-      )
+      event =
+        make_event(
+          kind: :crash,
+          reason: {:shutdown, {:failed_to_start_child, TestWorker, :enoent}}
+        )
 
       classified = CrashIntelligence.classify(event)
       assert classified.classification == :child_start_failure
     end
 
     test "classifies logic error from badmatch pattern" do
-      event = make_event(
-        kind: :crash,
-        reason: {:badmatch, {:error, :not_found}}
-      )
+      event =
+        make_event(
+          kind: :crash,
+          reason: {:badmatch, {:error, :not_found}}
+        )
 
       classified = CrashIntelligence.classify(event)
       assert classified.classification == :logic_error
     end
 
     test "classifies network error from message content" do
-      event = make_event(
-        kind: :crash,
-        message: "Lost connection to remote host"
-      )
+      event =
+        make_event(
+          kind: :crash,
+          message: "Lost connection to remote host"
+        )
 
       classified = CrashIntelligence.classify(event)
       assert classified.classification == :network_error
     end
 
     test "returns a classification for every event (fallback rule always matches)" do
-      event = make_event(
-        kind: :log,
-        level: :info,
-        reason: nil,
-        message: "Normal operation"
-      )
+      event =
+        make_event(
+          kind: :log,
+          level: :info,
+          reason: nil,
+          message: "Normal operation"
+        )
 
       classified = CrashIntelligence.classify(event)
       # The Resource Exhaustion rule has no required_fields, so it matches
@@ -141,10 +146,11 @@ defmodule PrismaticSystem.CrashIntelligenceTest do
 
   describe "analyze/1" do
     test "returns pattern match for matching events" do
-      event = make_event(
-        kind: :crash,
-        reason: {:shutdown, {:failed_to_start_child, TestWorker, :enoent}}
-      )
+      event =
+        make_event(
+          kind: :crash,
+          reason: {:shutdown, {:failed_to_start_child, TestWorker, :enoent}}
+        )
 
       match = CrashIntelligence.analyze(event)
 
@@ -183,10 +189,11 @@ defmodule PrismaticSystem.CrashIntelligenceTest do
 
   describe "get_recovery_suggestions/1" do
     test "returns suggestions for a classified event" do
-      event = make_event(
-        kind: :crash,
-        reason: {:shutdown, {:failed_to_start_child, TestWorker, :enoent}}
-      )
+      event =
+        make_event(
+          kind: :crash,
+          reason: {:shutdown, {:failed_to_start_child, TestWorker, :enoent}}
+        )
 
       classified = CrashIntelligence.classify(event)
       suggestions = CrashIntelligence.get_recovery_suggestions(classified.id)
@@ -209,13 +216,14 @@ defmodule PrismaticSystem.CrashIntelligenceTest do
     test "adds a custom classification rule" do
       initial_count = length(CrashIntelligence.get_rules())
 
-      rule_id = CrashIntelligence.add_rule(
-        "Custom Timeout",
-        %{reason: fn r -> match?({:timeout, _}, r) end, required_fields: [:reason]},
-        :timeout_error,
-        0.9,
-        ["Increase timeout", "Check network latency"]
-      )
+      rule_id =
+        CrashIntelligence.add_rule(
+          "Custom Timeout",
+          %{reason: fn r -> match?({:timeout, _}, r) end, required_fields: [:reason]},
+          :timeout_error,
+          0.9,
+          ["Increase timeout", "Check network latency"]
+        )
 
       assert is_binary(rule_id)
       assert length(CrashIntelligence.get_rules()) == initial_count + 1
@@ -236,13 +244,14 @@ defmodule PrismaticSystem.CrashIntelligenceTest do
     end
 
     test "removes a rule by ID" do
-      rule_id = CrashIntelligence.add_rule(
-        "Temporary Rule",
-        %{message: "temp"},
-        :unknown,
-        0.5,
-        []
-      )
+      rule_id =
+        CrashIntelligence.add_rule(
+          "Temporary Rule",
+          %{message: "temp"},
+          :unknown,
+          0.5,
+          []
+        )
 
       assert :ok == CrashIntelligence.remove_rule(rule_id)
     end
@@ -254,7 +263,8 @@ defmodule PrismaticSystem.CrashIntelligenceTest do
     test "get_rules returns all rules sorted by created_at desc" do
       rules = CrashIntelligence.get_rules()
       assert is_list(rules)
-      assert length(rules) >= 4  # At least default rules
+      # At least default rules
+      assert length(rules) >= 4
 
       # Should have expected structure
       first_rule = hd(rules)
@@ -282,10 +292,12 @@ defmodule PrismaticSystem.CrashIntelligenceTest do
       end
 
       for _ <- 1..2 do
-        CrashIntelligence.classify(make_event(
-          kind: :crash,
-          reason: {:shutdown, {:failed_to_start_child, W, :e}}
-        ))
+        CrashIntelligence.classify(
+          make_event(
+            kind: :crash,
+            reason: {:shutdown, {:failed_to_start_child, W, :e}}
+          )
+        )
       end
 
       patterns = CrashIntelligence.get_trending_patterns(24)
@@ -319,10 +331,11 @@ defmodule PrismaticSystem.CrashIntelligenceTest do
     end
 
     test "returns analysis with timeline for classified events" do
-      event = make_event(
-        kind: :crash,
-        reason: {:shutdown, {:failed_to_start_child, TestW, :e}}
-      )
+      event =
+        make_event(
+          kind: :crash,
+          reason: {:shutdown, {:failed_to_start_child, TestW, :e}}
+        )
 
       classified = CrashIntelligence.classify(event)
 
@@ -373,12 +386,18 @@ defmodule PrismaticSystem.CrashIntelligenceTest do
 
   describe "concurrent classification" do
     test "handles concurrent classify calls safely" do
-      tasks = for i <- 1..30 do
-        Task.async(fn ->
-          reason = Enum.at([{:badmatch, :e}, {:shutdown, {:failed_to_start_child, W, :e}}, nil], rem(i, 3))
-          CrashIntelligence.classify(make_event(kind: :crash, reason: reason))
-        end)
-      end
+      tasks =
+        for i <- 1..30 do
+          Task.async(fn ->
+            reason =
+              Enum.at(
+                [{:badmatch, :e}, {:shutdown, {:failed_to_start_child, W, :e}}, nil],
+                rem(i, 3)
+              )
+
+            CrashIntelligence.classify(make_event(kind: :crash, reason: reason))
+          end)
+        end
 
       results = Enum.map(tasks, &Task.await(&1, 5000))
       assert length(results) == 30

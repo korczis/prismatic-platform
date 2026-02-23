@@ -15,7 +15,8 @@ defmodule PrismaticSystem.EventRouterTest do
   or stubs to ensure production-level verification.
   """
 
-  use ExUnit.Case, async: false # EventRouter is a singleton
+  # EventRouter is a singleton
+  use ExUnit.Case, async: false
   use ExUnitProperties
 
   alias PrismaticSystem.EventRouter
@@ -58,7 +59,8 @@ defmodule PrismaticSystem.EventRouterTest do
       end)
 
       # Check that errors were tracked
-      Process.sleep(50) # Allow async processing
+      # Allow async processing
+      Process.sleep(50)
       stats = EventRouter.get_stats()
       assert stats.errors > 0
     end
@@ -85,7 +87,8 @@ defmodule PrismaticSystem.EventRouterTest do
         end
       end)
 
-      Process.sleep(100) # Allow async processing
+      # Allow async processing
+      Process.sleep(100)
       final_stats = EventRouter.get_stats()
 
       # Should have attempted to route some events (may have failed)
@@ -94,12 +97,14 @@ defmodule PrismaticSystem.EventRouterTest do
 
     test "handles handler component failures gracefully" do
       # Create a valid event
-      event = {:error, self(), {Logger, "Handler failure test", System.system_time(:millisecond), %{}}}
+      event =
+        {:error, self(), {Logger, "Handler failure test", System.system_time(:millisecond), %{}}}
 
       # Route event - should handle even if downstream handlers fail
       EventRouter.route_logger(event)
 
-      Process.sleep(100) # Allow processing
+      # Allow processing
+      Process.sleep(100)
       stats = EventRouter.get_stats()
 
       # Event should have been routed successfully
@@ -108,12 +113,18 @@ defmodule PrismaticSystem.EventRouterTest do
 
     test "route_crash/1 handles missing crash report fields" do
       incomplete_reports = [
-        %{}, # Completely empty
-        %{pid: self()}, # Missing other fields
-        %{reason: :normal}, # Missing PID and initial_call
-        %{initial_call: {TestModule, :test, 0}}, # Missing PID and reason
-        %{pid: self(), reason: :normal}, # Missing initial_call
-        %{malformed: :data, structure: true} # Wrong structure
+        # Completely empty
+        %{},
+        # Missing other fields
+        %{pid: self()},
+        # Missing PID and initial_call
+        %{reason: :normal},
+        # Missing PID and reason
+        %{initial_call: {TestModule, :test, 0}},
+        # Missing initial_call
+        %{pid: self(), reason: :normal},
+        # Wrong structure
+        %{malformed: :data, structure: true}
       ]
 
       initial_stats = EventRouter.get_stats()
@@ -122,7 +133,8 @@ defmodule PrismaticSystem.EventRouterTest do
         EventRouter.route_crash(report)
       end)
 
-      Process.sleep(100) # Allow processing
+      # Allow processing
+      Process.sleep(100)
       final_stats = EventRouter.get_stats()
 
       # All reports should have been processed (even if minimally)
@@ -131,11 +143,16 @@ defmodule PrismaticSystem.EventRouterTest do
 
     test "route_supervisor/1 handles supervisor report edge cases" do
       edge_case_reports = [
-        %{context: :child_terminated}, # Minimal report
-        %{supervisor: {self(), TestSupervisor}}, # Missing context
-        %{context: :child_terminated, supervisor: {nil, TestSupervisor}}, # Nil PID
-        %{context: :invalid_context, supervisor: {self(), TestSupervisor}}, # Invalid context
-        %{context: :child_terminated, supervisor: :invalid_supervisor} # Invalid supervisor format
+        # Minimal report
+        %{context: :child_terminated},
+        # Missing context
+        %{supervisor: {self(), TestSupervisor}},
+        # Nil PID
+        %{context: :child_terminated, supervisor: {nil, TestSupervisor}},
+        # Invalid context
+        %{context: :invalid_context, supervisor: {self(), TestSupervisor}},
+        # Invalid supervisor format
+        %{context: :child_terminated, supervisor: :invalid_supervisor}
       ]
 
       initial_stats = EventRouter.get_stats()
@@ -144,7 +161,8 @@ defmodule PrismaticSystem.EventRouterTest do
         EventRouter.route_supervisor(report)
       end)
 
-      Process.sleep(100) # Allow processing
+      # Allow processing
+      Process.sleep(100)
       final_stats = EventRouter.get_stats()
 
       # All reports should have been processed
@@ -153,12 +171,18 @@ defmodule PrismaticSystem.EventRouterTest do
 
     test "route_telemetry/4 handles malformed telemetry data" do
       malformed_telemetry = [
-        {[], %{}, %{}, nil}, # Empty event name
-        {[:valid, :event], nil, %{}, nil}, # Nil measurements
-        {[:valid, :event], %{}, nil, nil}, # Nil metadata
-        {:not_a_list, %{}, %{}, nil}, # Invalid event name format
-        {[:valid, :event], "not_a_map", %{}, nil}, # Invalid measurements
-        {[:valid, :event], %{}, "not_a_map", nil} # Invalid metadata
+        # Empty event name
+        {[], %{}, %{}, nil},
+        # Nil measurements
+        {[:valid, :event], nil, %{}, nil},
+        # Nil metadata
+        {[:valid, :event], %{}, nil, nil},
+        # Invalid event name format
+        {:not_a_list, %{}, %{}, nil},
+        # Invalid measurements
+        {[:valid, :event], "not_a_map", %{}, nil},
+        # Invalid metadata
+        {[:valid, :event], %{}, "not_a_map", nil}
       ]
 
       initial_stats = EventRouter.get_stats()
@@ -173,7 +197,8 @@ defmodule PrismaticSystem.EventRouterTest do
         end
       end)
 
-      Process.sleep(100) # Allow processing
+      # Allow processing
+      Process.sleep(100)
       final_stats = EventRouter.get_stats()
 
       # Some telemetry events should have been processed successfully
@@ -185,11 +210,14 @@ defmodule PrismaticSystem.EventRouterTest do
     test "handles memory pressure during high-volume event routing" do
       # Generate large number of events to test memory behavior
       num_events = 1000
-      large_message = String.duplicate("large event data ", 100) # ~1.7KB per message
+      # ~1.7KB per message
+      large_message = String.duplicate("large event data ", 100)
 
-      events = for i <- 1..num_events do
-        {:info, self(), {Logger, "#{large_message} #{i}", System.system_time(:millisecond), %{index: i}}}
-      end
+      events =
+        for i <- 1..num_events do
+          {:info, self(),
+           {Logger, "#{large_message} #{i}", System.system_time(:millisecond), %{index: i}}}
+        end
 
       initial_stats = EventRouter.get_stats()
 
@@ -211,13 +239,17 @@ defmodule PrismaticSystem.EventRouterTest do
       start_time = System.system_time(:millisecond)
 
       # Use Task.async_stream for controlled concurrency
-      events = 1..500
-      |> Task.async_stream(fn i ->
-        event = {:warn, self(), {Logger, "Load test #{i}", System.system_time(:millisecond), %{}}}
-        EventRouter.route_logger(event)
-        :ok
-      end, max_concurrency: 50, timeout: 30_000)
-      |> Enum.to_list()
+      events =
+        1..500
+        |> Task.async_stream(
+          fn i ->
+            event =
+              {:warn, self(), {Logger, "Load test #{i}", System.system_time(:millisecond), %{}}}
+
+            EventRouter.route_logger(event)
+            :ok
+          end, max_concurrency: 50, timeout: 30_000)
+        |> Enum.to_list()
 
       end_time = System.system_time(:millisecond)
 
@@ -231,7 +263,8 @@ defmodule PrismaticSystem.EventRouterTest do
 
       # System should still be responsive
       assert stats.events_routed > 0
-      assert end_time - start_time < 30_000 # Should complete within 30 seconds
+      # Should complete within 30 seconds
+      assert end_time - start_time < 30_000
     end
   end
 
@@ -247,7 +280,10 @@ defmodule PrismaticSystem.EventRouterTest do
 
       # Route normal events to verify system is working
       for i <- 1..10 do
-        event = {:info, self(), {Logger, "Pre-failure test #{i}", System.system_time(:millisecond), %{}}}
+        event =
+          {:info, self(),
+           {Logger, "Pre-failure test #{i}", System.system_time(:millisecond), %{}}}
+
         EventRouter.route_logger(event)
       end
 
@@ -257,8 +293,11 @@ defmodule PrismaticSystem.EventRouterTest do
 
       # Route potentially problematic events
       problematic_events = [
-        {:error, self(), {Logger, "Potentially problematic event", System.system_time(:millisecond), %{dangerous: true}}},
-        {:critical, self(), {Logger, "Critical system event", System.system_time(:millisecond), %{critical: true}}}
+        {:error, self(),
+         {Logger, "Potentially problematic event", System.system_time(:millisecond),
+          %{dangerous: true}}},
+        {:critical, self(),
+         {Logger, "Critical system event", System.system_time(:millisecond), %{critical: true}}}
       ]
 
       Enum.each(problematic_events, fn event ->
@@ -272,7 +311,9 @@ defmodule PrismaticSystem.EventRouterTest do
       assert current_pid == initial_pid
 
       # Verify system is still processing events
-      final_event = {:info, self(), {Logger, "Post-problem test", System.system_time(:millisecond), %{}}}
+      final_event =
+        {:info, self(), {Logger, "Post-problem test", System.system_time(:millisecond), %{}}}
+
       EventRouter.route_logger(final_event)
 
       Process.sleep(100)
@@ -286,9 +327,11 @@ defmodule PrismaticSystem.EventRouterTest do
       initial_stats = EventRouter.get_stats()
 
       # Send events to trigger handler usage
-      test_events = for i <- 1..5 do
-        {:info, self(), {Logger, "Handler resilience test #{i}", System.system_time(:millisecond), %{}}}
-      end
+      test_events =
+        for i <- 1..5 do
+          {:info, self(),
+           {Logger, "Handler resilience test #{i}", System.system_time(:millisecond), %{}}}
+        end
 
       Enum.each(test_events, &EventRouter.route_logger/1)
 
@@ -301,9 +344,10 @@ defmodule PrismaticSystem.EventRouterTest do
 
     test "telemetry handler failures don't affect main routing" do
       # Send regular logger events
-      logger_events = for i <- 1..5 do
-        {:info, self(), {Logger, "Logger event #{i}", System.system_time(:millisecond), %{}}}
-      end
+      logger_events =
+        for i <- 1..5 do
+          {:info, self(), {Logger, "Logger event #{i}", System.system_time(:millisecond), %{}}}
+        end
 
       # Send telemetry events
       telemetry_events = [
@@ -315,6 +359,7 @@ defmodule PrismaticSystem.EventRouterTest do
 
       # Route all events
       Enum.each(logger_events, &EventRouter.route_logger/1)
+
       Enum.each(telemetry_events, fn {name, measurements, metadata, config} ->
         EventRouter.route_telemetry(name, measurements, metadata, config)
       end)
@@ -334,12 +379,15 @@ defmodule PrismaticSystem.EventRouterTest do
 
       # Generate sustained load
       for batch <- 1..10 do
-        events = for i <- 1..50 do
-          {:info, self(), {Logger, "Stress batch #{batch} event #{i}", System.system_time(:millisecond), %{}}}
-        end
+        events =
+          for i <- 1..50 do
+            {:info, self(),
+             {Logger, "Stress batch #{batch} event #{i}", System.system_time(:millisecond), %{}}}
+          end
 
         Enum.each(events, &EventRouter.route_logger/1)
-        Process.sleep(10) # Small pause between batches
+        # Small pause between batches
+        Process.sleep(10)
       end
 
       # Allow processing to complete
@@ -357,12 +405,15 @@ defmodule PrismaticSystem.EventRouterTest do
       assert memory_growth < 10_000_000
 
       # Verify system is still responsive
-      test_event = {:info, self(), {Logger, "Responsiveness test", System.system_time(:millisecond), %{}}}
+      test_event =
+        {:info, self(), {Logger, "Responsiveness test", System.system_time(:millisecond), %{}}}
+
       EventRouter.route_logger(test_event)
 
       Process.sleep(100)
       stats = EventRouter.get_stats()
-      assert stats.events_routed > 500 # Should have processed all our test events
+      # Should have processed all our test events
+      assert stats.events_routed > 500
     end
 
     test "statistics remain accurate despite processing errors" do
@@ -370,18 +421,25 @@ defmodule PrismaticSystem.EventRouterTest do
 
       # Mix of valid and invalid events
       mixed_events = [
-        {:info, self(), {Logger, "Valid event 1", System.system_time(:millisecond), %{}}}, # Valid
-        {:invalid_level, self(), {Logger, "Invalid event", System.system_time(:millisecond), %{}}}, # Invalid
-        {:info, self(), {Logger, "Valid event 2", System.system_time(:millisecond), %{}}}, # Valid
-        {:info, :invalid_pid, {Logger, "Another invalid", System.system_time(:millisecond), %{}}}, # Invalid
-        {:info, self(), {Logger, "Valid event 3", System.system_time(:millisecond), %{}}} # Valid
+        # Valid
+        {:info, self(), {Logger, "Valid event 1", System.system_time(:millisecond), %{}}},
+        # Invalid
+        {:invalid_level, self(),
+         {Logger, "Invalid event", System.system_time(:millisecond), %{}}},
+        # Valid
+        {:info, self(), {Logger, "Valid event 2", System.system_time(:millisecond), %{}}},
+        # Invalid
+        {:info, :invalid_pid, {Logger, "Another invalid", System.system_time(:millisecond), %{}}},
+        # Valid
+        {:info, self(), {Logger, "Valid event 3", System.system_time(:millisecond), %{}}}
       ]
 
       Enum.each(mixed_events, fn event ->
         try do
           EventRouter.route_logger(event)
         rescue
-          _ -> :ok # Some may fail
+          # Some may fail
+          _ -> :ok
         end
       end)
 
@@ -409,15 +467,21 @@ defmodule PrismaticSystem.EventRouterTest do
       initial_stats = EventRouter.get_stats()
 
       # Spawn multiple processes, each sending events
-      tasks = for proc_id <- 1..num_processes do
-        Task.async(fn ->
-          for event_id <- 1..events_per_process do
-            event = {:info, self(), {Logger, "Proc #{proc_id} Event #{event_id}", System.system_time(:millisecond), %{proc_id: proc_id, event_id: event_id}}}
-            EventRouter.route_logger(event)
-          end
-          :ok
-        end)
-      end
+      tasks =
+        for proc_id <- 1..num_processes do
+          Task.async(fn ->
+            for event_id <- 1..events_per_process do
+              event =
+                {:info, self(),
+                 {Logger, "Proc #{proc_id} Event #{event_id}", System.system_time(:millisecond),
+                  %{proc_id: proc_id, event_id: event_id}}}
+
+              EventRouter.route_logger(event)
+            end
+
+            :ok
+          end)
+        end
 
       # Wait for all tasks to complete
       results = Enum.map(tasks, &Task.await(&1, 10_000))
@@ -440,34 +504,45 @@ defmodule PrismaticSystem.EventRouterTest do
       initial_stats = EventRouter.get_stats()
 
       # Each task sends different types of events concurrently
-      tasks = for task_id <- 1..num_tasks do
-        Task.async(fn ->
-          # Logger event
-          logger_event = {:warn, self(), {Logger, "Task #{task_id} logger", System.system_time(:millisecond), %{}}}
-          EventRouter.route_logger(logger_event)
+      tasks =
+        for task_id <- 1..num_tasks do
+          Task.async(fn ->
+            # Logger event
+            logger_event =
+              {:warn, self(),
+               {Logger, "Task #{task_id} logger", System.system_time(:millisecond), %{}}}
 
-          # Crash report
-          crash_report = %{
-            initial_call: {TaskModule, :test_function, 0},
-            reason: {:badmatch, task_id},
-            pid: self()
-          }
-          EventRouter.route_crash(crash_report)
+            EventRouter.route_logger(logger_event)
 
-          # Supervisor report
-          supervisor_report = %{
-            supervisor: {self(), TaskSupervisor},
-            context: :child_terminated,
-            reason: :normal
-          }
-          EventRouter.route_supervisor(supervisor_report)
+            # Crash report
+            crash_report = %{
+              initial_call: {TaskModule, :test_function, 0},
+              reason: {:badmatch, task_id},
+              pid: self()
+            }
 
-          # Telemetry event
-          EventRouter.route_telemetry([:task, :completed], %{task_id: task_id}, %{source: :test}, nil)
+            EventRouter.route_crash(crash_report)
 
-          :completed
-        end)
-      end
+            # Supervisor report
+            supervisor_report = %{
+              supervisor: {self(), TaskSupervisor},
+              context: :child_terminated,
+              reason: :normal
+            }
+
+            EventRouter.route_supervisor(supervisor_report)
+
+            # Telemetry event
+            EventRouter.route_telemetry(
+              [:task, :completed],
+              %{task_id: task_id},
+              %{source: :test},
+              nil
+            )
+
+            :completed
+          end)
+        end
 
       # Wait for completion
       results = Enum.map(tasks, &Task.await(&1, 5_000))
@@ -491,22 +566,29 @@ defmodule PrismaticSystem.EventRouterTest do
       EventRouter.reset_stats()
 
       # Concurrent statistics access and event routing
-      tasks = for i <- 1..num_concurrent do
-        Task.async(fn ->
-          # Send event
-          event = {:info, self(), {Logger, "Race condition test #{i}", System.system_time(:millisecond), %{}}}
-          EventRouter.route_logger(event)
+      tasks =
+        for i <- 1..num_concurrent do
+          Task.async(fn ->
+            # Send event
+            event =
+              {:info, self(),
+               {Logger, "Race condition test #{i}", System.system_time(:millisecond), %{}}}
 
-          # Get stats
-          stats = EventRouter.get_stats()
+            EventRouter.route_logger(event)
 
-          # Send another event
-          event2 = {:error, self(), {Logger, "Race condition test #{i} error", System.system_time(:millisecond), %{}}}
-          EventRouter.route_logger(event2)
+            # Get stats
+            stats = EventRouter.get_stats()
 
-          stats
-        end)
-      end
+            # Send another event
+            event2 =
+              {:error, self(),
+               {Logger, "Race condition test #{i} error", System.system_time(:millisecond), %{}}}
+
+            EventRouter.route_logger(event2)
+
+            stats
+          end)
+        end
 
       stats_results = Enum.map(tasks, &Task.await(&1, 5_000))
 
@@ -516,7 +598,8 @@ defmodule PrismaticSystem.EventRouterTest do
 
       # Verify statistics integrity
       assert length(stats_results) == num_concurrent
-      assert final_stats.events_routed >= num_concurrent * 2 # Each task sent 2 events
+      # Each task sent 2 events
+      assert final_stats.events_routed >= num_concurrent * 2
 
       # Statistics should be consistent (no negative numbers, reasonable values)
       assert final_stats.events_routed >= 0
@@ -533,17 +616,22 @@ defmodule PrismaticSystem.EventRouterTest do
       start_time = System.system_time(:millisecond)
 
       # Spawn many processes simultaneously
-      spawn_results = for i <- 1..num_spawned do
-        spawn_link(fn ->
-          for j <- 1..events_per_spawn do
-            event = {:info, self(), {Logger, "Extreme #{i}-#{j}", System.system_time(:millisecond), %{}}}
-            EventRouter.route_logger(event)
-          end
-        end)
-      end
+      spawn_results =
+        for i <- 1..num_spawned do
+          spawn_link(fn ->
+            for j <- 1..events_per_spawn do
+              event =
+                {:info, self(),
+                 {Logger, "Extreme #{i}-#{j}", System.system_time(:millisecond), %{}}}
+
+              EventRouter.route_logger(event)
+            end
+          end)
+        end
 
       # Wait for processes to finish (they should not hang)
-      Process.sleep(5000) # 5 second max wait
+      # 5 second max wait
+      Process.sleep(5000)
 
       end_time = System.system_time(:millisecond)
       duration = end_time - start_time
@@ -552,7 +640,9 @@ defmodule PrismaticSystem.EventRouterTest do
       assert duration < 5500
 
       # Verify system is still responsive after extreme load
-      test_event = {:info, self(), {Logger, "Post-extreme-load test", System.system_time(:millisecond), %{}}}
+      test_event =
+        {:info, self(), {Logger, "Post-extreme-load test", System.system_time(:millisecond), %{}}}
+
       EventRouter.route_logger(test_event)
 
       Process.sleep(100)
@@ -569,17 +659,19 @@ defmodule PrismaticSystem.EventRouterTest do
 
   describe "property-based testing - routing invariants" do
     property "all valid logger events are successfully routed" do
-      check all level <- member_of([:debug, :info, :warn, :error, :critical]),
-                message <- binary(),
-                max_runs: 50 do
-
+      check all(
+              level <- member_of([:debug, :info, :warn, :error, :critical]),
+              message <- binary(),
+              max_runs: 50
+            ) do
         initial_stats = EventRouter.get_stats()
 
         # Create and route event
         event = {level, self(), {Logger, message, System.system_time(:millisecond), %{}}}
         EventRouter.route_logger(event)
 
-        Process.sleep(10) # Allow processing
+        # Allow processing
+        Process.sleep(10)
 
         final_stats = EventRouter.get_stats()
 
@@ -590,22 +682,31 @@ defmodule PrismaticSystem.EventRouterTest do
 
     property "statistics always maintain mathematical consistency" do
       # Generate random events and verify stats remain consistent
-      check all events <- list_of(
+      check all(
+              events <-
+                list_of(
                   one_of([
-                    constant({:info, self(), {Logger, "test", System.system_time(:millisecond), %{}}}),
-                    constant({:error, self(), {Logger, "error", System.system_time(:millisecond), %{}}}),
-                    constant({:warn, self(), {Logger, "warn", System.system_time(:millisecond), %{}}}),
+                    constant(
+                      {:info, self(), {Logger, "test", System.system_time(:millisecond), %{}}}
+                    ),
+                    constant(
+                      {:error, self(), {Logger, "error", System.system_time(:millisecond), %{}}}
+                    ),
+                    constant(
+                      {:warn, self(), {Logger, "warn", System.system_time(:millisecond), %{}}}
+                    )
                   ]),
                   min_length: 1,
                   max_length: 20
                 ),
-                max_runs: 20 do
-
+              max_runs: 20
+            ) do
         initial_stats = EventRouter.get_stats()
 
         # Route all events
         Enum.each(events, &EventRouter.route_logger/1)
-        Process.sleep(50) # Allow processing
+        # Allow processing
+        Process.sleep(50)
 
         final_stats = EventRouter.get_stats()
 
@@ -618,9 +719,10 @@ defmodule PrismaticSystem.EventRouterTest do
 
         # Total routed should be >= sum of downstream processing
         # (Note: may not be exact due to filtering logic in handlers)
-        total_downstream = (final_stats.events_streamed - initial_stats.events_streamed) +
-                          (final_stats.events_persisted - initial_stats.events_persisted) +
-                          (final_stats.events_classified - initial_stats.events_classified)
+        total_downstream =
+          final_stats.events_streamed - initial_stats.events_streamed +
+            (final_stats.events_persisted - initial_stats.events_persisted) +
+            (final_stats.events_classified - initial_stats.events_classified)
 
         # This is a soft invariant - there may be events that are routed but not processed downstream
         events_routed_delta = final_stats.events_routed - initial_stats.events_routed
@@ -629,10 +731,11 @@ defmodule PrismaticSystem.EventRouterTest do
     end
 
     property "event routing is deterministic for identical events" do
-      check all level <- member_of([:info, :warn, :error]),
-                message <- binary(min_length: 1, max_length: 100),
-                max_runs: 30 do
-
+      check all(
+              level <- member_of([:info, :warn, :error]),
+              message <- binary(min_length: 1, max_length: 100),
+              max_runs: 30
+            ) do
         # Route the same event multiple times
         event = {level, self(), {Logger, message, System.system_time(:millisecond), %{}}}
 
@@ -643,7 +746,8 @@ defmodule PrismaticSystem.EventRouterTest do
         EventRouter.route_logger(event)
         EventRouter.route_logger(event)
 
-        Process.sleep(100) # Allow processing
+        # Allow processing
+        Process.sleep(100)
 
         final_stats = EventRouter.get_stats()
 
@@ -683,7 +787,10 @@ defmodule PrismaticSystem.EventRouterTest do
   describe "system integration - end-to-end workflows" do
     test "complete event lifecycle through all components" do
       # Create event that will trigger all processing paths
-      test_event = {:error, self(), {Logger, "Integration test event", System.system_time(:millisecond), %{integration: true, test_id: "lifecycle_test"}}}
+      test_event =
+        {:error, self(),
+         {Logger, "Integration test event", System.system_time(:millisecond),
+          %{integration: true, test_id: "lifecycle_test"}}}
 
       initial_stats = EventRouter.get_stats()
 
@@ -706,10 +813,14 @@ defmodule PrismaticSystem.EventRouterTest do
     test "integration with PubSub system" do
       # Subscribe to system events
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "system_events")
-      Process.sleep(50) # Ensure subscription is active
+      # Ensure subscription is active
+      Process.sleep(50)
 
       # Route an event that should be broadcast
-      test_event = {:warn, self(), {Logger, "PubSub integration test", System.system_time(:millisecond), %{}}}
+      test_event =
+        {:warn, self(),
+         {Logger, "PubSub integration test", System.system_time(:millisecond), %{}}}
+
       EventRouter.route_logger(test_event)
 
       # Should receive PubSub message (event flows: cast→EventRouter→cast→StreamBroadcaster→PubSub)
@@ -742,7 +853,8 @@ defmodule PrismaticSystem.EventRouterTest do
         %{module: TestLiveView}
       )
 
-      Process.sleep(150) # Allow processing
+      # Allow processing
+      Process.sleep(150)
 
       final_stats = EventRouter.get_stats()
 
@@ -762,8 +874,11 @@ defmodule PrismaticSystem.EventRouterTest do
         {:warn, self(), {Logger, "Normal event 2", System.system_time(:millisecond), %{}}},
 
         # Potentially problematic events
-        {:error, self(), {Logger, "Error event with special data", System.system_time(:millisecond), %{large_data: String.duplicate("x", 10000)}}},
-        {:critical, self(), {Logger, "Critical system event", System.system_time(:millisecond), %{critical: true}}},
+        {:error, self(),
+         {Logger, "Error event with special data", System.system_time(:millisecond),
+          %{large_data: String.duplicate("x", 10000)}}},
+        {:critical, self(),
+         {Logger, "Critical system event", System.system_time(:millisecond), %{critical: true}}},
 
         # More normal events to test recovery
         {:info, self(), {Logger, "Recovery test 1", System.system_time(:millisecond), %{}}},
@@ -778,13 +893,16 @@ defmodule PrismaticSystem.EventRouterTest do
 
       # Verify system is still running and healthy
       current_pid = Process.whereis(EventRouter)
-      assert current_pid == router_pid # Should not have restarted
+      # Should not have restarted
+      assert current_pid == router_pid
 
       final_stats = EventRouter.get_stats()
       assert final_stats.events_routed >= initial_stats.events_routed + length(test_events)
 
       # System should still be responsive
-      responsive_test_event = {:info, self(), {Logger, "Responsiveness check", System.system_time(:millisecond), %{}}}
+      responsive_test_event =
+        {:info, self(), {Logger, "Responsiveness check", System.system_time(:millisecond), %{}}}
+
       EventRouter.route_logger(responsive_test_event)
 
       Process.sleep(100)
@@ -805,7 +923,8 @@ defmodule PrismaticSystem.EventRouterTest do
         {:warn, self(), {Logger, "High memory usage", System.system_time(:millisecond), %{}}},
 
         # Errors (10%)
-        {:error, self(), {Logger, "Database connection failed", System.system_time(:millisecond), %{}}},
+        {:error, self(),
+         {Logger, "Database connection failed", System.system_time(:millisecond), %{}}},
         {:error, self(), {Logger, "Authentication error", System.system_time(:millisecond), %{}}}
       ]
 
@@ -833,12 +952,14 @@ defmodule PrismaticSystem.EventRouterTest do
       # Add telemetry event that EventRouter is listening for
       :telemetry.execute([:prismatic, :system, :event], %{duration: 100}, %{status: 200})
 
-      Process.sleep(400) # Allow all processing
+      # Allow all processing
+      Process.sleep(400)
 
       final_stats = EventRouter.get_stats()
 
       # Verify statistics accuracy
-      total_events = length(workload_events) + 1 + 1 + 1 # +crash +supervisor +telemetry
+      # +crash +supervisor +telemetry
+      total_events = length(workload_events) + 1 + 1 + 1
       events_routed = final_stats.events_routed - initial_stats.events_routed
       assert events_routed >= total_events
 
@@ -848,7 +969,8 @@ defmodule PrismaticSystem.EventRouterTest do
       assert final_stats.events_classified >= initial_stats.events_classified
 
       # Error events should definitely be persisted and classified
-      error_events = 2 + 1 + 1 # 2 error logs + 1 crash + 1 supervisor
+      # 2 error logs + 1 crash + 1 supervisor
+      error_events = 2 + 1 + 1
       min_persisted = final_stats.events_persisted - initial_stats.events_persisted
       min_classified = final_stats.events_classified - initial_stats.events_classified
 

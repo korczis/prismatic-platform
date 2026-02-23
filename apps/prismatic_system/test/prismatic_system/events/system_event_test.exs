@@ -52,7 +52,9 @@ defmodule PrismaticSystem.Events.SystemEventTest do
 
     test "from_logger/1 handles invalid message types" do
       # Test with non-string message
-      event = {:info, self(), {Logger, {:not_a_string, 123}, System.system_time(:millisecond), %{}}}
+      event =
+        {:info, self(), {Logger, {:not_a_string, 123}, System.system_time(:millisecond), %{}}}
+
       result = SystemEvent.from_logger(event)
 
       assert result.message == "{:not_a_string, 123}"
@@ -137,7 +139,8 @@ defmodule PrismaticSystem.Events.SystemEventTest do
     end
 
     test "handles extremely old timestamps" do
-      old_timestamp = {0, 0, 0} # Unix epoch
+      # Unix epoch
+      old_timestamp = {0, 0, 0}
       event = {:info, self(), {Logger, "test", old_timestamp, %{}}}
 
       result = SystemEvent.from_logger(event)
@@ -145,7 +148,8 @@ defmodule PrismaticSystem.Events.SystemEventTest do
     end
 
     test "handles extremely new timestamps" do
-      future_timestamp = System.system_time(:millisecond) + 86_400_000 # 1 day in future
+      # 1 day in future
+      future_timestamp = System.system_time(:millisecond) + 86_400_000
       event = {:info, self(), {Logger, "test", future_timestamp, %{}}}
 
       result = SystemEvent.from_logger(event)
@@ -221,12 +225,12 @@ defmodule PrismaticSystem.Events.SystemEventTest do
       result = SystemEvent.format_for_ui(incomplete_event)
 
       assert %{
-        id: "test",
-        level: :error,
-        kind: :log,
-        source: "unknown",
-        reason: nil
-      } = result
+               id: "test",
+               level: :error,
+               kind: :log,
+               source: "unknown",
+               reason: nil
+             } = result
     end
 
     test "classification never fails even with corrupted event data" do
@@ -261,10 +265,14 @@ defmodule PrismaticSystem.Events.SystemEventTest do
     test "system_time_to_milliseconds handles various timestamp formats" do
       # Test with different timestamp formats that might occur in practice
       timestamps = [
-        {1234, 567890, 123456}, # {mega, sec, micro}
-        System.system_time(:millisecond), # Raw milliseconds
-        0, # Epoch
-        System.system_time(:millisecond) + 1000 # Future
+        # {mega, sec, micro}
+        {1234, 567_890, 123_456},
+        # Raw milliseconds
+        System.system_time(:millisecond),
+        # Epoch
+        0,
+        # Future
+        System.system_time(:millisecond) + 1000
       ]
 
       Enum.each(timestamps, fn ts ->
@@ -279,12 +287,17 @@ defmodule PrismaticSystem.Events.SystemEventTest do
   describe "fault tolerance - resource constraints" do
     test "handles memory pressure during event creation" do
       # Create many events in tight loop to test memory behavior
-      events = for i <- 1..1000 do
-        event = {:info, self(), {Logger, "Message #{i}", System.system_time(:millisecond), %{index: i}}}
-        SystemEvent.from_logger(event)
-      end
+      events =
+        for i <- 1..1000 do
+          event =
+            {:info, self(),
+             {Logger, "Message #{i}", System.system_time(:millisecond), %{index: i}}}
+
+          SystemEvent.from_logger(event)
+        end
 
       assert length(events) == 1000
+
       Enum.each(events, fn event ->
         assert %SystemEvent{} = event
       end)
@@ -293,7 +306,8 @@ defmodule PrismaticSystem.Events.SystemEventTest do
     test "handles process death during event processing" do
       # Spawn a process that dies immediately
       dead_pid = spawn(fn -> :ok end)
-      Process.sleep(10) # Ensure it's dead
+      # Ensure it's dead
+      Process.sleep(10)
 
       crash_report = %{
         pid: dead_pid,
@@ -304,7 +318,8 @@ defmodule PrismaticSystem.Events.SystemEventTest do
       # Should not crash even with dead PID
       result = SystemEvent.from_crash_report(crash_report)
       assert %SystemEvent{} = result
-      assert result.pid == dead_pid # Preserves the PID even if dead
+      # Preserves the PID even if dead
+      assert result.pid == dead_pid
     end
   end
 
@@ -314,20 +329,26 @@ defmodule PrismaticSystem.Events.SystemEventTest do
 
   describe "concurrency - thread safety" do
     test "concurrent event creation from same logger event" do
-      base_event = {:info, self(), {Logger, "concurrent test", System.system_time(:millisecond), %{}}}
+      base_event =
+        {:info, self(), {Logger, "concurrent test", System.system_time(:millisecond), %{}}}
 
       # Create events concurrently from multiple processes
-      tasks = for i <- 1..50 do
-        Task.async(fn ->
-          event = {:info, self(), {Logger, "Message #{i}", System.system_time(:millisecond), %{task: i}}}
-          SystemEvent.from_logger(event)
-        end)
-      end
+      tasks =
+        for i <- 1..50 do
+          Task.async(fn ->
+            event =
+              {:info, self(),
+               {Logger, "Message #{i}", System.system_time(:millisecond), %{task: i}}}
+
+            SystemEvent.from_logger(event)
+          end)
+        end
 
       results = Enum.map(tasks, &Task.await/1)
 
       # Verify all events were created successfully
       assert length(results) == 50
+
       Enum.each(results, fn event ->
         assert %SystemEvent{} = event
         assert event.kind == :log
@@ -351,11 +372,12 @@ defmodule PrismaticSystem.Events.SystemEventTest do
       }
 
       # Classify the same event from multiple processes
-      tasks = for _i <- 1..20 do
-        Task.async(fn ->
-          SystemEvent.classify(base_event)
-        end)
-      end
+      tasks =
+        for _i <- 1..20 do
+          Task.async(fn ->
+            SystemEvent.classify(base_event)
+          end)
+        end
 
       results = Enum.map(tasks, &Task.await/1)
 
@@ -366,29 +388,32 @@ defmodule PrismaticSystem.Events.SystemEventTest do
     end
 
     test "concurrent format_for_ui operations" do
-      events = for i <- 1..30 do
-        %SystemEvent{
-          id: "concurrent_ui_#{i}",
-          ts: System.system_time(:millisecond),
-          level: :error,
-          kind: :crash,
-          message: "test crash #{i}",
-          source: TestModule,
-          classification: :logic_error
-        }
-      end
+      events =
+        for i <- 1..30 do
+          %SystemEvent{
+            id: "concurrent_ui_#{i}",
+            ts: System.system_time(:millisecond),
+            level: :error,
+            kind: :crash,
+            message: "test crash #{i}",
+            source: TestModule,
+            classification: :logic_error
+          }
+        end
 
       # Format events for UI concurrently
-      tasks = Enum.map(events, fn event ->
-        Task.async(fn ->
-          SystemEvent.format_for_ui(event)
+      tasks =
+        Enum.map(events, fn event ->
+          Task.async(fn ->
+            SystemEvent.format_for_ui(event)
+          end)
         end)
-      end)
 
       results = Enum.map(tasks, &Task.await/1)
 
       # Verify all formatted correctly
       assert length(results) == 30
+
       Enum.each(results, fn formatted ->
         assert is_map(formatted)
         assert Map.has_key?(formatted, :id)
@@ -401,12 +426,15 @@ defmodule PrismaticSystem.Events.SystemEventTest do
       # Test rapid event creation to look for timestamp collisions
       start_time = System.system_time(:millisecond)
 
-      tasks = for i <- 1..100 do
-        Task.async(fn ->
-          event = {:info, self(), {Logger, "Race test #{i}", System.system_time(:millisecond), %{}}}
-          SystemEvent.from_logger(event)
-        end)
-      end
+      tasks =
+        for i <- 1..100 do
+          Task.async(fn ->
+            event =
+              {:info, self(), {Logger, "Race test #{i}", System.system_time(:millisecond), %{}}}
+
+            SystemEvent.from_logger(event)
+          end)
+        end
 
       results = Enum.map(tasks, &Task.await/1)
       end_time = System.system_time(:millisecond)
@@ -414,7 +442,8 @@ defmodule PrismaticSystem.Events.SystemEventTest do
       # Verify all events have reasonable timestamps
       Enum.each(results, fn event ->
         assert event.ts >= start_time
-        assert event.ts <= end_time + 1000 # Allow some margin
+        # Allow some margin
+        assert event.ts <= end_time + 1000
       end)
 
       # Check for unique IDs (more important than unique timestamps)
@@ -437,21 +466,23 @@ defmodule PrismaticSystem.Events.SystemEventTest do
       }
 
       # Multiple processes reading/processing the same event
-      tasks = for i <- 1..25 do
-        Task.async(fn ->
-          # Different operations on the same event
-          case rem(i, 3) do
-            0 -> SystemEvent.classify(base_event)
-            1 -> SystemEvent.format_for_ui(base_event)
-            2 -> SystemEvent.suggest_autoheal?(base_event)
-          end
-        end)
-      end
+      tasks =
+        for i <- 1..25 do
+          Task.async(fn ->
+            # Different operations on the same event
+            case rem(i, 3) do
+              0 -> SystemEvent.classify(base_event)
+              1 -> SystemEvent.format_for_ui(base_event)
+              2 -> SystemEvent.suggest_autoheal?(base_event)
+            end
+          end)
+        end
 
       results = Enum.map(tasks, &Task.await/1)
 
       # Verify no corruption occurred
       assert length(results) == 25
+
       Enum.each(results, fn result ->
         assert result != nil
       end)
@@ -461,41 +492,49 @@ defmodule PrismaticSystem.Events.SystemEventTest do
       # Create a large number of events concurrently to test system limits
       num_events = 500
 
-      tasks = for i <- 1..num_events do
-        Task.async(fn ->
-          event_type = rem(i, 4)
+      tasks =
+        for i <- 1..num_events do
+          Task.async(fn ->
+            event_type = rem(i, 4)
 
-          case event_type do
-            0 ->
-              event = {:info, self(), {Logger, "Stress test #{i}", System.system_time(:millisecond), %{index: i}}}
-              SystemEvent.from_logger(event)
+            case event_type do
+              0 ->
+                event =
+                  {:info, self(),
+                   {Logger, "Stress test #{i}", System.system_time(:millisecond), %{index: i}}}
 
-            1 ->
-              crash_report = %{
-                pid: self(),
-                initial_call: {TestModule, :stress_test, 1},
-                reason: {:badmatch, i}
-              }
-              SystemEvent.from_crash_report(crash_report)
+                SystemEvent.from_logger(event)
 
-            2 ->
-              supervisor_report = %{
-                supervisor: {self(), TestSupervisor},
-                context: :child_terminated,
-                reason: :normal
-              }
-              SystemEvent.from_supervisor_report(supervisor_report)
+              1 ->
+                crash_report = %{
+                  pid: self(),
+                  initial_call: {TestModule, :stress_test, 1},
+                  reason: {:badmatch, i}
+                }
 
-            3 ->
-              SystemEvent.from_telemetry([:test, :event], %{value: i}, %{test: true}, nil)
-          end
-        end)
-      end
+                SystemEvent.from_crash_report(crash_report)
 
-      results = Enum.map(tasks, &Task.await(&1, 10_000)) # 10 second timeout
+              2 ->
+                supervisor_report = %{
+                  supervisor: {self(), TestSupervisor},
+                  context: :child_terminated,
+                  reason: :normal
+                }
+
+                SystemEvent.from_supervisor_report(supervisor_report)
+
+              3 ->
+                SystemEvent.from_telemetry([:test, :event], %{value: i}, %{test: true}, nil)
+            end
+          end)
+        end
+
+      # 10 second timeout
+      results = Enum.map(tasks, &Task.await(&1, 10_000))
 
       # Verify all events created successfully
       assert length(results) == num_events
+
       Enum.each(results, fn event ->
         assert %SystemEvent{} = event
       end)
@@ -512,10 +551,11 @@ defmodule PrismaticSystem.Events.SystemEventTest do
 
   describe "property-based testing - mathematical invariants" do
     property "all created events have valid structure" do
-      check all level <- member_of([:debug, :info, :warn, :error, :critical]),
-                message <- binary(),
-                ts <- positive_integer() do
-
+      check all(
+              level <- member_of([:debug, :info, :warn, :error, :critical]),
+              message <- binary(),
+              ts <- positive_integer()
+            ) do
         event = {:info, self(), {Logger, message, ts, %{}}}
         result = SystemEvent.from_logger(event)
 
@@ -533,15 +573,17 @@ defmodule PrismaticSystem.Events.SystemEventTest do
     end
 
     property "classification is deterministic and stable" do
-      check all reason <- one_of([
+      check all(
+              reason <-
+                one_of([
                   constant({:shutdown, {:failed_to_start_child, :test_module, :enoent}}),
                   map(binary(), fn b -> {:badmatch, b} end),
                   constant({:badarg, []}),
                   constant(:normal),
                   constant({:system_limit, :process_limit})
                 ]),
-                source <- one_of([constant(nil), constant(:test_module), constant(:other_module)]) do
-
+              source <- one_of([constant(nil), constant(:test_module), constant(:other_module)])
+            ) do
         event = %SystemEvent{
           id: "property_test",
           ts: System.system_time(:millisecond),
@@ -562,19 +604,25 @@ defmodule PrismaticSystem.Events.SystemEventTest do
 
         # Classification should be one of the valid types
         assert result1.classification in [
-          :child_start_failure, :logic_error, :network_error,
-          :resource_exhaustion, :timeout_error, :supervisor_failure,
-          :process_not_found, :unknown
-        ]
+                 :child_start_failure,
+                 :logic_error,
+                 :network_error,
+                 :resource_exhaustion,
+                 :timeout_error,
+                 :supervisor_failure,
+                 :process_not_found,
+                 :unknown
+               ]
       end
     end
 
     property "format_for_ui preserves essential information" do
-      check all id <- binary(min_length: 1),
-                ts <- positive_integer(),
-                level <- member_of([:debug, :info, :warn, :error, :critical]),
-                message <- binary() do
-
+      check all(
+              id <- binary(min_length: 1),
+              ts <- positive_integer(),
+              level <- member_of([:debug, :info, :warn, :error, :critical]),
+              message <- binary()
+            ) do
         event = %SystemEvent{
           id: id,
           ts: ts,
@@ -599,9 +647,10 @@ defmodule PrismaticSystem.Events.SystemEventTest do
     end
 
     property "event processing flags are consistent" do
-      check all level <- member_of([:debug, :info, :warn, :error, :critical]),
-                kind <- member_of([:log, :crash, :supervisor, :sasl]) do
-
+      check all(
+              level <- member_of([:debug, :info, :warn, :error, :critical]),
+              kind <- member_of([:log, :crash, :supervisor, :sasl])
+            ) do
         event = %SystemEvent{
           id: "flag_test",
           ts: System.system_time(:millisecond),
@@ -622,7 +671,9 @@ defmodule PrismaticSystem.Events.SystemEventTest do
         # Create equivalent event via constructor to test flag logic
         case kind do
           :log ->
-            logger_event = {level, self(), {Logger, "test", System.system_time(:millisecond), %{}}}
+            logger_event =
+              {level, self(), {Logger, "test", System.system_time(:millisecond), %{}}}
+
             constructed = SystemEvent.from_logger(logger_event)
             assert constructed.should_stream == expected_stream
 
@@ -633,7 +684,11 @@ defmodule PrismaticSystem.Events.SystemEventTest do
             assert constructed.should_classify == true
 
           :supervisor ->
-            supervisor_report = %{supervisor: {self(), TestSupervisor}, context: :child_terminated}
+            supervisor_report = %{
+              supervisor: {self(), TestSupervisor},
+              context: :child_terminated
+            }
+
             constructed = SystemEvent.from_supervisor_report(supervisor_report)
             assert constructed.should_persist == true
             assert constructed.should_classify == true
@@ -649,10 +704,11 @@ defmodule PrismaticSystem.Events.SystemEventTest do
 
     property "UUID generation provides unique identifiers" do
       # Generate many events and verify ID uniqueness
-      events = for _i <- 1..100 do
-        event = {:info, self(), {Logger, "unique test", System.system_time(:millisecond), %{}}}
-        SystemEvent.from_logger(event)
-      end
+      events =
+        for _i <- 1..100 do
+          event = {:info, self(), {Logger, "unique test", System.system_time(:millisecond), %{}}}
+          SystemEvent.from_logger(event)
+        end
 
       ids = Enum.map(events, & &1.id)
 
@@ -661,8 +717,13 @@ defmodule PrismaticSystem.Events.SystemEventTest do
 
       # All IDs should be valid UUID format
       Enum.each(ids, fn id ->
-        assert String.length(id) == 36 # Standard UUID length with hyphens
-        assert String.match?(id, ~r/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)
+        # Standard UUID length with hyphens
+        assert String.length(id) == 36
+
+        assert String.match?(
+                 id,
+                 ~r/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+               )
       end)
     end
   end
@@ -674,7 +735,10 @@ defmodule PrismaticSystem.Events.SystemEventTest do
   describe "system integration - cross-component compatibility" do
     test "events integrate properly with PubSub broadcasting" do
       # Create event that would be broadcast by StreamBroadcaster
-      event = {:info, self(), {Logger, "broadcast test", System.system_time(:millisecond), %{broadcast: true}}}
+      event =
+        {:info, self(),
+         {Logger, "broadcast test", System.system_time(:millisecond), %{broadcast: true}}}
+
       system_event = SystemEvent.from_logger(event)
 
       # Verify event can be serialized/deserialized for PubSub
@@ -691,29 +755,35 @@ defmodule PrismaticSystem.Events.SystemEventTest do
 
     test "events integrate with ETS storage patterns" do
       # Create events that would be stored in PersistentStore
-      events = for i <- 1..10 do
-        case rem(i, 3) do
-          0 ->
-            crash_report = %{
-              initial_call: {TestModule, :test_function, 0},
-              reason: {:badmatch, i},
-              pid: self()
-            }
-            SystemEvent.from_crash_report(crash_report)
+      events =
+        for i <- 1..10 do
+          case rem(i, 3) do
+            0 ->
+              crash_report = %{
+                initial_call: {TestModule, :test_function, 0},
+                reason: {:badmatch, i},
+                pid: self()
+              }
 
-          1 ->
-            supervisor_report = %{
-              supervisor: {self(), TestSupervisor},
-              context: :child_terminated,
-              reason: :shutdown
-            }
-            SystemEvent.from_supervisor_report(supervisor_report)
+              SystemEvent.from_crash_report(crash_report)
 
-          2 ->
-            event = {:error, self(), {Logger, "Error #{i}", System.system_time(:millisecond), %{index: i}}}
-            SystemEvent.from_logger(event)
+            1 ->
+              supervisor_report = %{
+                supervisor: {self(), TestSupervisor},
+                context: :child_terminated,
+                reason: :shutdown
+              }
+
+              SystemEvent.from_supervisor_report(supervisor_report)
+
+            2 ->
+              event =
+                {:error, self(),
+                 {Logger, "Error #{i}", System.system_time(:millisecond), %{index: i}}}
+
+              SystemEvent.from_logger(event)
+          end
         end
-      end
 
       # Test ETS storage compatibility
       table = :ets.new(:test_events, [:set, :public])
@@ -733,7 +803,6 @@ defmodule PrismaticSystem.Events.SystemEventTest do
           classified = SystemEvent.classify(event)
           assert %SystemEvent{} = classified
         end)
-
       after
         :ets.delete(table)
       end
@@ -747,12 +816,14 @@ defmodule PrismaticSystem.Events.SystemEventTest do
         {[:prismatic, :system, :event], %{count: 5}, %{module: TestModule}, nil}
       ]
 
-      system_events = Enum.map(telemetry_events, fn {event_name, measurements, metadata, config} ->
-        SystemEvent.from_telemetry(event_name, measurements, metadata, config)
-      end)
+      system_events =
+        Enum.map(telemetry_events, fn {event_name, measurements, metadata, config} ->
+          SystemEvent.from_telemetry(event_name, measurements, metadata, config)
+        end)
 
       # Verify all events created properly
       assert length(system_events) == 3
+
       Enum.each(system_events, fn event ->
         assert %SystemEvent{} = event
         assert event.kind == :telemetry
@@ -771,7 +842,9 @@ defmodule PrismaticSystem.Events.SystemEventTest do
 
     test "end-to-end event processing workflow" do
       # Simulate complete event processing pipeline
-      original_event = {:error, self(), {Logger, "End-to-end test", System.system_time(:millisecond), %{test: true}}}
+      original_event =
+        {:error, self(),
+         {Logger, "End-to-end test", System.system_time(:millisecond), %{test: true}}}
 
       # Step 1: Convert from Logger
       system_event = SystemEvent.from_logger(original_event)
@@ -781,7 +854,9 @@ defmodule PrismaticSystem.Events.SystemEventTest do
 
       # Step 2: Classify event
       classified_event = SystemEvent.classify(system_event)
-      assert classified_event.classification != :unknown or classified_event.classification == :unknown
+
+      assert classified_event.classification != :unknown or
+               classified_event.classification == :unknown
 
       # Step 3: Check autoheal suggestion
       can_heal = SystemEvent.suggest_autoheal?(classified_event)
@@ -803,53 +878,64 @@ defmodule PrismaticSystem.Events.SystemEventTest do
       # Simulate events from multiple systems running concurrently
       systems = [:phoenix, :ecto, :plug, :logger, :telemetry]
 
-      tasks = Enum.map(systems, fn system ->
-        Task.async(fn ->
-          # Each system generates different types of events
-          for i <- 1..20 do
-            case system do
-              :phoenix ->
-                SystemEvent.from_telemetry(
-                  [:phoenix, :endpoint, :stop],
-                  %{duration: i * 100},
-                  %{module: PhoenixModule},
-                  nil
-                )
+      tasks =
+        Enum.map(systems, fn system ->
+          Task.async(fn ->
+            # Each system generates different types of events
+            for i <- 1..20 do
+              case system do
+                :phoenix ->
+                  SystemEvent.from_telemetry(
+                    [:phoenix, :endpoint, :stop],
+                    %{duration: i * 100},
+                    %{module: PhoenixModule},
+                    nil
+                  )
 
-              :ecto ->
-                SystemEvent.from_telemetry(
-                  [:ecto, :query, :stop],
-                  %{query_time: i * 10},
-                  %{repo: TestRepo},
-                  nil
-                )
+                :ecto ->
+                  SystemEvent.from_telemetry(
+                    [:ecto, :query, :stop],
+                    %{query_time: i * 10},
+                    %{repo: TestRepo},
+                    nil
+                  )
 
-              :plug ->
-                event = {:info, self(), {Logger, "Plug request #{i}", System.system_time(:millisecond), %{plug: true}}}
-                SystemEvent.from_logger(event)
+                :plug ->
+                  event =
+                    {:info, self(),
+                     {Logger, "Plug request #{i}", System.system_time(:millisecond),
+                      %{plug: true}}}
 
-              :logger ->
-                event = {:error, self(), {Logger, "System error #{i}", System.system_time(:millisecond), %{system: system}}}
-                SystemEvent.from_logger(event)
+                  SystemEvent.from_logger(event)
 
-              :telemetry ->
-                SystemEvent.from_telemetry(
-                  [:custom, :metric],
-                  %{value: i},
-                  %{source: system},
-                  nil
-                )
+                :logger ->
+                  event =
+                    {:error, self(),
+                     {Logger, "System error #{i}", System.system_time(:millisecond),
+                      %{system: system}}}
+
+                  SystemEvent.from_logger(event)
+
+                :telemetry ->
+                  SystemEvent.from_telemetry(
+                    [:custom, :metric],
+                    %{value: i},
+                    %{source: system},
+                    nil
+                  )
+              end
             end
-          end
+          end)
         end)
-      end)
 
-      all_events = tasks
-      |> Enum.map(&Task.await(&1, 5_000))
-      |> List.flatten()
+      all_events =
+        tasks
+        |> Enum.map(&Task.await(&1, 5_000))
+        |> List.flatten()
 
       # Verify all events from all systems
-      assert length(all_events) == 100 # 5 systems × 20 events each
+      # 5 systems × 20 events each
+      assert length(all_events) == 100
 
       # Group by system and verify diversity
       by_kind = Enum.group_by(all_events, & &1.kind)
@@ -857,13 +943,15 @@ defmodule PrismaticSystem.Events.SystemEventTest do
       assert Map.has_key?(by_kind, :telemetry)
 
       # Verify all events can be processed through full pipeline
-      processed_events = Enum.map(all_events, fn event ->
-        event
-        |> SystemEvent.classify()
-        |> SystemEvent.format_for_ui()
-      end)
+      processed_events =
+        Enum.map(all_events, fn event ->
+          event
+          |> SystemEvent.classify()
+          |> SystemEvent.format_for_ui()
+        end)
 
       assert length(processed_events) == 100
+
       Enum.each(processed_events, fn event ->
         assert is_map(event)
         assert Map.has_key?(event, :id)

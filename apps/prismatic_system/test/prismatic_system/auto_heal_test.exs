@@ -63,13 +63,14 @@ defmodule PrismaticSystem.AutoHealTest do
 
   describe "recover/5" do
     test "executes :free_resources successfully" do
-      {status, result} = AutoHeal.recover(
-        UUID.uuid4(),
-        :free_resources,
-        nil,
-        "test@example.com",
-        "Test cleanup"
-      )
+      {status, result} =
+        AutoHeal.recover(
+          UUID.uuid4(),
+          :free_resources,
+          nil,
+          "test@example.com",
+          "Test cleanup"
+        )
 
       assert status == :ok
       assert result.status == :success
@@ -79,13 +80,14 @@ defmodule PrismaticSystem.AutoHealTest do
     end
 
     test "rejects invalid action types" do
-      {status, result} = AutoHeal.recover(
-        UUID.uuid4(),
-        :nonexistent_action,
-        nil,
-        "test@example.com",
-        "Test"
-      )
+      {status, result} =
+        AutoHeal.recover(
+          UUID.uuid4(),
+          :nonexistent_action,
+          nil,
+          "test@example.com",
+          "Test"
+        )
 
       assert status == :error
       assert is_map(result)
@@ -94,13 +96,14 @@ defmodule PrismaticSystem.AutoHealTest do
     end
 
     test "validates target for :restart_process requires PID" do
-      {status, result} = AutoHeal.recover(
-        UUID.uuid4(),
-        :restart_process,
-        :not_a_pid,
-        "test@example.com",
-        "Test"
-      )
+      {status, result} =
+        AutoHeal.recover(
+          UUID.uuid4(),
+          :restart_process,
+          :not_a_pid,
+          "test@example.com",
+          "Test"
+        )
 
       assert status == :error
       assert result.status == :skipped
@@ -108,13 +111,14 @@ defmodule PrismaticSystem.AutoHealTest do
     end
 
     test "validates target for :restart_supervisor requires existing process" do
-      {status, result} = AutoHeal.recover(
-        UUID.uuid4(),
-        :restart_supervisor,
-        :nonexistent_supervisor,
-        "test@example.com",
-        "Test"
-      )
+      {status, result} =
+        AutoHeal.recover(
+          UUID.uuid4(),
+          :restart_supervisor,
+          :nonexistent_supervisor,
+          "test@example.com",
+          "Test"
+        )
 
       assert status == :error
       assert result.status == :skipped
@@ -122,13 +126,14 @@ defmodule PrismaticSystem.AutoHealTest do
     end
 
     test "validates :clear_ets_table requires existing table" do
-      {status, result} = AutoHeal.recover(
-        UUID.uuid4(),
-        :clear_ets_table,
-        :nonexistent_table,
-        "test@example.com",
-        "Test"
-      )
+      {status, result} =
+        AutoHeal.recover(
+          UUID.uuid4(),
+          :clear_ets_table,
+          :nonexistent_table,
+          "test@example.com",
+          "Test"
+        )
 
       assert status == :error
       assert result.status == :skipped
@@ -136,13 +141,14 @@ defmodule PrismaticSystem.AutoHealTest do
     end
 
     test "validates :reload_config requires atom" do
-      {status, result} = AutoHeal.recover(
-        UUID.uuid4(),
-        :reload_config,
-        "not_an_atom",
-        "test@example.com",
-        "Test"
-      )
+      {status, result} =
+        AutoHeal.recover(
+          UUID.uuid4(),
+          :reload_config,
+          "not_an_atom",
+          "test@example.com",
+          "Test"
+        )
 
       assert status == :error
       assert result.status == :skipped
@@ -397,17 +403,18 @@ defmodule PrismaticSystem.AutoHealTest do
 
   describe "concurrent recovery" do
     test "handles concurrent recovery requests safely" do
-      tasks = for i <- 1..20 do
-        Task.async(fn ->
-          AutoHeal.recover(
-            UUID.uuid4(),
-            :free_resources,
-            nil,
-            "user_#{i}",
-            "Concurrent test #{i}"
-          )
-        end)
-      end
+      tasks =
+        for i <- 1..20 do
+          Task.async(fn ->
+            AutoHeal.recover(
+              UUID.uuid4(),
+              :free_resources,
+              nil,
+              "user_#{i}",
+              "Concurrent test #{i}"
+            )
+          end)
+        end
 
       results = Enum.map(tasks, &Task.await(&1, 10_000))
       assert length(results) == 20
@@ -436,13 +443,14 @@ defmodule PrismaticSystem.AutoHealTest do
       :ets.insert(table, {:key2, :value2})
       assert :ets.info(table, :size) == 2
 
-      {status, result} = AutoHeal.recover(
-        UUID.uuid4(),
-        :clear_ets_table,
-        :autoheal_test_table,
-        "test",
-        "Clear test table"
-      )
+      {status, result} =
+        AutoHeal.recover(
+          UUID.uuid4(),
+          :clear_ets_table,
+          :autoheal_test_table,
+          "test",
+          "Clear test table"
+        )
 
       assert status == :ok
       assert result.status == :success
@@ -457,13 +465,14 @@ defmodule PrismaticSystem.AutoHealTest do
       {:ok, agent_pid} = Agent.start(fn -> :alive end)
       assert Process.alive?(agent_pid)
 
-      {status, result} = AutoHeal.recover(
-        UUID.uuid4(),
-        :restart_process,
-        agent_pid,
-        "test",
-        "Kill agent"
-      )
+      {status, result} =
+        AutoHeal.recover(
+          UUID.uuid4(),
+          :restart_process,
+          agent_pid,
+          "test",
+          "Kill agent"
+        )
 
       assert status == :ok
       assert result.status == :success
@@ -474,13 +483,14 @@ defmodule PrismaticSystem.AutoHealTest do
     end
 
     test "reload_config on the current application" do
-      {status, result} = AutoHeal.recover(
-        UUID.uuid4(),
-        :reload_config,
-        :prismatic_system,
-        "test",
-        "Reload config"
-      )
+      {status, result} =
+        AutoHeal.recover(
+          UUID.uuid4(),
+          :reload_config,
+          :prismatic_system,
+          "test",
+          "Reload config"
+        )
 
       # May succeed or fail depending on app state, but should not crash
       assert status in [:ok, :error]

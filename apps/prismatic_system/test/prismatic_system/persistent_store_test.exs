@@ -103,12 +103,13 @@ defmodule PrismaticSystem.PersistentStoreTest do
     end
 
     test "stores events with should_persist: true regardless of other filters" do
-      event = make_event(
-        level: :debug,
-        kind: :log,
-        classification: :unknown,
-        should_persist: true
-      )
+      event =
+        make_event(
+          level: :debug,
+          kind: :log,
+          classification: :unknown,
+          should_persist: true
+        )
 
       PersistentStore.store(event)
       Process.sleep(20)
@@ -117,11 +118,12 @@ defmodule PrismaticSystem.PersistentStoreTest do
     end
 
     test "stores events with known classification (not :unknown)" do
-      event = make_event(
-        level: :info,
-        kind: :log,
-        classification: :child_start_failure
-      )
+      event =
+        make_event(
+          level: :info,
+          kind: :log,
+          classification: :child_start_failure
+        )
 
       PersistentStore.store(event)
       Process.sleep(20)
@@ -141,12 +143,14 @@ defmodule PrismaticSystem.PersistentStoreTest do
 
     test "tracks storage size correctly for multiple events" do
       for i <- 1..10 do
-        PersistentStore.store(make_event(
-          level: :error,
-          kind: :crash,
-          classification: :child_start_failure,
-          message: "Crash #{i}"
-        ))
+        PersistentStore.store(
+          make_event(
+            level: :error,
+            kind: :crash,
+            classification: :child_start_failure,
+            message: "Crash #{i}"
+          )
+        )
       end
 
       Process.sleep(50)
@@ -164,9 +168,24 @@ defmodule PrismaticSystem.PersistentStoreTest do
   describe "query/1" do
     setup do
       events = [
-        make_event(level: :error, kind: :crash, classification: :child_start_failure, source: ModuleA),
-        make_event(level: :warn, kind: :supervisor, classification: :supervisor_failure, source: ModuleB),
-        make_event(level: :error, kind: :sasl, classification: :resource_exhaustion, source: ModuleA),
+        make_event(
+          level: :error,
+          kind: :crash,
+          classification: :child_start_failure,
+          source: ModuleA
+        ),
+        make_event(
+          level: :warn,
+          kind: :supervisor,
+          classification: :supervisor_failure,
+          source: ModuleB
+        ),
+        make_event(
+          level: :error,
+          kind: :sasl,
+          classification: :resource_exhaustion,
+          source: ModuleA
+        ),
         make_event(level: :critical, kind: :crash, classification: :logic_error, source: ModuleC)
       ]
 
@@ -278,7 +297,11 @@ defmodule PrismaticSystem.PersistentStoreTest do
   describe "get_by_classification/1" do
     test "delegates to query with classification filter" do
       PersistentStore.store(make_event(level: :error, kind: :crash, classification: :logic_error))
-      PersistentStore.store(make_event(level: :error, kind: :crash, classification: :child_start_failure))
+
+      PersistentStore.store(
+        make_event(level: :error, kind: :crash, classification: :child_start_failure)
+      )
+
       Process.sleep(30)
 
       results = PersistentStore.get_by_classification(:logic_error)
@@ -290,7 +313,11 @@ defmodule PrismaticSystem.PersistentStoreTest do
   describe "get_recent_crashes/1" do
     test "returns only crash events from last hour" do
       PersistentStore.store(make_event(level: :error, kind: :crash, classification: :logic_error))
-      PersistentStore.store(make_event(level: :warn, kind: :supervisor, classification: :supervisor_failure))
+
+      PersistentStore.store(
+        make_event(level: :warn, kind: :supervisor, classification: :supervisor_failure)
+      )
+
       Process.sleep(30)
 
       crashes = PersistentStore.get_recent_crashes()
@@ -300,7 +327,10 @@ defmodule PrismaticSystem.PersistentStoreTest do
 
     test "respects limit parameter" do
       for _ <- 1..5 do
-        PersistentStore.store(make_event(level: :error, kind: :crash, classification: :logic_error))
+        PersistentStore.store(
+          make_event(level: :error, kind: :crash, classification: :logic_error)
+        )
+
         Process.sleep(2)
       end
 
@@ -313,9 +343,18 @@ defmodule PrismaticSystem.PersistentStoreTest do
 
   describe "get_autoheal_candidates/1" do
     test "returns events with actionable classifications" do
-      PersistentStore.store(make_event(level: :error, kind: :crash, classification: :child_start_failure))
-      PersistentStore.store(make_event(level: :error, kind: :crash, classification: :resource_exhaustion))
-      PersistentStore.store(make_event(level: :warn, kind: :supervisor, classification: :supervisor_failure))
+      PersistentStore.store(
+        make_event(level: :error, kind: :crash, classification: :child_start_failure)
+      )
+
+      PersistentStore.store(
+        make_event(level: :error, kind: :crash, classification: :resource_exhaustion)
+      )
+
+      PersistentStore.store(
+        make_event(level: :warn, kind: :supervisor, classification: :supervisor_failure)
+      )
+
       PersistentStore.store(make_event(level: :error, kind: :crash, classification: :logic_error))
       Process.sleep(30)
 
@@ -323,7 +362,10 @@ defmodule PrismaticSystem.PersistentStoreTest do
       classifications = MapSet.new(candidates, & &1.classification)
 
       # Only the three autoheal classifications should be returned
-      assert MapSet.subset?(classifications, MapSet.new([:child_start_failure, :resource_exhaustion, :supervisor_failure]))
+      assert MapSet.subset?(
+               classifications,
+               MapSet.new([:child_start_failure, :resource_exhaustion, :supervisor_failure])
+             )
     end
   end
 
@@ -352,12 +394,15 @@ defmodule PrismaticSystem.PersistentStoreTest do
       {:ok, _} = start_supervised({PersistentStore, [max_events: 5, cleanup_interval: 60_000]})
 
       for i <- 1..10 do
-        PersistentStore.store(make_event(
-          level: :error,
-          kind: :crash,
-          classification: :logic_error,
-          message: "Event #{i}"
-        ))
+        PersistentStore.store(
+          make_event(
+            level: :error,
+            kind: :crash,
+            classification: :logic_error,
+            message: "Event #{i}"
+          )
+        )
+
         Process.sleep(2)
       end
 
@@ -403,7 +448,11 @@ defmodule PrismaticSystem.PersistentStoreTest do
 
     test "supports query filtering" do
       PersistentStore.store(make_event(level: :error, kind: :crash, classification: :logic_error))
-      PersistentStore.store(make_event(level: :warn, kind: :supervisor, classification: :supervisor_failure))
+
+      PersistentStore.store(
+        make_event(level: :warn, kind: :supervisor, classification: :supervisor_failure)
+      )
+
       Process.sleep(20)
 
       exported = PersistentStore.export_for_seadf(kind: :crash)
@@ -418,16 +467,19 @@ defmodule PrismaticSystem.PersistentStoreTest do
 
   describe "concurrent access" do
     test "handles concurrent stores safely" do
-      tasks = for i <- 1..50 do
-        Task.async(fn ->
-          PersistentStore.store(make_event(
-            level: :error,
-            kind: :crash,
-            classification: :logic_error,
-            message: "Concurrent #{i}"
-          ))
-        end)
-      end
+      tasks =
+        for i <- 1..50 do
+          Task.async(fn ->
+            PersistentStore.store(
+              make_event(
+                level: :error,
+                kind: :crash,
+                classification: :logic_error,
+                message: "Concurrent #{i}"
+              )
+            )
+          end)
+        end
 
       Enum.each(tasks, &Task.await(&1, 5000))
       Process.sleep(100)
@@ -438,19 +490,22 @@ defmodule PrismaticSystem.PersistentStoreTest do
 
     test "handles concurrent queries safely" do
       for i <- 1..20 do
-        PersistentStore.store(make_event(
-          level: :error,
-          kind: :crash,
-          classification: :logic_error,
-          message: "Query test #{i}"
-        ))
+        PersistentStore.store(
+          make_event(
+            level: :error,
+            kind: :crash,
+            classification: :logic_error,
+            message: "Query test #{i}"
+          )
+        )
       end
 
       Process.sleep(50)
 
-      tasks = for _ <- 1..30 do
-        Task.async(fn -> PersistentStore.query(limit: 10) end)
-      end
+      tasks =
+        for _ <- 1..30 do
+          Task.async(fn -> PersistentStore.query(limit: 10) end)
+        end
 
       results = Enum.map(tasks, &Task.await(&1, 5000))
 
@@ -470,13 +525,20 @@ defmodule PrismaticSystem.PersistentStoreTest do
       stop_supervised(PersistentStore)
       {:ok, _} = start_supervised({PersistentStore, [max_events: 2000]})
 
-      events = for i <- 1..1000 do
-        make_event(level: :error, kind: :crash, classification: :logic_error, message: "Perf #{i}")
-      end
+      events =
+        for i <- 1..1000 do
+          make_event(
+            level: :error,
+            kind: :crash,
+            classification: :logic_error,
+            message: "Perf #{i}"
+          )
+        end
 
-      {time_us, _} = :timer.tc(fn ->
-        Enum.each(events, &PersistentStore.store/1)
-      end)
+      {time_us, _} =
+        :timer.tc(fn ->
+          Enum.each(events, &PersistentStore.store/1)
+        end)
 
       assert time_us < 2_000_000, "Took #{time_us}μs, expected < 2s"
     end

@@ -127,15 +127,16 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
       rate_limit = initial_stats.rate_limit || 10
 
       # Use :error/:crash to bypass grouping - events go directly to rate limiter
-      rapid_events = for i <- 1..(rate_limit * 3) do
-        %SystemEvent{
-          id: "rate_test_#{i}",
-          ts: System.system_time(:millisecond),
-          level: :error,
-          kind: :crash,
-          message: "Rate limit test #{i}"
-        }
-      end
+      rapid_events =
+        for i <- 1..(rate_limit * 3) do
+          %SystemEvent{
+            id: "rate_test_#{i}",
+            ts: System.system_time(:millisecond),
+            level: :error,
+            kind: :crash,
+            message: "Rate limit test #{i}"
+          }
+        end
 
       Enum.each(rapid_events, &StreamBroadcaster.broadcast/1)
 
@@ -157,15 +158,16 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
 
       # Send more events than the small buffer can hold
       # Use :error/:crash to bypass grouping
-      overflow_events = for i <- 1..25 do
-        %SystemEvent{
-          id: "overflow_test_#{i}",
-          ts: System.system_time(:millisecond),
-          level: :error,
-          kind: :crash,
-          message: "Overflow test #{i}"
-        }
-      end
+      overflow_events =
+        for i <- 1..25 do
+          %SystemEvent{
+            id: "overflow_test_#{i}",
+            ts: System.system_time(:millisecond),
+            level: :error,
+            kind: :crash,
+            message: "Overflow test #{i}"
+          }
+        end
 
       Enum.each(overflow_events, &StreamBroadcaster.broadcast/1)
 
@@ -186,16 +188,17 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
 
   describe "error conditions - resource constraints" do
     test "handles memory pressure during high-volume broadcasting" do
-      large_events = for i <- 1..200 do
-        %SystemEvent{
-          id: "memory_test_#{i}",
-          ts: System.system_time(:millisecond),
-          level: :error,
-          kind: :crash,
-          message: String.duplicate("Memory pressure test ", 100),
-          metadata: %{large_data: String.duplicate("x", 5000)}
-        }
-      end
+      large_events =
+        for i <- 1..200 do
+          %SystemEvent{
+            id: "memory_test_#{i}",
+            ts: System.system_time(:millisecond),
+            level: :error,
+            kind: :crash,
+            message: String.duplicate("Memory pressure test ", 100),
+            metadata: %{large_data: String.duplicate("x", 5000)}
+          }
+        end
 
       broadcaster_pid = Process.whereis(StreamBroadcaster)
       initial_memory = elem(:erlang.process_info(broadcaster_pid, :memory), 1)
@@ -222,24 +225,25 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
 
       initial_stats = StreamBroadcaster.get_stats()
 
-      tasks = for proc_id <- 1..num_processes do
-        Task.async(fn ->
-          for event_id <- 1..events_per_process do
-            event = %SystemEvent{
-              id: "concurrent_#{proc_id}_#{event_id}",
-              ts: System.system_time(:millisecond),
-              level: :warn,
-              kind: :crash,
-              message: "Concurrent test #{proc_id}-#{event_id}"
-            }
+      tasks =
+        for proc_id <- 1..num_processes do
+          Task.async(fn ->
+            for event_id <- 1..events_per_process do
+              event = %SystemEvent{
+                id: "concurrent_#{proc_id}_#{event_id}",
+                ts: System.system_time(:millisecond),
+                level: :warn,
+                kind: :crash,
+                message: "Concurrent test #{proc_id}-#{event_id}"
+              }
 
-            StreamBroadcaster.broadcast(event)
-            :timer.sleep(:rand.uniform(5))
-          end
+              StreamBroadcaster.broadcast(event)
+              :timer.sleep(:rand.uniform(5))
+            end
 
-          :completed
-        end)
-      end
+            :completed
+          end)
+        end
 
       results = Enum.map(tasks, &Task.await(&1, 10_000))
       assert Enum.all?(results, &(&1 == :completed))
@@ -278,6 +282,7 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
             message: String.duplicate("x", 1_000_000),
             metadata: %{}
           }
+
           StreamBroadcaster.broadcast(huge_event)
         end,
         fn ->
@@ -404,13 +409,14 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
     end
 
     test "maintains service during configuration changes" do
-      broadcast_task = Task.async(fn ->
-        for i <- 1..50 do
-          event = create_test_event("config_change_#{i}")
-          StreamBroadcaster.broadcast(event)
-          Process.sleep(50)
-        end
-      end)
+      broadcast_task =
+        Task.async(fn ->
+          for i <- 1..50 do
+            event = create_test_event("config_change_#{i}")
+            StreamBroadcaster.broadcast(event)
+            Process.sleep(50)
+          end
+        end)
 
       Process.sleep(100)
       StreamBroadcaster.update_config(buffer_size: 1000)
@@ -440,25 +446,26 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
 
       initial_stats = StreamBroadcaster.get_stats()
 
-      tasks = for proc_id <- 1..num_processes do
-        Task.async(fn ->
-          for event_id <- 1..events_per_process do
-            event = %SystemEvent{
-              id: "concurrent_#{proc_id}_#{event_id}",
-              ts: System.system_time(:millisecond),
-              level: :warn,
-              kind: :crash,
-              message: "Concurrent broadcast #{proc_id}-#{event_id}",
-              metadata: %{proc_id: proc_id, event_id: event_id}
-            }
+      tasks =
+        for proc_id <- 1..num_processes do
+          Task.async(fn ->
+            for event_id <- 1..events_per_process do
+              event = %SystemEvent{
+                id: "concurrent_#{proc_id}_#{event_id}",
+                ts: System.system_time(:millisecond),
+                level: :warn,
+                kind: :crash,
+                message: "Concurrent broadcast #{proc_id}-#{event_id}",
+                metadata: %{proc_id: proc_id, event_id: event_id}
+              }
 
-            StreamBroadcaster.broadcast(event)
-            if rem(event_id, 5) == 0, do: Process.sleep(1)
-          end
+              StreamBroadcaster.broadcast(event)
+              if rem(event_id, 5) == 0, do: Process.sleep(1)
+            end
 
-          :completed
-        end)
-      end
+            :completed
+          end)
+        end
 
       results = Enum.map(tasks, &Task.await(&1, 15_000))
       assert Enum.all?(results, &(&1 == :completed))
@@ -477,31 +484,33 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
     end
 
     test "concurrent statistics access doesn't cause race conditions" do
-      broadcast_task = Task.async(fn ->
-        for i <- 1..200 do
-          event = create_test_event("stats_race_#{i}")
-          StreamBroadcaster.broadcast(event)
-          if rem(i, 10) == 0, do: Process.sleep(5)
-        end
-      end)
-
-      stats_tasks = for _i <- 1..20 do
+      broadcast_task =
         Task.async(fn ->
-          for _j <- 1..10 do
-            stats = StreamBroadcaster.get_stats()
-
-            assert is_integer(stats.events_received)
-            assert is_integer(stats.events_broadcast)
-            assert is_integer(stats.buffer_size)
-            assert stats.buffer_size >= 0
-            assert stats.events_broadcast <= stats.events_received
-
-            Process.sleep(10)
+          for i <- 1..200 do
+            event = create_test_event("stats_race_#{i}")
+            StreamBroadcaster.broadcast(event)
+            if rem(i, 10) == 0, do: Process.sleep(5)
           end
-
-          :completed
         end)
-      end
+
+      stats_tasks =
+        for _i <- 1..20 do
+          Task.async(fn ->
+            for _j <- 1..10 do
+              stats = StreamBroadcaster.get_stats()
+
+              assert is_integer(stats.events_received)
+              assert is_integer(stats.events_broadcast)
+              assert is_integer(stats.buffer_size)
+              assert stats.buffer_size >= 0
+              assert stats.events_broadcast <= stats.events_received
+
+              Process.sleep(10)
+            end
+
+            :completed
+          end)
+        end
 
       Task.await(broadcast_task, 10_000)
       stats_results = Enum.map(stats_tasks, &Task.await(&1, 5_000))
@@ -516,22 +525,23 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
       start_time = System.system_time(:millisecond)
       initial_stats = StreamBroadcaster.get_stats()
 
-      _spawn_pids = for i <- 1..num_spawned do
-        spawn_link(fn ->
-          for j <- 1..events_per_spawn do
-            event = %SystemEvent{
-              id: "stress_#{i}_#{j}",
-              ts: System.system_time(:millisecond),
-              level: Enum.random([:warn, :error]),
-              kind: Enum.random([:crash, :supervisor]),
-              message: "Stress test event #{i}-#{j}",
-              metadata: %{stress_id: i, event_id: j}
-            }
+      _spawn_pids =
+        for i <- 1..num_spawned do
+          spawn_link(fn ->
+            for j <- 1..events_per_spawn do
+              event = %SystemEvent{
+                id: "stress_#{i}_#{j}",
+                ts: System.system_time(:millisecond),
+                level: Enum.random([:warn, :error]),
+                kind: Enum.random([:crash, :supervisor]),
+                message: "Stress test event #{i}-#{j}",
+                metadata: %{stress_id: i, event_id: j}
+              }
 
-            StreamBroadcaster.broadcast(event)
-          end
-        end)
-      end
+              StreamBroadcaster.broadcast(event)
+            end
+          end)
+        end
 
       Process.sleep(10_000)
 
@@ -556,27 +566,28 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
 
   describe "concurrency - race condition prevention" do
     test "buffer management is thread-safe under concurrent access" do
-      buffer_tasks = for i <- 1..15 do
-        Task.async(fn ->
-          for j <- 1..20 do
-            event = create_test_event("buffer_race_#{i}_#{j}")
-            StreamBroadcaster.broadcast(event)
+      buffer_tasks =
+        for i <- 1..15 do
+          Task.async(fn ->
+            for j <- 1..20 do
+              event = create_test_event("buffer_race_#{i}_#{j}")
+              StreamBroadcaster.broadcast(event)
 
-            recent = StreamBroadcaster.get_recent_events(10)
+              recent = StreamBroadcaster.get_recent_events(10)
 
-            assert is_list(recent)
-            assert length(recent) <= 10
+              assert is_list(recent)
+              assert length(recent) <= 10
 
-            Enum.each(recent, fn event ->
-              assert is_map(event)
-              assert Map.has_key?(event, :id)
-              assert Map.has_key?(event, :level)
-            end)
-          end
+              Enum.each(recent, fn event ->
+                assert is_map(event)
+                assert Map.has_key?(event, :id)
+                assert Map.has_key?(event, :level)
+              end)
+            end
 
-          :completed
-        end)
-      end
+            :completed
+          end)
+        end
 
       results = Enum.map(buffer_tasks, &Task.await(&1, 10_000))
       assert Enum.all?(results, &(&1 == :completed))
@@ -590,18 +601,19 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
       stats = StreamBroadcaster.get_stats()
       rate_limit = stats.rate_limit || 10
 
-      rate_tasks = for i <- 1..5 do
-        Task.async(fn ->
-          events_per_task = div(rate_limit, 5)
+      rate_tasks =
+        for i <- 1..5 do
+          Task.async(fn ->
+            events_per_task = div(rate_limit, 5)
 
-          for j <- 1..events_per_task do
-            event = create_test_event("rate_concurrent_#{i}_#{j}")
-            StreamBroadcaster.broadcast(event)
-          end
+            for j <- 1..events_per_task do
+              event = create_test_event("rate_concurrent_#{i}_#{j}")
+              StreamBroadcaster.broadcast(event)
+            end
 
-          :completed
-        end)
-      end
+            :completed
+          end)
+        end
 
       results = Enum.map(rate_tasks, &Task.await(&1, 5_000))
       assert Enum.all?(results, &(&1 == :completed))
@@ -620,7 +632,9 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
 
   describe "property-based testing - buffer invariants" do
     property "buffer size never exceeds configured maximum" do
-      check all events <- list_of(
+      check all(
+              events <-
+                list_of(
                   fixed_map(%{
                     id: binary(min_length: 1, max_length: 50),
                     level: member_of([:warn, :error, :critical]),
@@ -629,22 +643,23 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
                   min_length: 1,
                   max_length: 100
                 ),
-                max_runs: 20 do
-
+              max_runs: 20
+            ) do
         StreamBroadcaster.reset_stats()
 
         initial_stats = StreamBroadcaster.get_stats()
         max_buffer_size = initial_stats.max_buffer_size || 500
 
-        system_events = Enum.map(events, fn event_data ->
-          %SystemEvent{
-            id: event_data.id,
-            ts: System.system_time(:millisecond),
-            level: event_data.level,
-            kind: :crash,
-            message: event_data.message
-          }
-        end)
+        system_events =
+          Enum.map(events, fn event_data ->
+            %SystemEvent{
+              id: event_data.id,
+              ts: System.system_time(:millisecond),
+              level: event_data.level,
+              kind: :crash,
+              message: event_data.message
+            }
+          end)
 
         Enum.each(system_events, &StreamBroadcaster.broadcast/1)
 
@@ -657,22 +672,24 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
     end
 
     property "rate limiting mathematics are consistent" do
-      check all rate_limit <- integer(1..50),
-                num_events <- integer(1..200),
-                max_runs: 15 do
-
+      check all(
+              rate_limit <- integer(1..50),
+              num_events <- integer(1..200),
+              max_runs: 15
+            ) do
         StreamBroadcaster.update_config(rate_limit: rate_limit)
         StreamBroadcaster.reset_stats()
 
-        events = for i <- 1..num_events do
-          %SystemEvent{
-            id: "rate_prop_#{i}",
-            ts: System.system_time(:millisecond),
-            level: :error,
-            kind: :crash,
-            message: "Rate property test #{i}"
-          }
-        end
+        events =
+          for i <- 1..num_events do
+            %SystemEvent{
+              id: "rate_prop_#{i}",
+              ts: System.system_time(:millisecond),
+              level: :error,
+              kind: :crash,
+              message: "Rate property test #{i}"
+            }
+          end
 
         Enum.each(events, &StreamBroadcaster.broadcast/1)
 
@@ -692,23 +709,25 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
     end
 
     property "event grouping preserves essential information" do
-      check all base_message <- binary(min_length: 1, max_length: 100),
-                group_size <- integer(2..20),
-                max_runs: 10 do
-
+      check all(
+              base_message <- binary(min_length: 1, max_length: 100),
+              group_size <- integer(2..20),
+              max_runs: 10
+            ) do
         StreamBroadcaster.reset_stats()
 
         # Events with {:info, :log} ARE grouped by design
-        similar_events = for i <- 1..group_size do
-          %SystemEvent{
-            id: "group_prop_#{i}",
-            ts: System.system_time(:millisecond),
-            level: :info,
-            kind: :log,
-            message: base_message,
-            source: TestModule
-          }
-        end
+        similar_events =
+          for i <- 1..group_size do
+            %SystemEvent{
+              id: "group_prop_#{i}",
+              ts: System.system_time(:millisecond),
+              level: :info,
+              kind: :log,
+              message: base_message,
+              source: TestModule
+            }
+          end
 
         Enum.each(similar_events, &StreamBroadcaster.broadcast/1)
 
@@ -735,14 +754,16 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
 
   describe "property-based testing - PubSub message integrity" do
     property "all broadcast events produce valid PubSub messages" do
-      check all event_data <- fixed_map(%{
+      check all(
+              event_data <-
+                fixed_map(%{
                   id: binary(min_length: 1, max_length: 100),
                   level: member_of([:warn, :error]),
                   kind: member_of([:crash, :supervisor]),
                   message: binary(min_length: 1, max_length: 500)
                 }),
-                max_runs: 25 do
-
+              max_runs: 25
+            ) do
         system_event = %SystemEvent{
           id: event_data.id,
           ts: System.system_time(:millisecond),
@@ -773,7 +794,9 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
     end
 
     property "statistics remain mathematically consistent under all operations" do
-      check all operations <- list_of(
+      check all(
+              operations <-
+                list_of(
                   one_of([
                     map(binary(min_length: 1, max_length: 50), fn b -> {:broadcast, b} end),
                     constant({:get_stats}),
@@ -783,35 +806,36 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
                   min_length: 1,
                   max_length: 50
                 ),
-                max_runs: 10 do
+              max_runs: 10
+            ) do
+        final_stats =
+          Enum.reduce(operations, StreamBroadcaster.get_stats(), fn
+            {:broadcast, message}, _acc_stats ->
+              event = %SystemEvent{
+                id: "prop_#{:rand.uniform(10000)}",
+                ts: System.system_time(:millisecond),
+                level: :error,
+                kind: :crash,
+                message: message
+              }
 
-        final_stats = Enum.reduce(operations, StreamBroadcaster.get_stats(), fn
-          {:broadcast, message}, _acc_stats ->
-            event = %SystemEvent{
-              id: "prop_#{:rand.uniform(10000)}",
-              ts: System.system_time(:millisecond),
-              level: :error,
-              kind: :crash,
-              message: message
-            }
+              StreamBroadcaster.broadcast(event)
+              Process.sleep(5)
+              StreamBroadcaster.get_stats()
 
-            StreamBroadcaster.broadcast(event)
-            Process.sleep(5)
-            StreamBroadcaster.get_stats()
+            {:get_stats}, _acc_stats ->
+              StreamBroadcaster.get_stats()
 
-          {:get_stats}, _acc_stats ->
-            StreamBroadcaster.get_stats()
+            {:get_recent, limit}, acc_stats ->
+              recent = StreamBroadcaster.get_recent_events(limit)
+              assert is_list(recent)
+              assert length(recent) <= limit
+              acc_stats
 
-          {:get_recent, limit}, acc_stats ->
-            recent = StreamBroadcaster.get_recent_events(limit)
-            assert is_list(recent)
-            assert length(recent) <= limit
-            acc_stats
-
-          {:reset_stats}, _acc_stats ->
-            StreamBroadcaster.reset_stats()
-            StreamBroadcaster.get_stats()
-        end)
+            {:reset_stats}, _acc_stats ->
+              StreamBroadcaster.reset_stats()
+              StreamBroadcaster.get_stats()
+          end)
 
         assert final_stats.events_received >= 0
         assert final_stats.events_broadcast >= 0
@@ -871,15 +895,16 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
       test_pid = self()
 
       # Create subscriber that will crash (no link to avoid killing test)
-      _crashing_subscriber = spawn(fn ->
-        :ok = StreamBroadcaster.subscribe()
-        send(test_pid, :crash_sub_ready)
+      _crashing_subscriber =
+        spawn(fn ->
+          :ok = StreamBroadcaster.subscribe()
+          send(test_pid, :crash_sub_ready)
 
-        receive do
-          {:system_event, _event_data} ->
-            raise "Subscriber crash simulation"
-        end
-      end)
+          receive do
+            {:system_event, _event_data} ->
+              raise "Subscriber crash simulation"
+          end
+        end)
 
       assert_receive :crash_sub_ready, 1000
 
@@ -917,7 +942,16 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
 
       assert_receive {:system_event, ui_event}, 2000
 
-      required_fields = [:id, :level, :kind, :message, :timestamp, :source, :classification, :can_autoheal]
+      required_fields = [
+        :id,
+        :level,
+        :kind,
+        :message,
+        :timestamp,
+        :source,
+        :classification,
+        :can_autoheal
+      ]
 
       Enum.each(required_fields, fn field ->
         assert Map.has_key?(ui_event, field), "Missing field: #{field}"
@@ -944,10 +978,11 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
         {:critical_issue, :error, 3}
       ]
 
-      events_by_pattern = Enum.map(web_event_patterns, fn {pattern, level, percentage} ->
-        count = div(total_events * percentage, 100)
-        {pattern, level, count}
-      end)
+      events_by_pattern =
+        Enum.map(web_event_patterns, fn {pattern, level, percentage} ->
+          count = div(total_events * percentage, 100)
+          {pattern, level, count}
+        end)
 
       start_time = System.system_time(:millisecond)
       initial_stats = StreamBroadcaster.get_stats()
@@ -955,20 +990,21 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
       # Increase rate limit for this test
       StreamBroadcaster.update_config(rate_limit: 500)
 
-      events = events_by_pattern
-      |> Enum.flat_map(fn {pattern, level, count} ->
-        for i <- 1..count do
-          %SystemEvent{
-            id: "realistic_#{pattern}_#{i}",
-            ts: System.system_time(:millisecond),
-            level: level,
-            kind: pattern_to_kind(pattern),
-            message: "#{pattern} event #{i}",
-            source: pattern_to_source(pattern)
-          }
-        end
-      end)
-      |> Enum.shuffle()
+      events =
+        events_by_pattern
+        |> Enum.flat_map(fn {pattern, level, count} ->
+          for i <- 1..count do
+            %SystemEvent{
+              id: "realistic_#{pattern}_#{i}",
+              ts: System.system_time(:millisecond),
+              level: level,
+              kind: pattern_to_kind(pattern),
+              message: "#{pattern} event #{i}",
+              source: pattern_to_source(pattern)
+            }
+          end
+        end)
+        |> Enum.shuffle()
 
       Task.async(fn ->
         Enum.each(events, fn event ->
@@ -1001,19 +1037,20 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
 
     test "end-to-end workflow with EventRouter integration" do
       test_scenarios = [
-        {:logger_event, {:info, self(), {Logger, "Integration test log", System.system_time(:millisecond), %{}}}},
-
-        {:crash_report, %{
-          initial_call: {TestModule, :test_function, 0},
-          reason: {:badmatch, :integration_test},
-          pid: self()
-        }},
-
-        {:supervisor_report, %{
-          supervisor: {self(), TestSupervisor},
-          context: :child_terminated,
-          reason: :normal
-        }}
+        {:logger_event,
+         {:info, self(), {Logger, "Integration test log", System.system_time(:millisecond), %{}}}},
+        {:crash_report,
+         %{
+           initial_call: {TestModule, :test_function, 0},
+           reason: {:badmatch, :integration_test},
+           pid: self()
+         }},
+        {:supervisor_report,
+         %{
+           supervisor: {self(), TestSupervisor},
+           context: :child_terminated,
+           reason: :normal
+         }}
       ]
 
       Enum.each(test_scenarios, fn {scenario_type, event_data} ->
