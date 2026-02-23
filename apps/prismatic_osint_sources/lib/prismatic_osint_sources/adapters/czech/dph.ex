@@ -43,6 +43,37 @@ defmodule PrismaticOsintSources.Adapters.Czech.Dph do
   **GARDEN Absorption - December 2025**
   """
 
+  # Self-registration for UI + API exposure
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-dph",
+    name: "Czech VAT Registry",
+    description:
+      "Official Czech VAT registry with unreliable payer check and bank account verification",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "VAT Number (DIČ)",
+        placeholder: "CZ21893641 or 21893641",
+        required: true
+      },
+      %{
+        name: :check_type,
+        type: :text,
+        label: "Check Type",
+        placeholder: "unreliable, accounts, or status",
+        required: false
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "vat", "dph", "tax", "compliance", "unreliable-payers"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

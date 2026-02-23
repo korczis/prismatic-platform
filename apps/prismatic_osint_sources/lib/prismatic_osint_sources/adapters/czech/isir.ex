@@ -43,6 +43,37 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
       :ok = ISIR.health_check()
   """
 
+  # Self-registration for UI + API exposure
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-isir",
+    name: "Czech ISIR Insolvency Register",
+    description:
+      "Czech insolvency registry with bankruptcy and restructuring proceedings",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Company Name or IČO",
+        placeholder: "Jan Novák or 12345678",
+        required: true
+      },
+      %{
+        name: :limit,
+        type: :text,
+        label: "Result Limit",
+        placeholder: "20",
+        required: false
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "insolvency", "bankruptcy", "isir", "proceedings"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   alias PrismaticOsintCore.Infrastructure.RateLimiter

@@ -65,7 +65,8 @@ defmodule PrismaticOsintCore.ToolRegistryTest do
       assert :ok = ToolRegistry.register_tool(TestCzechSource, config)
 
       # Verify tool is in :osint_tools table (keyed by slug, 3-tuple format)
-      assert [{"test-source", TestCzechSource, ^config}] = :ets.lookup(:osint_tools, "test-source")
+      assert [{"test-source", TestCzechSource, ^config}] =
+               :ets.lookup(:osint_tools, "test-source")
 
       # Verify searchable text is indexed
       search_entries = :ets.tab2list(:osint_search)
@@ -91,7 +92,8 @@ defmodule PrismaticOsintCore.ToolRegistryTest do
       assert :ok = ToolRegistry.register_tool(TestGlobalProvider, config)
 
       # Verify registration (keyed by slug, 3-tuple format)
-      assert [{"test-provider", TestGlobalProvider, ^config}] = :ets.lookup(:osint_tools, "test-provider")
+      assert [{"test-provider", TestGlobalProvider, ^config}] =
+               :ets.lookup(:osint_tools, "test-provider")
     end
 
     test "prevents duplicate module registration" do

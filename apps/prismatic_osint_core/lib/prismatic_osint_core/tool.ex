@@ -81,6 +81,7 @@ defmodule PrismaticOsintCore.Tool do
       import PrismaticOsintCore.Tool, only: [register_tool: 1]
 
       @doc false
+      @impl true
       def execute_tool(query, opts \\ []) do
         PrismaticOsintCore.Tool.default_execute(__MODULE__, query, %{}, opts)
       end
@@ -198,7 +199,8 @@ defmodule PrismaticOsintCore.Tool do
 
   Routes to `search/2` for Source-style adapters or `init/1` + `run/3` for Provider-style.
   """
-  @spec default_execute(module(), String.t(), map(), keyword()) :: {:ok, term()} | {:error, term()}
+  @spec default_execute(module(), String.t(), map(), keyword()) ::
+          {:ok, term()} | {:error, term()}
   def default_execute(module, query, params, opts) do
     config = module.get_tool_config()
 

@@ -61,6 +61,44 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ctu do
   **Czech OSINT Adapters - Telecommunications Intelligence**
   """
 
+  # Self-registration for UI + API exposure
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-ctu",
+    name: "Czech Telecommunication Office",
+    description:
+      "Official Czech telecom regulatory authority with operator licenses and spectrum data",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Operator or License",
+        placeholder: "T-Mobile, O2, or license number",
+        required: true
+      },
+      %{
+        name: :search_type,
+        type: :text,
+        label: "Search Type",
+        placeholder: "operator, spectrum, license, numbers",
+        required: false
+      },
+      %{
+        name: :limit,
+        type: :text,
+        label: "Result Limit",
+        placeholder: "20",
+        required: false
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "telecommunications", "operators", "spectrum", "licenses", "ctu"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

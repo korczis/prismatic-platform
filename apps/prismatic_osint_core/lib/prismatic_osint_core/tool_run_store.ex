@@ -66,7 +66,8 @@ defmodule PrismaticOsintCore.ToolRunStore do
 
   Returns `{:ok, updated_run}` on success, `{:error, reason}` on failure.
   """
-  @spec update_run(String.t(), map()) :: {:ok, tool_run()} | {:error, :not_found | :invalid_update}
+  @spec update_run(String.t(), map()) ::
+          {:ok, tool_run()} | {:error, :not_found | :invalid_update}
   def update_run(run_id, updates) do
     GenServer.call(__MODULE__, {:update_run, run_id, updates})
   end

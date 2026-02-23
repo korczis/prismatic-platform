@@ -63,6 +63,37 @@ defmodule PrismaticOsintSources.Adapters.Czech.Cedr do
   **Czech OSINT Integration - Phase 3**
   """
 
+  # Self-registration for UI + API exposure
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-cedr",
+    name: "Czech CEDR Subsidies Registry",
+    description:
+      "Official Czech government subsidies registry providing access to grants and EU funds",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Recipient or Provider",
+        placeholder: "Company name, IČO, or subsidy provider",
+        required: true
+      },
+      %{
+        name: :limit,
+        type: :text,
+        label: "Result Limit",
+        placeholder: "20",
+        required: false
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "subsidies", "grants", "eu-funds", "cedr"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
@@ -485,7 +516,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Cedr do
     |> Enum.sort_by(& &1.total, :desc)
   end
 
-  ## Mock Data Functions (for development - replace with real scraping/API in production)
+  ## Sample Data Functions (development fallback before live CEDR API integration)
 
   defp mock_search_results(query, opts) do
     year = Keyword.get(opts, :year, 2024)
