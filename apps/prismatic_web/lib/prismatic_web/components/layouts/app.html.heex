@@ -331,6 +331,72 @@
           </ul>
         </li>
 
+        <%!-- Crisis Training with sub-items --%>
+        <li>
+          <button
+            type="button"
+            class={
+              sidebar_collapse_button_classes(assigns, ["/crisis"], [
+                :crisis_simulation,
+                :crisis_negotiation,
+                :crisis_emergency
+              ])
+            }
+            aria-controls="sidebar-crisis-submenu"
+            data-collapse-toggle="sidebar-crisis-submenu"
+          >
+            <.icon name="hero-exclamation-triangle" class="w-5 h-5" />
+            <span class="flex-1 ms-3 text-left whitespace-nowrap">Crisis Training</span>
+            <svg class="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 10 6">
+              <path
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="m1 1 4 4 4-4"
+              />
+            </svg>
+          </button>
+          <ul
+            id="sidebar-crisis-submenu"
+            class={
+              sidebar_submenu_classes(assigns, ["/crisis"], [
+                :crisis_simulation,
+                :crisis_negotiation,
+                :crisis_emergency
+              ])
+            }
+          >
+            <li>
+              <.link
+                navigate="/crisis/simulation-lab"
+                class={sidebar_sublink_classes(assigns, "/crisis/simulation-lab", [:crisis_simulation])}
+              >
+                <.icon name="hero-shield-exclamation" class="w-4 h-4" />
+                Simulation Lab
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/crisis/negotiation-trainer"
+                class={sidebar_sublink_classes(assigns, "/crisis/negotiation-trainer", [:crisis_negotiation])}
+              >
+                <.icon name="hero-chat-bubble-left-right" class="w-4 h-4" />
+                Negotiation Trainer
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/crisis/emergency-response"
+                class={sidebar_sublink_classes(assigns, "/crisis/emergency-response", [:crisis_emergency])}
+              >
+                <.icon name="hero-truck" class="w-4 h-4" />
+                Emergency Response
+              </.link>
+            </li>
+          </ul>
+        </li>
+
         <li>
           <.link
             navigate="/labs"

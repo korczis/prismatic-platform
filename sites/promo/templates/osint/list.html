@@ -4,8 +4,8 @@
 
 {% block content %}
 <!-- Hero Section -->
-<section class="bg-gray-900 py-16 lg:py-20 border-b border-white/5">
-    <div class="max-w-screen-xl px-4 mx-auto">
+<section class="bg-gray-900 py-10 sm:py-16 lg:py-20 border-b border-white/5 overflow-hidden">
+    <div class="max-w-screen-xl px-3 sm:px-4 mx-auto">
                 {{ breadcrumbs::section(section_title=section.title) }}
 <div class="mb-8">
             <div
@@ -16,7 +16,7 @@
                 </svg>
                 Intelligence Platform
             </div>
-            <h1 class="text-4xl md:text-6xl font-black text-white mb-6">
+            <h1 class="text-3xl sm:text-4xl md:text-6xl font-black text-white mb-4 sm:mb-6">
                 <span class="text-white">121+</span>
                 OSINT Sources
             </h1>
@@ -26,25 +26,25 @@
         </div>
 
         <!-- Category Stats -->
-        <div class="flex flex-wrap justify-center gap-4 mt-10">
-            <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
-                <span class="text-2xl font-bold text-gray-400">29</span>
+        <div class="flex flex-wrap justify-center gap-2 sm:gap-4 mt-8 sm:mt-10">
+            <div class="px-3 py-1.5 sm:px-4 sm:py-2 bg-gray-800/50 rounded-lg border border-gray-700">
+                <span class="text-lg sm:text-2xl font-bold text-gray-400">29</span>
                 <span class="text-sm text-gray-400 ml-2">Czech</span>
             </div>
-            <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
-                <span class="text-2xl font-bold text-gray-400">84</span>
+            <div class="px-3 py-1.5 sm:px-4 sm:py-2 bg-gray-800/50 rounded-lg border border-gray-700">
+                <span class="text-lg sm:text-2xl font-bold text-gray-400">84</span>
                 <span class="text-sm text-gray-400 ml-2">Global</span>
             </div>
-            <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
-                <span class="text-2xl font-bold text-gray-400">3</span>
+            <div class="px-3 py-1.5 sm:px-4 sm:py-2 bg-gray-800/50 rounded-lg border border-gray-700">
+                <span class="text-lg sm:text-2xl font-bold text-gray-400">3</span>
                 <span class="text-sm text-gray-400 ml-2">Sanctions</span>
             </div>
-            <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
-                <span class="text-2xl font-bold text-yellow-400">1</span>
+            <div class="px-3 py-1.5 sm:px-4 sm:py-2 bg-gray-800/50 rounded-lg border border-gray-700">
+                <span class="text-lg sm:text-2xl font-bold text-yellow-400">1</span>
                 <span class="text-sm text-gray-400 ml-2">EU</span>
             </div>
-            <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
-                <span class="text-2xl font-bold text-gray-400">2</span>
+            <div class="px-3 py-1.5 sm:px-4 sm:py-2 bg-gray-800/50 rounded-lg border border-gray-700">
+                <span class="text-lg sm:text-2xl font-bold text-gray-400">2</span>
                 <span class="text-sm text-gray-400 ml-2">UK/US</span>
             </div>
         </div>
@@ -52,17 +52,17 @@
 </section>
 
 <!-- Advanced Table Section -->
-<section class="bg-gray-900 py-12 lg:py-16" x-data="osintTable()">
-    <div class="max-w-screen-xl px-4 mx-auto">
+<section class="bg-gray-900 py-8 sm:py-12 lg:py-16 overflow-hidden" x-data="osintTable()">
+    <div class="max-w-screen-xl px-3 sm:px-4 mx-auto">
         <div class="grid gap-8 lg:grid-cols-4">
             <!-- Main Content (3/4) -->
             <div class="lg:col-span-3">
 
                 <!-- Controls Bar -->
-                <div class="mb-6 p-4 bg-gray-800 rounded-xl border border-gray-700">
-                    <div class="flex flex-col lg:flex-row gap-4">
+                <div class="mb-6 p-3 sm:p-4 bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+                    <div class="flex flex-col gap-3 sm:gap-4">
                         <!-- Search -->
-                        <div class="flex-1">
+                        <div class="w-full">
                             <label for="search" class="sr-only">Search</label>
                             <div class="relative">
                                 <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
@@ -74,14 +74,15 @@
                                 </div>
                                 <input type="text" id="search" x-model="searchQuery" @input="filterSources()"
                                     class="block w-full pl-10 pr-4 py-2.5 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-emerald-500/30 focus:border-emerald-500/50"
-                                    placeholder="Search sources... (fuzzy search enabled)">
+                                    placeholder="Search sources...">
                             </div>
                         </div>
 
-                        <!-- Category Filter -->
-                        <div class="w-full sm:w-auto lg:w-48">
+                        <!-- Filters Row -->
+                        <div class="grid grid-cols-2 sm:flex sm:flex-row gap-2 sm:gap-3">
+                            <!-- Category Filter -->
                             <select x-model="categoryFilter" @change="filterSources()"
-                                class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-emerald-500/30 focus:border-emerald-500/50">
+                                class="block w-full sm:w-auto sm:min-w-[140px] lg:w-48 py-2.5 px-3 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-emerald-500/30 focus:border-emerald-500/50">
                                 <option value="">All Categories</option>
                                 <option value="czech">Czech</option>
                                 <option value="global">Global</option>
@@ -91,51 +92,49 @@
                                 <option value="us">US</option>
                                 <option value="universal">Universal</option>
                             </select>
-                        </div>
 
-                        <!-- Type Filter -->
-                        <div class="w-full sm:w-auto lg:w-48">
+                            <!-- Type Filter -->
                             <select x-model="typeFilter" @change="filterSources()"
-                                class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-emerald-500/30 focus:border-emerald-500/50">
+                                class="block w-full sm:w-auto sm:min-w-[140px] lg:w-48 py-2.5 px-3 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-emerald-500/30 focus:border-emerald-500/50">
                                 <option value="">All Types</option>
-                                <option value="company">Company Registry</option>
-                                <option value="threat">Threat Intelligence</option>
+                                <option value="company">Company</option>
+                                <option value="threat">Threat Intel</option>
                                 <option value="domain">Domain/DNS</option>
                                 <option value="email">Email</option>
-                                <option value="ip">IP Intelligence</option>
-                                <option value="crypto">Cryptocurrency</option>
-                                <option value="social">Social Media</option>
+                                <option value="ip">IP Intel</option>
+                                <option value="crypto">Crypto</option>
+                                <option value="social">Social</option>
                                 <option value="sanctions">Sanctions</option>
-                                <option value="legal">Legal/Court</option>
+                                <option value="legal">Legal</option>
                                 <option value="financial">Financial</option>
                             </select>
-                        </div>
 
-                        <!-- View Toggle -->
-                        <div class="flex items-center bg-gray-700 border border-gray-600 rounded-lg overflow-hidden">
-                            <button @click="viewMode = 'cards'"
-                                :class="viewMode === 'cards' ? 'bg-emerald-600 text-white' : 'text-gray-300 hover:bg-gray-600'"
-                                class="px-3 py-2.5 text-sm font-medium transition-colors">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                                </svg>
-                            </button>
-                            <button @click="viewMode = 'table'"
-                                :class="viewMode === 'table' ? 'bg-emerald-600 text-white' : 'text-gray-300 hover:bg-gray-600'"
-                                class="px-3 py-2.5 text-sm font-medium transition-colors">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-                                </svg>
-                            </button>
+                            <!-- View Toggle + Reset -->
+                            <div class="col-span-2 flex items-center gap-2">
+                                <div class="flex items-center bg-gray-700 border border-gray-600 rounded-lg overflow-hidden flex-shrink-0">
+                                    <button @click="viewMode = 'cards'"
+                                        :class="viewMode === 'cards' ? 'bg-emerald-600 text-white' : 'text-gray-300 hover:bg-gray-600'"
+                                        class="px-3 py-2.5 text-sm font-medium transition-colors">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                                        </svg>
+                                    </button>
+                                    <button @click="viewMode = 'table'"
+                                        :class="viewMode === 'table' ? 'bg-emerald-600 text-white' : 'text-gray-300 hover:bg-gray-600'"
+                                        class="px-3 py-2.5 text-sm font-medium transition-colors">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                                        </svg>
+                                    </button>
+                                </div>
+                                <button @click="resetFilters()"
+                                    class="flex-1 sm:flex-none px-4 py-2.5 text-sm font-medium text-gray-300 bg-gray-700 border border-gray-600 rounded-lg hover:bg-gray-600 transition-colors">
+                                    Reset
+                                </button>
+                            </div>
                         </div>
-
-                        <!-- Reset -->
-                        <button @click="resetFilters()"
-                            class="px-4 py-2.5 text-sm font-medium text-gray-300 bg-gray-700 border border-gray-600 rounded-lg hover:bg-gray-600 transition-colors">
-                            Reset
-                        </button>
                     </div>
 
                     <!-- Results count -->
@@ -146,19 +145,19 @@
                 </div>
 
                 <!-- Card View -->
-                <div x-show="viewMode === 'cards'" x-transition class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <div x-show="viewMode === 'cards'" x-transition class="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
                     <template x-for="source in paginatedSources" :key="source.id">
                         <a :href="'{{ config.base_url | safe }}/osint/' + source.slug + '/'"
-                            class="group block p-5 bg-gray-800 rounded-2xl border border-gray-700 hover:shadow-xl hover:border-emerald-500/30 hover:-translate-y-1 transition-all duration-300 cursor-pointer">
-                            <div class="flex items-center gap-3 mb-3">
-                                <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-sm"
+                            class="group block p-4 sm:p-5 bg-gray-800 rounded-xl sm:rounded-2xl border border-gray-700 hover:shadow-xl hover:border-emerald-500/30 hover:-translate-y-1 transition-all duration-300 cursor-pointer overflow-hidden">
+                            <div class="flex items-center gap-3 mb-3 min-w-0">
+                                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center text-white font-bold text-xs sm:text-sm flex-shrink-0"
                                     :class="getCategoryColor(source.category)">
                                     <span x-text="source.name.substring(0,2).toUpperCase()"></span>
                                 </div>
-                                <div class="min-w-0">
-                                    <h3 class="font-semibold text-white group-hover:text-emerald-400 transition-colors truncate"
+                                <div class="min-w-0 flex-1">
+                                    <h3 class="font-semibold text-white group-hover:text-emerald-400 transition-colors truncate text-sm sm:text-base"
                                         x-text="source.name"></h3>
-                                    <span class="text-xs text-gray-500 font-mono" x-text="source.module"></span>
+                                    <span class="text-xs text-gray-500 font-mono truncate block" x-text="source.module"></span>
                                 </div>
                             </div>
                             <p class="text-sm text-gray-400 mb-3 line-clamp-2" x-text="source.description">
@@ -175,7 +174,7 @@
 
                 <!-- Table -->
                 <div x-show="viewMode === 'table'" x-transition
-                    class="overflow-x-auto rounded-xl border border-gray-700 shadow-lg">
+                    class="overflow-x-auto -mx-3 sm:mx-0 rounded-xl border border-gray-700 shadow-lg">
                     <table class="w-full text-sm text-left text-gray-400">
                         <thead class="text-xs text-gray-400 uppercase bg-gray-800">
                             <tr>
@@ -278,45 +277,44 @@
                 </div>
 
                 <!-- Pagination -->
-                <div class="flex flex-col md:flex-row items-center justify-between mt-6 gap-4">
-                    <div class="text-sm text-gray-400">
-                        Page <span class="font-semibold text-white" x-text="currentPage"></span> of <span
-                            class="font-semibold text-white" x-text="totalPages"></span>
-                    </div>
-                    <div class="flex items-center gap-2">
+                <div class="flex flex-col items-center mt-6 gap-3 sm:gap-4">
+                    <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
                         <button @click="prevPage()" :disabled="currentPage === 1"
                             :class="{'opacity-50 cursor-not-allowed': currentPage === 1}"
-                            class="px-4 py-2 text-sm font-medium text-gray-300 bg-gray-800 border border-gray-600 rounded-lg hover:bg-gray-700">
-                            Previous
+                            class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-gray-300 bg-gray-800 border border-gray-600 rounded-lg hover:bg-gray-700">
+                            Prev
                         </button>
                         <template x-for="page in visiblePages" :key="page">
                             <button @click="goToPage(page)"
                                 :class="{'bg-emerald-600 text-white border-emerald-600': currentPage === page, 'bg-gray-800 text-gray-300 border-gray-600': currentPage !== page}"
-                                class="px-4 py-2 text-sm font-medium border rounded-lg hover:bg-gray-700" x-text="page">
+                                class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium border rounded-lg hover:bg-gray-700" x-text="page">
                             </button>
                         </template>
                         <button @click="nextPage()" :disabled="currentPage === totalPages"
                             :class="{'opacity-50 cursor-not-allowed': currentPage === totalPages}"
-                            class="px-4 py-2 text-sm font-medium text-gray-300 bg-gray-800 border border-gray-600 rounded-lg hover:bg-gray-700">
+                            class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-gray-300 bg-gray-800 border border-gray-600 rounded-lg hover:bg-gray-700">
                             Next
                         </button>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-sm text-gray-400">Per page:</span>
-                        <select x-model.number="perPage" @change="currentPage = 1; filterSources()"
-                            class="py-1 px-2 text-sm border border-gray-600 rounded-lg bg-gray-800 text-gray-300">
-                            <option value="10">10</option>
-                            <option value="25">25</option>
-                            <option value="50">50</option>
-                            <option value="100">100</option>
-                        </select>
+                    <div class="flex items-center justify-between w-full text-sm text-gray-400">
+                        <span>Page <span class="font-semibold text-white" x-text="currentPage"></span> / <span class="font-semibold text-white" x-text="totalPages"></span></span>
+                        <div class="flex items-center gap-2">
+                            <span class="hidden sm:inline">Per page:</span>
+                            <select x-model.number="perPage" @change="currentPage = 1; filterSources()"
+                                class="py-1 px-2 text-sm border border-gray-600 rounded-lg bg-gray-800 text-gray-300">
+                                <option value="10">10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Category Overview -->
                 <div class="mt-12">
-                    <h2 class="text-3xl font-bold text-white mb-8 text-center">Source Categories</h2>
-                    <div class="grid gap-6 md:grid-cols-2">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white mb-6 sm:mb-8 text-center">Source Categories</h2>
+                    <div class="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2">
                         <!-- Czech -->
                         <div class="p-6 bg-gray-800 rounded-xl border border-gray-700">
                             <div class="w-12 h-12 bg-blue-600/20 rounded-xl flex items-center justify-center mb-4">

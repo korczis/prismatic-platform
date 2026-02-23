@@ -47,7 +47,7 @@ defmodule PrismaticSupervisor.MixProject do
       {:prismatic_core, in_umbrella: true},
 
       # External dependencies - Registry backends
-      {:horde, "~> 0.9.0"},
+      {:horde, "~> 0.10"},
       {:libcluster, "~> 3.3"},
 
       # Development and testing

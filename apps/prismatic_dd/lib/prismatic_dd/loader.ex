@@ -1,0 +1,237 @@
+defmodule PrismaticDd.Loader do
+  @moduledoc """
+  DD Loader (persister) - Normalizes fetched data into entities and relationships.
+
+  The Loader phase of the pipeline:
+  1. Reads pending FetchRecords from dd_fetch_records
+  2. Compares content_hash with existing entities (diff detection)
+  3. For new/changed records: normalizes via source.normalize/1
+  4. Upserts entities into dd_entities
+  5. Extracts and upserts relationships via source.extract_relationships/2
+  6. Updates fetch_record status to loaded/skipped/failed
+  7. Creates/updates LoadRun record with stats
+
+  ## Usage
+
+      # Load all pending fetch records for Forbes
+      {:ok, run} = Loader.load_group(:forbes)
+
+      # Force reload (ignore content hash)
+      {:ok, run} = Loader.load_group(:parliament, force: true)
+
+      # Dry run (show what would change)
+      {:ok, stats} = Loader.load_group(:senate, dry_run: true)
+  """
+
+  require Logger
+
+  alias PrismaticDd.{Repo, SourceRegistry}
+  alias PrismaticDd.Schemas.{EntityRecord, LoadRun}
+
+  @doc """
+  Loads pending fetch records for a group into entities and relationships.
+  """
+  @spec load_group(atom(), keyword()) :: {:ok, LoadRun.t()} | {:error, term()}
+  def load_group(group, opts \\ []) when is_atom(group) do
+    group_str = Atom.to_string(group)
+    force = Keyword.get(opts, :force, false)
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    fetch_records = Repo.pending_fetch_records(group_str, limit: 100_000)
+
+    if fetch_records == [] do
+      {:ok, %LoadRun{
+        source_group: group_str,
+        phase: "load",
+        status: "completed",
+        stats: %{"total" => 0, "message" => "no pending records"}
+      }}
+    else
+      if dry_run do
+        load_dry_run(group_str, fetch_records)
+      else
+        load_and_persist(group, group_str, fetch_records, force, opts)
+      end
+    end
+  end
+
+  @doc """
+  Loads all groups that have pending fetch records.
+  """
+  @spec load_all(keyword()) :: {:ok, [LoadRun.t()]}
+  def load_all(opts \\ []) do
+    case SourceRegistry.get_groups() do
+      {:ok, groups} ->
+        runs =
+          Enum.flat_map(groups, fn {group, _count} ->
+            case load_group(group, opts) do
+              {:ok, run} -> [run]
+              {:error, _} -> []
+            end
+          end)
+
+        {:ok, runs}
+
+      _ ->
+        {:ok, []}
+    end
+  end
+
+  ## Private Functions
+
+  defp load_dry_run(group_str, fetch_records) do
+    diff = Repo.diff_fetch_records(group_str)
+
+    stats = %{
+      "total" => length(fetch_records),
+      "new" => Enum.count(diff, fn {_id, status} -> status == :new end),
+      "changed" => Enum.count(diff, fn {_id, status} -> status == :changed end),
+      "unchanged" => Enum.count(diff, fn {_id, status} -> status == :unchanged end)
+    }
+
+    {:ok, %LoadRun{
+      source_group: group_str,
+      phase: "load",
+      status: "completed",
+      stats: stats
+    }}
+  end
+
+  defp load_and_persist(group, group_str, fetch_records, force, _opts) do
+    {:ok, run} =
+      Repo.create_load_run(%{
+        source_group: group_str,
+        phase: "load",
+        status: "running",
+        started_at: DateTime.utc_now()
+      })
+
+    broadcast(group, {:load_started, group, run.id})
+
+    source_module = resolve_source_module(group)
+
+    stats =
+      Enum.reduce(fetch_records, %{new: 0, updated: 0, unchanged: 0, failed: 0, relationships: 0}, fn record, acc ->
+        case load_single_record(record, source_module, group_str, force) do
+          {:ok, :inserted, rel_count} ->
+            broadcast(group, {:load_progress, group, %{current: acc.new + acc.updated + acc.unchanged + 1}})
+            %{acc | new: acc.new + 1, relationships: acc.relationships + rel_count}
+
+          {:ok, :updated, rel_count} ->
+            %{acc | updated: acc.updated + 1, relationships: acc.relationships + rel_count}
+
+          {:ok, :unchanged} ->
+            Repo.update_fetch_record_status(record.id, "skipped")
+            %{acc | unchanged: acc.unchanged + 1}
+
+          {:error, reason} ->
+            Logger.warning("[DD.Loader] Failed to load record #{record.id}: #{inspect(reason)}")
+            Repo.update_fetch_record_status(record.id, "failed")
+            %{acc | failed: acc.failed + 1}
+        end
+      end)
+
+    final_stats = %{
+      "total" => length(fetch_records),
+      "new" => stats.new,
+      "updated" => stats.updated,
+      "unchanged" => stats.unchanged,
+      "failed" => stats.failed,
+      "relationships_created" => stats.relationships
+    }
+
+    {:ok, completed_run} =
+      Repo.update_load_run(run, %{
+        status: "completed",
+        completed_at: DateTime.utc_now(),
+        stats: final_stats
+      })
+
+    broadcast(group, {:load_completed, group, final_stats})
+
+    {:ok, completed_run}
+  end
+
+  defp load_single_record(fetch_record, source_module, group_str, force) do
+    normalized = source_module.normalize(fetch_record.raw_data)
+    content_hash = EntityRecord.compute_content_hash(normalized.attributes)
+
+    entity_attrs = %{
+      type: normalized.type,
+      name: normalized.name,
+      source_group: group_str,
+      source_id: normalized.source_id,
+      content_hash: content_hash,
+      fetch_version: fetch_record.fetch_version,
+      status: "active",
+      identifiers: Map.get(normalized, :identifiers, %{}),
+      attributes: Map.get(normalized, :attributes, %{})
+    }
+
+    if not force do
+      case Repo.find_entity_by_source(group_str, normalized.source_id) do
+        %{content_hash: ^content_hash} ->
+          {:ok, :unchanged}
+
+        _ ->
+          do_upsert_entity(entity_attrs, fetch_record, source_module)
+      end
+    else
+      do_upsert_entity(entity_attrs, fetch_record, source_module)
+    end
+  end
+
+  defp do_upsert_entity(entity_attrs, fetch_record, source_module) do
+    case Repo.upsert_entity(entity_attrs) do
+      {:ok, entity, action} ->
+        Repo.update_fetch_record_status(fetch_record.id, "loaded")
+
+        rel_count = load_relationships(source_module, fetch_record.raw_data, entity)
+
+        {:ok, action, rel_count}
+
+      {:error, changeset} ->
+        {:error, changeset}
+    end
+  end
+
+  defp load_relationships(source_module, raw_data, entity) do
+    relationships = source_module.extract_relationships(raw_data, entity.source_id || entity.id)
+
+    Enum.reduce(relationships, 0, fn rel_attrs, count ->
+      to_entity = Repo.find_entity_by_source(entity.source_group, rel_attrs.to_source_id)
+
+      if to_entity do
+        case Repo.upsert_relationship(%{
+               from_entity_id: entity.id,
+               to_entity_id: to_entity.id,
+               type: rel_attrs.type,
+               source: entity.source_group,
+               attributes: Map.get(rel_attrs, :attributes, %{})
+             }) do
+          {:ok, _rel, _action} -> count + 1
+          {:error, _} -> count
+        end
+      else
+        count
+      end
+    end)
+  end
+
+  defp resolve_source_module(group) do
+    case SourceRegistry.sources_by_group(group) do
+      {:ok, [{module, _config} | _]} -> module
+      _ -> raise "No source module registered for group: #{group}"
+    end
+  end
+
+  defp broadcast(group, message) do
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "dd:pipeline",
+      message
+    )
+  rescue
+    _ -> :ok
+  end
+end

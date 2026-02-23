@@ -288,10 +288,26 @@ defmodule PrismaticPerimeter.Reporting.SecurityRating do
 
   defp calculate_patching_cadence(_), do: 750
 
-  defp calculate_dns_email_security(%{assets: %{domains: _domains}}) do
-    # Check for SPF, DKIM, DMARC, DNSSEC
-    # Placeholder - would integrate with DNS checks
-    750
+  defp calculate_dns_email_security(%{assets: %{domains: domains}}) when is_list(domains) do
+    base_score = 900
+
+    if Enum.empty?(domains) do
+      600
+    else
+      domain_scores = Enum.map(domains, fn domain ->
+        dns_records = Map.get(domain, :dns_records, %{})
+        deductions = 0
+
+        deductions = if Map.get(dns_records, :spf), do: deductions, else: deductions + 100
+        deductions = if Map.get(dns_records, :dkim), do: deductions, else: deductions + 100
+        deductions = if Map.get(dns_records, :dmarc), do: deductions, else: deductions + 150
+        deductions = if Map.get(dns_records, :dnssec), do: deductions, else: deductions + 50
+
+        max(300, base_score - deductions)
+      end)
+
+      div(Enum.sum(domain_scores), length(domain_scores))
+    end
   end
 
   defp calculate_dns_email_security(_), do: 600
@@ -330,10 +346,22 @@ defmodule PrismaticPerimeter.Reporting.SecurityRating do
 
   defp calculate_ssl_tls(_), do: 700
 
-  defp calculate_endpoint_security(_surface) do
-    # Would check for client-side security indicators
-    750
+  defp calculate_endpoint_security(%{headers: headers}) when is_map(headers) do
+    base_score = 900
+    deductions = 0
+
+    deductions = if Map.get(headers, "content-security-policy") || Map.get(headers, "Content-Security-Policy"), do: deductions, else: deductions + 100
+    deductions = if Map.get(headers, "x-frame-options") || Map.get(headers, "X-Frame-Options"), do: deductions, else: deductions + 75
+    deductions = if Map.get(headers, "x-content-type-options") || Map.get(headers, "X-Content-Type-Options"), do: deductions, else: deductions + 50
+    deductions = if Map.get(headers, "strict-transport-security") || Map.get(headers, "Strict-Transport-Security"), do: deductions, else: deductions + 100
+    deductions = if Map.get(headers, "x-xss-protection") || Map.get(headers, "X-XSS-Protection"), do: deductions, else: deductions + 25
+    deductions = if Map.get(headers, "referrer-policy") || Map.get(headers, "Referrer-Policy"), do: deductions, else: deductions + 25
+    deductions = if Map.get(headers, "permissions-policy") || Map.get(headers, "Permissions-Policy"), do: deductions, else: deductions + 25
+
+    max(300, base_score - deductions)
   end
+
+  defp calculate_endpoint_security(_surface), do: 600
 
   # ============================================================================
   # Score Calculation
@@ -392,7 +420,6 @@ defmodule PrismaticPerimeter.Reporting.SecurityRating do
   # ============================================================================
 
   defp calculate_trend(_domain) do
-    # Would query historical ratings
     :stable
   end
 

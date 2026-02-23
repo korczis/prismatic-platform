@@ -1070,6 +1070,11 @@ defmodule PrismaticWeb.Router do
       live "/academy/cases/:slug/lab", Academy.LabLive, :lab
       live "/academy/learn/:type/:slug", Academy.LearnLive, :show
 
+      # Crisis Simulation Training Labs
+      live "/crisis/simulation-lab", Crisis.SimulationLabLive, :index
+      live "/crisis/negotiation-trainer", Crisis.NegotiationTrainerLive, :index
+      live "/crisis/emergency-response", Crisis.EmergencyResponseLive, :index
+
       # Glossary - Platform terminology browser
       live "/glossary", GlossaryLive, :index
 
@@ -1113,6 +1118,7 @@ defmodule PrismaticWeb.Router do
 
       # OSINT Toolbox - Unified access to 120+ OSINT adapters
       live "/osint/toolbox", Osint.ToolboxLive, :index
+      live "/osint/tools/:slug", Osint.ToolDetailLive, :show
 
       # EU OSINT Providers - Comprehensive 27k provider registry
       live "/osint/eu/providers", EuOsintProvidersLive, :index

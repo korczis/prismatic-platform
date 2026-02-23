@@ -1,0 +1,200 @@
+defmodule PrismaticOsintCore.Tool do
+  @moduledoc """
+  Behaviour and macro system for self-registering OSINT tools.
+
+  This module provides the foundation for a metaprogramming-driven OSINT tool
+  architecture where each adapter automatically registers itself with rich metadata
+  for UI rendering, API exposure, and execution dispatch.
+
+  ## Usage
+
+      defmodule PrismaticOsintSources.Adapters.Czech.Ares do
+        use PrismaticOsintCore.Tool
+
+        register_tool(%{
+          slug: "czech-ares",
+          name: "ARES Business Registry",
+          description: "Official Czech government business registry",
+          category: :czech,
+          api_style: :search,
+          input_fields: [
+            %{name: :query, type: :text, label: "Company Name or ICO",
+              placeholder: "Navigara or 21893641", required: true}
+          ],
+          requires_auth: false,
+          tags: ["czech", "business", "registry"]
+        })
+
+        # Existing Source/Provider behaviour implementation...
+      end
+
+  ## Automatic Registration
+
+  Tools are automatically registered in ETS during application startup via
+  the ToolRegistry GenServer, providing sub-millisecond access to all tool
+  metadata without database queries.
+
+  ## API Styles
+
+  - `:search` - Adapter implements `PrismaticOsintCore.Behaviours.Source` (search/2)
+  - `:provider` - Adapter implements `PrismaticOsintCore.Behaviours.Provider` (init/1 + run/2)
+  """
+
+  @type input_field :: %{
+          name: atom(),
+          type: :text | :email | :ip | :domain | :url | :phone | :hash | :crypto | :query,
+          label: String.t(),
+          placeholder: String.t(),
+          required: boolean()
+        }
+
+  @type tool_config :: %{
+          slug: String.t(),
+          name: String.t(),
+          description: String.t(),
+          category: atom(),
+          api_style: :search | :provider,
+          input_fields: [input_field()],
+          requires_auth: boolean(),
+          auth_env_var: String.t() | nil,
+          tags: [String.t()]
+        }
+
+  @doc """
+  Callback for retrieving tool configuration.
+  """
+  @callback get_tool_config() :: tool_config()
+
+  @doc """
+  Callback for executing the tool with given input.
+
+  Returns `{:ok, result}` on success or `{:error, reason}` on failure.
+  Dispatches to `search/2` for Source adapters or `init/1` + `run/2` for Provider adapters.
+  """
+  @callback execute_tool(query :: String.t(), opts :: keyword()) ::
+              {:ok, term()} | {:error, term()}
+
+  defmacro __using__(_opts) do
+    quote do
+      @behaviour PrismaticOsintCore.Tool
+
+      import PrismaticOsintCore.Tool, only: [register_tool: 1]
+
+      @doc false
+      def execute_tool(query, opts \\ []) do
+        PrismaticOsintCore.Tool.default_execute(__MODULE__, query, opts)
+      end
+
+      defoverridable execute_tool: 2
+    end
+  end
+
+  @doc """
+  Macro for registering a tool in the global registry.
+
+  Stores tool configuration as a module attribute and sets up
+  compile-time registration via `@after_compile`.
+  """
+  defmacro register_tool(config) do
+    quote do
+      @tool_config unquote(config)
+
+      @impl PrismaticOsintCore.Tool
+      def get_tool_config, do: @tool_config
+
+      @after_compile PrismaticOsintCore.Tool
+    end
+  end
+
+  @doc """
+  After-compile hook to register tools in ETS via ToolRegistry.
+  """
+  def __after_compile__(_env, bytecode) do
+    case :beam_lib.chunks(bytecode, [:attributes]) do
+      {:ok, {module, [{:attributes, attributes}]}} ->
+        case Keyword.get(attributes, :tool_config) do
+          [config] when is_map(config) ->
+            PrismaticOsintCore.ToolRegistry.register_tool(module, config)
+
+          _ ->
+            :ok
+        end
+
+      _ ->
+        :ok
+    end
+  end
+
+  @doc """
+  Validates tool configuration.
+  """
+  @spec validate_config(map()) :: :ok | {:error, term()}
+  def validate_config(%{slug: slug, name: name, category: category} = _config)
+      when is_binary(slug) and is_binary(name) and is_atom(category) do
+    :ok
+  end
+
+  def validate_config(_config) do
+    {:error, :invalid_config}
+  end
+
+  @doc """
+  Default execution dispatcher.
+
+  Routes to `search/2` for Source-style adapters or `init/1` + `run/2` for Provider-style.
+  """
+  @spec default_execute(module(), String.t(), keyword()) :: {:ok, term()} | {:error, term()}
+  def default_execute(module, query, opts) do
+    config = module.get_tool_config()
+
+    case Map.get(config, :api_style, :search) do
+      :search ->
+        if function_exported?(module, :search, 2) do
+          module.search(query, opts)
+        else
+          {:error, :search_not_implemented}
+        end
+
+      :provider ->
+        with {:ok, state} <- module.init(opts),
+             {:ok, findings} <- module.run(query, state) do
+          {:ok, findings}
+        end
+    end
+  end
+
+  @doc """
+  Helper to determine if a tool matches search criteria.
+  """
+  @spec matches_search?(tool_config(), String.t()) :: boolean()
+  def matches_search?(tool_config, query) when is_binary(query) and query != "" do
+    searchable_text =
+      [
+        tool_config.name,
+        Map.get(tool_config, :description, ""),
+        Atom.to_string(tool_config.category),
+        Enum.join(Map.get(tool_config, :tags, []), " ")
+      ]
+      |> Enum.join(" ")
+      |> String.downcase()
+
+    query_lower = String.downcase(query)
+    String.contains?(searchable_text, query_lower)
+  end
+
+  def matches_search?(_tool_config, _query), do: true
+
+  @doc """
+  Helper to determine if a tool matches filter criteria.
+  """
+  @spec matches_filters?(tool_config(), keyword()) :: boolean()
+  def matches_filters?(tool_config, filters) do
+    Enum.all?(filters, fn
+      {:category, :all} -> true
+      {:category, category} -> tool_config.category == category
+      {:requires_auth, val} -> Map.get(tool_config, :requires_auth, false) == val
+      {:tag, tag} -> tag in Map.get(tool_config, :tags, [])
+      {_key, _value} -> true
+    end)
+  end
+end

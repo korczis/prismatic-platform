@@ -2,17 +2,25 @@ defmodule PrismaticPerimeter.Audit.Exporter do
   @moduledoc """
   MVP-10: Audit Export & Deterministic Replay
 
-  Comprehensive audit capabilities:
-  - Full audit trail export
-  - Deterministic replay support
+  SECURITY HARDENED - Feature 10 Security Enhancements Applied
+
+  Comprehensive audit capabilities with security hardening:
+  - Full audit trail export with RBAC authorization
+  - Digital signatures for tamper detection
+  - Chain of custody maintenance
+  - AES-256-GCM encryption for sensitive data
+  - Deterministic replay with integrity verification
   - SHA3-256 integrity verification
-  - Multiple export formats (JSON, CSV)
+  - Multiple export formats (JSON, CSV, XML)
   - Evidence chain preservation
   - Compliance reporting (NIS2, ZKB)
+  - Forensic-grade audit logging
   """
 
   use GenServer
   require Logger
+
+  alias PrismaticPerimeter.Security.AuditExportSecurity
 
   @type workspace_id :: String.t()
   @type export_opts :: keyword()
@@ -70,6 +78,27 @@ defmodule PrismaticPerimeter.Audit.Exporter do
     GenServer.call(__MODULE__, {:export, workspace_id, opts}, :timer.minutes(5))
   end
 
+  @doc """
+  Secure export with RBAC authorization and digital signatures.
+
+  Requires user_id and role in options for security hardening.
+
+  ## Examples
+
+      iex> export_secure("workspace-123", %{
+      ...>   user_id: "admin-001",
+      ...>   role: :admin,
+      ...>   export_type: :audit_trail,
+      ...>   purpose: "Compliance audit",
+      ...>   format: :json
+      ...> })
+      {:ok, %{export_id: "EXP-...", encrypted_data: <<...>>, signature: "..."}}
+  """
+  @spec export_secure(workspace_id(), map()) :: {:ok, map()} | {:error, atom()}
+  def export_secure(workspace_id, security_opts) when is_map(security_opts) do
+    GenServer.call(__MODULE__, {:export_secure, workspace_id, security_opts}, :timer.minutes(5))
+  end
+
   @spec export_json(workspace_id()) :: {:ok, String.t()} | {:error, term()}
   def export_json(workspace_id) do
     GenServer.call(__MODULE__, {:export_json, workspace_id}, :timer.minutes(2))
@@ -83,6 +112,40 @@ defmodule PrismaticPerimeter.Audit.Exporter do
   @spec verify_integrity(String.t()) :: {:ok, boolean()} | {:error, term()}
   def verify_integrity(hash) do
     GenServer.call(__MODULE__, {:verify_integrity, hash})
+  end
+
+  @doc """
+  Verify integrity of secure export with full cryptographic validation.
+
+  Uses security hardening module for comprehensive verification.
+  """
+  @spec verify_secure_integrity(String.t(), binary()) :: {:ok, map()} | {:error, atom()}
+  def verify_secure_integrity(export_id, encrypted_data) do
+    AuditExportSecurity.verify_export_integrity(export_id, encrypted_data)
+  end
+
+  @doc """
+  Get chain of custody for secure export.
+  """
+  @spec get_chain_of_custody(String.t()) :: {:ok, [map()]} | {:error, atom()}
+  def get_chain_of_custody(export_id) do
+    AuditExportSecurity.get_chain_of_custody(export_id)
+  end
+
+  @doc """
+  Validate deterministic replay capability.
+  """
+  @spec validate_deterministic_replay(String.t()) :: {:ok, map()} | {:error, atom()}
+  def validate_deterministic_replay(export_id) do
+    AuditExportSecurity.validate_deterministic_replay(export_id)
+  end
+
+  @doc """
+  Generate forensic report for audit export.
+  """
+  @spec generate_forensic_report(String.t()) :: {:ok, map()} | {:error, atom()}
+  def generate_forensic_report(export_id) do
+    AuditExportSecurity.generate_forensic_report(export_id)
   end
 
   @spec replay(workspace_id(), DateTime.t(), DateTime.t()) :: {:ok, [audit_record()]} | {:error, term()}
@@ -169,6 +232,42 @@ defmodule PrismaticPerimeter.Audit.Exporter do
     result = perform_export(workspace_id, format)
     new_state = %{state | export_count: state.export_count + 1}
     {:reply, result, new_state}
+  end
+
+  @impl true
+  def handle_call({:export_secure, workspace_id, security_opts}, _from, state) do
+    # Extract date range from options or use default
+    date_range = Map.get(security_opts, :date_range, {
+      DateTime.add(DateTime.utc_now(), -365 * 24 * 3600, :second),  # 1 year ago
+      DateTime.utc_now()
+    })
+
+    # Construct security request
+    security_request = %{
+      user_id: Map.fetch!(security_opts, :user_id),
+      role: Map.fetch!(security_opts, :role),
+      export_type: Map.get(security_opts, :export_type, :audit_trail),
+      date_range: date_range,
+      workspace_id: workspace_id,
+      purpose: Map.get(security_opts, :purpose, "Audit export via API"),
+      retention_period: Map.get(security_opts, :retention_period, 2555)
+    }
+
+    # Delegate to security-hardened export
+    case AuditExportSecurity.secure_export(security_request) do
+      {:ok, secure_result} ->
+        # Increment counter and return secure result
+        new_state = %{state | export_count: state.export_count + 1}
+        {:reply, {:ok, secure_result}, new_state}
+
+      {:error, reason} ->
+        Logger.warning("Secure audit export failed", [
+          workspace_id: workspace_id,
+          user_id: security_opts[:user_id],
+          reason: reason
+        ])
+        {:reply, {:error, reason}, state}
+    end
   end
 
   @impl true

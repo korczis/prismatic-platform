@@ -39,6 +39,18 @@ defmodule PrismaticOsintCore.Application do
       Supervisor.start_link([], strategy: :one_for_one, name: PrismaticOsintCore.Supervisor)
     else
       children = [
+        # PubSub for tool execution streaming
+        {Phoenix.PubSub, name: PrismaticOsintCore.PubSub},
+
+        # Task supervisor for async tool execution
+        {Task.Supervisor, name: PrismaticOsintCore.TaskSupervisor},
+
+        # Tool Registry - Self-registering OSINT tool metadata store
+        PrismaticOsintCore.ToolRegistry,
+
+        # Tool Run Store - Execution history tracking
+        PrismaticOsintCore.ToolRunStore,
+
         # Circuit Breaker Registry - Global process registry for circuit breakers
         {Registry,
          keys: :unique, name: PrismaticOsintCore.CircuitBreakerRegistry, meta: [breakers: []]},

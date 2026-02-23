@@ -44,6 +44,14 @@ defmodule PrismaticOsintSources.MixProject do
       {:prismatic_storage_kuzudb, in_umbrella: true},
       {:prismatic_storage_meilisearch, in_umbrella: true},
 
+      # HTTP Client (Tesla - best in class)
+      {:tesla, "~> 1.12"},
+      {:hackney, "~> 1.20"},
+
+      # Job processing & distributed systems
+      {:oban, "~> 2.18"},
+      {:horde, "~> 0.10"},
+
       # Required dependencies
       {:jason, "~> 1.4"},
       {:telemetry, "~> 1.2"},
