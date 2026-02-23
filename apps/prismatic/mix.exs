@@ -130,7 +130,7 @@ defmodule Prismatic.MixProject do
       {:oban, "~> 2.18"},
 
       # Distributed systems support
-      {:horde, "~> 0.9.0"},
+      {:horde, "~> 0.10"},
       {:libcluster, "~> 3.4"},
 
       # ML dependencies
