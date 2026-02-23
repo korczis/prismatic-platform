@@ -147,7 +147,7 @@ defmodule PrismaticOSINT do
   """
   @spec list_runs(String.t(), pos_integer()) :: {:ok, list()}
   def list_runs(tool_slug, limit \\ 20) when is_binary(tool_slug) and is_integer(limit) do
-    ToolRunStore.list_runs(tool_slug, limit)
+    ToolRunStore.list_runs(tool_slug: tool_slug, limit: limit)
   end
 
   @doc """

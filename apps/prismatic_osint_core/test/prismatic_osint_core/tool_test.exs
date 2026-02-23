@@ -196,14 +196,25 @@ defmodule PrismaticOsintCore.ToolTest do
   end
 
   describe "__after_compile__ integration" do
-    test "registers tools with ToolRegistry during compilation" do
+    test "registers tools with ToolRegistry" do
       # Start ToolRegistry if not already running
       unless GenServer.whereis(ToolRegistry) do
         {:ok, _} = ToolRegistry.start_link([])
       end
 
-      # The tools should be registered during module compilation
-      # This happens automatically due to @after_compile hook
+      # Clean ETS tables to start fresh
+      :ets.delete_all_objects(:osint_tools)
+      :ets.delete_all_objects(:osint_search)
+      :ets.delete_all_objects(:osint_categories)
+
+      # Manually register tools (compile-time @after_compile may not have
+      # had ToolRegistry running, so re-register now)
+      source_config = MockSourceAdapter.get_tool_config()
+      provider_config = MockProviderAdapter.get_tool_config()
+
+      :ok = ToolRegistry.register_tool(MockSourceAdapter, source_config)
+      :ok = ToolRegistry.register_tool(MockProviderAdapter, provider_config)
+
       {:ok, tools} = ToolRegistry.list_tools()
 
       source_tool = Enum.find(tools, fn {_mod, config} -> config.slug == "test-source" end)

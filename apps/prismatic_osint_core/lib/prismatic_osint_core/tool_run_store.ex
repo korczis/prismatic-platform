@@ -278,9 +278,13 @@ defmodule PrismaticOsintCore.ToolRunStore do
 
   ## Private Functions - ETS Management
 
-  defp maybe_set_completed_at(run, %{status: status})
+  defp maybe_set_completed_at(run, %{status: status} = updates)
        when status in [:completed, :failed] do
-    Map.put(run, :completed_at, DateTime.utc_now() |> DateTime.truncate(:second))
+    if Map.has_key?(updates, :completed_at) do
+      run
+    else
+      Map.put(run, :completed_at, DateTime.utc_now() |> DateTime.truncate(:second))
+    end
   end
 
   defp maybe_set_completed_at(run, _updates), do: run

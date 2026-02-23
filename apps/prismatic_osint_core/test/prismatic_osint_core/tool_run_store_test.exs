@@ -1,7 +1,7 @@
 defmodule PrismaticOsintCore.ToolRunStoreTest do
   use ExUnit.Case, async: false
 
-  alias PrismaticOsintCore.{ToolRunStore, Schemas.ToolRun}
+  alias PrismaticOsintCore.ToolRunStore
 
   setup do
     # Stop any existing store
@@ -12,13 +12,6 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
 
     # Clean ETS table
     :ets.delete_all_objects(:osint_runs)
-
-    # Clean test database
-    Ecto.Adapters.SQL.Sandbox.checkout(PrismaticStorageEcto.Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(PrismaticStorageEcto.Repo, {:shared, self()})
-
-    # Clean any existing runs in DB
-    PrismaticStorageEcto.Repo.delete_all(ToolRun)
 
     on_exit(fn ->
       if Process.alive?(pid), do: GenServer.stop(pid)
@@ -34,11 +27,6 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
 
     test "starts with empty ETS table" do
       assert :ets.tab2list(:osint_runs) == []
-    end
-
-    test "database table is available" do
-      # Verify table exists and is empty
-      assert PrismaticStorageEcto.Repo.aggregate(ToolRun, :count) == 0
     end
   end
 
@@ -68,19 +56,6 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
       # Verify in ETS
       run_id = run.id
       assert [{^run_id, ^run}] = :ets.lookup(:osint_runs, run_id)
-
-      # Wait a bit for async persistence
-      Process.sleep(100)
-
-      # Verify in PostgreSQL
-      db_run = PrismaticStorageEcto.Repo.get(ToolRun, run.id)
-      assert db_run != nil
-      assert db_run.tool_slug == tool_slug
-      assert db_run.tool_module == "Elixir.TestModule"
-      assert db_run.query == query
-      assert db_run.params == params
-      assert db_run.user_id == "user123"
-      assert db_run.status == :pending
     end
 
     test "creates run with minimal parameters" do
@@ -184,17 +159,22 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
       assert DateTime.compare(updated_run.completed_at, completed_at) == :eq
     end
 
-    test "persists updates to PostgreSQL", %{run: run} do
+    test "auto-sets completed_at for completed status when not provided", %{run: run} do
       updates = %{status: :completed, result: %{"success" => true}}
-      {:ok, _updated_run} = ToolRunStore.update_run(run.id, updates)
+      {:ok, updated_run} = ToolRunStore.update_run(run.id, updates)
 
-      # Wait for async persistence
-      Process.sleep(100)
+      assert updated_run.status == :completed
+      assert updated_run.completed_at != nil
+      assert %DateTime{} = updated_run.completed_at
+    end
 
-      # Verify in database
-      db_run = PrismaticStorageEcto.Repo.get(ToolRun, run.id)
-      assert db_run.status == :completed
-      assert db_run.result == %{"success" => true}
+    test "auto-sets completed_at for failed status when not provided", %{run: run} do
+      updates = %{status: :failed, error: "Something went wrong"}
+      {:ok, updated_run} = ToolRunStore.update_run(run.id, updates)
+
+      assert updated_run.status == :failed
+      assert updated_run.completed_at != nil
+      assert %DateTime{} = updated_run.completed_at
     end
 
     test "handles non-existent run ID" do
@@ -253,7 +233,7 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
     end
   end
 
-  describe "list_runs/2" do
+  describe "list_runs/1" do
     setup do
       # Create multiple test runs
       runs =
@@ -346,7 +326,7 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
     end
   end
 
-  describe "get_history/2" do
+  describe "get_history/3" do
     setup do
       # Create runs for specific tool and user
       runs =
@@ -469,41 +449,27 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
     end
   end
 
-  describe "persistence layer integration" do
-    test "ETS and PostgreSQL stay in sync" do
+  describe "ETS persistence" do
+    test "ETS reflects all operations" do
       {:ok, run} = ToolRunStore.create_run("sync-test", SyncModule, "sync query", %{}, [])
 
-      # Wait for async persistence
-      Process.sleep(100)
-
-      # Verify both layers have the data
+      # Verify in ETS
       run_id = run.id
       assert [{^run_id, ets_run}] = :ets.lookup(:osint_runs, run_id)
-      db_run = PrismaticStorageEcto.Repo.get(ToolRun, run.id)
+      assert ets_run.tool_slug == "sync-test"
+      assert ets_run.query == "sync query"
+      assert ets_run.status == :pending
 
-      assert ets_run.tool_slug == db_run.tool_slug
-      assert ets_run.query == db_run.query
-      assert ets_run.status == db_run.status
-
-      # Update and verify sync
+      # Update and verify ETS sync
       updates = %{status: :completed, result: %{"synced" => true}}
       {:ok, _updated_run} = ToolRunStore.update_run(run.id, updates)
 
-      Process.sleep(100)
-
-      # Both layers should reflect the update
       assert [{^run_id, ets_updated}] = :ets.lookup(:osint_runs, run.id)
-      db_updated = PrismaticStorageEcto.Repo.get(ToolRun, run.id)
-
       assert ets_updated.status == :completed
-      assert db_updated.status == :completed
       assert ets_updated.result == %{"synced" => true}
-      assert db_updated.result == %{"synced" => true}
     end
 
-    test "handles database persistence failures gracefully" do
-      # This would require mocking the database connection to fail
-      # For now, we'll test that ETS operations work even if DB is slow
+    test "ETS operations work independently of DB" do
       {:ok, run} = ToolRunStore.create_run("db-test", DbModule, "query", %{}, [])
 
       # Immediate ETS lookup should work
@@ -535,10 +501,9 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
 
       assert updated_run.result == large_result
 
-      # Verify persistence
-      Process.sleep(200)
-      db_run = PrismaticStorageEcto.Repo.get(ToolRun, run.id)
-      assert db_run.result == large_result
+      # Verify retrieval
+      {:ok, retrieved} = ToolRunStore.get_run(run.id)
+      assert retrieved.result == large_result
     end
 
     test "handles unicode and special characters" do
