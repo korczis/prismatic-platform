@@ -1,0 +1,190 @@
+defmodule AiDrift.Policy do
+  @moduledoc """
+  Versioned decision policy for the AI Drift pipeline.
+
+  A Policy encodes the full configuration needed to make a drift decision:
+  cost model parameters, risk profile, selected tests, calibration method,
+  and the derived detection threshold. No magic constants — every threshold
+  is derived from the cost model and risk profile.
+
+  ## Threshold Derivation
+
+  The detection threshold is computed via Bayes decision rule:
+
+      threshold* = cost_fp / (cost_fp + cost_fn)
+
+  Then floored by the risk profile minimum:
+
+      final = max(derived, profile_floor)
+
+  Profile floors:
+  - `:conservative` — 0.8 (strongly prefer avoiding false positives)
+  - `:balanced` — 0.5 (equal cost weighting)
+  - `:aggressive` — 0.3 (strongly prefer catching drift)
+  """
+
+  alias AiDrift.CostModel
+
+  @enforce_keys [:version, :cost_fp, :cost_fn, :profile, :tests, :calibration_method]
+  defstruct [
+    :version,
+    :cost_fp,
+    :cost_fn,
+    :profile,
+    :tests,
+    :calibration_method,
+    :derived_threshold,
+    :created_at
+  ]
+
+  @type t :: %__MODULE__{
+          version: String.t(),
+          cost_fp: float(),
+          cost_fn: float(),
+          profile: AiDrift.Types.risk_profile(),
+          tests: [AiDrift.Types.test_id()],
+          calibration_method: AiDrift.Types.calibration_method(),
+          derived_threshold: float() | nil,
+          created_at: DateTime.t() | nil
+        }
+
+  @profile_floors %{
+    conservative: 0.8,
+    balanced: 0.5,
+    aggressive: 0.3
+  }
+
+  @doc """
+  Create a new policy with derived threshold.
+
+  ## Parameters
+
+  - `attrs` - Map with required keys: `:version`, `:cost_fp`, `:cost_fn`,
+    `:profile`, `:tests`, `:calibration_method`
+
+  ## Returns
+
+  `{:ok, %Policy{}}` with derived threshold computed, or `{:error, reason}`.
+
+  ## Examples
+
+      iex> AiDrift.Policy.new(%{
+      ...>   version: "1.0.0",
+      ...>   cost_fp: 10.0,
+      ...>   cost_fn: 100.0,
+      ...>   profile: :balanced,
+      ...>   tests: [:ks, :psi],
+      ...>   calibration_method: :platt
+      ...> })
+      {:ok, %AiDrift.Policy{derived_threshold: 0.5, ...}}
+
+  """
+  @spec new(map()) :: {:ok, t()} | {:error, String.t()}
+  def new(attrs) when is_map(attrs) do
+    with {:ok, version} <- require_field(attrs, :version, &is_binary/1),
+         {:ok, cost_fp} <- require_positive_float(attrs, :cost_fp),
+         {:ok, cost_fn} <- require_positive_float(attrs, :cost_fn),
+         {:ok, profile} <- require_profile(attrs),
+         {:ok, tests} <- require_tests(attrs),
+         {:ok, cal_method} <- require_calibration_method(attrs) do
+      {:ok, derived} = CostModel.optimal_threshold(cost_fp, cost_fn)
+      floor = Map.fetch!(@profile_floors, profile)
+      final_threshold = max(derived, floor)
+
+      {:ok,
+       %__MODULE__{
+         version: version,
+         cost_fp: cost_fp,
+         cost_fn: cost_fn,
+         profile: profile,
+         tests: tests,
+         calibration_method: cal_method,
+         derived_threshold: final_threshold,
+         created_at: DateTime.utc_now()
+       }}
+    end
+  end
+
+  @doc """
+  Return the profile floor for a given risk profile.
+  """
+  @spec profile_floor(AiDrift.Types.risk_profile()) :: float()
+  def profile_floor(profile) when is_map_key(@profile_floors, profile) do
+    Map.fetch!(@profile_floors, profile)
+  end
+
+  @spec require_field(map(), atom(), (term() -> boolean())) ::
+          {:ok, term()} | {:error, String.t()}
+  defp require_field(attrs, key, validator) do
+    case Map.fetch(attrs, key) do
+      {:ok, value} ->
+        if validator.(value),
+          do: {:ok, value},
+          else: {:error, "#{key} failed validation"}
+
+      :error ->
+        {:error, "missing required field: #{key}"}
+    end
+  end
+
+  @spec require_positive_float(map(), atom()) :: {:ok, float()} | {:error, String.t()}
+  defp require_positive_float(attrs, key) do
+    case Map.fetch(attrs, key) do
+      {:ok, value} when is_number(value) and value > 0 ->
+        {:ok, value / 1}
+
+      {:ok, _} ->
+        {:error, "#{key} must be a positive number"}
+
+      :error ->
+        {:error, "missing required field: #{key}"}
+    end
+  end
+
+  @spec require_profile(map()) :: {:ok, AiDrift.Types.risk_profile()} | {:error, String.t()}
+  defp require_profile(attrs) do
+    case Map.fetch(attrs, :profile) do
+      {:ok, profile} when profile in [:conservative, :balanced, :aggressive] ->
+        {:ok, profile}
+
+      {:ok, _} ->
+        {:error, "profile must be :conservative, :balanced, or :aggressive"}
+
+      :error ->
+        {:error, "missing required field: profile"}
+    end
+  end
+
+  @spec require_tests(map()) :: {:ok, [AiDrift.Types.test_id()]} | {:error, String.t()}
+  defp require_tests(attrs) do
+    valid_tests = [:ks, :psi, :adwin, :page_hinkley]
+
+    case Map.fetch(attrs, :tests) do
+      {:ok, tests} when is_list(tests) and tests != [] ->
+        if Enum.all?(tests, &(&1 in valid_tests)),
+          do: {:ok, tests},
+          else: {:error, "tests must be from: #{inspect(valid_tests)}"}
+
+      {:ok, _} ->
+        {:error, "tests must be a non-empty list"}
+
+      :error ->
+        {:error, "missing required field: tests"}
+    end
+  end
+
+  @spec require_calibration_method(map()) ::
+          {:ok, AiDrift.Types.calibration_method()} | {:error, String.t()}
+  defp require_calibration_method(attrs) do
+    case Map.fetch(attrs, :calibration_method) do
+      {:ok, method} when method in [:platt, :isotonic] ->
+        {:ok, method}
+
+      {:ok, _} ->
+        {:error, "calibration_method must be :platt or :isotonic"}
+
+      :error ->
+        {:error, "missing required field: calibration_method"}
+    end
+  end
+end
