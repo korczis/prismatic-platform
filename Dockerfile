@@ -81,17 +81,17 @@ COPY apps/prismatic_web/lib apps/prismatic_web/lib
 RUN cd apps/prismatic_web/assets && npm run deploy
 
 # =============================================================================
-# STAGE 2b: Build Promo Site with Zola
+# STAGE 2b: Build Promo Site with Zola (TEMPORARILY DISABLED FOR DEPLOYMENT)
 # =============================================================================
-FROM node:20-bookworm-slim AS promo
+# FROM node:20-bookworm-slim AS promo
 
 # Install Zola
-RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
-RUN curl -L https://github.com/getzola/zola/releases/download/v0.19.2/zola-v0.19.2-x86_64-unknown-linux-gnu.tar.gz | tar xz -C /usr/local/bin
+# RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+# RUN curl -L https://github.com/getzola/zola/releases/download/v0.19.2/zola-v0.19.2-x86_64-unknown-linux-gnu.tar.gz | tar xz -C /usr/local/bin
 
-WORKDIR /app
-COPY sites/promo /app
-RUN zola build --output-dir /app/promo-output
+# WORKDIR /app
+# COPY sites/promo /app
+# RUN zola build --output-dir /app/promo-output
 
 # =============================================================================
 # STAGE 3: Compile + Release (single stage with _build cache)
@@ -110,8 +110,8 @@ RUN rm -rf apps/prismatic_property_intelligence
 # Copy compiled assets from assets stage
 COPY --from=assets /app/apps/prismatic_web/priv/static apps/prismatic_web/priv/static
 
-# Copy promo site into priv/static/promo for PromoSite plug
-COPY --from=promo /app/promo-output apps/prismatic_web/priv/static/promo
+# Copy promo site into priv/static/promo for PromoSite plug (TEMPORARILY DISABLED)
+# COPY --from=promo /app/promo-output apps/prismatic_web/priv/static/promo
 
 # Compile deps + app + digest + release in single RUN with cached _build
 # _build cache persists between Docker builds -> deps stay compiled

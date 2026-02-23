@@ -209,6 +209,10 @@ scripts/
 !.aiad/
 !.aiad/**
 
+# Claude directory (required by Dockerfile COPY .claude .claude)
+!.claude/
+!.claude/**
+
 # Config files needed for build
 !config/config.exs
 !config/prod.exs
