@@ -210,11 +210,11 @@ defmodule PrismaticSystem.StreamBroadcaster do
   @impl GenServer
   def handle_call({:update_config, opts}, _from, state) do
     new_state = Enum.reduce(opts, state, fn
-      {:buffer_size, size}, acc ->
+      {:buffer_size, size}, acc when is_integer(size) and size > 0 ->
         %{acc | max_buffer_size: size}
-      {:rate_limit, limit}, acc ->
+      {:rate_limit, limit}, acc when is_integer(limit) and limit > 0 ->
         %{acc | rate_limit: limit}
-      {:grouping_window, window}, acc ->
+      {:grouping_window, window}, acc when is_integer(window) and window > 0 ->
         %{acc | grouping_window: window}
       {_key, _value}, acc ->
         acc

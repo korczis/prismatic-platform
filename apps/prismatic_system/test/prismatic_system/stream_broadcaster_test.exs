@@ -217,7 +217,7 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
       end
 
       broadcaster_pid = Process.whereis(StreamBroadcaster)
-      initial_memory = :erlang.process_info(broadcaster_pid, :memory)[:memory]
+      initial_memory = elem(:erlang.process_info(broadcaster_pid, :memory), 1)
 
       # Broadcast all events
       Enum.each(large_events, &StreamBroadcaster.broadcast/1)
@@ -225,7 +225,7 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
       Process.sleep(1000) # Allow processing
 
       # Check memory usage
-      current_memory = :erlang.process_info(broadcaster_pid, :memory)[:memory]
+      current_memory = elem(:erlang.process_info(broadcaster_pid, :memory), 1)
       memory_growth = current_memory - initial_memory
 
       # Memory growth should be reasonable (allow 20MB growth for 200 events)
