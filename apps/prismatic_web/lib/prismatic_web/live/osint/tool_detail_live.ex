@@ -32,40 +32,74 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
   require Logger
 
   @impl true
-  def mount(%{"slug" => slug}, _session, socket) do
+  def mount(%{"category" => category_str, "slug" => slug}, _session, socket) do
     case ToolRegistry.get_tool(slug) do
       {:ok, {module, config}} ->
-        # Subscribe to execution progress
-        if connected?(socket) do
-          Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:tool:#{slug}")
+        # Validate category matches tool's actual category
+        category = String.to_existing_atom(category_str)
+
+        unless config.category == category do
+          # Redirect to correct category URL
+          correct_url = ~p"/osint/tools/#{config.category}/#{slug}"
+          {:ok,
+           socket
+           |> put_flash(:info, "Redirected to correct category")
+           |> push_navigate(to: correct_url)}
+        else
+          # Subscribe to execution progress
+          if connected?(socket) do
+            Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:tool:#{slug}")
+          end
+
+          curl_example =
+            "curl -X POST http://localhost:4004/api/v1/osint/execute_tool \\\n" <>
+              "  -H \"Content-Type: application/json\" \\\n" <>
+              "  -d '{\"slug\": \"#{slug}\", \"input\": {\"query\": \"...\"}, \"params\": {}}'"
+
+          {:ok,
+           socket
+           |> assign(:slug, slug)
+           |> assign(:category, category)
+           |> assign(:category_str, category_str)
+           |> assign(:module, module)
+           |> assign(:config, config)
+           |> assign(:curl_example, curl_example)
+           |> assign(:form_data, %{})
+           |> assign(:validation_errors, %{})
+           |> assign(:execution_state, :idle)
+           |> assign(:current_run, nil)
+           |> assign(:run_history, [])
+           |> assign(:rate_limit_status, nil)
+           |> assign(:circuit_breaker_status, :unknown)
+           |> load_run_history()
+           |> load_rate_limit_status()
+           |> assign_seo_metadata()}
         end
-
-        curl_example =
-          "curl -X POST http://localhost:4004/api/v1/osint/execute_tool \\\n" <>
-            "  -H \"Content-Type: application/json\" \\\n" <>
-            "  -d '{\"slug\": \"#{slug}\", \"input\": {\"query\": \"...\"}, \"params\": {}}'"
-
-        {:ok,
-         socket
-         |> assign(:slug, slug)
-         |> assign(:module, module)
-         |> assign(:config, config)
-         |> assign(:curl_example, curl_example)
-         |> assign(:form_data, %{})
-         |> assign(:validation_errors, %{})
-         |> assign(:execution_state, :idle)
-         |> assign(:current_run, nil)
-         |> assign(:run_history, [])
-         |> assign(:rate_limit_status, nil)
-         |> assign(:circuit_breaker_status, :unknown)
-         |> load_run_history()
-         |> load_rate_limit_status()}
 
       {:error, :not_found} ->
         {:ok,
          socket
          |> put_flash(:error, "Tool not found: #{slug}")
-         |> push_navigate(to: ~p"/osint/toolbox")}
+         |> push_navigate(to: ~p"/osint/tools")}
+    end
+  end
+
+  # Legacy support for old URLs without category
+  def mount(%{"slug" => slug}, _session, socket) do
+    case ToolRegistry.get_tool(slug) do
+      {:ok, {_module, config}} ->
+        # Redirect to new SEO-friendly URL with category
+        new_url = ~p"/osint/tools/#{config.category}/#{slug}"
+        {:ok,
+         socket
+         |> put_flash(:info, "Redirected to new URL structure")
+         |> push_navigate(to: new_url)}
+
+      {:error, :not_found} ->
+        {:ok,
+         socket
+         |> put_flash(:error, "Tool not found: #{slug}")
+         |> push_navigate(to: ~p"/osint/tools")}
     end
   end
 
@@ -365,5 +399,99 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
       </div>
     <% end %>
     """
+  end
+
+  defp assign_seo_metadata(socket) do
+    config = socket.assigns.config
+    category_name = format_category_name(socket.assigns.category)
+
+    # SEO metadata for tool pages
+    seo_data = %{
+      title: "#{config.name} - #{category_name} OSINT Tool | Prismatic Platform",
+      description: build_tool_description(config, category_name),
+      keywords: build_tool_keywords(config, category_name),
+      canonical_url: "/osint/tools/#{socket.assigns.category_str}/#{socket.assigns.slug}",
+      breadcrumbs: [
+        %{name: "Home", url: "/"},
+        %{name: "OSINT Tools", url: "/osint/tools"},
+        %{name: category_name, url: "/osint/tools/#{socket.assigns.category_str}"},
+        %{name: config.name, url: "/osint/tools/#{socket.assigns.category_str}/#{socket.assigns.slug}"}
+      ],
+      structured_data: build_tool_structured_data(config, socket.assigns.category_str, socket.assigns.slug)
+    }
+
+    assign(socket, :seo_data, seo_data)
+  end
+
+  defp build_tool_description(config, category_name) do
+    description = Map.get(config, :description, "")
+    auth_text = if Map.get(config, :requires_auth, false), do: "authenticated", else: "free"
+
+    case String.length(description) do
+      len when len > 10 ->
+        "#{String.slice(description, 0, 140)}... #{category_name} OSINT tool. #{auth_text} intelligence gathering."
+
+      _ ->
+        "#{config.name} - Professional #{category_name} OSINT intelligence tool. #{auth_text} access for investigators and researchers."
+    end
+  end
+
+  defp build_tool_keywords(config, category_name) do
+    base_keywords = ["OSINT", "intelligence", "investigation", "#{config.name}", category_name]
+
+    category_keywords = case config.category do
+      :czech -> ["Czech Republic", "ARES", "Czech business", "Czech registry"]
+      :global -> ["global intelligence", "worldwide", "international"]
+      :sanctions -> ["sanctions screening", "compliance", "OFAC", "EU sanctions"]
+      :eu -> ["European Union", "EU data", "European business"]
+      :uk -> ["United Kingdom", "UK data", "British"]
+      :us -> ["United States", "US data", "American"]
+      :universal -> ["universal tool", "multi-jurisdiction"]
+      _ -> []
+    end
+
+    tag_keywords = Map.get(config, :tags, []) |> Enum.map(&Atom.to_string/1)
+
+    (base_keywords ++ category_keywords ++ tag_keywords)
+    |> Enum.uniq()
+    |> Enum.join(", ")
+  end
+
+  defp build_tool_structured_data(config, category_str, slug) do
+    %{
+      "@context" => "https://schema.org",
+      "@type" => "SoftwareApplication",
+      "name" => config.name,
+      "description" => Map.get(config, :description, ""),
+      "applicationCategory" => "Intelligence Tool",
+      "operatingSystem" => "Web",
+      "url" => "https://prismatic-platform.com/osint/tools/#{category_str}/#{slug}",
+      "offers" => %{
+        "@type" => "Offer",
+        "price" => "0",
+        "priceCurrency" => "USD"
+      },
+      "provider" => %{
+        "@type" => "Organization",
+        "name" => "Prismatic Platform"
+      }
+    }
+  end
+
+  defp format_category_name(category) do
+    case category do
+      :czech -> "Czech Republic"
+      :global -> "Global"
+      :sanctions -> "Sanctions"
+      :eu -> "European Union"
+      :uk -> "United Kingdom"
+      :us -> "United States"
+      :universal -> "Universal"
+      _ ->
+        category
+        |> Atom.to_string()
+        |> String.upcase()
+        |> String.replace("_", " ")
+    end
   end
 end

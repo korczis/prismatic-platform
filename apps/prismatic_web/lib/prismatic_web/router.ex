@@ -382,6 +382,11 @@ defmodule PrismaticWeb.Router do
     # Kubernetes readiness probe
     get "/health/ready", HealthController, :ready
 
+    # SEO Sitemaps - Public access for search engines
+    get "/sitemap.xml", SitemapController, :index
+    get "/osint-sitemap.xml", SitemapController, :osint
+    get "/sitemap/:category.xml", SitemapController, :category
+
     # Prometheus metrics endpoint for monitoring (less strict rate limiting)
     get "/metrics", MetricsController, :index
 
@@ -1119,9 +1124,13 @@ defmodule PrismaticWeb.Router do
       live "/osint/google-dorks", GoogleDorksLive, :index
       live "/osint/google-dorks/:slug", GoogleDorkLive, :show
 
-      # OSINT Toolbox - Unified access to 120+ OSINT adapters
-      live "/osint/toolbox", Osint.ToolboxLive, :index
-      live "/osint/tools/:slug", Osint.ToolDetailLive, :show
+      # OSINT Tools - SEO-Optimized Unified access to 127+ OSINT adapters
+      live "/osint/tools", Osint.ToolboxLive, :index
+      live "/osint/tools/:category", Osint.CategoryLive, :show
+      live "/osint/tools/:category/:slug", Osint.ToolDetailLive, :show
+
+      # Legacy redirects for backward compatibility
+      live "/osint/toolbox", Osint.ToolboxLive, :index_redirect
 
       # EU OSINT Providers - Comprehensive 27k provider registry
       live "/osint/eu/providers", EuOsintProvidersLive, :index

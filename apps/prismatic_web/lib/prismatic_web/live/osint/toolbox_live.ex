@@ -27,6 +27,15 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
   require Logger
 
   @impl true
+  def mount(_params, _session, socket) when socket.assigns.live_action == :index_redirect do
+    # Legacy redirect from /osint/toolbox to /osint/tools
+    {:ok,
+     socket
+     |> put_flash(:info, "Redirected to new OSINT tools page")
+     |> push_navigate(to: ~p"/osint/tools")}
+  end
+
+  @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to tool registry updates
@@ -46,7 +55,8 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
      |> assign(:error, nil)
      |> load_tools()
      |> load_categories()
-     |> load_statistics()}
+     |> load_statistics()
+     |> assign_seo_metadata()}
   end
 
   @impl true
@@ -251,5 +261,45 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
     |> Atom.to_string()
     |> String.upcase()
     |> String.replace("_", " ")
+  end
+
+  defp assign_seo_metadata(socket) do
+    # SEO metadata for main OSINT tools page
+    seo_data = %{
+      title: "OSINT Tools - 127+ Intelligence Sources | Prismatic Platform",
+      description: "Comprehensive collection of 127+ OSINT intelligence tools including Czech Republic sources, global databases, sanctions screening, and professional investigation resources.",
+      keywords: "OSINT, intelligence tools, investigation, Czech Republic, ARES, global intelligence, sanctions screening, business registry, court records",
+      canonical_url: "/osint/tools",
+      breadcrumbs: [
+        %{name: "Home", url: "/"},
+        %{name: "OSINT Tools", url: "/osint/tools"}
+      ],
+      structured_data: build_tools_structured_data(socket.assigns.categories, socket.assigns.statistics)
+    }
+
+    assign(socket, :seo_data, seo_data)
+  end
+
+  defp build_tools_structured_data(categories, statistics) do
+    %{
+      "@context" => "https://schema.org",
+      "@type" => "CollectionPage",
+      "name" => "OSINT Intelligence Tools",
+      "description" => "Professional OSINT intelligence tools for investigators, researchers, and security professionals",
+      "mainEntity" => %{
+        "@type" => "ItemList",
+        "numberOfItems" => Map.get(statistics, :total_tools, 127),
+        "itemListElement" =>
+          categories
+          |> Enum.take(7)
+          |> Enum.map(fn category ->
+            %{
+              "@type" => "Thing",
+              "name" => format_category_name(category),
+              "url" => "https://prismatic-platform.com/osint/tools/#{category}"
+            }
+          end)
+      }
+    }
   end
 end

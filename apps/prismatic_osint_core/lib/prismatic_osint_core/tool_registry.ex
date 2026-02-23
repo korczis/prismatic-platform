@@ -105,6 +105,10 @@ defmodule PrismaticOsintCore.ToolRegistry do
     GenServer.call(__MODULE__, :get_categories)
   end
 
+  def get_category_statistics(category) do
+    GenServer.call(__MODULE__, {:get_category_statistics, category})
+  end
+
   ## GenServer Implementation
 
   @impl true
@@ -246,6 +250,29 @@ defmodule PrismaticOsintCore.ToolRegistry do
       |> Enum.sort()
 
     {:reply, {:ok, categories}, state}
+  end
+
+  @impl true
+  def handle_call({:get_category_statistics, category}, _from, state) do
+    tools = get_all_tools()
+
+    category_tools = Enum.filter(tools, fn {_mod, config} -> config.category == category end)
+
+    stats = %{
+      total_tools: length(category_tools),
+      free_tools: Enum.count(category_tools, fn {_mod, config} -> !Map.get(config, :requires_auth, false) end),
+      auth_tools: Enum.count(category_tools, fn {_mod, config} -> Map.get(config, :requires_auth, false) end),
+      api_styles: category_tools
+        |> Enum.map(fn {_mod, config} -> Map.get(config, :api_style, :search) end)
+        |> Enum.frequencies(),
+      top_tags: category_tools
+        |> Enum.flat_map(fn {_mod, config} -> Map.get(config, :tags, []) end)
+        |> Enum.frequencies()
+        |> Enum.sort_by(&elem(&1, 1), :desc)
+        |> Enum.take(5)
+    }
+
+    {:reply, {:ok, stats}, state}
   end
 
   ## Private Functions
