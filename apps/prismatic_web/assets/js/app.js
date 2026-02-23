@@ -21,13 +21,15 @@ import './prismatic-code';
 // Academy interactive components
 import './academy_components';
 import './academy_dashboard';
+// Enterprise landing page hooks
+import { RiskGauge, CounterAnimation } from './hooks/enterprise_landing_hooks';
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute('content');
 
 const liveSocket = new LiveSocket('/live', Socket, {
   longPollFallbackMs: 2500,
   params: { _csrf_token: csrfToken },
-  hooks: { ...Hooks, ...LearnHooks },
+  hooks: { ...Hooks, ...LearnHooks, RiskGauge, CounterAnimation },
   timeout: 30000, // Increase push event timeout to 30 seconds for VET modal loading
 });
 

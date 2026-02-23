@@ -28,7 +28,7 @@ defmodule PrismaticCrawler.MixProject do
       {:finch, "~> 0.18"},
 
       # HTML parsing
-      {:floki, "~> 0.35"},
+      {:floki, "~> 0.36"},
 
       # JSON handling
       {:jason, "~> 1.4"},

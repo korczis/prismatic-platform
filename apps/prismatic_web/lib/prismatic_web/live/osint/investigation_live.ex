@@ -1,223 +1,403 @@
 defmodule PrismaticWeb.Osint.InvestigationLive do
   @moduledoc """
-  OSINT Investigation Dashboard - Comprehensive subject investigation interface.
+  OSINT Investigation Hub — two-mode investigation interface.
 
-  Features:
-  - Subject input form (name, company, email, domain)
-  - Source selection checkboxes (Czech Legal, Business, Social Media, Network)
-  - Real-time progress indicators during investigation
-  - Findings display with cards showing title, category, risk level, confidence
-  - Source attribution and expandable details
-  - Export functionality (JSON, CSV)
-  - Integration with PrismaticOsintCore.Investigation.Orchestrator
+  **Free-text mode**: Enter arbitrary text, backend extracts entities
+  (emails, IPs, domains, ICOs, names), auto-selects relevant OSINT tools,
+  executes them, and persists a full investigation report to DB.
+
+  **Provider selection mode**: Browse Flowbite-grouped OSINT tool catalog,
+  manually select tools, enter a query, execute, and persist results.
+
+  Both modes produce persistent investigation cases with stable UUIDs,
+  re-runnable individual tools, and JSON export.
   """
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticOsintCore.Schemas.Finding
+  alias PrismaticOsintCore.EntityExtractor
+  alias PrismaticOsintCore.InvestigationOrchestrator
+  alias PrismaticOsintCore.ToolRegistry
 
   require Logger
 
-  # Source categories configuration
-  @source_categories %{
-    "czech_legal" => %{
-      label: "Czech Legal",
-      description: "ARES, OR, Insolvency Registry, Court Records",
-      icon: :scale
-    },
-    "business" => %{
-      label: "Business Intelligence",
-      description: "Company registries, financial records, ownership data",
-      icon: :building_office
-    },
-    "social_media" => %{
-      label: "Social Media",
-      description: "LinkedIn, social profiles, public mentions",
-      icon: :users
-    },
-    "network" => %{
-      label: "Network Analysis",
-      description: "Domain, IP, WHOIS, DNS records",
-      icon: :globe_alt
-    }
-  }
-
   @impl true
-  @spec mount(term(), term(), term()) :: term()
+  @spec mount(map(), map(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
   def mount(_params, _session, socket) do
-    if connected?(socket) do
-      # Subscribe to investigation updates
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint:investigation")
-    end
+    {categories, tools_by_category} = load_tool_catalog()
 
     socket =
       socket
-      |> assign(:page_title, "OSINT Investigation")
-      |> assign_defaults()
+      |> assign(:page_title, "OSINT Investigation Hub")
+      |> assign(:active_tab, :freetext)
+      |> assign(:status, :idle)
+      |> assign(:progress, 0)
+      |> assign(:current_tool, nil)
+      |> assign(:freetext, "")
+      |> assign(:extracted_entities, nil)
+      |> assign(:suggested_tools, [])
+      |> assign(:selected_tools, MapSet.new())
+      |> assign(:provider_query, "")
+      |> assign(:categories, categories)
+      |> assign(:tools_by_category, tools_by_category)
+      |> assign(:investigation_id, nil)
+      |> assign(:tool_statuses, %{})
+      |> assign(:results, [])
+      |> assign(:report, nil)
+      |> assign(:history, load_history())
+      |> assign(:expanded_results, MapSet.new())
+      |> assign(:show_investigation, nil)
 
     {:ok, socket}
   end
 
   @impl true
-  @spec handle_params(term(), term(), term()) :: term()
+  @spec handle_params(map(), String.t(), Phoenix.LiveView.Socket.t()) ::
+          {:noreply, Phoenix.LiveView.Socket.t()}
+  def handle_params(%{"id" => id}, _uri, socket) do
+    case InvestigationOrchestrator.get_investigation(id) do
+      {:ok, investigation} ->
+        socket =
+          socket
+          |> assign(:show_investigation, investigation)
+          |> assign(:investigation_id, id)
+          |> assign(:status, :viewing)
+          |> assign(:results, build_results_from_investigation(investigation))
+          |> assign(:report, get_latest_report(investigation))
+
+        {:noreply, socket}
+
+      {:error, _} ->
+        {:noreply,
+         socket
+         |> put_flash(:error, "Investigation not found")
+         |> push_navigate(to: ~p"/osint/investigations")}
+    end
+  end
+
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
 
+  # ── Events ──────────────────────────────────────────────────────────────
+
   @impl true
-  @spec handle_event(term(), term(), term()) :: term()
-  def handle_event("validate", %{"investigation" => params}, socket) do
-    form = build_form(params)
-    {:noreply, assign(socket, :form, form)}
+  @spec handle_event(String.t(), map(), Phoenix.LiveView.Socket.t()) ::
+          {:noreply, Phoenix.LiveView.Socket.t()}
+  def handle_event("switch_tab", %{"tab" => tab}, socket) do
+    tab_atom = String.to_existing_atom(tab)
+    {:noreply, assign(socket, :active_tab, tab_atom)}
   end
 
-  def handle_event("toggle_source", %{"source" => source_id}, socket) do
-    selected_sources = socket.assigns.selected_sources
+  # Free-text mode events
 
-    updated_sources =
-      if source_id in selected_sources do
-        List.delete(selected_sources, source_id)
-      else
-        [source_id | selected_sources]
-      end
-
-    {:noreply, assign(socket, :selected_sources, updated_sources)}
+  def handle_event("update_freetext", %{"text" => text}, socket) do
+    {:noreply, assign(socket, :freetext, text)}
   end
 
-  def handle_event("start_investigation", %{"investigation" => params}, socket) do
-    if Enum.empty?(socket.assigns.selected_sources) do
-      {:noreply, put_flash(socket, :error, "Please select at least one source category")}
+  def handle_event("analyze_text", _params, socket) do
+    text = socket.assigns.freetext
+
+    if String.trim(text) == "" do
+      {:noreply, put_flash(socket, :error, "Please enter some text to analyze")}
     else
-      socket = start_investigation(socket, params)
+      entities = EntityExtractor.extract(text)
+      suggested = EntityExtractor.suggest_tools(entities)
+
+      # Filter to only tools that exist in registry
+      existing_slugs = get_all_tool_slugs()
+      valid_suggestions = Enum.filter(suggested, &(&1 in existing_slugs))
+
+      socket =
+        socket
+        |> assign(:extracted_entities, entities)
+        |> assign(:suggested_tools, valid_suggestions)
+        |> assign(:selected_tools, MapSet.new(valid_suggestions))
+
       {:noreply, socket}
     end
   end
 
-  def handle_event("start_investigation", _params, socket) do
-    # Handle form submission without nested params (fallback)
-    form_data = %{
-      "name" => socket.assigns.form[:name].value,
-      "company" => socket.assigns.form[:company].value,
-      "email" => socket.assigns.form[:email].value,
-      "domain" => socket.assigns.form[:domain].value
-    }
+  def handle_event("start_freetext_investigation", _params, socket) do
+    selected = MapSet.to_list(socket.assigns.selected_tools)
 
-    if Enum.empty?(socket.assigns.selected_sources) do
-      {:noreply, put_flash(socket, :error, "Please select at least one source category")}
+    if Enum.empty?(selected) do
+      {:noreply, put_flash(socket, :error, "No tools selected")}
     else
-      socket = start_investigation(socket, form_data)
-      {:noreply, socket}
+      query = socket.assigns.freetext
+      entities = socket.assigns.extracted_entities
+
+      identifier_type = infer_identifier_type(entities)
+
+      params = %{
+        query: query,
+        identifier_type: identifier_type,
+        tool_slugs: selected,
+        title: "Free-text investigation",
+        metadata: %{
+          mode: "freetext",
+          entities: summarize_entities(entities)
+        }
+      }
+
+      case InvestigationOrchestrator.start_investigation(params) do
+        {:ok, case_id} ->
+          if connected?(socket) do
+            Phoenix.PubSub.subscribe(
+              PrismaticOsintCore.PubSub,
+              "osint:investigation:#{case_id}"
+            )
+          end
+
+          tool_statuses =
+            selected
+            |> Enum.map(fn slug -> {slug, :pending} end)
+            |> Enum.into(%{})
+
+          socket =
+            socket
+            |> assign(:investigation_id, case_id)
+            |> assign(:status, :running)
+            |> assign(:progress, 0)
+            |> assign(:tool_statuses, tool_statuses)
+            |> assign(:results, [])
+            |> assign(:report, nil)
+
+          {:noreply, socket}
+
+        {:error, reason} ->
+          {:noreply, put_flash(socket, :error, "Failed to start: #{inspect(reason)}")}
+      end
     end
   end
 
-  def handle_event("cancel_investigation", _params, socket) do
-    # Cancel ongoing investigation
-    if socket.assigns.investigation_id do
-      # Broadcast cancellation
-      Phoenix.PubSub.broadcast(
-        Prismatic.PubSub,
-        "osint:investigation:#{socket.assigns.investigation_id}",
-        :cancel
-      )
-    end
+  # Provider selection mode events
 
-    socket =
-      socket
-      |> assign(:status, :idle)
-      |> assign(:investigation_id, nil)
-      |> put_flash(:info, "Investigation cancelled")
-
-    {:noreply, socket}
+  def handle_event("update_provider_query", %{"query" => query}, socket) do
+    {:noreply, assign(socket, :provider_query, query)}
   end
 
-  def handle_event("toggle_finding_details", %{"id" => finding_id}, socket) do
-    expanded_findings = socket.assigns.expanded_findings
+  def handle_event("toggle_tool", %{"slug" => slug}, socket) do
+    selected = socket.assigns.selected_tools
 
-    updated_expanded =
-      if finding_id in expanded_findings do
-        List.delete(expanded_findings, finding_id)
+    updated =
+      if MapSet.member?(selected, slug) do
+        MapSet.delete(selected, slug)
       else
-        [finding_id | expanded_findings]
+        MapSet.put(selected, slug)
       end
 
-    {:noreply, assign(socket, :expanded_findings, updated_expanded)}
+    {:noreply, assign(socket, :selected_tools, updated)}
+  end
+
+  def handle_event("select_all_category", %{"category" => category}, socket) do
+    cat_atom = String.to_existing_atom(category)
+    cat_tools = Map.get(socket.assigns.tools_by_category, cat_atom, [])
+    slugs = Enum.map(cat_tools, fn {_mod, config} -> config.slug end)
+    updated = Enum.reduce(slugs, socket.assigns.selected_tools, &MapSet.put(&2, &1))
+    {:noreply, assign(socket, :selected_tools, updated)}
+  end
+
+  def handle_event("deselect_all_category", %{"category" => category}, socket) do
+    cat_atom = String.to_existing_atom(category)
+    cat_tools = Map.get(socket.assigns.tools_by_category, cat_atom, [])
+    slugs = Enum.map(cat_tools, fn {_mod, config} -> config.slug end)
+    updated = Enum.reduce(slugs, socket.assigns.selected_tools, &MapSet.delete(&2, &1))
+    {:noreply, assign(socket, :selected_tools, updated)}
+  end
+
+  def handle_event("start_provider_investigation", %{"query" => query}, socket) do
+    selected = MapSet.to_list(socket.assigns.selected_tools)
+
+    cond do
+      Enum.empty?(selected) ->
+        {:noreply, put_flash(socket, :error, "Select at least one tool")}
+
+      String.trim(query) == "" ->
+        {:noreply, put_flash(socket, :error, "Enter a search query")}
+
+      true ->
+        params = %{
+          query: String.trim(query),
+          identifier_type: :person,
+          tool_slugs: selected,
+          title: "Provider-selected investigation",
+          metadata: %{mode: "provider_selection", tool_count: length(selected)}
+        }
+
+        case InvestigationOrchestrator.start_investigation(params) do
+          {:ok, case_id} ->
+            if connected?(socket) do
+              Phoenix.PubSub.subscribe(
+                PrismaticOsintCore.PubSub,
+                "osint:investigation:#{case_id}"
+              )
+            end
+
+            tool_statuses =
+              selected
+              |> Enum.map(fn slug -> {slug, :pending} end)
+              |> Enum.into(%{})
+
+            socket =
+              socket
+              |> assign(:investigation_id, case_id)
+              |> assign(:status, :running)
+              |> assign(:progress, 0)
+              |> assign(:tool_statuses, tool_statuses)
+              |> assign(:results, [])
+              |> assign(:report, nil)
+
+            {:noreply, socket}
+
+          {:error, reason} ->
+            {:noreply, put_flash(socket, :error, "Failed to start: #{inspect(reason)}")}
+        end
+    end
+  end
+
+  # Shared events
+
+  def handle_event("toggle_result", %{"slug" => slug}, socket) do
+    expanded = socket.assigns.expanded_results
+
+    updated =
+      if MapSet.member?(expanded, slug) do
+        MapSet.delete(expanded, slug)
+      else
+        MapSet.put(expanded, slug)
+      end
+
+    {:noreply, assign(socket, :expanded_results, updated)}
+  end
+
+  def handle_event("rerun_tool", %{"slug" => slug}, socket) do
+    case_id = socket.assigns.investigation_id
+
+    if case_id do
+      case InvestigationOrchestrator.rerun_tool(case_id, slug) do
+        {:ok, _} ->
+          tool_statuses = Map.put(socket.assigns.tool_statuses, slug, :running)
+
+          {:noreply,
+           socket
+           |> assign(:tool_statuses, tool_statuses)
+           |> put_flash(:info, "Re-running #{slug}...")}
+
+        {:error, reason} ->
+          {:noreply, put_flash(socket, :error, "Re-run failed: #{inspect(reason)}")}
+      end
+    else
+      {:noreply, put_flash(socket, :error, "No active investigation")}
+    end
   end
 
   def handle_event("export_json", _params, socket) do
-    case export_findings(socket.assigns.findings, :json) do
-      {:ok, data} ->
+    data = build_export_data(socket)
+
+    case Jason.encode(data, pretty: true) do
+      {:ok, json} ->
         {:noreply,
          socket
          |> push_event("download_file", %{
            filename: "osint_investigation_#{Date.utc_today()}.json",
-           content: data,
+           content: json,
            mime_type: "application/json"
-         })
-         |> put_flash(:info, "Exporting findings as JSON")}
+         })}
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Export failed: #{reason}")}
+      {:error, _} ->
+        {:noreply, put_flash(socket, :error, "Export failed")}
     end
   end
 
-  def handle_event("export_csv", _params, socket) do
-    case export_findings(socket.assigns.findings, :csv) do
-      {:ok, data} ->
-        {:noreply,
-         socket
-         |> push_event("download_file", %{
-           filename: "osint_investigation_#{Date.utc_today()}.csv",
-           content: data,
-           mime_type: "text/csv"
-         })
-         |> put_flash(:info, "Exporting findings as CSV")}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Export failed: #{reason}")}
-    end
-  end
-
-  def handle_event("clear_findings", _params, socket) do
+  def handle_event("new_investigation", _params, socket) do
     socket =
       socket
-      |> assign(:findings, [])
       |> assign(:status, :idle)
+      |> assign(:investigation_id, nil)
+      |> assign(:extracted_entities, nil)
+      |> assign(:suggested_tools, [])
+      |> assign(:selected_tools, MapSet.new())
+      |> assign(:tool_statuses, %{})
+      |> assign(:results, [])
+      |> assign(:report, nil)
+      |> assign(:show_investigation, nil)
+      |> assign(:freetext, "")
       |> assign(:progress, 0)
-      |> assign(:current_source, nil)
+      |> assign(:history, load_history())
 
     {:noreply, socket}
   end
 
+  def handle_event("view_investigation", %{"id" => id}, socket) do
+    {:noreply, push_patch(socket, to: ~p"/osint/investigations/#{id}")}
+  end
+
+  # ── PubSub handlers ────────────────────────────────────────────────────
+
   @impl true
   def handle_info({:investigation_progress, progress}, socket) do
+    socket =
+      socket
+      |> assign(:progress, Map.get(progress, :percentage, socket.assigns.progress))
+      |> assign(:current_tool, Map.get(progress, :current_tool))
+
+    {:noreply, socket}
+  end
+
+  def handle_info({:tool_started, slug}, socket) do
+    tool_statuses = Map.put(socket.assigns.tool_statuses, slug, :running)
+    {:noreply, assign(socket, :tool_statuses, tool_statuses)}
+  end
+
+  def handle_info({:tool_completed, slug, tool_run}, socket) do
+    tool_statuses = Map.put(socket.assigns.tool_statuses, slug, :completed)
+
+    result = %{
+      slug: slug,
+      status: :completed,
+      data: tool_run.result,
+      completed_at: tool_run.completed_at || DateTime.utc_now() |> DateTime.truncate(:second)
+    }
+
+    results = [result | socket.assigns.results]
+
     {:noreply,
      socket
-     |> assign(:progress, progress.percentage)
-     |> assign(:current_source, progress.current_source)}
+     |> assign(:tool_statuses, tool_statuses)
+     |> assign(:results, results)}
   end
 
-  def handle_info({:investigation_finding, finding}, socket) do
-    findings = [finding | socket.assigns.findings]
-    {:noreply, assign(socket, :findings, findings)}
+  def handle_info({:tool_failed, slug, error}, socket) do
+    tool_statuses = Map.put(socket.assigns.tool_statuses, slug, :failed)
+
+    result = %{
+      slug: slug,
+      status: :failed,
+      data: nil,
+      error: error,
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
+
+    results = [result | socket.assigns.results]
+
+    {:noreply,
+     socket
+     |> assign(:tool_statuses, tool_statuses)
+     |> assign(:results, results)}
   end
 
-  def handle_info({:investigation_complete, results}, socket) do
+  def handle_info({:investigation_complete, summary}, socket) do
     socket =
       socket
       |> assign(:status, :completed)
       |> assign(:progress, 100)
-      |> assign(:current_source, nil)
-      |> assign(:findings, results.findings)
-      |> put_flash(:info, "Investigation completed with #{length(results.findings)} findings")
-
-    {:noreply, socket}
-  end
-
-  def handle_info({:investigation_error, reason}, socket) do
-    socket =
-      socket
-      |> assign(:status, :error)
-      |> put_flash(:error, "Investigation failed: #{inspect(reason)}")
+      |> assign(:current_tool, nil)
+      |> assign(:history, load_history())
+      |> put_flash(
+        :info,
+        "Investigation complete: #{summary.completed}/#{summary.total} tools succeeded"
+      )
 
     {:noreply, socket}
   end
@@ -226,331 +406,162 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
     {:noreply, socket}
   end
 
-  # Private functions
+  # ── Private helpers ────────────────────────────────────────────────────
 
-  defp assign_defaults(socket) do
-    socket
-    |> assign(:form, build_form(%{}))
-    |> assign(:selected_sources, ["czech_legal", "business"])
-    |> assign(:source_categories, @source_categories)
-    |> assign(:status, :idle)
-    |> assign(:progress, 0)
-    |> assign(:current_source, nil)
-    |> assign(:findings, [])
-    |> assign(:expanded_findings, [])
-    |> assign(:investigation_id, nil)
+  defp load_tool_catalog do
+    case ToolRegistry.get_categories() do
+      {:ok, categories} ->
+        tools_by_category =
+          Enum.reduce(categories, %{}, fn cat, acc ->
+            case ToolRegistry.list_tools(%{category: cat}) do
+              {:ok, tools} -> Map.put(acc, cat, tools)
+              _ -> acc
+            end
+          end)
+
+        {categories, tools_by_category}
+
+      _ ->
+        {[], %{}}
+    end
+  rescue
+    _ -> {[], %{}}
   end
 
-  defp build_form(params) do
-    types = %{
-      name: :string,
-      company: :string,
-      email: :string,
-      domain: :string
-    }
-
-    {%{}, types}
-    |> Ecto.Changeset.cast(params, Map.keys(types))
-    |> to_form(as: :investigation)
+  defp get_all_tool_slugs do
+    case ToolRegistry.list_tools() do
+      {:ok, tools} -> Enum.map(tools, fn {_mod, config} -> config.slug end)
+      _ -> []
+    end
+  rescue
+    _ -> []
   end
 
-  defp start_investigation(socket, params) do
-    investigation_id = Ecto.UUID.generate()
-
-    socket =
-      socket
-      |> assign(:status, :running)
-      |> assign(:progress, 0)
-      |> assign(:findings, [])
-      |> assign(:investigation_id, investigation_id)
-
-    # Subscribe to investigation-specific updates
-    Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint:investigation:#{investigation_id}")
-
-    # Start async investigation
-    parent = self()
-    sources = socket.assigns.selected_sources
-
-    Task.start(fn ->
-      run_investigation(parent, investigation_id, params, sources)
-    end)
-
-    socket
+  defp load_history do
+    case InvestigationOrchestrator.list_recent(limit: 10) do
+      {:ok, cases} -> cases
+      _ -> []
+    end
+  rescue
+    _ -> []
   end
 
-  defp run_investigation(parent, investigation_id, params, sources) do
-    # Simulate investigation with progressive findings
-    total_sources = length(sources)
+  defp infer_identifier_type(entities) when is_map(entities) do
+    cond do
+      entities.emails != [] -> :email
+      entities.icos != [] -> :ico
+      entities.domains != [] -> :domain
+      entities.ips != [] -> :ip
+      entities.urls != [] -> :url
+      entities.phone_numbers != [] -> :phone
+      entities.names != [] -> :person
+      true -> :person
+    end
+  end
 
-    findings =
-      sources
-      |> Enum.with_index(1)
-      |> Enum.flat_map(fn {source, index} ->
-        # Report progress
-        progress = %{
-          percentage: round(index / total_sources * 100),
-          current_source: get_source_label(source)
-        }
+  defp infer_identifier_type(_), do: :person
 
-        send(parent, {:investigation_progress, progress})
+  defp summarize_entities(nil), do: %{}
 
-        # Generate findings for this source
-        source_findings = generate_findings_for_source(source, params, investigation_id)
+  defp summarize_entities(entities) do
+    entities
+    |> Map.from_struct()
+    |> Enum.reject(fn {_k, v} -> v == [] end)
+    |> Enum.map(fn {k, v} -> {to_string(k), v} end)
+    |> Enum.into(%{})
+  rescue
+    _ ->
+      entities
+      |> Enum.reject(fn {_k, v} -> v == [] end)
+      |> Enum.map(fn {k, v} -> {to_string(k), v} end)
+      |> Enum.into(%{})
+  end
 
-        # Send each finding as it's discovered
-        Enum.each(source_findings, fn finding ->
-          send(parent, {:investigation_finding, finding})
-          # Small delay between findings for visual effect
-          receive do
-          after
-            100 -> :ok
-          end
+  defp build_results_from_investigation(investigation) do
+    case investigation.latest_run do
+      nil ->
+        []
+
+      %{results: results} ->
+        Enum.map(results, fn ir_result ->
+          data = ir_result.data || %{}
+
+          %{
+            slug: ir_result.agent_id,
+            status: if(Map.get(data, "status") == "failed", do: :failed, else: :completed),
+            data: Map.get(data, "result"),
+            error: Map.get(data, "error"),
+            completed_at: ir_result.inserted_at
+          }
         end)
-
-        # Delay between sources
-        receive do
-        after
-          500 -> :ok
-        end
-
-        source_findings
-      end)
-
-    # Send completion
-    send(parent, {:investigation_complete, %{findings: findings}})
-  rescue
-    error ->
-      Logger.error("Investigation error: #{inspect(error)}")
-      send(parent, {:investigation_error, error})
-  end
-
-  defp generate_findings_for_source(source, params, _investigation_id) do
-    # Generate mock findings based on source and input
-    base_findings =
-      case source do
-        "czech_legal" ->
-          generate_czech_legal_findings(params)
-
-        "business" ->
-          generate_business_findings(params)
-
-        "social_media" ->
-          generate_social_media_findings(params)
-
-        "network" ->
-          generate_network_findings(params)
-
-        _ ->
-          []
-      end
-
-    base_findings
-  end
-
-  defp generate_czech_legal_findings(params) do
-    company = params["company"] || "Unknown Company"
-
-    [
-      Finding.new(
-        title: "Company Registration Active",
-        snippet: "#{company} is registered in the Czech Commercial Register with active status.",
-        category: :legal,
-        source_type: :registry,
-        source_ref: "https://or.justice.cz",
-        risk_level: :low,
-        confidence: 0.95,
-        metadata: %{source: "Czech Commercial Register", country: "CZ"}
-      ),
-      Finding.new(
-        title: "No Insolvency Records Found",
-        snippet: "No active insolvency proceedings found in ISIR database.",
-        category: :financial,
-        source_type: :court,
-        source_ref: "https://isir.justice.cz",
-        risk_level: :low,
-        confidence: 0.98,
-        metadata: %{source: "ISIR", checked_at: DateTime.to_iso8601(DateTime.utc_now())}
-      )
-    ]
-  end
-
-  defp generate_business_findings(params) do
-    company = params["company"] || "Unknown Company"
-    name = params["name"] || "Unknown Person"
-
-    [
-      Finding.new(
-        title: "Ownership Structure Identified",
-        snippet: "#{company} has a multi-tier ownership structure with 3 beneficial owners.",
-        category: :relationships,
-        source_type: :registry,
-        source_ref: "https://ares.gov.cz",
-        risk_level: :medium,
-        confidence: 0.87,
-        metadata: %{source: "ARES", owners_count: 3}
-      ),
-      Finding.new(
-        title: "Executive Position Confirmed",
-        snippet: "#{name} holds executive position as CEO since 2019.",
-        category: :identity,
-        source_type: :registry,
-        source_ref: "https://or.justice.cz",
-        risk_level: :low,
-        confidence: 0.92,
-        metadata: %{position: "CEO", since: "2019"}
-      )
-    ]
-  end
-
-  defp generate_social_media_findings(params) do
-    name = params["name"] || "Unknown Person"
-    email = params["email"]
-
-    findings = [
-      Finding.new(
-        title: "LinkedIn Profile Found",
-        snippet: "Professional profile for #{name} found with 500+ connections.",
-        category: :reputation,
-        source_type: :social,
-        source_ref: "https://linkedin.com",
-        risk_level: :low,
-        confidence: 0.75,
-        metadata: %{platform: "LinkedIn", connections: "500+"}
-      )
-    ]
-
-    if email do
-      findings ++
-        [
-          Finding.new(
-            title: "Email Associated with Social Accounts",
-            snippet: "Email #{email} is linked to multiple social media platforms.",
-            category: :identity,
-            source_type: :social,
-            source_ref: nil,
-            risk_level: :low,
-            confidence: 0.68,
-            metadata: %{platforms: ["LinkedIn", "Twitter"]}
-          )
-        ]
-    else
-      findings
     end
   end
 
-  defp generate_network_findings(params) do
-    domain = params["domain"]
-
-    if domain do
-      [
-        Finding.new(
-          title: "Domain Registration Information",
-          snippet: "Domain #{domain} registered since 2015, expires 2025.",
-          category: :technical,
-          source_type: :tech_analysis,
-          source_ref: "https://whois.com",
-          risk_level: :low,
-          confidence: 0.99,
-          metadata: %{registrar: "GoDaddy", created: "2015", expires: "2025"}
-        ),
-        Finding.new(
-          title: "SSL Certificate Valid",
-          snippet: "Valid SSL certificate issued by Let's Encrypt, expires in 60 days.",
-          category: :technical,
-          source_type: :tech_analysis,
-          source_ref: nil,
-          risk_level: :low,
-          confidence: 0.99,
-          metadata: %{issuer: "Let's Encrypt", expires_days: 60}
-        )
-      ]
-    else
-      []
+  defp get_latest_report(investigation) do
+    case investigation.latest_run do
+      %{report: report} when not is_nil(report) -> report
+      _ -> nil
     end
   end
 
-  defp get_source_label(source_id) do
-    case Map.get(@source_categories, source_id) do
-      %{label: label} -> label
-      _ -> source_id
-    end
+  defp build_export_data(socket) do
+    %{
+      investigation_id: socket.assigns.investigation_id,
+      status: socket.assigns.status,
+      results:
+        Enum.map(socket.assigns.results, fn r ->
+          %{
+            tool: r.slug,
+            status: r.status,
+            data: r.data,
+            error: Map.get(r, :error)
+          }
+        end),
+      exported_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+    }
   end
 
-  defp export_findings(findings, :json) do
-    data =
-      findings
-      |> Enum.map(&Finding.to_map/1)
-      |> Jason.encode!(pretty: true)
+  # ── View helpers ───────────────────────────────────────────────────────
 
-    {:ok, data}
-  rescue
-    error -> {:error, Exception.message(error)}
+  @spec tool_status_class(atom()) :: String.t()
+  def tool_status_class(:pending), do: "text-gray-400"
+  def tool_status_class(:running), do: "text-blue-400 animate-pulse"
+  def tool_status_class(:completed), do: "text-green-400"
+  def tool_status_class(:failed), do: "text-red-400"
+  def tool_status_class(_), do: "text-gray-400"
+
+  @spec tool_status_icon(atom()) :: String.t()
+  def tool_status_icon(:pending), do: "..."
+  def tool_status_icon(:running), do: "⟳"
+  def tool_status_icon(:completed), do: "✓"
+  def tool_status_icon(:failed), do: "✗"
+  def tool_status_icon(_), do: "..."
+
+  @spec category_label(atom()) :: String.t()
+  def category_label(:czech), do: "Czech"
+  def category_label(:global), do: "Global"
+  def category_label(:sanctions), do: "Sanctions"
+  def category_label(:eu), do: "EU"
+  def category_label(:uk), do: "UK"
+  def category_label(:us), do: "US"
+  def category_label(:universal), do: "Universal"
+  def category_label(cat), do: cat |> to_string() |> String.capitalize()
+
+  @spec format_datetime(DateTime.t() | NaiveDateTime.t() | nil) :: String.t()
+  def format_datetime(nil), do: "-"
+
+  def format_datetime(%DateTime{} = dt) do
+    Calendar.strftime(dt, "%Y-%m-%d %H:%M")
   end
 
-  defp export_findings(findings, :csv) do
-    headers = ["ID", "Title", "Category", "Risk Level", "Confidence", "Source", "Snippet"]
-
-    rows =
-      Enum.map(findings, fn finding ->
-        [
-          finding.id,
-          finding.title,
-          to_string(finding.category),
-          to_string(finding.risk_level),
-          Float.to_string(finding.confidence),
-          finding.source_ref || "N/A",
-          finding.snippet || ""
-        ]
-      end)
-
-    data = Enum.map_join([headers | rows], "\n", &Enum.join(&1, ","))
-
-    {:ok, data}
-  rescue
-    error -> {:error, Exception.message(error)}
+  def format_datetime(%NaiveDateTime{} = dt) do
+    Calendar.strftime(dt, "%Y-%m-%d %H:%M")
   end
 
-  # View helper functions
+  def format_datetime(_), do: "-"
 
-  @spec risk_badge_class(atom()) :: String.t()
-  def risk_badge_class(:critical), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-
-  def risk_badge_class(:high), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-
-  def risk_badge_class(:medium), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-
-  def risk_badge_class(:low), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-
-  def risk_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
-
-  @spec category_badge_class(atom()) :: String.t()
-  def category_badge_class(:identity), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-
-  def category_badge_class(:legal), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
-
-  def category_badge_class(:financial), do: "bg-emerald-100 text-emerald-800 bg-emerald-500/10 text-emerald-300"
-
-  def category_badge_class(:reputation), do: "bg-pink-100 text-pink-800 bg-pink-500/10 text-pink-300"
-
-  def category_badge_class(:technical), do: "bg-cyan-100 text-cyan-800 bg-cyan-900 text-cyan-300"
-
-  def category_badge_class(:relationships), do: "bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300"
-
-  def category_badge_class(:activity), do: "bg-amber-100 text-amber-800 bg-amber-500/10 text-amber-300"
-
-  def category_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
-
-  @spec confidence_percentage(float()) :: String.t()
-  def confidence_percentage(confidence) when is_float(confidence) do
-    "#{round(confidence * 100)}%"
-  end
-
-  def confidence_percentage(_), do: "N/A"
-
-  @spec format_category(atom()) :: String.t()
-  def format_category(category) do
-    Finding.category_label(category)
-  rescue
-    _ -> category |> to_string() |> String.capitalize()
-  end
+  @spec truncate_id(String.t() | nil) :: String.t()
+  def truncate_id(nil), do: "-"
+  def truncate_id(id) when is_binary(id), do: String.slice(id, 0..7)
+  def truncate_id(_), do: "-"
 end

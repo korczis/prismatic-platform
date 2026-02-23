@@ -165,8 +165,17 @@
                             <div class="flex items-center justify-between">
                                 <span class="px-2 py-0.5 text-xs font-medium rounded-full"
                                     :class="getCategoryBadge(source.category)" x-text="source.category"></span>
-                                <span x-show="source.hasApi"
-                                    class="text-emerald-500 text-xs font-bold bg-emerald-500/10 px-2 py-0.5 rounded">API</span>
+                                <div class="flex items-center gap-1.5">
+                                    <span x-show="source.hasApi"
+                                        class="text-emerald-500 text-xs font-bold bg-emerald-500/10 px-2 py-0.5 rounded">API</span>
+                                    <span x-show="source.hasApi"
+                                        class="text-blue-400 text-xs font-bold bg-blue-500/10 px-2 py-0.5 rounded flex items-center gap-1">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                        </svg>
+                                        LIVE
+                                    </span>
+                                </div>
                             </div>
                         </a>
                     </template>

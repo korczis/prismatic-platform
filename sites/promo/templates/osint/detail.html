@@ -145,6 +145,39 @@
                             </div>
                             {% endif %}
                         </div>
+
+                        <!-- Action Buttons -->
+                        <div class="mt-6 flex flex-wrap gap-3">
+                            <a href="https://prismatic-prod.fly.dev/osint/tools/{{ page.extra.category }}-{{ page.slug }}"
+                                target="_blank" rel="noopener"
+                                class="inline-flex items-center px-5 py-2.5 text-sm font-semibold text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 focus:ring-4 focus:ring-emerald-500/20 transition-all shadow-lg hover:shadow-xl">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                Try Live
+                            </a>
+                            <a href="https://prismatic-prod.fly.dev/api/swaggerui"
+                                target="_blank" rel="noopener"
+                                class="inline-flex items-center px-5 py-2.5 text-sm font-semibold text-gray-300 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 focus:ring-4 focus:ring-white/10 transition-all">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                                </svg>
+                                SwaggerUI
+                            </a>
+                            <a href="https://prismatic-prod.fly.dev/api/v1/endpoints"
+                                target="_blank" rel="noopener"
+                                class="inline-flex items-center px-5 py-2.5 text-sm font-semibold text-gray-300 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 focus:ring-4 focus:ring-white/10 transition-all">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                API Docs
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -166,6 +199,173 @@
         </div>
     </div>
 </section>
+
+<!-- Interactive Execution Form -->
+<section class="bg-gray-900 py-8 border-b border-white/5" x-data="osintExecutor()">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="bg-gray-800/50 backdrop-blur-sm rounded-2xl border border-gray-700 overflow-hidden">
+            <div class="p-6 lg:p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        Try {{ page.title }}
+                    </h2>
+                    <span class="px-3 py-1 text-xs font-bold rounded-full"
+                        :class="statusClass" x-text="statusText"></span>
+                </div>
+
+                <div class="grid gap-6 lg:grid-cols-2">
+                    <!-- Input Form -->
+                    <div>
+                        <label for="osint-query" class="block mb-2 text-sm font-medium text-gray-300">
+                            Search Query
+                        </label>
+                        <div class="flex gap-3">
+                            <input type="text" id="osint-query" x-model="query"
+                                @keydown.enter="executeQuery()"
+                                placeholder="{% if page.extra.type == 'ip' %}8.8.8.8{% elif page.extra.type == 'domain' %}example.com{% elif page.extra.type == 'email' %}user@example.com{% elif page.extra.type == 'company' %}Navigara{% else %}Enter search query...{% endif %}"
+                                class="flex-1 px-4 py-2.5 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-emerald-500/30 focus:border-emerald-500/50 placeholder-gray-500">
+                            <button @click="executeQuery()" :disabled="loading"
+                                :class="loading ? 'opacity-50 cursor-not-allowed' : 'hover:bg-emerald-700'"
+                                class="px-6 py-2.5 text-sm font-semibold text-white bg-emerald-600 rounded-lg transition-colors flex items-center gap-2">
+                                <svg x-show="loading" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                <span x-text="loading ? 'Executing...' : 'Execute'"></span>
+                            </button>
+                        </div>
+
+                        <!-- API Endpoint Info -->
+                        <div class="mt-4 p-3 bg-gray-900/50 rounded-lg border border-gray-700">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">API Endpoint</span>
+                                <button @click="copyCurl()" class="text-xs text-emerald-400 hover:text-emerald-300 transition-colors">
+                                    <span x-text="copied ? 'Copied!' : 'Copy cURL'"></span>
+                                </button>
+                            </div>
+                            <code class="block text-xs text-gray-400 font-mono break-all leading-relaxed" x-text="curlCommand"></code>
+                        </div>
+
+                        <!-- Error Display -->
+                        <div x-show="error" x-transition class="mt-4 p-3 bg-red-900/20 border border-red-800/50 rounded-lg">
+                            <p class="text-sm text-red-400" x-text="error"></p>
+                        </div>
+                    </div>
+
+                    <!-- Results Panel -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium text-gray-300">Results</span>
+                            <span x-show="result" class="text-xs text-gray-500" x-text="executionTime"></span>
+                        </div>
+                        <div class="h-64 overflow-auto bg-gray-900/50 rounded-lg border border-gray-700 p-3">
+                            <template x-if="!result && !loading">
+                                <div class="flex items-center justify-center h-full text-gray-500 text-sm">
+                                    Enter a query and click Execute to see results
+                                </div>
+                            </template>
+                            <template x-if="loading">
+                                <div class="flex items-center justify-center h-full text-emerald-400 text-sm">
+                                    <svg class="w-5 h-5 mr-2 animate-spin" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                    Querying {{ page.title }}...
+                                </div>
+                            </template>
+                            <template x-if="result && !loading">
+                                <pre class="text-xs text-gray-300 font-mono whitespace-pre-wrap" x-text="JSON.stringify(result, null, 2)"></pre>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+function osintExecutor() {
+    var slug = '{{ page.extra.category }}-{{ page.slug }}';
+    var apiBase = 'https://prismatic-prod.fly.dev';
+    return {
+        query: '',
+        loading: false,
+        result: null,
+        error: null,
+        copied: false,
+        startTime: null,
+        endTime: null,
+        slug: slug,
+
+        get statusText() {
+            if (this.loading) return 'Executing...';
+            if (this.error) return 'Error';
+            if (this.result) return 'Completed';
+            return 'Ready';
+        },
+
+        get statusClass() {
+            if (this.loading) return 'bg-blue-500/10 text-blue-400 border border-blue-500/20';
+            if (this.error) return 'bg-red-500/10 text-red-400 border border-red-500/20';
+            if (this.result) return 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+            return 'bg-gray-500/10 text-gray-400 border border-gray-500/20';
+        },
+
+        get executionTime() {
+            if (this.startTime && this.endTime) {
+                return (this.endTime - this.startTime) + 'ms';
+            }
+            return '';
+        },
+
+        get curlCommand() {
+            return 'curl -X POST ' + apiBase + '/api/v1/osint/execute_tool -H "Content-Type: application/json" -d \'{"slug": "' + this.slug + '", "input": {"query": "' + (this.query || '...') + '"}, "params": {}}\'';
+        },
+
+        async executeQuery() {
+            if (!this.query.trim() || this.loading) return;
+            this.loading = true;
+            this.error = null;
+            this.result = null;
+            this.startTime = Date.now();
+            this.endTime = null;
+
+            try {
+                var response = await fetch(apiBase + '/api/v1/osint/execute_tool', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ slug: this.slug, input: { query: this.query }, params: {} })
+                });
+                var data = await response.json();
+                this.endTime = Date.now();
+                if (response.ok) {
+                    this.result = data;
+                } else {
+                    this.error = data.error || data.message || 'API returned status ' + response.status;
+                }
+            } catch (err) {
+                this.endTime = Date.now();
+                this.error = 'Could not reach the API. The platform may not be running or CORS is not configured. Use the "Try Live" button to access the full interactive interface.';
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        copyCurl() {
+            var self = this;
+            navigator.clipboard.writeText(this.curlCommand).then(function() {
+                self.copied = true;
+                setTimeout(function() { self.copied = false; }, 2000);
+            });
+        }
+    };
+}
+</script>
 
 <!-- Content Section -->
 <section class="bg-gray-900 py-12 lg:py-16">
@@ -239,6 +439,63 @@
                     </div>
                 </dl>
                 
+                    </div>
+                </div>
+
+                <!-- API Quick Start Card -->
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6" x-data="{ expanded: true }">
+                    <button @click="expanded = !expanded" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors focus:outline-none focus:bg-gray-750">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                            </svg>
+                            <span class="font-semibold text-white text-sm">API Quick Start</span>
+                        </div>
+                        <svg class="w-4 h-4 text-gray-400 transition-transform duration-200" :class="{'rotate-180': !expanded}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div x-show="expanded" x-collapse x-transition class="px-4 pb-4 border-t border-gray-700/50 pt-4">
+                        <div class="space-y-3">
+                            <a href="https://prismatic-prod.fly.dev/osint/tools/{{ page.extra.category }}-{{ page.slug }}"
+                                target="_blank" rel="noopener"
+                                class="flex items-center gap-2 px-3 py-2 text-sm text-emerald-400 hover:text-emerald-300 bg-emerald-500/5 hover:bg-emerald-500/10 rounded-lg transition-colors border border-emerald-500/10">
+                                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                Try Live on Platform
+                            </a>
+                            <a href="https://prismatic-prod.fly.dev/api/swaggerui"
+                                target="_blank" rel="noopener"
+                                class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors">
+                                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                                </svg>
+                                SwaggerUI (OpenAPI 3.0)
+                            </a>
+                            <a href="https://prismatic-prod.fly.dev/api/v1/endpoints"
+                                target="_blank" rel="noopener"
+                                class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors">
+                                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 6h16M4 12h16M4 18h7" />
+                                </svg>
+                                API Endpoints List
+                            </a>
+                            <div class="pt-2 border-t border-gray-700">
+                                <div class="text-xs text-gray-500 mb-2">REST Endpoint:</div>
+                                <code class="block text-xs text-gray-400 font-mono bg-gray-900/50 p-2 rounded break-all">POST /api/v1/osint/execute_tool</code>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 mb-2">Slug:</div>
+                                <code class="block text-xs text-emerald-400 font-mono bg-gray-900/50 p-2 rounded">{{ page.extra.category }}-{{ page.slug }}</code>
+                            </div>
+                        </div>
                     </div>
                 </div>
 

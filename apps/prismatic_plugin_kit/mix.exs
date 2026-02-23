@@ -34,10 +34,6 @@ defmodule PrismaticPluginKit.MixProject do
       {:jason, "~> 1.4"},
       {:telemetry, "~> 1.3"},
 
-      # Internal dependencies
-      {:prismatic_osint_core, in_umbrella: true},
-      {:prismatic_storage_core, in_umbrella: true},
-
       # Development and testing
       {:ex_doc, "~> 0.35", only: :dev, runtime: false},
       {:excoveralls, "~> 0.18", only: :test},
