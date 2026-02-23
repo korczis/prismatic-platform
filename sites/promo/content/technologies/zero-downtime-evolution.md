@@ -682,8 +682,8 @@ ZeroDowntimeEvolution.set_resource_limits(%{
 
 - [Adaptive System Architecture](@/technologies/adaptive-system-architecture.md) - Complementary self-modifying capabilities
 - [Quantum-Inspired Optimization](@/technologies/quantum-inspired-optimization.md) - Optimization algorithms
-- [BEAM Virtual Machine](@/technologies/beam-vm.md) - Foundation hot code loading
-- [OTP Supervision Trees](@/technologies/otp.md) - Core supervision primitives
+- [BEAM Virtual Machine](@/technologies/beam.md) - Foundation hot code loading
+- [OTP Supervision Trees](@/technologies/erlang-otp.md) - Core supervision primitives
 
 ## Conclusion
 

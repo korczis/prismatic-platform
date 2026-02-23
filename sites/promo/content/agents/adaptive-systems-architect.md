@@ -273,10 +273,9 @@ AdaptiveSystemsArchitect (L1 Supreme)
 
 ## Related Agents and Systems
 
-- [Zero-Downtime Evolution Specialist](@/agents/zero-downtime-evolution-specialist.md) - Complementary evolution capabilities
-- [Quantum Optimization Engineer](@/agents/quantum-optimization-engineer.md) - Advanced optimization algorithms
-- [Strategic Orchestration Supreme](@/agents/supreme-coordinator.md) - Platform-wide coordination
-- [Quality Guardian Supreme](@/agents/quality-guardian.md) - Quality assurance integration
+- [Autonomous Evolution Commander](@/agents/autonomous-evolution-commander.md) - Complementary evolution capabilities
+- [Supreme Coordinator](@/agents/supreme-coordinator.md) - Platform-wide coordination
+- [Code Quality Commander](@/agents/code-quality-commander.md) - Quality assurance integration
 
 ## Conclusion
 

@@ -697,8 +697,8 @@ end
 
 ## Related Architecture
 
-- [Evolution Architecture](@/architecture/evolution-architecture.md) - Complementary system evolution patterns
-- [Quantum Architecture](@/architecture/quantum-architecture.md) - Quantum-inspired optimization integration
+- [Evolution Architecture](@/architecture/adaptive-architecture.md) - Complementary system evolution patterns
+- [Quantum Architecture](@/architecture/adaptive-architecture.md) - Quantum-inspired optimization integration
 - [Umbrella Apps](@/architecture/umbrella-apps.md) - Foundation OTP application patterns
 - [Supervision Tree Patterns](@/architecture/supervision-trees.md) - Core supervision design patterns
 

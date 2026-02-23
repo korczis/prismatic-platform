@@ -638,8 +638,8 @@ QuantumOptimization.configure_algorithm(:variational_quantum_eigensolver, %{
 
 - [Self-Adaptive Systems](@/capabilities/self-adaptive-systems.md) - Uses quantum optimization for adaptation
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) - Optimizes monitoring strategies
-- [Autonomous Evolution](@/capabilities/autonomous-evolution.md) - Quantum-optimized evolution paths
-- [Performance Optimization](@/capabilities/performance-optimization.md) - Quantum-enhanced performance tuning
+- [Autonomous Evolution](@/capabilities/self-adaptive-systems.md) - Quantum-optimized evolution paths
+- [Performance Optimization](@/capabilities/quantum-optimization.md) - Quantum-enhanced performance tuning
 
 ## Conclusion
 

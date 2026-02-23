@@ -20,51 +20,110 @@ featured_application = false
 demo_available = false
 +++
 
-# LLM-driven risk metrics
+# LLM-Driven Financial Risk Analytics Research Framework
 
-> **Category:** Algorithmic Trading & Finance  
-> **Purpose:** Deliver a production-grade llm-driven risk metrics capability using Prismatic’s blackboard, agent ensemble, and replay to achieve safety, transparency, and measurable outcomes in algorithmic trading & finance.
+> **Category:** Computational Finance & Risk Research
+> **Purpose:** A theoretical research framework designed to study the application of Large Language Models to financial risk metric computation and analysis. This system is intended for academic research in computational finance and natural language processing applications - NOT for investment decisions or risk management in practice.
 
----
-
-## 🎯 Overview
-
-This algorithmic trading & finance application packages best practices of the Prismatic stack to realize **LLM-driven risk metrics**. It emphasizes interpretable decision-making, rigorous replayability, and integration with existing workflows. Agents collaborate via the blackboard, maintain trait/modality state, and surface actionable insights with uncertainty disclosures.
-
-### Key Capabilities
-- Real-time signal extraction from text/voice and event streams
-- Multi-agent scoring with transparent rationales and replay
-- Blackboard-based coordination with safe fallbacks
-- Human-in-the-loop escalation and auditability
+⚠️ **RESEARCH DISCLAIMER**: This framework is designed exclusively for academic research combining NLP and quantitative finance. It is NOT intended for operational risk management, investment advice, or financial decision-making. All outputs are for theoretical study purposes only.
 
 ---
 
-## 📜 Context
+## 🎯 Research Executive Summary
 
-### Problem Statement
-Organizations need reliable, explainable llm-driven risk metrics at scale. Current approaches are often brittle or opaque, lack auditability, and fail to integrate with multi-agent reasoning. We require a transparent, resilient solution that aligns with Prismatic’s epistemic standards and safety rails for the algorithmic trading & finance context.
+The LLM-Driven Financial Risk Analytics Research Framework represents a novel theoretical approach to integrating Large Language Models with traditional quantitative risk metrics for academic investigation. This framework explores how natural language processing can enhance financial risk analysis through sentiment extraction, news impact modeling, and narrative-driven risk factor identification while maintaining rigorous mathematical foundations and statistical validation.
 
-### Forces & Constraints
-**Technical:** low-latency pipelines, fault tolerance, explainability, reproducibility.  
-**Business:** integration with existing workflows, measurable ROI, compliance.  
-**Ethical:** human dignity, non-harm defaults, privacy by design.
+### Theoretical Research Capabilities
+- **Textual Risk Factor Extraction**: LLM-based parsing of financial news, earnings calls, regulatory filings
+- **Sentiment-Augmented VaR**: Traditional Value-at-Risk enhanced with market sentiment indicators
+- **Narrative Scenario Generation**: Automated stress test scenario creation from economic narratives
+- **Multi-Modal Risk Fusion**: Integration of quantitative metrics with qualitative text analysis
+- **Regulatory Text Analysis**: Automated parsing of financial regulations and compliance documents
+- **Cross-Lingual Risk Intelligence**: Multi-language financial document risk assessment
+
+### Academic Research Applications
+- **Computational Finance**: Investigation of NLP applications in risk management
+- **Behavioral Finance Research**: Sentiment impact on traditional risk metrics
+- **Financial Text Mining**: Academic studies on financial document analysis
+- **Risk Model Innovation**: Research into hybrid quantitative-qualitative risk frameworks
 
 ---
 
-## 🗝️ Decision
+## 📜 Academic Research Foundation & Literature Review
 
-We implement a **Prismatic-native application** using:
-1. **Blackboard** for shared state and pub/sub of cognitive events.
-2. **Trait/Modality Engine** to maintain agent state vectors.
-3. **LLM + formal checks** for interpretable decisions.
-4. **Replay Framework** for total observability of sessions.
+### Theoretical Background in Financial Risk
+Traditional financial risk measurement relies on statistical models assuming rational markets and quantifiable uncertainty. However, financial markets exhibit behavioral biases, information asymmetries, and narrative-driven dynamics that pure quantitative approaches may miss.
 
-### Architectural Components
-- **Input Adapters:** channel connectors and normalizers.
-- **Feature Extractors:** linguistic, acoustic, temporal, and graph features.
-- **Risk/Value Scorers:** agent ensemble producing normalized indices.
-- **Supervisor Agent:** policy engine for escalation/routing.
-- **Visualization:** LiveView dashboards, ReplayTimeline overlays.
+**Classical Risk Metrics Foundation:**
+- Value-at-Risk (VaR): P(L > VaR) = α where L is portfolio loss
+- Expected Shortfall (ES): E[L | L > VaR] conditional tail expectation
+- Volatility Modeling: GARCH, stochastic volatility, realized volatility measures
+- Factor Models: Fama-French multi-factor risk decomposition
+
+**Natural Language Processing in Finance:**
+Recent academic research explores sentiment analysis impact on asset pricing, with studies showing statistically significant relationships between news sentiment and market volatility (Tetlock, 2007; Garcia, 2013; Loughran & McDonald, 2011).
+
+### Research Questions & Hypotheses
+1. **Hypothesis**: LLM-extracted sentiment can improve Value-at-Risk prediction accuracy
+2. **Research Question**: How do narrative-driven risk factors correlate with traditional statistical measures?
+3. **Academic Investigation**: Can automated regulatory text analysis enhance compliance risk assessment?
+4. **Theoretical Framework**: What is the optimal integration of textual and quantitative risk signals?
+
+### Academic Research Requirements
+**Statistical Rigor**: All enhanced risk metrics require out-of-sample validation
+**Linguistic Validity**: NLP techniques must demonstrate statistical significance
+**Financial Theory**: Integration must preserve fundamental risk management principles
+**Reproducibility**: All LLM prompts and model parameters fully documented
+
+---
+
+## 🗝️ Research Framework Architecture Decision
+
+We implement a **hybrid quantitative-qualitative risk research framework** using:
+
+1. **Multi-Modal Risk Analysis Engine**: Integration of traditional risk metrics with LLM-derived insights
+2. **Financial Text Processing Pipeline**: Domain-specific NLP for financial document analysis
+3. **Sentiment-Augmented Risk Models**: Enhancement of classical VaR/ES with textual sentiment
+4. **Narrative Scenario Generator**: LLM-driven stress test scenario creation
+5. **Academic Validation Module**: Statistical testing and research publication support
+
+### Core Research Agent Architecture
+
+**Financial Text Analysis Agent**
+- Domain-specific tokenization for financial language (10-K, 10-Q, 8-K filings)
+- Named entity recognition for companies, commodities, economic indicators
+- Financial sentiment classification with Loughran-McDonald dictionary
+- Regulatory change detection and impact assessment
+- Cross-reference validation against quantitative market data
+
+**Risk Metric Enhancement Agent**
+- Traditional VaR computation: Historical simulation, Monte Carlo, parametric
+- Sentiment-adjusted volatility models: GARCH with textual explanatory variables
+- News-impact correlation analysis with asset price movements
+- Regulatory risk scoring from compliance document analysis
+- Multi-timeframe risk assessment (intraday, daily, weekly, monthly)
+
+**Narrative Risk Scenario Agent**
+- Economic narrative parsing from Fed minutes, central bank communications
+- Automated stress test scenario generation from current events
+- Geopolitical risk factor extraction from news sources
+- Supply chain disruption scenario modeling from industry reports
+- Climate risk narrative analysis from regulatory climate disclosures
+
+**Academic Validation & Reporting Agent**
+- Statistical significance testing for sentiment-risk correlations
+- Out-of-sample backtesting with academic-standard performance metrics
+- Publication-quality chart and table generation
+- Methodology documentation for peer-review submission
+- Reproducibility package creation with complete parameter sets
+
+### Research Data Integration Architecture
+
+**Text Data Sources**: SEC EDGAR, financial news APIs, earnings call transcripts, regulatory announcements
+**Market Data**: Historical prices, volatility surfaces, factor returns, economic indicators
+**Processing Layer**: LLM inference with financial domain fine-tuning, statistical model execution
+**Validation Layer**: Academic statistical testing, out-of-sample performance evaluation
+**Output Layer**: Research publication support, academic presentation materials
 
 ---
 

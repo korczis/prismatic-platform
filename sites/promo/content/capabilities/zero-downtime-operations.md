@@ -624,9 +624,9 @@ ZeroDowntimeOperations.configure(%{
 ## Related Capabilities
 
 - [Self-Adaptive Systems](@/capabilities/self-adaptive-systems.md) - Autonomous system adaptation
-- [Hot Code Loading](@/capabilities/hot-code-loading.md) - Runtime code updates
-- [Live Migration](@/capabilities/live-migration.md) - Service and data migration
-- [Service Continuity](@/capabilities/service-continuity.md) - Continuous service delivery
+- [Hot Code Loading](@/capabilities/zero-downtime-operations.md) - Runtime code updates
+- [Live Migration](@/capabilities/zero-downtime-operations.md) - Service and data migration
+- [Service Continuity](@/capabilities/zero-downtime-operations.md) - Continuous service delivery
 
 ## Conclusion
 

@@ -20,22 +20,32 @@ featured_application = false
 demo_available = false
 +++
 
-# Multi-agent hedge fund
+# Multi-Agent Investment Strategy Research Simulation
 
-> **Category:** Algorithmic Trading & Finance  
-> **Purpose:** Deliver a production-grade multi-agent hedge fund capability using Prismatic’s blackboard, agent ensemble, and replay to achieve safety, transparency, and measurable outcomes in algorithmic trading & finance.
+> **Category:** Computational Finance & Agent-Based Modeling
+> **Purpose:** A theoretical research framework designed to study multi-agent investment strategies and fund management dynamics using computational simulation. This system is intended for academic research in agent-based financial modeling and investment strategy theory - NOT for actual fund management or investment advice.
+
+⚠️ **RESEARCH DISCLAIMER**: This framework is designed exclusively for academic research in computational finance and agent-based modeling. It is NOT intended for actual investment management, fund operations, or financial advisory services. All outputs are for theoretical study purposes only.
 
 ---
 
-## 🎯 Overview
+## 🎯 Academic Research Overview
 
-This algorithmic trading & finance application packages best practices of the Prismatic stack to realize **Multi-agent hedge fund**. It emphasizes interpretable decision-making, rigorous replayability, and integration with existing workflows. Agents collaborate via the blackboard, maintain trait/modality state, and surface actionable insights with uncertainty disclosures.
+The Multi-Agent Investment Strategy Research Simulation provides a theoretical platform for studying complex investment fund dynamics through agent-based computational modeling. This framework enables academic investigation of strategy interactions, risk management coordination, and performance attribution in multi-manager investment structures while maintaining full transparency and research reproducibility.
 
-### Key Capabilities
-- Real-time signal extraction from text/voice and event streams
-- Multi-agent scoring with transparent rationales and replay
-- Blackboard-based coordination with safe fallbacks
-- Human-in-the-loop escalation and auditability
+### Theoretical Research Capabilities
+- **Strategy Agent Interaction Modeling**: Simulation of competing and cooperating investment strategies
+- **Risk Management Hierarchy**: Multi-level risk oversight with formal decision-making protocols
+- **Performance Attribution Analysis**: Academic-quality factor decomposition and style analysis
+- **Market Impact Simulation**: Agent trading effects on price formation and liquidity
+- **Behavioral Finance Integration**: Cognitive bias modeling in investment decision-making
+- **Regulatory Compliance Simulation**: Academic study of fiduciary duty and risk management requirements
+
+### Academic Research Applications
+- **Agent-Based Financial Modeling**: Computational study of complex investment ecosystems
+- **Investment Strategy Research**: Academic analysis of multi-manager coordination dynamics
+- **Risk Management Theory**: Research into hierarchical risk oversight structures
+- **Behavioral Finance Studies**: Investigation of cognitive biases in investment processes
 
 ---
 

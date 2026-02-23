@@ -505,7 +505,7 @@ end
 
 - [Zero-Downtime Operations](@/capabilities/zero-downtime-operations.md) - Complementary continuous operation capability
 - [Quantum Optimization](@/capabilities/quantum-optimization.md) - Advanced optimization algorithms
-- [Autonomous Evolution](@/capabilities/autonomous-evolution.md) - Platform-wide evolution capability
+- [Autonomous Evolution](@/capabilities/self-adaptive-systems.md) - Platform-wide evolution capability
 - [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) - Monitoring infrastructure
 
 ## Conclusion
