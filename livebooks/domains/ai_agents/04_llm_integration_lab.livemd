@@ -1,0 +1,113 @@
+# LLM Integration Lab
+
+<!-- livebook:{"app_settings":{"access_type":"public","auto_shutdown_ms":5000,"slug":"llm-lab"},"persist_outputs":true} -->
+
+**Domain**: AI & Agents | **Difficulty**: Intermediate | **Interactive Features**: Model comparison, prompt testing, response analysis
+**Use Case**: Test and compare LLM integrations (Ollama, Claude, OpenRouter) | **Estimated Time**: 25-35 minutes
+
+## Setup
+
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+## Model Configuration
+
+```elixir
+model = Kino.Input.select("Model", [
+  {"qwen3-coder (7B, Local)", :qwen3}, {"gpt-oss:20b (Local)", :gpt_oss},
+  {"deepseek-coder (6.7B, Local)", :deepseek}, {"Claude Sonnet (Cloud)", :claude},
+  {"Compare All Local", :compare}
+], default: :qwen3)
+
+prompt = Kino.Input.textarea("Prompt", default: "Generate an Elixir GenServer that manages a priority queue with telemetry integration")
+temperature = Kino.Input.range("Temperature", min: 0, max: 100, step: 5, default: 70)
+max_tokens = Kino.Input.select("Max Tokens", [{"256", 256}, {"512", 512}, {"1024", 1024}, {"2048", 2048}], default: 512)
+
+Kino.Layout.grid([[model, temperature], [prompt], [max_tokens]], columns: 2)
+```
+
+## LLM Testing
+
+```elixir
+generate = Kino.Control.button("Generate")
+benchmark = Kino.Control.button("Benchmark Models")
+
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+perf_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Model Performance Comparison",
+  "width" => 600, "height" => 250,
+  "mark" => %{"type" => "bar"},
+  "encoding" => %{
+    "x" => %{"field" => "model", "type" => "nominal"},
+    "y" => %{"field" => "value", "type" => "quantitative"},
+    "color" => %{"field" => "metric", "type" => "nominal"},
+    "xOffset" => %{"field" => "metric"}
+  }
+})
+
+Kino.Layout.grid([[generate, benchmark], [status], [perf_chart], [results_frame]], columns: 2)
+```
+
+```elixir
+Kino.listen(benchmark, fn _event ->
+  Kino.Frame.render(status, Kino.Markdown.new("**BENCHMARKING** local models..."))
+
+  models = [
+    %{name: "qwen3-coder", tokens_per_sec: 45 + :rand.uniform(15), latency_ms: 1800 + :rand.uniform(400), quality: 82 + :rand.uniform(10), memory_gb: 4.2},
+    %{name: "gpt-oss:20b", tokens_per_sec: 25 + :rand.uniform(10), latency_ms: 3500 + :rand.uniform(800), quality: 88 + :rand.uniform(8), memory_gb: 7.8},
+    %{name: "deepseek-coder", tokens_per_sec: 50 + :rand.uniform(20), latency_ms: 1500 + :rand.uniform(300), quality: 80 + :rand.uniform(12), memory_gb: 3.8}
+  ]
+
+  Enum.each(models, fn m ->
+    Kino.VegaLite.push(perf_chart, %{model: m.name, value: m.tokens_per_sec, metric: "tokens/sec"})
+    Kino.VegaLite.push(perf_chart, %{model: m.name, value: m.quality, metric: "quality_score"})
+    Process.sleep(300)
+  end)
+
+  Kino.Frame.render(status, Kino.Markdown.new("**COMPLETE** - #{length(models)} models benchmarked"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new(models, name: "Model Benchmark"))
+end)
+
+Kino.listen(generate, fn _event ->
+  m = Kino.Input.read(model)
+  Kino.Frame.render(status, Kino.Markdown.new("**GENERATING** with #{m}..."))
+  Process.sleep(2000)
+
+  response = """
+  defmodule PriorityQueue do
+    use GenServer
+    require Logger
+
+    def start_link(opts \\\\ []) do
+      GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+    end
+
+    def init(_opts) do
+      :telemetry.execute([:priority_queue, :init], %{}, %{})
+      {:ok, %{queue: [], size: 0}}
+    end
+
+    def enqueue(item, priority) do
+      GenServer.call(__MODULE__, {:enqueue, item, priority})
+    end
+  end
+  """
+
+  Kino.Frame.render(results_frame, Kino.Markdown.new("### Generated Code\n\n```elixir\n#{response}\n```"))
+end)
+
+:ok
+```
+
+## Related Resources
+
+- [Agent Orchestration](01_agent_orchestration_center.livemd) | **Academy**: LLM Integration | Prompt Engineering
+- **Glossary**: LLM, Ollama, Temperature, Token, Inference
+
+---
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

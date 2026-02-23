@@ -1,0 +1,42 @@
+# Security Incident Responder
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: Security & Compliance | **Difficulty**: Expert
+**Use Case**: Incident response workflow with automated triage | **Estimated Time**: 30-40 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+```elixir
+incident_type = Kino.Input.select("Incident Type", [{"Data Breach", :breach}, {"Unauthorized Access", :unauth}, {"Malware", :malware}, {"DDoS", :ddos}], default: :breach)
+triage = Kino.Control.button("Start Triage")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+timeline_chart = Kino.VegaLite.new(%{"$schema" => "https://vega.github.io/schema/vega-lite/v5.json", "title" => "Incident Response Timeline", "width" => 600, "height" => 200, "mark" => %{"type" => "bar", "color" => "#EF4444"}, "encoding" => %{"x" => %{"field" => "phase", "type" => "nominal"}, "y" => %{"field" => "minutes", "type" => "quantitative", "title" => "Time (min)"}}})
+Kino.Layout.grid([[incident_type, triage], [status], [timeline_chart], [results_frame]], columns: 2)
+```
+
+```elixir
+Kino.listen(triage, fn _event ->
+  phases = [
+    %{phase: "Detection", minutes: 5, status: "COMPLETE"},
+    %{phase: "Triage", minutes: 15, status: "COMPLETE"},
+    %{phase: "Containment", minutes: 30, status: "IN PROGRESS"},
+    %{phase: "Eradication", minutes: 60, status: "PENDING"},
+    %{phase: "Recovery", minutes: 120, status: "PENDING"},
+    %{phase: "Lessons Learned", minutes: 60, status: "PENDING"}
+  ]
+  Enum.each(phases, &Kino.VegaLite.push(timeline_chart, &1))
+  Kino.Frame.render(status, Kino.Markdown.new("**TRIAGE ACTIVE** - Containment in progress"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new(phases, name: "Response Phases"))
+end)
+:ok
+```
+
+## Related Resources
+- [Security Audit](01_security_audit_dashboard.livemd) | **Glossary**: Incident Response, Triage, Containment, CSIRT
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

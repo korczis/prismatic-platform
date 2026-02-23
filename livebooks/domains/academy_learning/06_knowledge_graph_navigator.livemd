@@ -1,0 +1,65 @@
+# Knowledge Graph Navigator
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: Academy & Learning | **Difficulty**: Advanced
+**Use Case**: Navigate topic interconnections via semantic knowledge graph | **Estimated Time**: 30-35 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+```elixir
+root_topic = Kino.Input.select("Root Topic", [
+  {"OSINT", :osint}, {"Security", :security}, {"Platform", :platform}, {"Data", :data}
+], default: :osint)
+depth = Kino.Input.range("Traversal Depth", min: 1, max: 4, default: 2)
+explore = Kino.Control.button("Explore Graph")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+edge_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Knowledge Graph Edge Distribution",
+  "width" => 600, "height" => 250,
+  "mark" => %{"type" => "bar", "color" => "#8B5CF6"},
+  "encoding" => %{
+    "x" => %{"field" => "node", "type" => "nominal", "sort" => "-y"},
+    "y" => %{"field" => "connections", "type" => "quantitative"}
+  }
+})
+
+Kino.Layout.grid([[root_topic, depth], [explore], [status], [edge_chart], [results_frame]], columns: 2)
+```
+
+```elixir
+Kino.listen(explore, fn _event ->
+  root = Kino.Input.read(root_topic)
+  d = Kino.Input.read(depth)
+
+  nodes = [
+    %{node: "OSINT Signal Synthesis", connections: 8, category: :osint, depth: 0},
+    %{node: "Social Media OSINT", connections: 6, category: :osint, depth: 1},
+    %{node: "Threat Intelligence", connections: 7, category: :security, depth: 1},
+    %{node: "API Security", connections: 5, category: :security, depth: 2},
+    %{node: "Data Analysis", connections: 4, category: :data, depth: 2},
+    %{node: "Network Analysis", connections: 6, category: :osint, depth: 1},
+    %{node: "NABLA Framework", connections: 9, category: :platform, depth: 2},
+    %{node: "OTP Supervision", connections: 5, category: :platform, depth: 3}
+  ]
+
+  filtered = Enum.filter(nodes, & &1.depth <= d)
+  Enum.each(filtered, &Kino.VegaLite.push(edge_chart, &1))
+
+  edges = filtered |> Enum.map(& &1.connections) |> Enum.sum()
+  Kino.Frame.render(status, Kino.Markdown.new("**Knowledge Graph** from #{root} (depth #{d}) | #{length(filtered)} nodes, #{edges} edges"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new(filtered, name: "Graph Nodes"))
+end)
+:ok
+```
+
+## Related Resources
+- [Interconnection Mapper](08_interconnection_mapper.livemd) | [Topic Registry Explorer](02_topic_registry_explorer.livemd)
+- **Glossary**: Knowledge Graph, Semantic Linking, Interconnection, Traversal, Node
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

@@ -1,0 +1,75 @@
+# OpenAPI Spec Builder
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: API & Integration | **Difficulty**: Advanced
+**Use Case**: Build and validate OpenAPI 3.0 specifications interactively | **Estimated Time**: 30-35 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+```elixir
+api_title = Kino.Input.text("API Title", default: "Prismatic Platform API")
+version = Kino.Input.text("Version", default: "1.0.0")
+generate = Kino.Control.button("Generate OpenAPI Spec")
+status = Kino.Frame.new()
+spec_frame = Kino.Frame.new()
+
+schema_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Schema Coverage",
+  "width" => 600, "height" => 250,
+  "mark" => %{"type" => "arc", "innerRadius" => 50},
+  "encoding" => %{
+    "theta" => %{"field" => "count", "type" => "quantitative"},
+    "color" => %{"field" => "type", "type" => "nominal", "scale" => %{"scheme" => "category10"}}
+  }
+})
+
+Kino.Layout.grid([[api_title, version], [generate], [status], [schema_chart], [spec_frame]], columns: 2)
+```
+
+```elixir
+Kino.listen(generate, fn _event ->
+  title = Kino.Input.read(api_title)
+  ver = Kino.Input.read(version)
+
+  paths = [
+    %{path: "/api/v1/health", method: "GET", description: "Health check", tag: "System"},
+    %{path: "/api/v1/endpoints", method: "GET", description: "List endpoints", tag: "System"},
+    %{path: "/api/v1/osint/search", method: "POST", description: "OSINT search", tag: "OSINT"},
+    %{path: "/api/v1/osint/tools", method: "GET", description: "List tools", tag: "OSINT"},
+    %{path: "/api/v1/perimeter/discover", method: "POST", description: "Attack surface discovery", tag: "Perimeter"},
+    %{path: "/api/v1/perimeter/rating", method: "POST", description: "Security rating", tag: "Perimeter"},
+    %{path: "/api/v1/dd/fetch", method: "POST", description: "DD pipeline fetch", tag: "DD"},
+    %{path: "/api/v1/agents/list", method: "GET", description: "List agents", tag: "Agents"}
+  ]
+
+  schemas = [
+    %{type: "Request", count: 5},
+    %{type: "Response", count: 8},
+    %{type: "Error", count: 3},
+    %{type: "Enum", count: 4}
+  ]
+
+  Enum.each(schemas, &Kino.VegaLite.push(schema_chart, &1))
+
+  spec = %{
+    openapi: "3.0.3",
+    info: %{title: title, version: ver, description: "Auto-introspecting REST API"},
+    paths: length(paths),
+    schemas: Enum.sum(Enum.map(schemas, & &1.count)),
+    tags: paths |> Enum.map(& &1.tag) |> Enum.uniq() |> length()
+  }
+
+  Kino.Frame.render(status, Kino.Markdown.new("**#{title} v#{ver}** - #{length(paths)} paths, #{spec.schemas} schemas"))
+  Kino.Frame.render(spec_frame, Kino.DataTable.new(paths, name: "API Paths"))
+end)
+:ok
+```
+
+## Related Resources
+- [API Gateway Explorer](01_api_gateway_explorer.livemd) | **Glossary**: OpenAPI, Swagger, JSON Schema, Specification
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

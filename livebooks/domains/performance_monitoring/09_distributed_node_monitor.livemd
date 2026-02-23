@@ -1,0 +1,33 @@
+# Distributed Node Monitor
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: Performance & Monitoring | **Difficulty**: Advanced
+**Use Case**: Monitor distributed Erlang cluster nodes and connectivity | **Estimated Time**: 25-30 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+```elixir
+check_nodes = Kino.Control.button("Check Cluster")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+Kino.Layout.grid([[check_nodes], [status], [results_frame]], columns: 1)
+```
+
+```elixir
+Kino.listen(check_nodes, fn _event ->
+  self_node = Node.self()
+  connected = Node.list()
+  node_info = %{self: self_node, connected_nodes: connected, total_nodes: 1 + length(connected), cookie: Node.get_cookie()}
+  Kino.Frame.render(status, Kino.Markdown.new("**Node: #{self_node}** | Connected: #{length(connected)} nodes"))
+  Kino.Frame.render(results_frame, Kino.Tree.new(node_info))
+end)
+:ok
+```
+
+## Related Resources
+- [Process Inspector](03_process_inspector.livemd) | **Glossary**: Distributed Erlang, Node, Cookie, Cluster
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

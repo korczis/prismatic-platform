@@ -1,0 +1,156 @@
+# Geolocation Intelligence Mapper
+
+<!-- livebook:{"app_settings":{"access_type":"public","auto_shutdown_ms":5000,"slug":"geo-intel-mapper"},"persist_outputs":true} -->
+
+**Domain**: OSINT & Intelligence | **Difficulty**: Intermediate | **Interactive Features**: Map visualization, coordinate lookup, proximity analysis
+**Use Case**: Geographic intelligence gathering and spatial analysis | **Estimated Time**: 30-40 minutes
+
+## Setup & Dependencies
+
+```elixir
+Mix.install([
+  {:kino, "~> 0.12"},
+  {:kino_vega_lite, "~> 0.1"},
+  {:jason, "~> 1.4"}
+])
+```
+
+## Connect to Platform
+
+```elixir
+prismatic_node = :"prismatic@127.0.0.1"
+connected? = Node.connect(prismatic_node)
+Kino.Markdown.new(if connected?, do: "**CONNECTED**", else: "**DEMO MODE** - Using simulated geodata")
+```
+
+## Geolocation Configuration
+
+```elixir
+geo_source = Kino.Input.select("Data Source", [
+  {"IP Geolocation", :ip_geo}, {"Domain Infrastructure", :domain_infra},
+  {"Social Media Posts", :social_geo}, {"EXIF Metadata", :exif},
+  {"Network Traceroute", :traceroute}, {"Custom Coordinates", :custom}
+], default: :ip_geo)
+
+target_input = Kino.Input.text("Target (IP/Domain/Coordinates)", default: "8.8.8.8")
+
+radius_km = Kino.Input.range("Search Radius (km)", min: 1, max: 500, step: 10, default: 50)
+show_heatmap = Kino.Input.checkbox("Show Density Heatmap", default: true)
+cluster_points = Kino.Input.checkbox("Cluster Nearby Points", default: true)
+
+Kino.Layout.grid([[geo_source, target_input], [radius_km, show_heatmap, cluster_points]], columns: 2)
+```
+
+## Geolocation Analysis
+
+```elixir
+run_geolocation = Kino.Control.button("Run Geolocation")
+export_kml = Kino.Control.button("Export KML")
+
+geo_status = Kino.Frame.new()
+geo_results = Kino.Frame.new()
+
+# Geographic distribution chart
+geo_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Geographic Distribution of Targets",
+  "width" => 650, "height" => 350,
+  "mark" => %{"type" => "circle", "opacity" => 0.7},
+  "encoding" => %{
+    "x" => %{"field" => "longitude", "type" => "quantitative", "scale" => %{"domain" => [-180, 180]}, "title" => "Longitude"},
+    "y" => %{"field" => "latitude", "type" => "quantitative", "scale" => %{"domain" => [-90, 90]}, "title" => "Latitude"},
+    "size" => %{"field" => "confidence", "type" => "quantitative", "scale" => %{"range" => [20, 200]}},
+    "color" => %{"field" => "source", "type" => "nominal"}
+  }
+})
+
+# Country distribution
+country_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Target Distribution by Country",
+  "width" => 400, "height" => 250,
+  "mark" => %{"type" => "bar", "color" => "#6366F1"},
+  "encoding" => %{
+    "x" => %{"field" => "count", "type" => "quantitative", "title" => "Targets"},
+    "y" => %{"field" => "country", "type" => "nominal", "sort" => "-x", "title" => "Country"}
+  }
+})
+
+Kino.Layout.grid([
+  [run_geolocation, export_kml],
+  [geo_status],
+  [geo_chart, country_chart],
+  [geo_results]
+], columns: 2)
+```
+
+```elixir
+defmodule GeoSimulator do
+  @cities [
+    %{city: "Prague", country: "Czech Republic", lat: 50.0755, lon: 14.4378},
+    %{city: "London", country: "United Kingdom", lat: 51.5074, lon: -0.1278},
+    %{city: "New York", country: "United States", lat: 40.7128, lon: -74.0060},
+    %{city: "Tokyo", country: "Japan", lat: 35.6762, lon: 139.6503},
+    %{city: "Sydney", country: "Australia", lat: -33.8688, lon: 151.2093},
+    %{city: "Moscow", country: "Russia", lat: 55.7558, lon: 37.6173},
+    %{city: "Sao Paulo", country: "Brazil", lat: -23.5505, lon: -46.6333},
+    %{city: "Berlin", country: "Germany", lat: 52.5200, lon: 13.4050},
+    %{city: "Singapore", country: "Singapore", lat: 1.3521, lon: 103.8198},
+    %{city: "Dubai", country: "UAE", lat: 25.2048, lon: 55.2708}
+  ]
+
+  def generate_points(count \\ 30) do
+    sources = ["IP Geolocation", "DNS Resolution", "CDN Mapping", "Traceroute", "WHOIS"]
+    Enum.map(1..count, fn i ->
+      base = Enum.random(@cities)
+      %{
+        id: "GEO-#{String.pad_leading("#{i}", 4, "0")}",
+        latitude: base.lat + (:rand.uniform(200) - 100) / 100,
+        longitude: base.lon + (:rand.uniform(200) - 100) / 100,
+        city: base.city, country: base.country,
+        source: Enum.random(sources),
+        confidence: 60 + :rand.uniform(40),
+        ip: "#{:rand.uniform(223)}.#{:rand.uniform(255)}.#{:rand.uniform(255)}.#{:rand.uniform(255)}",
+        asn: "AS#{10000 + :rand.uniform(50000)}",
+        isp: Enum.random(["Cloudflare", "AWS", "Google Cloud", "OVH", "Hetzner", "DigitalOcean"])
+      }
+    end)
+  end
+end
+
+Kino.listen(run_geolocation, fn _event ->
+  Kino.Frame.render(geo_status, Kino.Markdown.new("**ANALYZING** geolocation data..."))
+
+  points = GeoSimulator.generate_points(40)
+
+  Enum.each(points, fn p ->
+    Kino.VegaLite.push(geo_chart, %{latitude: p.latitude, longitude: p.longitude, confidence: p.confidence, source: p.source})
+    Process.sleep(50)
+  end)
+
+  country_data = points |> Enum.group_by(& &1.country) |> Enum.map(fn {c, pts} -> %{country: c, count: length(pts)} end) |> Enum.sort_by(& &1.count, :desc)
+  Enum.each(country_data, &Kino.VegaLite.push(country_chart, &1))
+
+  Kino.Frame.render(geo_status, Kino.Markdown.new("**COMPLETE** - #{length(points)} locations mapped across #{length(country_data)} countries"))
+  Kino.Frame.render(geo_results, Kino.Layout.stack([
+    Kino.Markdown.new("### Geolocation Results"),
+    Kino.DataTable.new(points, name: "Geolocated Targets")
+  ]))
+end)
+
+Kino.listen(export_kml, fn _event ->
+  Kino.Frame.render(geo_status, Kino.Markdown.new("**EXPORTED** - geo_intel_#{DateTime.utc_now() |> DateTime.to_unix()}.kml"))
+end)
+
+:ok
+```
+
+## Related Resources
+
+- [OSINT Command Center](01_osint_command_center.livemd) | [Domain Intelligence Hub](03_domain_intelligence_hub.livemd)
+- **Academy**: Geolocation Analysis | IP Intelligence Techniques
+- **Glossary**: Geolocation, ASN, IP Geolocation, EXIF, KML
+
+---
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

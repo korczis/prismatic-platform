@@ -1,0 +1,58 @@
+# Integration Health Monitor
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: API & Integration | **Difficulty**: Expert
+**Use Case**: Monitor health of all integration points and external dependencies | **Estimated Time**: 30-35 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+```elixir
+check = Kino.Control.button("Health Check All Integrations")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+health_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Integration Health Status",
+  "width" => 600, "height" => 300,
+  "mark" => %{"type" => "bar"},
+  "encoding" => %{
+    "x" => %{"field" => "integration", "type" => "nominal", "sort" => "-y"},
+    "y" => %{"field" => "uptime_pct", "type" => "quantitative", "scale" => %{"domain" => [90, 100]}},
+    "color" => %{"condition" => %{"test" => "datum.uptime_pct >= 99.9", "value" => "#10B981"}, "value" => "#F59E0B"}
+  }
+})
+
+Kino.Layout.grid([[check], [status], [health_chart], [results_frame]], columns: 1)
+```
+
+```elixir
+Kino.listen(check, fn _event ->
+  integrations = [
+    %{integration: "PostgreSQL", type: "database", uptime_pct: 99.95 + :rand.uniform(5) / 100, latency_ms: 2 + :rand.uniform(5), status: "healthy"},
+    %{integration: "ETS", type: "cache", uptime_pct: 100.0, latency_ms: 0.1, status: "healthy"},
+    %{integration: "Meilisearch", type: "search", uptime_pct: 99.8 + :rand.uniform(20) / 100, latency_ms: 5 + :rand.uniform(10), status: "healthy"},
+    %{integration: "KuzuDB", type: "graph", uptime_pct: 99.7 + :rand.uniform(30) / 100, latency_ms: 8 + :rand.uniform(15), status: "healthy"},
+    %{integration: "Ollama", type: "ai", uptime_pct: 98.5 + :rand.uniform(150) / 100, latency_ms: 500 + :rand.uniform(2000), status: "degraded"},
+    %{integration: "GitLab API", type: "external", uptime_pct: 99.9 + :rand.uniform(10) / 100, latency_ms: 50 + :rand.uniform(100), status: "healthy"},
+    %{integration: "GitHub API", type: "external", uptime_pct: 99.9 + :rand.uniform(10) / 100, latency_ms: 40 + :rand.uniform(80), status: "healthy"},
+    %{integration: "PubSub", type: "messaging", uptime_pct: 100.0, latency_ms: 0.05, status: "healthy"},
+    %{integration: "Fly.io", type: "hosting", uptime_pct: 99.95 + :rand.uniform(5) / 100, latency_ms: 15 + :rand.uniform(30), status: "healthy"}
+  ]
+
+  Enum.each(integrations, &Kino.VegaLite.push(health_chart, &1))
+  healthy = Enum.count(integrations, & &1.status == "healthy")
+  Kino.Frame.render(status, Kino.Markdown.new("**#{healthy}/#{length(integrations)} healthy** | #{length(integrations) - healthy} degraded"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new(integrations, name: "Integration Health"))
+end)
+:ok
+```
+
+## Related Resources
+- [API Gateway Explorer](01_api_gateway_explorer.livemd) | [Telemetry Dashboard](../performance_monitoring/01_telemetry_dashboard.livemd)
+- **Glossary**: Health Check, Uptime, SLA, Integration, Monitoring
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

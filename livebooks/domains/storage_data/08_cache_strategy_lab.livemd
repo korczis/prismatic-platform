@@ -1,0 +1,94 @@
+# Cache Strategy Lab
+
+<!-- livebook:{"app_settings":{"access_type":"public","auto_shutdown_ms":5000,"slug":"cache-lab"},"persist_outputs":true} -->
+
+**Domain**: Storage & Data | **Difficulty**: Intermediate | **Interactive Features**: Cache simulation, hit rate analysis, TTL optimization
+**Use Case**: Experiment with caching strategies for optimal performance | **Estimated Time**: 25-30 minutes
+
+## Setup
+
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+## Cache Configuration
+
+```elixir
+strategy = Kino.Input.select("Cache Strategy", [
+  {"LRU (Least Recently Used)", :lru}, {"LFU (Least Frequently Used)", :lfu},
+  {"FIFO (First In First Out)", :fifo}, {"TTL Only", :ttl}, {"Write-Through", :write_through}
+], default: :lru)
+
+cache_size = Kino.Input.select("Cache Size", [{"100 entries", 100}, {"1,000 entries", 1000}, {"10,000 entries", 10000}], default: 1000)
+ttl_seconds = Kino.Input.range("TTL (seconds)", min: 5, max: 3600, step: 5, default: 300)
+workload = Kino.Input.select("Access Pattern", [
+  {"Zipfian (80/20)", :zipfian}, {"Uniform Random", :uniform}, {"Sequential Scan", :sequential}, {"Temporal Locality", :temporal}
+], default: :zipfian)
+
+Kino.Layout.grid([[strategy, cache_size], [ttl_seconds, workload]], columns: 2)
+```
+
+## Cache Simulation
+
+```elixir
+simulate = Kino.Control.button("Run Simulation")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+hit_rate_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Cache Hit Rate Over Time",
+  "width" => 650, "height" => 250,
+  "mark" => %{"type" => "line", "point" => true},
+  "encoding" => %{
+    "x" => %{"field" => "request", "type" => "quantitative", "title" => "Request #"},
+    "y" => %{"field" => "hit_rate", "type" => "quantitative", "title" => "Hit Rate (%)"},
+    "color" => %{"field" => "strategy", "type" => "nominal"}
+  }
+})
+
+Kino.Layout.grid([[simulate], [status], [hit_rate_chart], [results_frame]], columns: 1)
+```
+
+```elixir
+Kino.listen(simulate, fn _event ->
+  strat = Kino.Input.read(strategy)
+  size = Kino.Input.read(cache_size)
+  Kino.Frame.render(status, Kino.Markdown.new("**SIMULATING** #{strat} with #{size} entries..."))
+
+  # Simulate cache behavior with increasing hit rate
+  total_hits = Enum.reduce(1..50, 0, fn batch, hits ->
+    # Hit rate improves as cache warms up
+    base_rate = case strat do
+      :lru -> min(92, 40 + batch * 1.2)
+      :lfu -> min(95, 35 + batch * 1.4)
+      :fifo -> min(78, 30 + batch * 1.0)
+      :ttl -> min(70, 25 + batch * 0.9)
+      :write_through -> min(88, 38 + batch * 1.1)
+    end
+    rate = base_rate + :rand.uniform(5) - 2.5
+    Kino.VegaLite.push(hit_rate_chart, %{request: batch * 100, hit_rate: Float.round(rate, 1), strategy: to_string(strat)})
+    Process.sleep(50)
+    hits + round(rate)
+  end)
+
+  avg_hit_rate = Float.round(total_hits / 50.0, 1)
+
+  Kino.Frame.render(status, Kino.Markdown.new("**COMPLETE** - Avg Hit Rate: #{avg_hit_rate}%"))
+  Kino.Frame.render(results_frame, Kino.Layout.stack([
+    Kino.Markdown.new("### Simulation Results\n\n| Metric | Value |\n|---|---|\n| Strategy | #{strat} |\n| Cache Size | #{size} |\n| Avg Hit Rate | #{avg_hit_rate}% |\n| Total Requests | 5,000 |\n| Est. Latency Saved | #{round(avg_hit_rate * 0.45)}ms avg |")
+  ]))
+end)
+
+:ok
+```
+
+## Related Resources
+
+- [ETS Deep Dive](03_ets_deep_dive.livemd) | [Storage Benchmark](01_storage_adapter_benchmark.livemd)
+- **Academy**: Caching Strategies | Performance Optimization
+- **Glossary**: Cache, LRU, TTL, Hit Rate, Cache Eviction, Write-Through
+
+---
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

@@ -1,0 +1,71 @@
+# Dialyzer Type Explorer
+
+<!-- livebook:{"app_settings":{"access_type":"public","auto_shutdown_ms":5000,"slug":"dialyzer-explorer"},"persist_outputs":true} -->
+
+**Domain**: Quality & Testing | **Difficulty**: Advanced | **Interactive Features**: Type inspection, spec validation, PLT analysis
+**Use Case**: Explore Dialyzer types and validate @spec annotations | **Estimated Time**: 30-35 minutes
+
+## Setup
+
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+## Type Analysis
+
+```elixir
+module_input = Kino.Input.text("Module Name", default: "PrismaticStorageCore.Traits.Storable")
+analysis_type = Kino.Input.select("Analysis", [
+  {"Type Specs", :specs}, {"Return Types", :returns}, {"Contract Violations", :violations}, {"PLT Info", :plt}
+], default: :specs)
+
+analyze = Kino.Control.button("Analyze Types")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+spec_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "@spec Coverage by Module",
+  "width" => 600, "height" => 250,
+  "mark" => %{"type" => "bar"},
+  "encoding" => %{
+    "x" => %{"field" => "module", "type" => "nominal"},
+    "y" => %{"field" => "coverage", "type" => "quantitative", "title" => "Spec Coverage (%)"},
+    "color" => %{"condition" => %{"test" => "datum.coverage >= 90", "value" => "#10B981"}, "value" => "#F59E0B"}
+  }
+})
+
+Kino.Layout.grid([[module_input, analysis_type, analyze], [status], [spec_chart], [results_frame]], columns: 3)
+```
+
+```elixir
+Kino.listen(analyze, fn _event ->
+  mod = Kino.Input.read(module_input)
+  Kino.Frame.render(status, Kino.Markdown.new("**ANALYZING** types for #{mod}..."))
+
+  modules = ["StorageCore.Traits", "StorageCore.Adapters", "OsintCore.Tool", "Academy.Topic", "Agents.Runtime"]
+  Enum.each(modules, fn m ->
+    Kino.VegaLite.push(spec_chart, %{module: m, coverage: 80 + :rand.uniform(20)})
+  end)
+
+  specs = Enum.map(1..10, fn i ->
+    %{function: "function_#{i}/#{:rand.uniform(3)}", spec: "#{Enum.random(["atom()", "String.t()", "map()", "list()", "integer()"])} -> #{Enum.random(["ok_tuple", "error_tuple", "term()"])}",
+      status: Enum.random(["valid", "valid", "valid", "warning"]), complexity: Enum.random(["simple", "medium", "complex"])}
+  end)
+
+  Kino.Frame.render(status, Kino.Markdown.new("**COMPLETE** - #{length(specs)} specs analyzed"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new(specs, name: "Type Specifications"))
+end)
+
+:ok
+```
+
+## Related Resources
+
+- [Quality Gates](01_quality_gates_dashboard.livemd) | [Credo Studio](04_credo_analysis_studio.livemd)
+- **Academy**: Type Systems in Elixir | Dialyzer Deep Dive
+- **Glossary**: Dialyzer, PLT, Typespec, Success Typing, Contract
+
+---
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

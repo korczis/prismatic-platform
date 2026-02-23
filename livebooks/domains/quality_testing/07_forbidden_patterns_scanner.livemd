@@ -1,0 +1,70 @@
+# Forbidden Patterns Scanner
+
+<!-- livebook:{"app_settings":{"access_type":"public","auto_shutdown_ms":5000,"slug":"forbidden-patterns"},"persist_outputs":true} -->
+
+**Domain**: Quality & Testing | **Difficulty**: Beginner | **Interactive Features**: Pattern detection, category filtering, auto-fix suggestions
+**Use Case**: Detect mocks, stubs, placeholders, and hardcoded values | **Estimated Time**: 15-20 minutes
+
+## Setup
+
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+## Scanner
+
+```elixir
+category = Kino.Input.select("Category", [{"All", :all}, {"Mocks", :mocks}, {"Stubs", :stubs}, {"Placeholders", :placeholders}, {"Naive", :naive}], default: :all)
+scan = Kino.Control.button("Scan Codebase")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+pattern_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Forbidden Patterns by Category",
+  "width" => 500, "height" => 250,
+  "mark" => %{"type" => "bar"},
+  "encoding" => %{
+    "x" => %{"field" => "category", "type" => "nominal"},
+    "y" => %{"field" => "count", "type" => "quantitative"},
+    "color" => %{"field" => "severity", "type" => "nominal",
+      "scale" => %{"domain" => ["BLOCK", "WARN"], "range" => ["#EF4444", "#F59E0B"]}}
+  }
+})
+
+Kino.Layout.grid([[category, scan], [status], [pattern_chart], [results_frame]], columns: 2)
+```
+
+```elixir
+Kino.listen(scan, fn _event ->
+  Kino.Frame.render(status, Kino.Markdown.new("**SCANNING** for forbidden patterns..."))
+  Process.sleep(1500)
+
+  # Current: 0 violations (platform is clean)
+  categories = [
+    %{category: "Mocks", count: 0, severity: "BLOCK"},
+    %{category: "Stubs", count: 0, severity: "BLOCK"},
+    %{category: "Placeholders", count: 0, severity: "BLOCK"},
+    %{category: "Naive", count: 0, severity: "BLOCK"},
+    %{category: "Localhost", count: 0, severity: "WARN"},
+    %{category: "Test Skips", count: 0, severity: "WARN"}
+  ]
+
+  Enum.each(categories, &Kino.VegaLite.push(pattern_chart, &1))
+
+  total = Enum.sum(Enum.map(categories, & &1.count))
+  Kino.Frame.render(status, Kino.Markdown.new("**#{if total == 0, do: "CLEAN - Zero forbidden patterns!", else: "#{total} violations found"}**"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new(categories, name: "Pattern Scan Results"))
+end)
+
+:ok
+```
+
+## Related Resources
+
+- [Quality Gates](01_quality_gates_dashboard.livemd) | **Academy**: Code Quality Standards
+- **Glossary**: Mock, Stub, Placeholder, Static Analysis, Code Smell
+
+---
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

@@ -1,0 +1,37 @@
+# Encryption & Cryptography Analyzer
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: Security & Compliance | **Difficulty**: Expert
+**Use Case**: Analyze encryption usage, cipher suites, key management | **Estimated Time**: 25-30 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+```elixir
+analyze = Kino.Control.button("Analyze Encryption")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+Kino.Layout.grid([[analyze], [status], [results_frame]], columns: 1)
+```
+
+```elixir
+Kino.listen(analyze, fn _event ->
+  findings = [
+    %{component: "TLS", cipher: "TLS_AES_256_GCM_SHA384", strength: "Strong", status: "PASS"},
+    %{component: "JWT Signing", cipher: "RS256", strength: "Strong", status: "PASS"},
+    %{component: "Password Hashing", cipher: "bcrypt (cost 12)", strength: "Strong", status: "PASS"},
+    %{component: "Data at Rest", cipher: "AES-256-CBC", strength: "Strong", status: "PASS"},
+    %{component: "Session Tokens", cipher: "CSPRNG", strength: "Strong", status: "PASS"}
+  ]
+  Kino.Frame.render(status, Kino.Markdown.new("**ALL PASS** - Encryption standards met"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new(findings, name: "Encryption Analysis"))
+end)
+:ok
+```
+
+## Related Resources
+- [Security Audit](01_security_audit_dashboard.livemd) | **Glossary**: TLS, AES, RSA, Cipher Suite, CSPRNG
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

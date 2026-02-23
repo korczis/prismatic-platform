@@ -1,0 +1,92 @@
+# Time Series Analyzer
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: Data Analysis & Visualization | **Difficulty**: Advanced
+**Use Case**: Analyze time series data with trend detection and anomaly identification | **Estimated Time**: 30-35 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+```elixir
+metric = Kino.Input.select("Metric", [
+  {"Request Rate", :request_rate}, {"Error Rate", :error_rate},
+  {"Memory Usage", :memory}, {"Agent Activity", :agent_activity}
+], default: :request_rate)
+window = Kino.Input.select("Time Window", [{"1 Hour", :hour}, {"6 Hours", :six_hours}, {"24 Hours", :day}, {"7 Days", :week}], default: :day)
+analyze = Kino.Control.button("Analyze Time Series")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+ts_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Time Series with Trend",
+  "width" => 700, "height" => 300,
+  "layer" => [
+    %{"mark" => %{"type" => "line", "color" => "#6366F1"}, "encoding" => %{
+      "x" => %{"field" => "t", "type" => "quantitative", "title" => "Time"},
+      "y" => %{"field" => "value", "type" => "quantitative"}
+    }},
+    %{"mark" => %{"type" => "point", "color" => "#EF4444", "size" => 100}, "encoding" => %{
+      "x" => %{"field" => "t", "type" => "quantitative"},
+      "y" => %{"field" => "anomaly", "type" => "quantitative"}
+    }}
+  ]
+})
+
+Kino.Layout.grid([[metric, window], [analyze], [status], [ts_chart], [results_frame]], columns: 2)
+```
+
+```elixir
+Kino.listen(analyze, fn _event ->
+  m = Kino.Input.read(metric)
+  w = Kino.Input.read(window)
+
+  points = case w do
+    :hour -> 60
+    :six_hours -> 72
+    :day -> 96
+    :week -> 168
+  end
+
+  base = case m do
+    :request_rate -> 100
+    :error_rate -> 5
+    :memory -> 2048
+    :agent_activity -> 50
+  end
+
+  data = Enum.map(1..points, fn t ->
+    trend = base + t * 0.5
+    noise = (:rand.uniform() - 0.5) * base * 0.3
+    value = trend + noise
+    anomaly = if :rand.uniform(20) == 1, do: value * 1.5, else: nil
+    %{t: t, value: Float.round(value, 1), anomaly: anomaly}
+  end)
+
+  Enum.each(data, &Kino.VegaLite.push(ts_chart, &1))
+
+  anomaly_count = Enum.count(data, & &1.anomaly != nil)
+  values = Enum.map(data, & &1.value)
+  avg = Enum.sum(values) / length(values)
+  trend_direction = if List.last(values) > List.first(values), do: "RISING", else: "FALLING"
+
+  Kino.Frame.render(status, Kino.Markdown.new("**#{m}** (#{w}) | Trend: #{trend_direction} | #{anomaly_count} anomalies | Avg: #{Float.round(avg, 1)}"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new([
+    %{stat: "Points", value: points},
+    %{stat: "Mean", value: Float.round(avg, 2)},
+    %{stat: "Min", value: Float.round(Enum.min(values), 2)},
+    %{stat: "Max", value: Float.round(Enum.max(values), 2)},
+    %{stat: "Trend", value: trend_direction},
+    %{stat: "Anomalies", value: anomaly_count}
+  ], name: "Analysis Summary"))
+end)
+:ok
+```
+
+## Related Resources
+- [Anomaly Detector](05_anomaly_detector.livemd) | [Statistical Analysis Studio](01_statistical_analysis_studio.livemd)
+- **Glossary**: Time Series, Trend, Anomaly, Moving Average, Seasonality
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

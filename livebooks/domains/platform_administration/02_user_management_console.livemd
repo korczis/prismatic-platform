@@ -1,0 +1,60 @@
+# User Management Console
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: Platform Administration | **Difficulty**: Intermediate
+**Use Case**: Manage platform users, roles, and permissions | **Estimated Time**: 20-25 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+```elixir
+action = Kino.Input.select("Action", [
+  {"List Users", :list}, {"Role Distribution", :roles}, {"Activity Report", :activity}, {"Permission Matrix", :permissions}
+], default: :list)
+execute = Kino.Control.button("Execute")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+role_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "User Role Distribution",
+  "width" => 500, "height" => 250,
+  "mark" => %{"type" => "arc", "innerRadius" => 50},
+  "encoding" => %{
+    "theta" => %{"field" => "count", "type" => "quantitative"},
+    "color" => %{"field" => "role", "type" => "nominal", "scale" => %{"scheme" => "category10"}}
+  }
+})
+
+Kino.Layout.grid([[action, execute], [status], [role_chart], [results_frame]], columns: 2)
+```
+
+```elixir
+Kino.listen(execute, fn _event ->
+  act = Kino.Input.read(action)
+
+  users = [
+    %{user: "admin@prismatic.io", role: "admin", active: true, last_login: "2026-02-23 14:30", sessions: 45},
+    %{user: "analyst1@prismatic.io", role: "analyst", active: true, last_login: "2026-02-23 12:15", sessions: 128},
+    %{user: "analyst2@prismatic.io", role: "analyst", active: true, last_login: "2026-02-22 18:00", sessions: 95},
+    %{user: "viewer@prismatic.io", role: "viewer", active: true, last_login: "2026-02-23 09:00", sessions: 22},
+    %{user: "api-svc@prismatic.io", role: "service", active: true, last_login: "2026-02-23 14:35", sessions: 10500},
+    %{user: "dev@prismatic.io", role: "developer", active: false, last_login: "2026-02-10 11:00", sessions: 67}
+  ]
+
+  roles = users |> Enum.frequencies_by(& &1.role) |> Enum.map(fn {role, count} -> %{role: role, count: count} end)
+  Enum.each(roles, &Kino.VegaLite.push(role_chart, &1))
+
+  active = Enum.count(users, & &1.active)
+  Kino.Frame.render(status, Kino.Markdown.new("**#{length(users)} users** | #{active} active | #{length(roles)} roles"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new(users, name: "User Registry"))
+end)
+:ok
+```
+
+## Related Resources
+- [RBAC Policy Editor](../security_compliance/06_rbac_policy_editor.livemd) | **Glossary**: RBAC, User, Role, Permission, Session
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

@@ -1,0 +1,110 @@
+# KuzuDB Graph Database Explorer
+
+<!-- livebook:{"app_settings":{"access_type":"public","auto_shutdown_ms":5000,"slug":"kuzudb-explorer"},"persist_outputs":true} -->
+
+**Domain**: Storage & Data | **Difficulty**: Advanced | **Interactive Features**: Graph queries, traversal visualization, relationship mapping
+**Use Case**: Explore graph relationships and run Cypher queries against KuzuDB | **Estimated Time**: 30-40 minutes
+
+## Setup
+
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+## Graph Query Builder
+
+```elixir
+query_template = Kino.Input.select("Query Template", [
+  {"Find Entity Relationships", :relationships}, {"Shortest Path", :shortest_path},
+  {"Neighborhood (2-hop)", :neighborhood}, {"Pattern Match", :pattern}, {"Custom Cypher", :custom}
+], default: :relationships)
+
+entity_id = Kino.Input.text("Start Entity", default: "entity-001")
+max_depth = Kino.Input.range("Max Traversal Depth", min: 1, max: 5, step: 1, default: 2)
+relationship_type = Kino.Input.select("Relationship Filter", [
+  {"All", :all}, {"OWNS", :owns}, {"WORKS_FOR", :works_for}, {"RELATED_TO", :related_to}, {"CONNECTED", :connected}
+], default: :all)
+
+Kino.Layout.grid([[query_template, entity_id], [max_depth, relationship_type]], columns: 2)
+```
+
+## Graph Exploration
+
+```elixir
+run_query = Kino.Control.button("Execute Graph Query")
+visualize = Kino.Control.button("Visualize Graph")
+
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+# Node-link visualization
+graph_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Entity Relationship Graph",
+  "width" => 650, "height" => 350,
+  "mark" => %{"type" => "circle", "opacity" => 0.8},
+  "encoding" => %{
+    "x" => %{"field" => "x", "type" => "quantitative", "axis" => nil},
+    "y" => %{"field" => "y", "type" => "quantitative", "axis" => nil},
+    "size" => %{"field" => "connections", "type" => "quantitative", "scale" => %{"range" => [50, 500]}},
+    "color" => %{"field" => "type", "type" => "nominal"}
+  }
+})
+
+degree_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Node Degree Distribution",
+  "width" => 400, "height" => 200,
+  "mark" => %{"type" => "bar", "color" => "#8B5CF6"},
+  "encoding" => %{
+    "x" => %{"field" => "degree", "bin" => %{"maxbins" => 15}, "type" => "quantitative"},
+    "y" => %{"aggregate" => "count", "type" => "quantitative"}
+  }
+})
+
+Kino.Layout.grid([[run_query, visualize], [status], [graph_chart, degree_chart], [results_frame]], columns: 2)
+```
+
+```elixir
+Kino.listen(run_query, fn _event ->
+  depth = Kino.Input.read(max_depth)
+  Kino.Frame.render(status, Kino.Markdown.new("**TRAVERSING** graph (depth: #{depth})..."))
+
+  node_types = ["Person", "Company", "Address", "Account", "Document"]
+  rel_types = ["OWNS", "WORKS_FOR", "RELATED_TO", "CONNECTED", "RESIDES_AT"]
+
+  nodes = Enum.map(1..30, fn i ->
+    %{id: "n-#{i}", label: "#{Enum.random(node_types)}_#{i}", type: Enum.random(node_types),
+      x: :rand.uniform(100), y: :rand.uniform(100), connections: :rand.uniform(8),
+      degree: :rand.uniform(12)}
+  end)
+
+  edges = Enum.map(1..45, fn i ->
+    %{id: "e-#{i}", source: "n-#{:rand.uniform(30)}", target: "n-#{:rand.uniform(30)}",
+      type: Enum.random(rel_types), weight: :rand.uniform(10) / 10}
+  end)
+
+  Enum.each(nodes, fn n ->
+    Kino.VegaLite.push(graph_chart, n)
+    Kino.VegaLite.push(degree_chart, %{degree: n.degree})
+  end)
+
+  Kino.Frame.render(status, Kino.Markdown.new("**COMPLETE** - #{length(nodes)} nodes, #{length(edges)} edges"))
+  Kino.Frame.render(results_frame, Kino.Layout.stack([
+    Kino.Markdown.new("### Graph Nodes"), Kino.DataTable.new(nodes, name: "Nodes"),
+    Kino.Markdown.new("### Relationships"), Kino.DataTable.new(Enum.take(edges, 20), name: "Edges")
+  ]))
+end)
+
+:ok
+```
+
+## Related Resources
+
+- [Storage Benchmark](01_storage_adapter_benchmark.livemd) | [Query Studio](02_multi_adapter_query_studio.livemd)
+- **Academy**: Graph Database Fundamentals | Cypher Query Language
+- **Glossary**: Graph Database, Cypher, Node, Edge, Traversal, Shortest Path
+
+---
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

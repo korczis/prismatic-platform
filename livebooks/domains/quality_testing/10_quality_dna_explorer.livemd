@@ -1,0 +1,67 @@
+# Quality DNA Explorer
+
+<!-- livebook:{"app_settings":{"access_type":"public","auto_shutdown_ms":5000,"slug":"quality-dna"},"persist_outputs":true} -->
+
+**Domain**: Quality & Testing | **Difficulty**: Beginner | **Interactive Features**: DNA state visualization, cross-session continuity, floor guardian status
+**Use Case**: Explore Quality DNA cross-session continuity system | **Estimated Time**: 15-20 minutes
+
+## Setup
+
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+## Quality DNA Dashboard
+
+```elixir
+load_dna = Kino.Control.button("Load Quality DNA")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+dna_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Quality Score History",
+  "width" => 650, "height" => 250,
+  "mark" => %{"type" => "line", "point" => true, "color" => "#10B981"},
+  "encoding" => %{
+    "x" => %{"field" => "session", "type" => "ordinal", "title" => "Session"},
+    "y" => %{"field" => "score", "type" => "quantitative", "scale" => %{"domain" => [90, 100]}}
+  }
+})
+
+Kino.Layout.grid([[load_dna], [status], [dna_chart], [results_frame]], columns: 1)
+```
+
+```elixir
+Kino.listen(load_dna, fn _event ->
+  Kino.Frame.render(status, Kino.Markdown.new("**LOADING** Quality DNA state..."))
+
+  # Simulate DNA history - always trending toward 100
+  Enum.each(1..20, fn session ->
+    score = min(100, 92 + session * 0.4 + :rand.uniform(3) / 10)
+    Kino.VegaLite.push(dna_chart, %{session: "S#{session}", score: Float.round(score, 1)})
+  end)
+
+  dna_state = %{
+    current_score: 100, domains_perfect: 13, domains_total: 13,
+    qdp_remaining: 0, floor_guardian: "OPTIMAL",
+    enforcement_level: "100-99%: OPTIMAL (monitor only)",
+    last_updated: DateTime.utc_now() |> DateTime.to_iso8601(),
+    risk_patterns: ["length() > 0 anti-patterns", "Process.sleep detection", "unsafe map access"]
+  }
+
+  Kino.Frame.render(status, Kino.Markdown.new("**Quality DNA: #{dna_state.current_score}/100 PERFECT** | #{dna_state.domains_perfect}/#{dna_state.domains_total} domains"))
+  Kino.Frame.render(results_frame, Kino.Tree.new(dna_state))
+end)
+
+:ok
+```
+
+## Related Resources
+
+- [Quality Gates](01_quality_gates_dashboard.livemd) | **Academy**: Quality Engineering | Continuous Quality
+- **Glossary**: Quality DNA, Quality Floor, QDP, Cross-Session Continuity
+
+---
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

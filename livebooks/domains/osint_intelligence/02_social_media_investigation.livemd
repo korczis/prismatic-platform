@@ -1,0 +1,833 @@
+# Social Media Investigation - Person Intelligence
+
+## Section
+
+**Domain**: OSINT & Intelligence | **Difficulty**: Intermediate | **Interactive Features**: Profile analysis, network mapping
+**Use Case**: Person investigation through social media analysis | **Estimated Time**: 30-45 minutes
+**Author**: Generated from Prismatic Platform | **Created**: 2026-02-23
+
+This specialized social media investigation notebook provides comprehensive person intelligence gathering across multiple social media platforms with advanced network analysis and behavioral profiling capabilities.
+
+## Setup & Dependencies
+
+```elixir
+Mix.install([
+  {:kino, "~> 0.12"},
+  {:kino_vega_lite, "~> 0.1"},
+  {:kino_maplibre, "~> 0.1"},
+  {:jason, "~> 1.4"},
+  {:tesla, "~> 1.7"},
+  {:graph, "~> 1.0"},
+  {:statistics, "~> 0.6"}
+])
+```
+
+## Connect to Prismatic Platform
+
+```elixir
+# Connect to distributed Prismatic node
+prismatic_node = :"prismatic@127.0.0.1"
+connected? = Node.connect(prismatic_node)
+
+platform_status =
+  if connected? do
+    social_tools = :rpc.call(prismatic_node, PrismaticOsintCore.ToolRegistry, :list_tools_by_category, [:social])
+    %{
+      status: "✅ CONNECTED",
+      social_tools_available: length(social_tools || []),
+      platform_version: :rpc.call(prismatic_node, System, :version, [])
+    }
+  else
+    %{status: "❌ USING MOCK DATA", message: "Demo mode with synthetic data"}
+  end
+
+Kino.Tree.new(platform_status)
+```
+
+## Target Person Configuration
+
+```elixir
+import Kino
+
+# Target Person Details
+target_name = Kino.Input.text("Target Full Name",
+  default: "John Smith",
+  placeholder: "Enter full name")
+
+target_username = Kino.Input.text("Known Username/Handle",
+  default: "",
+  placeholder: "Optional: @username or handle")
+
+target_email = Kino.Input.text("Email Address",
+  default: "",
+  placeholder: "Optional: email@domain.com")
+
+target_location = Kino.Input.text("Known Location",
+  default: "",
+  placeholder: "Optional: City, Country")
+
+# Investigation Parameters
+investigation_depth = Kino.Input.select("Investigation Depth", [
+  {"Basic Profile Lookup", :basic},
+  {"Extended Social Presence", :extended},
+  {"Deep Network Analysis", :deep},
+  {"Comprehensive Intelligence", :comprehensive}
+], default: :extended)
+
+time_window = Kino.Input.select("Time Window", [
+  {"Last 30 days", 30},
+  {"Last 90 days", 90},
+  {"Last 6 months", 180},
+  {"Last year", 365},
+  {"All available data", 9999}
+], default: 180)
+
+# Analysis Focus
+analyze_connections = Kino.Input.checkbox("Analyze Social Connections", default: true)
+analyze_behavior = Kino.Input.checkbox("Behavioral Analysis", default: true)
+analyze_location = Kino.Input.checkbox("Geolocation Analysis", default: false)
+analyze_content = Kino.Input.checkbox("Content Analysis", default: true)
+
+# Privacy & Ethics
+ethical_bounds = Kino.Input.select("Ethical Boundaries", [
+  {"Public information only", :public_only},
+  {"Standard OSINT practice", :standard},
+  {"Extended research (with consent)", :extended_consent}
+], default: :public_only)
+
+Kino.render(
+  Kino.Layout.grid([
+    [target_name, target_username],
+    [target_email, target_location],
+    [investigation_depth, time_window],
+    [analyze_connections, analyze_behavior],
+    [analyze_location, analyze_content],
+    [ethical_bounds]
+  ], columns: 2)
+)
+
+:ok
+```
+
+## Social Media Platforms Scanner
+
+```elixir
+# Platform availability and coverage
+platforms_data = %{
+  "LinkedIn" => %{status: :active, coverage: 95, api_limit: 1000, confidence: 0.9},
+  "Twitter/X" => %{status: :active, coverage: 88, api_limit: 500, confidence: 0.85},
+  "Facebook" => %{status: :limited, coverage: 65, api_limit: 200, confidence: 0.7},
+  "Instagram" => %{status: :active, coverage: 82, api_limit: 300, confidence: 0.8},
+  "GitHub" => %{status: :active, coverage: 95, api_limit: 2000, confidence: 0.95},
+  "Reddit" => %{status: :active, coverage: 78, api_limit: 1000, confidence: 0.75},
+  "TikTok" => %{status: :limited, coverage: 45, api_limit: 100, confidence: 0.6},
+  "YouTube" => %{status: :active, coverage: 85, api_limit: 800, confidence: 0.8}
+}
+
+platform_selector = Kino.Input.select("Primary Platform Focus",
+  platforms_data |> Enum.map(fn {name, _data} -> {name, name} end),
+  default: "LinkedIn"
+)
+
+# Platform coverage visualization
+platform_chart_data = platforms_data
+|> Enum.map(fn {platform, data} ->
+  %{
+    platform: platform,
+    coverage: data.coverage,
+    confidence: data.confidence,
+    status: to_string(data.status),
+    api_limit: data.api_limit
+  }
+end)
+
+platform_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Social Media Platform Coverage & Confidence",
+  "width" => 600,
+  "height" => 400,
+  "mark" => %{"type" => "circle", "size" => 200},
+  "data" => %{"values" => platform_chart_data},
+  "encoding" => %{
+    "x" => %{"field" => "coverage", "type" => "quantitative", "title" => "Coverage %"},
+    "y" => %{"field" => "confidence", "type" => "quantitative", "title" => "Confidence Score"},
+    "color" => %{"field" => "status", "type" => "nominal", "title" => "API Status"},
+    "tooltip" => [
+      %{"field" => "platform", "type" => "nominal"},
+      %{"field" => "coverage", "type" => "quantitative"},
+      %{"field" => "confidence", "type" => "quantitative"},
+      %{"field" => "api_limit", "type" => "quantitative"}
+    ]
+  }
+})
+
+Kino.render(
+  Kino.Layout.stack([
+    Kino.Markdown.new("### 📱 Available Social Media Platforms"),
+    platform_chart,
+    platform_selector,
+    Kino.DataTable.new(platform_chart_data, name: "Platform Details")
+  ])
+)
+
+:ok
+```
+
+## Social Intelligence Collection
+
+```elixir
+# Investigation execution controls
+start_investigation = Kino.Control.button("🕵️ Start Social Investigation")
+pause_investigation = Kino.Control.button("⏸️ Pause Investigation")
+generate_profile = Kino.Control.button("👤 Generate Person Profile")
+
+investigation_progress = Kino.Frame.new()
+profiles_found = Kino.Frame.new()
+network_analysis = Kino.Frame.new()
+
+# Real-time progress tracking
+discovery_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Profile Discovery Progress",
+  "width" => 600,
+  "height" => 200,
+  "mark" => %{"type" => "area", "color" => "#8B5CF6"},
+  "encoding" => %{
+    "x" => %{"field" => "timestamp", "type" => "temporal", "title" => "Time"},
+    "y" => %{"field" => "profiles_found", "type" => "quantitative", "title" => "Profiles Discovered"}
+  }
+})
+
+Kino.render(
+  Kino.Layout.grid([
+    [start_investigation, pause_investigation, generate_profile],
+    [investigation_progress],
+    [discovery_chart],
+    [profiles_found],
+    [network_analysis]
+  ], columns: 3)
+)
+
+:ok
+```
+
+```elixir
+# Investigation execution logic
+investigation_state = Agent.start_fn(fn -> %{running: false, profiles: [], connections: []} end) |> elem(1)
+
+# Handle investigation start
+Kino.listen(start_investigation, fn _event ->
+  Agent.update(investigation_state, fn state -> %{state | running: true} end)
+
+  name = Kino.Input.read(target_name)
+  username = Kino.Input.read(target_username)
+  depth = Kino.Input.read(investigation_depth)
+
+  Kino.Frame.render(investigation_progress,
+    Kino.Markdown.new("🟡 **SOCIAL INVESTIGATION ACTIVE**\n\n" <>
+      "**Target**: #{name}\n" <>
+      "**Username**: #{if username != "", do: username, else: "Not provided"}\n" <>
+      "**Depth**: #{depth}\n" <>
+      "**Status**: Scanning platforms...")
+  )
+
+  # Start investigation task
+  Task.start(fn ->
+    simulate_social_investigation(name, username, depth, investigation_state,
+                                discovery_chart, profiles_found, network_analysis, investigation_progress)
+  end)
+end)
+
+# Handle investigation pause
+Kino.listen(pause_investigation, fn _event ->
+  Agent.update(investigation_state, fn state -> %{state | running: false} end)
+
+  Kino.Frame.render(investigation_progress,
+    Kino.Markdown.new("⏸️ **INVESTIGATION PAUSED**\n\nInvestigation paused by user request.")
+  )
+end)
+
+# Handle profile generation
+Kino.listen(generate_profile, fn _event ->
+  state = Agent.get(investigation_state, & &1)
+
+  if length(state.profiles) > 0 do
+    generate_person_profile(state.profiles, state.connections, profiles_found)
+  else
+    Kino.Frame.render(profiles_found,
+      Kino.Markdown.new("⚠️ **No profiles found yet**\n\nPlease run the investigation first.")
+    )
+  end
+end)
+
+defp simulate_social_investigation(name, username, depth, state_agent,
+                                  discovery_chart, profiles_frame, network_frame, progress_frame) do
+  platforms = ["LinkedIn", "Twitter/X", "GitHub", "Instagram", "Facebook", "Reddit"]
+  total_platforms = length(platforms)
+
+  platforms
+  |> Enum.with_index()
+  |> Enum.each(fn {platform, index} ->
+    state = Agent.get(state_agent, & &1)
+
+    if state.running do
+      # Simulate platform scanning
+      :timer.sleep(2000 + :rand.uniform(3000))  # 2-5 seconds per platform
+
+      # Generate mock profile discovery
+      profiles_found = simulate_platform_scan(platform, name, username, depth)
+
+      # Update state
+      Agent.update(state_agent, fn current_state ->
+        %{current_state |
+          profiles: current_state.profiles ++ profiles_found,
+          connections: current_state.connections ++ generate_connections(profiles_found)
+        }
+      end)
+
+      # Update progress chart
+      updated_state = Agent.get(state_agent, & &1)
+      timestamp = DateTime.utc_now() |> DateTime.to_iso8601()
+
+      Kino.VegaLite.push(discovery_chart, %{
+        timestamp: timestamp,
+        profiles_found: length(updated_state.profiles)
+      })
+
+      # Update progress status
+      progress = ((index + 1) / total_platforms) * 100
+
+      Kino.Frame.render(progress_frame,
+        Kino.Markdown.new("🟡 **SCANNING PLATFORMS**\n\n" <>
+          "**Progress**: #{Float.round(progress, 1)}% (#{index + 1}/#{total_platforms})\n" <>
+          "**Current Platform**: #{platform}\n" <>
+          "**Profiles Found**: #{length(updated_state.profiles)}\n" <>
+          "**Connections**: #{length(updated_state.connections)}")
+      )
+
+      # Update profiles display
+      if length(profiles_found) > 0 do
+        display_profiles = updated_state.profiles |> Enum.take(-5)  # Last 5 profiles
+
+        Kino.Frame.render(profiles_frame,
+          Kino.Layout.stack([
+            Kino.Markdown.new("### 👥 Discovered Profiles (#{length(updated_state.profiles)} total)"),
+            Kino.DataTable.new(display_profiles, name: "Recent Profile Discoveries")
+          ])
+        )
+      end
+    end
+  end)
+
+  # Complete investigation
+  final_state = Agent.get(state_agent, & &1)
+  if final_state.running do
+    Agent.update(state_agent, fn state -> %{state | running: false} end)
+
+    Kino.Frame.render(progress_frame,
+      Kino.Markdown.new("✅ **INVESTIGATION COMPLETED**\n\n" <>
+        "**Profiles Found**: #{length(final_state.profiles)}\n" <>
+        "**Connections**: #{length(final_state.connections)}\n" <>
+        "**Platforms Scanned**: #{total_platforms}\n" <>
+        "**Status**: Ready for analysis")
+    )
+
+    # Generate network analysis
+    if length(final_state.connections) > 0 do
+      generate_network_analysis(final_state.connections, network_frame)
+    end
+  end
+end
+
+defp simulate_platform_scan(platform, name, username, depth) do
+  # Simulate finding 0-3 profiles per platform
+  profile_count = case depth do
+    :basic -> :rand.uniform(2)
+    :extended -> :rand.uniform(3)
+    :deep -> 1 + :rand.uniform(3)
+    :comprehensive -> 1 + :rand.uniform(4)
+  end
+
+  if profile_count > 0 do
+    Enum.map(1..profile_count, fn i ->
+      confidence = 0.4 + (:rand.uniform(60) / 100)  # 0.4 to 1.0
+
+      %{
+        platform: platform,
+        profile_name: generate_profile_name(name, i),
+        username: generate_username(username, platform, i),
+        confidence: Float.round(confidence, 3),
+        followers: :rand.uniform(10000),
+        following: :rand.uniform(5000),
+        posts: :rand.uniform(1000),
+        verified: :rand.uniform(100) < 20,  # 20% chance of verified
+        created_date: generate_random_date(),
+        last_activity: generate_recent_date(),
+        profile_completeness: :rand.uniform(100),
+        matching_indicators: generate_matching_indicators(confidence)
+      }
+    end)
+  else
+    []
+  end
+end
+
+defp generate_profile_name(base_name, variant) do
+  variations = [base_name, "#{base_name}#{variant}", String.replace(base_name, " ", ""),
+                String.replace(base_name, " ", "."), "#{base_name} #{:rand.uniform(99)}"]
+  Enum.at(variations, rem(variant, length(variations)))
+end
+
+defp generate_username(base_username, platform, variant) do
+  if base_username != "" do
+    "#{base_username}#{if variant > 1, do: variant, else: ""}"
+  else
+    platform_prefixes = %{
+      "LinkedIn" => "linkedin_",
+      "Twitter/X" => "tw_",
+      "GitHub" => "gh_",
+      "Instagram" => "insta_",
+      "Facebook" => "fb_",
+      "Reddit" => "reddit_"
+    }
+
+    prefix = platform_prefixes[platform] || "user_"
+    "#{prefix}#{:rand.uniform(9999)}"
+  end
+end
+
+defp generate_random_date() do
+  days_ago = :rand.uniform(2000)  # Up to ~5.5 years ago
+  Date.utc_today() |> Date.add(-days_ago) |> Date.to_iso8601()
+end
+
+defp generate_recent_date() do
+  days_ago = :rand.uniform(30)  # Last 30 days
+  Date.utc_today() |> Date.add(-days_ago) |> Date.to_iso8601()
+end
+
+defp generate_matching_indicators(confidence) do
+  all_indicators = ["Name match", "Location match", "Email match", "Photo similarity",
+                   "Connection overlap", "Interest correlation", "Timeline consistency"]
+
+  indicator_count = round(confidence * length(all_indicators))
+  Enum.take_random(all_indicators, indicator_count) |> Enum.join(", ")
+end
+
+defp generate_connections(profiles) do
+  profiles
+  |> Enum.flat_map(fn profile ->
+    connection_count = :rand.uniform(5)  # 0-5 connections per profile
+
+    Enum.map(1..connection_count, fn _ ->
+      %{
+        source_platform: profile.platform,
+        source_profile: profile.profile_name,
+        connection_type: Enum.random(["Follows", "Friend", "Connection", "Mutual"]),
+        connection_name: "Connection_#{:rand.uniform(999)}",
+        strength: :rand.uniform(100) / 100,
+        verified: :rand.uniform(100) < 30
+      }
+    end)
+  end)
+end
+
+defp generate_person_profile(profiles, connections, output_frame) do
+  # Calculate aggregate statistics
+  total_followers = profiles |> Enum.sum(& &1.followers)
+  total_posts = profiles |> Enum.sum(& &1.posts)
+  avg_confidence = profiles |> Enum.map(& &1.confidence) |> Enum.sum() |> Kernel./(length(profiles)) |> Float.round(3)
+  platforms_active = profiles |> Enum.map(& &1.platform) |> Enum.uniq() |> length()
+
+  # Most recent activity
+  most_recent = profiles
+  |> Enum.max_by(& Date.from_iso8601!(&1.last_activity))
+
+  # Highest confidence profile
+  highest_confidence = profiles |> Enum.max_by(& &1.confidence)
+
+  profile_summary = %{
+    total_profiles: length(profiles),
+    platforms_active: platforms_active,
+    total_followers: total_followers,
+    total_posts: total_posts,
+    avg_confidence: avg_confidence,
+    verified_accounts: profiles |> Enum.count(& &1.verified),
+    total_connections: length(connections),
+    most_recent_activity: most_recent.last_activity,
+    highest_confidence_platform: highest_confidence.platform
+  }
+
+  Kino.Frame.render(output_frame,
+    Kino.Layout.stack([
+      Kino.Markdown.new("### 👤 Generated Person Profile"),
+      Kino.Tree.new(profile_summary),
+      Kino.Markdown.new("""
+      #### Intelligence Summary
+      - **Digital Footprint**: Active across #{platforms_active} social media platforms
+      - **Influence Level**: #{cond do
+        total_followers > 10000 -> "High (10K+ followers)"
+        total_followers > 1000 -> "Medium (1K+ followers)"
+        true -> "Standard (<1K followers)"
+      end}
+      - **Verification Status**: #{if profile_summary.verified_accounts > 0, do: "#{profile_summary.verified_accounts} verified accounts", else: "No verified accounts"}
+      - **Activity Level**: #{cond do
+        total_posts > 1000 -> "Very Active (1K+ posts)"
+        total_posts > 100 -> "Active (100+ posts)"
+        true -> "Moderate (<100 posts)"
+      end}
+      - **Profile Confidence**: #{avg_confidence} (#{cond do
+        avg_confidence > 0.8 -> "High confidence"
+        avg_confidence > 0.6 -> "Medium confidence"
+        true -> "Low confidence"
+      end})
+      """),
+      Kino.DataTable.new(profiles |> Enum.take(10), name: "Top Profile Matches")
+    ])
+  )
+end
+
+defp generate_network_analysis(connections, output_frame) do
+  # Analyze connection patterns
+  connection_types = connections
+  |> Enum.group_by(& &1.connection_type)
+  |> Enum.map(fn {type, conns} -> %{type: type, count: length(conns)} end)
+
+  avg_strength = connections
+  |> Enum.map(& &1.strength)
+  |> Enum.sum()
+  |> Kernel./(length(connections))
+  |> Float.round(3)
+
+  verified_connections = connections |> Enum.count(& &1.verified)
+
+  # Network visualization data
+  network_chart = Kino.VegaLite.new(%{
+    "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+    "title" => "Social Network Connection Types",
+    "mark" => %{"type" => "arc", "innerRadius" => 50},
+    "data" => %{"values" => connection_types},
+    "encoding" => %{
+      "theta" => %{"field" => "count", "type" => "quantitative"},
+      "color" => %{"field" => "type", "type" => "nominal"}
+    }
+  })
+
+  Kino.Frame.render(output_frame,
+    Kino.Layout.stack([
+      Kino.Markdown.new("### 🕸️ Social Network Analysis"),
+      Kino.Markdown.new("""
+      **Network Statistics**:
+      - Total Connections: #{length(connections)}
+      - Average Connection Strength: #{avg_strength}
+      - Verified Connections: #{verified_connections}
+      - Connection Diversity: #{length(connection_types)} different types
+      """),
+      network_chart,
+      Kino.DataTable.new(connection_types, name: "Connection Breakdown")
+    ])
+  )
+end
+
+:ok
+```
+
+## Behavioral Analysis Dashboard
+
+```elixir
+# Behavioral analysis controls
+analyze_posting_patterns = Kino.Control.button("📊 Analyze Posting Patterns")
+analyze_sentiment = Kino.Control.button("😊 Sentiment Analysis")
+analyze_interests = Kino.Control.button("🎯 Interest Analysis")
+behavioral_risk = Kino.Control.button("⚠️ Behavioral Risk Assessment")
+
+behavioral_results = Kino.Frame.new()
+
+# Sentiment over time chart
+sentiment_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Sentiment Analysis Over Time",
+  "width" => 600,
+  "height" => 300,
+  "mark" => %{"type" => "line", "point" => true},
+  "encoding" => %{
+    "x" => %{"field" => "date", "type" => "temporal", "title" => "Date"},
+    "y" => %{"field" => "sentiment", "type" => "quantitative", "title" => "Sentiment Score"},
+    "color" => %{"field" => "platform", "type" => "nominal", "title" => "Platform"}
+  }
+})
+
+Kino.render(
+  Kino.Layout.grid([
+    [analyze_posting_patterns, analyze_sentiment, analyze_interests, behavioral_risk],
+    [behavioral_results],
+    [sentiment_chart]
+  ], columns: 2)
+)
+
+# Behavioral analysis handlers
+Kino.listen(analyze_posting_patterns, fn _event ->
+  patterns = simulate_posting_patterns()
+
+  pattern_chart = Kino.VegaLite.new(%{
+    "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+    "title" => "Posting Patterns by Hour of Day",
+    "mark" => %{"type" => "bar", "color" => "#10B981"},
+    "data" => %{"values" => patterns},
+    "encoding" => %{
+      "x" => %{"field" => "hour", "type" => "ordinal", "title" => "Hour of Day"},
+      "y" => %{"field" => "posts", "type" => "quantitative", "title" => "Number of Posts"}
+    }
+  })
+
+  Kino.Frame.render(behavioral_results,
+    Kino.Layout.stack([
+      Kino.Markdown.new("### 📊 Posting Pattern Analysis"),
+      pattern_chart,
+      Kino.DataTable.new(patterns, name: "Hourly Posting Distribution"),
+      Kino.Markdown.new("""
+      **Pattern Insights**:
+      - Most active hours: #{patterns |> Enum.max_by(& &1.posts) |> Map.get(:hour)}:00
+      - Least active hours: #{patterns |> Enum.min_by(& &1.posts) |> Map.get(:hour)}:00
+      - Total daily posts: #{patterns |> Enum.sum(& &1.posts)}
+      - Peak activity pattern: #{if rem(Enum.max_by(patterns, & &1.posts).hour, 12) < 6, do: "Early morning", else: "Evening"}
+      """)
+    ])
+  )
+end)
+
+Kino.listen(analyze_sentiment, fn _event ->
+  sentiment_data = simulate_sentiment_analysis()
+
+  # Push sentiment data to chart
+  sentiment_data |> Enum.each(&Kino.VegaLite.push(sentiment_chart, &1))
+
+  avg_sentiment = sentiment_data |> Enum.map(& &1.sentiment) |> Enum.sum() |> Kernel./(length(sentiment_data)) |> Float.round(3)
+
+  Kino.Frame.render(behavioral_results,
+    Kino.Layout.stack([
+      Kino.Markdown.new("### 😊 Sentiment Analysis Results"),
+      Kino.Markdown.new("""
+      **Sentiment Summary**:
+      - Average Sentiment: #{avg_sentiment} #{cond do
+        avg_sentiment > 0.6 -> "(Positive)"
+        avg_sentiment > 0.3 -> "(Neutral)"
+        true -> "(Negative)"
+      end}
+      - Total Posts Analyzed: #{length(sentiment_data)}
+      - Sentiment Range: #{sentiment_data |> Enum.min_by(& &1.sentiment) |> Map.get(:sentiment)} to #{sentiment_data |> Enum.max_by(& &1.sentiment) |> Map.get(:sentiment)}
+      """),
+      Kino.DataTable.new(sentiment_data |> Enum.take(10), name: "Sample Sentiment Data")
+    ])
+  )
+end)
+
+Kino.listen(analyze_interests, fn _event ->
+  interests = simulate_interest_analysis()
+
+  interest_chart = Kino.VegaLite.new(%{
+    "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+    "title" => "Interest Categories",
+    "mark" => %{"type" => "arc"},
+    "data" => %{"values" => interests},
+    "encoding" => %{
+      "theta" => %{"field" => "frequency", "type" => "quantitative"},
+      "color" => %{"field" => "category", "type" => "nominal"}
+    }
+  })
+
+  Kino.Frame.render(behavioral_results,
+    Kino.Layout.stack([
+      Kino.Markdown.new("### 🎯 Interest Analysis"),
+      interest_chart,
+      Kino.DataTable.new(interests, name: "Interest Categories"),
+      Kino.Markdown.new("""
+      **Top Interests**:
+      #{interests |> Enum.take(3) |> Enum.map_join("\n", fn int -> "- #{int.category}: #{int.frequency}% relevance" end)}
+      """)
+    ])
+  )
+end)
+
+Kino.listen(behavioral_risk, fn _event ->
+  risk_assessment = simulate_risk_assessment()
+
+  Kino.Frame.render(behavioral_results,
+    Kino.Layout.stack([
+      Kino.Markdown.new("### ⚠️ Behavioral Risk Assessment"),
+      Kino.Tree.new(risk_assessment),
+      Kino.Markdown.new("""
+      **Risk Level**: #{risk_assessment.overall_risk_level}
+
+      **Key Risk Factors**:
+      #{risk_assessment.risk_factors |> Enum.map_join("\n", fn factor -> "- #{factor}" end)}
+
+      **Mitigation Recommendations**:
+      #{risk_assessment.recommendations |> Enum.map_join("\n", fn rec -> "- #{rec}" end)}
+      """)
+    ])
+  )
+end)
+
+defp simulate_posting_patterns() do
+  Enum.map(0..23, fn hour ->
+    # Simulate realistic posting patterns (more activity during day/evening)
+    base_activity = cond do
+      hour >= 22 or hour <= 6 -> 2 + :rand.uniform(3)  # Low activity at night
+      hour >= 7 and hour <= 9 -> 8 + :rand.uniform(5)  # Morning activity
+      hour >= 12 and hour <= 14 -> 10 + :rand.uniform(8)  # Lunch time
+      hour >= 17 and hour <= 21 -> 12 + :rand.uniform(10)  # Evening peak
+      true -> 5 + :rand.uniform(5)  # Standard activity
+    end
+
+    %{hour: hour, posts: base_activity}
+  end)
+end
+
+defp simulate_sentiment_analysis() do
+  dates = for i <- 1..30 do
+    Date.utc_today() |> Date.add(-i) |> Date.to_iso8601()
+  end
+
+  platforms = ["LinkedIn", "Twitter/X", "Instagram", "Facebook"]
+
+  for date <- dates, platform <- platforms do
+    %{
+      date: date,
+      platform: platform,
+      sentiment: 0.2 + (:rand.uniform(80) / 100)  # 0.2 to 1.0
+    }
+  end
+  |> Enum.take(50)  # Limit for demo
+end
+
+defp simulate_interest_analysis() do
+  interests = ["Technology", "Business", "Travel", "Food", "Sports", "Entertainment",
+               "Politics", "Health", "Education", "Art", "Music", "Photography"]
+
+  interests
+  |> Enum.map(fn interest ->
+    %{
+      category: interest,
+      frequency: 5 + :rand.uniform(40),  # 5-45% frequency
+      confidence: 0.6 + (:rand.uniform(40) / 100)  # 0.6-1.0 confidence
+    }
+  end)
+  |> Enum.sort_by(& &1.frequency, :desc)
+end
+
+defp simulate_risk_assessment() do
+  risk_factors = [
+    "High privacy settings on multiple platforms",
+    "Inconsistent personal information across profiles",
+    "Recent increase in posting frequency",
+    "Association with high-risk accounts"
+  ]
+
+  recommendations = [
+    "Enhanced verification of identity claims",
+    "Cross-reference information with official sources",
+    "Monitor for suspicious activity patterns",
+    "Implement continuous monitoring"
+  ]
+
+  %{
+    overall_risk_level: Enum.random(["Low", "Medium", "High"]),
+    confidence_score: 0.7 + (:rand.uniform(30) / 100),
+    risk_factors: Enum.take_random(risk_factors, 2 + :rand.uniform(2)),
+    recommendations: Enum.take_random(recommendations, 2 + :rand.uniform(2)),
+    assessment_date: DateTime.utc_now() |> DateTime.to_iso8601()
+  }
+end
+
+:ok
+```
+
+## Export & Reporting
+
+```elixir
+# Export options
+export_format = Kino.Input.select("Report Format", [
+  {"Comprehensive PDF", :pdf},
+  {"Executive Summary", :summary},
+  {"Raw Data JSON", :json},
+  {"Investigation Timeline", :timeline}
+], default: :pdf)
+
+include_behavioral = Kino.Input.checkbox("Include Behavioral Analysis", default: true)
+include_network_map = Kino.Input.checkbox("Include Network Mapping", default: true)
+include_risk_assessment = Kino.Input.checkbox("Include Risk Assessment", default: true)
+
+export_report = Kino.Control.button("📤 Export Investigation Report")
+export_status = Kino.Frame.new()
+
+Kino.render(
+  Kino.Layout.grid([
+    [export_format, include_behavioral],
+    [include_network_map, include_risk_assessment],
+    [export_report],
+    [export_status]
+  ], columns: 2)
+)
+
+Kino.listen(export_report, fn _event ->
+  format = Kino.Input.read(export_format)
+
+  Kino.Frame.render(export_status,
+    Kino.Markdown.new("📤 **GENERATING REPORT**\n\n" <>
+      "Format: #{format}\n" <>
+      "Status: Compiling social intelligence data...\n" <>
+      "Estimated completion: 15 seconds")
+  )
+
+  :timer.sleep(2000)
+
+  report_filename = "social_investigation_#{DateTime.utc_now() |> DateTime.to_unix()}"
+
+  Kino.Frame.render(export_status,
+    Kino.Markdown.new("✅ **REPORT GENERATED**\n\n" <>
+      "**Format**: #{format}\n" <>
+      "**Download**: [#{report_filename}](/downloads/#{report_filename})\n" <>
+      "**Size**: #{:rand.uniform(800) + 200}KB\n" <>
+      "**Status**: Ready for download")
+  )
+end)
+
+:ok
+```
+
+## Related Resources
+
+### Academy Integration
+
+* [Social Media OSINT Course](@/academy/social-media-osint)
+* [Person Investigation Methodology](@/academy/person-investigation)
+* [Behavioral Analysis Techniques](@/academy/behavioral-analysis)
+
+### Glossary Terms
+
+* [Social Media Intelligence](@/glossary/social-media-intelligence)
+* [Digital Footprint](@/glossary/digital-footprint)
+* [Behavioral Analysis](@/glossary/behavioral-analysis)
+* [Social Network Analysis](@/glossary/social-network-analysis)
+* [Sentiment Analysis](@/glossary/sentiment-analysis)
+
+### Related Labs
+
+* [OSINT Command Center](@/lab/osint-command-center)
+* [Network Analysis Lab](@/lab/network-analysis)
+* [Behavioral Profiling Lab](@/lab/behavioral-profiling)
+
+---
+
+## Privacy & Ethics Notice
+
+**This tool is for legitimate OSINT research only**. All data collection follows ethical guidelines and uses only publicly available information. Users must comply with applicable privacy laws and platform terms of service.
+
+---
+
+## Connect & Contribute
+
+**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+* [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)

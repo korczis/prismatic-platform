@@ -1,0 +1,101 @@
+# Agent Behavior Analyzer
+
+<!-- livebook:{"app_settings":{"access_type":"public","auto_shutdown_ms":5000,"slug":"agent-behavior"},"persist_outputs":true} -->
+
+**Domain**: AI & Agents | **Difficulty**: Advanced | **Interactive Features**: Behavioral profiling, anomaly detection, drift analysis
+**Use Case**: Analyze agent behavioral patterns and detect drift | **Estimated Time**: 30-40 minutes
+
+## Setup
+
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+## Analysis Configuration
+
+```elixir
+agent_id = Kino.Input.text("Agent ID", default: "osint-scanner-001")
+time_window = Kino.Input.select("Analysis Window", [
+  {"Last Hour", :hour}, {"Last 24h", :day}, {"Last Week", :week}, {"Last Month", :month}
+], default: :day)
+detect_anomalies = Kino.Input.checkbox("Anomaly Detection", default: true)
+detect_drift = Kino.Input.checkbox("Drift Detection", default: true)
+
+Kino.Layout.grid([[agent_id, time_window], [detect_anomalies, detect_drift]], columns: 2)
+```
+
+## Behavioral Analysis
+
+```elixir
+analyze = Kino.Control.button("Analyze Behavior")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+behavior_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Agent Response Time Distribution",
+  "width" => 650, "height" => 250,
+  "mark" => %{"type" => "line", "point" => true},
+  "encoding" => %{
+    "x" => %{"field" => "hour", "type" => "quantitative", "title" => "Hour of Day"},
+    "y" => %{"field" => "avg_ms", "type" => "quantitative", "title" => "Avg Response (ms)"},
+    "color" => %{"field" => "metric", "type" => "nominal"}
+  }
+})
+
+anomaly_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Anomaly Score Over Time",
+  "width" => 650, "height" => 200,
+  "mark" => %{"type" => "area", "opacity" => 0.5},
+  "encoding" => %{
+    "x" => %{"field" => "time", "type" => "temporal"},
+    "y" => %{"field" => "score", "type" => "quantitative", "title" => "Anomaly Score"},
+    "color" => %{"condition" => %{"test" => "datum.score > 0.7", "value" => "#EF4444"}, "value" => "#22C55E"}
+  }
+})
+
+Kino.Layout.grid([[analyze], [status], [behavior_chart], [anomaly_chart], [results_frame]], columns: 1)
+```
+
+```elixir
+Kino.listen(analyze, fn _event ->
+  agent = Kino.Input.read(agent_id)
+  Kino.Frame.render(status, Kino.Markdown.new("**ANALYZING** #{agent}..."))
+
+  # Response time patterns
+  Enum.each(0..23, fn hour ->
+    base = if hour >= 9 and hour <= 17, do: 50, else: 80
+    Kino.VegaLite.push(behavior_chart, %{hour: hour, avg_ms: base + :rand.uniform(40), metric: "response_time"})
+    Kino.VegaLite.push(behavior_chart, %{hour: hour, avg_ms: base * 0.3 + :rand.uniform(15), metric: "processing_time"})
+  end)
+
+  # Anomaly scores
+  Enum.each(1..48, fn h ->
+    ts = DateTime.utc_now() |> DateTime.add(-h * 1800, :second) |> DateTime.to_iso8601()
+    score = if :rand.uniform(10) > 8, do: 0.7 + :rand.uniform(30) / 100, else: 0.1 + :rand.uniform(40) / 100
+    Kino.VegaLite.push(anomaly_chart, %{time: ts, score: Float.round(score, 3)})
+  end)
+
+  profile = %{
+    agent: agent, total_tasks: 1250 + :rand.uniform(5000),
+    success_rate: 95 + :rand.uniform(5) - 1, avg_response_ms: 65 + :rand.uniform(35),
+    anomalies_detected: :rand.uniform(5), drift_score: Float.round(:rand.uniform(30) / 100, 3),
+    behavioral_class: Enum.random(["Stable", "Stable", "Minor Drift", "Attention Required"])
+  }
+
+  Kino.Frame.render(status, Kino.Markdown.new("**COMPLETE** - Behavioral class: #{profile.behavioral_class}"))
+  Kino.Frame.render(results_frame, Kino.Tree.new(profile))
+end)
+
+:ok
+```
+
+## Related Resources
+
+- [Agent Orchestration](01_agent_orchestration_center.livemd) | **Academy**: Agent Monitoring | Drift Detection
+- **Glossary**: Behavioral Drift, Anomaly Detection, Agent Profile, Response Distribution
+
+---
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

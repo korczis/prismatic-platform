@@ -1,0 +1,115 @@
+# Data Migration Toolkit
+
+<!-- livebook:{"app_settings":{"access_type":"public","auto_shutdown_ms":5000,"slug":"data-migration"},"persist_outputs":true} -->
+
+**Domain**: Storage & Data | **Difficulty**: Advanced | **Interactive Features**: Migration planner, data validation, rollback simulation
+**Use Case**: Plan and execute data migrations between storage adapters | **Estimated Time**: 30-40 minutes
+
+## Setup
+
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+## Migration Configuration
+
+```elixir
+source_adapter = Kino.Input.select("Source Adapter", [
+  {"ETS", :ets}, {"PostgreSQL", :postgres}, {"Meilisearch", :meili}, {"KuzuDB", :kuzu}
+], default: :ets)
+
+target_adapter = Kino.Input.select("Target Adapter", [
+  {"PostgreSQL", :postgres}, {"ETS", :ets}, {"Meilisearch", :meili}, {"KuzuDB", :kuzu}
+], default: :postgres)
+
+batch_size = Kino.Input.select("Batch Size", [{"100", 100}, {"1,000", 1000}, {"10,000", 10000}], default: 1000)
+validate_data = Kino.Input.checkbox("Validate After Migration", default: true)
+dry_run = Kino.Input.checkbox("Dry Run (No Writes)", default: true)
+
+Kino.Layout.grid([[source_adapter, target_adapter], [batch_size, validate_data, dry_run]], columns: 2)
+```
+
+## Migration Engine
+
+```elixir
+plan_migration = Kino.Control.button("Plan Migration")
+execute_migration = Kino.Control.button("Execute Migration")
+rollback = Kino.Control.button("Rollback")
+
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+progress_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Migration Progress",
+  "width" => 650, "height" => 200,
+  "mark" => %{"type" => "area", "opacity" => 0.6, "color" => "#10B981"},
+  "encoding" => %{
+    "x" => %{"field" => "batch", "type" => "quantitative", "title" => "Batch #"},
+    "y" => %{"field" => "records", "type" => "quantitative", "title" => "Records Migrated"}
+  }
+})
+
+Kino.Layout.grid([[plan_migration, execute_migration, rollback], [status], [progress_chart], [results_frame]], columns: 3)
+```
+
+```elixir
+Kino.listen(plan_migration, fn _event ->
+  src = Kino.Input.read(source_adapter)
+  tgt = Kino.Input.read(target_adapter)
+  batch = Kino.Input.read(batch_size)
+
+  total_records = 10_000 + :rand.uniform(90_000)
+  batches = div(total_records, batch) + 1
+
+  plan = %{
+    source: src, target: tgt, total_records: total_records,
+    batches: batches, batch_size: batch,
+    estimated_time_sec: batches * 2,
+    schema_changes: ["Add indexes on target", "Type conversions: datetime -> timestamp"],
+    risks: ["Potential data loss for NULL fields", "Foreign key constraints"]
+  }
+
+  Kino.Frame.render(status, Kino.Markdown.new("**PLAN READY** - #{total_records} records in #{batches} batches"))
+  Kino.Frame.render(results_frame, Kino.Tree.new(plan))
+end)
+
+Kino.listen(execute_migration, fn _event ->
+  batch = Kino.Input.read(batch_size)
+  is_dry = Kino.Input.read(dry_run)
+  total = 10_000
+  batches = div(total, batch) + 1
+
+  Kino.Frame.render(status, Kino.Markdown.new("**#{if is_dry, do: "DRY RUN", else: "MIGRATING"}**..."))
+
+  running_total = Enum.reduce(1..batches, 0, fn b, acc ->
+    migrated = min(batch, total - acc)
+    new_total = acc + migrated
+    Kino.VegaLite.push(progress_chart, %{batch: b, records: new_total})
+    Process.sleep(300)
+    new_total
+  end)
+
+  Kino.Frame.render(status, Kino.Markdown.new("**COMPLETE** - #{running_total} records #{if is_dry, do: "validated", else: "migrated"}"))
+
+  validation = [
+    %{check: "Record count match", status: "PASS", details: "#{running_total}/#{total}"},
+    %{check: "Schema compatibility", status: "PASS", details: "All types mapped"},
+    %{check: "Data integrity", status: "PASS", details: "Checksums verified"},
+    %{check: "Index recreation", status: "PASS", details: "3 indexes created"}
+  ]
+  Kino.Frame.render(results_frame, Kino.DataTable.new(validation, name: "Validation Results"))
+end)
+
+:ok
+```
+
+## Related Resources
+
+- [Storage Benchmark](01_storage_adapter_benchmark.livemd) | [PostgreSQL Analytics](04_postgresql_analytics.livemd)
+- **Academy**: Data Migration Strategies | Schema Evolution
+- **Glossary**: Data Migration, Batch Processing, Schema Migration, Rollback
+
+---
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

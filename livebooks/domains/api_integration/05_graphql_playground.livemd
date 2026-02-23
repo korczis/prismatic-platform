@@ -1,0 +1,75 @@
+# GraphQL Playground
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: API & Integration | **Difficulty**: Advanced
+**Use Case**: Interactive GraphQL query builder and schema explorer | **Estimated Time**: 30-35 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+```elixir
+query_type = Kino.Input.select("Query Type", [
+  {"Agents Query", :agents}, {"OSINT Tools", :osint_tools},
+  {"DD Entities", :dd_entities}, {"Security Ratings", :security}
+], default: :agents)
+depth = Kino.Input.range("Query Depth", min: 1, max: 5, default: 2)
+execute = Kino.Control.button("Execute Query")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+complexity_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Query Complexity Analysis",
+  "width" => 600, "height" => 250,
+  "mark" => %{"type" => "point", "size" => 100},
+  "encoding" => %{
+    "x" => %{"field" => "depth", "type" => "quantitative"},
+    "y" => %{"field" => "complexity", "type" => "quantitative"},
+    "color" => %{"field" => "type", "type" => "nominal"},
+    "size" => %{"field" => "nodes", "type" => "quantitative"}
+  }
+})
+
+Kino.Layout.grid([[query_type, depth], [execute], [status], [complexity_chart], [results_frame]], columns: 2)
+```
+
+```elixir
+Kino.listen(execute, fn _event ->
+  qt = Kino.Input.read(query_type)
+  d = Kino.Input.read(depth)
+
+  queries = %{
+    agents: "{ agents(limit: 10) { id name domain level status } }",
+    osint_tools: "{ osintTools { slug name category apiStyle requiresAuth } }",
+    dd_entities: "{ ddEntities(group: \"forbes\") { id name type attributes } }",
+    security: "{ securityRating(domain: \"example.com\") { grade score percentile } }"
+  }
+
+  types = [:agents, :osint_tools, :dd_entities, :security]
+  points = Enum.flat_map(1..5, fn depth ->
+    Enum.map(types, fn t ->
+      %{depth: depth, complexity: depth * (10 + :rand.uniform(20)), type: t, nodes: depth * :rand.uniform(50)}
+    end)
+  end)
+  Enum.each(points, &Kino.VegaLite.push(complexity_chart, &1))
+
+  result = %{
+    query: Map.get(queries, qt, "{ __schema { types { name } } }"),
+    depth: d,
+    complexity_score: d * 15 + :rand.uniform(30),
+    estimated_time_ms: d * 5 + :rand.uniform(20),
+    nodes_resolved: d * 10 + :rand.uniform(50)
+  }
+
+  Kino.Frame.render(status, Kino.Markdown.new("**GraphQL** #{qt} at depth #{d} → complexity #{result.complexity_score}"))
+  Kino.Frame.render(results_frame, Kino.Markdown.new("```graphql\n#{result.query}\n```\n\n**Resolved**: #{result.nodes_resolved} nodes in ~#{result.estimated_time_ms}ms"))
+end)
+:ok
+```
+
+## Related Resources
+- [API Gateway Explorer](01_api_gateway_explorer.livemd) | **Glossary**: GraphQL, Schema, Query, Mutation, Resolver, Complexity
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

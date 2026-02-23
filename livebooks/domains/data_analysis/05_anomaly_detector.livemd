@@ -1,0 +1,74 @@
+# Anomaly Detector
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: Data Analysis & Visualization | **Difficulty**: Advanced
+**Use Case**: Detect statistical anomalies in platform data using z-score and IQR methods | **Estimated Time**: 25-30 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+```elixir
+method = Kino.Input.select("Detection Method", [
+  {"Z-Score (>2σ)", :zscore}, {"IQR (1.5×)", :iqr}, {"Modified Z-Score", :modified_z}
+], default: :zscore)
+sensitivity = Kino.Input.range("Sensitivity", min: 1, max: 5, default: 3)
+detect = Kino.Control.button("Run Detection")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+anomaly_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Anomaly Detection Results",
+  "width" => 700, "height" => 300,
+  "mark" => %{"type" => "point", "size" => 60},
+  "encoding" => %{
+    "x" => %{"field" => "index", "type" => "quantitative"},
+    "y" => %{"field" => "value", "type" => "quantitative"},
+    "color" => %{"field" => "is_anomaly", "type" => "nominal", "scale" => %{"domain" => ["normal", "anomaly"], "range" => ["#6366F1", "#EF4444"]}}
+  }
+})
+
+Kino.Layout.grid([[method, sensitivity], [detect], [status], [anomaly_chart], [results_frame]], columns: 2)
+```
+
+```elixir
+Kino.listen(detect, fn _event ->
+  m = Kino.Input.read(method)
+  sens = Kino.Input.read(sensitivity)
+  threshold = 6 - sens
+
+  data = Enum.map(1..100, fn i ->
+    base = 50 + :math.sin(i / 10) * 20
+    noise = (:rand.uniform() - 0.5) * 10
+    anomaly = if :rand.uniform(15) == 1, do: (:rand.uniform(2) * 2 - 3) * 40, else: 0
+    %{index: i, value: Float.round(base + noise + anomaly, 2)}
+  end)
+
+  values = Enum.map(data, & &1.value)
+  mean = Enum.sum(values) / length(values)
+  variance = Enum.map(values, fn x -> (x - mean) * (x - mean) end) |> Enum.sum() |> Kernel./(length(values))
+  stddev = :math.sqrt(variance)
+
+  tagged = Enum.map(data, fn d ->
+    z = abs(d.value - mean) / max(stddev, 0.001)
+    Map.put(d, :is_anomaly, if(z > threshold, do: "anomaly", else: "normal"))
+  end)
+
+  Enum.each(tagged, &Kino.VegaLite.push(anomaly_chart, &1))
+  anomalies = Enum.count(tagged, & &1.is_anomaly == "anomaly")
+
+  Kino.Frame.render(status, Kino.Markdown.new("**#{m}** (threshold: #{threshold}σ) | #{anomalies}/#{length(data)} anomalies detected (#{Float.round(anomalies / length(data) * 100, 1)}%)"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new(
+    tagged |> Enum.filter(& &1.is_anomaly == "anomaly") |> Enum.take(20),
+    name: "Detected Anomalies"
+  ))
+end)
+:ok
+```
+
+## Related Resources
+- [Time Series Analyzer](04_time_series_analyzer.livemd) | **Glossary**: Anomaly, Z-Score, IQR, Outlier, Statistical Detection
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

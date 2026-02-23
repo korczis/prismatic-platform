@@ -1,0 +1,633 @@
+# API Testing Suite
+
+<!-- livebook:{"persist_outputs":true} -->
+
+**Description**: Interactive REST API testing with parameter controls and golden set analysis
+**Difficulty**: Beginner
+**Estimated Time**: 20 minutes
+**Author**: Generated from Prismatic template
+**Created**: {{CREATION_DATE}}
+
+This notebook provides a comprehensive API testing suite for the Prismatic platform, including interactive parameter controls, golden dataset analysis, and real-time result visualization.
+
+## Setup
+
+```elixir
+Mix.install([
+  {:kino, "~> 0.12"},
+  {:req, "~> 0.4"},
+  {:jason, "~> 1.4"}
+])
+```
+
+## Connect to Prismatic Runtime
+
+```elixir
+# Connect to distributed Prismatic node
+connection_status = case Node.connect(:"prismatic@127.0.0.1") do
+  true -> "✅ Connected to Prismatic runtime"
+  false -> "❌ Failed to connect - starting in standalone mode"
+end
+
+Kino.Markdown.new("**Connection Status**: #{connection_status}")
+```
+
+## API Configuration
+
+```elixir
+# Interactive API configuration
+base_url_input = Kino.Input.text("🌐 Base URL", default: "http://localhost:4004")
+timeout_input = Kino.Input.range("⏱️ Timeout (seconds)", 5..60, default: 30, step: 1)
+retry_count_input = Kino.Input.number("🔄 Retry Count", default: 3, min: 0, max: 10, step: 1)
+
+config_frame = Kino.Frame.new()
+
+# Display current configuration
+update_config = fn ->
+  config = %{
+    base_url: Kino.Input.read(base_url_input),
+    timeout: Kino.Input.read(timeout_input) * 1000,
+    retry_count: Kino.Input.read(retry_count_input)
+  }
+
+  Kino.Frame.render(config_frame,
+    Kino.Tree.new(%{"Current Configuration" => config})
+  )
+
+  config
+end
+
+# Initial config display
+current_config = update_config.()
+
+Kino.Layout.grid([
+  [Kino.Layout.grid([base_url_input, timeout_input, retry_count_input], columns: 3)],
+  [config_frame]
+])
+```
+
+## Interactive API Testing Interface
+
+```elixir
+# Create comprehensive API testing form
+api_form = Kino.Control.form([
+  endpoint: Kino.Input.text("🎯 Endpoint", default: "/api/v1/health"),
+  method: Kino.Input.select("📡 HTTP Method", [
+    {"GET", "GET"},
+    {"POST", "POST"},
+    {"PUT", "PUT"},
+    {"DELETE", "DELETE"},
+    {"PATCH", "PATCH"}
+  ], default: "GET"),
+  headers: Kino.Input.textarea("📋 Headers (JSON)", default: """
+  {
+    "Content-Type": "application/json",
+    "Accept": "application/json"
+  }
+  """),
+  body: Kino.Input.textarea("📝 Request Body (JSON)", default: "{}"),
+  params: Kino.Input.textarea("🔧 Query Parameters (JSON)", default: "{}")
+], submit: "🚀 Execute Request")
+
+results_frame = Kino.Frame.new()
+
+api_form
+|> Kino.Control.stream()
+|> Stream.each(fn %{data: form_data} ->
+  # Update config before making request
+  current_config = update_config.()
+
+  Kino.Frame.render(results_frame,
+    Kino.Markdown.new("⏳ **Executing request**..."))
+
+  try do
+    # Parse inputs
+    headers = Jason.decode!(form_data.headers)
+    body = case String.trim(form_data.body) do
+      "" -> nil
+      "{}" -> nil
+      body_str -> Jason.decode!(body_str)
+    end
+    params = case String.trim(form_data.params) do
+      "" -> %{}
+      "{}" -> %{}
+      params_str -> Jason.decode!(params_str)
+    end
+
+    url = current_config.base_url <> form_data.endpoint
+
+    # Execute request with retry logic
+    result = execute_with_retry(
+      form_data.method,
+      url,
+      headers,
+      body,
+      params,
+      current_config
+    )
+
+    # Display results
+    render_api_result(results_frame, result, form_data.endpoint)
+
+  rescue
+    error ->
+      Kino.Frame.render(results_frame,
+        Kino.Layout.grid([
+          [Kino.Markdown.new("❌ **Request Failed**")],
+          [Kino.Markdown.new("**Error**: #{inspect(error)}")],
+          [Kino.Markdown.new("**Endpoint**: #{form_data.endpoint}")],
+          [Kino.Markdown.new("**Method**: #{form_data.method}")]
+        ])
+      )
+  end
+end)
+|> Kino.async_stream()
+
+Kino.Layout.grid([
+  [api_form],
+  [results_frame]
+])
+```
+
+```elixir
+# Helper functions for API testing
+defmodule APITestHelpers do
+  def execute_with_retry(method, url, headers, body, params, config, attempt \\ 1) do
+    request_start = System.monotonic_time(:millisecond)
+
+    try do
+      response = case method do
+        "GET" ->
+          Req.get!(url, headers: headers, params: params, receive_timeout: config.timeout)
+        "POST" ->
+          Req.post!(url, headers: headers, json: body, params: params, receive_timeout: config.timeout)
+        "PUT" ->
+          Req.put!(url, headers: headers, json: body, params: params, receive_timeout: config.timeout)
+        "DELETE" ->
+          Req.delete!(url, headers: headers, params: params, receive_timeout: config.timeout)
+        "PATCH" ->
+          Req.patch!(url, headers: headers, json: body, params: params, receive_timeout: config.timeout)
+      end
+
+      request_duration = System.monotonic_time(:millisecond) - request_start
+
+      {:ok, %{
+        status: response.status,
+        headers: response.headers |> Enum.into(%{}),
+        body: response.body,
+        duration_ms: request_duration,
+        attempt: attempt,
+        url: url
+      }}
+
+    rescue
+      error when attempt < config.retry_count ->
+        :timer.sleep(1000 * attempt) # Exponential backoff
+        execute_with_retry(method, url, headers, body, params, config, attempt + 1)
+
+      error ->
+        request_duration = System.monotonic_time(:millisecond) - request_start
+        {:error, %{
+          error: inspect(error),
+          duration_ms: request_duration,
+          attempt: attempt,
+          url: url
+        }}
+    end
+  end
+
+  def render_api_result(frame, result, endpoint) do
+    case result do
+      {:ok, data} ->
+        status_color = case data.status do
+          s when s in 200..299 -> "✅"
+          s when s in 300..399 -> "🔄"
+          s when s in 400..499 -> "❌"
+          s when s in 500..599 -> "💥"
+          _ -> "❓"
+        end
+
+        Kino.Frame.render(frame,
+          Kino.Layout.grid([
+            [Kino.Markdown.new("#{status_color} **Response #{data.status}** (#{data.duration_ms}ms)")],
+            [Kino.Markdown.new("**URL**: #{data.url}")],
+            [Kino.Markdown.new("**Attempts**: #{data.attempt}")],
+            [Kino.Tree.new(%{
+              "Response Headers" => data.headers,
+              "Response Body" => data.body
+            })]
+          ])
+        )
+
+      {:error, error_data} ->
+        Kino.Frame.render(frame,
+          Kino.Layout.grid([
+            [Kino.Markdown.new("💥 **Request Failed** (#{error_data.duration_ms}ms)")],
+            [Kino.Markdown.new("**URL**: #{error_data.url}")],
+            [Kino.Markdown.new("**Attempts**: #{error_data.attempt}")],
+            [Kino.Markdown.new("**Error**: #{error_data.error}")]
+          ])
+        )
+    end
+  end
+end
+
+# Make helper functions available
+import APITestHelpers
+```
+
+## OSINT API Testing Suite
+
+```elixir
+# Predefined OSINT API tests
+osint_tests = [
+  %{
+    name: "🔍 List OSINT Tools",
+    endpoint: "/api/v1/osint/list_tools",
+    method: "GET",
+    description: "Retrieve all available OSINT tools"
+  },
+  %{
+    name: "🏢 Czech Business Lookup",
+    endpoint: "/api/v1/osint/czech/business_lookup",
+    method: "POST",
+    body: %{query: "27074358"}, # Example IČO
+    description: "Test Czech business registry lookup"
+  },
+  %{
+    name: "📧 Email Intelligence",
+    endpoint: "/api/v1/osint/email/intelligence",
+    method: "POST",
+    body: %{email: "test@example.com"},
+    description: "Test email intelligence gathering"
+  },
+  %{
+    name: "🌐 Domain Analysis",
+    endpoint: "/api/v1/osint/domain/analysis",
+    method: "POST",
+    body: %{domain: "example.com"},
+    description: "Test domain analysis capabilities"
+  }
+]
+
+# Create test runner
+run_osint_tests_btn = Kino.Control.button("🧪 Run OSINT Test Suite")
+osint_results = Kino.Frame.new()
+
+run_osint_tests_btn
+|> Kino.Control.stream()
+|> Stream.each(fn _ ->
+  current_config = update_config.()
+
+  Kino.Frame.render(osint_results,
+    Kino.Markdown.new("⏳ **Running OSINT test suite**... (#{length(osint_tests)} tests)"))
+
+  test_results = for {test, index} <- Enum.with_index(osint_tests, 1) do
+    Kino.Frame.render(osint_results,
+      Kino.Markdown.new("⏳ **Running test #{index}/#{length(osint_tests)}**: #{test.name}"))
+
+    headers = %{"Content-Type" => "application/json"}
+    body = Map.get(test, :body)
+    params = %{}
+
+    result = execute_with_retry(
+      test.method,
+      current_config.base_url <> test.endpoint,
+      headers,
+      body,
+      params,
+      current_config
+    )
+
+    %{
+      test_name: test.name,
+      endpoint: test.endpoint,
+      method: test.method,
+      description: test.description,
+      result: result
+    }
+  end
+
+  # Render comprehensive results
+  passed_tests = Enum.count(test_results, fn t ->
+    match?({:ok, %{status: s}} when s in 200..299, t.result)
+  end)
+
+  total_tests = length(test_results)
+
+  summary_data = test_results
+  |> Enum.map(fn test ->
+    case test.result do
+      {:ok, data} ->
+        %{
+          test: test.test_name,
+          endpoint: test.endpoint,
+          status: data.status,
+          duration_ms: data.duration_ms,
+          result: if(data.status in 200..299, do: "✅ PASS", else: "❌ FAIL")
+        }
+      {:error, _} ->
+        %{
+          test: test.test_name,
+          endpoint: test.endpoint,
+          status: "ERROR",
+          duration_ms: 0,
+          result: "❌ FAIL"
+        }
+    end
+  end)
+
+  Kino.Frame.render(osint_results,
+    Kino.Layout.grid([
+      [Kino.Markdown.new("## 🧪 OSINT Test Suite Results")],
+      [Kino.Markdown.new("**Passed**: #{passed_tests}/#{total_tests} tests")],
+      [Kino.DataTable.new(summary_data)],
+      [Kino.Markdown.new("### Detailed Results")],
+      [Kino.Tree.new(%{"Test Results" => test_results})]
+    ])
+  )
+end)
+|> Kino.async_stream()
+
+Kino.Layout.grid([
+  [Kino.DataTable.new(osint_tests |> Enum.map(&Map.drop(&1, [:body])))],
+  [run_osint_tests_btn],
+  [osint_results]
+])
+```
+
+## Performance Benchmarking
+
+```elixir
+# Performance testing controls
+concurrent_requests = Kino.Input.range("🚀 Concurrent Requests", 1..20, default: 5, step: 1)
+test_duration = Kino.Input.range("⏱️ Test Duration (seconds)", 10..120, default: 30, step: 5)
+target_endpoint = Kino.Input.text("🎯 Target Endpoint", default: "/api/v1/health")
+
+run_benchmark_btn = Kino.Control.button("📊 Run Performance Benchmark")
+benchmark_results = Kino.Frame.new()
+
+run_benchmark_btn
+|> Kino.Control.stream()
+|> Stream.each(fn _ ->
+  config = %{
+    concurrent: Kino.Input.read(concurrent_requests),
+    duration_sec: Kino.Input.read(test_duration),
+    endpoint: Kino.Input.read(target_endpoint)
+  }
+
+  current_config = update_config.()
+
+  Kino.Frame.render(benchmark_results,
+    Kino.Markdown.new("📊 **Starting benchmark**: #{config.concurrent} concurrent requests for #{config.duration_sec} seconds"))
+
+  # Run performance test
+  start_time = System.monotonic_time(:millisecond)
+  end_time = start_time + (config.duration_sec * 1000)
+
+  # Counter for tracking results
+  counter_pid = spawn(fn -> result_counter(0, 0, []) end)
+
+  # Spawn concurrent workers
+  workers = for i <- 1..config.concurrent do
+    spawn(fn ->
+      benchmark_worker(
+        current_config.base_url <> config.endpoint,
+        end_time,
+        counter_pid,
+        i
+      )
+    end)
+  end
+
+  # Wait for test completion
+  :timer.sleep((config.duration_sec + 1) * 1000)
+
+  # Get results
+  send(counter_pid, {:get_results, self()})
+
+  results = receive do
+    {:results, stats} -> stats
+  after
+    5000 -> %{total: 0, success: 0, response_times: []}
+  end
+
+  # Calculate statistics
+  total_requests = results.total
+  success_rate = if total_requests > 0, do: (results.success / total_requests) * 100, else: 0
+  avg_response_time = if length(results.response_times) > 0 do
+    Enum.sum(results.response_times) / length(results.response_times)
+  else
+    0
+  end
+
+  requests_per_sec = if config.duration_sec > 0, do: total_requests / config.duration_sec, else: 0
+
+  benchmark_stats = %{
+    "Total Requests" => total_requests,
+    "Successful Requests" => results.success,
+    "Success Rate %" => Float.round(success_rate, 2),
+    "Average Response Time (ms)" => Float.round(avg_response_time, 2),
+    "Requests per Second" => Float.round(requests_per_sec, 2),
+    "Concurrent Workers" => config.concurrent,
+    "Test Duration (sec)" => config.duration_sec
+  }
+
+  Kino.Frame.render(benchmark_results,
+    Kino.Layout.grid([
+      [Kino.Markdown.new("✅ **Benchmark Complete!**")],
+      [Kino.Tree.new(benchmark_stats)],
+      [Kino.Markdown.new("### Response Time Distribution")],
+      [Kino.DataTable.new(
+        results.response_times
+        |> Enum.with_index(1)
+        |> Enum.map(fn {time, idx} -> %{request: idx, response_time_ms: time} end)
+        |> Enum.take(20) # Show first 20 for brevity
+      )]
+    ])
+  )
+end)
+|> Kino.async_stream()
+
+# Benchmark worker and counter functions
+defmodule BenchmarkHelpers do
+  def benchmark_worker(url, end_time, counter_pid, worker_id) do
+    if System.monotonic_time(:millisecond) < end_time do
+      start_req = System.monotonic_time(:millisecond)
+
+      try do
+        response = Req.get!(url, receive_timeout: 10_000)
+        end_req = System.monotonic_time(:millisecond)
+        duration = end_req - start_req
+
+        result = if response.status in 200..299, do: :success, else: :error
+        send(counter_pid, {:result, result, duration})
+
+      rescue
+        _ ->
+          end_req = System.monotonic_time(:millisecond)
+          duration = end_req - start_req
+          send(counter_pid, {:result, :error, duration})
+      end
+
+      benchmark_worker(url, end_time, counter_pid, worker_id)
+    end
+  end
+
+  def result_counter(total, success, response_times) do
+    receive do
+      {:result, :success, duration} ->
+        result_counter(total + 1, success + 1, [duration | response_times])
+      {:result, :error, duration} ->
+        result_counter(total + 1, success, [duration | response_times])
+      {:get_results, caller} ->
+        send(caller, {:results, %{
+          total: total,
+          success: success,
+          response_times: response_times
+        }})
+        result_counter(total, success, response_times)
+    end
+  end
+end
+
+import BenchmarkHelpers
+
+Kino.Layout.grid([
+  [Kino.Layout.grid([concurrent_requests, test_duration, target_endpoint], columns: 3)],
+  [run_benchmark_btn],
+  [benchmark_results]
+])
+```
+
+## Golden Set Analysis
+
+```elixir
+# Golden dataset upload and analysis
+golden_file = Kino.Input.file("📁 Upload API Test Cases (JSON)", accept: ".json")
+analyze_golden_btn = Kino.Control.button("🔍 Analyze Golden Set")
+golden_analysis = Kino.Frame.new()
+
+analyze_golden_btn
+|> Kino.Control.stream()
+|> Stream.each(fn _ ->
+  case Kino.Input.read(golden_file) do
+    %{file_ref: ref, client_name: name} when not is_nil(ref) ->
+      Kino.Frame.render(golden_analysis,
+        Kino.Markdown.new("⏳ **Analyzing golden set**: #{name}"))
+
+      try do
+        content = Kino.Input.file_path(ref) |> File.read!()
+        test_cases = Jason.decode!(content)
+
+        current_config = update_config.()
+
+        # Execute all test cases
+        results = for {test_case, index} <- Enum.with_index(test_cases, 1) do
+          endpoint = Map.get(test_case, "endpoint", "/api/v1/health")
+          method = Map.get(test_case, "method", "GET")
+          expected_status = Map.get(test_case, "expected_status", 200)
+
+          headers = %{"Content-Type" => "application/json"}
+          body = Map.get(test_case, "body")
+
+          result = execute_with_retry(
+            method,
+            current_config.base_url <> endpoint,
+            headers,
+            body,
+            %{},
+            current_config
+          )
+
+          case result do
+            {:ok, response} ->
+              passed = response.status == expected_status
+              %{
+                test_case: "Test #{index}",
+                endpoint: endpoint,
+                method: method,
+                expected: expected_status,
+                actual: response.status,
+                duration_ms: response.duration_ms,
+                passed: passed,
+                result: if(passed, do: "✅ PASS", else: "❌ FAIL")
+              }
+            {:error, _} ->
+              %{
+                test_case: "Test #{index}",
+                endpoint: endpoint,
+                method: method,
+                expected: expected_status,
+                actual: "ERROR",
+                duration_ms: 0,
+                passed: false,
+                result: "❌ FAIL"
+              }
+          end
+        end
+
+        passed_count = Enum.count(results, &(&1.passed))
+        total_count = length(results)
+        pass_rate = if total_count > 0, do: (passed_count / total_count) * 100, else: 0
+        avg_duration = results
+                      |> Enum.map(&(&1.duration_ms))
+                      |> Enum.sum()
+                      |> case do
+                        0 -> 0
+                        sum -> sum / total_count
+                      end
+
+        Kino.Frame.render(golden_analysis,
+          Kino.Layout.grid([
+            [Kino.Markdown.new("## 📊 Golden Set Analysis Results")],
+            [Kino.Markdown.new("**File**: #{name}")],
+            [Kino.Markdown.new("**Total Tests**: #{total_count}")],
+            [Kino.Markdown.new("**Passed**: #{passed_count}")],
+            [Kino.Markdown.new("**Pass Rate**: #{Float.round(pass_rate, 1)}%")],
+            [Kino.Markdown.new("**Average Duration**: #{Float.round(avg_duration, 2)}ms")],
+            [Kino.DataTable.new(results)]
+          ])
+        )
+
+      rescue
+        error ->
+          Kino.Frame.render(golden_analysis,
+            Kino.Markdown.new("❌ **Error processing golden set**: #{inspect(error)}"))
+      end
+
+    _ ->
+      Kino.Frame.render(golden_analysis,
+        Kino.Markdown.new("📁 **Please upload a JSON file with test cases**"))
+  end
+end)
+|> Kino.async_stream()
+
+# Display expected format
+expected_format = [
+  %{
+    "endpoint" => "/api/v1/health",
+    "method" => "GET",
+    "expected_status" => 200
+  },
+  %{
+    "endpoint" => "/api/v1/osint/list_tools",
+    "method" => "GET",
+    "expected_status" => 200
+  },
+  %{
+    "endpoint" => "/api/v1/osint/czech/business_lookup",
+    "method" => "POST",
+    "body" => %{"query" => "27074358"},
+    "expected_status" => 200
+  }
+]
+
+Kino.Layout.grid([
+  [Kino.Markdown.new("### 📋 Expected Golden Set Format")],
+  [Kino.Tree.new(%{"Example Test Cases" => expected_format})],
+  [golden_file],
+  [analyze_golden_btn],
+  [golden_analysis]
+])
+```

@@ -1,0 +1,63 @@
+# Data Quality Profiler
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: Data Analysis & Visualization | **Difficulty**: Intermediate
+**Use Case**: Profile data quality across platform data sources | **Estimated Time**: 25-30 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+```elixir
+source = Kino.Input.select("Data Source", [
+  {"DD Entities", :dd_entities}, {"OSINT Results", :osint_results},
+  {"Agent Logs", :agent_logs}, {"Security Events", :security_events}
+], default: :dd_entities)
+profile = Kino.Control.button("Profile Data Quality")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+quality_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Data Quality Dimensions",
+  "width" => 600, "height" => 300,
+  "mark" => %{"type" => "bar"},
+  "encoding" => %{
+    "x" => %{"field" => "dimension", "type" => "nominal"},
+    "y" => %{"field" => "score", "type" => "quantitative", "scale" => %{"domain" => [0, 100]}},
+    "color" => %{"condition" => %{"test" => "datum.score >= 90", "value" => "#10B981"}, "value" => "#F59E0B"}
+  }
+})
+
+Kino.Layout.grid([[source, profile], [status], [quality_chart], [results_frame]], columns: 2)
+```
+
+```elixir
+Kino.listen(profile, fn _event ->
+  src = Kino.Input.read(source)
+
+  dimensions = [
+    %{dimension: "Completeness", score: 85 + :rand.uniform(15), description: "No null/missing values"},
+    %{dimension: "Uniqueness", score: 90 + :rand.uniform(10), description: "No duplicate records"},
+    %{dimension: "Consistency", score: 80 + :rand.uniform(20), description: "Cross-field validation"},
+    %{dimension: "Timeliness", score: 75 + :rand.uniform(25), description: "Data freshness"},
+    %{dimension: "Accuracy", score: 85 + :rand.uniform(15), description: "Correct values"},
+    %{dimension: "Validity", score: 88 + :rand.uniform(12), description: "Format compliance"}
+  ]
+
+  Enum.each(dimensions, &Kino.VegaLite.push(quality_chart, &1))
+  overall = dimensions |> Enum.map(& &1.score) |> Enum.sum() |> div(length(dimensions))
+  issues = Enum.count(dimensions, & &1.score < 90)
+
+  Kino.Frame.render(status, Kino.Markdown.new("**#{src}** quality: #{overall}/100 | #{issues} dimensions below threshold | #{length(dimensions)} checked"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new(dimensions, name: "Quality Profile"))
+end)
+:ok
+```
+
+## Related Resources
+- [Statistical Analysis Studio](01_statistical_analysis_studio.livemd) | [Report Generator](07_report_generator.livemd)
+- **Glossary**: Data Quality, Completeness, Consistency, Accuracy, Profiling
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)
