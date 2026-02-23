@@ -24,15 +24,9 @@ defmodule PrismaticDd.Sources.Parliament do
   @impl PrismaticDd.Source
   def fetch(opts) do
     limit = Keyword.get(opts, :limit)
-
-    case PrismaticOsintSources.Adapters.Czech.Parliament.list_mps(opts) do
-      {:ok, results} ->
-        limited = if limit, do: Enum.take(results, limit), else: results
-        {:ok, limited}
-
-      {:error, reason} ->
-        {:error, reason}
-    end
+    {:ok, results} = PrismaticOsintSources.Adapters.Czech.Parliament.list_mps(opts)
+    limited = if limit, do: Enum.take(results, limit), else: results
+    {:ok, limited}
   end
 
   @impl PrismaticDd.Source

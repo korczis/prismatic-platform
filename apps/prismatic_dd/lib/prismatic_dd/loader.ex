@@ -64,10 +64,8 @@ defmodule PrismaticDd.Loader do
       {:ok, groups} ->
         runs =
           Enum.flat_map(groups, fn {group, _count} ->
-            case load_group(group, opts) do
-              {:ok, run} -> [run]
-              {:error, _} -> []
-            end
+            {:ok, run} = load_group(group, opts)
+            [run]
           end)
 
         {:ok, runs}
@@ -225,7 +223,7 @@ defmodule PrismaticDd.Loader do
     end
   end
 
-  defp broadcast(group, message) do
+  defp broadcast(_group, message) do
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       "dd:pipeline",

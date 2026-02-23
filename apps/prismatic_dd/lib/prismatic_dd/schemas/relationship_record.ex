@@ -76,4 +76,57 @@ defmodule PrismaticDd.Schemas.RelationshipRecord do
   """
   @spec valid_types() :: [String.t()]
   def valid_types, do: @valid_types
+
+  @doc """
+  Creates an Ecto changeset from a `PrismaticDd.Graph.Relationship` struct for persistence.
+  """
+  @spec from_relationship(PrismaticDd.Graph.Relationship.t()) :: Ecto.Changeset.t()
+  def from_relationship(%PrismaticDd.Graph.Relationship{} = rel) do
+    attrs = %{
+      id: rel.id,
+      from_entity_id: rel.from_id,
+      to_entity_id: rel.to_id,
+      type: to_string(rel.type),
+      attributes: rel.attributes || %{},
+      metadata: rel.metadata || %{}
+    }
+
+    changeset(struct(__MODULE__), attrs)
+  end
+
+  @doc """
+  Converts a `RelationshipRecord` schema struct to a `PrismaticDd.Graph.Relationship` struct.
+  """
+  @spec to_relationship(t()) :: PrismaticDd.Graph.Relationship.t()
+  def to_relationship(%__MODULE__{} = record) do
+    %PrismaticDd.Graph.Relationship{
+      id: record.id,
+      from_id: record.from_entity_id,
+      to_id: record.to_entity_id,
+      type: safe_to_rel_type(record.type),
+      attributes: record.attributes || %{},
+      metadata: record.metadata || %{},
+      created_at: record.inserted_at,
+      updated_at: record.updated_at
+    }
+  end
+
+  @valid_rel_type_atoms ~w(owns owned_by director_of has_director shareholder_of has_shareholder
+                           partner_with employee_of employs employed_at related_to invested_in
+                           has_investor founded founded_by family_of associated_with
+                           represents member_of appointed_by spouse_of parent_of
+                           sanctions_listed_by board_member_of)a
+
+  defp safe_to_rel_type(nil), do: :related_to
+
+  defp safe_to_rel_type(val) when is_atom(val) do
+    if val in @valid_rel_type_atoms, do: val, else: :related_to
+  end
+
+  defp safe_to_rel_type(str) when is_binary(str) do
+    atom = String.to_existing_atom(str)
+    if atom in @valid_rel_type_atoms, do: atom, else: :related_to
+  rescue
+    ArgumentError -> :related_to
+  end
 end

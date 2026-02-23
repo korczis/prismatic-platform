@@ -23,7 +23,7 @@ defmodule PrismaticDd.Client do
 
   require Logger
 
-  alias PrismaticDd.{Repo, Source, SourceRegistry}
+  alias PrismaticDd.{Repo, SourceRegistry}
   alias PrismaticDd.Schemas.{FetchRecord, LoadRun}
 
   @doc """
@@ -200,7 +200,7 @@ defmodule PrismaticDd.Client do
 
   defp normalize_raw_data(data), do: %{"data" => data}
 
-  defp broadcast(group, message) do
+  defp broadcast(_group, message) do
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       "dd:pipeline",

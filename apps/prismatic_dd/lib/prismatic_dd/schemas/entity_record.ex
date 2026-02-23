@@ -94,4 +94,56 @@ defmodule PrismaticDd.Schemas.EntityRecord do
     |> then(&:crypto.hash(:sha256, &1))
     |> Base.encode16(case: :lower)
   end
+
+  @doc """
+  Creates an Ecto changeset from a `PrismaticDd.Entity` struct for persistence.
+  """
+  @spec from_entity(PrismaticDd.Entity.t(), String.t() | nil) :: Ecto.Changeset.t()
+  def from_entity(%PrismaticDd.Entity{} = entity, group) do
+    attrs = %{
+      id: entity.id,
+      type: to_string(entity.type),
+      name: entity.name,
+      source_group: group || "unknown",
+      identifiers: entity.identifiers || %{},
+      attributes: entity.attributes || %{},
+      metadata: entity.metadata || %{}
+    }
+
+    changeset(struct(__MODULE__), attrs)
+  end
+
+  @doc """
+  Converts an `EntityRecord` schema struct to a `PrismaticDd.Entity` struct.
+  """
+  @spec to_entity(t()) :: PrismaticDd.Entity.t()
+  def to_entity(%__MODULE__{} = record) do
+    %PrismaticDd.Entity{
+      id: record.id,
+      type: safe_to_entity_type(record.type),
+      name: record.name,
+      identifiers: record.identifiers || %{},
+      attributes: record.attributes || %{},
+      documents: [],
+      analysis: %{},
+      metadata: record.metadata || %{},
+      created_at: record.inserted_at,
+      updated_at: record.updated_at
+    }
+  end
+
+  @valid_entity_type_atoms ~w(person company domain asset document)a
+
+  defp safe_to_entity_type(nil), do: :person
+
+  defp safe_to_entity_type(val) when is_atom(val) do
+    if val in @valid_entity_type_atoms, do: val, else: :person
+  end
+
+  defp safe_to_entity_type(str) when is_binary(str) do
+    atom = String.to_existing_atom(str)
+    if atom in @valid_entity_type_atoms, do: atom, else: :person
+  rescue
+    ArgumentError -> :person
+  end
 end
