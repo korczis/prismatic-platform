@@ -1,5 +1,5 @@
 defmodule PrismaticAlgorithms.Calibration.Metrics do
-  @moduledoc """
+  @moduledoc ~S"""
   # Calibration Quality Assessment - Comprehensive Probabilistic Evaluation
 
   **Quantitative metrics and visual tools for evaluating probability calibration quality**
@@ -133,7 +133,7 @@ defmodule PrismaticAlgorithms.Calibration.Metrics do
 
   alias PrismaticAlgorithms.Core.Validate
 
-  @doc """
+  @doc ~S"""
   Compute Expected Calibration Error using uniform binning strategy.
 
   ECE measures the average difference between predicted probabilities and
@@ -250,7 +250,7 @@ defmodule PrismaticAlgorithms.Calibration.Metrics do
     end
   end
 
-  @doc """
+  @doc ~S"""
   Compute Maximum Calibration Error across all probability bins.
 
   MCE identifies the worst-case calibration error, representing the maximum
@@ -294,7 +294,7 @@ defmodule PrismaticAlgorithms.Calibration.Metrics do
     end
   end
 
-  @doc """
+  @doc ~S"""
   Generate reliability diagram data for visual calibration assessment.
 
   Creates the data structure needed to plot predicted probabilities vs observed
@@ -364,7 +364,7 @@ defmodule PrismaticAlgorithms.Calibration.Metrics do
     end
   end
 
-  @doc """
+  @doc ~S"""
   Compute Brier Score decomposition into reliability, resolution, and uncertainty.
 
   Provides detailed analysis of probabilistic accuracy by separating different

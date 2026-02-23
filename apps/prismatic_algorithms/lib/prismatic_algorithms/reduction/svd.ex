@@ -1,5 +1,5 @@
 defmodule PrismaticAlgorithms.Reduction.SVD do
-  @moduledoc """
+  @moduledoc ~S"""
   # Singular Value Decomposition - Foundation of Numerical Linear Algebra
 
   **Mathematical core for matrix analysis, rank estimation, and numerical stability**
@@ -171,7 +171,7 @@ defmodule PrismaticAlgorithms.Reduction.SVD do
   alias PrismaticAlgorithms.Backend
   alias PrismaticAlgorithms.Core.{Matrix, Validate}
 
-  @doc """
+  @doc ~S"""
   Compute complete Singular Value Decomposition with numerical rank estimation.
 
   Performs the fundamental matrix decomposition A = UΣV^T, where U and V are orthonormal
@@ -278,7 +278,7 @@ defmodule PrismaticAlgorithms.Reduction.SVD do
     end
   end
 
-  @doc """
+  @doc ~S"""
   Compute effective numerical rank via singular value thresholding.
 
   Determines the number of linearly independent columns/rows by counting singular values
@@ -385,7 +385,7 @@ defmodule PrismaticAlgorithms.Reduction.SVD do
     end
   end
 
-  @doc """
+  @doc ~S"""
   Compute 2-norm condition number for numerical stability assessment.
 
   The condition number κ₂(A) = σ₁/σᵣ measures how much the solution to Ax = b
@@ -552,7 +552,7 @@ defmodule PrismaticAlgorithms.Reduction.SVD do
     end
   end
 
-  @doc """
+  @doc ~S"""
   Compute optimal low-rank approximation via truncated SVD.
 
   Implements the **Eckart-Young-Mirsky theorem**: the best rank-k approximation
@@ -745,7 +745,7 @@ defmodule PrismaticAlgorithms.Reduction.SVD do
     end
   end
 
-  @doc """
+  @doc ~S"""
   Compute Moore-Penrose pseudoinverse via numerically stable SVD.
 
   The pseudoinverse A⁺ provides the **minimum-norm least-squares solution**

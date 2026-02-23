@@ -1,5 +1,5 @@
 defmodule PrismaticAlgorithms.Calibration.Platt do
-  @moduledoc """
+  @moduledoc ~S"""
   # Platt Scaling - Sigmoid Calibration for Probabilistic Confidence
 
   **Transform raw classifier scores into well-calibrated probabilities via logistic regression**
@@ -299,7 +299,7 @@ defmodule PrismaticAlgorithms.Calibration.Platt do
           convergence_info: map()
         }
 
-  @doc """
+  @doc ~S"""
   Fit Platt scaling parameters via maximum likelihood estimation with Newton-Raphson optimization.
 
   Learns the optimal sigmoid transformation P(y=1|s) = σ(-(as + b)) to map raw
@@ -539,7 +539,7 @@ defmodule PrismaticAlgorithms.Calibration.Platt do
     end
   end
 
-  @doc """
+  @doc ~S"""
   Transform raw scores into calibrated probabilities using fitted Platt model.
 
   Applies the learned sigmoid transformation P(y=1|score) = σ(-(a×score + b))
@@ -764,7 +764,7 @@ defmodule PrismaticAlgorithms.Calibration.Platt do
     end
   end
 
-  @doc """
+  @doc ~S"""
   Evaluate model quality via log-likelihood on labeled validation data.
 
   Computes the logarithmic likelihood of observed binary outcomes under the
@@ -918,7 +918,7 @@ defmodule PrismaticAlgorithms.Calibration.Platt do
     end
   end
 
-  @doc """
+  @doc ~S"""
   Compute Brier score for calibrated predictions.
 
   Brier score = mean((p - y)^2) where p is predicted probability and y is true label.

@@ -1,5 +1,5 @@
 defmodule PrismaticAlgorithms.Preprocessing.Normalize do
-  @moduledoc """
+  @moduledoc ~S"""
   # Data Normalization - Statistical Preprocessing for ML Pipelines
 
   **Transform raw data into statistically standardized representations for optimal algorithm performance**
@@ -271,7 +271,7 @@ defmodule PrismaticAlgorithms.Preprocessing.Normalize do
 
   alias PrismaticAlgorithms.Core.Validate
 
-  @doc """
+  @doc ~S"""
   Compute Z-score standardization with explicit statistical parameters for reproducible normalization.
 
   Transforms data to have zero mean and unit variance while preserving the computed
@@ -543,7 +543,7 @@ defmodule PrismaticAlgorithms.Preprocessing.Normalize do
     end
   end
 
-  @doc """
+  @doc ~S"""
   Apply stored Z-score statistics to transform new data with identical normalization.
 
   Uses previously computed mean and standard deviation to normalize new data points
@@ -837,7 +837,7 @@ defmodule PrismaticAlgorithms.Preprocessing.Normalize do
     end
   end
 
-  @doc """
+  @doc ~S"""
   Compute robust scaling normalization resistant to outliers using median and MAD statistics.
 
   Transforms data using median centering and Median Absolute Deviation (MAD) scaling,
@@ -1172,7 +1172,7 @@ defmodule PrismaticAlgorithms.Preprocessing.Normalize do
     end
   end
 
-  @doc """
+  @doc ~S"""
   Apply stored robust scaling statistics to normalize new data with consistent outlier resistance.
 
   Uses pre-computed median and MAD values to transform new data points with the same

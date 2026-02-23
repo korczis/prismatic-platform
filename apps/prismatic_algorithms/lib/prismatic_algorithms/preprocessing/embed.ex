@@ -1,5 +1,5 @@
 defmodule PrismaticAlgorithms.Preprocessing.Embed do
-  @moduledoc """
+  @moduledoc ~S"""
   # Feature Embedding - Categorical and Sequential Data Representations
 
   **Transform discrete categorical and sequential data into continuous vector representations for ML algorithms**
@@ -292,7 +292,7 @@ defmodule PrismaticAlgorithms.Preprocessing.Embed do
 
   alias PrismaticAlgorithms.Core.Validate
 
-  @doc """
+  @doc ~S"""
   Transform categorical labels into sparse binary one-hot encoded vectors.
 
   Creates orthogonal binary vectors where each category is represented by a single
@@ -628,7 +628,7 @@ defmodule PrismaticAlgorithms.Preprocessing.Embed do
     end
   end
 
-  @doc """
+  @doc ~S"""
   Generate sinusoidal positional encodings for sequence position awareness in transformers.
 
   Creates deterministic position representations using sinusoidal functions at different
@@ -1009,7 +1009,7 @@ defmodule PrismaticAlgorithms.Preprocessing.Embed do
     end
   end
 
-  @doc """
+  @doc ~S"""
   Create initialized embedding table for vocabulary-to-vector mappings with proper statistical initialization.
 
   Generates a randomly initialized embedding matrix using Xavier/Glorot initialization
@@ -1407,7 +1407,7 @@ defmodule PrismaticAlgorithms.Preprocessing.Embed do
     end
   end
 
-  @doc """
+  @doc ~S"""
   Perform efficient embedding lookup to convert discrete tokens into dense vector representations.
 
   Retrieves learned dense vectors from an embedding table using integer indices,
