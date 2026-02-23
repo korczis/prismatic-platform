@@ -1,56 +1,66 @@
 defmodule PrismaticDd.Schemas.EntityRecordTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticDd.Entity
   alias PrismaticDd.Schemas.EntityRecord
-
-  @valid_attrs %{
-    id: "person-john-doe-123",
-    type: "person",
-    name: "John Doe",
-    identifiers: %{"ico" => "12345678"},
-    attributes: %{"nationality" => "CZ"},
-    documents: [%{"id" => "doc_1", "name" => "passport.pdf", "type" => "pdf"}],
-    analysis: %{"risk" => %{"score" => 0.7}},
-    metadata: %{"source" => "manual"},
-    group: "forbes"
-  }
 
   # ---------------------------------------------------------------------------
   # changeset/2 - valid data
   # ---------------------------------------------------------------------------
 
   describe "changeset/2 with valid data" do
-    test "valid changeset with all fields" do
-      changeset = EntityRecord.changeset(%EntityRecord{}, @valid_attrs)
+    test "valid changeset with required fields" do
+      attrs = %{type: "person", name: "Test Entity", source_group: "forbes"}
+      changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
       assert changeset.valid?
     end
 
-    test "valid changeset with only required fields" do
-      attrs = %{id: "company-acme-456", type: "company", name: "Acme Corp"}
+    test "valid changeset with all fields" do
+      attrs = %{
+        type: "person",
+        name: "Test Entity",
+        source_group: "parliament",
+        source_id: "src-123",
+        content_hash: "abc123def456",
+        fetch_version: 2,
+        status: "active",
+        identifiers: %{"ico" => "12345678"},
+        attributes: %{"net_worth" => 1_000_000},
+        metadata: %{"last_checked" => "2026-01-01"}
+      }
+
       changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
       assert changeset.valid?
     end
 
     test "valid with all allowed type values" do
       for type <- ~w(person company domain asset document) do
-        attrs = %{@valid_attrs | type: type}
+        attrs = %{type: type, name: "Test #{type}", source_group: "forbes"}
         changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
         assert changeset.valid?, "Expected valid for type: #{type}"
       end
     end
 
-    test "allows updating existing record" do
-      existing = %EntityRecord{
-        id: "person-existing-789",
-        type: "person",
-        name: "Original Name"
-      }
+    test "valid with all allowed source groups" do
+      for group <- EntityRecord.source_groups() do
+        attrs = %{type: "person", name: "Test", source_group: group}
+        changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
+        assert changeset.valid?, "Expected valid for source_group: #{group}"
+      end
+    end
 
-      changeset = EntityRecord.changeset(existing, %{name: "Updated Name", group: "parliament"})
+    test "valid with all allowed statuses" do
+      for status <- ~w(active stale archived merged) do
+        attrs = %{type: "person", name: "Test", source_group: "forbes", status: status}
+        changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
+        assert changeset.valid?, "Expected valid for status: #{status}"
+      end
+    end
+
+    test "allows updating existing record" do
+      existing = %EntityRecord{type: "person", name: "Original", source_group: "forbes"}
+      changeset = EntityRecord.changeset(existing, %{name: "Updated Name"})
       assert changeset.valid?
       assert Ecto.Changeset.get_change(changeset, :name) == "Updated Name"
-      assert Ecto.Changeset.get_change(changeset, :group) == "parliament"
     end
   end
 
@@ -59,34 +69,34 @@ defmodule PrismaticDd.Schemas.EntityRecordTest do
   # ---------------------------------------------------------------------------
 
   describe "changeset/2 required fields" do
-    test "invalid without id" do
-      attrs = Map.delete(@valid_attrs, :id)
-      changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
-      refute changeset.valid?
-      assert "can't be blank" in errors_on(changeset).id
-    end
-
     test "invalid without type" do
-      attrs = Map.delete(@valid_attrs, :type)
+      attrs = %{name: "Test", source_group: "forbes"}
       changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
       refute changeset.valid?
       assert "can't be blank" in errors_on(changeset).type
     end
 
     test "invalid without name" do
-      attrs = Map.delete(@valid_attrs, :name)
+      attrs = %{type: "person", source_group: "forbes"}
       changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
       refute changeset.valid?
       assert "can't be blank" in errors_on(changeset).name
+    end
+
+    test "invalid without source_group" do
+      attrs = %{type: "person", name: "Test"}
+      changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
+      refute changeset.valid?
+      assert "can't be blank" in errors_on(changeset).source_group
     end
 
     test "invalid with empty map" do
       changeset = EntityRecord.changeset(%EntityRecord{}, %{})
       refute changeset.valid?
       errors = errors_on(changeset)
-      assert "can't be blank" in errors.id
       assert "can't be blank" in errors.type
       assert "can't be blank" in errors.name
+      assert "can't be blank" in errors.source_group
     end
   end
 
@@ -96,23 +106,49 @@ defmodule PrismaticDd.Schemas.EntityRecordTest do
 
   describe "changeset/2 type validation" do
     test "invalid with unrecognized type" do
-      attrs = %{@valid_attrs | type: "organization"}
+      attrs = %{type: "organization", name: "Test", source_group: "forbes"}
       changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
       refute changeset.valid?
       assert "is invalid" in errors_on(changeset).type
     end
 
     test "invalid with empty string type" do
-      attrs = %{@valid_attrs | type: ""}
+      attrs = %{type: "", name: "Test", source_group: "forbes"}
       changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
       refute changeset.valid?
     end
 
     test "invalid with numeric type" do
-      attrs = %{@valid_attrs | type: "123"}
+      attrs = %{type: "123", name: "Test", source_group: "forbes"}
       changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
       refute changeset.valid?
       assert "is invalid" in errors_on(changeset).type
+    end
+  end
+
+  # ---------------------------------------------------------------------------
+  # changeset/2 - source_group validation
+  # ---------------------------------------------------------------------------
+
+  describe "changeset/2 source_group validation" do
+    test "invalid with unrecognized source_group" do
+      attrs = %{type: "person", name: "Test", source_group: "invalid_group"}
+      changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
+      refute changeset.valid?
+      assert "is invalid" in errors_on(changeset).source_group
+    end
+  end
+
+  # ---------------------------------------------------------------------------
+  # changeset/2 - status validation
+  # ---------------------------------------------------------------------------
+
+  describe "changeset/2 status validation" do
+    test "invalid with unrecognized status" do
+      attrs = %{type: "person", name: "Test", source_group: "forbes", status: "deleted"}
+      changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
+      refute changeset.valid?
+      assert "is invalid" in errors_on(changeset).status
     end
   end
 
@@ -122,25 +158,25 @@ defmodule PrismaticDd.Schemas.EntityRecordTest do
 
   describe "changeset/2 name length validation" do
     test "invalid with empty name" do
-      attrs = %{@valid_attrs | name: ""}
+      attrs = %{type: "person", name: "", source_group: "forbes"}
       changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
       refute changeset.valid?
     end
 
     test "valid with name at maximum length (500)" do
-      attrs = %{@valid_attrs | name: String.duplicate("a", 500)}
+      attrs = %{type: "person", name: String.duplicate("a", 500), source_group: "forbes"}
       changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
       assert changeset.valid?
     end
 
     test "invalid with name exceeding max length" do
-      attrs = %{@valid_attrs | name: String.duplicate("a", 501)}
+      attrs = %{type: "person", name: String.duplicate("a", 501), source_group: "forbes"}
       changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
       refute changeset.valid?
     end
 
     test "valid with single character name" do
-      attrs = %{@valid_attrs | name: "A"}
+      attrs = %{type: "person", name: "A", source_group: "forbes"}
       changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
       assert changeset.valid?
     end
@@ -151,347 +187,122 @@ defmodule PrismaticDd.Schemas.EntityRecordTest do
   # ---------------------------------------------------------------------------
 
   describe "changeset/2 defaults" do
-    test "defaults identifiers to empty map" do
-      attrs = %{id: "person-min-1", type: "person", name: "Minimal"}
+    test "defaults status to active" do
+      attrs = %{type: "person", name: "Minimal", source_group: "forbes"}
       changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
-      assert changeset.valid?
+      assert Ecto.Changeset.get_field(changeset, :status) == "active"
+    end
+
+    test "defaults fetch_version to 1" do
+      attrs = %{type: "person", name: "Minimal", source_group: "forbes"}
+      changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
+      assert Ecto.Changeset.get_field(changeset, :fetch_version) == 1
+    end
+
+    test "defaults identifiers to empty map" do
+      attrs = %{type: "person", name: "Minimal", source_group: "forbes"}
+      changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
       assert Ecto.Changeset.get_field(changeset, :identifiers) == %{}
     end
 
     test "defaults attributes to empty map" do
-      attrs = %{id: "person-min-2", type: "person", name: "Minimal"}
+      attrs = %{type: "person", name: "Minimal", source_group: "forbes"}
       changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
       assert Ecto.Changeset.get_field(changeset, :attributes) == %{}
-    end
-
-    test "defaults documents to empty list" do
-      attrs = %{id: "person-min-3", type: "person", name: "Minimal"}
-      changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
-      assert Ecto.Changeset.get_field(changeset, :documents) == []
-    end
-
-    test "defaults analysis to empty map" do
-      attrs = %{id: "person-min-4", type: "person", name: "Minimal"}
-      changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
-      assert Ecto.Changeset.get_field(changeset, :analysis) == %{}
     end
 
     test "defaults metadata to empty map" do
-      attrs = %{id: "person-min-5", type: "person", name: "Minimal"}
+      attrs = %{type: "person", name: "Minimal", source_group: "forbes"}
       changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
       assert Ecto.Changeset.get_field(changeset, :metadata) == %{}
     end
+  end
 
-    test "defaults group to nil" do
-      attrs = %{id: "person-min-6", type: "person", name: "Minimal"}
-      changeset = EntityRecord.changeset(%EntityRecord{}, attrs)
-      assert Ecto.Changeset.get_field(changeset, :group) == nil
+  # ---------------------------------------------------------------------------
+  # source_groups/0
+  # ---------------------------------------------------------------------------
+
+  describe "source_groups/0" do
+    test "returns list of valid source group strings" do
+      groups = EntityRecord.source_groups()
+      assert is_list(groups)
+      assert "forbes" in groups
+      assert "parliament" in groups
+      assert "senate" in groups
+      assert "local_gov" in groups
+      assert "sanctions" in groups
+      assert "pep" in groups
+      assert "top_firms" in groups
+      assert "ares_sweep" in groups
+      assert "isir" in groups
+      assert "court_parties" in groups
+    end
+
+    test "contains exactly 10 groups" do
+      assert length(EntityRecord.source_groups()) == 10
     end
   end
 
   # ---------------------------------------------------------------------------
-  # from_entity/2
+  # entity_types/0
   # ---------------------------------------------------------------------------
 
-  describe "from_entity/2" do
-    test "converts Entity struct to valid changeset" do
-      entity = Entity.new(:person, "Jane Smith")
-      changeset = EntityRecord.from_entity(entity)
-
-      assert changeset.valid?
-      assert Ecto.Changeset.get_field(changeset, :id) == entity.id
-      assert Ecto.Changeset.get_field(changeset, :type) == "person"
-      assert Ecto.Changeset.get_field(changeset, :name) == "Jane Smith"
+  describe "entity_types/0" do
+    test "returns list of valid entity type strings" do
+      types = EntityRecord.entity_types()
+      assert is_list(types)
+      assert "person" in types
+      assert "company" in types
+      assert "domain" in types
+      assert "asset" in types
+      assert "document" in types
     end
 
-    test "converts entity type atom to string" do
-      for type <- [:person, :company, :domain, :asset, :document] do
-        entity = Entity.new(type, "Test Entity #{type}")
-        changeset = EntityRecord.from_entity(entity)
-        assert changeset.valid?
-        assert Ecto.Changeset.get_field(changeset, :type) == to_string(type)
-      end
-    end
-
-    test "preserves identifiers" do
-      entity =
-        Entity.new(:company, "Acme Corp", %{
-          identifiers: %{"ico" => "12345678", "dic" => "CZ12345678"}
-        })
-
-      changeset = EntityRecord.from_entity(entity)
-      assert Ecto.Changeset.get_field(changeset, :identifiers) == %{
-               "ico" => "12345678",
-               "dic" => "CZ12345678"
-             }
-    end
-
-    test "preserves attributes" do
-      entity = Entity.new(:person, "John Doe", %{attributes: %{"role" => "CEO", "age" => 45}})
-      changeset = EntityRecord.from_entity(entity)
-      assert Ecto.Changeset.get_field(changeset, :attributes) == %{"role" => "CEO", "age" => 45}
-    end
-
-    test "preserves metadata" do
-      entity = Entity.new(:person, "John Doe", %{metadata: %{"source" => "ares"}})
-      changeset = EntityRecord.from_entity(entity)
-      assert Ecto.Changeset.get_field(changeset, :metadata) == %{"source" => "ares"}
-    end
-
-    test "sets group when provided" do
-      entity = Entity.new(:person, "John Doe")
-      changeset = EntityRecord.from_entity(entity, "forbes")
-      assert Ecto.Changeset.get_field(changeset, :group) == "forbes"
-    end
-
-    test "defaults group to nil when not provided" do
-      entity = Entity.new(:person, "John Doe")
-      changeset = EntityRecord.from_entity(entity)
-      assert Ecto.Changeset.get_field(changeset, :group) == nil
-    end
-
-    test "handles nil optional fields on entity" do
-      entity = %Entity{
-        id: "test-nil-fields-1",
-        type: :person,
-        name: "Nil Fields Test",
-        identifiers: nil,
-        attributes: nil,
-        documents: nil,
-        analysis: nil,
-        metadata: nil,
-        created_at: nil,
-        updated_at: nil
-      }
-
-      changeset = EntityRecord.from_entity(entity)
-      assert changeset.valid?
-      assert Ecto.Changeset.get_field(changeset, :identifiers) == %{}
-      assert Ecto.Changeset.get_field(changeset, :attributes) == %{}
-      assert Ecto.Changeset.get_field(changeset, :documents) == []
-      assert Ecto.Changeset.get_field(changeset, :analysis) == %{}
-      assert Ecto.Changeset.get_field(changeset, :metadata) == %{}
-    end
-
-    test "converts person entity created via Entity.person/2" do
-      entity = Entity.person("Jan Novak", %{identifiers: %{"ico" => "99999999"}})
-      changeset = EntityRecord.from_entity(entity, "parliament")
-
-      assert changeset.valid?
-      assert Ecto.Changeset.get_field(changeset, :type) == "person"
-      assert Ecto.Changeset.get_field(changeset, :name) == "Jan Novak"
-      assert Ecto.Changeset.get_field(changeset, :group) == "parliament"
-    end
-
-    test "converts company entity created via Entity.company/2" do
-      entity = Entity.company("Prismatic s.r.o.")
-      changeset = EntityRecord.from_entity(entity, "top_firms")
-
-      assert changeset.valid?
-      assert Ecto.Changeset.get_field(changeset, :type) == "company"
-      assert Ecto.Changeset.get_field(changeset, :name) == "Prismatic s.r.o."
+    test "contains exactly 5 types" do
+      assert length(EntityRecord.entity_types()) == 5
     end
   end
 
   # ---------------------------------------------------------------------------
-  # to_entity/1
+  # compute_content_hash/1
   # ---------------------------------------------------------------------------
 
-  describe "to_entity/1" do
-    test "converts record back to Entity struct" do
-      now = DateTime.utc_now() |> DateTime.truncate(:second)
-
-      record = %EntityRecord{
-        id: "person-jane-smith-100",
-        type: "person",
-        name: "Jane Smith",
-        identifiers: %{"ico" => "12345678"},
-        attributes: %{"nationality" => "CZ"},
-        documents: [%{"id" => "doc_1", "name" => "report.pdf"}],
-        analysis: %{"risk" => %{"score" => 0.8}},
-        metadata: %{"source" => "bulk"},
-        group: "forbes",
-        inserted_at: now,
-        updated_at: now
-      }
-
-      entity = EntityRecord.to_entity(record)
-
-      assert %Entity{} = entity
-      assert entity.id == "person-jane-smith-100"
-      assert entity.type == :person
-      assert entity.name == "Jane Smith"
-      assert entity.identifiers == %{"ico" => "12345678"}
-      assert entity.attributes == %{"nationality" => "CZ"}
-      assert entity.documents == [%{"id" => "doc_1", "name" => "report.pdf"}]
-      assert entity.analysis == %{"risk" => %{"score" => 0.8}}
-      assert entity.metadata == %{"source" => "bulk"}
-      assert entity.created_at == now
-      assert entity.updated_at == now
+  describe "compute_content_hash/1" do
+    test "returns hex-encoded SHA256 hash" do
+      hash = EntityRecord.compute_content_hash(%{"key" => "value"})
+      assert is_binary(hash)
+      assert String.match?(hash, ~r/^[a-f0-9]{64}$/)
     end
 
-    test "converts type string to atom for all valid types" do
-      now = DateTime.utc_now() |> DateTime.truncate(:second)
-
-      for type_str <- ~w(person company domain asset document) do
-        record = %EntityRecord{
-          id: "#{type_str}-test-1",
-          type: type_str,
-          name: "Test #{type_str}",
-          inserted_at: now,
-          updated_at: now
-        }
-
-        entity = EntityRecord.to_entity(record)
-        assert entity.type == String.to_existing_atom(type_str)
-      end
+    test "same input produces same hash (deterministic)" do
+      attrs = %{"name" => "Test", "rank" => 1}
+      hash1 = EntityRecord.compute_content_hash(attrs)
+      hash2 = EntityRecord.compute_content_hash(attrs)
+      assert hash1 == hash2
     end
 
-    test "maps inserted_at to created_at" do
-      inserted = ~U[2026-01-15 10:30:00Z]
-      updated = ~U[2026-01-16 14:00:00Z]
-
-      record = %EntityRecord{
-        id: "person-timestamp-1",
-        type: "person",
-        name: "Timestamp Test",
-        inserted_at: inserted,
-        updated_at: updated
-      }
-
-      entity = EntityRecord.to_entity(record)
-      assert entity.created_at == inserted
-      assert entity.updated_at == updated
+    test "different input produces different hash" do
+      hash1 = EntityRecord.compute_content_hash(%{"name" => "Alice"})
+      hash2 = EntityRecord.compute_content_hash(%{"name" => "Bob"})
+      assert hash1 != hash2
     end
 
-    test "handles nil optional fields on record" do
-      record = %EntityRecord{
-        id: "person-nil-1",
-        type: "person",
-        name: "Nil Record",
-        identifiers: nil,
-        attributes: nil,
-        documents: nil,
-        analysis: nil,
-        metadata: nil,
-        inserted_at: nil,
-        updated_at: nil
-      }
-
-      entity = EntityRecord.to_entity(record)
-      assert entity.identifiers == %{}
-      assert entity.attributes == %{}
-      assert entity.documents == []
-      assert entity.analysis == %{}
-      assert entity.metadata == %{}
-      assert entity.created_at == nil
-      assert entity.updated_at == nil
+    test "empty map produces valid hash" do
+      hash = EntityRecord.compute_content_hash(%{})
+      assert is_binary(hash)
+      assert String.match?(hash, ~r/^[a-f0-9]{64}$/)
     end
 
-    test "handles record with default empty values" do
-      now = DateTime.utc_now() |> DateTime.truncate(:second)
-
-      record = %EntityRecord{
-        id: "company-defaults-1",
-        type: "company",
-        name: "Default Corp",
-        identifiers: %{},
-        attributes: %{},
-        documents: [],
-        analysis: %{},
-        metadata: %{},
-        inserted_at: now,
-        updated_at: now
-      }
-
-      entity = EntityRecord.to_entity(record)
-      assert entity.identifiers == %{}
-      assert entity.attributes == %{}
-      assert entity.documents == []
-      assert entity.analysis == %{}
-      assert entity.metadata == %{}
-    end
-  end
-
-  # ---------------------------------------------------------------------------
-  # Round-trip: Entity -> EntityRecord -> Entity
-  # ---------------------------------------------------------------------------
-
-  describe "round-trip conversion" do
-    test "Entity -> from_entity -> to_entity preserves core data" do
-      original = Entity.new(:company, "Round Trip Corp", %{
-        identifiers: %{"ico" => "87654321"},
-        attributes: %{"sector" => "technology"},
-        metadata: %{"source" => "ares"}
-      })
-
-      changeset = EntityRecord.from_entity(original, "top_firms")
-      assert changeset.valid?
-
-      # Simulate what would happen after Repo.insert - apply changes to struct
-      record = Ecto.Changeset.apply_changes(changeset)
-      # Manually set timestamps since we have no Repo
-      now = DateTime.utc_now() |> DateTime.truncate(:second)
-      record = %{record | inserted_at: now, updated_at: now}
-
-      restored = EntityRecord.to_entity(record)
-
-      assert restored.id == original.id
-      assert restored.type == original.type
-      assert restored.name == original.name
-      assert restored.identifiers == original.identifiers
-      assert restored.attributes == original.attributes
-      assert restored.metadata == original.metadata
+    test "nested maps produce consistent hashes" do
+      attrs = %{"a" => %{"b" => %{"c" => 1}}}
+      hash1 = EntityRecord.compute_content_hash(attrs)
+      hash2 = EntityRecord.compute_content_hash(attrs)
+      assert hash1 == hash2
     end
 
-    test "round-trip preserves all entity types" do
-      for type <- [:person, :company, :domain, :asset, :document] do
-        original = Entity.new(type, "Test #{type}")
-        changeset = EntityRecord.from_entity(original)
-        record = Ecto.Changeset.apply_changes(changeset)
-        now = DateTime.utc_now() |> DateTime.truncate(:second)
-        record = %{record | inserted_at: now, updated_at: now}
-
-        restored = EntityRecord.to_entity(record)
-        assert restored.type == type, "Round-trip failed for type: #{type}"
-        assert restored.name == "Test #{type}"
-      end
-    end
-  end
-
-  # ---------------------------------------------------------------------------
-  # safe_to_atom edge cases (tested indirectly via to_entity/1)
-  # ---------------------------------------------------------------------------
-
-  describe "safe_to_atom behavior via to_entity/1" do
-    test "falls back to :document for invalid type string" do
-      now = DateTime.utc_now() |> DateTime.truncate(:second)
-
-      record = %EntityRecord{
-        id: "unknown-type-1",
-        type: "nonexistent_type_that_does_not_exist_as_atom",
-        name: "Unknown Type",
-        inserted_at: now,
-        updated_at: now
-      }
-
-      entity = EntityRecord.to_entity(record)
-      assert entity.type == :document
-    end
-
-    test "passes through atom types directly" do
-      now = DateTime.utc_now() |> DateTime.truncate(:second)
-
-      record = %EntityRecord{
-        id: "atom-type-1",
-        type: "person",
-        name: "Atom Type Test",
-        inserted_at: now,
-        updated_at: now
-      }
-
-      entity = EntityRecord.to_entity(record)
-      assert entity.type == :person
+    test "hash length is exactly 64 characters (SHA256)" do
+      hash = EntityRecord.compute_content_hash(%{"test" => true})
+      assert String.length(hash) == 64
     end
   end
 
