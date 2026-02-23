@@ -1,88 +1,26 @@
 end PrismaticDeduction
 
-/--
-Contradiction Proof Obligation
-
-Rule:     R2
-Reason:   Contradiction 3
-Type:     Direct contradiction between claims
-Severity: 0.85
-Source:   c3
-Target:   c13
-Conflict: 
-
-This theorem states that holding all three propositions simultaneously
-leads to a logical contradiction (False). A valid proof must demonstrate
-the incompatibility of these claims within the deduction graph.
--/
-theorem contradiction_c3_c13 :
-  c3 -> c13 -> unknown -> False := by sorry
-
-
-/--
-Contradiction Proof Obligation
-
-Rule:     R2
-Reason:   Contradiction 2
-Type:     Direct contradiction between claims
-Severity: 0.7999999999999999
-Source:   c2
-Target:   c12
-Conflict: 
-
-This theorem states that holding all three propositions simultaneously
-leads to a logical contradiction (False). A valid proof must demonstrate
-the incompatibility of these claims within the deduction graph.
--/
-theorem contradiction_c2_c12 :
-  c2 -> c12 -> unknown -> False := by sorry
-
-
-/--
-Contradiction Proof Obligation
-
-Rule:     R2
-Reason:   Contradiction 1
-Type:     Direct contradiction between claims
-Severity: 0.75
-Source:   c1
-Target:   c11
-Conflict: 
-
-This theorem states that holding all three propositions simultaneously
-leads to a logical contradiction (False). A valid proof must demonstrate
-the incompatibility of these claims within the deduction graph.
--/
-theorem contradiction_c1_c11 :
-  c1 -> c11 -> unknown -> False := by sorry
-
-
 /-
 ============================================================================
 PrismaticDeduction Lean4 Formal Verification Output
 ============================================================================
 
 Generator:    PrismaticDeduction.Lean4.TheoremGenerator
-Generated:    2026-02-23T04:03:03.829320Z
+Generated:    2026-02-23T10:29:08.755776Z
 Namespace:    PrismaticDeduction
-Proof Style:  sorry
+Proof Style:  tactic
 
 --- Findings Summary ---
-Contradictions:       3
+Contradictions:       0
 Missing Requirements: 0
 Implied Missing:      0
-Total Obligations:    3
+Total Obligations:    0
 
---- Referenced Claims (6) ---
-  - c1
-  - c11
-  - c2
-  - c12
-  - c3
-  - c13
+--- Referenced Claims (0) ---
+
 
 --- Deduction Rules Applied ---
-  - R2
+
 
 --- Architecture ---
 This file follows the Curry-Howard correspondence:
@@ -94,7 +32,7 @@ This file follows the Curry-Howard correspondence:
 Each theorem/lemma includes:
   - Doc string with rule name and human-readable reason
   - Source claim identifiers in the type signature
-  - Proof stub (sorry) for incremental verification
+  - Proof stub (tactic) for incremental verification
 
 --- Verification Status ---
 All theorems are generated with `sorry` proof stubs by default.
@@ -108,9 +46,3 @@ import Mathlib.Tactic
 
 namespace PrismaticDeduction
 
-axiom c1 : Prop
-axiom c11 : Prop
-axiom c2 : Prop
-axiom c12 : Prop
-axiom c3 : Prop
-axiom c13 : Prop

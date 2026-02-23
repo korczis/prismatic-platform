@@ -1,7 +1,48 @@
-namespace PrismaticDeduction.Obligations
+end PrismaticDeduction
 
-/-- Proof obligation: contradiction_c3_c13 -/
-theorem contradiction_c3_c13 :
-  Direct contradiction between claims := by sorry
+/-
+============================================================================
+PrismaticDeduction Lean4 Formal Verification Output
+============================================================================
 
-end PrismaticDeduction.Obligations
+Generator:    PrismaticDeduction.Lean4.TheoremGenerator
+Generated:    2026-02-23T10:20:38.249265Z
+Namespace:    PrismaticDeduction
+Proof Style:  sorry
+
+--- Findings Summary ---
+Contradictions:       0
+Missing Requirements: 0
+Implied Missing:      0
+Total Obligations:    0
+
+--- Referenced Claims (0) ---
+
+
+--- Deduction Rules Applied ---
+
+
+--- Architecture ---
+This file follows the Curry-Howard correspondence:
+  - Claims map to propositions (axioms)
+  - Relations map to logical connectives
+  - Contradictions map to proof obligations of `False`
+  - Implication gaps map to lemmas requiring construction
+
+Each theorem/lemma includes:
+  - Doc string with rule name and human-readable reason
+  - Source claim identifiers in the type signature
+  - Proof stub (sorry) for incremental verification
+
+--- Verification Status ---
+All theorems are generated with `sorry` proof stubs by default.
+Replace `sorry` with actual proofs for formal verification.
+Use `lake build` to type-check proofs against Lean4/Mathlib.
+-/
+
+import Mathlib.Logic.Basic
+import Mathlib.Tactic
+
+
+namespace PrismaticDeduction
+

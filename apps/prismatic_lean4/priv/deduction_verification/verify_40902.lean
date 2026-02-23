@@ -1,7 +1,7 @@
 namespace PrismaticDeduction.Obligations
 
-/-- Proof obligation: contradiction_c3_c13 -/
-theorem contradiction_c3_c13 :
+/-- Proof obligation: contradiction_special_char_another_special -/
+theorem contradiction_special_char_another_special :
   Direct contradiction between claims := by sorry
 
 end PrismaticDeduction.Obligations
