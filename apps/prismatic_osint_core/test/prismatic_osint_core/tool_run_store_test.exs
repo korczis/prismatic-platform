@@ -1,6 +1,5 @@
 defmodule PrismaticOsintCore.ToolRunStoreTest do
   use ExUnit.Case, async: false
-  use PrismaticStorageCore.AdapterCase
 
   alias PrismaticOsintCore.{ToolRunStore, Schemas.ToolRun}
 
@@ -67,7 +66,8 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
       assert run.completed_at == nil
 
       # Verify in ETS
-      assert [{run.id, ^run}] = :ets.lookup(:osint_runs, run.id)
+      run_id = run.id
+      assert [{^run_id, ^run}] = :ets.lookup(:osint_runs, run_id)
 
       # Wait a bit for async persistence
       Process.sleep(100)
@@ -139,7 +139,8 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
       assert updated_run.tool_slug == run.tool_slug # Other fields unchanged
 
       # Verify in ETS
-      assert [{run.id, ^updated_run}] = :ets.lookup(:osint_runs, run.id)
+      run_id = run.id
+      assert [{^run_id, ^updated_run}] = :ets.lookup(:osint_runs, run_id)
     end
 
     test "updates run with result", %{run: run} do
@@ -178,7 +179,7 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
 
     test "persists updates to PostgreSQL", %{run: run} do
       updates = %{status: :completed, result: %{"success" => true}}
-      {:ok, updated_run} = ToolRunStore.update_run(run.id, updates)
+      {:ok, _updated_run} = ToolRunStore.update_run(run.id, updates)
 
       # Wait for async persistence
       Process.sleep(100)
@@ -199,7 +200,7 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
       assert {:error, :invalid_update} = ToolRunStore.update_run(run.id, %{status: :invalid_status})
 
       # Try to update immutable fields
-      result = ToolRunStore.update_run(run.id, %{tool_slug: "changed-slug"})
+      _result = ToolRunStore.update_run(run.id, %{tool_slug: "changed-slug"})
       # Should either ignore or error - verify run unchanged
       {:ok, current_run} = ToolRunStore.get_run(run.id)
       assert current_run.tool_slug == run.tool_slug
@@ -446,7 +447,8 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
       Process.sleep(100)
 
       # Verify both layers have the data
-      assert [{run.id, ets_run}] = :ets.lookup(:osint_runs, run.id)
+      run_id = run.id
+      assert [{^run_id, ets_run}] = :ets.lookup(:osint_runs, run_id)
       db_run = PrismaticStorageEcto.Repo.get(ToolRun, run.id)
 
       assert ets_run.tool_slug == db_run.tool_slug
@@ -455,12 +457,12 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
 
       # Update and verify sync
       updates = %{status: :completed, result: %{"synced" => true}}
-      {:ok, updated_run} = ToolRunStore.update_run(run.id, updates)
+      {:ok, _updated_run} = ToolRunStore.update_run(run.id, updates)
 
       Process.sleep(100)
 
       # Both layers should reflect the update
-      assert [{run.id, ets_updated}] = :ets.lookup(:osint_runs, run.id)
+      assert [{^run_id, ets_updated}] = :ets.lookup(:osint_runs, run.id)
       db_updated = PrismaticStorageEcto.Repo.get(ToolRun, run.id)
 
       assert ets_updated.status == :completed

@@ -187,6 +187,7 @@
                 :dd_investigate,
                 :dd_entities,
                 :dd_graph,
+                :dd_pipeline,
                 :dd_bulk
               ])
             }
@@ -215,6 +216,7 @@
                 :dd_investigate,
                 :dd_entities,
                 :dd_graph,
+                :dd_pipeline,
                 :dd_bulk
               ])
             }
@@ -257,6 +259,14 @@
                 class={sidebar_sublink_classes(assigns, "/hub/dd/graph", [:dd_graph])}
               >
                 Graph
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/hub/dd/pipeline"
+                class={sidebar_sublink_classes(assigns, "/hub/dd/pipeline", [:dd_pipeline])}
+              >
+                Pipeline
               </.link>
             </li>
             <li>

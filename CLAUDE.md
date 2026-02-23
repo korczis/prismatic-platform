@@ -2,7 +2,7 @@
 
 **Version**: 8.0.0 (GENERATION 19 ECOSYSTEM EXPANSION)
 **Last Updated**: 2026-02-21
-**Platform Statistics**: 530 AIAD agents | 214 AIAD commands | 115 apps | ~2.8M LOC | Quality 100/100 (PERFECT) | Gen 19 Ecosystem Expansion (0.9995 fitness) | 4 OSS packages | 13-layer Trinity Gate | 120 OSINT tools
+**Platform Statistics**: 530 AIAD agents | 214 AIAD commands | 115 apps | ~2.8M LOC | Quality 100/100 (PERFECT) | Gen 19 Ecosystem Expansion (0.9995 fitness) | 4 OSS packages | 13-layer Trinity Gate | 127 OSINT tools (Self-Registering)
 **Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
 **Archive**: Previous versions in `.claude/archive/`
 
@@ -20,11 +20,51 @@
 ## Platform Achievements (February 2026)
 
 **Ecosystem**: Gen 19 deployed - 4 OSS packages (SDK, Plugin Kit, Security, UI), developer portal, dual-track positioning
-**Evolution**: Gen 1→19, 0.9995 apex fitness, 532 agents, 13-layer Trinity Gate, 120 OSINT tools via UI
+**Evolution**: Gen 1→19, 0.9995 apex fitness, 532 agents, 13-layer Trinity Gate, 127 OSINT tools via Self-Registering UI
 **Quality**: 100/100 score (PERFECT), 905 QDP eliminated, CASCADE patterns, Memory Safety Fixed, IP Leakage Prevention (4-phase)
 **Performance**: O(1) pattern detection (90-250x speedup), Git tree optimization (~100x faster), AST-indexed semantic search
 **Infrastructure**: NO MERCY MODE (100% coverage, 11-phase pre-commit), API gateway (OpenApiSpex, port 4004), PrismaticSupervisor
 **Prismatic Perimeter MVP**: M46 Complete - EASM with Security Ratings (A-F), NIS2/ZKB Compliance, LiveView Dashboard
+
+---
+
+## OSINT Self-Registering Tool System
+
+**Status**: Foundation Complete | **Route**: `/osint/toolbox` | **Architecture**: Metaprogramming + ETS Registry
+
+Revolutionary OSINT architecture where 127 intelligence adapters self-register via metaprogramming (`use PrismaticOsintCore.Tool` + `register_tool(@config)`), providing automatic UI generation, real API execution, streaming progress, run history, and REST API exposure.
+
+| Feature | Description |
+|---------|-------------|
+| **Self-Registration** | `@after_compile` hooks extract tool configs via `:beam_lib.chunks/2` |
+| **Dynamic UI** | LiveView forms generated from `input_fields` configuration |
+| **Dual Storage** | ETS for sub-millisecond access + PostgreSQL audit trail |
+| **Real Execution** | Tesla HTTP client with async streaming via PubSub |
+| **API Auto-Exposure** | All tools automatically available via PrismaticAPI `/api/v1/osint/*` |
+
+**Categories**: Czech (34), Global (85), Sanctions (3), EU (1), UK (1), US (1), Universal (2)
+**Architecture Pattern**: Replicated from PrismaticAcademy.Topic metaprogramming system
+
+```elixir
+defmodule MyAdapter do
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "my-tool",
+    name: "My OSINT Tool",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{name: :query, type: :text, label: "Search Query", required: true}
+    ],
+    requires_auth: true
+  })
+
+  # Existing Source/Provider implementation...
+end
+```
+
+**Docs**: [OSINT Core CLAUDE.md](apps/prismatic_osint_core/CLAUDE.md) | [Web Components](apps/prismatic_web/CLAUDE.md)
 
 ---
 
@@ -694,6 +734,39 @@ apps/
 ├── prismatic_agents/        # 370 agents runtime
 ├── prismatic_storage_*/     # Adapters (ETS, Ecto, Meilisearch, KuzuDB)
 ```
+
+---
+
+## Prismatic DD - Client/Loader Pipeline
+
+**Status**: Implemented | **Route**: `/hub/dd/pipeline` | **App**: `prismatic_dd`
+
+Two-phase PostgreSQL-backed entity loading pipeline with self-registering sources:
+
+| Component | Purpose |
+|-----------|---------|
+| **Source Behaviour** | `use PrismaticDd.Source` + `register_source/1` macro + `@after_compile` → ETS |
+| **SourceRegistry** | ETS-backed GenServer, sub-ms lookups by slug/group |
+| **Client** | Fetch phase - downloads raw data → `dd_fetch_records` |
+| **Loader** | Load phase - normalize + upsert → `dd_entities` + `dd_relationships` |
+| **Scheduler** | Configurable periodic fetch+load per group (1h-168h intervals) |
+| **Repo** | DD-specific Ecto ops: upsert, diff detection, batch insert |
+
+**Registered Sources**: ForbesCz (~100), Parliament (~200), Senate (~81), LocalGov (~200)
+
+**PostgreSQL Tables**: `dd_entities`, `dd_relationships`, `dd_fetch_records`, `dd_load_runs`, `dd_entity_attributes` (all UUID PKs, JSONB attributes)
+
+**Usage**:
+
+```elixir
+{:ok, run} = PrismaticDd.Client.fetch_group(:forbes)   # Fetch raw data
+{:ok, run} = PrismaticDd.Loader.load_group(:forbes)     # Normalize + persist
+PrismaticDd.Scheduler.trigger(:forbes)                   # Full pipeline
+PrismaticDd.Scheduler.pause()                            # Pause scheduler
+{:ok, status} = PrismaticDd.Scheduler.status()           # Schedule info
+```
+
+**Docs**: [DD CLAUDE.md](apps/prismatic_dd/CLAUDE.md)
 
 ---
 

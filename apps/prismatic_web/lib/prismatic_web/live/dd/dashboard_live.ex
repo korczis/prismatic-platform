@@ -213,6 +213,15 @@ defmodule PrismaticWeb.DD.DashboardLive do
             Perimeter
           </.link>
           <.link
+            navigate={~p"/hub/dd/pipeline"}
+            class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-300 hover:border-b-2 hover:border-white/10 text-gray-400 hover:text-gray-200 whitespace-nowrap"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            Pipeline
+          </.link>
+          <.link
             navigate={~p"/corporate-dd"}
             class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-300 hover:border-b-2 hover:border-white/10 text-gray-400 hover:text-gray-200 whitespace-nowrap"
           >

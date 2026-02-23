@@ -51,7 +51,7 @@
 | App | Link | Domain |
 |-----|------|--------|
 | **prismatic_osint_core** | [CLAUDE.md](../prismatic_osint_core/CLAUDE.md) | OSINT framework |
-| **prismatic_osint_sources** | [CLAUDE.md](../prismatic_osint_sources/CLAUDE.md) | 120+ OSINT adapters |
+| **prismatic_osint_sources** | [CLAUDE.md](../prismatic_osint_sources/CLAUDE.md) | 127 OSINT adapters (Self-Registering) |
 | **prismatic_osint_monitoring** | [CLAUDE.md](../prismatic_osint_monitoring/CLAUDE.md) | Continuous monitoring |
 | **prismatic_compliance** | [CLAUDE.md](../prismatic_compliance/CLAUDE.md) | NIS2/ZKB compliance |
 | **prismatic_nabla** | [CLAUDE.md](../prismatic_nabla/CLAUDE.md) | Epistemic framework |
@@ -160,6 +160,46 @@ Secure access control:
 - **Permission system** - Granular access control
 - **API authentication** - Token-based API access
 - **Audit logging** - Track all administrative actions
+
+#### 5. OSINT LiveView Components
+
+Self-Registering Intelligence Tool System with dynamic UI generation:
+
+- **ToolboxLive** (`/osint/toolbox`) - Interactive tool catalog with 127 self-registering OSINT adapters
+  - Real-time search across tool names and descriptions
+  - Category-based filtering (Czech, Global, Sanctions, EU, UK, US, Universal)
+  - Authentication status indicators and tool statistics
+  - Grid/list/table view modes with responsive design
+
+- **ToolDetailLive** (`/osint/tools/:slug`) - Individual tool execution interface
+  - **Dynamic Form Generation**: Forms automatically generated from `input_fields` configuration
+  - **Real-time Execution**: PubSub streaming with live progress updates
+  - **Run History**: Complete audit trail of tool executions with results browser
+  - **JSON Result Viewer**: Syntax-highlighted, formatted intelligence findings
+  - **Input Validation**: Client-side and server-side validation based on field types
+
+**Technical Architecture**:
+```elixir
+# Dynamic form rendering based on tool configuration
+for field <- @tool.input_fields do
+  case field.type do
+    :text -> render_text_input(field)
+    :email -> render_email_input(field)
+    :ip -> render_ip_input(field)
+    :domain -> render_domain_input(field)
+    :url -> render_url_input(field)
+    :hash -> render_hash_input(field)
+  end
+end
+
+# Real-time execution with PubSub streaming
+Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "osint:run:#{run_id}")
+```
+
+**Self-Registration Integration**:
+- Tools automatically appear in UI upon compilation (metaprogramming via `@after_compile` hooks)
+- No manual registration or hardcoded tool lists required
+- Dynamic routing and component rendering based on ETS registry data
 
 ## Features
 
@@ -282,6 +322,37 @@ POST /api/mycelial/living/cycle          # Trigger evolution cycle
 POST /api/mycelial/living/continuous     # Start/stop continuous operation mode
 ```
 
+### OSINT Tool API (PrismaticAPI Auto-Exposure)
+
+All 127 self-registering OSINT tools are automatically exposed via PrismaticAPI at port 4004:
+
+```http
+GET /api/v1/osint/list_tools             # List all registered OSINT tools with metadata
+POST /api/v1/osint/execute_tool          # Execute any OSINT tool by slug
+GET /api/v1/osint/get_run                # Retrieve tool execution results by run ID
+GET /api/v1/osint/search_tools           # Search tools by name, description, or tags
+POST /api/v1/osint/filter_tools          # Filter tools by category, auth requirements, etc.
+GET /api/v1/osint/get_statistics         # Registry statistics and tool counts
+```
+
+**Interactive Documentation**: Available at `/api/swaggerui` (OpenAPI 3.0 with full schemas)
+
+**Example Usage**:
+```bash
+# List all Czech OSINT tools
+curl -X POST http://localhost:4004/api/v1/osint/filter_tools \
+  -H "Content-Type: application/json" \
+  -d '{"category": "czech"}'
+
+# Execute ARES business registry lookup
+curl -X POST http://localhost:4004/api/v1/osint/execute_tool \
+  -H "Content-Type: application/json" \
+  -d '{"slug": "czech-ares", "input": {"query": "Navigara"}, "params": {}}'
+
+# Get execution results
+curl http://localhost:4004/api/v1/osint/get_run?run_id=550e8400-e29b-41d4-a716-446655440000
+```
+
 ### Data Operations
 
 ```http
@@ -363,6 +434,14 @@ Prismatic Web Interface
 │   ├── Consciousness Monitor - Real-time consciousness state and metrics
 │   ├── Subsystems Panel - Individual subsystem status and control
 │   └── Execution Controls - Execute cycles, continuous mode toggle
+├── Due Diligence (/hub/dd) - Entity loading pipeline
+│   ├── Dashboard (/hub/dd) - DD overview with entity stats
+│   ├── Pipeline (/hub/dd/pipeline) - Client/Loader pipeline dashboard
+│   │   ├── Source Group Grid - 10 groups with entity counts, color-coded
+│   │   ├── Pipeline Controls - Fetch/Load/Full pipeline per group or all
+│   │   ├── Scheduler Status - Pause/resume, next run times, active runs
+│   │   └── Real-time Updates - PubSub "dd:pipeline" live event streaming
+│   └── Bulk (/hub/dd/bulk) - Legacy bulk entity processing
 └── Flowbite AI (/flowbite-ai) - AI assistant integration
 ```
 

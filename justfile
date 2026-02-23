@@ -92,7 +92,7 @@ discover:
     echo -e "{{BLUE}}🔧 JUST RECIPES (by category):{{NC}}"
     echo "  mycelium:    status, discover, network"
     echo "  hooks:       hooks-install, hooks-check, hooks-run"
-    echo "  dev:         setup, serve, serve-iex, compile, clean"
+    echo "  dev:         setup, serve, serve-iex, livebook, livebook-remote, compile, clean"
     echo "  quality:     quality, lint, format, check"
     echo "  test:        test, coverage"
     echo "  deploy:      deploy, rollback"
@@ -766,6 +766,30 @@ serve-iex port="4000":
 
     echo -e "{{GREEN}}🚀 Starting Phoenix server with IEx console{{NC}}"
     PORT={{port}} iex -S mix phx.server
+
+# 📚 Launch Livebook connected to local Prismatic
+livebook:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}📚 Launching Livebook connected to local Prismatic{{NC}}"
+    mix livebook --local
+
+# 📚 Launch Livebook connected to remote Prismatic (prismatic-reality.com)
+livebook-remote:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}📚 Launching Livebook connected to prismatic-reality.com{{NC}}"
+    mix livebook --remote
+
+# 📚 Launch standalone Livebook (no node connection)
+livebook-standalone:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}📚 Launching standalone Livebook{{NC}}"
+    mix livebook --standalone
 
 # 🚢 Production deployment orchestration
 deploy target="staging":
