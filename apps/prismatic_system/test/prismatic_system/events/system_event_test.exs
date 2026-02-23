@@ -43,9 +43,11 @@ defmodule PrismaticSystem.Events.SystemEventTest do
     test "from_logger/1 handles missing metadata gracefully" do
       event = {:info, self(), {Logger, "test", System.system_time(:millisecond), nil}}
 
-      assert_raise ArgumentError, fn ->
-        SystemEvent.from_logger(event)
-      end
+      result = SystemEvent.from_logger(event)
+      assert %SystemEvent{} = result
+      assert result.level == :info
+      assert result.message == "test"
+      assert result.metadata == nil
     end
 
     test "from_logger/1 handles invalid message types" do
@@ -683,7 +685,7 @@ defmodule PrismaticSystem.Events.SystemEventTest do
       decoded = Jason.decode!(json_encoded, keys: :atoms)
 
       assert decoded.id == system_event.id
-      assert decoded.level == system_event.level
+      assert decoded.level == to_string(system_event.level)
       assert decoded.message == system_event.message
     end
 

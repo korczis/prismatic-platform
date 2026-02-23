@@ -251,6 +251,7 @@ defmodule PrismaticSystem.Events.SystemEvent do
     (mega * 1_000_000 + sec) * 1_000 + div(micro, 1_000)
   end
   defp system_time_to_milliseconds(ts) when is_integer(ts), do: ts
+  defp system_time_to_milliseconds(_), do: System.system_time(:millisecond)
 
   defp format_message(msg) when is_binary(msg), do: msg
   defp format_message(msg) when is_list(msg), do: IO.iodata_to_binary(msg)
