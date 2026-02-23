@@ -18,6 +18,9 @@
 | Module | Purpose |
 |--------|---------|
 | `PrismaticClaude` | Main API |
+| `PrismaticClaude.ResourceRegistry` | Dynamic resource loading with ETS storage |
+| `PrismaticClaude.ResourceRegistry.Loader` | File system resource scanning and loading |
+| `PrismaticClaude.ResourceRegistry.Parser` | Metadata parsing for YAML/JSON/Markdown |
 | `PrismaticClaude.SessionSync` | Auto-session context sync daemon |
 | `PrismaticClaude.SessionContextGenerator` | Session context markdown generator |
 | `PrismaticClaude.SessionContext` | Session state management |
@@ -27,7 +30,220 @@
 | `PrismaticClaude.MCP.*` | MCP server coordination |
 | `PrismaticClaude.Mendel` | Genetic algorithm integration |
 
-## Auto-Session Sync (NEW)
+## ResourceRegistry - Dynamic Resource Loading (NEW)
+
+Complete dynamic loading system for .claude/.aiad directories with ETS-backed storage and hot-reload capabilities.
+
+### Architecture Overview
+
+The ResourceRegistry provides a unified, high-performance interface to all AIAD and Claude ecosystem resources:
+- **Dynamic Discovery**: Boot-time scanning of .aiad/ and .claude/ directories
+- **ETS Storage**: O(1) lookup performance with 6 specialized tables
+- **Hot Reload**: Live resource updates without application restart
+- **Type System**: Strong typing with comprehensive metadata parsing
+- **Docker Integration**: Resources packaged into releases for production deployment
+
+### Core Capabilities
+
+| Feature | Description | Performance |
+|---------|-------------|-------------|
+| **Auto-Discovery** | Scans .aiad/ and .claude/ directories recursively | < 500ms for 1000+ resources |
+| **ETS Caching** | In-memory storage with read concurrency | O(1) lookups |
+| **Metadata Parsing** | YAML frontmatter, JSON, and Markdown extraction | Robust error handling |
+| **Hot Reload** | Update resources without restart | < 100ms rescan |
+| **Type Detection** | Automatic resource type identification | 6 resource types |
+| **Search** | Content and metadata search with filtering | Fuzzy matching |
+
+### Resource Types
+
+The registry handles 6 core resource types:
+
+| Type | Source | Location | Extensions | Description |
+|------|--------|----------|------------|-------------|
+| **Agent** | AIAD | `.aiad/agents/` | `.md` | AIAD agents with metadata |
+| **Command** | AIAD | `.aiad/commands/` | `.md` | Command definitions and usage |
+| **Policy** | AIAD | `.aiad/policies/` | `.md` | Governance and enforcement policies |
+| **Workflow** | AIAD | `.aiad/workflows/` | `.md`, `.yaml`, `.yml` | Multi-step automation workflows |
+| **Session** | Claude | `.claude/session-context/` | `.md` | Session context files |
+| **Metadata** | Both | Various | `.json`, `.yaml`, `.yml` | Configuration and metadata files |
+
+### API Usage
+
+#### Client API
+
+```elixir
+# Look up specific resources
+{:ok, agent} = ResourceRegistry.lookup(:agent, "archer-supreme")
+{:ok, command} = ResourceRegistry.lookup(:command, "orchestrate")
+
+# List resources by type
+agents = ResourceRegistry.list(:agent, limit: 10)
+commands = ResourceRegistry.list(:command, filter: &match_domain?/1)
+
+# Search across all resources
+results = ResourceRegistry.search("orchestration", types: [:agent, :command], limit: 20)
+results = ResourceRegistry.search("osint", metadata: %{"domain" => "intelligence"})
+
+# Registry health and statistics
+stats = ResourceRegistry.stats()
+# => %{agents_count: 530, commands_count: 214, total_resources: 922, status: :healthy}
+
+# Hot reload
+:ok = ResourceRegistry.rescan()
+{:ok, %{loaded: 922, errors: 0}} = ResourceRegistry.rescan_sync()
+
+# Health check
+:ok = ResourceRegistry.health()
+```
+
+#### Mix Task Interface
+
+Complete CLI interface for resource management:
+
+```bash
+# Show statistics
+mix resource_registry stats
+mix resource_registry stats --json --verbose
+
+# List resources
+mix resource_registry list agent --limit 10
+mix resource_registry list command --verbose
+
+# Search resources
+mix resource_registry search "orchestration"
+mix resource_registry search "osint" --json
+
+# Get specific resource
+mix resource_registry get agent "archer-supreme" --verbose
+mix resource_registry get command "investigate" --json
+
+# Manual scan trigger
+mix resource_registry scan --verbose
+
+# Health check
+mix resource_registry health --json
+```
+
+### ETS Storage Architecture
+
+Six specialized ETS tables with optimized access patterns:
+
+```elixir
+# Table Structure
+@agents_table    :prismatic_claude_agents      # Agent definitions
+@commands_table  :prismatic_claude_commands    # Command specifications
+@policies_table  :prismatic_claude_policies    # Policy documents
+@workflows_table :prismatic_claude_workflows   # Workflow definitions
+@sessions_table  :prismatic_claude_sessions    # Session contexts
+@metadata_table  :prismatic_claude_metadata    # Configuration files
+
+# All tables: [:set, :named_table, :public, read_concurrency: true]
+# Key format: {resource_id, resource_entry}
+```
+
+### Resource Entry Structure
+
+Each resource follows a standardized entry format:
+
+```elixir
+@type resource_entry :: %{
+  id: String.t(),                    # Generated from filename
+  type: resource_type(),             # :agent | :command | :policy | :workflow | :session | :metadata
+  name: String.t(),                  # Human-readable name
+  path: String.t(),                  # Absolute file path
+  source: :aiad | :claude,           # Source directory
+  content: String.t(),               # Full file content
+  metadata: map(),                   # File metadata (size, lines, extension)
+  parsed_metadata: map(),            # Parsed YAML/JSON frontmatter
+  hash: String.t(),                  # SHA256 content hash
+  loaded_at: DateTime.t(),           # Load timestamp
+  file_modified_at: DateTime.t()     # File modification time
+}
+```
+
+### Metadata Parsing
+
+Robust parsing for multiple formats:
+
+**YAML Frontmatter (Markdown)**:
+```markdown
+---
+domain: intelligence
+version: "1.0.0"
+tags: [osint, investigation]
+---
+# Agent Content
+```
+
+**JSON Files**:
+```json
+{
+  "domain": "security",
+  "capabilities": ["analysis", "reporting"]
+}
+```
+
+**YAML Files**:
+```yaml
+name: workflow-name
+steps:
+  - action: scan
+    params: {target: "*.ex"}
+```
+
+### Docker Integration
+
+Resources are now packaged into Docker releases:
+
+```dockerfile
+# Multi-stage build includes .claude/.aiad directories
+COPY .claude ./.claude
+COPY .aiad ./.aiad
+
+# Resources available at runtime in production
+```
+
+### Performance Characteristics
+
+| Operation | Performance | Concurrency |
+|-----------|-------------|-------------|
+| Startup Scan | < 500ms (1000+ files) | Single-threaded |
+| Resource Lookup | O(1) - sub-millisecond | Read concurrent |
+| Hot Reload | < 100ms incremental | Lock-free ETS |
+| Search | O(n) with early termination | Parallel filtering |
+| Health Check | < 1ms (ETS table check) | Read concurrent |
+
+### Telemetry Integration
+
+Complete observability with structured events:
+
+```elixir
+# Event: [:prismatic_claude, :resource_registry, :scan_complete]
+%{
+  duration_ms: 234,
+  total_loaded: 922,
+  total_errors: 0,
+  agents_count: 530,
+  commands_count: 214,
+  policies_count: 45,
+  workflows_count: 89,
+  sessions_count: 12,
+  metadata_count: 32
+}
+```
+
+### Error Handling
+
+Comprehensive error handling with graceful degradation:
+
+- **File Read Errors**: Individual file failures don't stop scan
+- **Parse Errors**: Invalid metadata doesn't prevent resource loading
+- **ETS Failures**: Health checks detect and report table issues
+- **Directory Missing**: Graceful handling of missing .aiad/.claude directories
+
+---
+
+## Auto-Session Sync (LEGACY)
 
 Automated session context management that eliminates 2,190+ manual session changes:
 

@@ -63,6 +63,8 @@ defmodule PrismaticClaude.Application do
       PrismaticClaude.Bridges.McpConnector,
       # AIAD Hot-Reload: Zero-downtime ecosystem reload capability
       PrismaticClaude.AiadHotReload,
+      # Resource Registry: Dynamic .claude/.aiad loading with ETS storage
+      PrismaticClaude.ResourceRegistry,
       # Biological Systems - Mycelial Organism
       PrismaticClaude.NutrientFlow,
       PrismaticClaude.Energy,
@@ -82,6 +84,9 @@ defmodule PrismaticClaude.Application do
 
     # Attach Session Lifecycle telemetry handler
     attach_session_lifecycle_telemetry()
+
+    # Attach Resource Registry telemetry handler
+    attach_resource_registry_telemetry()
 
     result
   end
@@ -284,6 +289,45 @@ defmodule PrismaticClaude.Application do
   end
 
   def handle_session_lifecycle_event(_event, _measurements, _metadata, _config) do
+    :ok
+  end
+
+  defp attach_resource_registry_telemetry do
+    events = [
+      [:prismatic_claude, :resource_registry, :scan_complete]
+    ]
+
+    :telemetry.attach_many(
+      "prismatic-claude-resource-registry-handler",
+      events,
+      &__MODULE__.handle_resource_registry_event/4,
+      nil
+    )
+  end
+
+  @spec handle_resource_registry_event(list(atom()), term(), term(), term()) :: :ok
+  def handle_resource_registry_event(
+        [:prismatic_claude, :resource_registry, :scan_complete],
+        measurements,
+        metadata,
+        _config
+      ) do
+    require Logger
+    duration_ms = Map.get(measurements, :duration_ms, 0)
+    total_loaded = Map.get(measurements, :total_loaded, 0)
+    total_errors = Map.get(measurements, :total_errors, 0)
+
+    agents_count = Map.get(metadata, :agents_count, 0)
+    commands_count = Map.get(metadata, :commands_count, 0)
+    policies_count = Map.get(metadata, :policies_count, 0)
+    workflows_count = Map.get(metadata, :workflows_count, 0)
+    sessions_count = Map.get(metadata, :sessions_count, 0)
+    metadata_count = Map.get(metadata, :metadata_count, 0)
+
+    Logger.info("[ResourceRegistry] Scan completed: #{total_loaded} resources loaded (#{agents_count} agents, #{commands_count} commands, #{policies_count} policies, #{workflows_count} workflows, #{sessions_count} sessions, #{metadata_count} metadata) in #{duration_ms}ms, #{total_errors} errors")
+  end
+
+  def handle_resource_registry_event(_event, _measurements, _metadata, _config) do
     :ok
   end
 end
