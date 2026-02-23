@@ -211,7 +211,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
   def handle_event("make_decision", %{"option_id" => option_id}, socket) do
     %{
       current_simulation: simulation,
-      user_id: user_id,
+      user_id: _user_id,
       decisions_made: decisions,
       performance_score: score
     } = socket.assigns
@@ -1458,8 +1458,11 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
 
     color_class = "text-#{color}-500"
 
+    assigns = assign(assigns, :computed_icon_class, icon_class)
+    assigns = assign(assigns, :computed_color_class, color_class)
+
     ~H"""
-    <svg class={[icon_class, color_class]} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg class={[@computed_icon_class, @computed_color_class]} fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <%= case @icon do %>
         <% "shield-check" -> %>
           <path
