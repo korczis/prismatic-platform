@@ -248,7 +248,10 @@ defmodule PrismaticSystem.EventRouterTest do
 
             EventRouter.route_logger(event)
             :ok
-          end, max_concurrency: 50, timeout: 30_000)
+          end,
+          max_concurrency: 50,
+          timeout: 30_000
+        )
         |> Enum.to_list()
 
       end_time = System.system_time(:millisecond)
