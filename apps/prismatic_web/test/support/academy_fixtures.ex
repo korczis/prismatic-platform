@@ -13,7 +13,8 @@ defmodule PrismaticWeb.AcademyFixtures do
     defaults = %{
       slug: "test-topic-#{System.unique_integer([:positive])}",
       title: "Test Topic",
-      description: "Comprehensive test description for Academy topic with detailed learning objectives and clear success criteria.",
+      description:
+        "Comprehensive test description for Academy topic with detailed learning objectives and clear success criteria.",
       difficulty: :intermediate,
       category: :osint,
       estimated_duration: 45,
@@ -48,8 +49,7 @@ defmodule PrismaticWeb.AcademyFixtures do
   Generates a list of diverse Academy topics for testing.
   """
   def topic_list_fixture(count \\ 5) do
-    1..count
-    |> Enum.map(fn i ->
+    Enum.map(1..count, fn i ->
       topic_fixture(%{
         slug: "topic-#{i}",
         title: "Topic #{i}: #{Enum.random(["OSINT", "Security", "Engineering", "AI"])} Focus",
@@ -118,8 +118,7 @@ defmodule PrismaticWeb.AcademyFixtures do
   Generates Academy user progress data.
   """
   def user_progress_fixture(topic_slugs \\ []) do
-    topic_slugs
-    |> Enum.into(%{}, fn slug ->
+    Map.new(topic_slugs, fn slug ->
       {slug, :rand.uniform()}
     end)
   end
@@ -153,7 +152,8 @@ defmodule PrismaticWeb.AcademyFixtures do
     defaults = %{
       slug: "test-case-#{System.unique_integer([:positive])}",
       title: "Test Learning Case",
-      description: "Comprehensive learning case designed to test analytical skills and decision-making under uncertainty.",
+      description:
+        "Comprehensive learning case designed to test analytical skills and decision-making under uncertainty.",
       difficulty: :intermediate,
       estimated_duration: 60,
       lab_type: "playbook",
@@ -191,8 +191,17 @@ defmodule PrismaticWeb.AcademyFixtures do
         %{value: "long", label: "Long (> 120 min)"}
       ],
       tags: [
-        "osint", "security", "engineering", "ai", "compliance", "formal-methods",
-        "beginner", "intermediate", "advanced", "practical", "theoretical"
+        "osint",
+        "security",
+        "engineering",
+        "ai",
+        "compliance",
+        "formal-methods",
+        "beginner",
+        "intermediate",
+        "advanced",
+        "practical",
+        "theoretical"
       ]
     }
   end

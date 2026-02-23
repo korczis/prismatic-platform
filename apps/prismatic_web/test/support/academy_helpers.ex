@@ -8,10 +8,10 @@ defmodule PrismaticWeb.AcademyHelpers do
   Following NO MERCY doctrine - complete testing utilities with zero compromises.
   """
 
-  import Plug.Conn
+  import ExUnit.Assertions
   import Phoenix.ConnTest
   import Phoenix.LiveViewTest
-  import ExUnit.Assertions
+  import Plug.Conn
 
   alias PrismaticWeb.AcademyFixtures
 
@@ -63,8 +63,7 @@ defmodule PrismaticWeb.AcademyHelpers do
   Asserts that difficulty badges are rendered correctly.
   """
   def assert_difficulty_badges(html, expected_difficulties) when is_list(expected_difficulties) do
-    expected_difficulties
-    |> Enum.each(fn difficulty ->
+    Enum.each(expected_difficulties, fn difficulty ->
       assert_difficulty_badge(html, difficulty)
     end)
   end
@@ -93,8 +92,7 @@ defmodule PrismaticWeb.AcademyHelpers do
   Asserts that category badges are rendered correctly.
   """
   def assert_category_badges(html, expected_categories) when is_list(expected_categories) do
-    expected_categories
-    |> Enum.each(fn category ->
+    Enum.each(expected_categories, fn category ->
       assert_category_badge(html, category)
     end)
   end
@@ -134,11 +132,11 @@ defmodule PrismaticWeb.AcademyHelpers do
   Asserts that search highlighting is applied correctly.
   """
   def assert_search_highlighting(html, search_query) do
-    if search_query != "" do
+    if search_query == "" do
+      refute html =~ "bg-yellow-400/30 text-yellow-200"
+    else
       assert html =~ "bg-yellow-400/30 text-yellow-200"
       assert html =~ search_query
-    else
-      refute html =~ "bg-yellow-400/30 text-yellow-200"
     end
   end
 
@@ -158,8 +156,7 @@ defmodule PrismaticWeb.AcademyHelpers do
   Asserts that user progress is displayed correctly.
   """
   def assert_user_progress(html, progress_map) when is_map(progress_map) do
-    progress_map
-    |> Enum.each(fn {_topic_slug, progress} ->
+    Enum.each(progress_map, fn {_topic_slug, progress} ->
       percentage = round(progress * 100)
       assert html =~ "#{percentage}%"
       assert html =~ "width: #{percentage}%"
@@ -267,7 +264,8 @@ defmodule PrismaticWeb.AcademyHelpers do
       {:active_filters, _filter_count} ->
         html = render(view)
         assert html =~ "Active filters:"
-        # Could check for specific filter count display
+
+      # Could check for specific filter count display
 
       {:session_active} ->
         html = render(view)
@@ -281,7 +279,8 @@ defmodule PrismaticWeb.AcademyHelpers do
         html = render(view)
         refute html =~ "Generating"
         refute html =~ "Loading"
-        assert html =~ "words"  # Content metadata
+        # Content metadata
+        assert html =~ "words"
 
       _ ->
         flunk("Unknown Academy state assertion: #{inspect(expected_state)}")
@@ -293,8 +292,10 @@ defmodule PrismaticWeb.AcademyHelpers do
   """
   def test_academy_responsive_design(html) do
     # Check for responsive grid classes
-    assert html =~ "grid-cols-1"  # mobile
-    assert html =~ "md:grid-cols-" || html =~ "lg:grid-cols-"  # tablet/desktop
+    # mobile
+    assert html =~ "grid-cols-1"
+    # tablet/desktop
+    assert html =~ "md:grid-cols-" || html =~ "lg:grid-cols-"
 
     # Check for responsive text sizes
     assert html =~ "text-sm" || html =~ "text-base" || html =~ "text-lg"
@@ -377,8 +378,7 @@ defmodule PrismaticWeb.AcademyHelpers do
   Validates Academy end-to-end workflow.
   """
   def validate_academy_workflow(conn, workflow_steps) do
-    workflow_steps
-    |> Enum.reduce({conn, nil}, fn step, {current_conn, current_view} ->
+    Enum.reduce(workflow_steps, {conn, nil}, fn step, {current_conn, current_view} ->
       case step do
         {:visit, path} ->
           {:ok, view, _html} = live(current_conn, path)
@@ -448,8 +448,7 @@ defmodule PrismaticWeb.AcademyHelpers do
   Validates Academy component Alpine.js integration.
   """
   def assert_alpine_integration(html, expected_directives) do
-    expected_directives
-    |> Enum.each(fn directive ->
+    Enum.each(expected_directives, fn directive ->
       case directive do
         :x_data ->
           assert html =~ ~r/x-data="[^"]+"/
@@ -467,8 +466,7 @@ defmodule PrismaticWeb.AcademyHelpers do
           assert html =~ "x-transition:#{type}"
 
         {:mouse_events, events} when is_list(events) ->
-          events
-          |> Enum.each(fn event ->
+          Enum.each(events, fn event ->
             assert html =~ "@#{event}="
           end)
 
@@ -482,8 +480,7 @@ defmodule PrismaticWeb.AcademyHelpers do
   Tests Academy component error states.
   """
   def test_academy_error_states(component, error_scenarios) do
-    error_scenarios
-    |> Enum.each(fn {scenario, expected_behavior} ->
+    Enum.each(error_scenarios, fn {scenario, expected_behavior} ->
       case scenario do
         :empty_topics ->
           html = render_component(component, %{topics: []})

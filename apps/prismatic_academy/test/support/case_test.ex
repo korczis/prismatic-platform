@@ -44,9 +44,11 @@ defmodule PrismaticAcademy.CaseTest do
           {:ok, data} ->
             assert is_map(data) or is_list(data),
                    "Academy response data must be map or list"
+
           {:error, reason} ->
             assert is_atom(reason) or is_binary(reason) or is_map(reason),
                    "Academy error reason must be atom, string, or map"
+
           other ->
             flunk("Invalid Academy response format: #{inspect(other)}")
         end
@@ -54,18 +56,21 @@ defmodule PrismaticAcademy.CaseTest do
 
       def assert_confidence_valid(confidence) do
         assert is_number(confidence), "Confidence must be numeric"
+
         assert confidence >= 0.0 and confidence <= 1.0,
                "Confidence must be between 0.0 and 1.0, got: #{confidence}"
       end
 
       def assert_session_id_valid(session_id) do
         assert is_binary(session_id), "Session ID must be string"
+
         assert String.starts_with?(session_id, "academy_"),
                "Session ID must start with 'academy_', got: #{session_id}"
       end
 
       def assert_case_slug_valid(case_slug) do
         assert is_binary(case_slug), "Case slug must be string"
+
         assert String.match?(case_slug, ~r/^[a-z0-9-]+$/),
                "Case slug must be lowercase letters, numbers, and hyphens only"
       end
@@ -93,7 +98,8 @@ defmodule PrismaticAcademy.CaseTest do
     # Start Academy application if not already started
     case Application.ensure_all_started(:prismatic_academy) do
       {:ok, _apps} -> :ok
-      {:error, _reason} -> :ok  # Already started
+      # Already started
+      {:error, _reason} -> :ok
     end
 
     # Verify NO MERCY compliance

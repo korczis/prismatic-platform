@@ -1,1 +1,1 @@
-theorem empty_test : True := trivial
+theorem test_theorem : True := trivial

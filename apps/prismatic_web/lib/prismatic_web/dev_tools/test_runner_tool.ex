@@ -63,72 +63,67 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
 
   @impl true
   def get_enhanced_summary do
-    try do
-      stats = TestRunner.get_test_stats()
-      status = TestRunner.get_test_status()
+    stats = TestRunner.get_test_stats()
+    status = TestRunner.get_test_status()
 
-      summary = %{
-        total_tests: stats.total,
-        passed: stats.passed,
-        failed: stats.failed,
-        success_rate: if(stats.total > 0, do: stats.passed / stats.total * 100, else: 0),
-        avg_duration: stats.avg_duration,
-        runner_status: status.status
-      }
+    summary = %{
+      total_tests: stats.total,
+      passed: stats.passed,
+      failed: stats.failed,
+      success_rate: if(stats.total > 0, do: stats.passed / stats.total * 100, else: 0),
+      avg_duration: stats.avg_duration,
+      runner_status: status.status
+    }
 
-      {:ok, %{
-        status: if(stats.failed > 0, do: :warning, else: :healthy),
-        message: "#{stats.passed}/#{stats.total} tests passing",
-        stats: summary,
-        last_updated: DateTime.utc_now()
-      }}
-    rescue
-      error ->
-        {:error, {:test_runner_error, inspect(error)}}
-    end
+    {:ok,
+     %{
+       status: if(stats.failed > 0, do: :warning, else: :healthy),
+       message: "#{stats.passed}/#{stats.total} tests passing",
+       stats: summary,
+       last_updated: DateTime.utc_now()
+     }}
+  rescue
+    error ->
+      {:error, {:test_runner_error, inspect(error)}}
   end
 
   @impl true
   def refresh_enhanced do
-    try do
-      TestRunner.run_tests()
-      :ok
-    rescue
-      error ->
-        {:error, {:refresh_failed, inspect(error)}}
-    end
+    TestRunner.run_tests()
+    :ok
+  rescue
+    error ->
+      {:error, {:refresh_failed, inspect(error)}}
   end
 
   @impl true
   def get_realtime_data("test_runner_status") do
-    try do
-      status = TestRunner.get_test_status()
-      stats = TestRunner.get_test_stats()
+    status = TestRunner.get_test_status()
+    stats = TestRunner.get_test_stats()
 
-      {:ok, %{
-        status: status,
-        stats: stats,
-        timestamp: DateTime.utc_now()
-      }}
-    rescue
-      error ->
-        {:error, {:realtime_data_error, inspect(error)}}
-    end
+    {:ok,
+     %{
+       status: status,
+       stats: stats,
+       timestamp: DateTime.utc_now()
+     }}
+  rescue
+    error ->
+      {:error, {:realtime_data_error, inspect(error)}}
   end
 
   @impl true
   def get_realtime_data("test_runner_results") do
-    try do
-      results = TestRunner.get_test_results() |> Enum.take(20)
+    results = Enum.take(TestRunner.get_test_results(), 20)
 
-      {:ok, %{
-        recent_results: results,
-        timestamp: DateTime.utc_now()
-      }}
-    rescue
-      error ->
-        {:error, {:results_data_error, inspect(error)}}
-    end
+    {:ok,
+     %{
+       recent_results: results,
+       timestamp: DateTime.utc_now()
+     }}
+  rescue
+    error ->
+      {:error, {:results_data_error, inspect(error)}}
   end
 
   @impl true
@@ -136,67 +131,56 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
 
   @impl true
   def handle_shortcut(:run_all_tests) do
-    try do
-      TestRunner.run_tests(%{coverage: false, parallel: true})
-      :ok
-    rescue
-      error ->
-        {:error, {:run_all_failed, inspect(error)}}
-    end
+    TestRunner.run_tests(%{coverage: false, parallel: true})
+    :ok
+  rescue
+    error ->
+      {:error, {:run_all_failed, inspect(error)}}
   end
 
   @impl true
   def handle_shortcut(:run_failed_tests) do
-    try do
-      # Get failed tests and re-run them
-      failed_results = TestRunner.get_test_results()
-      |> Enum.filter(&(&1.status == :failed))
+    # Get failed tests and re-run them
+    failed_results = Enum.filter(TestRunner.get_test_results(), &(&1.status == :failed))
 
-      if length(failed_results) > 0 do
-        failed_apps = failed_results |> Enum.map(& &1.app) |> Enum.uniq()
-        TestRunner.run_tests(%{apps: failed_apps, parallel: true})
-        :ok
-      else
-        {:ok, %{message: "No failed tests to re-run"}}
-      end
-    rescue
-      error ->
-        {:error, {:run_failed_failed, inspect(error)}}
+    if length(failed_results) > 0 do
+      failed_apps = failed_results |> Enum.map(& &1.app) |> Enum.uniq()
+      TestRunner.run_tests(%{apps: failed_apps, parallel: true})
+      :ok
+    else
+      {:ok, %{message: "No failed tests to re-run"}}
     end
+  rescue
+    error ->
+      {:error, {:run_failed_failed, inspect(error)}}
   end
 
   @impl true
   def handle_shortcut(:run_with_coverage) do
-    try do
-      TestRunner.run_tests(%{coverage: true, parallel: true})
-      :ok
-    rescue
-      error ->
-        {:error, {:coverage_run_failed, inspect(error)}}
-    end
+    TestRunner.run_tests(%{coverage: true, parallel: true})
+    :ok
+  rescue
+    error ->
+      {:error, {:coverage_run_failed, inspect(error)}}
   end
 
   @impl true
   def handle_shortcut(:toggle_watcher) do
-    try do
-      # Simple toggle - in production, track watcher state
-      TestRunner.start_watcher()
-      {:ok, %{action: :watcher_started}}
-    rescue
-      error ->
-        {:error, {:watcher_toggle_failed, inspect(error)}}
-    end
+    # Simple toggle - in production, track watcher state
+    TestRunner.start_watcher()
+    {:ok, %{action: :watcher_started}}
+  rescue
+    error ->
+      {:error, {:watcher_toggle_failed, inspect(error)}}
   end
 
   @impl true
   def handle_shortcut(:stop_tests) do
-    try do
-      TestRunner.stop_tests()
-      :ok
-    rescue
-      error ->
-        {:error, {:stop_failed, inspect(error)}}
-    end
+    TestRunner.stop_tests()
+    :ok
+  rescue
+    error ->
+      {:error, {:stop_failed, inspect(error)}}
   end
 
   @impl true
@@ -204,66 +188,62 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
 
   @impl true
   def get_widget_data(:test_stats, _params) do
-    try do
-      stats = TestRunner.get_test_stats()
-      status = TestRunner.get_test_status()
+    stats = TestRunner.get_test_stats()
+    status = TestRunner.get_test_status()
 
-      widget_data = %{
-        total: stats.total,
-        passed: stats.passed,
-        failed: stats.failed,
-        skipped: stats.skipped,
-        success_rate: if(stats.total > 0, do: Float.round(stats.passed / stats.total * 100, 1), else: 0),
-        avg_duration: Float.round(stats.avg_duration, 2),
-        runner_status: status.status,
-        progress: status.progress
-      }
+    widget_data = %{
+      total: stats.total,
+      passed: stats.passed,
+      failed: stats.failed,
+      skipped: stats.skipped,
+      success_rate: if(stats.total > 0, do: Float.round(stats.passed / stats.total * 100, 1), else: 0),
+      avg_duration: Float.round(stats.avg_duration, 2),
+      runner_status: status.status,
+      progress: status.progress
+    }
 
-      {:ok, widget_data}
-    rescue
-      error ->
-        {:error, {:stats_widget_error, inspect(error)}}
-    end
+    {:ok, widget_data}
+  rescue
+    error ->
+      {:error, {:stats_widget_error, inspect(error)}}
   end
 
   @impl true
   def get_widget_data(:test_timeline, _params) do
-    try do
-      history = TestRunner.get_test_history(10)
+    history = TestRunner.get_test_history(10)
 
-      timeline_data = %{
-        labels: Enum.map(history, &DateTime.to_iso8601(&1.timestamp)),
-        datasets: [
-          %{
-            label: "Passed Tests",
-            data: Enum.map(history, & &1.summary.passed),
-            borderColor: "rgb(34, 197, 94)",
-            backgroundColor: "rgba(34, 197, 94, 0.2)"
-          },
-          %{
-            label: "Failed Tests",
-            data: Enum.map(history, & &1.summary.failed),
-            borderColor: "rgb(239, 68, 68)",
-            backgroundColor: "rgba(239, 68, 68, 0.2)"
-          }
-        ]
-      }
+    timeline_data = %{
+      labels: Enum.map(history, &DateTime.to_iso8601(&1.timestamp)),
+      datasets: [
+        %{
+          label: "Passed Tests",
+          data: Enum.map(history, & &1.summary.passed),
+          borderColor: "rgb(34, 197, 94)",
+          backgroundColor: "rgba(34, 197, 94, 0.2)"
+        },
+        %{
+          label: "Failed Tests",
+          data: Enum.map(history, & &1.summary.failed),
+          borderColor: "rgb(239, 68, 68)",
+          backgroundColor: "rgba(239, 68, 68, 0.2)"
+        }
+      ]
+    }
 
-      {:ok, timeline_data}
-    rescue
-      error ->
-        {:error, {:timeline_widget_error, inspect(error)}}
-    end
+    {:ok, timeline_data}
+  rescue
+    error ->
+      {:error, {:timeline_widget_error, inspect(error)}}
   end
 
   @impl true
   def get_widget_data(:recent_results, _params) do
-    try do
-      results = TestRunner.get_test_results() |> Enum.take(20)
+    results = Enum.take(TestRunner.get_test_results(), 20)
 
-      widget_data = %{
-        headers: ["Test", "App", "Status", "Duration", "Timestamp"],
-        rows: Enum.map(results, fn result ->
+    widget_data = %{
+      headers: ["Test", "App", "Status", "Duration", "Timestamp"],
+      rows:
+        Enum.map(results, fn result ->
           [
             result.test_name,
             result.app,
@@ -272,32 +252,29 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
             DateTime.to_iso8601(result.timestamp)
           ]
         end)
-      }
+    }
 
-      {:ok, widget_data}
-    rescue
-      error ->
-        {:error, {:results_widget_error, inspect(error)}}
-    end
+    {:ok, widget_data}
+  rescue
+    error ->
+      {:error, {:results_widget_error, inspect(error)}}
   end
 
   @impl true
   def get_widget_data(:execution_status, _params) do
-    try do
-      status = TestRunner.get_test_status()
+    status = TestRunner.get_test_status()
 
-      status_data = %{
-        status: status.status,
-        progress: status.progress,
-        current_app: status.current_app,
-        current_test: status.current_test
-      }
+    status_data = %{
+      status: status.status,
+      progress: status.progress,
+      current_app: status.current_app,
+      current_test: status.current_test
+    }
 
-      {:ok, status_data}
-    rescue
-      error ->
-        {:error, {:execution_status_error, inspect(error)}}
-    end
+    {:ok, status_data}
+  rescue
+    error ->
+      {:error, {:execution_status_error, inspect(error)}}
   end
 
   @impl true
@@ -305,16 +282,17 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
 
   @impl true
   def search(query) when is_binary(query) and query != "" do
-    try do
-      results = TestRunner.get_test_results()
+    results =
+      TestRunner.get_test_results()
       |> Enum.filter(fn result ->
         String.contains?(String.downcase(result.test_name), String.downcase(query)) or
-        String.contains?(String.downcase(result.app), String.downcase(query)) or
-        (result.failure_reason && String.contains?(String.downcase(result.failure_reason), String.downcase(query)))
+          String.contains?(String.downcase(result.app), String.downcase(query)) or
+          (result.failure_reason && String.contains?(String.downcase(result.failure_reason), String.downcase(query)))
       end)
       |> Enum.take(50)
 
-      formatted_results = Enum.map(results, fn result ->
+    formatted_results =
+      Enum.map(results, fn result ->
         %{
           title: "#{result.test_name} (#{result.app})",
           status: result.status,
@@ -325,11 +303,10 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
         }
       end)
 
-      {:ok, formatted_results}
-    rescue
-      error ->
-        {:error, {:search_error, inspect(error)}}
-    end
+    {:ok, formatted_results}
+  rescue
+    error ->
+      {:error, {:search_error, inspect(error)}}
   end
 
   @impl true
@@ -337,21 +314,20 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
 
   @impl true
   def get_performance_metrics do
-    try do
-      stats = TestRunner.get_test_stats()
-      status = TestRunner.get_test_status()
+    stats = TestRunner.get_test_stats()
+    status = TestRunner.get_test_status()
 
-      %{
-        last_response_time: 0,  # Would be tracked by performance monitor
-        memory_usage: :erlang.memory(:processes),
-        tests_executed: stats.total,
-        avg_test_duration: stats.avg_duration,
-        runner_active: status.status != :idle,
-        success_rate: if(stats.total > 0, do: stats.passed / stats.total * 100, else: 100)
-      }
-    rescue
-      _error ->
-        %{last_response_time: 0, memory_usage: 0, error: true}
-    end
+    %{
+      # Would be tracked by performance monitor
+      last_response_time: 0,
+      memory_usage: :erlang.memory(:processes),
+      tests_executed: stats.total,
+      avg_test_duration: stats.avg_duration,
+      runner_active: status.status != :idle,
+      success_rate: if(stats.total > 0, do: stats.passed / stats.total * 100, else: 100)
+    }
+  rescue
+    _error ->
+      %{last_response_time: 0, memory_usage: 0, error: true}
   end
 end

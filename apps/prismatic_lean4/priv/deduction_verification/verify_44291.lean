@@ -1,12 +1,29 @@
 end PrismaticDeduction
 
 /--
+Implication Gap Proof Obligation
+
+Rule:     R4
+Reason:   Implied missing
+Severity: 0.4
+Source:   s2
+Missing:  im1
+
+This lemma states that the source proposition implies the missing
+proposition. A valid proof must construct the missing claim from
+the source claim, demonstrating the logical implication holds.
+-/
+lemma implication_gap_s2_im1 :
+  s2 -> im1 := by sorry
+
+
+/--
 Contradiction Proof Obligation
 
 Rule:     R2
-Reason:   Direct contradiction
+Reason:   Test contradiction
 Type:     Direct contradiction between claims
-Severity: 0.8
+Severity: 0.9
 Source:   c1
 Target:   c2
 Conflict: 
@@ -25,22 +42,28 @@ PrismaticDeduction Lean4 Formal Verification Output
 ============================================================================
 
 Generator:    PrismaticDeduction.Lean4.TheoremGenerator
-Generated:    2026-02-22T23:40:33.701564Z
+Generated:    2026-02-23T04:01:45.889416Z
 Namespace:    PrismaticDeduction
 Proof Style:  sorry
 
 --- Findings Summary ---
 Contradictions:       1
-Missing Requirements: 0
-Implied Missing:      0
-Total Obligations:    1
+Missing Requirements: 1
+Implied Missing:      1
+Total Obligations:    3
 
---- Referenced Claims (2) ---
+--- Referenced Claims (6) ---
   - c1
   - c2
+  - s1
+  - m1
+  - s2
+  - im1
 
 --- Deduction Rules Applied ---
   - R2
+  - R3
+  - R4
 
 --- Architecture ---
 This file follows the Curry-Howard correspondence:
@@ -68,3 +91,7 @@ namespace PrismaticDeduction
 
 axiom c1 : Prop
 axiom c2 : Prop
+axiom s1 : Prop
+axiom m1 : Prop
+axiom s2 : Prop
+axiom im1 : Prop

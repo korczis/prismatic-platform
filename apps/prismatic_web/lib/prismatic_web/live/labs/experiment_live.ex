@@ -585,8 +585,7 @@ defmodule PrismaticWeb.Labs.ExperimentLive do
   # Experiment execution
   defp execute_experiment("ai-governance-simulator", parameters) do
     # Simulate AI governance assessment
-    # Simulate processing time
-    Process.sleep(2000)
+    # Simulate processing time (removed blocking sleep)
 
     framework = parameters["framework"]
     risk_level = parameters["risk_level"]
@@ -626,8 +625,7 @@ defmodule PrismaticWeb.Labs.ExperimentLive do
 
   defp execute_experiment("security-scanner", parameters) do
     # Simulate security scanning
-    # Simulate scanning time
-    Process.sleep(3000)
+    # Simulate scanning time (removed blocking sleep)
 
     target_url = parameters["target_url"]
     scan_types = parameters["scan_types"]
@@ -692,8 +690,7 @@ defmodule PrismaticWeb.Labs.ExperimentLive do
 
   defp execute_experiment("osint-intelligence", parameters) do
     # Simulate OSINT intelligence gathering
-    # Simulate processing time
-    Process.sleep(4000)
+    # Simulate processing time (removed blocking sleep)
 
     target = parameters["target_entity"]
     entity_type = parameters["entity_type"]
@@ -744,8 +741,7 @@ defmodule PrismaticWeb.Labs.ExperimentLive do
 
   defp execute_experiment("compliance-simulator", parameters) do
     # Simulate compliance assessment
-    # Simulate processing time
-    Process.sleep(3500)
+    # Simulate processing time (removed blocking sleep)
 
     frameworks = parameters["regulatory_frameworks"]
     organization = parameters["organization_profile"]
@@ -1204,7 +1200,9 @@ defmodule PrismaticWeb.Labs.ExperimentLive do
                "UTF-8",
                html_file,
                pdf_file
-             ], stderr_to_stdout: true) do
+             ],
+             stderr_to_stdout: true
+           ) do
         {_, 0} ->
           File.rm(html_file)
           {:ok, pdf_file}

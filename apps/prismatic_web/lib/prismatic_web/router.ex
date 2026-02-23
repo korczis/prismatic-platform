@@ -398,6 +398,13 @@ defmodule PrismaticWeb.Router do
     live "/performance", PerformanceDashboardLive, :index
   end
 
+  # System monitoring routes
+  scope "/system", PrismaticWeb.Live.System do
+    pipe_through :secure_authenticated_browser
+
+    live "/monitoring", MonitoringLive, :index
+  end
+
   # Hub non-LiveView routes (GET/POST that can't go inside live_session)
   scope "/hub", PrismaticWeb do
     pipe_through :secure_authenticated_browser

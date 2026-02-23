@@ -16,7 +16,7 @@ defmodule PrismaticAcademy.TestHelpers do
     cleanup_test_data()
 
     # Create test user session
-    user_id = "test_user_#{:rand.uniform(1000000)}"
+    user_id = "test_user_#{:rand.uniform(1_000_000)}"
     case_slug = "osint-signal-synthesis"
 
     {:ok, session_info} = PrismaticAcademy.start_case_session(user_id, case_slug)
@@ -34,7 +34,8 @@ defmodule PrismaticAcademy.TestHelpers do
   def create_test_evidence(session_id, evidence_type \\ "signal_correlation") do
     evidence_data = %{
       "type" => evidence_type,
-      "confidence" => 0.75 + (:rand.uniform() * 0.25),  # 0.75-1.0 range
+      # 0.75-1.0 range
+      "confidence" => 0.75 + :rand.uniform() * 0.25,
       "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
       "findings" => %{
         "source" => "test_source",
@@ -75,6 +76,7 @@ defmodule PrismaticAcademy.TestHelpers do
   def assert_metrics_valid(metrics) when is_map(metrics) do
     # Verify all required metrics are present
     required_keys = [:total_sessions, :completion_rate, :average_confidence]
+
     Enum.each(required_keys, fn key ->
       assert Map.has_key?(metrics, key), "Missing required metric: #{key}"
     end)
@@ -96,9 +98,16 @@ defmodule PrismaticAcademy.TestHelpers do
   def assert_case_config_valid(case_config) when is_map(case_config) do
     # Required fields for every case
     required_fields = [
-      :slug, :title, :description, :category, :difficulty,
-      :estimated_duration, :lab_type, :learning_objectives,
-      :evidence_types, :success_criteria
+      :slug,
+      :title,
+      :description,
+      :category,
+      :difficulty,
+      :estimated_duration,
+      :lab_type,
+      :learning_objectives,
+      :evidence_types,
+      :success_criteria
     ]
 
     Enum.each(required_fields, fn field ->
@@ -112,7 +121,10 @@ defmodule PrismaticAcademy.TestHelpers do
     assert case_config.category in [:intelligence, :security, :engineering]
     assert case_config.difficulty in [:beginner, :intermediate, :advanced]
     assert is_integer(case_config.estimated_duration) and case_config.estimated_duration > 0
-    assert is_list(case_config.learning_objectives) and length(case_config.learning_objectives) > 0
+
+    assert is_list(case_config.learning_objectives) and
+             length(case_config.learning_objectives) > 0
+
     assert is_list(case_config.evidence_types) and length(case_config.evidence_types) > 0
     assert is_map(case_config.success_criteria)
   end
@@ -219,12 +231,14 @@ defmodule PrismaticAcademy.TestHelpers do
     # Check that no mock modules are defined
     loaded_modules = :code.all_loaded()
 
-    mock_modules = Enum.filter(loaded_modules, fn {module, _} ->
-      module_name = Atom.to_string(module)
-      String.contains?(module_name, "Mock") or
-      String.contains?(module_name, "Stub") or
-      String.contains?(module_name, "Fake")
-    end)
+    mock_modules =
+      Enum.filter(loaded_modules, fn {module, _} ->
+        module_name = Atom.to_string(module)
+
+        String.contains?(module_name, "Mock") or
+          String.contains?(module_name, "Stub") or
+          String.contains?(module_name, "Fake")
+      end)
 
     assert mock_modules == [],
            "NO MERCY violation: Mock modules found: #{inspect(mock_modules)}"

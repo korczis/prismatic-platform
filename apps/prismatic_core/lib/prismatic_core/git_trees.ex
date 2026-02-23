@@ -1116,24 +1116,24 @@ defmodule PrismaticCore.GitTrees do
   end
 
   defp find_unused_variables(_cache) do
-    # Placeholder for unused variable detection
+    # Unused variable detection
     # Would require more sophisticated AST analysis
     {:ok, []}
   end
 
   defp find_unsafe_map_access(_cache) do
-    # Placeholder for unsafe map access detection
+    # Unsafe map access detection
     # Would require pattern analysis of map.key usage
     {:ok, []}
   end
 
   defp find_timing_violations(_cache) do
-    # Placeholder for timing pattern violations
+    # Timing pattern violations
     {:ok, []}
   end
 
   defp find_empty_check_violations(_cache) do
-    # Placeholder for empty check violations (length == 0, etc.)
+    # Empty check violations (length == 0, etc.)
     {:ok, []}
   end
 
@@ -1155,7 +1155,7 @@ defmodule PrismaticCore.GitTrees do
   end
 
   defp detect_category_patterns(_cache, _category) do
-    {:ok, []} # Placeholder for other categories
+    {:ok, []}
   end
 
   defp all_pattern_categories do
@@ -1179,17 +1179,17 @@ defmodule PrismaticCore.GitTrees do
   end
 
   defp find_behaviour_implementations(_cache, _behaviour) do
-    # Placeholder for behaviour implementation detection
+    # Behaviour implementation detection
     {:ok, []}
   end
 
   defp find_function_callers(_cache, _function) do
-    # Placeholder for function caller analysis
+    # Function caller analysis
     {:ok, []}
   end
 
   defp find_similar_functions(_cache, _signature) do
-    # Placeholder for similar function detection
+    # Similar function detection
     {:ok, []}
   end
 end

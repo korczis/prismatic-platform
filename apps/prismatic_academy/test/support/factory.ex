@@ -11,7 +11,7 @@ defmodule PrismaticAcademy.Factory do
   """
   def build_user(attrs \\ %{}) do
     defaults = %{
-      id: "user_#{:rand.uniform(1000000)}",
+      id: "user_#{:rand.uniform(1_000_000)}",
       name: "Test User",
       email: "test#{:rand.uniform(1000)}@example.com",
       role: :learner,
@@ -102,7 +102,7 @@ defmodule PrismaticAcademy.Factory do
     case_slug = Map.get(attrs, :case_slug, "test-case")
 
     defaults = %{
-      session_id: "academy_#{:rand.uniform(1000000)}",
+      session_id: "academy_#{:rand.uniform(1_000_000)}",
       user_id: user_id,
       case_slug: case_slug,
       status: :active,
@@ -134,7 +134,8 @@ defmodule PrismaticAcademy.Factory do
 
     defaults = %{
       "type" => evidence_type,
-      "confidence" => 0.5 + (:rand.uniform() * 0.5),  # 0.5-1.0 range
+      # 0.5-1.0 range
+      "confidence" => 0.5 + :rand.uniform() * 0.5,
       "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
       "source" => "test_#{evidence_type}_source",
       "findings" => %{
@@ -148,7 +149,7 @@ defmodule PrismaticAcademy.Factory do
         "cross_validation" => %{
           "method" => "automated_testing",
           "sources_checked" => 3,
-          "consistency_score" => 0.8 + (:rand.uniform() * 0.2)
+          "consistency_score" => 0.8 + :rand.uniform() * 0.2
         }
       },
       "metadata" => %{
@@ -182,10 +183,14 @@ defmodule PrismaticAcademy.Factory do
   """
   def build_completion(attrs \\ %{}) do
     defaults = %{
-      final_confidence: 0.8 + (:rand.uniform() * 0.2),  # 0.8-1.0 range
-      evidence_count: 4 + :rand.uniform(6),  # 4-10 evidence items
-      completion_time_minutes: 30 + :rand.uniform(90),  # 30-120 minutes
-      decision_rationale: "Test completion: Systematic analysis completed with #{4 + :rand.uniform(6)} pieces of evidence",
+      # 0.8-1.0 range
+      final_confidence: 0.8 + :rand.uniform() * 0.2,
+      # 4-10 evidence items
+      evidence_count: 4 + :rand.uniform(6),
+      # 30-120 minutes
+      completion_time_minutes: 30 + :rand.uniform(90),
+      decision_rationale:
+        "Test completion: Systematic analysis completed with #{4 + :rand.uniform(6)} pieces of evidence",
       learning_outcomes: [
         "Successfully applied evidence-based reasoning",
         "Demonstrated confidence calibration skills",
@@ -247,18 +252,21 @@ defmodule PrismaticAcademy.Factory do
     defaults = %{
       total_users: 100 + :rand.uniform(1000),
       total_sessions: 500 + :rand.uniform(5000),
-      completion_rate: 0.6 + (:rand.uniform() * 0.3),  # 0.6-0.9 range
-      average_session_time: 3600 + :rand.uniform(7200),  # 1-3 hours
-      average_confidence: 0.7 + (:rand.uniform() * 0.2),  # 0.7-0.9 range
+      # 0.6-0.9 range
+      completion_rate: 0.6 + :rand.uniform() * 0.3,
+      # 1-3 hours
+      average_session_time: 3600 + :rand.uniform(7200),
+      # 0.7-0.9 range
+      average_confidence: 0.7 + :rand.uniform() * 0.2,
       cases_by_completion_rate: %{
-        "osint-signal-synthesis" => 0.75 + (:rand.uniform() * 0.2),
-        "security-assessment-partial-data" => 0.68 + (:rand.uniform() * 0.25),
-        "quality-velocity-tradeoffs" => 0.62 + (:rand.uniform() * 0.3)
+        "osint-signal-synthesis" => 0.75 + :rand.uniform() * 0.2,
+        "security-assessment-partial-data" => 0.68 + :rand.uniform() * 0.25,
+        "quality-velocity-tradeoffs" => 0.62 + :rand.uniform() * 0.3
       },
       learning_effectiveness: %{
-        knowledge_retention_rate: 0.8 + (:rand.uniform() * 0.15),
-        skill_improvement_score: 6.0 + (:rand.uniform() * 3.0),
-        confidence_growth_rate: 0.05 + (:rand.uniform() * 0.15)
+        knowledge_retention_rate: 0.8 + :rand.uniform() * 0.15,
+        skill_improvement_score: 6.0 + :rand.uniform() * 3.0,
+        confidence_growth_rate: 0.05 + :rand.uniform() * 0.15
       }
     }
 
@@ -272,19 +280,21 @@ defmodule PrismaticAcademy.Factory do
     1..count
     |> Enum.map(fn i ->
       # Evidence confidence tends to increase over time
-      confidence = 0.3 + (i / count * 0.6) + (:rand.uniform() * 0.1)
+      confidence = 0.3 + i / count * 0.6 + :rand.uniform() * 0.1
 
       build_evidence(
         Map.merge(base_attrs, %{
           "type" => "sequence_evidence_#{i}",
           "confidence" => min(confidence, 1.0),
-          "timestamp" => DateTime.utc_now()
-                        |> DateTime.add(-300 * (count - i), :second)
-                        |> DateTime.to_iso8601(),
-          "findings" => Map.merge(
-            Map.get(base_attrs, "findings", %{}),
-            %{"sequence_position" => i, "total_in_sequence" => count}
-          )
+          "timestamp" =>
+            DateTime.utc_now()
+            |> DateTime.add(-300 * (count - i), :second)
+            |> DateTime.to_iso8601(),
+          "findings" =>
+            Map.merge(
+              Map.get(base_attrs, "findings", %{}),
+              %{"sequence_position" => i, "total_in_sequence" => count}
+            )
         })
       )
     end)
