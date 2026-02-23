@@ -1,7 +1,7 @@
 /**
  * Prismatic Platform - Command Registry Data
  * 212 slash commands across 12 categories
- * Generated from COMMAND_REGISTRY.md v7.5.0
+ * Generated from COMMAND_REGISTRY.md v8.0.0
  */
 function generateCommandData(baseUrl) {
     return [

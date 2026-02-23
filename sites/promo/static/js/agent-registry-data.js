@@ -1,7 +1,7 @@
 /**
  * Prismatic Platform - Agent Registry Data
  * 494 agents across 14 domains
- * Generated from AIAD Agent Registry v7.5.0
+ * Generated from AIAD Agent Registry v8.0.0
  */
 function generateAgentData(baseUrl) {
     var agents = [];
