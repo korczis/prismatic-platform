@@ -66,7 +66,7 @@ defmodule PrismaticStorage.MixProject do
       {:fuse, "~> 2.5"},
 
       # Distributed systems support
-      {:horde, "~> 0.9.0"},
+      {:horde, "~> 0.10"},
       {:libcluster, "~> 3.4"},
 
       # Development and testing
