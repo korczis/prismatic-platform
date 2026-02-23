@@ -25,6 +25,22 @@ defmodule PrismaticOsintSources.Adapters.Global.Crunchbase do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-crunchbase",
+    name: "Crunchbase",
+    description: "Company and startup intelligence database",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{name: :query, type: :text, label: "Company Name", placeholder: "Acme Inc", required: true}
+    ],
+    requires_auth: true,
+    auth_env_var: "CRUNCHBASE_API_KEY",
+    tags: ["global", "company", "startup", "business", "crunchbase"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

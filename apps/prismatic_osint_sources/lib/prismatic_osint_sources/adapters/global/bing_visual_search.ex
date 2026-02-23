@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.BingVisualSearch do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-bing-visual-search",
+    name: "Bing Visual Search",
+    category: :global,
+    description: "Image-based visual search and recognition by Microsoft",
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :url,
+        label: "Image URL",
+        placeholder: "https://example.com/image.jpg",
+        required: true
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "BING_SEARCH_API_KEY",
+    tags: ["global", "image", "visual-search", "bing", "microsoft"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

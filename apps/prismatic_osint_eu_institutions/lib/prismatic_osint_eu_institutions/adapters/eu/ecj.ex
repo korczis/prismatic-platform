@@ -5,6 +5,28 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.ECJ do
   Provides access to ECJ, General Court, and Civil Service Tribunal decisions.
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "eu-ecj",
+    name: "EU Court of Justice",
+    description: "European Court of Justice case law, judgments, and opinions",
+    category: :eu,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Case Number or Topic",
+        placeholder: "C-123/25 or topic",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["eu", "court-of-justice", "ecj", "case-law", "judgments", "legal"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Infrastructure.RateLimiter

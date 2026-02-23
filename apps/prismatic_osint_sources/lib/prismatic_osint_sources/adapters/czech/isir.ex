@@ -49,8 +49,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
   register_tool(%{
     slug: "czech-isir",
     name: "Czech ISIR Insolvency Register",
-    description:
-      "Czech insolvency registry with bankruptcy and restructuring proceedings",
+    description: "Czech insolvency registry with bankruptcy and restructuring proceedings",
     category: :czech,
     api_style: :search,
     input_fields: [

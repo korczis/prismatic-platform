@@ -45,6 +45,29 @@ defmodule PrismaticOsintSources.Adapters.Czech.Executors do
       :ok = Executors.health_check()
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-executors",
+    name: "Czech Executors Registry",
+    description: "Czech chamber of executors with executor search and office listings",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Executor Name or Office",
+        placeholder: "Name or city",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "executors", "legal", "enforcement", "debt"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   alias PrismaticOsintCore.Infrastructure.RateLimiter

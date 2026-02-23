@@ -25,6 +25,22 @@ defmodule PrismaticOsintSources.Adapters.Global.Snyk do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-snyk",
+    name: "Snyk",
+    description: "Vulnerability database for open source dependencies",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{name: :query, type: :text, label: "Package Name", placeholder: "lodash", required: true}
+    ],
+    requires_auth: true,
+    auth_env_var: "SNYK_API_KEY",
+    tags: ["global", "vulnerability", "security", "package", "snyk"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

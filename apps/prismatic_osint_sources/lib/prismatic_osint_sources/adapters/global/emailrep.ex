@@ -24,6 +24,28 @@ defmodule PrismaticOsintSources.Adapters.Global.EmailRep do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-emailrep",
+    name: "EmailRep",
+    description: "Email address reputation and risk scoring",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :email,
+        label: "Email Address",
+        required: true,
+        placeholder: "user@example.com"
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "email", "reputation", "risk", "emailrep"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

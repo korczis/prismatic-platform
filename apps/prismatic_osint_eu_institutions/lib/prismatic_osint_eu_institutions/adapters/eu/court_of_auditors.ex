@@ -1,6 +1,28 @@
 defmodule PrismaticOsintEuInstitutions.Adapters.EU.CourtOfAuditors do
   @moduledoc "European Court of Auditors adapter for audit reports and financial oversight."
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "eu-court-of-auditors",
+    name: "EU Court of Auditors",
+    description: "European Court of Auditors audit reports and financial oversight findings",
+    category: :eu,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Search Query",
+        placeholder: "Audit topic or institution",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["eu", "audit", "financial-oversight", "court-of-auditors"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Infrastructure.RateLimiter

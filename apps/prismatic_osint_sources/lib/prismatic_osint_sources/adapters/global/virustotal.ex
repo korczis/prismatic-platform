@@ -44,6 +44,28 @@ defmodule PrismaticOsintSources.Adapters.Global.VirusTotal do
   - Testing: Full test coverage required
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-virustotal",
+    name: "VirusTotal",
+    description: "Multi-engine malware, URL, domain, and IP analysis service",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Hash, URL, Domain or IP",
+        required: true,
+        placeholder: "example.com or file hash"
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "VIRUSTOTAL_API_KEY",
+    tags: ["global", "malware", "virus", "scan", "virustotal"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

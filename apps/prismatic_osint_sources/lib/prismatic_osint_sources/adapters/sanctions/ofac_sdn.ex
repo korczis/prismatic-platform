@@ -56,6 +56,28 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
   sanctions screening under CER Law 266/2025 Sb. compliance.
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "sanctions-ofac-sdn",
+    name: "US OFAC SDN List",
+    description: "US Office of Foreign Assets Control Specially Designated Nationals list",
+    category: :sanctions,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Entity or Person Name",
+        placeholder: "Person or organization name",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["sanctions", "ofac", "sdn", "us", "compliance", "aml"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

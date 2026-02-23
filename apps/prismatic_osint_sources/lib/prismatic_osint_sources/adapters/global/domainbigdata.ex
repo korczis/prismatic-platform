@@ -25,6 +25,22 @@ defmodule PrismaticOsintSources.Adapters.Global.DomainBigData do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-domainbigdata",
+    name: "DomainBigData",
+    description: "Domain intelligence and ownership tracking",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{name: :query, type: :domain, label: "Domain", placeholder: "example.com", required: true}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "domain", "whois", "ownership", "intelligence"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

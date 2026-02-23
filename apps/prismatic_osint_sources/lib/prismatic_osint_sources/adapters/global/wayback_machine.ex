@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.WaybackMachine do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-wayback-machine",
+    name: "Wayback Machine",
+    description: "Web archive intelligence for historical website snapshots",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :domain,
+        label: "URL or Domain",
+        placeholder: "example.com",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "web", "archive", "wayback", "historical"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

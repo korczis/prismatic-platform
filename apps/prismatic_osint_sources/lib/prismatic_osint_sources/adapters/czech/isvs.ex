@@ -45,6 +45,29 @@ defmodule PrismaticOsintSources.Adapters.Czech.Isvs do
   **GARDEN Absorption - December 2025**
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-isvs",
+    name: "Czech Vehicle Registration (ISVS)",
+    description: "Czech information system of public administration with vehicle and entity data",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Registration or IČO",
+        placeholder: "Vehicle plate or entity ID",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "vehicles", "isvs", "registration", "public-admin"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

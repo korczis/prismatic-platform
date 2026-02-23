@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.WalletExplorer do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-walletexplorer",
+    name: "WalletExplorer",
+    category: :global,
+    description: "Bitcoin wallet clustering and transaction analysis",
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :crypto,
+        label: "Bitcoin Address",
+        placeholder: "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "bitcoin", "wallet", "blockchain", "explorer"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

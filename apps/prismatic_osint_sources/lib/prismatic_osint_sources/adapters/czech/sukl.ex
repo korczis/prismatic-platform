@@ -57,6 +57,44 @@ defmodule PrismaticOsintSources.Adapters.Czech.Sukl do
   **Czech OSINT Adapters - Medical Intelligence**
   """
 
+  # Self-registration for UI + API exposure
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-sukl",
+    name: "Czech Drug Control Institute",
+    description:
+      "Official Czech pharmaceutical regulatory authority with drug registry and pharmacy search",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Drug or Pharmacy",
+        placeholder: "ibuprofen or Praha",
+        required: true
+      },
+      %{
+        name: :search_type,
+        type: :text,
+        label: "Search Type",
+        placeholder: "drug, pharmacy, or trial",
+        required: false
+      },
+      %{
+        name: :limit,
+        type: :text,
+        label: "Result Limit",
+        placeholder: "20",
+        required: false
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "pharmaceutical", "drugs", "pharmacies", "sukl", "medical"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

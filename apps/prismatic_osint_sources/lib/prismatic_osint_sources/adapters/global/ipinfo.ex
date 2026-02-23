@@ -25,6 +25,22 @@ defmodule PrismaticOsintSources.Adapters.Global.IPinfo do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-ipinfo",
+    name: "IPinfo",
+    description: "IP address intelligence and geolocation service",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{name: :query, type: :ip, label: "IP Address", required: true, placeholder: "8.8.8.8"}
+    ],
+    requires_auth: true,
+    auth_env_var: "IPINFO_TOKEN",
+    tags: ["global", "ip", "geolocation", "intelligence", "ipinfo"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

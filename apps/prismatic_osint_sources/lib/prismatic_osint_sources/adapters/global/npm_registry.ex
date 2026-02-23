@@ -25,6 +25,22 @@ defmodule PrismaticOsintSources.Adapters.Global.NPMRegistry do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-npm-registry",
+    name: "npm Registry",
+    category: :global,
+    description: "Node.js package registry for package intelligence",
+    api_style: :provider,
+    input_fields: [
+      %{name: :query, type: :text, label: "Package Name", placeholder: "express", required: true}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "npm", "nodejs", "package", "registry"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.BlockchainCom do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-blockchain-com",
+    name: "Blockchain.com",
+    category: :global,
+    description: "Bitcoin blockchain explorer and transaction lookup",
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :crypto,
+        label: "Address or Transaction",
+        placeholder: "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "bitcoin", "blockchain", "explorer", "transaction"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

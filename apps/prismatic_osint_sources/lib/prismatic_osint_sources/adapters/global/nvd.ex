@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.NVD do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-nvd",
+    name: "NVD",
+    description: "National Vulnerability Database for CVE and vulnerability search",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "CVE ID or Keyword",
+        required: true,
+        placeholder: "CVE-2024-1234 or apache"
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "vulnerability", "cve", "nvd", "security"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

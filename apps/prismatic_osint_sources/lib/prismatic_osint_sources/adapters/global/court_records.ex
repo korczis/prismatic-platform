@@ -70,6 +70,28 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
   infrastructure supplier vetting requirements.
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-court-records",
+    name: "Court Records",
+    description: "Global court records and legal case search",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Name or Entity",
+        required: true,
+        placeholder: "John Doe"
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "court", "legal", "records", "cases"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

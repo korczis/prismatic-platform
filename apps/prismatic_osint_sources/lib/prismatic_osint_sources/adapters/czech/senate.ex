@@ -77,6 +77,36 @@ defmodule PrismaticOsintSources.Adapters.Czech.Senate do
   **Czech OSINT Integration - Senate DD Seed Lists**
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-senate",
+    name: "Czech Senate Members",
+    description:
+      "Czech Senate (Senát) members database with senator profiles and committee roles",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Senator Name or District",
+        placeholder: "Senator name or district number",
+        required: false
+      },
+      %{
+        name: :party_filter,
+        type: :text,
+        label: "Party Filter",
+        placeholder: "ODS, ANO, TOP 09",
+        required: false
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "senate", "government", "officials", "senators", "politics"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

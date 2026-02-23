@@ -26,6 +26,22 @@ defmodule PrismaticOsintSources.Adapters.Global.IPData do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-ipdata",
+    name: "IPdata",
+    description: "IP address geolocation and threat intelligence",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{name: :query, type: :ip, label: "IP Address", placeholder: "8.8.8.8", required: true}
+    ],
+    requires_auth: true,
+    auth_env_var: "IPDATA_API_KEY",
+    tags: ["global", "ip", "geolocation", "threat", "ipdata"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

@@ -43,6 +43,28 @@ defmodule PrismaticOsintSources.Adapters.Global.HIBP do
   - Testing: Full test coverage required
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-hibp",
+    name: "Have I Been Pwned",
+    description: "Data breach notification service for compromised accounts",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :email,
+        label: "Email Address",
+        required: true,
+        placeholder: "user@example.com"
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "HIBP_API_KEY",
+    tags: ["global", "breach", "password", "hibp", "email"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

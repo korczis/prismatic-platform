@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.Onyphe do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-onyphe",
+    name: "ONYPHE",
+    category: :global,
+    description: "Cyber defense search engine for internet-connected assets",
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Search Query",
+        placeholder: "example.com",
+        required: true
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "ONYPHE_API_KEY",
+    tags: ["global", "cyber", "defense", "onyphe", "scanning"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

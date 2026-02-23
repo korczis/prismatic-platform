@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.RIPEStat do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-ripestat",
+    name: "RIPEstat",
+    description: "RIPE NCC statistics and IP/ASN data service",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :ip,
+        label: "IP Address or ASN",
+        required: true,
+        placeholder: "8.8.8.8 or AS15169"
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "ip", "asn", "ripe", "network"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

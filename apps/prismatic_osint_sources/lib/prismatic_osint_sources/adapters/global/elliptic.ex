@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.Elliptic do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-elliptic",
+    name: "Elliptic",
+    description: "Cryptocurrency forensics and blockchain analytics",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :crypto,
+        label: "Wallet Address",
+        placeholder: "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+        required: true
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "ELLIPTIC_API_KEY",
+    tags: ["global", "crypto", "blockchain", "forensics", "elliptic"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

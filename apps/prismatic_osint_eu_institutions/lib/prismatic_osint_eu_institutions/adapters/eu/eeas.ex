@@ -1,6 +1,28 @@
 defmodule PrismaticOsintEuInstitutions.Adapters.EU.EEAS do
   @moduledoc "European External Action Service adapter for diplomatic intelligence."
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "eu-eeas",
+    name: "EU External Action Service",
+    description: "European External Action Service diplomatic activities and foreign policy",
+    category: :eu,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Search Query",
+        placeholder: "Country or policy topic",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["eu", "diplomacy", "foreign-policy", "eeas", "external-action"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Infrastructure.RateLimiter

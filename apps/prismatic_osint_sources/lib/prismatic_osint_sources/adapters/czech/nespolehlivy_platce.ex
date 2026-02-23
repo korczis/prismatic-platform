@@ -65,6 +65,29 @@ defmodule PrismaticOsintSources.Adapters.Czech.NespolehlivyPlatce do
   **Phase 2A - ALPHA SQUAD**
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-nespolehlivy-platce",
+    name: "Czech Unreliable VAT Payers",
+    description:
+      "Czech Financial Administration unreliable VAT payer registry for compliance checks",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "VAT Number (DIČ)",
+        placeholder: "CZ12345678",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "vat", "compliance", "unreliable-payers", "tax"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

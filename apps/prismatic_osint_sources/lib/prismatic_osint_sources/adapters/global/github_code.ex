@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.GitHubCode do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-github-code",
+    name: "GitHub Code Search",
+    description: "Source code search across public GitHub repositories",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Search Query",
+        placeholder: "api_key filename:.env",
+        required: true
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "GITHUB_TOKEN",
+    tags: ["global", "github", "code", "search", "repository"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

@@ -25,6 +25,22 @@ defmodule PrismaticOsintSources.Adapters.Global.CrtSh do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-crtsh",
+    name: "crt.sh",
+    description: "Certificate Transparency log search for subdomain discovery",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{name: :query, type: :domain, label: "Domain", required: true, placeholder: "example.com"}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "certificate", "transparency", "subdomain", "crtsh"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

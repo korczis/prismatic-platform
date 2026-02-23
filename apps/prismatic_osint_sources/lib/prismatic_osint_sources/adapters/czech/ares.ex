@@ -69,6 +69,30 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
   **Phase 2A - ALPHA SQUAD + ARCHER SUPREME CIRCUIT BREAKER UPGRADE**
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-ares",
+    name: "Czech ARES Business Registry",
+    description:
+      "Official Czech government business registry with company data, IČO lookup, and VAT info",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Company Name or IČO",
+        placeholder: "Navigara or 21893641",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "50", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "business", "registry", "ares", "ico", "company"]
+  })
+
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin,
     failure_threshold: 5,
     recovery_timeout: 30_000,

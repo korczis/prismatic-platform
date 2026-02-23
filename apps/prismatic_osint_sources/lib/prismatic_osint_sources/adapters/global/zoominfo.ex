@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.ZoomInfo do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-zoominfo",
+    name: "ZoomInfo",
+    description: "B2B company and contact intelligence platform",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Company or Contact",
+        required: true,
+        placeholder: "Acme Inc"
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "ZOOMINFO_API_KEY",
+    tags: ["global", "company", "contact", "b2b", "zoominfo"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

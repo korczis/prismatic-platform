@@ -24,6 +24,22 @@ defmodule PrismaticOsintSources.Adapters.Global.BuiltWith do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-builtwith",
+    name: "BuiltWith",
+    description: "Technology profiling for website technology stack detection",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{name: :query, type: :domain, label: "Domain", placeholder: "example.com", required: true}
+    ],
+    requires_auth: true,
+    auth_env_var: "BUILTWITH_API_KEY",
+    tags: ["global", "technology", "profiling", "builtwith", "web"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

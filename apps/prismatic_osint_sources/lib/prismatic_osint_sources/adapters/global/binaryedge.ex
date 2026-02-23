@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.BinaryEdge do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-binaryedge",
+    name: "BinaryEdge",
+    description: "Internet-wide scanning and network intelligence platform",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Search Query",
+        required: true,
+        placeholder: "example.com"
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "BINARYEDGE_API_KEY",
+    tags: ["global", "network", "scanning", "intelligence", "binaryedge"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

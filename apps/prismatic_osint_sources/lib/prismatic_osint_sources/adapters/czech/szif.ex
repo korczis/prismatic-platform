@@ -79,6 +79,30 @@ defmodule PrismaticOsintSources.Adapters.Czech.Szif do
   **Phase 2A - ALPHA SQUAD**
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-szif",
+    name: "Czech Agricultural Fund (SZIF)",
+    description:
+      "Czech State Agricultural Intervention Fund with subsidy recipients and agricultural payments",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Farmer or Company",
+        placeholder: "Farm name or IČO",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "agriculture", "subsidies", "szif", "farming", "eu-funds"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

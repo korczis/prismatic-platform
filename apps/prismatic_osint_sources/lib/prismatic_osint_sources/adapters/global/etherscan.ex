@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.Etherscan do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-etherscan",
+    name: "Etherscan",
+    category: :global,
+    description: "Ethereum blockchain explorer and analytics platform",
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :crypto,
+        label: "Address or Transaction",
+        placeholder: "0x742d35Cc6634C0532925a3b844Bc9e7595f2bD18",
+        required: true
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "ETHERSCAN_API_KEY",
+    tags: ["global", "ethereum", "blockchain", "etherscan", "smart-contract"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

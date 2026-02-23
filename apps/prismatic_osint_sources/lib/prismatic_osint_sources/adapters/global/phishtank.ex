@@ -23,6 +23,28 @@ defmodule PrismaticOsintSources.Adapters.Global.PhishTank do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-phishtank",
+    name: "PhishTank",
+    description: "Community-driven phishing URL verification database",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :url,
+        label: "URL",
+        required: true,
+        placeholder: "https://suspicious-site.com"
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "phishing", "url", "phishtank", "verification"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

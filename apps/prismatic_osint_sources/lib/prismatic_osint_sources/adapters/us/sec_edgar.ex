@@ -54,6 +54,35 @@ defmodule PrismaticOsintSources.Adapters.US.SecEdgar do
   **GARDEN Absorption - December 2025**
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "us-sec-edgar",
+    name: "US SEC EDGAR",
+    description: "US Securities and Exchange Commission EDGAR filings and company disclosures",
+    category: :us,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Company or CIK",
+        placeholder: "Apple Inc or 0000320193",
+        required: true
+      },
+      %{
+        name: :filing_type,
+        type: :text,
+        label: "Filing Type",
+        placeholder: "10-K, 10-Q, 8-K",
+        required: false
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["us", "sec", "edgar", "filings", "securities", "company"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

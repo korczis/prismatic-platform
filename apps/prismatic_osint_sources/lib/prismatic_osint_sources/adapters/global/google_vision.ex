@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.GoogleVision do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-google-vision",
+    name: "Google Vision",
+    category: :global,
+    description: "AI-powered image analysis and recognition service",
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :url,
+        label: "Image URL",
+        placeholder: "https://example.com/image.jpg",
+        required: true
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "GOOGLE_VISION_API_KEY",
+    tags: ["global", "image", "vision", "google", "ai"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

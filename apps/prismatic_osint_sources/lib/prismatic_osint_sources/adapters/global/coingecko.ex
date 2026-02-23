@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinGecko do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-coingecko",
+    name: "CoinGecko",
+    description: "Cryptocurrency market data and analytics platform",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Cryptocurrency",
+        required: true,
+        placeholder: "bitcoin"
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "crypto", "market", "coingecko", "price"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

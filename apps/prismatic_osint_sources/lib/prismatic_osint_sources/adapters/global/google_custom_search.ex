@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.GoogleCustomSearch do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-google-custom-search",
+    name: "Google Custom Search",
+    description: "Google programmable search engine for targeted web searches",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Search Query",
+        placeholder: "site:example.com filetype:pdf",
+        required: true
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "GOOGLE_CSE_API_KEY",
+    tags: ["global", "google", "search", "web", "custom"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

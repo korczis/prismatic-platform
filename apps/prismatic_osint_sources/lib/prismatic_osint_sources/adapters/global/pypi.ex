@@ -25,6 +25,22 @@ defmodule PrismaticOsintSources.Adapters.Global.PyPI do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-pypi",
+    name: "PyPI",
+    description: "Python Package Index for package intelligence and security",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{name: :query, type: :text, label: "Package Name", required: true, placeholder: "requests"}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "python", "package", "pypi", "security"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

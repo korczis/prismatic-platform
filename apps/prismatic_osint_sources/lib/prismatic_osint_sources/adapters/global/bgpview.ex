@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.BGPView do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-bgpview",
+    name: "BGPView",
+    description: "BGP routing and ASN intelligence lookup",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "IP, ASN or Prefix",
+        required: true,
+        placeholder: "AS15169 or 8.8.8.0/24"
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "bgp", "asn", "routing", "network"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

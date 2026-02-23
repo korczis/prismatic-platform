@@ -23,6 +23,30 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
       {:ok, owners} = RejstrikFirem.get_ownership("28433203")
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-rejstrik-firem",
+    name: "Czech Rejstřík Firem",
+    description:
+      "Alternative Czech business registry with company profiles and ownership structures",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Company Name or IČO",
+        placeholder: "Company name or 28433203",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "business-registry", "company", "ownership", "rejstrik-firem"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

@@ -43,6 +43,28 @@ defmodule PrismaticOsintSources.Adapters.Global.Censys do
   - Testing: Full test coverage required
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-censys",
+    name: "Censys",
+    description: "Internet-wide scanning and host discovery platform",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Search Query",
+        required: true,
+        placeholder: "services.http.response.html_title: example"
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "CENSYS_API_ID",
+    tags: ["global", "scanning", "host", "censys", "internet"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

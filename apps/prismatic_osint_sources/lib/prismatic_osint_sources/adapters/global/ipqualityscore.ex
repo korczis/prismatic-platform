@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.IPQualityScore do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-ipqualityscore",
+    name: "IPQualityScore",
+    category: :global,
+    description: "IP, email, and phone fraud detection and risk scoring",
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "IP, Email or Phone",
+        placeholder: "8.8.8.8 or user@example.com",
+        required: true
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "IPQUALITYSCORE_API_KEY",
+    tags: ["global", "fraud", "risk", "ipqualityscore", "detection"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

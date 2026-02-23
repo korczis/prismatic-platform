@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.CrystalBlockchain do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-crystal-blockchain",
+    name: "Crystal Blockchain",
+    description: "Blockchain analytics and cryptocurrency compliance platform",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :crypto,
+        label: "Wallet Address",
+        required: true,
+        placeholder: "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "CRYSTAL_API_KEY",
+    tags: ["global", "blockchain", "analytics", "compliance", "crystal"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

@@ -62,6 +62,30 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
       :ok = Justice.health_check()
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-justice",
+    name: "Czech Justice.cz Registry",
+    description:
+      "Official Czech justice system registry with ML-enhanced company extraction and analysis",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Company Name or IČO",
+        placeholder: "Navigara or 28433203",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "justice", "commercial-register", "ml-enhanced", "company"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   use GenServer
 

@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.CommonCrawl do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-common-crawl",
+    name: "Common Crawl",
+    description: "Web crawl data for large-scale web content analysis",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :domain,
+        label: "Domain or URL",
+        placeholder: "example.com",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "web", "crawl", "data", "analysis"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

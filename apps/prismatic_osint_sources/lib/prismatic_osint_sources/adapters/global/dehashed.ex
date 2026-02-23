@@ -47,6 +47,28 @@ defmodule PrismaticOsintSources.Adapters.Global.Dehashed do
   - Testing: Full test coverage required
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-dehashed",
+    name: "DeHashed",
+    description: "Breach data search engine for compromised credentials",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Email, Username or Domain",
+        required: true,
+        placeholder: "user@example.com"
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "DEHASHED_API_KEY",
+    tags: ["global", "breach", "credentials", "dehashed", "search"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

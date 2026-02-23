@@ -32,6 +32,28 @@ defmodule PrismaticOsintSources.Adapters.Global.TeamCymru do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-team-cymru",
+    name: "Team Cymru",
+    description: "IP-to-ASN mapping and malware hash lookup service",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :ip,
+        label: "IP Address or Hash",
+        required: true,
+        placeholder: "8.8.8.8"
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "ip", "asn", "malware", "team-cymru"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

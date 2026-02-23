@@ -34,6 +34,30 @@ defmodule PrismaticOsintSources.Adapters.Czech.CNB do
       {:ok, prudential} = CNB.get_prudential_data("12345678")
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-cnb",
+    name: "Czech National Bank Registry",
+    description:
+      "Czech National Bank regulated entities, exchange rates, and financial compliance data",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Entity Name or IČO",
+        placeholder: "Bank name or 12345678",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "banking", "cnb", "financial", "regulation", "compliance"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   alias PrismaticOsintCore.Infrastructure.RateLimiter

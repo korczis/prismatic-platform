@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.SpyOnWeb do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-spyonweb",
+    name: "SpyOnWeb",
+    description: "Web analytics and ad network tracking intelligence",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :domain,
+        label: "Domain or Analytics ID",
+        required: true,
+        placeholder: "example.com"
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "SPYONWEB_API_KEY",
+    tags: ["global", "analytics", "tracking", "spyonweb", "advertising"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

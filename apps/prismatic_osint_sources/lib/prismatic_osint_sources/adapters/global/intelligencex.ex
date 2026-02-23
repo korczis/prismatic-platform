@@ -46,6 +46,28 @@ defmodule PrismaticOsintSources.Adapters.Global.IntelligenceX do
   - Testing: Full test coverage required
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-intelligencex",
+    name: "Intelligence X",
+    description: "Intelligence search engine for OSINT data discovery",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Search Query",
+        placeholder: "example.com",
+        required: true
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "INTELLIGENCEX_API_KEY",
+    tags: ["global", "intelligence", "search", "osint", "darkweb"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

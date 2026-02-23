@@ -29,6 +29,30 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.TED do
       {:ok, awards} = TED.get_org_contracts("12345678")
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "eu-ted",
+    name: "EU TED Procurement",
+    description:
+      "EU Tenders Electronic Daily with public procurement notices and contract awards",
+    category: :eu,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Contractor or Notice",
+        placeholder: "Company name or TED notice number",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["eu", "procurement", "ted", "tenders", "contracts"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   alias PrismaticOsintCore.Behaviours.Source

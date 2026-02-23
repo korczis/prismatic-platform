@@ -44,6 +44,28 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   Supports mandatory sanctions screening for Czech critical infrastructure protection.
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "sanctions-un",
+    name: "UN Sanctions List",
+    description: "United Nations Security Council consolidated sanctions list",
+    category: :sanctions,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Entity or Person Name",
+        placeholder: "Person or organization name",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["sanctions", "un", "security-council", "compliance", "aml"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

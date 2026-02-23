@@ -1,6 +1,28 @@
 defmodule PrismaticOsintEuInstitutions.Adapters.EU.EDPS do
   @moduledoc "European Data Protection Supervisor adapter for privacy decisions."
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "eu-edps",
+    name: "EU Data Protection Supervisor",
+    description: "European Data Protection Supervisor decisions and privacy guidance",
+    category: :eu,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Search Query",
+        placeholder: "Privacy topic or case",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["eu", "data-protection", "privacy", "edps", "gdpr"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Infrastructure.RateLimiter

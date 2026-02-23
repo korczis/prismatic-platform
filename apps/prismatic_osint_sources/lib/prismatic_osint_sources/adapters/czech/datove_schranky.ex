@@ -76,6 +76,30 @@ defmodule PrismaticOsintSources.Adapters.Czech.DatoveSchranky do
   **Phase 2A - ALPHA SQUAD**
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-datove-schranky",
+    name: "Czech Data Boxes (ISDS)",
+    description:
+      "Czech data box system for official electronic communication and entity verification",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Organization or IČO",
+        placeholder: "Company name or 12345678",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "data-boxes", "isds", "communication", "verification"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

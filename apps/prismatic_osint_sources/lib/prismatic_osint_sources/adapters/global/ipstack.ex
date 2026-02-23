@@ -25,6 +25,22 @@ defmodule PrismaticOsintSources.Adapters.Global.IPStack do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-ipstack",
+    name: "ipstack",
+    category: :global,
+    description: "IP address geolocation and connection type detection",
+    api_style: :provider,
+    input_fields: [
+      %{name: :query, type: :ip, label: "IP Address", placeholder: "8.8.8.8", required: true}
+    ],
+    requires_auth: true,
+    auth_env_var: "IPSTACK_API_KEY",
+    tags: ["global", "ip", "geolocation", "ipstack", "location"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

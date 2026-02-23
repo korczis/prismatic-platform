@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.Clearbit do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-clearbit",
+    name: "Clearbit",
+    category: :global,
+    description: "Company and contact enrichment platform",
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :domain,
+        label: "Domain or Email",
+        placeholder: "example.com",
+        required: true
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "CLEARBIT_API_KEY",
+    tags: ["global", "enrichment", "company", "clearbit", "contact"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

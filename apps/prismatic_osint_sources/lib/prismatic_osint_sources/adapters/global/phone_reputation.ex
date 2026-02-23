@@ -28,6 +28,28 @@ defmodule PrismaticOsintSources.Adapters.Global.PhoneReputation do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-phone-reputation",
+    name: "Phone Reputation",
+    description: "Phone number reputation and spam detection",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :phone,
+        label: "Phone Number",
+        placeholder: "+1234567890",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "phone", "reputation", "spam", "lookup"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

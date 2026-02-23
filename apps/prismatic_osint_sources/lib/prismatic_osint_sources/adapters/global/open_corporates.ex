@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.OpenCorporates do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-open-corporates",
+    name: "OpenCorporates",
+    description: "Global open database of company information",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Company Name",
+        required: true,
+        placeholder: "Acme Corporation"
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "company", "corporate", "opencorporates", "registry"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

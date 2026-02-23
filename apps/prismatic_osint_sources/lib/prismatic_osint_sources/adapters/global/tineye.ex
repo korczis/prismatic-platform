@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.TinEye do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-tineye",
+    name: "TinEye",
+    description: "Reverse image search for image origin and usage tracking",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :url,
+        label: "Image URL",
+        required: true,
+        placeholder: "https://example.com/image.jpg"
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "TINEYE_API_KEY",
+    tags: ["global", "image", "reverse-search", "tineye", "visual"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

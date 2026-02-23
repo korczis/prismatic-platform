@@ -25,6 +25,22 @@ defmodule PrismaticOsintSources.Adapters.Global.IP2Location do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-ip2location",
+    name: "IP2Location",
+    description: "IP geolocation database for location and proxy detection",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{name: :query, type: :ip, label: "IP Address", required: true, placeholder: "8.8.8.8"}
+    ],
+    requires_auth: true,
+    auth_env_var: "IP2LOCATION_API_KEY",
+    tags: ["global", "ip", "geolocation", "proxy", "ip2location"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

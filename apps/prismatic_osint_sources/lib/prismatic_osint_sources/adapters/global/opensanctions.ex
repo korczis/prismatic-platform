@@ -75,6 +75,22 @@ defmodule PrismaticOsintSources.Adapters.Global.OpenSanctions do
   - Testing: Full test coverage required
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-opensanctions",
+    name: "OpenSanctions",
+    category: :global,
+    description: "Open-source sanctions and PEP data aggregator",
+    api_style: :provider,
+    input_fields: [
+      %{name: :query, type: :text, label: "Entity Name", placeholder: "John Doe", required: true}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "sanctions", "pep", "compliance", "opensanctions"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

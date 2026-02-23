@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.NewsAPI do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-newsapi",
+    name: "NewsAPI",
+    description: "Global news search and aggregation service",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Search Query",
+        required: true,
+        placeholder: "cybersecurity breach"
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "NEWSAPI_API_KEY",
+    tags: ["global", "news", "search", "media", "newsapi"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

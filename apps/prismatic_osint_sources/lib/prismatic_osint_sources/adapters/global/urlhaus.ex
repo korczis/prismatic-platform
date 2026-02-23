@@ -24,6 +24,28 @@ defmodule PrismaticOsintSources.Adapters.Global.URLhaus do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-urlhaus",
+    name: "URLhaus",
+    category: :global,
+    description: "Malware URL database by abuse.ch for threat detection",
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :url,
+        label: "URL",
+        placeholder: "https://suspicious-site.com/malware",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "malware", "url", "urlhaus", "abuse"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

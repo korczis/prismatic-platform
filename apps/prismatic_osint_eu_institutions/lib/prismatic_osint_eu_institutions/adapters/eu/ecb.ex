@@ -1,6 +1,28 @@
 defmodule PrismaticOsintEuInstitutions.Adapters.EU.ECB do
   @moduledoc "European Central Bank adapter for monetary policy and financial supervision."
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "eu-ecb",
+    name: "European Central Bank",
+    description: "European Central Bank monetary policy decisions and financial supervision data",
+    category: :eu,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Search Query",
+        placeholder: "Interest rate or policy topic",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["eu", "central-bank", "ecb", "monetary-policy", "financial"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Infrastructure.RateLimiter

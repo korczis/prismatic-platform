@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.ViewDNS do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-viewdns",
+    name: "ViewDNS",
+    description: "DNS tools and domain intelligence suite",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :domain,
+        label: "Domain or IP",
+        placeholder: "example.com",
+        required: true
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "VIEWDNS_API_KEY",
+    tags: ["global", "dns", "domain", "lookup", "viewdns"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

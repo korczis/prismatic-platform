@@ -44,6 +44,30 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
       :ok = CommercialRegister.health_check()
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-commercial-register",
+    name: "Czech Commercial Register",
+    description:
+      "Official Czech commercial register with company ownership and statutory information",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Company Name or IČO",
+        placeholder: "Company name or 12345678",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "commercial-register", "company", "ownership", "statutory"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   alias PrismaticOsintCore.Infrastructure.RateLimiter

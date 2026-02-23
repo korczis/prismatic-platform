@@ -54,6 +54,30 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
   **Phase 1 - GARDEN Migration from SIG**
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-podnikatel",
+    name: "Czech Podnikatel.cz",
+    description:
+      "Czech entrepreneur and business database with company profiles and financial data",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Company Name or IČO",
+        placeholder: "Company name or 12345678",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "business", "entrepreneur", "company-profiles", "podnikatel"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

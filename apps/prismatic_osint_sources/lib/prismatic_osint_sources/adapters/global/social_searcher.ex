@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.SocialSearcher do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-social-searcher",
+    name: "Social Searcher",
+    description: "Social media monitoring and search platform",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Search Query",
+        required: true,
+        placeholder: "brand name or keyword"
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "SOCIAL_SEARCHER_API_KEY",
+    tags: ["global", "social-media", "monitoring", "search", "brand"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

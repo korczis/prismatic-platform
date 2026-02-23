@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.ZoomEye do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-zoomeye",
+    name: "ZoomEye",
+    description: "Cyberspace search engine for connected devices",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Search Query",
+        required: true,
+        placeholder: "app:nginx country:US"
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "ZOOMEYE_API_KEY",
+    tags: ["global", "cyberspace", "scanning", "zoomeye", "devices"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

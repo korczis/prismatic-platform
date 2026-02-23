@@ -10,6 +10,28 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
   5. Enhanced error handling and user communication
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-commercial-register-fallback",
+    name: "Czech Commercial Register (Fallback)",
+    description: "Fallback commercial register source with graceful degradation and recovery",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Company Name or IČO",
+        placeholder: "Company name or 12345678",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "commercial-register", "fallback", "company"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

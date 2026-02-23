@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-google-safebrowsing",
+    name: "Google Safe Browsing",
+    category: :global,
+    description: "URL safety checking against Google threat lists",
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :url,
+        label: "URL",
+        placeholder: "https://example.com",
+        required: true
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "GOOGLE_SAFEBROWSING_API_KEY",
+    tags: ["global", "google", "safe-browsing", "threat", "url"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

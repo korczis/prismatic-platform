@@ -29,6 +29,30 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.Eurostat do
       {:ok, regional} = Eurostat.get_regional_data("CZ", indicator: "population")
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "eu-eurostat",
+    name: "Eurostat Statistics",
+    description:
+      "EU statistical office with economic indicators, demographics, and regional data",
+    category: :eu,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Indicator or Country",
+        placeholder: "GDP, unemployment, or CZ",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["eu", "statistics", "eurostat", "economic", "demographics"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   alias PrismaticOsintCore.Behaviours.Source

@@ -27,6 +27,28 @@ defmodule PrismaticOsintSources.Adapters.Global.Spamhaus do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-spamhaus",
+    name: "Spamhaus",
+    category: :global,
+    description: "IP and domain reputation for spam and threat detection",
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :ip,
+        label: "IP Address or Domain",
+        placeholder: "192.168.1.1",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "spam", "threat", "spamhaus", "reputation"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

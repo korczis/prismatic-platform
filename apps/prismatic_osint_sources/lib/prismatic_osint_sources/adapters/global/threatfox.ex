@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatFox do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-threatfox",
+    name: "ThreatFox",
+    description: "Indicators of compromise database by abuse.ch",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "IOC Value",
+        required: true,
+        placeholder: "hash or domain"
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "threat", "ioc", "malware", "threatfox"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

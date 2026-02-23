@@ -1,6 +1,28 @@
 defmodule PrismaticOsintEuInstitutions.Adapters.EU.Ombudsman do
   @moduledoc "European Ombudsman adapter for complaints and investigations."
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "eu-ombudsman",
+    name: "EU Ombudsman",
+    description: "European Ombudsman complaint investigations and recommendations",
+    category: :eu,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Search Query",
+        placeholder: "Institution or complaint topic",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["eu", "ombudsman", "complaints", "investigations", "transparency"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Infrastructure.RateLimiter

@@ -24,6 +24,22 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-pulsedive",
+    name: "Pulsedive",
+    description: "Threat intelligence platform for IOC analysis",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{name: :query, type: :text, label: "IOC Value", required: true, placeholder: "example.com"}
+    ],
+    requires_auth: true,
+    auth_env_var: "PULSEDIVE_API_KEY",
+    tags: ["global", "threat", "intelligence", "ioc", "pulsedive"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

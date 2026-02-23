@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.BitcoinAbuse do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-bitcoinabuse",
+    name: "BitcoinAbuse",
+    description: "Bitcoin address abuse reports and tracking",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :crypto,
+        label: "Bitcoin Address",
+        placeholder: "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "bitcoin", "abuse", "crypto", "tracking"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

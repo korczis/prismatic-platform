@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinMarketCap do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-coinmarketcap",
+    name: "CoinMarketCap",
+    category: :global,
+    description: "Cryptocurrency market data, rankings, and analytics",
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Cryptocurrency",
+        placeholder: "bitcoin",
+        required: true
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "COINMARKETCAP_API_KEY",
+    tags: ["global", "crypto", "market", "coinmarketcap", "price"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

@@ -26,6 +26,28 @@ defmodule PrismaticOsintSources.Adapters.Global.AbuseIPDB do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-abuseipdb",
+    name: "AbuseIPDB",
+    description: "IP address reputation and abuse reporting database",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :ip,
+        label: "IP Address",
+        required: true,
+        placeholder: "185.220.101.1"
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "ABUSEIPDB_API_KEY",
+    tags: ["global", "ip", "abuse", "reputation", "abuseipdb"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

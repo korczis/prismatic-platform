@@ -45,6 +45,29 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCases do
       :ok = CourtCases.health_check()
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-court-cases",
+    name: "Czech Court Cases Database",
+    description: "Czech court case database with civil, criminal, and commercial proceedings",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Party Name or Case Number",
+        placeholder: "Jan Novák or 15 C 123/2024",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "court", "cases", "legal", "proceedings", "justice"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   alias PrismaticOsintCore.Infrastructure.RateLimiter

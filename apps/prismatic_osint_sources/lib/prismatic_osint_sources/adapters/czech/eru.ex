@@ -60,6 +60,30 @@ defmodule PrismaticOsintSources.Adapters.Czech.Eru do
   **Czech OSINT Adapters - Energy Sector Intelligence**
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-eru",
+    name: "Czech Energy Regulatory Office",
+    description:
+      "Czech energy regulator with licensed operators, energy market, and pricing data",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Company or License",
+        placeholder: "ČEZ or license number",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "energy", "eru", "regulation", "utilities", "licenses"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

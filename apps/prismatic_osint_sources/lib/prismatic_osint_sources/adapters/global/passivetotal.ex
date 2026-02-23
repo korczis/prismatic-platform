@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.PassiveTotal do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-passivetotal",
+    name: "PassiveTotal (RiskIQ)",
+    description: "Passive DNS and threat intelligence platform",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :domain,
+        label: "Domain or IP",
+        required: true,
+        placeholder: "example.com"
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "PASSIVETOTAL_API_KEY",
+    tags: ["global", "passive-dns", "threat", "riskiq", "passivetotal"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

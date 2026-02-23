@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.Pipl do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-pipl",
+    name: "Pipl",
+    description: "People search engine for identity resolution and verification",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Search Query",
+        placeholder: "john.doe@example.com",
+        required: true
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "PIPL_API_KEY",
+    tags: ["global", "people", "identity", "search", "pipl"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

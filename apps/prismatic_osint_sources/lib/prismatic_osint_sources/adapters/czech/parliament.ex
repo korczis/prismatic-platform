@@ -54,6 +54,37 @@ defmodule PrismaticOsintSources.Adapters.Czech.Parliament do
       :ok = Parliament.health_check()
   """
 
+  # Self-registration for UI + API exposure
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-parliament",
+    name: "Czech Parliament Members",
+    description:
+      "Czech Parliament (Poslanecká sněmovna) MP database with party affiliation and roles",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "MP Name or ID",
+        placeholder: "Andrej Babiš or 5765",
+        required: false
+      },
+      %{
+        name: :party_filter,
+        type: :text,
+        label: "Party Filter",
+        placeholder: "ANO 2011, ODS, PIRÁTI",
+        required: false
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "parliament", "government", "officials", "mps", "politics"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

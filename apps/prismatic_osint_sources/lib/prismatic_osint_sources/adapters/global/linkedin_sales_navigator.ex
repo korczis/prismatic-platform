@@ -27,6 +27,28 @@ defmodule PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-linkedin-sales-navigator",
+    name: "LinkedIn Sales Navigator",
+    description: "LinkedIn professional network intelligence for B2B research",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Company or Person",
+        required: true,
+        placeholder: "John Doe at Acme"
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "LINKEDIN_API_KEY",
+    tags: ["global", "linkedin", "sales", "b2b", "professional"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

@@ -40,6 +40,29 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
 
   require Logger
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "universal-email-intelligence-rate-limited",
+    name: "Email Intelligence (Rate Limited)",
+    description:
+      "Rate-limited email intelligence with controlled throughput and queue management",
+    category: :universal,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :email,
+        label: "Email Address",
+        placeholder: "user@example.com",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["universal", "email", "intelligence", "rate-limited"]
+  })
+
   alias PrismaticOsintSources.Adapters.Universal.EmailIntelligence
   alias PrismaticOsintCore.RateLimiter.{TestMode}
   # alias PrismaticOsintCore.RateLimiter.{GenStageCoordinator}

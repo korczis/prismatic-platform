@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.Chainalysis do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-chainalysis",
+    name: "Chainalysis",
+    description: "Blockchain analytics and cryptocurrency investigation platform",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :crypto,
+        label: "Wallet Address",
+        required: true,
+        placeholder: "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "CHAINALYSIS_API_KEY",
+    tags: ["global", "blockchain", "crypto", "investigation", "chainalysis"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

@@ -27,6 +27,28 @@ defmodule PrismaticOsintSources.Adapters.Global.ExifTool do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-exif-tool",
+    name: "ExifTool",
+    description: "Image and file metadata extraction and analysis",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :url,
+        label: "File URL",
+        placeholder: "https://example.com/image.jpg",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "exif", "metadata", "image", "analysis"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

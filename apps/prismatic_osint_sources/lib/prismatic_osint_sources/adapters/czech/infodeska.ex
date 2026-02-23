@@ -35,6 +35,30 @@ defmodule PrismaticOsintSources.Adapters.Czech.InfoDeska do
       :ok = InfoDeska.health_check()
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-infodeska",
+    name: "Czech InfoDeska",
+    description:
+      "Czech public information board aggregator with official announcements and notices",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Company or Entity",
+        placeholder: "Company name or entity",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "public-notices", "information", "announcements", "infodeska"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   require Logger

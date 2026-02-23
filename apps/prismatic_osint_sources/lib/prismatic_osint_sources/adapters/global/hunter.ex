@@ -44,6 +44,22 @@ defmodule PrismaticOsintSources.Adapters.Global.Hunter do
   - Testing: Full test coverage required
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-hunter",
+    name: "Hunter.io",
+    description: "Email intelligence and verification for domain email discovery",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{name: :query, type: :domain, label: "Domain", placeholder: "example.com", required: true}
+    ],
+    requires_auth: true,
+    auth_env_var: "HUNTER_API_KEY",
+    tags: ["global", "email", "hunter", "verification", "domain"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

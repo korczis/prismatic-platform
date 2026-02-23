@@ -56,6 +56,35 @@ defmodule PrismaticOsintSources.Adapters.Czech.LocalGovernment do
       :ok = LocalGovernment.health_check()
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-local-government",
+    name: "Czech Local Government Officials",
+    description: "Czech regional governors, mayors, and local government officials database",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Official Name or Region",
+        placeholder: "Martin Kuba or Jihočeský kraj",
+        required: false
+      },
+      %{
+        name: :role_filter,
+        type: :text,
+        label: "Role Filter",
+        placeholder: "governor, mayor, deputy",
+        required: false
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "government", "officials", "governors", "mayors", "local"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

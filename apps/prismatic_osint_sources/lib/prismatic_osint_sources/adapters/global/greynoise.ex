@@ -43,6 +43,22 @@ defmodule PrismaticOsintSources.Adapters.Global.GreyNoise do
   - Testing: Full test coverage required
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-greynoise",
+    name: "GreyNoise",
+    category: :global,
+    description: "Internet-wide scanner and noise intelligence service",
+    api_style: :provider,
+    input_fields: [
+      %{name: :query, type: :ip, label: "IP Address", placeholder: "8.8.8.8", required: true}
+    ],
+    requires_auth: true,
+    auth_env_var: "GREYNOISE_API_KEY",
+    tags: ["global", "ip", "noise", "scanning", "greynoise"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

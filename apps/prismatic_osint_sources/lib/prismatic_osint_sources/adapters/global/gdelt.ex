@@ -27,6 +27,28 @@ defmodule PrismaticOsintSources.Adapters.Global.GDELT do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-gdelt",
+    name: "GDELT Project",
+    category: :global,
+    description: "Global event monitoring and news intelligence database",
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Search Query",
+        placeholder: "cybersecurity Europe",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "events", "news", "gdelt", "geopolitical"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

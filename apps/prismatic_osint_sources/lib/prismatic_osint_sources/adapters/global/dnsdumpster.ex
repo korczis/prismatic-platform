@@ -25,6 +25,22 @@ defmodule PrismaticOsintSources.Adapters.Global.DNSDumpster do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-dnsdumpster",
+    name: "DNSdumpster",
+    description: "DNS reconnaissance and subdomain discovery tool",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{name: :query, type: :domain, label: "Domain", placeholder: "example.com", required: true}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "dns", "subdomain", "recon", "dnsdumpster"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

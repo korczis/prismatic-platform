@@ -90,6 +90,29 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
   **GARDEN Absorption - December 2025**
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "uk-companies-house",
+    name: "UK Companies House",
+    description: "UK official company registry with directors, filings, and ownership data",
+    category: :uk,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Company Name or Number",
+        placeholder: "Company name or 12345678",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: true,
+    auth_env_var: "COMPANIES_HOUSE_API_KEY",
+    tags: ["uk", "companies-house", "company", "directors", "filings"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   require Logger

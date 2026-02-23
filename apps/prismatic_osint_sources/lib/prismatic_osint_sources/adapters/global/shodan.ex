@@ -45,6 +45,28 @@ defmodule PrismaticOsintSources.Adapters.Global.Shodan do
   - Testing: Full test coverage required
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-shodan",
+    name: "Shodan",
+    description: "Internet-connected device and service discovery search engine",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Search Query or IP",
+        required: true,
+        placeholder: "apache country:US or 8.8.8.8"
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "SHODAN_API_KEY",
+    tags: ["global", "shodan", "iot", "scanning", "devices"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

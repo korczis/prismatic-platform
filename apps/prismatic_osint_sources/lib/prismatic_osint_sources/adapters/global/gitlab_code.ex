@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.GitLabCode do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-gitlab-code",
+    name: "GitLab Code Search",
+    description: "Source code search across GitLab repositories",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Search Query",
+        required: true,
+        placeholder: "api_key filename:.env"
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "GITLAB_TOKEN",
+    tags: ["global", "gitlab", "code", "search", "repository"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

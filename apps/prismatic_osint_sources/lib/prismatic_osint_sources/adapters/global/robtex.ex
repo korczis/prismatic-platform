@@ -24,6 +24,28 @@ defmodule PrismaticOsintSources.Adapters.Global.Robtex do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-robtex",
+    name: "Robtex",
+    description: "DNS and network intelligence lookup service",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :domain,
+        label: "Domain or IP",
+        placeholder: "example.com",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "dns", "network", "robtex", "lookup"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

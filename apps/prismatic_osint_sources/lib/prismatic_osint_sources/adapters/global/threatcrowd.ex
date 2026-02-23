@@ -24,6 +24,28 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatCrowd do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-threatcrowd",
+    name: "ThreatCrowd",
+    description: "Threat intelligence search engine for domains, IPs, and emails",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Domain, IP or Email",
+        required: true,
+        placeholder: "example.com"
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "threat", "intelligence", "threatcrowd", "search"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

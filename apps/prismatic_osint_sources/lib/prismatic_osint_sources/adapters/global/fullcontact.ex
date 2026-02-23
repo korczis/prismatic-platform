@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.FullContact do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-fullcontact",
+    name: "FullContact",
+    description: "Contact enrichment and identity resolution platform",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :email,
+        label: "Email Address",
+        required: true,
+        placeholder: "user@example.com"
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "FULLCONTACT_API_KEY",
+    tags: ["global", "contact", "enrichment", "identity", "fullcontact"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

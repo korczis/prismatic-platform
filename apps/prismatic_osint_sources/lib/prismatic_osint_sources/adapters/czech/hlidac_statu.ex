@@ -29,6 +29,30 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatu do
       {:ok, politicians} = HlidacStatu.get_politician_connections("00014915")
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-hlidac-statu",
+    name: "Czech Hlídač Státu",
+    description:
+      "Czech government transparency watchdog with public contracts and politician connections",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Company IČO or Name",
+        placeholder: "00014915 or ČEZ",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "transparency", "contracts", "politicians", "hlidac-statu"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

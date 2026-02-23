@@ -47,6 +47,29 @@ defmodule PrismaticOsintSources.Adapters.Czech.ForbesCz do
       :ok = ForbesCz.health_check()
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-forbes",
+    name: "Forbes Czech Rich List",
+    description: "Forbes Czech Republic wealthiest individuals and business leaders database",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Person Name",
+        placeholder: "Petr Kellner or Andrej Babiš",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "forbes", "wealth", "business-leaders", "rich-list"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

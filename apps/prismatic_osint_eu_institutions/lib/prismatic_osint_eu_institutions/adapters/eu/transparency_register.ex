@@ -1,6 +1,28 @@
 defmodule PrismaticOsintEuInstitutions.Adapters.EU.TransparencyRegister do
   @moduledoc "EU Transparency Register adapter for lobbying activities."
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "eu-transparency-register",
+    name: "EU Transparency Register",
+    description: "EU lobbying activity and interest representative registration",
+    category: :eu,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Organization or Lobbyist",
+        placeholder: "Organization name",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["eu", "transparency", "lobbying", "register", "interest-groups"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Infrastructure.RateLimiter

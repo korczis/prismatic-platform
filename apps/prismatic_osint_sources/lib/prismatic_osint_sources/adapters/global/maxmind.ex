@@ -25,6 +25,22 @@ defmodule PrismaticOsintSources.Adapters.Global.MaxMind do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-maxmind",
+    name: "MaxMind GeoIP",
+    description: "IP geolocation and intelligence database",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{name: :query, type: :ip, label: "IP Address", placeholder: "8.8.8.8", required: true}
+    ],
+    requires_auth: true,
+    auth_env_var: "MAXMIND_LICENSE_KEY",
+    tags: ["global", "ip", "geolocation", "maxmind", "geoip"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 

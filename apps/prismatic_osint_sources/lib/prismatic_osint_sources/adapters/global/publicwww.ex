@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.PublicWWW do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-publicwww",
+    name: "PublicWWW",
+    description: "Source code search engine for website technology detection",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Search Query",
+        required: true,
+        placeholder: "google-analytics UA-"
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "PUBLICWWW_API_KEY",
+    tags: ["global", "source-code", "search", "web", "publicwww"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

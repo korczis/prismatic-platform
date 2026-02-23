@@ -44,6 +44,28 @@ defmodule PrismaticOsintSources.Adapters.Global.URLScan do
   - Testing: Full test coverage required
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-urlscan",
+    name: "urlscan.io",
+    description: "URL scanning and website analysis service",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :url,
+        label: "URL",
+        required: true,
+        placeholder: "https://example.com"
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "URLSCAN_API_KEY",
+    tags: ["global", "url", "scan", "website", "analysis"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

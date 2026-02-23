@@ -55,6 +55,28 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
   Czech critical infrastructure protection legislation.
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "sanctions-eu",
+    name: "EU Sanctions List",
+    description: "European Union consolidated sanctions list for compliance screening",
+    category: :sanctions,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Entity or Person Name",
+        placeholder: "Person or organization name",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["sanctions", "eu", "compliance", "screening", "aml"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

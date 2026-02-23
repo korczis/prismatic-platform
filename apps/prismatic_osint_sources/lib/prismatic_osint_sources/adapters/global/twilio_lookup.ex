@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.TwilioLookup do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-twilio-lookup",
+    name: "Twilio Lookup",
+    category: :global,
+    description: "Phone number validation and carrier information",
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :phone,
+        label: "Phone Number",
+        placeholder: "+1234567890",
+        required: true
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "TWILIO_AUTH_TOKEN",
+    tags: ["global", "phone", "lookup", "twilio", "carrier"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

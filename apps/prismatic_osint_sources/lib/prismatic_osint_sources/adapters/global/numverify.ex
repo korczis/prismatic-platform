@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.Numverify do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-numverify",
+    name: "Numverify",
+    category: :global,
+    description: "Phone number validation and country detection API",
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :phone,
+        label: "Phone Number",
+        placeholder: "+1234567890",
+        required: true
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "NUMVERIFY_API_KEY",
+    tags: ["global", "phone", "validation", "numverify", "carrier"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

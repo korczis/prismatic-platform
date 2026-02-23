@@ -28,6 +28,28 @@ defmodule PrismaticOsintSources.Adapters.Global.Ahmia do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-ahmia",
+    name: "Ahmia",
+    description: "Tor hidden service search engine for dark web intelligence",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Search Query",
+        required: true,
+        placeholder: "marketplace"
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "tor", "darkweb", "onion", "ahmia"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

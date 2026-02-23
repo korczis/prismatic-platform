@@ -70,6 +70,28 @@ defmodule PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry do
   infrastructure supplier vetting requirements.
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-beneficial-ownership",
+    name: "Beneficial Ownership Registry",
+    description: "Global beneficial ownership and corporate transparency search",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Entity Name",
+        required: true,
+        placeholder: "Acme Corporation"
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "beneficial-ownership", "corporate", "transparency", "registry"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

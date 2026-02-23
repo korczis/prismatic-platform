@@ -44,6 +44,29 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
   the investigation framework.
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "universal-email-intelligence",
+    name: "Email Intelligence",
+    description:
+      "Universal email intelligence with breach checking, reputation, and social profile discovery",
+    category: :universal,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :email,
+        label: "Email Address",
+        placeholder: "user@example.com",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["universal", "email", "intelligence", "breach", "reputation"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

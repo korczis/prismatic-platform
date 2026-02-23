@@ -1,6 +1,28 @@
 defmodule PrismaticOsintEuInstitutions.Adapters.EU.Agencies do
   @moduledoc "EU Agencies adapter (EMA, EFSA, EEA, etc.) for regulatory decisions."
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "eu-agencies",
+    name: "EU Agencies (EMA, EFSA, EEA)",
+    description: "EU specialized agencies regulatory decisions and publications",
+    category: :eu,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Search Query",
+        placeholder: "Agency name or topic",
+        required: true
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["eu", "agencies", "ema", "efsa", "eea", "regulation"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Infrastructure.RateLimiter

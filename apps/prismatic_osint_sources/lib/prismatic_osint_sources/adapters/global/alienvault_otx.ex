@@ -25,6 +25,28 @@ defmodule PrismaticOsintSources.Adapters.Global.AlienVaultOTX do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-alienvault-otx",
+    name: "AlienVault OTX",
+    description: "Open threat exchange for collaborative threat intelligence",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "IOC Value",
+        required: true,
+        placeholder: "domain, IP, or hash"
+      }
+    ],
+    requires_auth: true,
+    auth_env_var: "OTX_API_KEY",
+    tags: ["global", "threat", "intelligence", "otx", "alienvault"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

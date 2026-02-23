@@ -46,6 +46,22 @@ defmodule PrismaticOsintSources.Adapters.Global.SecurityTrails do
   - Testing: Full test coverage required
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-securitytrails",
+    name: "SecurityTrails",
+    description: "DNS and domain intelligence with historical data",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{name: :query, type: :domain, label: "Domain", placeholder: "example.com", required: true}
+    ],
+    requires_auth: true,
+    auth_env_var: "SECURITYTRAILS_API_KEY",
+    tags: ["global", "dns", "domain", "security", "securitytrails"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

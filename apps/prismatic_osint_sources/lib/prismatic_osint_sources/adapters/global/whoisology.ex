@@ -24,6 +24,22 @@ defmodule PrismaticOsintSources.Adapters.Global.Whoisology do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-whoisology",
+    name: "Whoisology",
+    description: "WHOIS history and domain ownership tracking",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{name: :query, type: :domain, label: "Domain", required: true, placeholder: "example.com"}
+    ],
+    requires_auth: true,
+    auth_env_var: "WHOISOLOGY_API_KEY",
+    tags: ["global", "whois", "domain", "history", "ownership"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

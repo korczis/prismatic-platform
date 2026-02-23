@@ -25,6 +25,22 @@ defmodule PrismaticOsintSources.Adapters.Global.SSLMate do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-sslmate",
+    name: "SSLMate Certspotter",
+    category: :global,
+    description: "SSL certificate monitoring and transparency log search",
+    api_style: :provider,
+    input_fields: [
+      %{name: :query, type: :domain, label: "Domain", placeholder: "example.com", required: true}
+    ],
+    requires_auth: true,
+    auth_env_var: "SSLMATE_API_KEY",
+    tags: ["global", "ssl", "certificate", "monitoring", "sslmate"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

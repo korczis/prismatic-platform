@@ -28,6 +28,28 @@ defmodule PrismaticOsintSources.Adapters.Global.DuckDuckGo do
 
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "global-duckduckgo",
+    name: "DuckDuckGo",
+    description: "Privacy-focused web search engine",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Search Query",
+        required: true,
+        placeholder: "site:example.com"
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["global", "search", "web", "duckduckgo", "privacy"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

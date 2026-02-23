@@ -79,6 +79,30 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   - **Data Completeness**: Completeness assessment with recommendations
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-or-registry",
+    name: "Czech OR Commercial Register (Enhanced)",
+    description:
+      "Enhanced Czech commercial register with multi-protocol support and ML-based entity analysis",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Company Name or IČO",
+        placeholder: "Company name or 28433203",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "commercial-register", "enhanced", "ml-analysis", "company"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   require Logger
