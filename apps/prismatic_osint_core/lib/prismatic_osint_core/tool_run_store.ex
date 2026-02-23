@@ -244,37 +244,108 @@ defmodule PrismaticOsintCore.ToolRunStore do
   defp validate_updates(_updates), do: :ok
 
   ## Private Functions - Persistence
+  #
+  # Uses runtime Repo resolution via Application.get_env to avoid compile-time
+  # circular dependencies between prismatic_osint_core and prismatic_web.
+
+  defp get_repo do
+    Application.get_env(:prismatic_osint_core, :repo)
+  end
 
   defp persist_run_async(run) do
-    # TODO: Database persistence disabled due to circular dependencies
-    # Re-enable when proper storage adapter pattern is implemented
-    _ = run
-    :ok
+    case get_repo() do
+      nil ->
+        :ok
+
+      repo ->
+        Task.Supervisor.start_child(
+          PrismaticOsintCore.TaskSupervisor,
+          fn ->
+            attrs = %{
+              id: run.id,
+              tool_slug: run.tool_slug,
+              tool_module: run.tool_module,
+              user_id: run.user_id,
+              query: run.query,
+              params: run.params,
+              status: to_string(run.status),
+              result: run.result,
+              error: run.error,
+              started_at: run.started_at,
+              completed_at: run.completed_at
+            }
+
+            %ToolRun{}
+            |> ToolRun.changeset(attrs)
+            |> repo.insert(on_conflict: :nothing)
+            |> case do
+              {:ok, _} -> :ok
+              {:error, reason} -> Logger.warning("Failed to persist OSINT run: #{inspect(reason)}")
+            end
+          end
+        )
+
+        :ok
+    end
   end
 
   defp persist_update_async(run_id, run) do
-    # TODO: Database persistence disabled due to circular dependencies
-    # Re-enable when proper storage adapter pattern is implemented
-    _ = run_id
-    _ = run
-    :ok
+    case get_repo() do
+      nil ->
+        :ok
+
+      repo ->
+        Task.Supervisor.start_child(
+          PrismaticOsintCore.TaskSupervisor,
+          fn ->
+            case repo.get(ToolRun, run_id) do
+              nil ->
+                :ok
+
+              existing ->
+                attrs = %{
+                  status: to_string(run.status),
+                  result: run.result,
+                  error: run.error,
+                  completed_at: run.completed_at
+                }
+
+                existing
+                |> ToolRun.changeset(attrs)
+                |> repo.update()
+                |> case do
+                  {:ok, _} -> :ok
+                  {:error, reason} -> Logger.warning("Failed to update OSINT run: #{inspect(reason)}")
+                end
+            end
+          end
+        )
+
+        :ok
+    end
   end
 
   defp fetch_persistent_runs(tool_slug, nil, limit) do
-    # TODO: Database queries disabled due to circular dependencies
-    # Re-enable when proper storage adapter pattern is implemented
-    _ = tool_slug
-    _ = limit
-    {:ok, []}
+    case get_repo() do
+      nil ->
+        {:ok, []}
+
+      repo ->
+        import Ecto.Query
+        query = from(r in ToolRun, where: r.tool_slug == ^tool_slug, order_by: [desc: r.started_at], limit: ^limit)
+        {:ok, repo.all(query)}
+    end
   end
 
   defp fetch_persistent_runs(tool_slug, user_id, limit) do
-    # TODO: Database queries disabled due to circular dependencies
-    # Re-enable when proper storage adapter pattern is implemented
-    _ = tool_slug
-    _ = user_id
-    _ = limit
-    {:ok, []}
+    case get_repo() do
+      nil ->
+        {:ok, []}
+
+      repo ->
+        query = ToolRun.recent_for_tool_and_user(tool_slug, user_id, limit)
+        {:ok, repo.all(query)}
+    end
   end
 
   ## Private Functions - ETS Management

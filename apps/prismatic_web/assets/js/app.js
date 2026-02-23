@@ -23,13 +23,15 @@ import './academy_components';
 import './academy_dashboard';
 // Enterprise landing page hooks
 import { RiskGauge, CounterAnimation } from './hooks/enterprise_landing_hooks';
+// OSINT interactive hooks
+import { CopyToClipboard, OsintFormValidator, OsintKeyboardShortcuts, OsintFavorites, JsonResultViewer } from './hooks/osint_interactive_hooks';
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute('content');
 
 const liveSocket = new LiveSocket('/live', Socket, {
   longPollFallbackMs: 2500,
   params: { _csrf_token: csrfToken },
-  hooks: { ...Hooks, ...LearnHooks, RiskGauge, CounterAnimation },
+  hooks: { ...Hooks, ...LearnHooks, RiskGauge, CounterAnimation, CopyToClipboard, OsintFormValidator, OsintKeyboardShortcuts, OsintFavorites, JsonResultViewer },
   timeout: 30000, // Increase push event timeout to 30 seconds for VET modal loading
 });
 

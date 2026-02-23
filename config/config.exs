@@ -590,6 +590,9 @@ config :prismatic_osint_core, :circuit_breaker,
   # ETS cache TTL for local circuit state (ms)
   ets_cache_ttl: 5_000
 
+# OSINT Core persistence Repo (resolved at runtime to avoid circular deps)
+config :prismatic_osint_core, :repo, PrismaticWeb.Repo
+
 # ============================================================================
 # PRISMATIC PERIMETER CONFIGURATION
 # ============================================================================

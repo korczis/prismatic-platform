@@ -1,4 +1,4 @@
-<div class="container mx-auto px-4 py-8 max-w-4xl">
+<div id="osint-tool-detail" phx-hook="OsintKeyboardShortcuts" class="container mx-auto px-4 py-8 max-w-4xl">
   <!-- Header -->
   <div class="mb-8">
     <nav class="flex mb-4" aria-label="Breadcrumb">
@@ -115,7 +115,7 @@
           </div>
         </div>
 
-        <form phx-submit="execute_tool">
+        <form id="osint-execute-form" phx-hook="OsintFormValidator" phx-submit="execute_tool">
           <%= for field <- @config.input_fields do %>
             {render_input_field(assigns, field)}
           <% end %>
@@ -137,6 +137,9 @@
               Clear
             </button>
           </div>
+          <p class="mt-2 text-xs text-gray-400 dark:text-gray-500">
+            <kbd class="px-1.5 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-xs font-mono">Ctrl</kbd>+<kbd class="px-1.5 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-xs font-mono">Enter</kbd> to execute
+          </p>
         </form>
       </div>
       
@@ -187,14 +190,36 @@
 
           <div>
             <span class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Tool Slug</span>
-            <code class="block mt-1 text-sm text-blue-600 dark:text-blue-400 bg-gray-50 dark:bg-gray-900 p-2 rounded border border-gray-200 dark:border-gray-700 font-mono">
-              {@slug}
-            </code>
+            <div class="flex items-center gap-2 mt-1">
+              <code id="tool-slug" class="flex-1 text-sm text-blue-600 dark:text-blue-400 bg-gray-50 dark:bg-gray-900 p-2 rounded border border-gray-200 dark:border-gray-700 font-mono">
+                {@slug}
+              </code>
+              <button
+                id="copy-slug"
+                phx-hook="CopyToClipboard"
+                data-copy-target="tool-slug"
+                class="px-2 py-1 text-xs text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 cursor-pointer transition-colors"
+                title="Copy slug"
+              >
+                Copy
+              </button>
+            </div>
           </div>
 
           <div>
-            <span class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">cURL Example</span>
-            <pre class="mt-1 text-xs text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-900 p-3 rounded border border-gray-200 dark:border-gray-700 font-mono overflow-x-auto whitespace-pre-wrap">{@curl_example}</pre>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">cURL Example</span>
+              <button
+                id="copy-curl"
+                phx-hook="CopyToClipboard"
+                data-copy-target="curl-example"
+                class="px-2 py-1 text-xs text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 cursor-pointer transition-colors"
+                title="Copy cURL command"
+              >
+                Copy
+              </button>
+            </div>
+            <pre id="curl-example" class="mt-1 text-xs text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-900 p-3 rounded border border-gray-200 dark:border-gray-700 font-mono overflow-x-auto whitespace-pre-wrap">{@curl_example}</pre>
           </div>
 
           <div class="flex gap-2 pt-2">
