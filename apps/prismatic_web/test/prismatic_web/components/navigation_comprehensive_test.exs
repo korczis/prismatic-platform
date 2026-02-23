@@ -129,17 +129,17 @@ defmodule PrismaticWeb.Components.NavigationComprehensiveTest do
       assert html =~ "text-blue-300"
     end
 
-    test "links to Developer Hub at /hub" do
+    test "links to Developer Hub at /dashboard" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      assert html =~ ~s(href="/hub")
+      assert html =~ ~s(href="/dashboard")
       assert html =~ "Developer Hub"
     end
 
-    test "links to Agents at /hub/agents" do
+    test "links to Agents at /agents" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      assert html =~ ~s(href="/hub/agents")
+      assert html =~ ~s(href="/agents")
     end
 
     test "links to API Reference at /swaggerui" do
@@ -149,28 +149,28 @@ defmodule PrismaticWeb.Components.NavigationComprehensiveTest do
       assert html =~ "API Reference"
     end
 
-    test "links to Prompts at /hub/prompts" do
+    test "links to Prompts at /prompts" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      assert html =~ ~s(href="/hub/prompts")
+      assert html =~ ~s(href="/prompts")
       assert html =~ "Prompts"
     end
 
-    test "links to LLM Tools at /hub/llm" do
+    test "links to LLM Tools at /llm" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      assert html =~ ~s(href="/hub/llm")
+      assert html =~ ~s(href="/llm")
       assert html =~ "LLM Tools"
     end
 
-    test "links to Analytics at /hub/analytics" do
+    test "links to Analytics at /analytics/dashboard" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      assert html =~ ~s(href="/hub/analytics")
+      assert html =~ ~s(href="/analytics/dashboard")
     end
 
-    test "highlights Developers when on /hub page" do
-      html = render_component(&Navigation.main_navbar/1, %{current_page: :hub})
+    test "highlights Developers when on /agents page" do
+      html = render_component(&Navigation.main_navbar/1, %{current_page: :agents})
 
       assert html =~ "bg-blue-500/20"
       assert html =~ "ring-blue-500/30"
@@ -196,10 +196,10 @@ defmodule PrismaticWeb.Components.NavigationComprehensiveTest do
       assert html =~ "Academy"
     end
 
-    test "links to Glossary at /hub/glossary" do
+    test "links to Glossary at /glossary" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      assert html =~ ~s(href="/hub/glossary")
+      assert html =~ ~s(href="/glossary")
       assert html =~ "Glossary"
     end
 
@@ -210,17 +210,17 @@ defmodule PrismaticWeb.Components.NavigationComprehensiveTest do
       assert html =~ "Investigations"
     end
 
-    test "links to Blackboard at /hub/blackboard" do
+    test "links to Blackboard at /blackboard" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      assert html =~ ~s(href="/hub/blackboard")
+      assert html =~ ~s(href="/blackboard")
       assert html =~ "Blackboard"
     end
 
-    test "links to Knowledge Hub at /hub/academy" do
+    test "links to Knowledge Hub at /academy" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      assert html =~ ~s(href="/hub/academy")
+      assert html =~ ~s(href="/academy")
       assert html =~ "Knowledge Hub"
     end
 

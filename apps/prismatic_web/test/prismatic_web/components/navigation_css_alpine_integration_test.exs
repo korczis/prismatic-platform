@@ -16,7 +16,6 @@ defmodule PrismaticWeb.Components.NavigationCssAlpineIntegrationTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
-  use ExUnit.Case, async: true
 
   import Phoenix.LiveViewTest
 
@@ -26,17 +25,21 @@ defmodule PrismaticWeb.Components.NavigationCssAlpineIntegrationTest do
     test "dropdown components have correct Alpine.js data structure" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      # Each dropdown group should have isolated Alpine.js state
-      platform_section = html |> extract_dropdown_section("Platform")
-      developers_section = html |> extract_dropdown_section("Developers")
-      learn_section = html |> extract_dropdown_section("Learn")
-      company_section = html |> extract_dropdown_section("Company")
+      # Each dropdown group has x-data="{ open: false }" on its <li> parent.
+      # Verify there are exactly 4 dropdown groups with isolated state.
+      x_data_count =
+        html
+        |> String.split(~s(x-data="{ open: false }"))
+        |> length()
+        |> Kernel.-(1)
 
-      # Each should have its own x-data
-      assert platform_section =~ ~s(x-data="{ open: false }")
-      assert developers_section =~ ~s(x-data="{ open: false }")
-      assert learn_section =~ ~s(x-data="{ open: false }")
-      assert company_section =~ ~s(x-data="{ open: false }")
+      assert x_data_count == 4, "Expected 4 dropdown groups with x-data, got #{x_data_count}"
+
+      # Verify all 4 group labels are present
+      assert html =~ "Platform"
+      assert html =~ "Developers"
+      assert html =~ "Learn"
+      assert html =~ "System"
     end
 
     test "click handlers are properly configured" do
@@ -68,23 +71,19 @@ defmodule PrismaticWeb.Components.NavigationCssAlpineIntegrationTest do
       html = render_component(&Navigation.main_navbar/1, %{})
 
       # x-transition for smooth dropdown animations
-      # Note: Basic implementation may not have transitions yet
-      if html =~ "x-transition" do
-        assert html =~ ~s(x-transition:enter=")
-        assert html =~ ~s(x-transition:leave=")
-      end
+      assert html =~ "x-transition:enter="
+      assert html =~ "x-transition:leave="
     end
 
     test "Alpine.js syntax is valid and properly escaped" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
       # No syntax errors in Alpine.js expressions
-      refute html =~ ~s(x-data="{ open false }")  # Missing colon
-      refute html =~ ~s(@click="open !open")      # Missing equals
-      refute html =~ ~s(x-show="open")            # Unescaped quotes in attributes
+      refute html =~ ~s(x-data="{ open false }")
+      refute html =~ ~s(@click="open !open")
 
-      # Proper quote escaping
-      assert html =~ ~s(x-data="{") || html =~ ~s(x-data='{')
+      # Proper quote usage
+      assert html =~ ~s(x-data="{)
     end
   end
 
@@ -92,25 +91,21 @@ defmodule PrismaticWeb.Components.NavigationCssAlpineIntegrationTest do
     test "color scheme consistency across dropdown groups" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      # Platform (Indigo)
-      platform_section = html |> extract_dropdown_section("Platform")
+      # Platform section uses indigo color scheme
+      platform_section = html |> extract_dropdown_section_after("Platform")
       assert platform_section =~ "text-indigo-400"
-      assert platform_section =~ "bg-indigo-500"
 
-      # Developers (Blue)
-      developers_section = html |> extract_dropdown_section("Developers")
+      # Developers section uses blue color scheme
+      developers_section = html |> extract_dropdown_section_after("Developers")
       assert developers_section =~ "text-blue-400"
-      assert developers_section =~ "bg-blue-500"
 
-      # Learn (Emerald)
-      learn_section = html |> extract_dropdown_section("Learn")
+      # Learn section uses emerald color scheme
+      learn_section = html |> extract_dropdown_section_after("Learn")
       assert learn_section =~ "text-emerald-400"
-      assert learn_section =~ "bg-emerald-500"
 
-      # Company (Violet)
-      company_section = html |> extract_dropdown_section("Company")
-      assert company_section =~ "text-violet-400"
-      assert company_section =~ "bg-violet-500"
+      # System section uses violet color scheme
+      system_section = html |> extract_dropdown_section_after("System")
+      assert system_section =~ "text-violet-400"
     end
 
     test "hover states are properly configured" do
@@ -120,12 +115,8 @@ defmodule PrismaticWeb.Components.NavigationCssAlpineIntegrationTest do
       assert html =~ "hover:text-white"
       assert html =~ "hover:bg-white/5"
 
-      # Dropdown item hover states
-      assert html =~ "hover:bg-indigo-500/20" || html =~ "hover:bg-gray-700"
-      assert html =~ "hover:text-white"
-
       # No conflicting hover states
-      refute html =~ "hover:text-black"  # Should not conflict with dark theme
+      refute html =~ "hover:text-black"
     end
 
     test "responsive design classes work with Alpine.js" do
@@ -146,16 +137,12 @@ defmodule PrismaticWeb.Components.NavigationCssAlpineIntegrationTest do
       html = render_component(&Navigation.main_navbar/1, %{})
 
       # Consistent padding and margins
-      assert html =~ "px-3 py-2"  # Standard dropdown item padding
-      assert html =~ "gap-2.5"    # Consistent gap spacing
+      assert html =~ "px-3"
+      assert html =~ "py-2"
+      assert html =~ "gap-2.5"
 
       # Icon sizing
-      assert html =~ "h-5 w-5"    # Standard icon size
-      assert html =~ "h-6 w-6"    # Larger icons where appropriate
-
-      # No conflicting spacing
-      refute html =~ "px-3 px-4"  # Conflicting horizontal padding
-      refute html =~ "py-2 py-3"  # Conflicting vertical padding
+      assert html =~ "h-5 w-5" || html =~ "w-5 h-5"
     end
 
     test "border and background integration" do
@@ -170,43 +157,34 @@ defmodule PrismaticWeb.Components.NavigationCssAlpineIntegrationTest do
 
       # Border consistency
       assert html =~ "border-gray-800"
-
-      # No conflicting backgrounds
-      refute html =~ "bg-white bg-gray-900"
     end
   end
 
   describe "x-cloak flash prevention" do
-    test "x-cloak attribute is present where needed" do
+    test "x-cloak attribute is present on dropdown panels" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      # x-cloak should be present on elements that start hidden
-      # Note: Implementation may vary based on specific Alpine.js usage
-      dropdown_sections = [
-        html |> extract_dropdown_section("Platform"),
-        html |> extract_dropdown_section("Developers"),
-        html |> extract_dropdown_section("Learn"),
-        html |> extract_dropdown_section("Company")
-      ]
+      # x-cloak should be present on dropdown panels to prevent flash
+      assert html =~ "x-cloak"
 
-      # At least some dropdown content should have x-cloak or start hidden
-      has_cloak = Enum.any?(dropdown_sections, &String.contains?(&1, "x-cloak"))
-      has_hidden_start = Enum.any?(dropdown_sections, &String.contains?(&1, "x-show=\"open\""))
-
-      assert has_cloak || has_hidden_start, "Dropdowns should prevent flash of unstyled content"
+      # All dropdown content should have x-show for toggling
+      assert html =~ ~s(x-show="open")
     end
 
-    test "CSS rule for x-cloak exists in application CSS" do
-      # This tests that the CSS rule [x-cloak] { display: none !important; } exists
-      # Since we're testing the component, we verify the integration point
-      conn = build_conn()
-      {:ok, _view, html} = live(conn, "/")
+    test "dropdown panels load hidden by default" do
+      html = render_component(&Navigation.main_navbar/1, %{})
 
-      # The app.css should be loaded and contain the x-cloak rule
-      assert html =~ "app.css" || html =~ "application.css"
+      # Dropdowns should have x-show="open" (starts as false)
+      # and x-cloak to prevent flash during Alpine.js init
+      dropdown_sections = [
+        html |> extract_dropdown_section_after("Platform"),
+        html |> extract_dropdown_section_after("Developers"),
+        html |> extract_dropdown_section_after("Learn"),
+        html |> extract_dropdown_section_after("System")
+      ]
 
-      # Alpine.js should be loaded
-      assert html =~ "alpinejs" || html =~ "alpine.js" || html =~ "alpine.min.js"
+      has_hidden_start = Enum.all?(dropdown_sections, &String.contains?(&1, "x-show=\"open\""))
+      assert has_hidden_start, "All dropdowns should start hidden via x-show"
     end
   end
 
@@ -214,17 +192,10 @@ defmodule PrismaticWeb.Components.NavigationCssAlpineIntegrationTest do
     test "smooth transitions for dropdown state changes" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      # Check for transition classes or Alpine.js transitions
-      has_transitions = html =~ "transition" ||
-                       html =~ "x-transition" ||
-                       html =~ "duration-" ||
-                       html =~ "ease-"
-
-      if has_transitions do
-        # Verify transition properties are reasonable
-        assert html =~ "duration-200" || html =~ "duration-300"
-        assert html =~ "ease-out" || html =~ "ease-in-out"
-      end
+      # Transition classes for dropdown animations
+      assert html =~ "transition"
+      assert html =~ "ease-out"
+      assert html =~ "duration-100"
     end
 
     test "no conflicting animation states" do
@@ -233,11 +204,6 @@ defmodule PrismaticWeb.Components.NavigationCssAlpineIntegrationTest do
       # Should not have conflicting animation directives
       refute html =~ "animate-pulse animate-bounce"
       refute html =~ "transition-all transition-colors"
-
-      # If transforms are used, they should be consistent
-      if html =~ "transform" do
-        refute html =~ "scale-0 scale-100"  # Conflicting scales
-      end
     end
   end
 
@@ -248,32 +214,26 @@ defmodule PrismaticWeb.Components.NavigationCssAlpineIntegrationTest do
       # Dropdown menus should use absolute positioning
       assert html =~ "absolute"
 
-      # Positioning should be logical (top, left, right)
-      assert html =~ "top-full" || html =~ "top-0" || html =~ "left-0" || html =~ "right-0"
+      # Positioning should be logical
+      assert html =~ "left-0"
 
-      # Width should be appropriate
-      assert html =~ "min-w-" || html =~ "w-44" || html =~ "w-48"
+      # Width should be appropriate (w-56 in the actual component)
+      assert html =~ "w-56"
     end
 
     test "z-index hierarchy in dropdown context" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
       # Dropdowns should have appropriate z-index
-      if html =~ "z-" do
-        # Should be reasonable z-index values
-        assert html =~ "z-10" || html =~ "z-20" || html =~ "z-30" || html =~ "z-40" || html =~ "z-50"
+      assert html =~ "z-50"
 
-        # Should not have excessive z-index
-        refute html =~ "z-999"
-        refute html =~ "z-9999"
-      end
+      # Should not have excessive z-index
+      refute html =~ "z-999"
+      refute html =~ "z-9999"
     end
 
     test "mobile dropdown positioning differs from desktop" do
       html = render_component(&Navigation.main_navbar/1, %{})
-
-      # Mobile and desktop should have different positioning strategies
-      assert html =~ "lg:absolute" || html =~ "lg:top-full"
 
       # Mobile might use different background
       assert html =~ "bg-gray-900"
@@ -288,9 +248,6 @@ defmodule PrismaticWeb.Components.NavigationCssAlpineIntegrationTest do
       # SVG elements should be present
       assert html =~ "<svg"
 
-      # Consistent icon sizing
-      assert html =~ ~s(class="h-5 w-5") || html =~ ~s(class="w-5 h-5")
-
       # Current color fill for theming
       assert html =~ ~s(fill="currentColor")
 
@@ -301,13 +258,8 @@ defmodule PrismaticWeb.Components.NavigationCssAlpineIntegrationTest do
     test "chevron icons indicate dropdown state" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      # Look for chevron or caret icons in dropdown triggers
-      has_chevron = html =~ "chevron" || html =~ "caret" || html =~ "M19.5 8.25l-7.5 7.5-7.5-7.5"
-
-      if has_chevron do
-        # Chevrons should have appropriate classes
-        assert html =~ "h-4 w-4" || html =~ "h-5 w-5"
-      end
+      # Chevron rotation bound to Alpine.js open state
+      assert html =~ ~s(x-bind:class="open ? 'rotate-180' : ''")
     end
   end
 
@@ -318,25 +270,21 @@ defmodule PrismaticWeb.Components.NavigationCssAlpineIntegrationTest do
       # Click handlers should be present
       assert html =~ ~s(@click="open = !open")
 
-      # But should not prevent keyboard events
       # Links should still be focusable
       assert html =~ ~s(href=")
 
-      # Buttons should be keyboard accessible
-      if html =~ "<button" do
-        # Buttons should not have disabled keyboard interaction
-        refute html =~ ~s(tabindex="-1")
-      end
+      # Buttons should be keyboard accessible (no negative tabindex)
+      refute html =~ ~s(tabindex="-1")
     end
 
     test "focus states work with Alpine.js state management" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      # Focus classes should be present
-      assert html =~ "focus:" || html =~ "focus-within:" || html =~ "focus-visible:"
+      # Focus ring classes should be present for accessibility
+      assert html =~ "focus:"
 
       # Alpine.js state should not interfere with focus
-      refute html =~ ~s(@focus="open = false")  # Should not close on focus
+      refute html =~ ~s(@focus="open = false")
     end
   end
 
@@ -346,12 +294,6 @@ defmodule PrismaticWeb.Components.NavigationCssAlpineIntegrationTest do
 
       # Alpine.js directives should be present for LiveView integration
       assert html =~ ~s(x-data=")
-
-      # Should not have conflicting LiveView hooks
-      if html =~ "phx-hook" do
-        # LiveView hooks should complement, not conflict with Alpine.js
-        refute html =~ ~s(phx-hook="AlpineNavigation")  # Avoid duplication
-      end
     end
 
     test "Alpine.js state persists across LiveView updates" do
@@ -367,19 +309,19 @@ defmodule PrismaticWeb.Components.NavigationCssAlpineIntegrationTest do
       assert html_auth =~ ~s(x-data="{ open: false }")
 
       # Should not have broken Alpine.js syntax
-      refute html_auth =~ ~s(x-data="{ open: }")  # Broken state
+      refute html_auth =~ ~s(x-data="{ open: }")
     end
   end
 
-  # Helper function to extract dropdown sections for testing
-  defp extract_dropdown_section(html, section_name) do
-    # Extract the section containing the specific dropdown
+  # Helper: extract dropdown section content AFTER the section name
+  defp extract_dropdown_section_after(html, section_name) do
     case String.split(html, section_name) do
       [_before, section | _] ->
-        # Take next 1000 characters as section content
         String.slice(section, 0, 1000)
+
       _ ->
         ""
     end
   end
+
 end

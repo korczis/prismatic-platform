@@ -1,2 +1,1 @@
--- This is intentionally malformed for testing
-invalid lean code here
+theorem test_theorem : True := trivial

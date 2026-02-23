@@ -87,6 +87,8 @@ defmodule PrismaticWeb.MixProject do
       {:floki, "~> 0.38.0"},
       {:number, "~> 1.0"},
       {:earmark, "~> 1.4"},
+      {:makeup, "~> 1.2"},
+      {:makeup_elixir, "~> 1.0"},
       {:yaml_elixir, "~> 2.9"},
 
       # Authentication and JWT

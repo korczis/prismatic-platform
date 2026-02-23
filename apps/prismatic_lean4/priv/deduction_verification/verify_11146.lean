@@ -1,7 +1,2 @@
-namespace TestComplex
-
-theorem complex_theorem : forall x, x = x := by
-  intro x
-  rfl
-
-end TestComplex
+-- This is intentionally malformed for testing
+invalid lean code here

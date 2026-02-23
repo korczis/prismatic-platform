@@ -564,6 +564,8 @@
             type="button"
             class={
               sidebar_collapse_button_classes(assigns, ["/dev", "/sdk"], [
+                :dev_tools,
+                :dev_coverage,
                 :dev_docs,
                 :dev_tests,
                 :dev_benchmarks,
@@ -589,6 +591,8 @@
             id="sidebar-dev-submenu"
             class={
               sidebar_submenu_classes(assigns, ["/dev", "/sdk"], [
+                :dev_tools,
+                :dev_coverage,
                 :dev_docs,
                 :dev_tests,
                 :dev_benchmarks,
@@ -598,10 +602,26 @@
           >
             <li>
               <.link
+                navigate="/dev/tools"
+                class={sidebar_sublink_classes(assigns, "/dev/tools", [:dev_tools])}
+              >
+                <.icon name="hero-squares-2x2" class="w-4 h-4 me-2" /> Overview
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/dev/coverage"
+                class={sidebar_sublink_classes(assigns, "/dev/coverage", [:dev_coverage])}
+              >
+                <.icon name="hero-shield-check" class="w-4 h-4 me-2" /> Coverage
+              </.link>
+            </li>
+            <li>
+              <.link
                 navigate="/dev/docs"
                 class={sidebar_sublink_classes(assigns, "/dev/docs", [:dev_docs])}
               >
-                <.icon name="hero-book-open" class="w-4 h-4 me-2" /> ExDocs
+                <.icon name="hero-book-open" class="w-4 h-4 me-2" /> Documentation
               </.link>
             </li>
             <li>

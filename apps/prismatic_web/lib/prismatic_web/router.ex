@@ -281,6 +281,10 @@ defmodule PrismaticWeb.Router do
       live "/ui-components", UiComponentsLive, :index
       live "/security", SecurityFrameworkLive, :index
 
+      # Commands - Interactive command browser and execution interface
+      live "/commands", Commands.IndexLive, :index
+      live "/commands/:command_name", Commands.DetailLive, :show
+
       # Glossary - Public-facing terminology browser (also available at /hub/glossary for authenticated users)
       # Consolidated from /hub/glossary (legacy stub) to public access with main navbar
       live "/glossary", GlossaryLive, :index
@@ -469,6 +473,13 @@ defmodule PrismaticWeb.Router do
 
       # Main Dashboard (keep existing)
       live "/dashboard", DashboardLive, :index
+
+      # CORE CONTROL INTERFACES - Flagship Living System Innovations
+      # Real-Time Management UI for introspection, control, and management
+      live "/core/adaptive-system", Core.AdaptiveSystemLive, :index
+      live "/core/evolution-control", Core.EvolutionControlLive, :index
+      live "/core/quantum-optimizer", Core.QuantumOptimizerLive, :index
+      live "/core/system-control", Core.SystemControlLive, :index
 
       # External Attack Surface Management (EASM) Dashboard - Enterprise security monitoring
       # Competes with BitSight, Black Kite, SecurityScorecard
@@ -2185,6 +2196,17 @@ defmodule PrismaticWeb.Router do
 
       # DevCode - Distributed code generation with RuntimeAdapter + Blackboard
       live "/code", PrismaticWeb.DevCodeLive, :index
+
+      # Developer Tools - Coverage, Docs, Tests, Benchmarks
+      live_session :dev_tools, layout: {PrismaticWeb.Layouts, :app} do
+        live "/tools", PrismaticWeb.DevTools.DashboardLive, :index
+        live "/coverage", PrismaticWeb.DevTools.Coverage.IndexLive, :index
+        live "/coverage/:app", PrismaticWeb.DevTools.Coverage.AppLive, :show
+        live "/coverage/:app/:module", PrismaticWeb.DevTools.Coverage.ModuleLive, :show
+        live "/docs", PrismaticWeb.DevTools.Docs.IndexLive, :index
+        live "/tests", PrismaticWeb.DevTools.Tests.IndexLive, :index
+        live "/benchmarks", PrismaticWeb.DevTools.Benchmarks.IndexLive, :index
+      end
     end
   end
 

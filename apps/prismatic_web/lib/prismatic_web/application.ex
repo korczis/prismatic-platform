@@ -164,6 +164,14 @@ defmodule PrismaticWeb.Application do
               PrismaticWeb.SyncManager,
               # Apps Registry with ETS caching
               PrismaticWeb.Apps.Registry,
+              # Developer Tools
+              PrismaticWeb.DevTools.Registry,
+              PrismaticWeb.DevTools.EnhancedRegistry,
+              PrismaticWeb.DevTools.PerformanceMonitor,
+              PrismaticWeb.DevTools.Coverage.DataLoader,
+              PrismaticWeb.DevTools.DocBrowser,
+              PrismaticWeb.DevTools.TestRunner,
+              PrismaticWeb.DevTools.BenchmarkRunner,
               # Cross-Domain Integration Components
               # PrismaticWeb.CrossDomainTelemetry,
               PrismaticWeb.CrossDomainPubSub,
