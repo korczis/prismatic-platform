@@ -69,10 +69,7 @@ defmodule PrismaticSystem.Events.SystemEvent do
   @doc """
   Creates a new SystemEvent from a Logger event.
 
-  ## Examples
-
-      iex> from_logger({:info, "Process started", %{pid: self()}})
-      %SystemEvent{level: :info, kind: :log, message: "Process started"}
+  Expects a Logger event tuple in the format `{level, gl, {Logger, message, timestamp, metadata}}`.
   """
   @spec from_logger(tuple()) :: t()
   def from_logger({level, _gl, {Logger, msg, ts, metadata}}) do

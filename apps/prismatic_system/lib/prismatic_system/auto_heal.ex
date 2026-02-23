@@ -209,6 +209,21 @@ defmodule PrismaticSystem.AutoHeal do
 
     # Check circuit breaker
     case check_circuit_breaker(request.action, state) do
+      :unknown_action ->
+        result = %{
+          request_id: request_id,
+          status: :skipped,
+          action: request.action,
+          target: request.target,
+          message: "Unknown recovery action: #{request.action}",
+          executed_at: start_time,
+          duration_ms: 0,
+          side_effects: []
+        }
+
+        new_state = record_recovery(result, request, state)
+        {:reply, {:error, result}, new_state}
+
       :open ->
         result = %{
           request_id: request_id,
@@ -257,7 +272,7 @@ defmodule PrismaticSystem.AutoHeal do
 
   @impl GenServer
   def handle_call({:reset_circuit_breaker, action}, _from, state) do
-    new_circuit_breaker = put_in(state.circuit_breaker[action], %{failures: 0, last_failure: nil, open: false})
+    new_circuit_breaker = Map.put(state.circuit_breaker, action, %{failures: 0, last_failure: nil, open: false})
     new_state = %{state | circuit_breaker: new_circuit_breaker}
 
     Logger.info("Circuit breaker reset for action: #{action}")
@@ -279,17 +294,22 @@ defmodule PrismaticSystem.AutoHeal do
   # Private Implementation
 
   defp check_circuit_breaker(action, state) do
-    breaker = state.circuit_breaker[action]
+    case state.circuit_breaker[action] do
+      nil ->
+        # Unknown action - no circuit breaker entry, reject early
+        :unknown_action
 
-    cond do
-      breaker.open and (System.system_time(:millisecond) - breaker.last_failure) < @circuit_breaker_timeout ->
-        :open
+      breaker ->
+        cond do
+          breaker.open and (System.system_time(:millisecond) - breaker.last_failure) < @circuit_breaker_timeout ->
+            :open
 
-      breaker.failures >= @circuit_breaker_threshold ->
-        :open
+          breaker.failures >= @circuit_breaker_threshold ->
+            :open
 
-      true ->
-        :closed
+          true ->
+            :closed
+        end
     end
   end
 
