@@ -36,9 +36,11 @@ defmodule AiDrift.Ensemble do
   """
   @spec run([number()], [number()], [AiDrift.Types.test_id()], keyword()) ::
           {:ok, AiDrift.Types.ensemble_result()} | {:error, String.t()}
+  def run(reference, observed, test_ids, opts \\ [])
+
   def run(_reference, _observed, [], _opts), do: {:error, "at least one test must be specified"}
 
-  def run(reference, observed, test_ids, opts \\ [])
+  def run(reference, observed, test_ids, opts)
       when is_list(reference) and is_list(observed) and is_list(test_ids) do
     results = Enum.map(test_ids, &run_adapter(&1, reference, observed, opts))
 

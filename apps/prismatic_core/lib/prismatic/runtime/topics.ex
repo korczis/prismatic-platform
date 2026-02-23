@@ -40,43 +40,49 @@ defmodule Prismatic.Runtime.Topics do
   @prefix "prismatic"
 
   # Core Topics
-  @doc "Global system heartbeat - published every 1 second with aggregated metrics"
+  @doc "Global system heartbeat - published every 1 second with aggregated metrics."
+  @spec heartbeat() :: String.t()
   def heartbeat, do: "#{@prefix}:heartbeat"
 
-  @doc "UI command channel - commands from web interface to system"
+  @doc "UI command channel - commands from web interface to system."
+  @spec commands() :: String.t()
   def commands, do: "#{@prefix}:commands"
 
-  @doc "Mendel meta-agent policy optimization events"
+  @doc "Mendel meta-agent policy optimization events."
+  @spec mendel_policy() :: String.t()
   def mendel_policy, do: "#{@prefix}:mendel:policy"
 
   # Run Lifecycle Topics
-  @doc "Run lifecycle events: started, status, finished"
+  @doc "Run lifecycle events: started, status, finished (accepts atoms or binaries)"
   @spec run(term()) :: term()
   def run(event) when event in ~w(started status finished)a do
     "#{@prefix}:run:#{event}"
   end
 
-  @spec run(term()) :: term()
+  @spec run(String.t()) :: String.t()
   def run(event) when is_binary(event) and event in ~w(started status finished) do
     "#{@prefix}:run:#{event}"
   end
 
   # Step Execution Topics
-  @doc "Step execution events: enqueued, started, finished, failed, timeout, retry"
+  @doc "Step execution events: enqueued, started, finished, failed, timeout, retry (accepts atoms or binaries)"
   @spec step(term()) :: term()
   def step(event) when event in ~w(enqueued started finished failed timeout retry)a do
     "#{@prefix}:step:#{event}"
   end
 
+  @spec step(String.t()) :: String.t()
   def step(event)
       when is_binary(event) and event in ~w(enqueued started finished failed timeout retry) do
     "#{@prefix}:step:#{event}"
   end
 
-  @doc "List all valid run events"
+  @doc "List all valid run events."
+  @spec run_events() :: [String.t()]
   def run_events, do: ~w(started status finished)
 
-  @doc "List all valid step events"
+  @doc "List all valid step events."
+  @spec step_events() :: [String.t()]
   def step_events, do: ~w(enqueued started finished failed timeout retry)
 
   @doc "List all core system topics"
@@ -107,7 +113,8 @@ defmodule Prismatic.Runtime.Topics do
     core_topics() ++ all_run_topics() ++ all_step_topics()
   end
 
-  @doc "Validate if a topic follows the prismatic namespace"
+  @doc "Validate if a topic follows the prismatic namespace."
+  @spec valid_topic?(term()) :: boolean()
   def valid_topic?(topic) when is_binary(topic) do
     String.starts_with?(topic, @prefix <> ":")
   end
@@ -127,18 +134,23 @@ defmodule Prismatic.Runtime.Topics do
     end
   end
 
-  @doc "Check if topic is a run topic"
+  @doc "Check if topic is a run topic."
+  @spec run_topic?(String.t()) :: boolean()
   def run_topic?(topic), do: String.starts_with?(topic, "#{@prefix}:run:")
 
-  @doc "Check if topic is a step topic"
+  @doc "Check if topic is a step topic."
+  @spec step_topic?(String.t()) :: boolean()
   def step_topic?(topic), do: String.starts_with?(topic, "#{@prefix}:step:")
 
-  @doc "Check if topic is the heartbeat topic"
+  @doc "Check if topic is the heartbeat topic."
+  @spec heartbeat_topic?(String.t()) :: boolean()
   def heartbeat_topic?(topic), do: topic == heartbeat()
 
-  @doc "Check if topic is a command topic"
+  @doc "Check if topic is a command topic."
+  @spec command_topic?(String.t()) :: boolean()
   def command_topic?(topic), do: topic == commands()
 
-  @doc "Check if topic is a mendel topic"
+  @doc "Check if topic is a mendel topic."
+  @spec mendel_topic?(String.t()) :: boolean()
   def mendel_topic?(topic), do: String.starts_with?(topic, "#{@prefix}:mendel:")
 end

@@ -1772,14 +1772,17 @@ defmodule PrismaticAlgorithms.Sensitivity do
     n_features = Nx.axis_size(input, 0)
 
     # Compute adaptive sensitivity for each feature
-    {sensitivities_list, errors_list, function_count} = 0..(n_features-1)
+    triples = 0..(n_features-1)
     |> Enum.map(fn idx ->
       {sensitivity, error, eval_count} = compute_adaptive_feature_sensitivity(
         model_fn, input, idx, method, tolerance, {min_step, max_step}
       )
       {sensitivity, error, eval_count}
     end)
-    |> Enum.unzip3()
+
+    sensitivities_list = Enum.map(triples, &elem(&1, 0))
+    errors_list = Enum.map(triples, &elem(&1, 1))
+    function_count = Enum.map(triples, &elem(&1, 2))
 
     sensitivities = Nx.tensor(sensitivities_list)
     errors = Nx.tensor(errors_list)
