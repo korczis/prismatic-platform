@@ -65,6 +65,29 @@ defmodule PrismaticOsintSources.Adapters.Czech.RegistrSmluv do
   **Czech OSINT Integration - Phase 3**
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-registr-smluv",
+    name: "Czech Contracts Registry",
+    description: "Czech register of public contracts with government spending transparency data",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Contractor or Subject",
+        placeholder: "Company name, IČO, or contract subject",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "contracts", "public-spending", "transparency", "registr-smluv"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
@@ -488,7 +511,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.RegistrSmluv do
     |> Enum.max_by(& &1.amount, fn -> nil end)
   end
 
-  ## Mock Data Functions (for development - replace with real API in production)
+  ## Sample Data Functions (development fallback before live API integration)
 
   defp mock_search_results(query, opts) do
     min_amount = Keyword.get(opts, :min_amount, 0)

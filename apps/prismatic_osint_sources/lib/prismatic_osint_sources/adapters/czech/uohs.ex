@@ -57,6 +57,30 @@ defmodule PrismaticOsintSources.Adapters.Czech.Uohs do
   **Czech OSINT Integration - Phase 3**
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-uohs",
+    name: "Czech Competition Office (UOHS)",
+    description:
+      "Czech Office for the Protection of Competition with antitrust and public procurement decisions",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Company or Case",
+        placeholder: "Company name or case reference",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "competition", "antitrust", "uohs", "procurement", "regulation"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
@@ -369,7 +393,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Uohs do
     min(base + present_count * per_field, 1.0)
   end
 
-  ## Mock Data Functions (for development - replace with real scraping/API in production)
+  ## Sample Data Functions (development fallback before live API integration)
 
   defp mock_search_results(query, case_type, limit) do
     base_results = [

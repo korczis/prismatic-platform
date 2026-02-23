@@ -1,237 +1,103 @@
 {% extends "base.html" %}
 
 {% block content %}
-<!-- HERO CAROUSEL SECTION -->
-<section class="relative overflow-hidden min-h-[90vh] flex items-center"
-         x-data="{
-            currentSlide: 0,
-            categories: [
-                {
-                    title: 'Strategic & Planning',
-                    subtitle: 'Executive Intelligence',
-                    description: 'AI-powered strategic decision making with real-time risk assessment and ROI optimization.',
-                    link: '/executive/',
-                    labLink: '/labs/strategic-planning/',
-                    glossaryTerms: ['Strategic Risk', 'ROI Optimization', 'Board Governance'],
-                    stats: { value: '847%', label: 'Average ROI' },
-                    color: 'blue'
-                },
-                {
-                    title: 'Investment & Growth',
-                    subtitle: 'Portfolio Optimization',
-                    description: '15-25% IRR through AI-optimized asset allocation and M&A due diligence automation.',
-                    link: '/executive/investment-optimization/',
-                    labLink: '/labs/investment-analysis/',
-                    glossaryTerms: ['Portfolio Optimization', 'M&A Automation', 'Investment Alpha'],
-                    stats: { value: '23.4%', label: 'Annual Returns' },
-                    color: 'purple'
-                },
-                {
-                    title: 'Risk & Compliance',
-                    subtitle: 'Autonomous Compliance',
-                    description: '95% compliance automation across GDPR, NIS2, SOC 2 with zero regulatory violations.',
-                    link: '/executive/compliance-automation/',
-                    labLink: '/labs/compliance-modeling/',
-                    glossaryTerms: ['Regulatory Compliance', 'Risk Management', 'Automated Reporting'],
-                    stats: { value: '95%', label: 'Automation Rate' },
-                    color: 'cyan'
-                },
-                {
-                    title: 'Performance & Innovation',
-                    subtitle: 'Competitive Intelligence',
-                    description: '434 autonomous agents delivering 1000% productivity gains and 3-5 year technology lead.',
-                    link: '/executive/case-studies/',
-                    labLink: '/labs/performance-analytics/',
-                    glossaryTerms: ['Autonomous Agents', 'Performance Analytics', 'Innovation Pipeline'],
-                    stats: { value: '434+', label: 'AI Agents' },
-                    color: 'green'
-                }
-            ],
-            autoPlay: true,
-            init() {
-                if (this.autoPlay) {
-                    setInterval(() => {
-                        this.nextSlide();
-                    }, 6000);
-                }
-            },
-            nextSlide() {
-                this.currentSlide = (this.currentSlide + 1) % this.categories.length;
-            },
-            prevSlide() {
-                this.currentSlide = this.currentSlide === 0 ? this.categories.length - 1 : this.currentSlide - 1;
-            },
-            goToSlide(index) {
-                this.currentSlide = index;
-            }
-         }">
+<!-- ============================================================ -->
+<!-- HERO: POSITIONING STATEMENT                                   -->
+<!-- ============================================================ -->
+<section class="relative overflow-hidden min-h-[90vh] flex items-center">
+    <!-- Subtle grid background -->
+    <div class="absolute inset-0 opacity-[0.03]" style="background-image: radial-gradient(circle at 1px 1px, white 1px, transparent 0); background-size: 40px 40px;"></div>
 
-    <!-- Carousel Content -->
-    <div class="grid max-w-screen-xl px-4 py-12 mx-auto lg:gap-16 lg:py-28 lg:grid-cols-12 relative z-10">
-        <div class="mr-auto place-self-center lg:col-span-7">
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 mb-8 text-xs font-medium tracking-wide text-gray-400 bg-white/5 rounded-full border border-white/10">
-                <span class="relative flex h-1.5 w-1.5">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-white"></span>
-                </span>
-                <span x-text="`Category ${currentSlide + 1} of 4 • Generation 19`"></span>
+    <div class="max-w-screen-xl px-4 py-16 mx-auto lg:py-28 relative z-10">
+        <div class="grid lg:grid-cols-12 gap-12 items-center">
+            <!-- Left: Copy -->
+            <div class="lg:col-span-7">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 mb-8 text-xs font-medium tracking-wide text-gray-400 bg-white/5 rounded-full border border-white/10">
+                    <span class="relative flex h-1.5 w-1.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400"></span>
+                    </span>
+                    Cyber Risk Quantification Platform
+                </div>
+
+                <h1 class="max-w-2xl mb-6 text-4xl font-extrabold tracking-tight leading-[1.1] md:text-5xl xl:text-6xl">
+                    <span class="text-white">Turn external exposure into</span>
+                    <br>
+                    <span class="text-white">auditable risk scores</span>
+                    <span class="text-gray-500"> your board can act on.</span>
+                </h1>
+
+                <p class="max-w-lg mb-8 text-lg text-gray-400 leading-relaxed">
+                    Prismatic is a structured scoring engine that quantifies cyber risk from external signals, detects behavioral anomalies in supplier ecosystems, and produces audit-ready evidence for NIS2, ZKB, and SOC 2 compliance.
+                </p>
+
+                <div class="flex flex-col space-y-3 sm:flex-row sm:space-y-0 sm:space-x-3 mb-10">
+                    <a href="/executive/"
+                        class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-950 rounded-lg bg-white hover:bg-gray-100 transition-all duration-200">
+                        Request Executive Brief
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                        </svg>
+                    </a>
+                    <a href="/executive/security-dashboard/"
+                        class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-300 border border-white/10 rounded-lg hover:bg-white/5 hover:text-white transition-all duration-200">
+                        See Live Dashboard
+                    </a>
+                </div>
+
+                <!-- Trust badges -->
+                <div class="flex flex-wrap items-center gap-6 text-xs text-gray-600 uppercase tracking-wider">
+                    <span>NIS2 Compliant</span>
+                    <span class="text-gray-800">|</span>
+                    <span>ZKB 264/2025</span>
+                    <span class="text-gray-800">|</span>
+                    <span>SOC 2 Ready</span>
+                    <span class="text-gray-800">|</span>
+                    <span>GDPR Aligned</span>
+                </div>
             </div>
 
-            <!-- Dynamic Content based on current slide -->
-            <template x-for="(category, index) in categories" :key="index">
-                <div x-show="currentSlide === index"
-                     x-transition:enter="transition ease-in-out duration-500 transform"
-                     x-transition:enter-start="opacity-0 translate-x-8"
-                     x-transition:enter-end="opacity-100 translate-x-0"
-                     x-transition:leave="transition ease-in-out duration-500 transform"
-                     x-transition:leave-start="opacity-100 translate-x-0"
-                     x-transition:leave-end="opacity-0 -translate-x-8">
+            <!-- Right: Animated Risk Score Gauge -->
+            <div class="hidden lg:block lg:col-span-5" x-data="riskGauge()" x-init="animate()">
+                <div class="relative bg-gray-900 rounded-2xl p-6 border border-white/10">
+                    <div class="flex items-center justify-between mb-5 pb-4 border-b border-white/5">
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+                            <span class="text-xs text-gray-500 font-mono">prismatic.risk.engine</span>
+                        </div>
+                        <span class="text-xs text-emerald-400 font-medium">LIVE</span>
+                    </div>
 
-                    <h1 class="max-w-2xl mb-6 text-5xl font-extrabold tracking-tight leading-[1.1] md:text-6xl xl:text-7xl">
-                        <span class="text-white" x-text="category.title"></span>
-                        <br>
-                        <span class="text-gray-500" x-text="category.subtitle"></span>
-                    </h1>
+                    <!-- Risk Score Display -->
+                    <div class="text-center mb-6">
+                        <div class="text-6xl font-bold tabular-nums" :class="scoreColor" x-text="score"></div>
+                        <div class="text-sm text-gray-500 mt-1">Composite Risk Score</div>
+                        <div class="inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full text-xs font-semibold"
+                             :class="gradeClass">
+                            <span x-text="grade"></span>
+                            <span class="text-[10px] opacity-70" x-text="gradeLabel"></span>
+                        </div>
+                    </div>
 
-                    <p class="max-w-lg mb-4 text-lg text-gray-400 leading-relaxed" x-text="category.description"></p>
-
-                    <!-- Glossary Terms -->
-                    <div class="max-w-lg mb-6 flex flex-wrap gap-2">
-                        <template x-for="term in category.glossaryTerms">
-                            <a :href="`/glossary/${term.toLowerCase().replace(/\s+/g, '-')}/`"
-                               class="px-2 py-1 text-xs font-medium text-gray-300 bg-white/10 rounded-md hover:bg-white/20 transition-colors duration-200"
-                               x-text="term"></a>
+                    <!-- Risk Dimensions -->
+                    <div class="space-y-3">
+                        <template x-for="dim in dimensions" :key="dim.name">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-gray-500 w-32 truncate" x-text="dim.name"></span>
+                                <div class="flex-1 mx-3 h-1.5 bg-white/5 rounded-full overflow-hidden">
+                                    <div class="h-full rounded-full transition-all duration-1000 ease-out"
+                                         :class="dim.color"
+                                         :style="`width: ${dim.value}%`"></div>
+                                </div>
+                                <span class="text-xs font-mono tabular-nums w-8 text-right" :class="dim.textColor" x-text="dim.value"></span>
+                            </div>
                         </template>
                     </div>
 
-                    <div class="flex flex-col space-y-3 sm:flex-row sm:space-y-0 sm:space-x-3 mb-8">
-                        <a :href="category.link"
-                            class="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-gray-950 rounded-lg bg-white hover:bg-gray-100 transition-all duration-200">
-                            <span x-text="`Explore ${category.title}`"></span>
-                            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
-                            </svg>
-                        </a>
-                        <a :href="category.labLink"
-                            class="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-gray-300 border border-white/10 rounded-lg hover:bg-white/5 hover:text-white transition-all duration-200">
-                            Lab Environment
-                        </a>
-                    </div>
-                </div>
-            </template>
-        </div>
-
-        <!-- Dynamic Stats Panel -->
-        <div class="hidden lg:mt-0 lg:col-span-5 lg:flex relative"
-            <!-- Dynamic Category Stats -->
-            <div class="relative w-full">
-                <div class="relative bg-gray-900 p-6 rounded-2xl border border-white/10">
-                    <div class="flex items-center justify-between mb-5 pb-4 border-b border-white/5">
-                        <div class="flex items-center gap-2">
-                            <div class="w-2 h-2 rounded-full bg-gray-600"></div>
-                            <div class="w-2 h-2 rounded-full bg-gray-600"></div>
-                            <div class="w-2 h-2 rounded-full bg-gray-600"></div>
-                            <span class="ml-2 text-xs text-gray-600 font-mono">category analytics</span>
-                        </div>
-                        <span class="text-xs text-gray-500" x-text="`${currentSlide + 1}/4`"></span>
-                    </div>
-
-                    <!-- Dynamic Category Stats -->
-                    <template x-for="(category, index) in categories" :key="index">
-                        <div x-show="currentSlide === index"
-                             x-transition:enter="transition ease-in-out duration-300"
-                             x-transition:enter-start="opacity-0 scale-95"
-                             x-transition:enter-end="opacity-100 scale-100"
-                             x-transition:leave="transition ease-in-out duration-300"
-                             x-transition:leave-start="opacity-100 scale-100"
-                             x-transition:leave-end="opacity-0 scale-95"
-                             class="space-y-3">
-
-                            <a :href="category.link" class="flex items-center justify-between p-3.5 bg-white/[0.03] rounded-xl hover:bg-white/[0.06] transition-colors border border-transparent hover:border-white/10">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 bg-white/5 rounded-lg flex items-center justify-center">
-                                        <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                        </svg>
-                                    </div>
-                                    <span class="text-sm text-gray-400" x-text="category.stats.label"></span>
-                                </div>
-                                <span class="text-xl font-bold text-white tabular-nums" x-text="category.stats.value"></span>
-                            </a>
-
-                            <a href="/labs/" class="flex items-center justify-between p-3.5 bg-white/[0.03] rounded-xl hover:bg-white/[0.06] transition-colors border border-transparent hover:border-white/10">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 bg-white/5 rounded-lg flex items-center justify-center">
-                                        <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fill-rule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
-                                        </svg>
-                                    </div>
-                                    <span class="text-sm text-gray-400">Lab Environment</span>
-                                </div>
-                                <span class="text-sm font-medium text-cyan-400">Active</span>
-                            </a>
-
-                            <a href="/glossary/" class="flex items-center justify-between p-3.5 bg-white/[0.03] rounded-xl hover:bg-white/[0.06] transition-colors border border-transparent hover:border-white/10">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 bg-white/5 rounded-lg flex items-center justify-center">
-                                        <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
-                                        </svg>
-                                    </div>
-                                    <span class="text-sm text-gray-400">Glossary Terms</span>
-                                </div>
-                                <span class="text-sm font-medium text-purple-400" x-text="category.glossaryTerms.length"></span>
-                            </a>
-                        </div>
-                    </template>
-                </div>
-            </div>
-        </div>
-
-        <!-- Carousel Controls -->
-        <div class="flex justify-center mt-8 lg:mt-16 gap-4">
-            <!-- Slide Indicators -->
-            <div class="flex gap-2">
-                <template x-for="(category, index) in categories" :key="index">
-                    <button @click="goToSlide(index)"
-                            :class="currentSlide === index ? 'bg-white' : 'bg-white/30'"
-                            class="w-2 h-2 rounded-full transition-all duration-300 hover:bg-white/70"></button>
-                </template>
-            </div>
-
-            <!-- Navigation Buttons -->
-            <div class="flex gap-2 ml-4">
-                <button @click="prevSlide()"
-                        class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
-                    </svg>
-                </button>
-                <button @click="nextSlide()"
-                        class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                    </svg>
-                </button>
-            </div>
-        </div>
-    </div>
-                                <div class="w-9 h-9 bg-white/5 rounded-lg flex items-center justify-center">
-                                    <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
-                                    </svg>
-                                </div>
-                                <span class="text-sm text-gray-400">Lines of Code</span>
-                            </div>
-                            <span class="text-xl font-bold text-white tabular-nums"><span x-text="loc">0</span>K</span>
-                        </div>
-                        <div class="flex items-center justify-between p-3.5 bg-white/[0.03] rounded-xl border border-white/5">
-                            <span class="text-sm text-gray-300">Quality Score</span>
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-xl font-bold text-white">100</span>
-                                <span class="text-sm text-gray-500">/100</span>
-                            </div>
-                        </div>
+                    <!-- Footer -->
+                    <div class="flex items-center justify-between mt-5 pt-4 border-t border-white/5">
+                        <span class="text-[10px] text-gray-600">127 OSINT sources assessed</span>
+                        <span class="text-[10px] text-gray-600">Updated 2s ago</span>
                     </div>
                 </div>
             </div>
@@ -239,518 +105,591 @@
     </div>
 </section>
 
-<!-- STATS BAR -->
+<!-- ============================================================ -->
+<!-- STATS BAR: CFO-GRADE METRICS                                  -->
+<!-- ============================================================ -->
 <section class="py-6 border-y border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            <a href="{{ config.base_url }}/agents/" class="group">
-                <div class="text-2xl md:text-3xl font-bold text-white tabular-nums group-hover:text-gray-300 transition-colors">{{ config.extra.agent_count }}</div>
-                <div class="text-xs text-gray-600 mt-1 uppercase tracking-wider">Agents</div>
-            </a>
-            <a href="{{ config.base_url }}/apps/" class="group">
-                <div class="text-2xl md:text-3xl font-bold text-white tabular-nums group-hover:text-gray-300 transition-colors">{{ config.extra.app_count }}</div>
-                <div class="text-xs text-gray-600 mt-1 uppercase tracking-wider">Apps</div>
-            </a>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center"
+             x-data="counterAnimation()"
+             x-intersect.once="startCounting()">
             <div>
-                <div class="text-2xl md:text-3xl font-bold text-white tabular-nums">2.8M</div>
-                <div class="text-xs text-gray-600 mt-1 uppercase tracking-wider">Lines of Code</div>
+                <div class="text-2xl md:text-3xl font-bold text-white tabular-nums" x-text="counters.sources"></div>
+                <div class="text-xs text-gray-600 mt-1 uppercase tracking-wider">Intelligence Sources</div>
+            </div>
+            <div>
+                <div class="text-2xl md:text-3xl font-bold text-white tabular-nums" x-text="counters.signals + 'K+'"></div>
+                <div class="text-xs text-gray-600 mt-1 uppercase tracking-wider">Signals / Day</div>
+            </div>
+            <div>
+                <div class="text-2xl md:text-3xl font-bold text-white tabular-nums" x-text="'<' + counters.latency + 'ms'"></div>
+                <div class="text-xs text-gray-600 mt-1 uppercase tracking-wider">Score Latency</div>
             </div>
             <div>
                 <div class="text-2xl md:text-3xl font-bold text-white tabular-nums">100%</div>
-                <div class="text-xs text-gray-600 mt-1 uppercase tracking-wider">Quality</div>
+                <div class="text-xs text-gray-600 mt-1 uppercase tracking-wider">Audit Trail Coverage</div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- OPEN SOURCE SECTION -->
-<section class="py-20 lg:py-28" id="open-source">
+<!-- ============================================================ -->
+<!-- THE CORE PROBLEM                                              -->
+<!-- ============================================================ -->
+<section class="py-20 lg:py-28" id="problem">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="max-w-3xl mx-auto text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold text-white mb-5 tracking-tight">
+                Risk scoring without evidence is a liability.
+            </h2>
+            <p class="text-lg text-gray-400 leading-relaxed">
+                Boards demand quantified cyber risk. Regulators demand audit trails. Insurers demand evidence.
+                Most organizations still rely on spreadsheets, vendor questionnaires, and opaque third-party scores
+                that collapse under regulatory scrutiny.
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+            <div class="p-6 bg-white/[0.03] rounded-xl border border-white/5">
+                <div class="w-10 h-10 bg-red-500/10 rounded-lg flex items-center justify-center mb-4">
+                    <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <h3 class="text-base font-semibold text-white mb-2">Financial Exposure</h3>
+                <p class="text-sm text-gray-500 leading-relaxed">Average data breach costs EUR 4.45M. Regulatory fines under NIS2 reach 2% of global revenue. Unquantified risk means unmanaged capital exposure.</p>
+            </div>
+
+            <div class="p-6 bg-white/[0.03] rounded-xl border border-white/5">
+                <div class="w-10 h-10 bg-amber-500/10 rounded-lg flex items-center justify-center mb-4">
+                    <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                </div>
+                <h3 class="text-base font-semibold text-white mb-2">Reputational Damage</h3>
+                <p class="text-sm text-gray-500 leading-relaxed">Supplier breaches cascade. A single compromised vendor can expose your entire customer base. Reactive monitoring is too slow.</p>
+            </div>
+
+            <div class="p-6 bg-white/[0.03] rounded-xl border border-white/5">
+                <div class="w-10 h-10 bg-violet-500/10 rounded-lg flex items-center justify-center mb-4">
+                    <svg class="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    </svg>
+                </div>
+                <h3 class="text-base font-semibold text-white mb-2">Regulatory Pressure</h3>
+                <p class="text-sm text-gray-500 leading-relaxed">NIS2 requires evidence-based risk assessment, not vendor questionnaires. Regulators reject scores without traceable methodology.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- WHAT PRISMATIC IS (DIFFERENTIATION)                           -->
+<!-- ============================================================ -->
+<section class="py-20 lg:py-28 border-t border-white/5" id="platform">
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="text-center mb-16">
             <div class="inline-flex items-center gap-2 px-3 py-1.5 mb-6 text-xs font-medium tracking-wide text-gray-400 bg-white/5 rounded-full border border-white/10">
-                MIT Licensed
+                Not another dashboard. A scoring engine.
             </div>
             <h2 class="text-3xl md:text-4xl font-bold text-white mb-4 tracking-tight">
-                Open Source Components
+                Structured risk quantification,<br>not aggregated opinions.
             </h2>
             <p class="text-lg text-gray-400 max-w-2xl mx-auto">
-                Production-ready tools for building intelligence applications. Free to use, modify, and distribute.
+                Every score is traceable to source evidence. Every anomaly is explainable. Every assessment is audit-ready.
             </p>
         </div>
 
-        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <a href="{{ config.base_url }}/developers/sdk/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-blue-500/30 hover:bg-white/[0.05] transition-all duration-200">
+        <!-- Feature grid with Flowbite card pattern -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Pipeline-Based Inference -->
+            <div class="p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/10 transition-colors">
                 <div class="flex items-center gap-3 mb-4">
-                    <div class="w-10 h-10 bg-blue-500/10 rounded-lg flex items-center justify-center">
+                    <div class="w-10 h-10 bg-blue-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
                         <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                         </svg>
                     </div>
-                    <span class="text-xs text-blue-400/60 font-mono">v0.8.0</span>
+                    <h3 class="text-base font-semibold text-white">Pipeline-Based Inference</h3>
                 </div>
-                <h3 class="text-base font-semibold text-white mb-2">Prismatic SDK</h3>
-                <p class="text-sm text-gray-500 leading-relaxed">Type-safe client libraries for TypeScript, Python, Elixir, and Go.</p>
-            </a>
+                <p class="text-sm text-gray-500 leading-relaxed">Signals flow through a deterministic scoring pipeline. No black-box models. Every risk factor maps to a specific evidence chain with provenance timestamps.</p>
+            </div>
 
-            <a href="{{ config.base_url }}/developers/plugins/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-green-500/30 hover:bg-white/[0.05] transition-all duration-200">
+            <!-- Behavioral Anomaly Detection -->
+            <div class="p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/10 transition-colors">
                 <div class="flex items-center gap-3 mb-4">
-                    <div class="w-10 h-10 bg-green-500/10 rounded-lg flex items-center justify-center">
-                        <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+                    <div class="w-10 h-10 bg-amber-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                         </svg>
                     </div>
-                    <span class="text-xs text-green-400/60 font-mono">v0.3.0</span>
+                    <h3 class="text-base font-semibold text-white">Behavioral Anomaly Detection</h3>
                 </div>
-                <h3 class="text-base font-semibold text-white mb-2">Plugin Kit</h3>
-                <p class="text-sm text-gray-500 leading-relaxed">Build custom intelligence adapters with scaffolding, testing, and validation.</p>
-            </a>
+                <p class="text-sm text-gray-500 leading-relaxed">Statistical baseline comparison using Kolmogorov-Smirnov tests. Detects drift in supplier security posture, configuration changes, and certificate anomalies before they become incidents.</p>
+            </div>
 
-            <a href="{{ config.base_url }}/developers/ui-components/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-purple-500/30 hover:bg-white/[0.05] transition-all duration-200">
+            <!-- Audit-Ready Evidence -->
+            <div class="p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/10 transition-colors">
                 <div class="flex items-center gap-3 mb-4">
-                    <div class="w-10 h-10 bg-purple-500/10 rounded-lg flex items-center justify-center">
-                        <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zM21 5a2 2 0 00-2-2h-4a2 2 0 00-2 2v12a4 4 0 004 4h4a2 2 0 002-2V5z"/>
+                    <div class="w-10 h-10 bg-emerald-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                         </svg>
                     </div>
-                    <span class="text-xs text-purple-400/60 font-mono">v0.6.0</span>
+                    <h3 class="text-base font-semibold text-white">Audit-Ready Evidence</h3>
                 </div>
-                <h3 class="text-base font-semibold text-white mb-2">UI Components</h3>
-                <p class="text-sm text-gray-500 leading-relaxed">React, Vue, and Web Components for intelligence dashboards.</p>
-            </a>
+                <p class="text-sm text-gray-500 leading-relaxed">Every score links to timestamped, source-attributed evidence. Regulators can trace any risk factor from board report to raw signal. Full provenance chain, no black boxes.</p>
+            </div>
 
-            <a href="{{ config.base_url }}/developers/community/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-orange-500/30 hover:bg-white/[0.05] transition-all duration-200">
+            <!-- Governance-First Architecture -->
+            <div class="p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/10 transition-colors">
                 <div class="flex items-center gap-3 mb-4">
-                    <div class="w-10 h-10 bg-orange-500/10 rounded-lg flex items-center justify-center">
-                        <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    <div class="w-10 h-10 bg-violet-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                         </svg>
                     </div>
-                    <span class="text-xs text-orange-400/60 font-mono">Active</span>
+                    <h3 class="text-base font-semibold text-white">Governance-First Architecture</h3>
                 </div>
-                <h3 class="text-base font-semibold text-white mb-2">Security Framework</h3>
-                <p class="text-sm text-gray-500 leading-relaxed">IP protection, secret scanning, and security validation tools.</p>
-            </a>
-        </div>
+                <p class="text-sm text-gray-500 leading-relaxed">Built for regulated industries. Workspace isolation ensures data separation between entities. Role-based access, immutable audit logs, and automated compliance reporting from day one.</p>
+            </div>
 
-        <div class="text-center mt-10">
-            <a href="{{ config.base_url }}/developers/" class="inline-flex items-center text-sm text-gray-400 hover:text-white font-medium transition-colors">
-                Developer Portal
-                <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
-                </svg>
-            </a>
+            <!-- Workspace Isolation -->
+            <div class="p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/10 transition-colors">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 bg-cyan-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-base font-semibold text-white">Workspace Isolation</h3>
+                </div>
+                <p class="text-sm text-gray-500 leading-relaxed">Multi-tenant by design. Each client workspace has isolated data, separate scoring contexts, and independent audit trails. No cross-contamination between assessments.</p>
+            </div>
+
+            <!-- Explainable Risk Outputs -->
+            <div class="p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/10 transition-colors">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 bg-rose-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-base font-semibold text-white">Explainable Risk Outputs</h3>
+                </div>
+                <p class="text-sm text-gray-500 leading-relaxed">Scores decompose into human-readable factors. Board members see letter grades. Analysts see contributing signals. Auditors see evidence chains. Same data, three views.</p>
+            </div>
         </div>
     </div>
 </section>
 
-<!-- CAPABILITIES SECTION -->
-<section id="capabilities" class="py-20 lg:py-28 border-t border-white/5">
+<!-- ============================================================ -->
+<!-- INTERACTIVE RISK DASHBOARD (Chart.js + Alpine.js)             -->
+<!-- ============================================================ -->
+<section class="py-20 lg:py-28 border-t border-white/5" id="dashboard">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+            <!-- Left: Description -->
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 mb-6 text-xs font-medium tracking-wide text-gray-400 bg-white/5 rounded-full border border-white/10">
+                    Board-Ready Reporting
+                </div>
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-5 tracking-tight">
+                    From 127 signal sources<br>to one board slide.
+                </h2>
+                <p class="text-gray-400 mb-8 leading-relaxed">
+                    Prismatic ingests intelligence from domain records, certificate transparency logs, breach databases,
+                    public registries, and 120+ additional sources. The scoring engine distills this into a single
+                    composite rating with drill-down capability to any contributing factor.
+                </p>
+
+                <div class="space-y-4">
+                    <div class="flex items-start gap-3">
+                        <div class="w-6 h-6 bg-emerald-500/10 rounded flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="text-sm font-medium text-white">Security Ratings A-F</span>
+                            <p class="text-xs text-gray-500 mt-0.5">Numeric scores (300-900) with letter grade mapping. Industry percentile benchmarking.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="w-6 h-6 bg-emerald-500/10 rounded flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="text-sm font-medium text-white">Continuous Monitoring</span>
+                            <p class="text-xs text-gray-500 mt-0.5">Real-time alerting on attack surface changes, certificate expirations, compliance drift.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="w-6 h-6 bg-emerald-500/10 rounded flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="text-sm font-medium text-white">Compliance Mapping</span>
+                            <p class="text-xs text-gray-500 mt-0.5">Automated NIS2 Article mapping, ZKB 264/2025 Sb. gap analysis, evidence export.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Chart.js Risk Radar -->
+            <div class="relative" x-data="riskRadar()" x-init="initChart()">
+                <div class="bg-gray-900 rounded-2xl p-6 border border-white/10">
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/5">
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 rounded-full bg-blue-500"></div>
+                            <span class="text-xs text-gray-500 font-mono">risk.dimensions</span>
+                        </div>
+                        <!-- Tabs -->
+                        <div class="flex gap-1">
+                            <button @click="switchView('radar')"
+                                    :class="view === 'radar' ? 'bg-white/10 text-white' : 'text-gray-600 hover:text-gray-400'"
+                                    class="px-2.5 py-1 text-[10px] font-medium rounded transition-colors">Radar</button>
+                            <button @click="switchView('bar')"
+                                    :class="view === 'bar' ? 'bg-white/10 text-white' : 'text-gray-600 hover:text-gray-400'"
+                                    class="px-2.5 py-1 text-[10px] font-medium rounded transition-colors">Breakdown</button>
+                        </div>
+                    </div>
+                    <div class="relative" style="height: 300px;">
+                        <canvas id="riskChart"></canvas>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3 mt-4 pt-3 border-t border-white/5">
+                        <div class="text-center">
+                            <div class="text-lg font-bold text-emerald-400 tabular-nums">A</div>
+                            <div class="text-[10px] text-gray-600">External</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-lg font-bold text-blue-400 tabular-nums">B+</div>
+                            <div class="text-[10px] text-gray-600">Supplier</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-lg font-bold text-amber-400 tabular-nums">B</div>
+                            <div class="text-[10px] text-gray-600">Compliance</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- COMPETITIVE POSITIONING                                       -->
+<!-- ============================================================ -->
+<section class="py-20 lg:py-28 border-t border-white/5" id="compare"
+         x-data="{ activeTab: 'rating' }">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl md:text-4xl font-bold text-white mb-4 tracking-tight">
+                How Prismatic compares.
+            </h2>
+            <p class="text-lg text-gray-400 max-w-2xl mx-auto">
+                Incumbents produce scores. Prismatic produces evidence-backed risk quantification.
+            </p>
+        </div>
+
+        <!-- Flowbite Tabs -->
+        <div class="flex justify-center mb-8">
+            <div class="inline-flex rounded-lg bg-white/5 p-1 border border-white/5">
+                <button @click="activeTab = 'rating'"
+                        :class="activeTab === 'rating' ? 'bg-white/10 text-white' : 'text-gray-500 hover:text-gray-300'"
+                        class="px-4 py-2 text-xs font-medium rounded-md transition-colors">vs Security Rating Platforms</button>
+                <button @click="activeTab = 'risk'"
+                        :class="activeTab === 'risk' ? 'bg-white/10 text-white' : 'text-gray-500 hover:text-gray-300'"
+                        class="px-4 py-2 text-xs font-medium rounded-md transition-colors">vs Risk Scoring Vendors</button>
+                <button @click="activeTab = 'governance'"
+                        :class="activeTab === 'governance' ? 'bg-white/10 text-white' : 'text-gray-500 hover:text-gray-300'"
+                        class="px-4 py-2 text-xs font-medium rounded-md transition-colors">vs AI Governance Tools</button>
+            </div>
+        </div>
+
+        <!-- Comparison Tables -->
+        <div class="max-w-4xl mx-auto">
+            <!-- vs Security Rating Platforms -->
+            <div x-show="activeTab === 'rating'" x-transition>
+                <div class="overflow-hidden rounded-xl border border-white/5">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="bg-white/[0.03]">
+                                <th class="text-left px-6 py-4 text-xs font-medium text-gray-500 uppercase tracking-wider">Capability</th>
+                                <th class="text-center px-6 py-4 text-xs font-medium text-gray-500 uppercase tracking-wider">BitSight / SecurityScorecard</th>
+                                <th class="text-center px-6 py-4 text-xs font-medium text-white uppercase tracking-wider">Prismatic</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr><td class="px-6 py-3.5 text-gray-400">Score methodology transparency</td><td class="px-6 py-3.5 text-center text-gray-600">Proprietary, opaque</td><td class="px-6 py-3.5 text-center text-emerald-400 font-medium">Open, auditable</td></tr>
+                            <tr><td class="px-6 py-3.5 text-gray-400">Evidence chain to raw signal</td><td class="px-6 py-3.5 text-center text-gray-600">Partial</td><td class="px-6 py-3.5 text-center text-emerald-400 font-medium">Complete provenance</td></tr>
+                            <tr><td class="px-6 py-3.5 text-gray-400">Behavioral anomaly detection</td><td class="px-6 py-3.5 text-center text-gray-600">No</td><td class="px-6 py-3.5 text-center text-emerald-400 font-medium">KS-test baselines</td></tr>
+                            <tr><td class="px-6 py-3.5 text-gray-400">NIS2 compliance mapping</td><td class="px-6 py-3.5 text-center text-gray-600">Add-on module</td><td class="px-6 py-3.5 text-center text-emerald-400 font-medium">Built-in, article-level</td></tr>
+                            <tr><td class="px-6 py-3.5 text-gray-400">Workspace isolation</td><td class="px-6 py-3.5 text-center text-gray-600">Shared tenant</td><td class="px-6 py-3.5 text-center text-emerald-400 font-medium">Full isolation</td></tr>
+                            <tr><td class="px-6 py-3.5 text-gray-400">Typical ACV</td><td class="px-6 py-3.5 text-center text-gray-600">EUR 80-250K</td><td class="px-6 py-3.5 text-center text-white font-medium">EUR 40-120K</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- vs Risk Scoring Vendors -->
+            <div x-show="activeTab === 'risk'" x-transition>
+                <div class="overflow-hidden rounded-xl border border-white/5">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="bg-white/[0.03]">
+                                <th class="text-left px-6 py-4 text-xs font-medium text-gray-500 uppercase tracking-wider">Capability</th>
+                                <th class="text-center px-6 py-4 text-xs font-medium text-gray-500 uppercase tracking-wider">Black Kite / RiskRecon</th>
+                                <th class="text-center px-6 py-4 text-xs font-medium text-white uppercase tracking-wider">Prismatic</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr><td class="px-6 py-3.5 text-gray-400">Risk quantification methodology</td><td class="px-6 py-3.5 text-center text-gray-600">Aggregated signals</td><td class="px-6 py-3.5 text-center text-emerald-400 font-medium">Structured scoring pipeline</td></tr>
+                            <tr><td class="px-6 py-3.5 text-gray-400">Supplier behavioral monitoring</td><td class="px-6 py-3.5 text-center text-gray-600">Periodic snapshot</td><td class="px-6 py-3.5 text-center text-emerald-400 font-medium">Continuous, drift-aware</td></tr>
+                            <tr><td class="px-6 py-3.5 text-gray-400">Czech/CEE registry integration</td><td class="px-6 py-3.5 text-center text-gray-600">None</td><td class="px-6 py-3.5 text-center text-emerald-400 font-medium">34 Czech + 14 EU sources</td></tr>
+                            <tr><td class="px-6 py-3.5 text-gray-400">Due diligence automation</td><td class="px-6 py-3.5 text-center text-gray-600">Separate product</td><td class="px-6 py-3.5 text-center text-emerald-400 font-medium">Integrated pipeline</td></tr>
+                            <tr><td class="px-6 py-3.5 text-gray-400">Deployment model</td><td class="px-6 py-3.5 text-center text-gray-600">SaaS only</td><td class="px-6 py-3.5 text-center text-emerald-400 font-medium">SaaS, on-prem, air-gapped</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- vs AI Governance Tools -->
+            <div x-show="activeTab === 'governance'" x-transition>
+                <div class="overflow-hidden rounded-xl border border-white/5">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="bg-white/[0.03]">
+                                <th class="text-left px-6 py-4 text-xs font-medium text-gray-500 uppercase tracking-wider">Capability</th>
+                                <th class="text-center px-6 py-4 text-xs font-medium text-gray-500 uppercase tracking-wider">Credo AI / Holistic AI</th>
+                                <th class="text-center px-6 py-4 text-xs font-medium text-white uppercase tracking-wider">Prismatic</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr><td class="px-6 py-3.5 text-gray-400">AI decision drift monitoring</td><td class="px-6 py-3.5 text-center text-gray-600">Model-specific</td><td class="px-6 py-3.5 text-center text-emerald-400 font-medium">Cross-system behavioral</td></tr>
+                            <tr><td class="px-6 py-3.5 text-gray-400">External risk integration</td><td class="px-6 py-3.5 text-center text-gray-600">None</td><td class="px-6 py-3.5 text-center text-emerald-400 font-medium">127 OSINT sources</td></tr>
+                            <tr><td class="px-6 py-3.5 text-gray-400">Epistemic rigor framework</td><td class="px-6 py-3.5 text-center text-gray-600">Best-effort</td><td class="px-6 py-3.5 text-center text-emerald-400 font-medium">Formally verified (Lean4)</td></tr>
+                            <tr><td class="px-6 py-3.5 text-gray-400">Compliance scope</td><td class="px-6 py-3.5 text-center text-gray-600">AI-specific regulations</td><td class="px-6 py-3.5 text-center text-emerald-400 font-medium">AI + cyber + governance</td></tr>
+                            <tr><td class="px-6 py-3.5 text-gray-400">Board-level reporting</td><td class="px-6 py-3.5 text-center text-gray-600">Technical dashboards</td><td class="px-6 py-3.5 text-center text-emerald-400 font-medium">CFO-grade risk outputs</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- BUSINESS OUTCOMES                                             -->
+<!-- ============================================================ -->
+<section class="py-20 lg:py-28 border-t border-white/5" id="outcomes">
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="text-center mb-16">
             <h2 class="text-3xl md:text-4xl font-bold text-white mb-4 tracking-tight">
-                Platform Capabilities
+                Board-level outcomes.
             </h2>
             <p class="text-lg text-gray-400 max-w-2xl mx-auto">
-                Enterprise-grade intelligence, security, and automation across 12 capability domains.
+                Quantified impact across financial, operational, and regulatory dimensions.
             </p>
         </div>
 
-        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            <!-- OSINT -->
-            <a href="{{ config.base_url }}/osint/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
-                <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                    </svg>
-                </div>
-                <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">OSINT Intelligence</h3>
-                <p class="text-sm text-gray-500 mb-3 leading-relaxed">Multi-source intelligence gathering across 27 EU countries. Email OSINT, Google Hacking, breach correlation.</p>
-                <span class="text-xs text-gray-600">121+ sources</span>
-            </a>
-
-            <!-- Security / Perimeter -->
-            <a href="{{ config.base_url }}/capabilities/easm/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
-                <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                    </svg>
-                </div>
-                <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">Prismatic Perimeter</h3>
-                <p class="text-sm text-gray-500 mb-3 leading-relaxed">External Attack Surface Management. Security ratings A-F, asset discovery, vulnerability scanning.</p>
-                <span class="text-xs text-gray-600">EASM MVP</span>
-            </a>
-
-            <!-- M&A -->
-            <a href="{{ config.base_url }}/capabilities/ma-intelligence/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
-                <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                    </svg>
-                </div>
-                <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">M&A Due Diligence</h3>
-                <p class="text-sm text-gray-500 mb-3 leading-relaxed">Comprehensive M&A intelligence. Deal tracking, supplier vetting, ownership graph analysis.</p>
-                <span class="text-xs text-gray-600">28 agents</span>
-            </a>
-
-            <!-- Compliance -->
-            <a href="{{ config.base_url }}/capabilities/compliance/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
-                <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
-                    </svg>
-                </div>
-                <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">Compliance & Governance</h3>
-                <p class="text-sm text-gray-500 mb-3 leading-relaxed">NIS2 Directive, ZKB 264/2025 Sb., GDPR. Automated compliance assessment with evidence trails.</p>
-                <span class="text-xs text-gray-600">EU frameworks</span>
-            </a>
-
-            <!-- Quality -->
-            <a href="{{ config.base_url }}/capabilities/no-mercy/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
-                <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                </div>
-                <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">Quality Assurance</h3>
-                <p class="text-sm text-gray-500 mb-3 leading-relaxed">Autonomous quality monitoring, self-healing, 100/100 score. Zero warnings, zero debt.</p>
-                <span class="text-xs text-gray-600">100/100 score</span>
-            </a>
-
-            <!-- Development -->
-            <a href="{{ config.base_url }}/capabilities/cross-domain-flexibility/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
-                <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
-                    </svg>
-                </div>
-                <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">Development Automation</h3>
-                <p class="text-sm text-gray-500 mb-3 leading-relaxed">Intelligent code generation, refactoring, testing. {{ config.extra.command_count }}+ commands, production-ready from the start.</p>
-                <span class="text-xs text-gray-600">{{ config.extra.command_count }} commands</span>
-            </a>
-
-            <!-- Agent Orchestration -->
-            <a href="{{ config.base_url }}/agents/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
-                <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-                    </svg>
-                </div>
-                <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">Agent Orchestration</h3>
-                <p class="text-sm text-gray-500 mb-3 leading-relaxed">{{ config.extra.agent_count }} autonomous agents across 16 domains. Supreme orchestration, multi-agent coordination.</p>
-                <span class="text-xs text-gray-600">{{ config.extra.agent_count }} agents</span>
-            </a>
-
-            <!-- Architecture -->
-            <a href="{{ config.base_url }}/architecture/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
-                <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                    </svg>
-                </div>
-                <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">Platform Architecture</h3>
-                <p class="text-sm text-gray-500 mb-3 leading-relaxed">OTP umbrella with {{ config.extra.app_count }} apps, compositional supervision, dependency-aware startup, domain isolation.</p>
-                <span class="text-xs text-gray-600">{{ config.extra.app_count }} apps</span>
-            </a>
-
-            <!-- Due Diligence -->
-            <a href="{{ config.base_url }}/dd/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
-                <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                    </svg>
-                </div>
-                <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">Due Diligence Intelligence</h3>
-                <p class="text-sm text-gray-500 mb-3 leading-relaxed">122 OSINT sources, Czech registry integration, graph analysis, triple-check cross-validation.</p>
-                <span class="text-xs text-gray-600">122 sources</span>
-            </a>
-
-            <!-- Epistemic Framework -->
-            <a href="{{ config.base_url }}/capabilities/nabla-axioms/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
-                <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
-                    </svg>
-                </div>
-                <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">Epistemic Framework</h3>
-                <p class="text-sm text-gray-500 mb-3 leading-relaxed">NABLA Infinity with Trinity Gate verification. 7 axioms, 16-level pipeline, contradiction preservation.</p>
-                <span class="text-xs text-gray-600">7 axioms</span>
-            </a>
-
-            <!-- Color Team Security -->
-            <a href="{{ config.base_url }}/teams/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
-                <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
-                    </svg>
-                </div>
-                <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">Color Team Security</h3>
-                <p class="text-sm text-gray-500 mb-3 leading-relaxed">6 adversarial-defensive teams: Red, Blue, Purple, Gray, White, Black. Epistemic security synthesis.</p>
-                <span class="text-xs text-gray-600">20 agents</span>
-            </a>
-
-            <!-- Technologies -->
-            <a href="{{ config.base_url }}/technologies/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
-                <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                    </svg>
-                </div>
-                <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">Technology Stack</h3>
-                <p class="text-sm text-gray-500 mb-3 leading-relaxed">Elixir/OTP, Phoenix LiveView, PostgreSQL, ETS, Meilisearch, KuzuDB, Lean4, Ollama.</p>
-                <span class="text-xs text-gray-600">45 technologies</span>
-            </a>
-        </div>
-
-        <div class="text-center mt-12">
-            <a href="{{ config.base_url }}/agents/" class="inline-flex items-center text-sm text-gray-400 hover:text-white font-medium transition-colors">
-                View all {{ config.extra.agent_count }} agents
-                <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
-                </svg>
-            </a>
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5 max-w-5xl mx-auto">
+            <div class="p-6 bg-white/[0.03] rounded-xl border border-white/5 text-center">
+                <div class="text-3xl font-bold text-emerald-400 tabular-nums mb-2">60-80%</div>
+                <div class="text-sm font-medium text-white mb-1">Faster Risk Assessment</div>
+                <div class="text-xs text-gray-600">vs manual vendor questionnaire process</div>
+            </div>
+            <div class="p-6 bg-white/[0.03] rounded-xl border border-white/5 text-center">
+                <div class="text-3xl font-bold text-blue-400 tabular-nums mb-2">40-60%</div>
+                <div class="text-sm font-medium text-white mb-1">Compliance Cost Reduction</div>
+                <div class="text-xs text-gray-600">automated evidence collection + reporting</div>
+            </div>
+            <div class="p-6 bg-white/[0.03] rounded-xl border border-white/5 text-center">
+                <div class="text-3xl font-bold text-amber-400 tabular-nums mb-2">3-5x</div>
+                <div class="text-sm font-medium text-white mb-1">More Suppliers Monitored</div>
+                <div class="text-xs text-gray-600">continuous vs annual review cycle</div>
+            </div>
+            <div class="p-6 bg-white/[0.03] rounded-xl border border-white/5 text-center">
+                <div class="text-3xl font-bold text-violet-400 tabular-nums mb-2">100%</div>
+                <div class="text-sm font-medium text-white mb-1">Audit Trail Coverage</div>
+                <div class="text-xs text-gray-600">every score traceable to source evidence</div>
+            </div>
         </div>
     </div>
 </section>
 
-<!-- ECOSYSTEM SECTION - Lab, Academy, API -->
+<!-- ============================================================ -->
+<!-- WHO IT IS FOR (ICP)                                           -->
+<!-- ============================================================ -->
+<section class="py-20 lg:py-28 border-t border-white/5" id="icp">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="grid lg:grid-cols-2 gap-16 items-start">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 mb-6 text-xs font-medium tracking-wide text-gray-400 bg-white/5 rounded-full border border-white/10">
+                    Ideal Customer Profile
+                </div>
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-5 tracking-tight">
+                    Built for regulated enterprises<br>managing external risk.
+                </h2>
+                <p class="text-gray-400 mb-8 leading-relaxed">
+                    Prismatic serves organizations where cyber risk has board visibility,
+                    supplier ecosystems create material exposure, and regulatory compliance
+                    requires evidence-based assessment.
+                </p>
+
+                <!-- Trigger Events -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Common Trigger Events</h3>
+                    <div class="flex items-center gap-3 p-3 bg-white/[0.03] rounded-lg border border-white/5">
+                        <div class="w-1.5 h-1.5 rounded-full bg-red-400 flex-shrink-0"></div>
+                        <span class="text-sm text-gray-400">Supplier breach impacting operations</span>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-white/[0.03] rounded-lg border border-white/5">
+                        <div class="w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0"></div>
+                        <span class="text-sm text-gray-400">NIS2 / DORA compliance deadline approaching</span>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-white/[0.03] rounded-lg border border-white/5">
+                        <div class="w-1.5 h-1.5 rounded-full bg-blue-400 flex-shrink-0"></div>
+                        <span class="text-sm text-gray-400">Board requesting quantified cyber risk reporting</span>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-white/[0.03] rounded-lg border border-white/5">
+                        <div class="w-1.5 h-1.5 rounded-full bg-violet-400 flex-shrink-0"></div>
+                        <span class="text-sm text-gray-400">M&A due diligence requiring automated risk assessment</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ICP Details -->
+            <div class="space-y-5">
+                <div class="p-5 bg-white/[0.03] rounded-xl border border-white/5">
+                    <h3 class="text-sm font-semibold text-white mb-3">Company Profile</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between"><span class="text-gray-500">Revenue</span><span class="text-gray-300">EUR 50M - 5B</span></div>
+                        <div class="flex justify-between"><span class="text-gray-500">Employees</span><span class="text-gray-300">500 - 50,000</span></div>
+                        <div class="flex justify-between"><span class="text-gray-500">Suppliers monitored</span><span class="text-gray-300">50 - 5,000+</span></div>
+                        <div class="flex justify-between"><span class="text-gray-500">Regulatory environment</span><span class="text-gray-300">NIS2, DORA, ZKB</span></div>
+                    </div>
+                </div>
+
+                <div class="p-5 bg-white/[0.03] rounded-xl border border-white/5">
+                    <h3 class="text-sm font-semibold text-white mb-3">Industries</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-2.5 py-1 text-xs text-gray-400 bg-white/5 rounded-md">Financial Services</span>
+                        <span class="px-2.5 py-1 text-xs text-gray-400 bg-white/5 rounded-md">Manufacturing</span>
+                        <span class="px-2.5 py-1 text-xs text-gray-400 bg-white/5 rounded-md">Healthcare</span>
+                        <span class="px-2.5 py-1 text-xs text-gray-400 bg-white/5 rounded-md">Critical Infrastructure</span>
+                        <span class="px-2.5 py-1 text-xs text-gray-400 bg-white/5 rounded-md">Public Sector</span>
+                        <span class="px-2.5 py-1 text-xs text-gray-400 bg-white/5 rounded-md">Technology</span>
+                    </div>
+                </div>
+
+                <div class="p-5 bg-white/[0.03] rounded-xl border border-white/5">
+                    <h3 class="text-sm font-semibold text-white mb-3">Budget Holders</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 rounded-full bg-white"></div><span class="text-gray-300">CISO / VP Information Security</span></div>
+                        <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 rounded-full bg-white"></div><span class="text-gray-300">Chief Risk Officer</span></div>
+                        <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 rounded-full bg-white"></div><span class="text-gray-300">VP Procurement / Supply Chain</span></div>
+                        <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 rounded-full bg-white"></div><span class="text-gray-300">CFO (for quantified risk reporting)</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- CATEGORY DEFINITION + ARCHITECTURE SIGNAL                     -->
+<!-- ============================================================ -->
 <section class="py-20 lg:py-28 border-t border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
-        <div class="text-center mb-16">
-            <h2 class="text-3xl md:text-4xl font-bold text-white mb-4 tracking-tight">
-                Ecosystem
-            </h2>
-            <p class="text-lg text-gray-400 max-w-2xl mx-auto">
-                Experiment, learn, and integrate. Three interconnected surfaces for every stage of adoption.
-            </p>
-        </div>
-
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
-            <!-- DD -->
-            <a href="{{ config.base_url }}/dd/" class="group relative p-8 bg-white/[0.02] rounded-2xl border border-white/5 hover:border-white/15 transition-all duration-300">
-                <div class="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center mb-6">
-                    <svg class="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                    </svg>
+        <div class="max-w-3xl mx-auto">
+            <div class="p-8 bg-white/[0.02] rounded-2xl border border-white/5">
+                <div class="inline-flex items-center gap-2 px-3 py-1 mb-6 text-xs font-medium text-gray-400 bg-white/5 rounded-full">
+                    Category Definition
                 </div>
-                <h3 class="text-xl font-bold text-white mb-3">Due Diligence</h3>
-                <p class="text-sm text-gray-400 mb-6 leading-relaxed">
-                    122 OSINT sources, Czech registries, graph analysis, triple-check cross-validation.
+                <h3 class="text-xl font-bold text-white mb-4">
+                    Behavioral Risk Intelligence
+                </h3>
+                <p class="text-gray-400 leading-relaxed mb-6">
+                    Behavioral Risk Intelligence is the practice of continuously quantifying organizational
+                    risk exposure through structured analysis of external signals, supplier behavior patterns,
+                    and regulatory compliance posture. Unlike traditional security ratings that produce static
+                    scores, BRI systems maintain audit-ready evidence chains, detect behavioral drift in
+                    third-party ecosystems, and generate explainable risk outputs suitable for board-level
+                    decision-making and regulatory submission.
                 </p>
-                <div class="flex flex-wrap gap-2 mb-6">
-                    <span class="px-2 py-1 text-xs text-gray-500 bg-white/5 rounded">KYC/AML</span>
-                    <span class="px-2 py-1 text-xs text-gray-500 bg-white/5 rounded">M&A</span>
-                </div>
-                <span class="inline-flex items-center text-xs text-gray-500 group-hover:text-white transition-colors">
-                    Explore DD
-                    <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
-                    </svg>
-                </span>
-            </a>
-
-            <!-- Lab -->
-            <a href="{{ config.base_url }}/lab/" class="group relative p-8 bg-white/[0.02] rounded-2xl border border-white/5 hover:border-white/15 transition-all duration-300">
-                <div class="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center mb-6">
-                    <svg class="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
-                    </svg>
-                </div>
-                <h3 class="text-xl font-bold text-white mb-3">Lab</h3>
-                <p class="text-sm text-gray-400 mb-6 leading-relaxed">
-                    Sandboxed experiments for agent workflows and intelligence pipelines.
+                <p class="text-sm text-gray-500">
+                    Prismatic defines and leads this category by combining external attack surface management,
+                    OSINT-powered due diligence, and AI drift monitoring into a single governance-first platform
+                    with deterministic, evidence-backed scoring.
                 </p>
-                <div class="flex flex-wrap gap-2 mb-6">
-                    <span class="px-2 py-1 text-xs text-gray-500 bg-white/5 rounded">Prototyping</span>
-                    <span class="px-2 py-1 text-xs text-gray-500 bg-white/5 rounded">R&D</span>
-                </div>
-                <span class="inline-flex items-center text-xs text-gray-500 group-hover:text-white transition-colors">
-                    Enter Lab
-                    <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
-                    </svg>
-                </span>
-            </a>
-
-            <!-- Academy -->
-            <a href="{{ config.base_url }}/academy/" class="group relative p-8 bg-white/[0.02] rounded-2xl border border-white/5 hover:border-white/15 transition-all duration-300">
-                <div class="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center mb-6">
-                    <svg class="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                    </svg>
-                </div>
-                <h3 class="text-xl font-bold text-white mb-3">Academy</h3>
-                <p class="text-sm text-gray-400 mb-6 leading-relaxed">
-                    Structured learning paths for agents, AIAD patterns, and architecture.
-                </p>
-                <div class="flex flex-wrap gap-2 mb-6">
-                    <span class="px-2 py-1 text-xs text-gray-500 bg-white/5 rounded">Tutorials</span>
-                    <span class="px-2 py-1 text-xs text-gray-500 bg-white/5 rounded">Guides</span>
-                </div>
-                <span class="inline-flex items-center text-xs text-gray-500 group-hover:text-white transition-colors">
-                    Start Learning
-                    <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
-                    </svg>
-                </span>
-            </a>
-
-            <!-- API -->
-            <a href="{{ config.base_url }}/api/" class="group relative p-8 bg-white/[0.02] rounded-2xl border border-white/5 hover:border-white/15 transition-all duration-300">
-                <div class="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center mb-6">
-                    <svg class="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                    </svg>
-                </div>
-                <h3 class="text-xl font-bold text-white mb-3">API</h3>
-                <p class="text-sm text-gray-400 mb-6 leading-relaxed">
-                    Auto-introspecting REST gateway with OpenAPI 3.0. Zero configuration.
-                </p>
-                <div class="flex flex-wrap gap-2 mb-6">
-                    <span class="px-2 py-1 text-xs text-gray-500 bg-white/5 rounded">OpenAPI 3.0</span>
-                    <span class="px-2 py-1 text-xs text-gray-500 bg-white/5 rounded">REST</span>
-                </div>
-                <span class="inline-flex items-center text-xs text-gray-500 group-hover:text-white transition-colors">
-                    View API Docs
-                    <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
-                    </svg>
-                </span>
-            </a>
-
-            <!-- Blog -->
-            <a href="{{ config.base_url }}/blog/" class="group relative p-8 bg-white/[0.02] rounded-2xl border border-white/5 hover:border-green-500/20 transition-all duration-300">
-                <div class="w-12 h-12 bg-green-500/10 rounded-xl flex items-center justify-center mb-6">
-                    <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
-                    </svg>
-                </div>
-                <h3 class="text-xl font-bold text-white mb-3">Blog</h3>
-                <p class="text-sm text-gray-400 mb-6 leading-relaxed">
-                    Platform updates, engineering deep-dives, intelligence insights, and community news.
-                </p>
-                <div class="flex flex-wrap gap-2 mb-6">
-                    <span class="px-2 py-1 text-xs text-green-500/60 bg-green-500/10 rounded">New</span>
-                    <span class="px-2 py-1 text-xs text-gray-500 bg-white/5 rounded">Articles</span>
-                </div>
-                <span class="inline-flex items-center text-xs text-gray-500 group-hover:text-green-400 transition-colors">
-                    Read Blog
-                    <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
-                    </svg>
-                </span>
-            </a>
-        </div>
-
-        <!-- Cross-links -->
-        <div class="mt-12 p-6 bg-white/[0.02] rounded-xl border border-white/5">
-            <div class="grid md:grid-cols-2 lg:grid-cols-5 gap-6 text-center">
-                <div>
-                    <p class="text-xs text-gray-600 uppercase tracking-wider mb-2">DD &rarr; OSINT</p>
-                    <p class="text-sm text-gray-400">122 sources powering investigations</p>
-                </div>
-                <div>
-                    <p class="text-xs text-gray-600 uppercase tracking-wider mb-2">SDK &rarr; Lab</p>
-                    <p class="text-sm text-gray-400">Build with SDK, test in Lab sandbox</p>
-                </div>
-                <div>
-                    <p class="text-xs text-gray-600 uppercase tracking-wider mb-2">Academy &rarr; SDK</p>
-                    <p class="text-sm text-gray-400">Learn patterns, build with SDK</p>
-                </div>
-                <div>
-                    <p class="text-xs text-gray-600 uppercase tracking-wider mb-2">Lab &rarr; API</p>
-                    <p class="text-sm text-gray-400">Prototype in Lab, deploy via API</p>
-                </div>
-                <div>
-                    <p class="text-xs text-gray-600 uppercase tracking-wider mb-2">Blog &rarr; Academy</p>
-                    <p class="text-sm text-gray-400">Articles feed into learning paths</p>
-                </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- ARCHITECTURE SECTION -->
+<!-- ============================================================ -->
+<!-- TECHNOLOGY SIGNAL (lightweight)                               -->
+<!-- ============================================================ -->
 <section class="py-20 lg:py-28 border-t border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="grid lg:grid-cols-2 gap-16 items-center">
             <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 mb-6 text-xs font-medium tracking-wide text-gray-400 bg-white/5 rounded-full border border-white/10">
-                    Built with Elixir/OTP
-                </div>
                 <h2 class="text-3xl md:text-4xl font-bold text-white mb-5 tracking-tight">
-                    Deterministic Event-Sourced Architecture
+                    Built on fault-tolerant infrastructure.
                 </h2>
                 <p class="text-gray-400 mb-8 leading-relaxed">
-                    Every action is immutable, every state reproducible. Built on BEAM VM for fault tolerance and hot code reloading.
+                    Elixir/OTP runtime provides fault isolation, hot code reloading, and sub-millisecond
+                    process spawning. No single-point-of-failure architecture. Designed for continuous
+                    operation in regulated environments.
                 </p>
 
-                <div class="space-y-3">
-                    <a href="{{ config.base_url }}/architecture/phoenix-liveview/" class="flex items-center gap-4 p-4 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/15 hover:bg-white/[0.05] transition-all">
-                        <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center flex-shrink-0">
-                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                            </svg>
-                        </div>
-                        <div>
-                            <h4 class="text-sm font-semibold text-white">Phoenix LiveView</h4>
-                            <p class="text-xs text-gray-500">Real-time dashboards with server-rendered reactivity</p>
-                        </div>
-                    </a>
-
-                    <a href="{{ config.base_url }}/architecture/postgresql-kuzudb/" class="flex items-center gap-4 p-4 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/15 hover:bg-white/[0.05] transition-all">
-                        <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center flex-shrink-0">
-                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/>
-                            </svg>
-                        </div>
-                        <div>
-                            <h4 class="text-sm font-semibold text-white">PostgreSQL + KuzuDB</h4>
-                            <p class="text-xs text-gray-500">Relational + graph database for complex entity relationships</p>
-                        </div>
-                    </a>
-
-                    <a href="{{ config.base_url }}/architecture/ollama/" class="flex items-center gap-4 p-4 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/15 hover:bg-white/[0.05] transition-all">
-                        <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center flex-shrink-0">
-                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
-                            </svg>
-                        </div>
-                        <div>
-                            <h4 class="text-sm font-semibold text-white">Local AI (Ollama)</h4>
-                            <p class="text-xs text-gray-500">Air-gapped LLM inference with qwen3-coder, deepseek</p>
-                        </div>
-                    </a>
-                </div>
-
-                <div class="mt-6">
-                    <a href="{{ config.base_url }}/architecture/" class="inline-flex items-center text-sm text-gray-400 hover:text-white font-medium transition-colors">
-                        Explore full architecture
-                        <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
-                        </svg>
-                    </a>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="p-4 bg-white/[0.03] rounded-lg border border-white/5">
+                        <div class="text-xs text-gray-500 mb-1">Runtime</div>
+                        <div class="text-sm font-medium text-white">BEAM VM (Erlang/OTP)</div>
+                    </div>
+                    <div class="p-4 bg-white/[0.03] rounded-lg border border-white/5">
+                        <div class="text-xs text-gray-500 mb-1">Storage</div>
+                        <div class="text-sm font-medium text-white">PostgreSQL + KuzuDB</div>
+                    </div>
+                    <div class="p-4 bg-white/[0.03] rounded-lg border border-white/5">
+                        <div class="text-xs text-gray-500 mb-1">Deployment</div>
+                        <div class="text-sm font-medium text-white">SaaS, On-Prem, Air-Gap</div>
+                    </div>
+                    <div class="p-4 bg-white/[0.03] rounded-lg border border-white/5">
+                        <div class="text-xs text-gray-500 mb-1">AI Inference</div>
+                        <div class="text-sm font-medium text-white">Local (Ollama) or Cloud</div>
+                    </div>
                 </div>
             </div>
 
             <!-- Terminal -->
             <div class="relative">
-                <div class="relative bg-gray-900 rounded-2xl p-5 border border-white/10">
+                <div class="bg-gray-900 rounded-2xl p-5 border border-white/10">
                     <div class="flex items-center gap-2 mb-4 pb-3 border-b border-white/5">
                         <div class="w-2 h-2 rounded-full bg-gray-600"></div>
                         <div class="w-2 h-2 rounded-full bg-gray-600"></div>
                         <div class="w-2 h-2 rounded-full bg-gray-600"></div>
-                        <span class="ml-2 text-xs text-gray-600 font-mono">iex -S mix</span>
+                        <span class="ml-2 text-xs text-gray-600 font-mono">prismatic risk-engine</span>
                     </div>
                     <div class="font-mono text-xs space-y-1.5 leading-relaxed">
-                        <div class="text-gray-600">iex(1)&gt; <span class="text-gray-300">Prismatic.Perimeter.discover("target.com")</span></div>
-                        <div class="text-gray-500 pl-4">{:ok, %{</div>
-                        <div class="text-gray-400 pl-8">domains: 47,</div>
-                        <div class="text-gray-400 pl-8">subdomains: 312,</div>
-                        <div class="text-gray-400 pl-8">certificates: 89,</div>
-                        <div class="text-gray-400 pl-8">security_rating: :A,</div>
-                        <div class="text-gray-400 pl-8">nis2_compliant: true</div>
-                        <div class="text-gray-500 pl-4">}}</div>
-                        <div class="text-gray-600 animate-pulse">iex(2)&gt; <span class="text-gray-400">|</span></div>
+                        <div class="text-gray-600">$ <span class="text-gray-300">prismatic assess --target acme-corp.com</span></div>
+                        <div class="text-gray-500 mt-2">[1/4] Scanning external attack surface...</div>
+                        <div class="text-gray-500">[2/4] Querying 127 intelligence sources...</div>
+                        <div class="text-gray-500">[3/4] Running behavioral anomaly detection...</div>
+                        <div class="text-gray-500">[4/4] Generating compliance report...</div>
+                        <div class="text-gray-400 mt-2">Assessment Complete:</div>
+                        <div class="text-emerald-400 pl-2">Security Rating: <span class="font-bold">A (847/900)</span></div>
+                        <div class="text-blue-400 pl-2">NIS2 Compliance: <span class="font-bold">94.2%</span></div>
+                        <div class="text-amber-400 pl-2">Anomalies Found: <span class="font-bold">2 (low severity)</span></div>
+                        <div class="text-gray-400 pl-2">Evidence Items: <span class="font-bold">1,247</span></div>
+                        <div class="text-gray-400 pl-2">Report: <span class="text-cyan-400">./reports/acme-corp-2026-02.pdf</span></div>
+                        <div class="text-gray-600 mt-2 animate-pulse">$ <span class="text-gray-400">|</span></div>
                     </div>
                 </div>
             </div>
@@ -758,127 +697,80 @@
     </div>
 </section>
 
-<!-- COLOR TEAMS SECTION -->
-<section class="py-20 lg:py-28 border-t border-white/5">
-    <div class="max-w-screen-xl px-4 mx-auto">
-        <div class="mb-12">
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 mb-6 text-xs font-medium tracking-wide text-gray-400 bg-white/5 rounded-full border border-white/10">
-                Security Operations
-            </div>
-            <h2 class="text-3xl md:text-4xl font-bold text-white mb-4 tracking-tight">
-                Color-Team Adversarial Security
-            </h2>
-            <p class="text-lg text-gray-400 max-w-2xl mx-auto">
-                20 specialized agents across 6 color teams. Epistemic security through adversarial-defensive synthesis.
-            </p>
-        </div>
-
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
-            <a href="{{ config.base_url }}/teams/gray/" class="p-5 bg-white/[0.03] rounded-xl border-l-2 border-gray-500 hover:bg-white/[0.05] transition-colors">
-                <h3 class="text-sm font-semibold text-white mb-1.5">Gray Team</h3>
-                <p class="text-xs text-gray-500">Boundary exploration, edge case discovery, affordance drift detection</p>
-            </a>
-            <a href="{{ config.base_url }}/teams/red/" class="p-5 bg-white/[0.03] rounded-xl border-l-2 border-gray-400 hover:bg-white/[0.05] transition-colors">
-                <h3 class="text-sm font-semibold text-white mb-1.5">Red Team</h3>
-                <p class="text-xs text-gray-500">Adversarial simulation, epistemic attacks, threat modeling</p>
-            </a>
-            <a href="{{ config.base_url }}/teams/blue/" class="p-5 bg-white/[0.03] rounded-xl border-l-2 border-gray-400 hover:bg-white/[0.05] transition-colors">
-                <h3 class="text-sm font-semibold text-white mb-1.5">Blue Team</h3>
-                <p class="text-xs text-gray-500">Defensive posture, signal aggregation, drift detection</p>
-            </a>
-            <a href="{{ config.base_url }}/teams/purple/" class="p-5 bg-white/[0.03] rounded-xl border-l-2 border-gray-400 hover:bg-white/[0.05] transition-colors">
-                <h3 class="text-sm font-semibold text-white mb-1.5">Purple Team</h3>
-                <p class="text-xs text-gray-500">Synthesis & closure, Red-Blue loop coordination</p>
-            </a>
-            <a href="{{ config.base_url }}/teams/white/" class="p-5 bg-white/[0.03] rounded-xl border-l-2 border-gray-300 hover:bg-white/[0.05] transition-colors">
-                <h3 class="text-sm font-semibold text-white mb-1.5">White Team</h3>
-                <p class="text-xs text-gray-500">Constructive verification, formal proofs, Lean4 validation</p>
-            </a>
-            <a href="{{ config.base_url }}/teams/black/" class="p-5 bg-white/[0.02] rounded-xl border-l-2 border-gray-700 hover:bg-white/[0.04] transition-colors">
-                <h3 class="text-sm font-semibold text-white mb-1.5">Black Team</h3>
-                <p class="text-xs text-gray-500">Theoretical threat modeling, abstract risk assessment (ISOLATED)</p>
-            </a>
-        </div>
-
-        <div class="text-center mt-8">
-            <a href="{{ config.base_url }}/teams/" class="inline-flex items-center text-sm text-gray-400 hover:text-white font-medium transition-colors">
-                View all color teams
-                <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
-                </svg>
-            </a>
-        </div>
-    </div>
-</section>
-
-<!-- DOCTRINE SECTION -->
-<section class="py-20 lg:py-28 border-t border-white/5">
-    <div class="max-w-screen-xl px-4 mx-auto text-center">
-        <h2 class="text-4xl md:text-5xl font-bold text-white mb-5 tracking-tight">
-            <a href="{{ config.base_url }}/capabilities/no-mercy/" class="hover:text-gray-300 transition-colors">NO MERCY</a>. <a href="{{ config.base_url }}/capabilities/no-doubts/" class="text-gray-400 hover:text-gray-300 transition-colors">NO DOUBTS.</a>
-        </h2>
-        <p class="text-lg text-gray-500 max-w-xl mx-auto mb-12">
-            Universal doctrine. Zero tolerance for incomplete implementations.
-        </p>
-
-        <div class="grid md:grid-cols-2 gap-4 max-w-3xl mx-auto">
-            <a href="{{ config.base_url }}/capabilities/no-mercy/" class="p-6 bg-white/[0.03] rounded-xl border border-white/5 text-left hover:border-white/15 transition-colors">
-                <h3 class="text-lg font-bold text-white mb-3">NO MERCY</h3>
-                <ul class="space-y-2 text-sm text-gray-500">
-                    <li class="flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-white flex-shrink-0"></span>Zero incomplete implementations</li>
-                    <li class="flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-white flex-shrink-0"></span>Zero stubs, mocks, or TODOs</li>
-                    <li class="flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-white flex-shrink-0"></span>100% test coverage mandatory</li>
-                    <li class="flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-white flex-shrink-0"></span>Zero warnings in production</li>
-                </ul>
-            </a>
-
-            <a href="{{ config.base_url }}/capabilities/no-doubts/" class="p-6 bg-white/[0.03] rounded-xl border border-white/5 text-left hover:border-white/15 transition-colors">
-                <h3 class="text-lg font-bold text-white mb-3">NO DOUBTS</h3>
-                <ul class="space-y-2 text-sm text-gray-500">
-                    <li class="flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-white flex-shrink-0"></span>Full investigation before action</li>
-                    <li class="flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-white flex-shrink-0"></span>Decisive execution with commitment</li>
-                    <li class="flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-white flex-shrink-0"></span>Evidence-backed claims only</li>
-                    <li class="flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-white flex-shrink-0"></span>Verified results, no assumptions</li>
-                </ul>
-            </a>
-        </div>
-    </div>
-</section>
-
-<!-- CTA SECTION -->
+<!-- ============================================================ -->
+<!-- CTA: ENTRY WEDGE                                              -->
+<!-- ============================================================ -->
 <section class="py-20 lg:py-28 border-t border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            <!-- Developer CTA -->
-            <div class="p-8 bg-white/[0.03] rounded-2xl border border-white/5 hover:border-blue-500/20 transition-colors">
-                <div class="inline-flex items-center gap-2 px-3 py-1 mb-6 text-xs font-medium text-blue-400 bg-blue-500/10 rounded-full">
-                    For Developers
+            <!-- Enterprise CTA -->
+            <div class="p-8 bg-white/[0.03] rounded-2xl border border-white/5 hover:border-emerald-500/20 transition-colors">
+                <div class="inline-flex items-center gap-2 px-3 py-1 mb-6 text-xs font-medium text-emerald-400 bg-emerald-500/10 rounded-full">
+                    Start Here
                 </div>
-                <h3 class="text-2xl font-bold text-white mb-3">Start Building</h3>
-                <p class="text-sm text-gray-400 mb-6 leading-relaxed">
-                    Free SDK, plugin kit, and UI components. MIT licensed. Ship intelligence features in minutes.
+                <h3 class="text-2xl font-bold text-white mb-3">External Risk Assessment</h3>
+                <p class="text-sm text-gray-400 mb-4 leading-relaxed">
+                    Smallest viable entry: score your external attack surface and top 20 suppliers.
+                    Audit-ready report delivered in 48 hours. No integration required.
                 </p>
-                <a href="{{ config.base_url }}/developers/"
-                    class="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-gray-950 rounded-lg bg-white hover:bg-gray-100 transition-all">
-                    Get Started Free
+                <ul class="space-y-2 mb-6">
+                    <li class="flex items-center gap-2 text-sm text-gray-500">
+                        <svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        Attack surface discovery
+                    </li>
+                    <li class="flex items-center gap-2 text-sm text-gray-500">
+                        <svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        Security rating (A-F) with evidence
+                    </li>
+                    <li class="flex items-center gap-2 text-sm text-gray-500">
+                        <svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        NIS2 gap analysis
+                    </li>
+                    <li class="flex items-center gap-2 text-sm text-gray-500">
+                        <svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        Board-ready PDF report
+                    </li>
+                </ul>
+                <a href="/executive/"
+                    class="inline-flex items-center justify-center w-full px-6 py-3 text-sm font-semibold text-gray-950 rounded-lg bg-white hover:bg-gray-100 transition-all">
+                    Request Assessment
                     <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
                     </svg>
                 </a>
             </div>
 
-            <!-- Enterprise CTA -->
-            <div class="p-8 bg-white/[0.03] rounded-2xl border border-white/5 hover:border-purple-500/20 transition-colors">
-                <div class="inline-flex items-center gap-2 px-3 py-1 mb-6 text-xs font-medium text-purple-400 bg-purple-500/10 rounded-full">
-                    For Enterprises
+            <!-- Platform CTA -->
+            <div class="p-8 bg-white/[0.03] rounded-2xl border border-white/5 hover:border-blue-500/20 transition-colors">
+                <div class="inline-flex items-center gap-2 px-3 py-1 mb-6 text-xs font-medium text-blue-400 bg-blue-500/10 rounded-full">
+                    Full Platform
                 </div>
-                <h3 class="text-2xl font-bold text-white mb-3">Enterprise Platform</h3>
-                <p class="text-sm text-gray-400 mb-6 leading-relaxed">
-                    SLA guarantees, NIS2 compliance, managed infrastructure. Reduce due diligence time by 90%.
+                <h3 class="text-2xl font-bold text-white mb-3">Continuous Risk Intelligence</h3>
+                <p class="text-sm text-gray-400 mb-4 leading-relaxed">
+                    Full platform deployment: continuous monitoring, supplier ecosystem scoring,
+                    behavioral anomaly detection, and automated compliance reporting.
                 </p>
-                <a href="{{ config.base_url }}/executive/"
-                    class="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-gray-300 border border-white/10 rounded-lg hover:bg-white/5 hover:text-white transition-all">
-                    Learn More
+                <ul class="space-y-2 mb-6">
+                    <li class="flex items-center gap-2 text-sm text-gray-500">
+                        <svg class="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        Unlimited supplier monitoring
+                    </li>
+                    <li class="flex items-center gap-2 text-sm text-gray-500">
+                        <svg class="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        Real-time drift detection
+                    </li>
+                    <li class="flex items-center gap-2 text-sm text-gray-500">
+                        <svg class="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        Due diligence automation
+                    </li>
+                    <li class="flex items-center gap-2 text-sm text-gray-500">
+                        <svg class="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        API access + workspace isolation
+                    </li>
+                </ul>
+                <a href="/executive/roi-calculator/"
+                    class="inline-flex items-center justify-center w-full px-6 py-3 text-sm font-semibold text-gray-300 border border-white/10 rounded-lg hover:bg-white/5 hover:text-white transition-all">
+                    Calculate ROI
                     <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
                     </svg>
@@ -886,21 +778,163 @@
             </div>
         </div>
 
+        <!-- Bottom links -->
         <div class="mt-12 flex flex-wrap justify-center gap-6 text-gray-600 text-xs uppercase tracking-wider">
-            <a href="{{ config.base_url }}/dd/" class="hover:text-gray-400 transition-colors">Due Diligence</a>
+            <a href="/executive/" class="hover:text-gray-400 transition-colors">Executive Overview</a>
             <span class="text-gray-800">|</span>
-            <a href="{{ config.base_url }}/osint/" class="hover:text-gray-400 transition-colors">OSINT</a>
+            <a href="/executive/competitive-analysis/" class="hover:text-gray-400 transition-colors">Competitive Analysis</a>
             <span class="text-gray-800">|</span>
-            <a href="{{ config.base_url }}/api/" class="hover:text-gray-400 transition-colors">API</a>
+            <a href="/executive/case-studies/" class="hover:text-gray-400 transition-colors">Case Studies</a>
             <span class="text-gray-800">|</span>
-            <a href="{{ config.base_url }}/agents/" class="hover:text-gray-400 transition-colors">{{ config.extra.agent_count }} Agents</a>
+            <a href="/executive/compliance-automation/" class="hover:text-gray-400 transition-colors">Compliance</a>
             <span class="text-gray-800">|</span>
-            <a href="{{ config.base_url }}/teams/" class="hover:text-gray-400 transition-colors">6 Color Teams</a>
+            <a href="/developers/" class="hover:text-gray-400 transition-colors">Developers</a>
             <span class="text-gray-800">|</span>
-            <a href="{{ config.base_url }}/architecture/" class="hover:text-gray-400 transition-colors">Architecture</a>
-            <span class="text-gray-800">|</span>
-            <a href="{{ config.base_url }}/blog/" class="hover:text-gray-400 transition-colors">Blog</a>
+            <a href="/architecture/" class="hover:text-gray-400 transition-colors">Architecture</a>
         </div>
     </div>
 </section>
+
+<!-- ============================================================ -->
+<!-- Alpine.js + Chart.js Components                               -->
+<!-- ============================================================ -->
+<script>
+document.addEventListener('alpine:init', () => {
+    // Risk Gauge Component (Hero)
+    Alpine.data('riskGauge', () => ({
+        score: 0,
+        targetScore: 847,
+        grade: 'A',
+        gradeLabel: 'Low Risk',
+        scoreColor: 'text-emerald-400',
+        gradeClass: 'bg-emerald-500/10 text-emerald-400',
+        dimensions: [
+            { name: 'Network Security', value: 0, target: 92, color: 'bg-emerald-500', textColor: 'text-emerald-400' },
+            { name: 'DNS Health', value: 0, target: 88, color: 'bg-emerald-500', textColor: 'text-emerald-400' },
+            { name: 'Certificate Mgmt', value: 0, target: 95, color: 'bg-emerald-500', textColor: 'text-emerald-400' },
+            { name: 'Application Security', value: 0, target: 78, color: 'bg-blue-500', textColor: 'text-blue-400' },
+            { name: 'Patching Cadence', value: 0, target: 84, color: 'bg-blue-500', textColor: 'text-blue-400' },
+            { name: 'Endpoint Protection', value: 0, target: 91, color: 'bg-emerald-500', textColor: 'text-emerald-400' },
+            { name: 'Email Security', value: 0, target: 86, color: 'bg-blue-500', textColor: 'text-blue-400' },
+            { name: 'Reputation', value: 0, target: 94, color: 'bg-emerald-500', textColor: 'text-emerald-400' }
+        ],
+        animate() {
+            let current = 0;
+            const step = () => {
+                if (current <= this.targetScore) {
+                    this.score = current;
+                    current += 7;
+                    requestAnimationFrame(step);
+                } else {
+                    this.score = this.targetScore;
+                }
+            };
+            setTimeout(step, 400);
+            this.dimensions.forEach((dim, i) => {
+                setTimeout(() => { dim.value = dim.target; }, 600 + i * 100);
+            });
+        }
+    }));
+
+    // Counter Animation Component (Stats Bar)
+    Alpine.data('counterAnimation', () => ({
+        counters: { sources: 0, signals: 0, latency: 0 },
+        startCounting() {
+            this.animateCounter('sources', 127, 40);
+            this.animateCounter('signals', 850, 30);
+            this.animateCounter('latency', 250, 35);
+        },
+        animateCounter(key, target, duration) {
+            let current = 0;
+            const step = target / (duration);
+            const timer = setInterval(() => {
+                current += step;
+                if (current >= target) {
+                    this.counters[key] = target;
+                    clearInterval(timer);
+                } else {
+                    this.counters[key] = Math.floor(current);
+                }
+            }, 16);
+        }
+    }));
+
+    // Risk Radar Chart Component
+    Alpine.data('riskRadar', () => ({
+        view: 'radar',
+        chart: null,
+        labels: ['Network', 'DNS', 'Certs', 'App Sec', 'Patching', 'Endpoint', 'Email', 'Reputation'],
+        data: [92, 88, 95, 78, 84, 91, 86, 94],
+        initChart() {
+            this.$nextTick(() => {
+                const ctx = document.getElementById('riskChart');
+                if (!ctx || typeof Chart === 'undefined') return;
+                this.chart = new Chart(ctx, this.getRadarConfig());
+            });
+        },
+        switchView(v) {
+            this.view = v;
+            if (this.chart) this.chart.destroy();
+            this.$nextTick(() => {
+                const ctx = document.getElementById('riskChart');
+                if (!ctx) return;
+                this.chart = new Chart(ctx, v === 'radar' ? this.getRadarConfig() : this.getBarConfig());
+            });
+        },
+        getRadarConfig() {
+            return {
+                type: 'radar',
+                data: {
+                    labels: this.labels,
+                    datasets: [{
+                        data: this.data,
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        borderColor: 'rgba(16, 185, 129, 0.6)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(16, 185, 129, 0.8)',
+                        pointRadius: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        r: {
+                            beginAtZero: true, max: 100, min: 0,
+                            ticks: { stepSize: 25, color: 'rgba(255,255,255,0.15)', backdropColor: 'transparent', font: { size: 9 } },
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            angleLines: { color: 'rgba(255,255,255,0.05)' },
+                            pointLabels: { color: 'rgba(255,255,255,0.4)', font: { size: 10 } }
+                        }
+                    }
+                }
+            };
+        },
+        getBarConfig() {
+            return {
+                type: 'bar',
+                data: {
+                    labels: this.labels,
+                    datasets: [{
+                        data: this.data,
+                        backgroundColor: this.data.map(v => v >= 90 ? 'rgba(16, 185, 129, 0.6)' : v >= 80 ? 'rgba(59, 130, 246, 0.6)' : 'rgba(245, 158, 11, 0.6)'),
+                        borderRadius: 4, barPercentage: 0.6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { min: 0, max: 100, grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: 'rgba(255,255,255,0.3)', font: { size: 10 } } },
+                        y: { grid: { display: false }, ticks: { color: 'rgba(255,255,255,0.4)', font: { size: 10 } } }
+                    }
+                }
+            };
+        }
+    }));
+});
+</script>
 {% endblock content %}

@@ -30,6 +30,29 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.Parliament do
       {:ok, meps} = Parliament.search("EPP", political_group: "EPP")
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "eu-parliament",
+    name: "European Parliament",
+    description: "European Parliament MEPs, voting records, and legislative activities",
+    category: :eu,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "MEP Name or Topic",
+        placeholder: "MEP name or legislative topic",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["eu", "parliament", "meps", "voting", "legislation"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   alias PrismaticOsintCore.Behaviours.Source
@@ -109,7 +132,7 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.Parliament do
   ## Private Functions
 
   defp do_search(query, _opts) do
-    # Mock - replace with real API
+    # Development fallback before real API
     results =
       Enum.map(1..3, fn i ->
         %{

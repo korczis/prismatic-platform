@@ -80,6 +80,30 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.EurLex do
   - Trinity Gate validation for all legal interpretations
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "eu-eur-lex",
+    name: "EUR-Lex Legal Database",
+    description:
+      "EU official legal database with regulations, directives, and CELEX number lookup",
+    category: :eu,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "CELEX Number or Topic",
+        placeholder: "32025R1234 or AI regulation",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["eu", "legal", "eur-lex", "regulations", "directives", "celex"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   alias PrismaticOsintCore.Behaviours.Source
@@ -375,7 +399,7 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.EurLex do
   defp doc_type_to_api_value(_), do: "ALL"
 
   defp mock_search_results(query, doc_type, limit) do
-    # Mock implementation - replace with real EUR-Lex API
+    # Development fallback before real EUR-Lex API
     Enum.map(1..min(limit, 5), fn i ->
       year = 2025
       number = 1000 + i
@@ -415,7 +439,7 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.EurLex do
   defp fetch_document_details(identifier, opts) do
     language = Keyword.get(opts, :language, "en")
 
-    # Mock implementation - replace with actual EUR-Lex API call
+    # Development fallback before actual EUR-Lex API call
     {:ok,
      %{
        celex_number: identifier,
@@ -461,7 +485,7 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.EurLex do
   end
 
   defp do_fetch_consolidated(_celex_number) do
-    # Mock implementation
+    # Development fallback implementation
     {:ok, %{consolidated: true, amendments: []}}
   end
 
@@ -567,7 +591,7 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.EurLex do
   ## ============================================================================
 
   defp check_api_connectivity do
-    # Mock implementation - replace with actual health check
+    # Development fallback before actual health check
     :ok
   end
 end

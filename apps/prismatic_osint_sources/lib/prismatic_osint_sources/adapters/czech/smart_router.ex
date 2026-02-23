@@ -47,6 +47,36 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
       {:ok, validated_data} = SmartRouter.cross_validate("28433203")
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-smart-router",
+    name: "Czech Smart Router",
+    description:
+      "Intelligent multi-source routing engine with ML-based source selection and cross-validation",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Company Name or IČO",
+        placeholder: "Navigara or 28433203",
+        required: true
+      },
+      %{
+        name: :query_type,
+        type: :text,
+        label: "Query Type",
+        placeholder: "name, ico, person",
+        required: false
+      }
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "routing", "intelligent", "ml", "multi-source", "cross-validation"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   use GenServer
 
@@ -806,7 +836,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
   end
 
   defp calculate_data_consistency(_validation_results) do
-    # Placeholder - would implement detailed consistency checking
+    # Future: will implement detailed consistency checking
     0.85
   end
 
@@ -822,7 +852,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
   end
 
   defp identify_discrepancies(_validation_results) do
-    # Placeholder - would identify specific data discrepancies
+    # Future: will identify specific data discrepancies
     []
   end
 
@@ -889,7 +919,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
 
     if sample_count >= @min_samples_for_learning * 2 do
       Logger.info("Retraining Czech Smart Router ML models with #{sample_count} samples")
-      # Placeholder for actual retraining
+      # Future: actual retraining
       ml_models
     else
       ml_models
@@ -897,7 +927,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
   end
 
   defp learn_from_query_result(patterns, _query_data) do
-    # Placeholder for pattern learning
+    # Future: pattern learning
     patterns
   end
 

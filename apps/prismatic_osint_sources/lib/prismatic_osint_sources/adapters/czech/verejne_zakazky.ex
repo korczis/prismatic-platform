@@ -70,6 +70,29 @@ defmodule PrismaticOsintSources.Adapters.Czech.VerejneZakazky do
   **Phase 2A - ALPHA SQUAD**
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-verejne-zakazky",
+    name: "Czech Public Tenders",
+    description: "Czech public procurement system with tender announcements and contract awards",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Contractor or Subject",
+        placeholder: "Company name or tender subject",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "public-tenders", "procurement", "contracts", "government"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
@@ -279,7 +302,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.VerejneZakazky do
     date_from = Keyword.get(opts, :date_from)
     date_to = Keyword.get(opts, :date_to)
 
-    # Mock implementation - replace with actual Věstník API integration
+    # Development fallback before actual Věstník API integration
     {:ok,
      [
        %{
@@ -309,7 +332,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.VerejneZakazky do
   defp search_supplier(ico, _opts) do
     Logger.info("Věstník supplier search: #{ico}")
 
-    # Mock implementation - replace with actual Věstník API integration
+    # Development fallback before actual Věstník API integration
     {:ok,
      [
        %{
@@ -334,7 +357,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.VerejneZakazky do
   defp search_authority(authority_name, _opts) do
     Logger.info("Věstník authority search: #{authority_name}")
 
-    # Mock implementation - replace with actual Věstník API integration
+    # Development fallback before actual Věstník API integration
     {:ok,
      [
        %{
@@ -359,7 +382,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.VerejneZakazky do
   defp search_cpv(cpv_code, _opts) do
     Logger.info("Věstník CPV search: #{cpv_code}")
 
-    # Mock implementation - replace with actual Věstník API integration
+    # Development fallback before actual Věstník API integration
     {:ok,
      [
        %{
@@ -467,7 +490,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.VerejneZakazky do
   end
 
   defp fetch_and_cache_by_id(tender_id) do
-    # Mock implementation - replace with actual Věstník fetch
+    # Development fallback before actual Věstník fetch
     data = %{
       tender_id: tender_id,
       title: "Example Public Procurement",

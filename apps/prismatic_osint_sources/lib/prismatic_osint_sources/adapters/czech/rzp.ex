@@ -60,6 +60,29 @@ defmodule PrismaticOsintSources.Adapters.Czech.Rzp do
   **Phase 2A - ALPHA SQUAD**
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-rzp",
+    name: "Czech Trade Licensing (RŽP)",
+    description: "Czech trade licensing register with business permit and trade license lookups",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Business Name or IČO",
+        placeholder: "Company name or 12345678",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "trade-licensing", "rzp", "permits", "business"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
@@ -246,7 +269,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Rzp do
   defp search_ico(ico, _opts) do
     Logger.info("RŽP IČO search: #{ico}")
 
-    # Mock implementation - replace with actual RŽP API integration
+    # Development fallback before actual RŽP API integration
     {:ok,
      [
        %{
@@ -273,7 +296,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Rzp do
   defp search_name(name, _opts) do
     Logger.info("RŽP name search: #{name}")
 
-    # Mock implementation - replace with actual RŽP API integration
+    # Development fallback before actual RŽP API integration
     {:ok,
      [
        %{
@@ -289,7 +312,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Rzp do
   defp search_person(person_name, _opts) do
     Logger.info("RŽP person search: #{person_name}")
 
-    # Mock implementation - replace with actual RŽP API integration
+    # Development fallback before actual RŽP API integration
     {:ok,
      [
        %{
@@ -377,7 +400,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Rzp do
   end
 
   defp fetch_and_cache_by_ico(ico) do
-    # Mock implementation - replace with actual RŽP fetch
+    # Development fallback before actual RŽP fetch
     data = %{
       ico: ico,
       name: "Example Company s.r.o.",

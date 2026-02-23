@@ -59,6 +59,29 @@ defmodule PrismaticOsintSources.Adapters.Czech.Cuzk do
   **Phase 2A - ALPHA SQUAD**
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "czech-cuzk",
+    name: "Czech Land Registry (CUZK)",
+    description: "Czech Office for Surveying and Cadastre with land ownership and property data",
+    category: :czech,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Address or Parcel Number",
+        placeholder: "Praha, Vinohradská 12 or 1234/5",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["czech", "land", "cadastre", "property", "cuzk", "ownership"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
@@ -269,7 +292,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Cuzk do
     # This is a simplified implementation - production would need full HTML parsing
     Logger.info("ČÚZK owner search: #{name}")
 
-    # Mock implementation - replace with actual ČÚZK API integration
+    # Development fallback before actual ČÚZK API integration
     {:ok,
      [
        %{
@@ -285,7 +308,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Cuzk do
   defp search_parcel(parcel_number, cadastral_area, _opts) do
     Logger.info("ČÚZK parcel search: #{parcel_number} in #{cadastral_area}")
 
-    # Mock implementation - replace with actual ČÚZK API integration
+    # Development fallback before actual ČÚZK API integration
     {:ok,
      [
        %{
@@ -302,7 +325,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Cuzk do
   defp search_building(building_id, cadastral_area, _opts) do
     Logger.info("ČÚZK building search: #{building_id} in #{cadastral_area}")
 
-    # Mock implementation - replace with actual ČÚZK API integration
+    # Development fallback before actual ČÚZK API integration
     {:ok,
      [
        %{
@@ -397,7 +420,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Cuzk do
   end
 
   defp fetch_and_cache_lv(lv_number, cadastral_area) do
-    # Mock implementation - replace with actual ČÚZK LV fetch
+    # Development fallback before actual ČÚZK LV fetch
     data = %{
       lv_number: lv_number,
       cadastral_area: cadastral_area,

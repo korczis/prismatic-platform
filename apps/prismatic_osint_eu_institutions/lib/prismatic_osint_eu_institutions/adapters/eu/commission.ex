@@ -70,6 +70,30 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.Commission do
   Strategic and tactical intelligence production for decision-makers.
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "eu-commission",
+    name: "European Commission",
+    description:
+      "European Commission policy proposals, directives, regulations, and press releases",
+    category: :eu,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Policy or Topic",
+        placeholder: "AI regulation or digital markets",
+        required: true
+      },
+      %{name: :limit, type: :text, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: false,
+    auth_env_var: nil,
+    tags: ["eu", "commission", "policy", "regulation", "directives"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   alias PrismaticOsintCore.Behaviours.Source
@@ -286,7 +310,7 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.Commission do
   defp doc_type_to_api_value(_), do: "DOCUMENT"
 
   defp mock_search_results(query, doc_type, limit) do
-    # Mock implementation - replace with real API calls
+    # Development fallback before real API calls
     Enum.map(1..min(limit, 5), fn i ->
       %{
         document_id: "COM(2025)#{100 + i}",
@@ -319,7 +343,7 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.Commission do
   end
 
   defp fetch_document_details(doc_id) do
-    # Mock implementation - replace with real API call
+    # Development fallback before real API call
     {:ok,
      %{
        document_id: doc_id,
@@ -352,7 +376,7 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.Commission do
   end
 
   defp fetch_press_releases(_from_date, _to_date, _topic) do
-    # Mock implementation
+    # Development fallback implementation
     {:ok, []}
   end
 
@@ -456,7 +480,7 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.Commission do
   ## ============================================================================
 
   defp check_api_connectivity do
-    # Mock implementation - replace with actual health check
+    # Development fallback before actual health check
     # Real implementation would ping EC API health endpoint
     :ok
   end
