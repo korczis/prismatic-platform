@@ -451,10 +451,26 @@ defmodule PrismaticAcademy.Topics.DistributionDriftDetection do
         title: "Drift Detection Mastery",
         type: "rubric",
         criteria: [
-          %{aspect: "psi_understanding", weight: 0.25, levels: ["novice", "proficient", "expert"]},
-          %{aspect: "divergence_metrics", weight: 0.25, levels: ["novice", "proficient", "expert"]},
-          %{aspect: "temporal_monitoring", weight: 0.25, levels: ["novice", "proficient", "expert"]},
-          %{aspect: "production_readiness", weight: 0.25, levels: ["novice", "proficient", "expert"]}
+          %{
+            aspect: "psi_understanding",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          },
+          %{
+            aspect: "divergence_metrics",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          },
+          %{
+            aspect: "temporal_monitoring",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          },
+          %{
+            aspect: "production_readiness",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          }
         ]
       }
     ]

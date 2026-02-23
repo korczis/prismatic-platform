@@ -427,9 +427,21 @@ defmodule PrismaticAcademy.Topics.UncertaintyQuantification do
         type: "rubric",
         criteria: [
           %{aspect: "type_distinction", weight: 0.25, levels: ["novice", "proficient", "expert"]},
-          %{aspect: "bootstrap_application", weight: 0.25, levels: ["novice", "proficient", "expert"]},
-          %{aspect: "decomposition_skill", weight: 0.25, levels: ["novice", "proficient", "expert"]},
-          %{aspect: "decision_integration", weight: 0.25, levels: ["novice", "proficient", "expert"]}
+          %{
+            aspect: "bootstrap_application",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          },
+          %{
+            aspect: "decomposition_skill",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          },
+          %{
+            aspect: "decision_integration",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          }
         ]
       }
     ]

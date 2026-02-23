@@ -367,7 +367,11 @@ defmodule PrismaticAcademy.Topics.CounterfactualGeneration do
         description: "Generate the smallest perturbation that changes a model decision",
         type: "interactive",
         estimated_duration: 20,
-        success_criteria: %{counterfactual_generated: true, threshold_crossed: true, distance_measured: true}
+        success_criteria: %{
+          counterfactual_generated: true,
+          threshold_crossed: true,
+          distance_measured: true
+        }
       },
       %{
         id: "constrained-cf",
@@ -383,7 +387,11 @@ defmodule PrismaticAcademy.Topics.CounterfactualGeneration do
         description: "Generate diverse, plausible counterfactual sets as recourse options",
         type: "project",
         estimated_duration: 30,
-        success_criteria: %{diversity_achieved: true, plausibility_verified: true, recourse_presented: true}
+        success_criteria: %{
+          diversity_achieved: true,
+          plausibility_verified: true,
+          recourse_presented: true
+        }
       }
     ]
   end
@@ -417,9 +425,21 @@ defmodule PrismaticAcademy.Topics.CounterfactualGeneration do
         title: "Counterfactual Generation Mastery",
         type: "rubric",
         criteria: [
-          %{aspect: "optimization_understanding", weight: 0.2, levels: ["novice", "proficient", "expert"]},
-          %{aspect: "constraint_handling", weight: 0.25, levels: ["novice", "proficient", "expert"]},
-          %{aspect: "plausibility_validation", weight: 0.25, levels: ["novice", "proficient", "expert"]},
+          %{
+            aspect: "optimization_understanding",
+            weight: 0.2,
+            levels: ["novice", "proficient", "expert"]
+          },
+          %{
+            aspect: "constraint_handling",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          },
+          %{
+            aspect: "plausibility_validation",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          },
           %{aspect: "recourse_design", weight: 0.3, levels: ["novice", "proficient", "expert"]}
         ]
       }

@@ -455,10 +455,22 @@ defmodule PrismaticAcademy.Topics.DimensionalityReduction do
         title: "Dimensionality Reduction Mastery",
         type: "rubric",
         criteria: [
-          %{aspect: "svd_understanding", weight: 0.25, levels: ["novice", "proficient", "expert"]},
+          %{
+            aspect: "svd_understanding",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          },
           %{aspect: "pca_application", weight: 0.25, levels: ["novice", "proficient", "expert"]},
-          %{aspect: "component_selection", weight: 0.25, levels: ["novice", "proficient", "expert"]},
-          %{aspect: "practical_application", weight: 0.25, levels: ["novice", "proficient", "expert"]}
+          %{
+            aspect: "component_selection",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          },
+          %{
+            aspect: "practical_application",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          }
         ]
       }
     ]

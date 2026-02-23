@@ -415,7 +415,11 @@ defmodule PrismaticAcademy.Topics.FeatureAttribution do
         description: "Compare LOO, IG, and SHAP on the same model and analyze agreement",
         type: "project",
         estimated_duration: 25,
-        success_criteria: %{all_methods_applied: true, agreement_analyzed: true, differences_explained: true}
+        success_criteria: %{
+          all_methods_applied: true,
+          agreement_analyzed: true,
+          differences_explained: true
+        }
       }
     ]
   end
@@ -454,10 +458,18 @@ defmodule PrismaticAcademy.Topics.FeatureAttribution do
         title: "Feature Attribution Mastery",
         type: "rubric",
         criteria: [
-          %{aspect: "axiom_understanding", weight: 0.2, levels: ["novice", "proficient", "expert"]},
+          %{
+            aspect: "axiom_understanding",
+            weight: 0.2,
+            levels: ["novice", "proficient", "expert"]
+          },
           %{aspect: "loo_application", weight: 0.2, levels: ["novice", "proficient", "expert"]},
           %{aspect: "ig_computation", weight: 0.2, levels: ["novice", "proficient", "expert"]},
-          %{aspect: "shap_understanding", weight: 0.2, levels: ["novice", "proficient", "expert"]},
+          %{
+            aspect: "shap_understanding",
+            weight: 0.2,
+            levels: ["novice", "proficient", "expert"]
+          },
           %{aspect: "method_selection", weight: 0.2, levels: ["novice", "proficient", "expert"]}
         ]
       }

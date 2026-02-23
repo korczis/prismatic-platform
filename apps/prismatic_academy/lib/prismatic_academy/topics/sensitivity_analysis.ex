@@ -342,7 +342,11 @@ defmodule PrismaticAcademy.Topics.SensitivityAnalysis do
         description: "Approximate gradients and compare forward vs central differences",
         type: "interactive",
         estimated_duration: 20,
-        success_criteria: %{gradients_estimated: true, epsilon_explored: true, features_ranked: true}
+        success_criteria: %{
+          gradients_estimated: true,
+          epsilon_explored: true,
+          features_ranked: true
+        }
       },
       %{
         id: "sobol-indices",
@@ -350,7 +354,11 @@ defmodule PrismaticAcademy.Topics.SensitivityAnalysis do
         description: "Compute global sensitivity indices and identify feature interactions",
         type: "interactive",
         estimated_duration: 25,
-        success_criteria: %{first_order_computed: true, total_effect_computed: true, interactions_identified: true}
+        success_criteria: %{
+          first_order_computed: true,
+          total_effect_computed: true,
+          interactions_identified: true
+        }
       },
       %{
         id: "robustness-assessment",
@@ -392,10 +400,22 @@ defmodule PrismaticAcademy.Topics.SensitivityAnalysis do
         title: "Sensitivity Analysis Mastery",
         type: "rubric",
         criteria: [
-          %{aspect: "method_understanding", weight: 0.25, levels: ["novice", "proficient", "expert"]},
-          %{aspect: "gradient_computation", weight: 0.25, levels: ["novice", "proficient", "expert"]},
+          %{
+            aspect: "method_understanding",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          },
+          %{
+            aspect: "gradient_computation",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          },
           %{aspect: "global_analysis", weight: 0.25, levels: ["novice", "proficient", "expert"]},
-          %{aspect: "practical_application", weight: 0.25, levels: ["novice", "proficient", "expert"]}
+          %{
+            aspect: "practical_application",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          }
         ]
       }
     ]

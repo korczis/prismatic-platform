@@ -374,7 +374,11 @@ defmodule PrismaticAcademy.Topics.MultiCriteriaAggregation do
         description: "Compare multiple aggregation methods and justify method selection",
         type: "project",
         estimated_duration: 30,
-        success_criteria: %{methods_compared: true, differences_analyzed: true, choice_justified: true}
+        success_criteria: %{
+          methods_compared: true,
+          differences_analyzed: true,
+          choice_justified: true
+        }
       }
     ]
   end
@@ -408,10 +412,18 @@ defmodule PrismaticAcademy.Topics.MultiCriteriaAggregation do
         title: "Multi-Criteria Aggregation Mastery",
         type: "rubric",
         criteria: [
-          %{aspect: "pareto_understanding", weight: 0.25, levels: ["novice", "proficient", "expert"]},
+          %{
+            aspect: "pareto_understanding",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          },
           %{aspect: "veto_application", weight: 0.25, levels: ["novice", "proficient", "expert"]},
           %{aspect: "method_selection", weight: 0.25, levels: ["novice", "proficient", "expert"]},
-          %{aspect: "practical_judgment", weight: 0.25, levels: ["novice", "proficient", "expert"]}
+          %{
+            aspect: "practical_judgment",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          }
         ]
       }
     ]

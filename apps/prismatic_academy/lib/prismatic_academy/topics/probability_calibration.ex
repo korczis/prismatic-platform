@@ -427,10 +427,26 @@ defmodule PrismaticAcademy.Topics.ProbabilityCalibration do
         title: "Calibration Mastery Assessment",
         type: "rubric",
         criteria: [
-          %{aspect: "calibration_understanding", weight: 0.25, levels: ["novice", "proficient", "expert"]},
-          %{aspect: "method_application", weight: 0.25, levels: ["novice", "proficient", "expert"]},
-          %{aspect: "evaluation_metrics", weight: 0.25, levels: ["novice", "proficient", "expert"]},
-          %{aspect: "practical_judgment", weight: 0.25, levels: ["novice", "proficient", "expert"]}
+          %{
+            aspect: "calibration_understanding",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          },
+          %{
+            aspect: "method_application",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          },
+          %{
+            aspect: "evaluation_metrics",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          },
+          %{
+            aspect: "practical_judgment",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          }
         ]
       }
     ]

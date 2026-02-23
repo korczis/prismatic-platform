@@ -398,7 +398,8 @@ defmodule PrismaticAcademy.Topics.DataPreprocessing do
       %{
         id: "normalization-comparison",
         title: "Normalization Method Comparison",
-        description: "Apply Z-score, min-max, and robust scaling to data with outliers and compare results",
+        description:
+          "Apply Z-score, min-max, and robust scaling to data with outliers and compare results",
         type: "interactive",
         estimated_duration: 15,
         success_criteria: %{
@@ -422,7 +423,8 @@ defmodule PrismaticAcademy.Topics.DataPreprocessing do
       %{
         id: "pipeline-builder",
         title: "Preprocessing Pipeline Construction",
-        description: "Build a complete preprocessing pipeline with normalization, encoding, and reduction",
+        description:
+          "Build a complete preprocessing pipeline with normalization, encoding, and reduction",
         type: "project",
         estimated_duration: 25,
         success_criteria: %{

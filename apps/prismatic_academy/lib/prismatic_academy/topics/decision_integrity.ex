@@ -400,7 +400,11 @@ defmodule PrismaticAcademy.Topics.DecisionIntegrity do
         title: "Decision Integrity Mastery",
         type: "rubric",
         criteria: [
-          %{aspect: "stability_understanding", weight: 0.25, levels: ["novice", "proficient", "expert"]},
+          %{
+            aspect: "stability_understanding",
+            weight: 0.25,
+            levels: ["novice", "proficient", "expert"]
+          },
           %{aspect: "margin_analysis", weight: 0.25, levels: ["novice", "proficient", "expert"]},
           %{aspect: "batch_assessment", weight: 0.25, levels: ["novice", "proficient", "expert"]},
           %{aspect: "safety_design", weight: 0.25, levels: ["novice", "proficient", "expert"]}
