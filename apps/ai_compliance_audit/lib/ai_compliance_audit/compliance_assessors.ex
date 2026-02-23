@@ -317,7 +317,7 @@ defmodule AiComplianceAudit.ComplianceAssessors do
   # Private implementation functions - EU AI Act
 
   defp classify_ai_act_risk(audit_config, analysis_results) do
-    ai_systems = audit_config.ai_systems || []
+    ai_systems = Map.get(audit_config, :ai_systems, [])
 
     risk_classifications = ai_systems
     |> Enum.map(fn system ->

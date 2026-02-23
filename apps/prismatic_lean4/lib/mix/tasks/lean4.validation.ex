@@ -80,9 +80,9 @@ defmodule Mix.Tasks.Lean4.Validation do
     case validation_result do
       %{lean4_compatibility: %{status: :error}} ->
         Mix.raise("Lean4 compatibility check failed")
-      %{theorem_integrity: %{errors: errors}} when length(errors) > 0 ->
+      %{theorem_integrity: %{errors: [_ | _] = errors}} ->
         Mix.raise("#{length(errors)} theorem integrity violations found")
-      %{mathematical_soundness: %{critical_issues: issues}} when length(issues) > 0 ->
+      %{mathematical_soundness: %{critical_issues: [_ | _] = issues}} ->
         Mix.raise("#{length(issues)} critical mathematical soundness issues found")
       _ ->
         :ok
@@ -226,7 +226,7 @@ defmodule Mix.Tasks.Lean4.Validation do
     |> Enum.map(fn {name, list} -> {name, Enum.map(list, & &1.file)} end)
   end
 
-  defp validate_theorem_structure(theorems) do
+  defp validate_theorem_structure(_theorems) do
     # For now, return empty list - can be expanded with more validations
     []
   end

@@ -250,21 +250,27 @@ defmodule AiComplianceAudit.AuditOrchestrator do
     baseline_distribution = extract_baseline_distribution(signal_analysis)
     current_distribution = extract_current_distribution(signal_analysis)
 
-    with {:ok, psi_score} <- Drift.psi(baseline_distribution, current_distribution),
-         {:ok, kl_score} <- Drift.kl_divergence(baseline_distribution, current_distribution) do
+    with {:ok, psi_result} <- Drift.psi(baseline_distribution, current_distribution),
+         {:ok, kl_result} <- Drift.kl_divergence(baseline_distribution, current_distribution) do
+
+      psi_value = psi_result.psi
+      kl_value = kl_result.kl_divergence
 
       drift_analysis = %{
         population_stability_index: %{
-          score: psi_score,
-          interpretation: interpret_psi_score(psi_score),
-          compliance_level: assess_psi_compliance(psi_score)
+          score: psi_value,
+          interpretation: interpret_psi_score(psi_value),
+          compliance_level: assess_psi_compliance(psi_value),
+          risk_level: psi_result.risk_level
         },
         kl_divergence: %{
-          score: kl_score
+          score: kl_value,
+          bidirectional_analysis: %{forward: kl_value, reverse: nil},
+          temporal_evolution: []
         },
-        drift_severity: classify_drift_severity(psi_score, kl_score),
-        regulatory_impact: assess_regulatory_drift_impact(psi_score, kl_score),
-        monitoring_recommendations: generate_drift_monitoring_plan(psi_score, kl_score)
+        drift_severity: classify_drift_severity(psi_value, kl_value),
+        regulatory_impact: assess_regulatory_drift_impact(psi_value, kl_value),
+        monitoring_recommendations: generate_drift_monitoring_plan(psi_value, kl_value)
       }
 
       {:ok, drift_analysis}
@@ -300,7 +306,7 @@ defmodule AiComplianceAudit.AuditOrchestrator do
         confidence_intervals: %{
           intervals: pi_result,
           coverage_probability: 0.95,
-          method: :prediction_intervals
+          method: :conformal_prediction
         },
         uncertainty_decomposition: uncertainty_decomposition,
         regulatory_uncertainty_assessment: assess_regulatory_uncertainty(variance, pi_result),
@@ -382,19 +388,40 @@ defmodule AiComplianceAudit.AuditOrchestrator do
 
     # Use sophisticated stability scorer
     with {:ok, stability_assessment} <- StabilityScorer.assess_stability(ai_data, system_config, opts) do
-      # Transform into expected format for orchestrator compatibility
+      math = stability_assessment.mathematical_stability
+
+      # Expose bifurcation data at top level for audit reporting compatibility
       enhanced_stability = %{
         overall_stability_score: stability_assessment.overall_score,
-        mathematical_stability: stability_assessment.mathematical_stability,
+        overall_stability: %{
+          score: stability_assessment.overall_score,
+          rating: classify_overall_stability(stability_assessment.overall_score),
+          stability_rating: classify_overall_stability(stability_assessment.overall_score),
+          assessment: :comprehensive_bifurcation_analysis,
+          compliance_implications: assess_stability_compliance_implications(stability_assessment.overall_score),
+          assessment_timestamp: stability_assessment.assessment_timestamp
+        },
+        hopf_bifurcation: %{
+          analysis: math.hopf_bifurcation.analysis,
+          stability_implications: math.hopf_bifurcation.stability_regions,
+          regulatory_relevance: math.hopf_bifurcation.regulatory_implications
+        },
+        saddle_node_bifurcation: %{
+          analysis: math.saddle_node_bifurcation.analysis,
+          critical_points: math.saddle_node_bifurcation.critical_points,
+          system_resilience: math.saddle_node_bifurcation.resilience_metrics
+        },
+        mathematical_stability: math,
         operational_stability: stability_assessment.operational_stability,
         input_sensitivity: stability_assessment.input_sensitivity,
         distribution_stability: stability_assessment.distribution_stability,
         regulatory_stability: stability_assessment.regulatory_stability,
         assessment_confidence: stability_assessment.confidence_level,
         assessment_timestamp: stability_assessment.assessment_timestamp,
+        recommendations: stability_assessment.recommendations,
         comprehensive_recommendations: stability_assessment.recommendations,
         mathematical_foundations: %{
-          analysis_method: "Advanced Multi-Dimensional Stability Analysis",
+          analysis_method: "Advanced Bifurcation Theory",
           mathematical_rigor: :enterprise_grade,
           confidence_level: stability_assessment.confidence_level,
           assessment_depth: Map.get(stability_assessment, :assessment_depth, :standard)
@@ -621,5 +648,25 @@ defmodule AiComplianceAudit.AuditOrchestrator do
       _ ->
         5000
     end
+  end
+
+  defp classify_overall_stability(score) when score >= 0.9, do: :excellent
+  defp classify_overall_stability(score) when score >= 0.75, do: :good
+  defp classify_overall_stability(score) when score >= 0.6, do: :acceptable
+  defp classify_overall_stability(_score), do: :needs_improvement
+
+  defp assess_stability_compliance_implications(score) when score >= 0.8 do
+    %{
+      regulatory_status: :compliant,
+      risk_level: :low,
+      audit_recommendation: :standard_monitoring
+    }
+  end
+  defp assess_stability_compliance_implications(_score) do
+    %{
+      regulatory_status: :review_required,
+      risk_level: :moderate,
+      audit_recommendation: :enhanced_monitoring
+    }
   end
 end

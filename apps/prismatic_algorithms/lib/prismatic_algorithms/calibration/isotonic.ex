@@ -279,7 +279,7 @@ defmodule PrismaticAlgorithms.Calibration.Isotonic do
     }
   end
 
-  defp pool_adjacent_violators(scores, labels, min_samples, max_segments) do
+  defp pool_adjacent_violators(scores, labels, _min_samples, max_segments) do
     # Convert to lists for easier manipulation
     scores_list = Nx.to_list(scores)
     labels_list = Nx.to_list(labels)

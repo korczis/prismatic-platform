@@ -2651,7 +2651,7 @@ defmodule PrismaticAlgorithms.Calibration do
           n_samples = Nx.axis_size(y_true, 0)
 
           # Create bin boundaries
-          bin_boundaries = Nx.linspace(0.0, 1.0, n_bins + 1)
+          bin_boundaries = Nx.linspace(0.0, 1.0, n: n_bins + 1)
 
           # Compute ECE
           {ece, accuracies, confidences} = compute_ece_bins(
@@ -2763,7 +2763,9 @@ defmodule PrismaticAlgorithms.Calibration do
     Enum.reduce(Enum.zip(scores, labels), {0.0, 0.0, 0.0, 0.0, 0.0},
       fn {score, label}, {ga, gb, haa, hab, hbb} ->
         z = a * score + b
-        p = 1.0 / (1.0 + :math.exp(z))
+        # Clamp z to prevent :math.exp overflow (Erlang raises ArithmeticError for |z| > ~709)
+        z_clamped = max(-500.0, min(500.0, z))
+        p = 1.0 / (1.0 + :math.exp(z_clamped))
 
         # Gradient
         grad_a_i = (p - label) * score

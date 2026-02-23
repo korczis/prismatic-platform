@@ -22,7 +22,6 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
 
   use PrismaticWeb, :live_view
 
-  alias Phoenix.LiveView.Socket
   alias PrismaticOsintCore.ToolRegistry
 
   require Logger

@@ -641,6 +641,8 @@ defmodule PrismaticAlgorithms.Sensitivity do
 
   alias PrismaticAlgorithms.Core.Validate
 
+  require Nx
+
   @doc ~S"""
   Computes finite difference sensitivity analysis with advanced numerical differentiation methods.
 
@@ -1657,7 +1659,7 @@ defmodule PrismaticAlgorithms.Sensitivity do
         {:error, "#{name} must be Nx.tensor"}
       Nx.axis_size(vector, 0) != expected_size ->
         {:error, "#{name} size #{Nx.axis_size(vector, 0)} doesn't match input size #{expected_size}"}
-      not Nx.all(Nx.is_finite(vector)) |> Nx.to_number() ->
+      Nx.any(Nx.is_infinity(vector)) |> Nx.to_number() == 1 ->
         {:error, "#{name} contains non-finite values"}
       true ->
         {:ok, vector}
@@ -1703,7 +1705,7 @@ defmodule PrismaticAlgorithms.Sensitivity do
     end
 
     # Calculate derived metrics
-    gradient_norm = sensitivities |> Nx.sqrt(Nx.sum(Nx.pow(sensitivities, 2))) |> Nx.to_number()
+    gradient_norm = sensitivities |> Nx.pow(2) |> Nx.sum() |> Nx.sqrt() |> Nx.to_number()
     max_sensitivity_idx = sensitivities |> Nx.abs() |> Nx.argmax() |> Nx.to_number()
 
     # Determine actual step sizes used
@@ -1871,7 +1873,7 @@ defmodule PrismaticAlgorithms.Sensitivity do
 
           true ->
             # Continue with smaller step
-            step = step / 2
+            _step = step / 2
             {:cont, {extrapolated_estimate, error, current_evaluations}}
         end
       end)
@@ -1993,7 +1995,7 @@ defmodule PrismaticAlgorithms.Sensitivity do
             computation_time: float(),
             memory_usage: integer()
           }} | {:error, String.t()}
-  def gradient_based_sensitivity(model_fn, input, opts \\ []) do
+  def gradient_based_sensitivity(model_fn, input, _opts \\ []) do
     with {:ok, input} <- Validate.tensor(input),
          {:ok, input} <- Validate.tensor_finite(input),
          {:ok, input} <- validate_input_rank(input) do

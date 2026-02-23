@@ -58,6 +58,9 @@ defmodule PrismaticAlgorithms.Drift do
       iex> result.risk_level
       :significant
   """
+  @spec population_stability_index(Nx.t(), Nx.t(), keyword()) :: {:ok, map()} | {:error, String.t()}
+  def population_stability_index(reference, observed, opts \\ []), do: psi(reference, observed, opts)
+
   @spec psi(Nx.t(), Nx.t(), keyword()) :: {:ok, map()} | {:error, String.t()}
   def psi(reference, observed, _opts \\ []) do
     with {:ok, reference} <- validate_distribution(reference),
@@ -632,6 +635,4 @@ defmodule PrismaticAlgorithms.Drift do
     }
   end
 
-  defp mean([]), do: 0.0
-  defp mean(list), do: Enum.sum(list) / length(list)
 end

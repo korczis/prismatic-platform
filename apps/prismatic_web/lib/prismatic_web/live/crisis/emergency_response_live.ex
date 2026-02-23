@@ -26,7 +26,6 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
 
   alias PrismaticCrisis.CommunicationHub
   alias PrismaticCrisis.EmergencyEngine
-  alias PrismaticCrisis.ICSManager
   alias PrismaticCrisis.ResourceManager
 
   @emergency_types %{
@@ -1322,11 +1321,11 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
     """
   end
 
-  defp render_emergency_briefing_content(%{emergency: emergency} = assigns) do
+  defp render_emergency_briefing_content(%{emergency: _emergency} = assigns) do
     ~H"""
     <div class="bg-orange-500/10 border border-orange-500/30 rounded-lg p-4 mb-4">
       <p class="text-orange-300 text-sm mb-2"><strong>EMERGENCY RESPONSE EXERCISE</strong></p>
-      <p class="text-gray-300">Detailed scenario briefing for {emergency} will be provided here.</p>
+      <p class="text-gray-300">Detailed scenario briefing for {@emergency} will be provided here.</p>
     </div>
     """
   end
@@ -1436,12 +1435,12 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
     Map.put(resources, resource_type, updated)
   end
 
-  defp process_communication_impact(socket, message) do
+  defp process_communication_impact(socket, _message) do
     # Process communication effects on exercise state
     socket
   end
 
-  defp calculate_public_impact(update_params) do
+  defp calculate_public_impact(_update_params) do
     # Calculate impact of public communication
     %{
       confidence_delta: Enum.random([-10, -5, 0, 5, 10]),
@@ -1453,7 +1452,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
     "zone_#{4 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
   end
 
-  defp check_emerging_issues(socket, time) do
+  defp check_emerging_issues(socket, _time) do
     # Check for time-based emerging issues and events
     socket
   end
@@ -1494,7 +1493,7 @@ defmodule PrismaticCrisis.EmergencyEngine do
     {:ok, exercise}
   end
 
-  def cleanup_exercise(exercise_id), do: :ok
+  def cleanup_exercise(_exercise_id), do: :ok
 
   defp generate_exercise_id do
     "emr_#{8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"

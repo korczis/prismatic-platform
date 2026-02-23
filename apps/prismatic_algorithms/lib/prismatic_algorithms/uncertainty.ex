@@ -2687,7 +2687,8 @@ defmodule PrismaticAlgorithms.Uncertainty do
     else
       # Regular bootstrap
       Enum.map_reduce(1..n_bootstrap, rng_key, fn _i, key ->
-        {indices, new_key} = Nx.Random.choice(key, n_samples, samples: n_samples, replace: true)
+        indices_tensor = Nx.iota({n_samples})
+        {indices, new_key} = Nx.Random.choice(key, indices_tensor, samples: n_samples, replace: true)
         indices_list = Nx.to_list(indices)
         bootstrap_sample = Enum.map(indices_list, &Enum.at(predictions, &1))
         {bootstrap_sample, new_key}
@@ -2708,7 +2709,8 @@ defmodule PrismaticAlgorithms.Uncertainty do
         strata_groups
         |> Enum.reduce({[], key}, fn {_stratum, stratum_data}, {acc_sample, acc_key} ->
           stratum_size = length(stratum_data)
-          {indices, new_acc_key} = Nx.Random.choice(acc_key, stratum_size,
+          stratum_indices_tensor = Nx.iota({stratum_size})
+          {indices, new_acc_key} = Nx.Random.choice(acc_key, stratum_indices_tensor,
                                                     samples: stratum_size, replace: true)
           indices_list = Nx.to_list(indices)
           stratum_bootstrap = Enum.map(indices_list, &Enum.at(stratum_data, &1))

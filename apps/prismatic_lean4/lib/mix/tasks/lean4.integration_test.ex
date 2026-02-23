@@ -216,7 +216,7 @@ defmodule Mix.Tasks.Lean4.IntegrationTest do
 
     # Check for problematic patterns
     no_syntax_errors = not String.contains?(content, "ERROR")
-    no_malformed_types = not Regex.match?(~r/:\s*$/, content)
+    _no_malformed_types = not Regex.match?(~r/:\s*$/, content)
 
     issues = []
     issues = if not has_imports, do: ["missing_mathlib_imports" | issues], else: issues

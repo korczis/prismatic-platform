@@ -106,7 +106,7 @@ defmodule PrismaticAlgorithms do
   defdelegate pareto_filter(criteria, minimize \\ []), to: PrismaticAlgorithms.Aggregation
   defdelegate veto_aggregate(criteria, thresholds), to: PrismaticAlgorithms.Aggregation
 
-  defdelegate population_stability_index(expected, observed), to: PrismaticAlgorithms.Drift
+  defdelegate population_stability_index(expected, observed, opts \\ []), to: PrismaticAlgorithms.Drift
   defdelegate kl_divergence(p, q), to: PrismaticAlgorithms.Drift
   defdelegate exponential_decay_weights(n, decay_rate), to: PrismaticAlgorithms.Drift
 

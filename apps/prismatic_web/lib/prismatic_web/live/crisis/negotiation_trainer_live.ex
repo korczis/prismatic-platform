@@ -181,10 +181,10 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
 
         {:noreply, socket}
 
-      {:error, reason} ->
+      {:error, _reason} ->
         socket =
           socket
-          |> put_flash(:error, "Failed to start negotiation: #{reason}")
+          |> put_flash(:error, "Failed to start negotiation session")
           |> assign(:loading, false)
 
         {:noreply, socket}
@@ -205,25 +205,25 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
           timestamp: DateTime.utc_now()
         }
 
-        opponent_response = %{
+        _opponent_response = %{
           round: socket.assigns.current_round,
           type: :counter_offer,
           content: response.counter_offer,
           timestamp: DateTime.utc_now()
         }
 
-        new_history = [opponent_response, new_history_item | history]
+        new_history = [_opponent_response, new_history_item | history]
 
         # Analyze communication and update metrics
-        comm_analysis = CommunicationAnalyzer.analyze_exchange(offer_params, response)
-        psych_profile = PsychProfiler.update_opponent_assessment(socket.assigns.opponent_profile, response)
+        _comm_analysis = CommunicationAnalyzer.analyze_exchange(offer_params, response)
+        _psych_profile = PsychProfiler.update_opponent_assessment(socket.assigns.opponent_profile, response)
 
         socket =
           socket
           |> assign(:negotiation_history, new_history)
           |> assign(:current_round, socket.assigns.current_round + 1)
-          |> assign(:communication_analysis, comm_analysis)
-          |> assign(:opponent_profile, psych_profile)
+          |> assign(:communication_analysis, _comm_analysis)
+          |> assign(:opponent_profile, _psych_profile)
           |> assign(:opponent_mood, response.mood_change)
           |> assign(:relationship_score, response.relationship_impact)
           |> assign(:outcome_probability, response.outcome_probability)
@@ -239,8 +239,8 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
 
         {:noreply, socket}
 
-      {:error, reason} ->
-        socket = put_flash(socket, :error, "Offer failed: #{reason}")
+      {:error, _reason} ->
+        socket = put_flash(socket, :error, "Offer submission failed")
         {:noreply, socket}
     end
   end
@@ -589,8 +589,8 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               <%= for {style, info} <- @communication_styles do %>
-                <div class="bg-gray-900 rounded p-3 border-l-4 border-{info.color}-500">
-                  <h4 class="font-medium text-{info.color}-300 mb-1">{info.name}</h4>
+                <div class={"bg-gray-900 rounded p-3 border-l-4 border-#{info.color}-500"}>
+                  <h4 class={"font-medium text-#{info.color}-300 mb-1"}>{info.name}</h4>
                   <p class="text-xs text-gray-400">{info.description}</p>
                 </div>
               <% end %>
@@ -1006,7 +1006,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
     |> put_flash(:warning, "Time expired! Negotiation ended due to timeout.")
   end
 
-  defp apply_negotiation_technique(technique, opponent_profile) do
+  defp apply_negotiation_technique(technique, _opponent_profile) do
     # Technique effectiveness analysis
     %{
       mood_change: Enum.random([:positive, :neutral, :negative]),
