@@ -40,11 +40,17 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
           Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:tool:#{slug}")
         end
 
+        curl_example =
+          "curl -X POST http://localhost:4004/api/v1/osint/execute_tool \\\n" <>
+            "  -H \"Content-Type: application/json\" \\\n" <>
+            "  -d '{\"slug\": \"#{slug}\", \"input\": {\"query\": \"...\"}, \"params\": {}}'"
+
         {:ok,
          socket
          |> assign(:slug, slug)
          |> assign(:module, module)
          |> assign(:config, config)
+         |> assign(:curl_example, curl_example)
          |> assign(:form_data, %{})
          |> assign(:validation_errors, %{})
          |> assign(:execution_state, :idle)

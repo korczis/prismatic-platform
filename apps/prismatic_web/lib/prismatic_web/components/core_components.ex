@@ -828,7 +828,7 @@ defmodule PrismaticWeb.CoreComponents do
     highlighted =
       case assigns.language do
         lang when lang in ["elixir", "ex", "exs", "heex", "eex"] ->
-          Makeup.highlight(assigns.code, lexer: Makeup.Lexers.ElixirLexer)
+          Makeup.highlight_inner_html(assigns.code, lexer: Makeup.Lexers.ElixirLexer)
 
         _other ->
           assigns.code
@@ -844,7 +844,7 @@ defmodule PrismaticWeb.CoreComponents do
         <span class="text-sm text-gray-300">{@title}</span>
         <span :if={:badge in @features} class="text-xs text-gray-500 uppercase">{@language}</span>
       </div>
-      <pre class="p-4 overflow-x-auto text-sm"><code class={"language-#{@language} text-gray-300"}>{raw(@highlighted)}</code></pre>
+      <pre class="highlight p-4 overflow-x-auto text-sm"><code class={"language-#{@language} text-gray-300"}>{raw(@highlighted)}</code></pre>
     </div>
     """
   end
