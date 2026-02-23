@@ -83,6 +83,8 @@ defmodule PrismaticWeb.Plugs.PromoSite do
     end
   end
 
+  defp skip_path?("/"), do: true
+
   defp skip_path?(path) do
     Enum.any?(@skip_prefixes, &String.starts_with?(path, &1))
   end
