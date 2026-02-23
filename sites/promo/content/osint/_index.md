@@ -1,6 +1,6 @@
 +++
 title = "OSINT Sources"
-description = "Comprehensive catalog of 121+ Open Source Intelligence providers spanning Czech registries, global infrastructure reconnaissance, threat intelligence feeds, social graph analysis, email verification, domain enumeration, and financial sanctions screening -- all unified through the Prismatic adapter architecture."
+description = "Comprehensive catalog of 127 self-registering Open Source Intelligence providers spanning Czech registries, global infrastructure reconnaissance, threat intelligence feeds, social graph analysis, email verification, domain enumeration, and financial sanctions screening -- all unified through the revolutionary Self-Registering Tool System with automatic UI generation."
 sort_by = "weight"
 template = "osint/list.html"
 page_template = "osint/detail.html"
@@ -23,14 +23,14 @@ glossary_terms = ["OSINT", "HUMINT", "adapter", "rate-limiting", "NABLA"]
 keywords = ["open source intelligence providers", "OSINT data sources catalog", "threat intelligence feeds", "Czech registry OSINT", "domain intelligence gathering", "email intelligence verification", "OSINT adapter architecture", "intelligence source integration"]
 tags = ["osint", "intelligence", "security", "reconnaissance", "data-sources"]
 see_also = ["agents", "capabilities", "architecture"]
-total_sources = 121
+total_sources = 127
 categories_count = 7
 date_modified = "2026-02-23"
 +++
 
 ## Abstract
 
-The Prismatic Platform integrates 121+ Open Source Intelligence ([OSINT](@/glossary/osint.md)) providers into a unified, [adapter](@/glossary/adapter-pattern.md)-driven [intelligence gathering](@/glossary/intelligence-analysis.md) framework. Organized across seven distinct intelligence categories -- Czech Registries, Global Infrastructure, [Threat Intelligence](@/glossary/threat-intelligence.md), Social Intelligence, Email Intelligence, Domain Intelligence, and Financial Intelligence -- these sources provide investigators, compliance officers, and [security analysts](@/glossary/security-analyst.md) with comprehensive situational awareness from a single programmatic interface.
+The Prismatic Platform integrates 127 self-registering Open Source Intelligence ([OSINT](@/glossary/osint.md)) providers through a revolutionary metaprogramming architecture where each tool automatically registers its own UI, API endpoints, and execution logic via compile-time hooks. Organized across seven distinct intelligence categories -- Czech Registries, Global Infrastructure, [Threat Intelligence](@/glossary/threat-intelligence.md), Social Intelligence, Email Intelligence, Domain Intelligence, and Financial Intelligence -- these sources provide investigators, compliance officers, and [security analysts](@/glossary/security-analyst.md) with comprehensive situational awareness from a single programmatic interface.
 
 Each source is implemented as a standardized [adapter](@/glossary/adapter-pattern.md) conforming to the `PrismaticOsintCore.Behaviours.Source` [behaviour](@/glossary/behaviour-pattern.md), ensuring consistent [error handling](@/glossary/error-handling.md), [rate limiting](@/glossary/rate-limiting.md), [health monitoring](@/glossary/health-monitoring.md), and [telemetry](@/glossary/telemetry.md) across all providers. Intelligence findings from disparate sources are normalized into typed `Finding` structs with [confidence scores](@/glossary/confidence-scoring.md) ranging from 0.0 to 1.0, enabling downstream epistemic analysis through the [NABLA Infinity](@/glossary/nabla-infinity.md) framework and its [Trinity Gate](@/glossary/trinity-gate.md) verification pipeline.
 
@@ -40,7 +40,7 @@ This document presents the technical [architecture](@/glossary/software-architec
 
 Open Source Intelligence gathering has evolved from manual web searches and database queries into a sophisticated discipline requiring automated collection, normalization, cross-referencing, and epistemic evaluation of data from hundreds of heterogeneous sources. Modern OSINT operations face several fundamental challenges: source APIs differ wildly in authentication mechanisms, response formats, rate limits, and data models; individual sources provide partial views that must be correlated to form actionable intelligence; and the reliability of information varies dramatically across providers, necessitating rigorous confidence assessment.
 
-The Prismatic Platform addresses these challenges through a principled software architecture built on Elixir/OTP, leveraging the BEAM virtual machine's strengths in concurrent processing, fault tolerance, and supervision tree design. Rather than treating OSINT sources as ad-hoc integrations, Prismatic defines a formal adapter contract that every source must satisfy, enabling the platform to treat 121+ sources as interchangeable components within larger investigation pipelines.
+The Prismatic Platform addresses these challenges through a revolutionary **Self-Registering Tool System** built on Elixir metaprogramming, where each of the 127 intelligence tools automatically registers its own metadata, UI components, API endpoints, and execution logic at compile time. This eliminates hardcoded tool lists and enables true plug-and-play intelligence architecture where new sources integrate seamlessly without manual configuration.
 
 ### Legal and Ethical Framework
 
@@ -53,6 +53,67 @@ All intelligence gathering conducted through the Prismatic Platform operates exc
 - **Regulatory filings** required by law to be publicly accessible
 
 The platform enforces [GDPR](@/glossary/gdpr.md) [compliance](@/glossary/compliance-framework.md) at the infrastructure level, with [data minimization](@/glossary/data-minimization.md) principles applied to all collection operations, configurable retention policies, and full [audit trails](@/glossary/audit-logging.md) documenting the [provenance](@/glossary/data-provenance.md) of every finding.
+
+## Self-Registering Tool System
+
+The revolutionary architecture powering Prismatic's 127 OSINT sources eliminates traditional hardcoded tool catalogs through a sophisticated metaprogramming system where each intelligence adapter becomes completely self-contained and automatically registers all necessary metadata at compile time.
+
+### Metaprogramming Architecture
+
+Each OSINT adapter uses the `PrismaticOsintCore.Tool` [behaviour](@/glossary/behaviour-pattern.md) with a simple `register_tool/1` macro that captures comprehensive tool metadata:
+
+```elixir
+defmodule MyOSINTAdapter do
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "my-intelligence-source",
+    name: "My Intelligence Source",
+    description: "Custom OSINT provider",
+    category: :global,
+    api_style: :provider,
+    input_fields: [
+      %{name: :query, type: :text, label: "Search Query", required: true},
+      %{name: :limit, type: :number, label: "Max Results", required: false}
+    ],
+    requires_auth: true,
+    auth_env_var: "MY_API_KEY",
+    tags: ["custom", "intelligence"]
+  })
+
+  # Standard Source/Provider behaviour implementation
+  def init(opts), do: {:ok, %{api_key: opts[:api_key]}}
+  def run(query, state), do: perform_intelligence_gathering(query, state)
+end
+```
+
+### Compile-Time Registration
+
+The system leverages Elixir's `@after_compile` hooks combined with `:beam_lib.chunks/2` introspection to extract tool configurations from compiled bytecode and automatically register them in a high-performance [ETS](@/glossary/ets.md) registry during application startup.
+
+This approach provides **sub-millisecond tool lookup** while ensuring **zero runtime overhead** for the registration system itself—all metaprogramming costs are paid at compile time, not during intelligence operations.
+
+### Automatic UI Generation
+
+Every registered tool automatically gains a fully functional [LiveView](@/glossary/phoenix-liveview.md) interface at `/osint/tools/{slug}` with:
+
+- **Dynamic Forms**: Input fields generated from the tool's `input_fields` configuration
+- **Real-time Execution**: [PubSub](@/glossary/phoenix-pubsub.md) streaming of execution progress
+- **Run History**: PostgreSQL-backed audit trail of all tool executions
+- **Result Visualization**: Structured display of intelligence findings with confidence scores
+
+### REST API Auto-Exposure
+
+All registered tools are automatically exposed through the [PrismaticAPI](@/glossary/prismatic-api.md) gateway at `/api/v1/osint/*` endpoints, with full [OpenAPI 3.0](@/glossary/openapi.md) documentation generated from the tool configurations and Elixir typespecs.
+
+### Dual-Layer Storage
+
+The system maintains two complementary storage layers:
+
+- **ETS Hot Path**: Sub-millisecond tool metadata access for UI rendering and API dispatch
+- **PostgreSQL Persistence**: Complete audit trail of all tool executions with full result history
+
+This architecture provides the performance characteristics of an in-memory database with the durability guarantees required for [compliance](@/glossary/compliance-framework.md) and forensic analysis.
 
 ## Source Architecture
 

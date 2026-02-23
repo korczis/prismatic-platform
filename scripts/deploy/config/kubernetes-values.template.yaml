@@ -1,0 +1,444 @@
+# Kubernetes Helm Values Template for Prismatic Platform
+# This template provides environment-specific configuration for Kubernetes deployment
+#
+# Usage:
+#   cp kubernetes-values.template.yaml values-production.yaml
+#   # Edit values-production.yaml for your environment
+#   helm install prismatic . -f values-production.yaml
+
+# Global Configuration
+global:
+  # Environment: development, staging, production
+  environment: production
+
+  # Image registry configuration
+  imageRegistry: ""
+
+  # Storage class for persistent volumes
+  storageClass: fast-ssd
+
+  # Labels applied to all resources
+  labels:
+    project: prismatic-platform
+    owner: korczis
+    version: "1.0.0"
+
+# Application Configuration
+app:
+  name: prismatic
+  version: "1.0.0"
+
+  # Image configuration
+  image:
+    repository: prismatic-platform
+    tag: "latest"
+    pullPolicy: IfNotPresent
+    # pullSecrets:
+    #   - name: docker-registry-secret
+
+  # Replica configuration
+  replicaCount: 3
+
+  # Resource limits and requests
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 4Gi
+      ephemeral-storage: 10Gi
+    requests:
+      cpu: 1000m
+      memory: 2Gi
+      ephemeral-storage: 5Gi
+
+  # Node selection
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+  # Pod security context
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1001
+    runAsGroup: 1001
+    fsGroup: 1001
+
+  # Container security context
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: false
+    capabilities:
+      drop:
+        - ALL
+
+  # Environment variables
+  env:
+    MIX_ENV: prod
+    NODE_ENV: production
+    PHX_HOST: prismatic.example.com
+    PORT: "4000"
+    POOL_SIZE: "20"
+    LOG_LEVEL: info
+    ENABLE_DEBUG: "false"
+    ENABLE_HOT_RELOAD: "false"
+
+  # Application secrets (stored in Kubernetes secrets)
+  secrets:
+    secretKeyBase: ""  # Generated automatically if empty
+    liveViewSigningSalt: ""  # Generated automatically if empty
+    databaseUrl: ""  # Constructed from database configuration
+    redisUrl: ""  # Constructed from Redis configuration
+
+  # Liveness probe configuration
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 4000
+      scheme: HTTP
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+    successThreshold: 1
+
+  # Readiness probe configuration
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: 4000
+      scheme: HTTP
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+    successThreshold: 1
+
+  # Startup probe configuration
+  startupProbe:
+    httpGet:
+      path: /health
+      port: 4000
+      scheme: HTTP
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 30
+    successThreshold: 1
+
+# Service Configuration
+service:
+  type: ClusterIP
+  port: 4000
+  targetPort: 4000
+  annotations: {}
+  labels: {}
+
+# Ingress Configuration
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+    nginx.ingress.kubernetes.io/rate-limit-window: "1m"
+
+  hosts:
+    - host: prismatic.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: prismatic
+              port:
+                number: 4000
+
+  tls:
+    - secretName: prismatic-tls
+      hosts:
+        - prismatic.example.com
+
+# Horizontal Pod Autoscaler
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 20
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 60
+    scaleUp:
+      stabilizationWindowSeconds: 60
+      policies:
+        - type: Pods
+          value: 2
+          periodSeconds: 60
+
+# Pod Disruption Budget
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+  # maxUnavailable: 1
+
+# PostgreSQL Database Configuration
+postgresql:
+  enabled: true
+  auth:
+    username: prismatic
+    password: ""  # Generated automatically if empty
+    database: prismatic_production
+    existingSecret: ""
+
+  architecture: standalone
+
+  primary:
+    persistence:
+      enabled: true
+      size: 100Gi
+      storageClass: fast-ssd
+      accessModes:
+        - ReadWriteOnce
+
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+
+    configuration: |
+      # PostgreSQL configuration for production
+      shared_preload_libraries = 'pg_stat_statements'
+      max_connections = 200
+      shared_buffers = 1GB
+      effective_cache_size = 3GB
+      maintenance_work_mem = 256MB
+      checkpoint_completion_target = 0.9
+      wal_buffers = 16MB
+      default_statistics_target = 100
+      random_page_cost = 1.1
+      effective_io_concurrency = 200
+      work_mem = 10MB
+      min_wal_size = 1GB
+      max_wal_size = 4GB
+
+    initdb:
+      scripts:
+        01-extensions.sql: |
+          CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+          CREATE EXTENSION IF NOT EXISTS "pg_stat_statements";
+          CREATE EXTENSION IF NOT EXISTS "pg_trgm";
+
+    podSecurityContext:
+      fsGroup: 1001
+
+    containerSecurityContext:
+      runAsUser: 1001
+      runAsNonRoot: true
+      allowPrivilegeEscalation: false
+
+# Redis Configuration
+redis:
+  enabled: true
+  architecture: standalone
+
+  auth:
+    enabled: false
+
+  master:
+    persistence:
+      enabled: true
+      size: 10Gi
+      storageClass: fast-ssd
+
+    resources:
+      limits:
+        cpu: 500m
+        memory: 1Gi
+      requests:
+        cpu: 250m
+        memory: 512Mi
+
+    configuration: |
+      # Redis configuration for production
+      maxmemory 900mb
+      maxmemory-policy allkeys-lru
+      save 900 1
+      save 300 10
+      save 60 10000
+
+    podSecurityContext:
+      fsGroup: 1001
+
+    containerSecurityContext:
+      runAsUser: 1001
+      runAsNonRoot: true
+      allowPrivilegeEscalation: false
+
+# Meilisearch Configuration (Custom deployment)
+meilisearch:
+  enabled: true
+
+  image:
+    repository: getmeili/meilisearch
+    tag: v1.5
+    pullPolicy: IfNotPresent
+
+  replicaCount: 1
+
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+  persistence:
+    enabled: true
+    size: 20Gi
+    storageClass: fast-ssd
+
+  env:
+    MEILI_ENV: production
+    MEILI_MASTER_KEY: ""  # Generated automatically if empty
+    MEILI_HTTP_ADDR: "0.0.0.0:7700"
+
+  service:
+    type: ClusterIP
+    port: 7700
+
+# ConfigMap for application configuration
+configMap:
+  enabled: true
+  data:
+    # Application configuration
+    config.exs: |
+      import Config
+
+      config :prismatic, PrismaticWeb.Endpoint,
+        url: [host: System.get_env("PHX_HOST", "localhost"), port: 80],
+        http: [port: 4000],
+        cache_static_manifest: "priv/static/cache_manifest.json",
+        server: true
+
+      config :logger, level: :info
+
+      config :phoenix, :json_library, Jason
+
+    # Database migration script
+    migrate.sh: |
+      #!/bin/sh
+      set -e
+      echo "Running database migrations..."
+      /app/bin/migrate
+      echo "Migrations completed successfully"
+
+# Network Policies
+networkPolicy:
+  enabled: true
+  policyTypes:
+    - Ingress
+    - Egress
+
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: ingress-nginx
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 4000
+
+  egress:
+    - to: []
+      ports:
+        - protocol: TCP
+          port: 5432  # PostgreSQL
+        - protocol: TCP
+          port: 6379  # Redis
+        - protocol: TCP
+          port: 7700  # Meilisearch
+        - protocol: TCP
+          port: 53    # DNS
+        - protocol: UDP
+          port: 53    # DNS
+        - protocol: TCP
+          port: 80    # HTTP
+        - protocol: TCP
+          port: 443   # HTTPS
+
+# Service Monitor for Prometheus (if monitoring is enabled)
+serviceMonitor:
+  enabled: false
+  namespace: monitoring
+  interval: 30s
+  path: /metrics
+  labels: {}
+  annotations: {}
+
+# RBAC Configuration
+rbac:
+  enabled: true
+  serviceAccount:
+    create: true
+    name: ""
+    annotations: {}
+    labels: {}
+
+# Pod Monitor for detailed metrics
+podMonitor:
+  enabled: false
+  namespace: monitoring
+  interval: 30s
+  path: /metrics
+  labels: {}
+  annotations: {}
+
+# Migration Job Configuration
+migrationJob:
+  enabled: true
+  image:
+    repository: prismatic-platform
+    tag: "latest"
+
+  resources:
+    limits:
+      cpu: 500m
+      memory: 1Gi
+    requests:
+      cpu: 250m
+      memory: 512Mi
+
+  activeDeadlineSeconds: 600
+  backoffLimit: 3
+  restartPolicy: Never
+
+# Tests (Helm test pods)
+tests:
+  enabled: true
+
+  healthCheck:
+    enabled: true
+    image:
+      repository: curlimages/curl
+      tag: latest
+
+    resources:
+      limits:
+        cpu: 100m
+        memory: 128Mi
+      requests:
+        cpu: 50m
+        memory: 64Mi

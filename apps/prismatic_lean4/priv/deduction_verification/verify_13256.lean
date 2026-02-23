@@ -1,7 +1,7 @@
-namespace PrismaticDeduction.Obligations
+namespace TestComplex
 
-/-- Proof obligation: missing_req_4912 -/
-theorem missing_req_4912 :
-  Required claim m1 for s1 does not exist in knowledge base := by sorry
+theorem complex_theorem : forall x, x = x := by
+  intro x
+  rfl
 
-end PrismaticDeduction.Obligations
+end TestComplex

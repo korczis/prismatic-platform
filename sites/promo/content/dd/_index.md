@@ -12,7 +12,7 @@ total_tools = 122
 czech_registries = 30
 validation_method = "triple-check"
 risk_grades = "A-F"
-total_topics = 10
+total_topics = 11
 entity_types = 8
 platform_version = "v8.0"
 key_features = ["Triple-Check Validation", "Graph Traversal", "Czech Registry Integration", "M&A Workflow", "Risk Assessment", "Compliance Framework"]
@@ -59,11 +59,12 @@ The platform integrates intelligence from global and Czech sources, applies trip
 | **Compliance Framework Integration** | Advanced | 14 min | Regulatory Mapping |
 | **OSINT Source Integration Framework** | Advanced | 14 min | Technical Integration |
 | **M&A Due Diligence Workflow** | Advanced | 14 min | Transaction Support |
+| **Client/Loader Pipeline Architecture** | Advanced | 12 min | Data Pipeline |
 | **Platform Architecture and Technical Implementation** | Advanced | 14 min | System Design |
 
 ### Platform Statistics
 
-- **Total Topics**: 10 comprehensive training modules
+- **Total Topics**: 11 comprehensive training modules
 - **OSINT Sources**: 122 intelligence adapters across 7 categories
 - **Czech Registries**: 30+ official government data sources
 - **Entity Types**: 8 supported entity classes (Person, Company, Domain, Email, Phone, IP, Crypto, Document)

@@ -1,46 +1,26 @@
 end PrismaticDeduction
 
-/--
-Contradiction Proof Obligation
-
-Rule:     R2
-Reason:   Test contradiction
-Type:     Direct contradiction between claims
-Severity: 0.9
-Source:   c1
-Target:   c2
-Conflict: 
-
-This theorem states that holding all three propositions simultaneously
-leads to a logical contradiction (False). A valid proof must demonstrate
-the incompatibility of these claims within the deduction graph.
--/
-theorem contradiction_c1_c2 :
-  c1 -> c2 -> unknown -> False := by sorry
-
-
 /-
 ============================================================================
 PrismaticDeduction Lean4 Formal Verification Output
 ============================================================================
 
 Generator:    PrismaticDeduction.Lean4.TheoremGenerator
-Generated:    2026-02-23T03:25:08.415782Z
+Generated:    2026-02-23T09:41:56.614718Z
 Namespace:    PrismaticDeduction
 Proof Style:  sorry
 
 --- Findings Summary ---
-Contradictions:       1
+Contradictions:       0
 Missing Requirements: 0
 Implied Missing:      0
-Total Obligations:    1
+Total Obligations:    0
 
---- Referenced Claims (2) ---
-  - c1
-  - c2
+--- Referenced Claims (0) ---
+
 
 --- Deduction Rules Applied ---
-  - R2
+
 
 --- Architecture ---
 This file follows the Curry-Howard correspondence:
@@ -66,5 +46,3 @@ import Mathlib.Tactic
 
 namespace PrismaticDeduction
 
-axiom c1 : Prop
-axiom c2 : Prop
