@@ -18,6 +18,8 @@ defmodule PrismaticWeb.GlossaryLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.UnifiedTable
+
   alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Contexts.GlossaryContext
 
@@ -95,220 +97,185 @@ defmodule PrismaticWeb.GlossaryLive do
   @spec render(Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-950 min-h-screen">
-      <%!-- Header Section --%>
-      <div class="mb-8">
-        <div class="flex items-center gap-3 mb-2">
-          <h1 class="text-3xl font-bold text-white">Glossary</h1>
-          <span class="px-2.5 py-0.5 text-sm font-medium bg-indigo-500/20 text-indigo-300 rounded-full">
-            {@total_count} terms
-          </span>
-        </div>
-        <p class="text-gray-400 max-w-2xl">
-          Platform terminology, concepts, and definitions. Browse, search, and explore the complete knowledge base across all domains and complexity levels.
-        </p>
-        <%!-- Stats Row --%>
-        <div class="mt-4 flex flex-wrap gap-3">
-          <div class="px-3 py-1.5 bg-white/[0.03] rounded-lg border border-white/10 flex items-center gap-2">
-            <.icon name="hero-book-open" class="w-4 h-4 text-gray-500" />
-            <span class="text-sm text-gray-400">Total</span>
-            <span class="text-sm font-semibold text-white">{length(@all_terms)}</span>
-          </div>
-          <div class="px-3 py-1.5 bg-white/[0.03] rounded-lg border border-white/10 flex items-center gap-2">
-            <.icon name="hero-rectangle-group" class="w-4 h-4 text-gray-500" />
-            <span class="text-sm text-gray-400">Domains</span>
-            <span class="text-sm font-semibold text-white">{length(@domains)}</span>
-          </div>
-          <%= for {level, count} <- @complexity_stats do %>
-            <div class="px-3 py-1.5 bg-white/[0.03] rounded-lg border border-white/10 flex items-center gap-2">
-              <span class={["w-2 h-2 rounded-full", complexity_dot_class(level)]}></span>
-              <span class="text-xs text-gray-400 capitalize">{level}</span>
-              <span class="text-xs font-semibold text-white">{count}</span>
-            </div>
-          <% end %>
-        </div>
-      </div>
+    <.unified_page_wrapper>
+      <%!-- Header Section (using UnifiedTable component) --%>
+      <.unified_page_header
+        title="Glossary"
+        subtitle="Platform terminology, concepts, and definitions. Browse, search, and explore the complete knowledge base across all domains and complexity levels."
+        count={@total_count}
+        count_label="terms"
+        stats={glossary_stats(assigns)}
+      />
 
-      <%!-- Toolbar --%>
-      <div class="mb-6 flex flex-col lg:flex-row gap-4">
-        <%!-- Search --%>
-        <div class="flex-1 min-w-0">
-          <div class="relative">
-            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-              <.icon name="hero-magnifying-glass" class="w-4 h-4 text-gray-500" />
-            </div>
-            <input
-              type="text"
-              name="search"
-              value={@search}
-              phx-keyup="search"
-              phx-debounce="300"
-              placeholder="Search terms, definitions, tags..."
-              class="block w-full p-2.5 pl-10 text-sm text-white bg-white/[0.03] border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 placeholder-gray-500"
-            />
-          </div>
-        </div>
+      <%!-- Toolbar (using UnifiedTable component) --%>
+      <.unified_toolbar
+        search_value={@search}
+        search_placeholder="Search terms, definitions, tags..."
+        search_event="search"
+        filters={[
+          %{name: "domain", label: "All Domains", event: "filter_domain", options: @domains, selected: @domain_filter},
+          %{name: "complexity", label: "All Levels", event: "filter_complexity", options: @complexity_levels, selected: @complexity_filter}
+        ]}
+        view_mode={@view_mode}
+        view_mode_event="set_view_mode"
+        sort_fields={[
+          %{value: "title", label: "Title"},
+          %{value: "domain", label: "Domain"},
+          %{value: "complexity", label: "Complexity"},
+          %{value: "date_updated", label: "Updated"}
+        ]}
+        sort_field={@sort_field}
+        sort_direction={@sort_direction}
+        sort_field_event="change_sort_field"
+        sort_direction_event="toggle_sort_direction"
+        per_page={@per_page}
+        per_page_event="change_per_page"
+        total_count={@total_count}
+        page={@page}
+        has_active_filters={@search != "" || @domain_filter != "" || @complexity_filter != ""}
+        clear_event="clear_filters"
+      />
 
-        <%!-- Domain Filter --%>
-        <div class="w-full lg:w-48">
-          <select
-            name="domain"
-            phx-change="filter_domain"
-            class="block w-full p-2.5 text-sm text-white bg-white/[0.03] border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
-          >
-            <option value="">All Domains</option>
-            <%= for domain <- @domains do %>
-              <option value={domain} selected={@domain_filter == domain}>{humanize_domain(domain)}</option>
-            <% end %>
-          </select>
-        </div>
+      <%!-- Active Filter Chips --%>
+      <.active_filter_chips
+        filters={[
+          %{name: "search", label: "Search", value: if(@search != "", do: @search, else: nil)},
+          %{name: "domain", label: "Domain", value: if(@domain_filter != "", do: @domain_filter, else: nil)},
+          %{name: "complexity", label: "Complexity", value: if(@complexity_filter != "", do: @complexity_filter, else: nil)}
+        ]}
+        remove_filter_event="remove_filter"
+        clear_event="clear_filters"
+      />
 
-        <%!-- Complexity Filter --%>
-        <div class="w-full lg:w-48">
-          <select
-            name="complexity"
-            phx-change="filter_complexity"
-            class="block w-full p-2.5 text-sm text-white bg-white/[0.03] border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
-          >
-            <option value="">All Levels</option>
-            <%= for level <- @complexity_levels do %>
-              <option value={level} selected={@complexity_filter == level}>{String.capitalize(level)}</option>
-            <% end %>
-          </select>
-        </div>
-
-        <%!-- View Mode Toggle --%>
-        <div class="flex rounded-lg border border-white/10 overflow-hidden">
-          <button
-            phx-click="set_view_mode"
-            phx-value-mode="table"
-            class={[
-              "px-3 py-2.5 text-sm flex items-center gap-1.5 transition-colors",
-              if(@view_mode == "table",
-                do: "bg-indigo-500/20 text-indigo-300",
-                else: "bg-white/[0.03] text-gray-400 hover:text-white"
-              )
-            ]}
-          >
-            <.icon name="hero-table-cells" class="w-4 h-4" />
-            <span class="hidden sm:inline">Table</span>
-          </button>
-          <button
-            phx-click="set_view_mode"
-            phx-value-mode="grid"
-            class={[
-              "px-3 py-2.5 text-sm flex items-center gap-1.5 transition-colors border-x border-white/10",
-              if(@view_mode == "grid",
-                do: "bg-indigo-500/20 text-indigo-300",
-                else: "bg-white/[0.03] text-gray-400 hover:text-white"
-              )
-            ]}
-          >
-            <.icon name="hero-squares-2x2" class="w-4 h-4" />
-            <span class="hidden sm:inline">Grid</span>
-          </button>
-          <button
-            phx-click="set_view_mode"
-            phx-value-mode="list"
-            class={[
-              "px-3 py-2.5 text-sm flex items-center gap-1.5 transition-colors",
-              if(@view_mode == "list",
-                do: "bg-indigo-500/20 text-indigo-300",
-                else: "bg-white/[0.03] text-gray-400 hover:text-white"
-              )
-            ]}
-          >
-            <.icon name="hero-bars-3" class="w-4 h-4" />
-            <span class="hidden sm:inline">List</span>
-          </button>
-        </div>
-
-        <%!-- Sort Controls --%>
-        <div class="flex rounded-lg border border-white/10 overflow-hidden">
-          <select
-            name="sort_field"
-            phx-change="change_sort_field"
-            class="px-3 py-2.5 text-sm text-white bg-white/[0.03] border-0 focus:ring-indigo-500 focus:ring-0"
-          >
-            <option value="title" selected={@sort_field == :title}>Title</option>
-            <option value="domain" selected={@sort_field == :domain}>Domain</option>
-            <option value="complexity" selected={@sort_field == :complexity}>Complexity</option>
-            <option value="date_updated" selected={@sort_field == :date_updated}>Updated</option>
-          </select>
-          <button
-            phx-click="toggle_sort_direction"
-            class="px-2 py-2.5 text-gray-400 hover:text-white bg-white/[0.03] border-l border-white/10 transition-colors"
-            title={if @sort_direction == :asc, do: "Ascending", else: "Descending"}
-          >
-            <%= if @sort_direction == :asc do %>
-              <.icon name="hero-bars-arrow-up" class="w-4 h-4" />
-            <% else %>
-              <.icon name="hero-bars-arrow-down" class="w-4 h-4" />
-            <% end %>
-          </button>
-        </div>
-      </div>
-
-      <%!-- Results Info --%>
-      <div class="mb-4 flex items-center justify-between">
-        <p class="text-sm text-gray-500">
-          <%= if @total_count > 0 do %>
-            Showing {(@page - 1) * @per_page + 1}-{min(@page * @per_page, @total_count)} of {@total_count} results
+      <%!-- Main Content with Sidebar --%>
+      <.unified_sidebar_layout>
+        <:main>
+          <%!-- Content Area --%>
+          <%= if @terms == [] do %>
+            <.glossary_empty_state search={@search} db_empty={@db_empty} />
           <% else %>
-            No results
+            <%= case @view_mode do %>
+              <% "table" -> %>
+                <.table_view
+                  terms={@terms}
+                  sort_field={@sort_field}
+                  sort_direction={@sort_direction}
+                  expanded_term_id={@expanded_term_id}
+                  expanded_term={@expanded_term}
+                />
+              <% "grid" -> %>
+                <.grid_view
+                  terms={@terms}
+                  expanded_term_id={@expanded_term_id}
+                  expanded_term={@expanded_term}
+                />
+              <% "list" -> %>
+                <.list_view
+                  terms={@terms}
+                  expanded_term_id={@expanded_term_id}
+                  expanded_term={@expanded_term}
+                />
+              <% _ -> %>
+                <.table_view
+                  terms={@terms}
+                  sort_field={@sort_field}
+                  sort_direction={@sort_direction}
+                  expanded_term_id={@expanded_term_id}
+                  expanded_term={@expanded_term}
+                />
+            <% end %>
           <% end %>
-        </p>
-        <%= if @search != "" || @domain_filter != "" || @complexity_filter != "" do %>
-          <button
-            phx-click="clear_filters"
-            class="text-sm text-indigo-400 hover:text-indigo-300 flex items-center gap-1 transition-colors"
-          >
-            <.icon name="hero-x-mark" class="w-3.5 h-3.5" /> Clear filters
-          </button>
-        <% end %>
-      </div>
 
-      <%!-- Content Area --%>
-      <%= if @terms == [] do %>
-        <.empty_state search={@search} db_empty={@db_empty} />
-      <% else %>
-        <%= case @view_mode do %>
-          <% "table" -> %>
-            <.table_view
-              terms={@terms}
-              sort_field={@sort_field}
-              sort_direction={@sort_direction}
-              expanded_term_id={@expanded_term_id}
-              expanded_term={@expanded_term}
-            />
-          <% "grid" -> %>
-            <.grid_view
-              terms={@terms}
-              expanded_term_id={@expanded_term_id}
-              expanded_term={@expanded_term}
-            />
-          <% "list" -> %>
-            <.list_view
-              terms={@terms}
-              expanded_term_id={@expanded_term_id}
-              expanded_term={@expanded_term}
-            />
-          <% _ -> %>
-            <.table_view
-              terms={@terms}
-              sort_field={@sort_field}
-              sort_direction={@sort_direction}
-              expanded_term_id={@expanded_term_id}
-              expanded_term={@expanded_term}
-            />
-        <% end %>
-      <% end %>
+          <%!-- Pagination (using UnifiedTable component) --%>
+          <.unified_pagination page={@page} total_pages={@total_pages} page_event="change_page" />
+        </:main>
 
-      <%!-- Pagination --%>
-      <%= if @total_pages > 1 do %>
-        <.pagination page={@page} total_pages={@total_pages} />
-      <% end %>
-    </div>
+        <:sidebar>
+          <%!-- Quick Links --%>
+          <.sidebar_card title="Quick Links" icon="hero-link">
+            <div class="space-y-1">
+              <.sidebar_link navigate="/agents" icon="hero-user-group" label="Agent Registry" />
+              <.sidebar_link navigate="/labs" icon="hero-beaker" label="Labs" />
+              <.sidebar_link navigate="/academy" icon="hero-academic-cap" label="Academy" />
+              <.sidebar_link navigate="/osint/toolbox" icon="hero-wrench-screwdriver" label="OSINT Toolbox" />
+            </div>
+          </.sidebar_card>
+
+          <%!-- Domain Distribution --%>
+          <.sidebar_card title="Domains" icon="hero-rectangle-group">
+            <div class="space-y-2">
+              <%= for domain <- Enum.take(@domains, 10) do %>
+                <button
+                  phx-click="filter_domain"
+                  phx-value-domain={domain}
+                  class={[
+                    "w-full flex items-center justify-between px-2 py-1 text-xs rounded transition-colors",
+                    if(@domain_filter == domain,
+                      do: "bg-indigo-500/20 text-indigo-300",
+                      else: "text-gray-400 hover:text-white hover:bg-white/[0.03]"
+                    )
+                  ]}
+                >
+                  <span class="truncate">{humanize_domain(domain)}</span>
+                  <span class="px-1.5 py-0.5 text-[10px] font-medium bg-white/[0.05] rounded-full">
+                    {Enum.count(@all_terms, &(&1.domain == domain))}
+                  </span>
+                </button>
+              <% end %>
+              <%= if length(@domains) > 10 do %>
+                <p class="text-xs text-gray-600 text-center">+{length(@domains) - 10} more domains</p>
+              <% end %>
+            </div>
+          </.sidebar_card>
+
+          <%!-- Complexity Overview --%>
+          <.sidebar_card title="Complexity" icon="hero-chart-bar">
+            <div class="space-y-2">
+              <%= for {level, count} <- @complexity_stats do %>
+                <button
+                  phx-click="filter_complexity"
+                  phx-value-complexity={level}
+                  class={[
+                    "w-full flex items-center justify-between px-2 py-1 text-xs rounded transition-colors",
+                    if(@complexity_filter == level,
+                      do: "bg-indigo-500/20 text-indigo-300",
+                      else: "text-gray-400 hover:text-white hover:bg-white/[0.03]"
+                    )
+                  ]}
+                >
+                  <div class="flex items-center gap-2">
+                    <span class={["w-2 h-2 rounded-full", complexity_dot_class(level)]}></span>
+                    <span class="capitalize">{level}</span>
+                  </div>
+                  <span class="px-1.5 py-0.5 text-[10px] font-medium bg-white/[0.05] rounded-full">{count}</span>
+                </button>
+              <% end %>
+            </div>
+          </.sidebar_card>
+
+          <%!-- Related Resources --%>
+          <.sidebar_card title="Related" icon="hero-squares-2x2">
+            <div class="flex flex-wrap gap-1.5">
+              <a href="/glossary" class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
+                AIAD
+              </a>
+              <a href="/glossary" class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
+                OSINT
+              </a>
+              <a href="/glossary" class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
+                NM/ND
+              </a>
+              <a href="/glossary" class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
+                Trinity Gate
+              </a>
+              <a href="/glossary" class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
+                Elixir
+              </a>
+            </div>
+          </.sidebar_card>
+        </:sidebar>
+      </.unified_sidebar_layout>
+    </.unified_page_wrapper>
     """
   end
 
@@ -628,48 +595,7 @@ defmodule PrismaticWeb.GlossaryLive do
     """
   end
 
-  defp sort_indicator(assigns) do
-    ~H"""
-    <%= if @field == @sort_field do %>
-      <%= if @sort_direction == :asc do %>
-        <.icon name="hero-chevron-up" class="w-3 h-3 text-indigo-400" />
-      <% else %>
-        <.icon name="hero-chevron-down" class="w-3 h-3 text-indigo-400" />
-      <% end %>
-    <% else %>
-      <.icon name="hero-chevron-up-down" class="w-3 h-3 text-gray-600" />
-    <% end %>
-    """
-  end
-
-  defp tag_pills(assigns) do
-    max = assigns.max
-    tags = assigns.tags
-    visible = Enum.take(tags, max)
-    remaining = length(tags) - max
-
-    assigns =
-      assigns
-      |> assign(:visible, visible)
-      |> assign(:remaining, remaining)
-
-    ~H"""
-    <div class="flex flex-wrap gap-1">
-      <%= for tag <- @visible do %>
-        <span class="px-1.5 py-0.5 text-xs bg-gray-500/10 text-gray-500 rounded">
-          {tag}
-        </span>
-      <% end %>
-      <%= if @remaining > 0 do %>
-        <span class="px-1.5 py-0.5 text-xs text-gray-600">
-          +{@remaining} more
-        </span>
-      <% end %>
-    </div>
-    """
-  end
-
-  defp empty_state(assigns) do
+  defp glossary_empty_state(assigns) do
     ~H"""
     <div class="text-center py-16">
       <div class="mx-auto w-16 h-16 rounded-full bg-white/[0.03] flex items-center justify-center mb-4">
@@ -697,68 +623,24 @@ defmodule PrismaticWeb.GlossaryLive do
     """
   end
 
-  defp pagination(assigns) do
-    # Build page list with ellipsis
-    pages = build_page_list(assigns.page, assigns.total_pages)
-    assigns = assign(assigns, :pages, pages)
 
-    ~H"""
-    <nav class="mt-6 flex items-center justify-center gap-1">
-      <%!-- Previous --%>
-      <button
-        phx-click="change_page"
-        phx-value-page={@page - 1}
-        disabled={@page <= 1}
-        class={[
-          "px-3 py-2 text-sm rounded-lg transition-colors",
-          if(@page <= 1,
-            do: "text-gray-700 cursor-not-allowed",
-            else: "text-gray-400 hover:text-white hover:bg-white/[0.05]"
-          )
-        ]}
-      >
-        Previous
-      </button>
+  # ---------------------------------------------------------------------------
+  # Render Helpers
+  # ---------------------------------------------------------------------------
 
-      <%!-- Page Numbers --%>
-      <%= for page_item <- @pages do %>
-        <%= case page_item do %>
-          <% :ellipsis -> %>
-            <span class="px-2 py-2 text-gray-600 text-sm">...</span>
-          <% num -> %>
-            <button
-              phx-click="change_page"
-              phx-value-page={num}
-              class={[
-                "px-3 py-2 text-sm rounded-lg transition-colors",
-                if(num == @page,
-                  do: "bg-indigo-500/20 text-indigo-300 font-medium",
-                  else: "text-gray-400 hover:text-white hover:bg-white/[0.05]"
-                )
-              ]}
-            >
-              {num}
-            </button>
-        <% end %>
-      <% end %>
+  @spec glossary_stats(Socket.assigns()) :: [map()]
+  defp glossary_stats(assigns) do
+    base = [
+      %{label: "Total", value: length(assigns.all_terms), icon: "hero-book-open"},
+      %{label: "Domains", value: length(assigns.domains), icon: "hero-rectangle-group"}
+    ]
 
-      <%!-- Next --%>
-      <button
-        phx-click="change_page"
-        phx-value-page={@page + 1}
-        disabled={@page >= @total_pages}
-        class={[
-          "px-3 py-2 text-sm rounded-lg transition-colors",
-          if(@page >= @total_pages,
-            do: "text-gray-700 cursor-not-allowed",
-            else: "text-gray-400 hover:text-white hover:bg-white/[0.05]"
-          )
-        ]}
-      >
-        Next
-      </button>
-    </nav>
-    """
+    complexity =
+      Enum.map(assigns.complexity_stats, fn {level, count} ->
+        %{label: String.capitalize(level), value: count}
+      end)
+
+    base ++ complexity
   end
 
   # ---------------------------------------------------------------------------
