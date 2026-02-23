@@ -6,9 +6,9 @@ PrismaticDeduction Lean4 Formal Verification Output
 ============================================================================
 
 Generator:    PrismaticDeduction.Lean4.TheoremGenerator
-Generated:    2026-02-22T23:40:23.880936Z
+Generated:    2026-02-23T03:47:57.559660Z
 Namespace:    PrismaticDeduction
-Proof Style:  term
+Proof Style:  sorry
 
 --- Findings Summary ---
 Contradictions:       0
@@ -32,7 +32,7 @@ This file follows the Curry-Howard correspondence:
 Each theorem/lemma includes:
   - Doc string with rule name and human-readable reason
   - Source claim identifiers in the type signature
-  - Proof stub (term) for incremental verification
+  - Proof stub (sorry) for incremental verification
 
 --- Verification Status ---
 All theorems are generated with `sorry` proof stubs by default.

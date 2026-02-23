@@ -1,130 +1,26 @@
 end PrismaticDeduction
 
-/--
-Contradiction Proof Obligation
-
-Rule:     R2
-Reason:   Contradiction 5
-Type:     Direct contradiction between claims
-Severity: 0.8
-Source:   c5
-Target:   c105
-Conflict: 
-
-This theorem states that holding all three propositions simultaneously
-leads to a logical contradiction (False). A valid proof must demonstrate
-the incompatibility of these claims within the deduction graph.
--/
-theorem contradiction_c5_c105 :
-  c5 -> c105 -> unknown -> False := by sorry
-
-
-/--
-Contradiction Proof Obligation
-
-Rule:     R2
-Reason:   Contradiction 4
-Type:     Direct contradiction between claims
-Severity: 0.8
-Source:   c4
-Target:   c104
-Conflict: 
-
-This theorem states that holding all three propositions simultaneously
-leads to a logical contradiction (False). A valid proof must demonstrate
-the incompatibility of these claims within the deduction graph.
--/
-theorem contradiction_c4_c104 :
-  c4 -> c104 -> unknown -> False := by sorry
-
-
-/--
-Contradiction Proof Obligation
-
-Rule:     R2
-Reason:   Contradiction 3
-Type:     Direct contradiction between claims
-Severity: 0.8
-Source:   c3
-Target:   c103
-Conflict: 
-
-This theorem states that holding all three propositions simultaneously
-leads to a logical contradiction (False). A valid proof must demonstrate
-the incompatibility of these claims within the deduction graph.
--/
-theorem contradiction_c3_c103 :
-  c3 -> c103 -> unknown -> False := by sorry
-
-
-/--
-Contradiction Proof Obligation
-
-Rule:     R2
-Reason:   Contradiction 2
-Type:     Direct contradiction between claims
-Severity: 0.8
-Source:   c2
-Target:   c102
-Conflict: 
-
-This theorem states that holding all three propositions simultaneously
-leads to a logical contradiction (False). A valid proof must demonstrate
-the incompatibility of these claims within the deduction graph.
--/
-theorem contradiction_c2_c102 :
-  c2 -> c102 -> unknown -> False := by sorry
-
-
-/--
-Contradiction Proof Obligation
-
-Rule:     R2
-Reason:   Contradiction 1
-Type:     Direct contradiction between claims
-Severity: 0.8
-Source:   c1
-Target:   c101
-Conflict: 
-
-This theorem states that holding all three propositions simultaneously
-leads to a logical contradiction (False). A valid proof must demonstrate
-the incompatibility of these claims within the deduction graph.
--/
-theorem contradiction_c1_c101 :
-  c1 -> c101 -> unknown -> False := by sorry
-
-
 /-
 ============================================================================
 PrismaticDeduction Lean4 Formal Verification Output
 ============================================================================
 
 Generator:    PrismaticDeduction.Lean4.TheoremGenerator
-Generated:    2026-02-22T23:48:39.713647Z
+Generated:    2026-02-23T03:41:12.126738Z
 Namespace:    PrismaticDeduction
 Proof Style:  sorry
 
 --- Findings Summary ---
-Contradictions:       5
+Contradictions:       0
 Missing Requirements: 0
 Implied Missing:      0
-Total Obligations:    5
+Total Obligations:    0
 
---- Referenced Claims (10) ---
-  - c1
-  - c101
-  - c2
-  - c102
-  - c3
-  - c103
-  - c4
-  - c104
-  - c5
-  - c105
+--- Referenced Claims (0) ---
+
 
 --- Deduction Rules Applied ---
-  - R2
+
 
 --- Architecture ---
 This file follows the Curry-Howard correspondence:
@@ -150,13 +46,3 @@ import Mathlib.Tactic
 
 namespace PrismaticDeduction
 
-axiom c1 : Prop
-axiom c101 : Prop
-axiom c2 : Prop
-axiom c102 : Prop
-axiom c3 : Prop
-axiom c103 : Prop
-axiom c4 : Prop
-axiom c104 : Prop
-axiom c5 : Prop
-axiom c105 : Prop

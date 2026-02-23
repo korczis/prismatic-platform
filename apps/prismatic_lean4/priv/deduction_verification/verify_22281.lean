@@ -1,26 +1,46 @@
 end PrismaticDeduction
 
+/--
+Contradiction Proof Obligation
+
+Rule:     R2
+Reason:   Special characters test
+Type:     Direct contradiction between claims
+Severity: 0.7
+Source:   special$char
+Target:   another%special
+Conflict: 
+
+This theorem states that holding all three propositions simultaneously
+leads to a logical contradiction (False). A valid proof must demonstrate
+the incompatibility of these claims within the deduction graph.
+-/
+theorem contradiction_special_char_another_special :
+  special_char -> another_special -> unknown -> False := by sorry
+
+
 /-
 ============================================================================
 PrismaticDeduction Lean4 Formal Verification Output
 ============================================================================
 
 Generator:    PrismaticDeduction.Lean4.TheoremGenerator
-Generated:    2026-02-22T23:48:43.127581Z
+Generated:    2026-02-23T03:28:41.885943Z
 Namespace:    PrismaticDeduction
 Proof Style:  sorry
 
 --- Findings Summary ---
-Contradictions:       0
+Contradictions:       1
 Missing Requirements: 0
 Implied Missing:      0
-Total Obligations:    0
+Total Obligations:    1
 
---- Referenced Claims (0) ---
-
+--- Referenced Claims (2) ---
+  - special$char
+  - another%special
 
 --- Deduction Rules Applied ---
-
+  - R2
 
 --- Architecture ---
 This file follows the Curry-Howard correspondence:
@@ -46,3 +66,5 @@ import Mathlib.Tactic
 
 namespace PrismaticDeduction
 
+axiom special_char : Prop
+axiom another_special : Prop

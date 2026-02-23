@@ -1,4 +1,4 @@
-end CustomNamespace
+end PrismaticDeduction
 
 /-
 ============================================================================
@@ -6,8 +6,8 @@ PrismaticDeduction Lean4 Formal Verification Output
 ============================================================================
 
 Generator:    PrismaticDeduction.Lean4.TheoremGenerator
-Generated:    2026-02-22T23:36:52.852799Z
-Namespace:    CustomNamespace
+Generated:    2026-02-23T03:43:15.897536Z
+Namespace:    PrismaticDeduction
 Proof Style:  sorry
 
 --- Findings Summary ---
@@ -44,5 +44,5 @@ import Mathlib.Logic.Basic
 import Mathlib.Tactic
 
 
-namespace CustomNamespace
+namespace PrismaticDeduction
 
