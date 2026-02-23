@@ -31,9 +31,7 @@ defmodule PrismaticAlgorithms.Drift do
   └──────────────────────────────────────────────────────────────────────────────────┘
   ```
 
-  ## Mathematical Framework
 
-  ### Information-Theoretic Drift Measures
 
   **Kullback-Leibler Divergence**:
   ```
@@ -57,7 +55,6 @@ defmodule PrismaticAlgorithms.Drift do
   • Smooth behavior near distribution boundaries
   ```
 
-  ### Population Stability Index (PSI)
 
   **PSI Definition**:
   ```
@@ -78,7 +75,6 @@ defmodule PrismaticAlgorithms.Drift do
   Significant  | > 0.25     | Major distribution change   | Model retraining needed
   ```
 
-  ### Wasserstein Distance (Earth Mover's Distance)
 
   **Wasserstein-1 Distance**:
   ```
@@ -93,35 +89,28 @@ defmodule PrismaticAlgorithms.Drift do
   • Robust to outliers compared to KL divergence
   ```
 
-  ## Core Capabilities
 
-  ### 1. Statistical Drift Detection
   - **Population Stability Index** with binning strategies and numerical stability
   - **Two-sample tests** (Kolmogorov-Smirnov, Anderson-Darling, Mann-Whitney)
   - **Chi-square goodness-of-fit** tests for categorical distributions
   - **Permutation tests** for non-parametric drift detection
 
-  ### 2. Information-Theoretic Measures
   - **KL and JS divergences** with smoothing for zero probabilities
   - **Cross-entropy** and **mutual information** estimation
   - **Entropy-based** drift scoring with confidence intervals
   - **Differential entropy** for continuous distributions
 
-  ### 3. Geometric Distance Measures
   - **Wasserstein distance** computation with optimal transport
   - **Hellinger distance** for probability distributions
   - **Total variation distance** with L1 norm interpretation
   - **Bhattacharyya distance** for overlapping distributions
 
-  ### 4. Temporal Drift Analysis
   - **Time-windowed** drift detection with sliding windows
   - **Change point detection** using cumulative sum methods
   - **Drift velocity** estimation and trend analysis
   - **Regime change** identification in time series
 
-  ## Practical Applications
 
-  ### 1. Financial Risk Model Monitoring
 
       # Credit scoring model drift detection
       reference_scores = load_historical_credit_scores()
@@ -157,7 +146,6 @@ defmodule PrismaticAlgorithms.Drift do
         notify_risk_committee("Economic regime change detected")
       end
 
-  ### 2. Medical Device Monitoring
 
       # Patient population drift in diagnostic models
       training_demographics = load_training_patient_data()
@@ -190,7 +178,6 @@ defmodule PrismaticAlgorithms.Drift do
         alert_medical_team("Patient population drift detected", critical_drift_features)
       end
 
-  ### 3. Manufacturing Quality Control
 
       # Process parameter drift monitoring
       baseline_measurements = load_baseline_process_data()
@@ -226,7 +213,6 @@ defmodule PrismaticAlgorithms.Drift do
         schedule_preventive_maintenance()
       end
 
-  ### 4. E-commerce Recommendation Systems
 
       # User behavior drift detection
       historical_user_interactions = load_historical_interactions()
@@ -265,9 +251,7 @@ defmodule PrismaticAlgorithms.Drift do
         )
       end
 
-  ## Advanced Drift Detection Techniques
 
-  ### Multi-Dimensional Drift Analysis
 
   ```elixir
   def multivariate_drift_detection(reference_data, observed_data, opts \\ []) do
@@ -290,7 +274,6 @@ defmodule PrismaticAlgorithms.Drift do
   end
   ```
 
-  ### Temporal Drift Pattern Recognition
 
   ```elixir
   def analyze_temporal_drift_patterns(time_series_data, opts \\ []) do
@@ -324,9 +307,7 @@ defmodule PrismaticAlgorithms.Drift do
   end
   ```
 
-  ## Performance Optimization
 
-  ### Computational Complexity
 
   ```
   Algorithm Complexity Analysis:
@@ -354,7 +335,6 @@ defmodule PrismaticAlgorithms.Drift do
   └─────────────────────────────────────────────────────────────────┘
   ```
 
-  ## Integration Ecosystem
 
   **Within PrismaticAlgorithms**:
   - `../uncertainty/bootstrap.ex` - Confidence intervals for drift statistics
@@ -370,9 +350,7 @@ defmodule PrismaticAlgorithms.Drift do
   - `PrismaticWeb.Dashboards` - Real-time drift monitoring visualizations
   - `PrismaticAcademy.DriftDetection` - Educational content on drift analysis theory
 
-  ## Theoretical Guarantees
 
-  ### Statistical Validity
 
   **Hypothesis Testing Framework**: All drift tests provide controlled error rates:
   ```
@@ -388,7 +366,6 @@ defmodule PrismaticAlgorithms.Drift do
   PSI Statistic: PSI → χ² distribution under mild regularity conditions
   ```
 
-  ## Related Documentation
 
   - **[Uncertainty Quantification](./uncertainty.ex)** - Bootstrap confidence intervals for drift measures
   - **[Sensitivity Analysis](./sensitivity.ex)** - Feature attribution in drift detection
@@ -437,9 +414,7 @@ defmodule PrismaticAlgorithms.Drift do
   └──────────────────────────────────────────────────────────────────────────────────┘
   ```
 
-  ## Mathematical Foundations
 
-  ### Population Stability Index Definition
 
   **Core PSI Formula**:
   ```
@@ -463,7 +438,6 @@ defmodule PrismaticAlgorithms.Drift do
   Continuity: Small changes in distributions yield small PSI changes
   ```
 
-  ### Industry Risk Classification System
 
   **PSI Risk Matrix** (Banking/Finance Standards):
   ```
@@ -484,7 +458,6 @@ defmodule PrismaticAlgorithms.Drift do
   └─────────────┴─────────────┴─────────────────────────────┴──────────────────────┘
   ```
 
-  ### Theoretical Foundations
 
   **Information-Theoretic Interpretation**:
   ```
@@ -505,7 +478,6 @@ defmodule PrismaticAlgorithms.Drift do
   • α = 0.01 corresponds roughly to PSI ≈ 0.25
   ```
 
-  ## Parameters
 
   - `expected` - **Reference distribution** as normalized proportions tensor [n_bins]
     - Typically from training period or baseline population
@@ -516,14 +488,12 @@ defmodule PrismaticAlgorithms.Drift do
     - Same binning scheme as expected distribution
     - Must have identical number of bins as expected
 
-  ## Options
 
   - `:epsilon` - **Numerical stability parameter** (default: 1.0e-10)
     - Added to zero probabilities to prevent log(0)
     - Smaller values increase precision, larger prevent underflow
     - Industry standard: 1e-10 to 1e-6
 
-  ## Returns
 
   **Enhanced PSI Result Structure**:
   ```elixir
@@ -542,9 +512,7 @@ defmodule PrismaticAlgorithms.Drift do
   }}
   ```
 
-  ## Comprehensive Examples
 
-  ### Example 1: Credit Scoring Model Monitoring
 
       # Historical credit score distribution (training data)
       reference_scores = Nx.tensor([
@@ -576,7 +544,6 @@ defmodule PrismaticAlgorithms.Drift do
           trigger_model_revalidation()
       end
 
-  ### Example 2: Manufacturing Quality Control
 
       # Baseline measurement distribution from calibration period
       baseline_measurements = Nx.tensor([
@@ -599,7 +566,6 @@ defmodule PrismaticAlgorithms.Drift do
         log_quality_alert("Manufacturing drift detected", drift_result)
       end
 
-  ### Example 3: Medical Device Patient Population Monitoring
 
       # Training cohort demographics (age distribution)
       training_population = Nx.tensor([
@@ -622,7 +588,6 @@ defmodule PrismaticAlgorithms.Drift do
         notify_clinical_team("Patient population shift detected")
       end
 
-  ### Example 4: E-commerce Recommendation System
 
       # Historical user interaction patterns
       baseline_interactions = Nx.tensor([
@@ -646,9 +611,7 @@ defmodule PrismaticAlgorithms.Drift do
         :green -> :ok  # Continue current model
       end
 
-  ## Advanced Applications
 
-  ### Multi-Feature PSI Monitoring
 
   ```elixir
   def monitor_multi_feature_drift(baseline_features, current_features, feature_names) do
@@ -668,7 +631,6 @@ defmodule PrismaticAlgorithms.Drift do
   end
   ```
 
-  ### Time-Series PSI Analysis
 
   ```elixir
   def analyze_temporal_drift_patterns(historical_distributions, opts \\ []) do
@@ -693,7 +655,6 @@ defmodule PrismaticAlgorithms.Drift do
   end
   ```
 
-  ### Production Deployment Patterns
 
   **Real-Time Monitoring Integration**:
   ```elixir
@@ -748,9 +709,7 @@ defmodule PrismaticAlgorithms.Drift do
   end
   ```
 
-  ## Performance Characteristics
 
-  ### Computational Complexity
 
   ```
   Time Complexity Analysis:
@@ -773,7 +732,6 @@ defmodule PrismaticAlgorithms.Drift do
   └─────────────────────────────────────────────────────────────────┘
   ```
 
-  ### Performance Benchmarks
 
   ```
   Typical Performance (Apple M1 Pro, 10 bins):
@@ -787,7 +745,6 @@ defmodule PrismaticAlgorithms.Drift do
   • 1000 bins: ~20KB
   ```
 
-  ## Integration Ecosystem
 
   **Within PrismaticAlgorithms**:
   - `../uncertainty/bootstrap.ex` - Confidence intervals for PSI estimates
@@ -810,7 +767,6 @@ defmodule PrismaticAlgorithms.Drift do
   - `DataDog` - PSI alerts and dashboards
   - `Prometheus` - Time-series PSI metrics collection
 
-  ## Cross-Domain Applications Summary
 
   **15 Primary Application Domains**:
 
@@ -830,9 +786,7 @@ defmodule PrismaticAlgorithms.Drift do
   14. **Environmental Monitoring** - Climate pattern shifts, pollution level changes, ecosystem health drift
   15. **Healthcare Operations** - Patient flow patterns, resource utilization shifts, outcome metric changes
 
-  ## Mathematical Details & Proofs
 
-  ### PSI Symmetry Proof
 
   ```
   PSI(E,O) = ∑ᵢ (Oᵢ - Eᵢ) × ln(Oᵢ/Eᵢ)
@@ -845,7 +799,6 @@ defmodule PrismaticAlgorithms.Drift do
   Therefore: PSI(E,O) = PSI(O,E) ✓
   ```
 
-  ### Relationship to Information Theory
 
   ```
   PSI = KL(E||O) + KL(O||E)
@@ -855,14 +808,12 @@ defmodule PrismaticAlgorithms.Drift do
   Where JS(E,O) = (1/2)[KL(E||M) + KL(O||M)] and M = (E+O)/2
   ```
 
-  ## Complexity Analysis
 
   - **Time**: O(n_bins) - Linear scan through bins
   - **Space**: O(n_bins) - Storage for bin contributions
   - **Precision**: IEEE 754 double precision maintained throughout
   - **Numerical Stability**: Epsilon-smoothed logarithms prevent overflow/underflow
 
-  ## Related Documentation
 
   - **[KL Divergence](./kl_divergence.ex)** - Asymmetric information divergence
   - **[Jensen-Shannon Divergence](./js_divergence.ex)** - Symmetric, bounded divergence
@@ -917,9 +868,7 @@ defmodule PrismaticAlgorithms.Drift do
   └──────────────────────────────────────────────────────────────────────────────────┘
   ```
 
-  ## Mathematical Foundations
 
-  ### Kullback-Leibler Divergence Definition
 
   **Information-Theoretic Formula**:
   ```
@@ -948,7 +897,6 @@ defmodule PrismaticAlgorithms.Drift do
   code optimized for Q to encode samples from P.
   ```
 
-  ### Fundamental Mathematical Properties
 
   **Core Theorems**:
   ```
@@ -969,7 +917,6 @@ defmodule PrismaticAlgorithms.Drift do
      KL(f(P)||f(Q)) ≤ KL(P||Q) for any function f
   ```
 
-  ### Industry Application Guidelines
 
   **KL Divergence Interpretation Scale**:
   ```
@@ -997,7 +944,6 @@ defmodule PrismaticAlgorithms.Drift do
   └─────────────┴─────────────┴─────────────────────────────┴──────────────────────┘
   ```
 
-  ## Parameters
 
   - `p` - **True distribution** (reference/baseline) as probability tensor [n_bins]
     - Represents the "ground truth" or reference distribution
@@ -1011,7 +957,6 @@ defmodule PrismaticAlgorithms.Drift do
     - Same dimensionality and binning scheme as `p`
     - Represents the "approximation" being evaluated
 
-  ## Options
 
   - `:epsilon` - **Numerical stability parameter** (default: 1.0e-10)
     - Added to zero probabilities to prevent log(0) = -∞
@@ -1019,7 +964,6 @@ defmodule PrismaticAlgorithms.Drift do
     - Balance: too small causes underflow, too large affects accuracy
     - Industry standard: 1e-10 for double precision calculations
 
-  ## Returns
 
   **KL Divergence Value**:
   ```elixir
@@ -1030,9 +974,7 @@ defmodule PrismaticAlgorithms.Drift do
                               # Can be unbounded (approach infinity)
   ```
 
-  ## Comprehensive Examples
 
-  ### Example 1: Financial Market Regime Detection
 
       # Historical market volatility distribution (bull market)
       bull_market_volatility = Nx.tensor([
@@ -1064,7 +1006,6 @@ defmodule PrismaticAlgorithms.Drift do
           alert_risk_management_team()
       end
 
-  ### Example 2: Medical Diagnostic Biomarker Drift
 
       # Training cohort biomarker distribution (healthy baseline)
       baseline_biomarker = Nx.tensor([
@@ -1089,7 +1030,6 @@ defmodule PrismaticAlgorithms.Drift do
         recommend_model_recalibration()
       end
 
-  ### Example 3: Manufacturing Process Quality Control
 
       # Reference process parameter distribution (calibrated state)
       reference_process = Nx.tensor([
@@ -1120,7 +1060,6 @@ defmodule PrismaticAlgorithms.Drift do
           :ok  # Process within specifications
       end
 
-  ### Example 4: E-commerce User Behavior Analysis
 
       # Historical user session duration distribution
       historical_sessions = Nx.tensor([
@@ -1150,9 +1089,7 @@ defmodule PrismaticAlgorithms.Drift do
 
       handle_user_behavior_change(feature_impact_assessment)
 
-  ## Advanced Applications & Patterns
 
-  ### Bidirectional KL Analysis
 
   ```elixir
   def analyze_bidirectional_divergence(p, q) do
@@ -1169,7 +1106,6 @@ defmodule PrismaticAlgorithms.Drift do
   end
   ```
 
-  ### Time-Series KL Monitoring
 
   ```elixir
   def monitor_temporal_kl_drift(reference, time_series_data, opts \\ []) do
@@ -1202,7 +1138,6 @@ defmodule PrismaticAlgorithms.Drift do
   end
   ```
 
-  ### Multi-Feature KL Dashboard
 
   ```elixir
   def create_kl_monitoring_dashboard(baseline_features, current_features) do
@@ -1236,9 +1171,7 @@ defmodule PrismaticAlgorithms.Drift do
   end
   ```
 
-  ## Performance Characteristics
 
-  ### Computational Complexity Analysis
 
   ```
   Time Complexity:
@@ -1262,7 +1195,6 @@ defmodule PrismaticAlgorithms.Drift do
   └─────────────────────────────────────────────────────────────────┘
   ```
 
-  ### Benchmarking Results
 
   ```
   Apple M1 Pro Performance (typical):
@@ -1277,7 +1209,6 @@ defmodule PrismaticAlgorithms.Drift do
   • Highly cache-friendly for reasonable bin counts
   ```
 
-  ## Integration Ecosystem
 
   **Within PrismaticAlgorithms**:
   - `../uncertainty/bootstrap.ex` - KL divergence confidence intervals
@@ -1301,7 +1232,6 @@ defmodule PrismaticAlgorithms.Drift do
   - `Evidently AI` - Data drift detection integration
   - `Great Expectations` - Data validation with KL thresholds
 
-  ## Cross-Domain Applications Summary
 
   **15 Primary Application Domains**:
 
@@ -1321,9 +1251,7 @@ defmodule PrismaticAlgorithms.Drift do
   14. **Telecommunications** - Network traffic analysis, service quality monitoring
   15. **Environmental** - Climate pattern detection, pollution monitoring
 
-  ## Mathematical Details & Theoretical Connections
 
-  ### Connection to Entropy and Information Theory
 
   ```
   Entropy: H(P) = -∑ᵢ P(xᵢ) log P(xᵢ)
@@ -1336,7 +1264,6 @@ defmodule PrismaticAlgorithms.Drift do
   • D_KL(P||Q): Extra information needed due to suboptimal coding
   ```
 
-  ### Variational Characterization
 
   ```
   KL divergence admits a variational characterization:
@@ -1347,7 +1274,6 @@ defmodule PrismaticAlgorithms.Drift do
   This connects KL to variational inference and GANs.
   ```
 
-  ### Relationship to Other Divergences
 
   ```
   • Jensen-Shannon: JS(P,Q) = (1/2)[KL(P||M) + KL(Q||M)] where M=(P+Q)/2
@@ -1356,7 +1282,6 @@ defmodule PrismaticAlgorithms.Drift do
   • Chi-square: χ²(P||Q) ≥ 2·KL(P||Q) (for distributions close to uniform)
   ```
 
-  ## Error Handling & Edge Cases
 
   **Production-Grade Robustness**:
   ```elixir
@@ -1374,14 +1299,12 @@ defmodule PrismaticAlgorithms.Drift do
   q_unnorm = Nx.tensor([1, 1, 2])  # Sum = 4 → normalized to [0.25, 0.25, 0.5]
   ```
 
-  ## Complexity Analysis
 
   - **Time**: O(n_bins) - Single pass through probability arrays
   - **Space**: O(n_bins) - Input storage plus minimal computation overhead
   - **Precision**: IEEE 754 double precision maintained throughout computation
   - **Numerical Stability**: Epsilon smoothing prevents logarithmic singularities
 
-  ## Related Documentation
 
   - **[Jensen-Shannon Divergence](./js_divergence.ex)** - Symmetric, bounded KL variant
   - **[Population Stability Index](./population_stability_index.ex)** - Bidirectional KL sum
@@ -1436,9 +1359,7 @@ defmodule PrismaticAlgorithms.Drift do
   └──────────────────────────────────────────────────────────────────────────────────┘
   ```
 
-  ## Mathematical Foundations
 
-  ### Jensen-Shannon Divergence Definition
 
   **Fundamental Formula**:
   ```
@@ -1465,7 +1386,6 @@ defmodule PrismaticAlgorithms.Drift do
   distinguishing between two information sources.
   ```
 
-  ### Mathematical Properties & Theorems
 
   **Core Properties**:
   ```
@@ -1498,7 +1418,6 @@ defmodule PrismaticAlgorithms.Drift do
   • Bhattacharyya: Related through exponential families
   ```
 
-  ## Parameters
 
   - `p` - **First probability distribution** as tensor [n_bins]
     - Any valid probability distribution over discrete support
@@ -1510,7 +1429,6 @@ defmodule PrismaticAlgorithms.Drift do
     - Represents comparison distribution
     - Symmetric treatment ensures JS(p,q) = JS(q,p)
 
-  ## Options
 
   - `:base` - **Logarithm base** (default: `:natural`)
     - `:natural` - Natural logarithm, result in nats, range [0, ln(2) ≈ 0.693]
@@ -1522,7 +1440,6 @@ defmodule PrismaticAlgorithms.Drift do
     - More forgiving than KL divergence due to mixture averaging
     - Industry standard: 1e-10 for production applications
 
-  ## Returns
 
   **Jensen-Shannon Divergence Value**:
   ```elixir
@@ -1534,7 +1451,6 @@ defmodule PrismaticAlgorithms.Drift do
                               # Maximum indicates completely disjoint supports
   ```
 
-  ## Industry Application Guidelines
 
   **JS Divergence Interpretation Scale** (Natural Log Base):
   ```
@@ -1566,9 +1482,7 @@ defmodule PrismaticAlgorithms.Drift do
   └─────────────┴─────────────┴─────────────────────────────┴──────────────────────┘
   ```
 
-  ## Comprehensive Examples
 
-  ### Example 1: A/B Testing Statistical Significance
 
       # Control group user engagement distribution
       control_engagement = Nx.tensor([
@@ -1612,7 +1526,6 @@ defmodule PrismaticAlgorithms.Drift do
         end
       }
 
-  ### Example 2: Document Similarity in Information Retrieval
 
       # Reference document topic distribution
       reference_doc_topics = Nx.tensor([
@@ -1645,7 +1558,6 @@ defmodule PrismaticAlgorithms.Drift do
         end
       }
 
-  ### Example 3: Network Traffic Anomaly Detection
 
       # Normal network traffic pattern (baseline)
       normal_traffic = Nx.tensor([
@@ -1679,7 +1591,6 @@ defmodule PrismaticAlgorithms.Drift do
         })
       end
 
-  ### Example 4: Medical Diagnostic Distribution Comparison
 
       # Healthy population biomarker distribution
       healthy_biomarkers = Nx.tensor([
@@ -1709,9 +1620,7 @@ defmodule PrismaticAlgorithms.Drift do
         end
       }
 
-  ## Advanced Applications & Techniques
 
-  ### Clustering with JS Divergence
 
   ```elixir
   def cluster_distributions_js(distributions, n_clusters, opts \\ []) do
@@ -1740,7 +1649,6 @@ defmodule PrismaticAlgorithms.Drift do
   end
   ```
 
-  ### Time-Series JS Evolution Tracking
 
   ```elixir
   def track_js_evolution(reference_dist, time_series_distributions, opts \\ []) do
@@ -1778,7 +1686,6 @@ defmodule PrismaticAlgorithms.Drift do
   end
   ```
 
-  ### Multi-Dimensional JS Analysis
 
   ```elixir
   def analyze_multidimensional_js(baseline_features, comparison_features) do
@@ -1815,9 +1722,7 @@ defmodule PrismaticAlgorithms.Drift do
   end
   ```
 
-  ## Performance Characteristics
 
-  ### Computational Complexity
 
   ```
   Jensen-Shannon Divergence Computation Complexity:
@@ -1841,7 +1746,6 @@ defmodule PrismaticAlgorithms.Drift do
   └─────────────────────────────────────────────────────────────────┘
   ```
 
-  ### Benchmarking Results
 
   ```
   Apple M1 Pro Performance (Jensen-Shannon):
@@ -1855,7 +1759,6 @@ defmodule PrismaticAlgorithms.Drift do
   • Better numerical stability than raw KL for difficult distributions
   ```
 
-  ## Integration Ecosystem
 
   **Within PrismaticAlgorithms**:
   - `./kl_divergence.ex` - Foundation for JS computation
@@ -1879,7 +1782,6 @@ defmodule PrismaticAlgorithms.Drift do
   - `PyTorch/JAX` - Custom loss functions using JS divergence
   - `Apache Spark` - Distributed JS computation for big data
 
-  ## Cross-Domain Applications Summary
 
   **15 Primary Application Domains**:
 
@@ -1899,9 +1801,7 @@ defmodule PrismaticAlgorithms.Drift do
   14. **Supply Chain** - Demand pattern similarity, supplier performance comparison
   15. **Healthcare** - Treatment response similarity, population health comparison
 
-  ## Mathematical Details & Advanced Theory
 
-  ### Metric Properties of √JS
 
   **Proof that √JS is a metric**:
   ```
@@ -1918,7 +1818,6 @@ defmodule PrismaticAlgorithms.Drift do
      (Non-trivial proof involving convexity of KL divergence)
   ```
 
-  ### Connection to Mutual Information
 
   ```
   For discrete random variables X and Y:
@@ -1931,7 +1830,6 @@ defmodule PrismaticAlgorithms.Drift do
   This connects JS to information gain in discriminating between distributions.
   ```
 
-  ### Variational Representation
 
   ```
   JS divergence admits variational characterization:
@@ -1942,14 +1840,12 @@ defmodule PrismaticAlgorithms.Drift do
   This connects to GANs and variational inference methods.
   ```
 
-  ## Complexity Analysis
 
   - **Time**: O(n_bins) - Linear in number of probability bins
   - **Space**: O(n_bins) - Mixture distribution storage plus inputs
   - **Precision**: IEEE 754 double precision throughout computation
   - **Stability**: Superior to KL due to mixture smoothing and boundedness
 
-  ## Related Documentation
 
   - **[KL Divergence](./kl_divergence.ex)** - Asymmetric foundation for JS computation
   - **[Population Stability Index](./population_stability_index.ex)** - Alternative symmetric measure
@@ -2005,9 +1901,7 @@ defmodule PrismaticAlgorithms.Drift do
   └──────────────────────────────────────────────────────────────────────────────────┘
   ```
 
-  ## Mathematical Foundations
 
-  ### Exponential Decay Theory
 
   **Core Mathematical Formula**:
   ```
@@ -2036,7 +1930,6 @@ defmodule PrismaticAlgorithms.Drift do
   Physical meaning: Time required for weight to reduce to half its value.
   ```
 
-  ### Statistical Properties & Theorems
 
   **Normalization Theory**:
   ```
@@ -2061,7 +1954,6 @@ defmodule PrismaticAlgorithms.Drift do
   lim(n→∞) ŵ_i = (1 - e^(-λ)) · e^(-λi)
   ```
 
-  ### Memory and Forgetting Models
 
   **Effective Memory Length**:
   ```
@@ -2083,7 +1975,6 @@ defmodule PrismaticAlgorithms.Drift do
   data represents, accounting for the concentration of weight.
   ```
 
-  ## Parameters
 
   - `n` - **Number of time points** (positive integer)
     - Represents the temporal window size for analysis
@@ -2097,7 +1988,6 @@ defmodule PrismaticAlgorithms.Drift do
     - Range: (0.0, 100.0] validated, optimal often [0.01, 5.0]
     - Relationship to half-life: λ = ln(2) / half_life
 
-  ## Options
 
   - `:normalize` - **Weight normalization strategy** (default: `true`)
     - `true`: Weights sum to 1.0 (probability distribution)
@@ -2109,7 +1999,6 @@ defmodule PrismaticAlgorithms.Drift do
     - `:oldest_first`: [wₙ₋₁, wₙ₋₂, ...] where w₀ is lowest (oldest first)
     - Affects interpretation and indexing in downstream applications
 
-  ## Returns
 
   **Exponential Weight Tensor**:
   ```elixir
@@ -2120,9 +2009,7 @@ defmodule PrismaticAlgorithms.Drift do
                        # Order determined by :order option
   ```
 
-  ## Comprehensive Examples
 
-  ### Example 1: Financial Time Series Risk Weighting
 
       # 30-day trading window with 2-day half-life (recent events matter most)
       half_life_days = 2.0
@@ -2150,7 +2037,6 @@ defmodule PrismaticAlgorithms.Drift do
         recency_bias: weights_list |> List.first() / List.last()
       }
 
-  ### Example 2: Medical Patient Monitoring with Adaptive Memory
 
       # Patient vital signs monitoring with 6-hour effective memory
       monitoring_hours = 24
@@ -2180,7 +2066,6 @@ defmodule PrismaticAlgorithms.Drift do
         })
       end
 
-  ### Example 3: Manufacturing Process Control
 
       # Production quality monitoring with exponential memory fading
       production_batches = 50
@@ -2209,7 +2094,6 @@ defmodule PrismaticAlgorithms.Drift do
         memory_effectiveness: assess_memory_effectiveness(raw_weights)
       }
 
-  ### Example 4: Cybersecurity Threat Intelligence Weighting
 
       # Network anomaly detection with 1-hour half-life for threat recency
       monitoring_window_hours = 12
@@ -2251,9 +2135,7 @@ defmodule PrismaticAlgorithms.Drift do
           maintain_baseline_security()
       end
 
-  ## Advanced Applications & Patterns
 
-  ### Adaptive Decay Rate Optimization
 
   ```elixir
   def optimize_decay_rate_for_prediction(time_series_data, target_metric, opts \\ []) do
@@ -2284,7 +2166,6 @@ defmodule PrismaticAlgorithms.Drift do
   end
   ```
 
-  ### Multi-Scale Temporal Weighting
 
   ```elixir
   def create_multi_scale_weights(n, time_scales, opts \\ []) do
@@ -2313,7 +2194,6 @@ defmodule PrismaticAlgorithms.Drift do
   end
   ```
 
-  ### Real-Time Streaming Weight Updates
 
   ```elixir
   defmodule StreamingExponentialWeights do
@@ -2363,9 +2243,7 @@ defmodule PrismaticAlgorithms.Drift do
   end
   ```
 
-  ## Performance Characteristics
 
-  ### Computational Complexity
 
   ```
   Exponential Decay Weight Computation:
@@ -2388,7 +2266,6 @@ defmodule PrismaticAlgorithms.Drift do
   └─────────────────────────────────────────────────────────────────┘
   ```
 
-  ### Performance Benchmarks
 
   ```
   Apple M1 Pro Performance (Exponential Weights):
@@ -2404,7 +2281,6 @@ defmodule PrismaticAlgorithms.Drift do
   • Streaming updates: O(1) memory per update
   ```
 
-  ### Optimization Patterns
 
   ```elixir
   # Pre-compute decay base for repeated use
@@ -2429,7 +2305,6 @@ defmodule PrismaticAlgorithms.Drift do
   end
   ```
 
-  ## Integration Ecosystem
 
   **Within PrismaticAlgorithms**:
   - `./half_life_weights.ex` - Specialized half-life based weighting
@@ -2453,7 +2328,6 @@ defmodule PrismaticAlgorithms.Drift do
   - `Prometheus` - Exponential decay for alert suppression and metric aging
   - `TensorFlow/PyTorch` - Custom loss functions with exponential time weighting
 
-  ## Cross-Domain Applications Summary
 
   **15 Primary Application Domains**:
 
@@ -2473,9 +2347,7 @@ defmodule PrismaticAlgorithms.Drift do
   14. **Telecommunications** - Network performance, call quality trends, capacity utilization
   15. **Scientific Research** - Experimental data weighting, measurement precision decay, instrument calibration
 
-  ## Mathematical Details & Advanced Theory
 
-  ### Connection to Continuous-Time Processes
 
   **Relationship to Ornstein-Uhlenbeck Process**:
   ```
@@ -2490,7 +2362,6 @@ defmodule PrismaticAlgorithms.Drift do
   λ ≈ θΔt (for small Δt)
   ```
 
-  ### Information-Theoretic Properties
 
   **Entropy of Weight Distribution**:
   ```
@@ -2502,7 +2373,6 @@ defmodule PrismaticAlgorithms.Drift do
   Higher λ leads to lower entropy (more concentrated distribution).
   ```
 
-  ### Bayesian Interpretation
 
   **Prior Distribution on Time**:
   ```
@@ -2514,14 +2384,12 @@ defmodule PrismaticAlgorithms.Drift do
   Where p = 1 - e^(-λ) is the "forgetting probability" per time step.
   ```
 
-  ## Complexity Analysis
 
   - **Time**: O(n) - Linear computation of exponential sequence
   - **Space**: O(n) - Storage of weight vector
   - **Precision**: IEEE 754 double precision maintained throughout
   - **Stability**: Robust to numerical underflow through decay rate validation
 
-  ## Related Documentation
 
   - **[Half-Life Weights](./half_life_weights.ex)** - Alternative parameterization via half-life
   - **[Weighted Drift Score](./weighted_drift_score.ex)** - Application of exponential weights
@@ -2569,9 +2437,7 @@ defmodule PrismaticAlgorithms.Drift do
   └──────────────────────────────────────────────────────────────────────────────────┘
   ```
 
-  ## Mathematical Foundations
 
-  ### Half-Life Theory
 
   **Core Definition**:
   ```
@@ -2594,7 +2460,6 @@ defmodule PrismaticAlgorithms.Drift do
   General formula: After n half-lives, (1/2)ⁿ of the original quantity remains.
   ```
 
-  ### Scientific Origins & Applications
 
   **Radioactive Decay Foundation**:
   ```
@@ -2620,7 +2485,6 @@ defmodule PrismaticAlgorithms.Drift do
   • Physics: Particle decay and quantum mechanics
   ```
 
-  ### Intuitive Parameterization Advantages
 
   **User-Friendly Interpretation**:
   ```
@@ -2642,7 +2506,6 @@ defmodule PrismaticAlgorithms.Drift do
   • Network: τ = 30 seconds (transient event relevance)
   ```
 
-  ## Parameters
 
   - `n` - **Number of time points** (positive integer)
     - Size of the temporal analysis window
@@ -2655,14 +2518,12 @@ defmodule PrismaticAlgorithms.Drift do
     - **Interpretation**: Lower values = faster decay = stronger recency bias
     - **Units**: Match your time series units (hours, days, batches, etc.)
 
-  ## Options
 
   Inherits all options from `exponential_decay_weights/3`:
 
   - `:normalize` - **Weight normalization** (default: `true`)
   - `:order` - **Weight sequence ordering** (default: `:newest_first`)
 
-  ## Returns
 
   **Half-Life Exponential Weights**:
   ```elixir
@@ -2672,9 +2533,7 @@ defmodule PrismaticAlgorithms.Drift do
                        # Based on converted decay rate λ = ln(2)/τ₁/₂
   ```
 
-  ## Comprehensive Examples
 
-  ### Example 1: Drug Pharmacokinetics Modeling
 
       # Model drug concentration with 4-hour elimination half-life
       monitoring_hours = 24
@@ -2707,7 +2566,6 @@ defmodule PrismaticAlgorithms.Drift do
           %{action: :maintain_dose, current_exposure: exposure}
       end
 
-  ### Example 2: Environmental Contamination Assessment
 
       # Soil contamination with 2-year environmental half-life
       monitoring_years = 10
@@ -2740,7 +2598,6 @@ defmodule PrismaticAlgorithms.Drift do
         end
       }
 
-  ### Example 3: Technology Investment Portfolio Weighting
 
       # Technology depreciation with 18-month half-life
       investment_quarters = 20  # 5 years quarterly
@@ -2771,7 +2628,6 @@ defmodule PrismaticAlgorithms.Drift do
         rebalancing_recommendation: assess_rebalancing_need(investment_weights)
       }
 
-  ### Example 4: Social Media Engagement Half-Life Analysis
 
       # Social media post engagement with 6-hour half-life
       monitoring_hours = 48   # 2 days
@@ -2804,9 +2660,7 @@ defmodule PrismaticAlgorithms.Drift do
         end
       }
 
-  ## Advanced Applications & Patterns
 
-  ### Half-Life Calibration from Data
 
   ```elixir
   def calibrate_half_life_from_data(time_series_data, opts \\ []) do
@@ -2838,7 +2692,6 @@ defmodule PrismaticAlgorithms.Drift do
   end
   ```
 
-  ### Multi-Component Half-Life Modeling
 
   ```elixir
   def create_multi_component_half_life_model(components, n, opts \\ []) do
@@ -2878,7 +2731,6 @@ defmodule PrismaticAlgorithms.Drift do
   end
   ```
 
-  ### Scientific Domain Integration
 
   ```elixir
   defmodule ScientificHalfLifeCalculator do
@@ -2934,13 +2786,6 @@ defmodule PrismaticAlgorithms.Drift do
     defp adjust_for_age(half_life, age) when age < 18, do: half_life * 0.8
     defp adjust_for_age(half_life, _age), do: half_life
   end
-
-  ## Performance Characteristics
-
-  ### Computational Efficiency
-
-  ```
-  Half-Life Weights Performance (Delegation Pattern):
   ┌─────────────────────────────────────────────────────────────────┐
   │ Time Complexity: O(1) + O(n) where n = number of time points   │
   │ • Half-life to decay rate conversion: O(1) - single ln(2)/τ    │
@@ -2958,7 +2803,6 @@ defmodule PrismaticAlgorithms.Drift do
   └─────────────────────────────────────────────────────────────────┘
   ```
 
-  ### User Experience Benefits
 
   ```
   Parameterization Advantages:
@@ -2969,7 +2813,6 @@ defmodule PrismaticAlgorithms.Drift do
   • Calibration: Domain experts can estimate reasonable half-lives
   ```
 
-  ## Integration Ecosystem
 
   **Within PrismaticAlgorithms**:
   - `./exponential_decay_weights.ex` - Foundation function (delegation target)
@@ -2992,7 +2835,6 @@ defmodule PrismaticAlgorithms.Drift do
   - `Pandas` - Time series analysis with half-life based weighting
   - `R Stats` - Statistical modeling with exponential decay (half-life)
 
-  ## Cross-Domain Applications Summary
 
   **15 Primary Scientific & Industrial Domains**:
 
@@ -3012,9 +2854,7 @@ defmodule PrismaticAlgorithms.Drift do
   14. **Network Engineering** - Signal decay, packet loss modeling, congestion memory
   15. **Materials Science** - Material aging, corrosion modeling, stress relaxation
 
-  ## Mathematical Details & Scientific Connections
 
-  ### Pharmacokinetic Integration
 
   **First-Order Elimination Kinetics**:
   ```
@@ -3027,7 +2867,6 @@ defmodule PrismaticAlgorithms.Drift do
   w(t) = e^(-k·t) = e^(-ln(2)·t/t₁/₂) = (1/2)^(t/t₁/₂)
   ```
 
-  ### Nuclear Physics Foundation
 
   **Radioactive Decay Law**:
   ```
@@ -3040,7 +2879,6 @@ defmodule PrismaticAlgorithms.Drift do
   Our implementation provides exact radioactive decay weighting.
   ```
 
-  ### Information-Theoretic Memory Model
 
   **Memory Decay Theory**:
   ```
@@ -3055,14 +2893,12 @@ defmodule PrismaticAlgorithms.Drift do
   Half-life interpretation: t₁/₂ = S · ln(2)
   ```
 
-  ## Complexity Analysis
 
   - **Time**: O(1) + O(n) - Half-life conversion + exponential weights computation
   - **Space**: O(n) - Same as underlying exponential weights function
   - **Precision**: IEEE 754 double precision maintained throughout conversion
   - **Stability**: Enhanced stability through parameter range validation
 
-  ## Related Documentation
 
   - **[Exponential Decay Weights](./exponential_decay_weights.ex)** - Foundation mathematical implementation
   - **[Weighted Drift Score](./weighted_drift_score.ex)** - Temporal aggregation applications
@@ -3086,22 +2922,18 @@ defmodule PrismaticAlgorithms.Drift do
   Comprehensive drift detection combining multiple metrics with
   configurable sensitivity.
 
-  ## Parameters
 
   - `reference` - Reference distribution [n_bins]
   - `observed` - Observed distribution [n_bins]
 
-  ## Options
 
   - `:metric` - Primary metric (:psi, :kl, :js, default: :psi)
   - `:threshold` - Drift detection threshold (default: metric-dependent)
   - `:secondary_metrics` - Additional metrics to compute (default: [])
 
-  ## Returns
 
   `{:ok, drift_result()}` with detection result and details
 
-  ## Examples
 
       reference = Nx.tensor([0.25, 0.25, 0.25, 0.25])
       observed = Nx.tensor([0.35, 0.35, 0.15, 0.15])
@@ -3146,18 +2978,15 @@ defmodule PrismaticAlgorithms.Drift do
   Converts continuous data into binned proportions suitable for
   PSI and other drift metrics.
 
-  ## Parameters
 
   - `data` - Continuous data values [n_samples]
   - `n_bins` - Number of bins
 
-  ## Options
 
   - `:method` - Binning method (:equal_width, :equal_frequency, default: :equal_width)
   - `:min_val` - Minimum bin edge (default: data min)
   - `:max_val` - Maximum bin edge (default: data max)
 
-  ## Returns
 
   `{:ok, %{proportions: Nx.t(), bin_edges: Nx.t(), counts: Nx.t()}}`
 
@@ -3185,13 +3014,11 @@ defmodule PrismaticAlgorithms.Drift do
 
   Tracks PSI over sliding windows to detect gradual or sudden drift.
 
-  ## Parameters
 
   - `reference` - Reference distribution [n_bins]
   - `observations` - Time series of observations [n_time_points, n_bins]
   - `window_size` - Size of rolling window
 
-  ## Returns
 
   `{:ok, %{psi_series: Nx.t(), drift_points: [indices], trend: :stable | :increasing | :decreasing}}`
 
@@ -3250,9 +3077,7 @@ defmodule PrismaticAlgorithms.Drift do
   └──────────────────────────────────────────────────────────────────────────────────┘
   ```
 
-  ## Mathematical Foundations
 
-  ### Weighted Drift Score Theory
 
   **Core Formula**:
   ```
@@ -3275,7 +3100,6 @@ defmodule PrismaticAlgorithms.Drift do
   Monotonicity: Higher drift values always increase the weighted score
   ```
 
-  ### Information-Theoretic Interpretation
 
   **Signal Processing Perspective**:
   ```
@@ -3302,7 +3126,6 @@ defmodule PrismaticAlgorithms.Drift do
   • Better for rapid drift detection
   ```
 
-  ### Statistical Properties & Validation
 
   **Central Tendency**:
   ```
@@ -3322,7 +3145,6 @@ defmodule PrismaticAlgorithms.Drift do
   Higher λ leads to lower VRF (less variance reduction)
   ```
 
-  ## Parameters
 
   - `psi_history` - **Historical drift measurements** as tensor [n_time_points]
     - Sequence of PSI values or other drift metrics over time
@@ -3337,7 +3159,6 @@ defmodule PrismaticAlgorithms.Drift do
     - Range: (0.0, 100.0] validated, practical range often [0.1, 5.0]
     - Relationship to half-life: decay_rate = ln(2) / half_life
 
-  ## Returns
 
   **Weighted Drift Score**:
   ```elixir
@@ -3348,9 +3169,7 @@ defmodule PrismaticAlgorithms.Drift do
                                # Higher values indicate stronger recent drift
   ```
 
-  ## Comprehensive Examples
 
-  ### Example 1: Credit Risk Model Monitoring
 
       # 30-day PSI history for credit scoring model
       daily_psi_values = Nx.tensor([
@@ -3398,7 +3217,6 @@ defmodule PrismaticAlgorithms.Drift do
           }
       end
 
-  ### Example 2: Manufacturing Quality Control Dashboard
 
       # Hourly quality drift measurements over 48 hours
       hourly_quality_drift = get_manufacturing_drift_history(48)
@@ -3435,7 +3253,6 @@ defmodule PrismaticAlgorithms.Drift do
       # Update manufacturing dashboard
       update_quality_dashboard(quality_control_action)
 
-  ### Example 3: Cybersecurity Threat Level Assessment
 
       # Network anomaly scores over 24 hours (hourly measurements)
       network_anomaly_scores = collect_network_anomaly_history(24)
@@ -3480,7 +3297,6 @@ defmodule PrismaticAlgorithms.Drift do
       # Integrate with SIEM system
       update_security_dashboard(security_response)
 
-  ### Example 4: Medical Device Patient Monitoring
 
       # Patient vital sign drift over 12 hours (every 30 minutes)
       vital_sign_drift = collect_patient_drift_measurements(24)  # 24 measurements
@@ -3532,9 +3348,7 @@ defmodule PrismaticAlgorithms.Drift do
       # Update patient monitoring system
       update_patient_dashboard(clinical_assessment)
 
-  ## Advanced Applications & Patterns
 
-  ### Multi-Model Drift Aggregation
 
   ```elixir
   def aggregate_multi_model_drift(model_drift_histories, opts \\ []) do
@@ -3575,7 +3389,6 @@ defmodule PrismaticAlgorithms.Drift do
   end
   ```
 
-  ### Real-Time Streaming Drift Monitoring
 
   ```elixir
   defmodule StreamingDriftMonitor do
@@ -3633,9 +3446,7 @@ defmodule PrismaticAlgorithms.Drift do
   end
   ```
 
-  ## Performance Characteristics
 
-  ### Computational Complexity
 
   ```
   Weighted Drift Score Computation:
@@ -3659,7 +3470,6 @@ defmodule PrismaticAlgorithms.Drift do
   └─────────────────────────────────────────────────────────────────┘
   ```
 
-  ### Performance Benchmarks
 
   ```
   Apple M1 Pro Performance (Weighted Drift Score):
@@ -3674,7 +3484,6 @@ defmodule PrismaticAlgorithms.Drift do
   • Memory usage: Constant for fixed window size
   ```
 
-  ## Integration Ecosystem
 
   **Within PrismaticAlgorithms**:
   - `./exponential_decay_weights.ex` - Foundation weighting mechanism (direct dependency)
@@ -3698,7 +3507,6 @@ defmodule PrismaticAlgorithms.Drift do
   - `Apache Kafka` - Streaming drift score updates for real-time monitoring
   - `Grafana` - Drift score visualization with temporal weighting explanations
 
-  ## Cross-Domain Applications Summary
 
   **15 Primary Application Domains**:
 
@@ -3718,9 +3526,7 @@ defmodule PrismaticAlgorithms.Drift do
   14. **Telecommunications** - Call quality monitoring, network performance, capacity utilization
   15. **Retail** - Sales pattern analysis, inventory turnover, customer preference evolution
 
-  ## Mathematical Details & Advanced Theory
 
-  ### Connection to Exponential Moving Averages
 
   **EMA Relationship**:
   ```
@@ -3732,7 +3538,6 @@ defmodule PrismaticAlgorithms.Drift do
   This provides theoretical grounding in signal processing literature.
   ```
 
-  ### Optimal Decay Rate Selection
 
   **Bias-Variance Trade-off**:
   ```
@@ -3747,14 +3552,12 @@ defmodule PrismaticAlgorithms.Drift do
   Optimal λ* minimizes: E[(WDS - true_drift)²] = Bias² + Variance
   ```
 
-  ## Complexity Analysis
 
   - **Time**: O(n) - Linear in number of historical drift measurements
   - **Space**: O(n) - Storage for drift history and computed weights
   - **Precision**: IEEE 754 double precision maintained throughout aggregation
   - **Stability**: Normalized weights prevent numerical overflow/underflow issues
 
-  ## Related Documentation
 
   - **[Exponential Decay Weights](./exponential_decay_weights.ex)** - Foundation weighting mechanism
   - **[Population Stability Index](./population_stability_index.ex)** - Primary drift measurement source

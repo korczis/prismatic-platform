@@ -4,23 +4,51 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
   alias PrismaticOsintCore.{ToolExecutor, ToolRunStore, ToolRegistry}
 
   setup do
-    # Ensure required processes are running
-    start_supervised!(PrismaticOsintCore.TaskSupervisor)
-    start_supervised!(ToolRegistry)
-    start_supervised!(ToolRunStore)
+    # Ensure required processes are running (skip if already started by application)
+    unless Process.whereis(PrismaticOsintCore.TaskSupervisor) do
+      start_supervised!({Task.Supervisor, name: PrismaticOsintCore.TaskSupervisor})
+    end
+
+    unless Process.whereis(ToolRegistry) do
+      start_supervised!(ToolRegistry)
+    end
+
+    unless Process.whereis(ToolRunStore) do
+      start_supervised!(ToolRunStore)
+    end
 
     # Subscribe to PubSub events for testing
-    Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:execution")
+    if Process.whereis(PrismaticOsintCore.PubSub) do
+      Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:execution")
+    end
 
     # Clean ETS tables
     if :ets.info(:osint_tools) != :undefined, do: :ets.delete_all_objects(:osint_tools)
     if :ets.info(:osint_runs) != :undefined, do: :ets.delete_all_objects(:osint_runs)
 
-    # Clean test database
-    Ecto.Adapters.SQL.Sandbox.checkout(PrismaticStorageEcto.Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(PrismaticStorageEcto.Repo, {:shared, self()})
+    # Re-register mock tools after clearing ETS
+    mock_modules = [
+      MockSuccessfulSource,
+      MockSlowSource,
+      MockFailingSource,
+      MockSuccessfulProvider,
+      MockCrashingProvider
+    ]
 
-    PrismaticStorageEcto.Repo.delete_all(PrismaticOsintCore.Schemas.ToolRun)
+    for mod <- mock_modules do
+      config = mod.get_tool_config()
+      ToolRegistry.register_tool(mod, config)
+    end
+
+    # Give async registration time to complete
+    Process.sleep(50)
+
+    # Clean test database (if available)
+    if Code.ensure_loaded?(PrismaticStorageEcto.Repo) and Process.whereis(PrismaticStorageEcto.Repo) do
+      Ecto.Adapters.SQL.Sandbox.checkout(PrismaticStorageEcto.Repo)
+      Ecto.Adapters.SQL.Sandbox.mode(PrismaticStorageEcto.Repo, {:shared, self()})
+      PrismaticStorageEcto.Repo.delete_all(PrismaticOsintCore.Schemas.ToolRun)
+    end
 
     :ok
   end

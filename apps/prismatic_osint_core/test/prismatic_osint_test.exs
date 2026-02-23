@@ -59,9 +59,9 @@ defmodule PrismaticOSINTTest do
   end
 
   setup do
-    # Start required services
-    start_supervised!(ToolRegistry)
-    start_supervised!(ToolRunStore)
+    # Start required services (skip if already started by application)
+    unless Process.whereis(ToolRegistry), do: start_supervised!(ToolRegistry)
+    unless Process.whereis(ToolRunStore), do: start_supervised!(ToolRunStore)
 
     # Clean ETS tables
     if :ets.info(:osint_tools) != :undefined, do: :ets.delete_all_objects(:osint_tools)
