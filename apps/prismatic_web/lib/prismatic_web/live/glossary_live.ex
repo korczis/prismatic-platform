@@ -809,6 +809,33 @@ defmodule PrismaticWeb.GlossaryLive do
     |> then(&{:noreply, &1})
   end
 
+  def handle_event("change_per_page", %{"per_page" => per_page_str}, socket) do
+    per_page = String.to_integer(per_page_str)
+
+    socket
+    |> assign(:per_page, per_page)
+    |> assign(:page, 1)
+    |> recompute_from_filtered()
+    |> then(&{:noreply, &1})
+  end
+
+  def handle_event("remove_filter", %{"filter" => filter_name}, socket) do
+    socket =
+      case filter_name do
+        "search" -> assign(socket, :search, "")
+        "domain" -> assign(socket, :domain_filter, "")
+        "complexity" -> assign(socket, :complexity_filter, "")
+        _ -> socket
+      end
+
+    socket
+    |> assign(:page, 1)
+    |> assign(:expanded_term_id, nil)
+    |> assign(:expanded_term, nil)
+    |> recompute_terms()
+    |> then(&{:noreply, &1})
+  end
+
   # Catch-all for unhandled events
   def handle_event(_event, _params, socket) do
     {:noreply, socket}
@@ -967,24 +994,6 @@ defmodule PrismaticWeb.GlossaryLive do
       total_pages: total_pages,
       total_count: total
     }
-  end
-
-  @spec build_page_list(pos_integer(), pos_integer()) :: [pos_integer() | :ellipsis]
-  defp build_page_list(_current, total) when total <= 7 do
-    Enum.to_list(1..total)
-  end
-
-  defp build_page_list(current, total) do
-    cond do
-      current <= 3 ->
-        Enum.to_list(1..4) ++ [:ellipsis, total]
-
-      current >= total - 2 ->
-        [1, :ellipsis] ++ Enum.to_list((total - 3)..total)
-
-      true ->
-        [1, :ellipsis, current - 1, current, current + 1, :ellipsis, total]
-    end
   end
 
   @spec safe_parse_page(String.t(), pos_integer()) :: pos_integer()
