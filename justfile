@@ -93,6 +93,7 @@ discover:
     echo "  mycelium:    status, discover, network"
     echo "  hooks:       hooks-install, hooks-check, hooks-run"
     echo "  dev:         setup, serve, serve-iex, livebook, livebook-remote, compile, clean"
+    echo "  livebook:    livebook-templates, livebook-template, livebook-health, livebook-osint, livebook-agents, livebook-security, livebook-data, livebook-admin"
     echo "  quality:     quality, lint, format, check"
     echo "  test:        test, coverage"
     echo "  deploy:      deploy, rollback"
@@ -790,6 +791,240 @@ livebook-standalone:
 
     echo -e "{{CYAN}}📚 Launching standalone Livebook{{NC}}"
     mix livebook --standalone
+
+# ============================================================================
+# 📚 LIVEBOOK - Interactive Notebooks & Analysis
+# ============================================================================
+
+# Livebook configuration
+LIVEBOOK_HOST    := env_var_or_default("LIVEBOOK_HOST", "127.0.0.1")
+LIVEBOOK_NODE    := env_var_or_default("LIVEBOOK_NODE", "livebook@" + LIVEBOOK_HOST)
+LIVEBOOK_COOKIE  := env_var_or_default("LIVEBOOK_COOKIE", "prismatic_livebook")
+LIVEBOOK_PORT    := env_var_or_default("LIVEBOOK_PORT", "8080")
+
+# Start Livebook connected to Prismatic runtime (distributed mode)
+[group('livebook')]
+livebook-distributed:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}📚 Starting Livebook in distributed mode{{NC}}"
+    echo -e "{{CYAN}}Node: {{LIVEBOOK_NODE}}{{NC}}"
+    echo -e "{{CYAN}}Cookie: {{LIVEBOOK_COOKIE}}{{NC}}"
+    echo -e "{{CYAN}}Port: {{LIVEBOOK_PORT}}{{NC}}"
+    echo ""
+    echo -e "{{YELLOW}}💡 Connection snippet for notebook:{{NC}}"
+    echo -e "{{CYAN}}Node.connect(:\"prismatic@{{LIVEBOOK_HOST}}\"){{NC}}"
+    echo -e "{{CYAN}}Node.list(){{NC}}"
+    echo ""
+    mix escript.install hex livebook 2>/dev/null || true
+    livebook server --name "{{LIVEBOOK_NODE}}" --cookie "{{LIVEBOOK_COOKIE}}" --port {{LIVEBOOK_PORT}}
+
+# Start Prismatic in distributed mode for Livebook connection
+[group('livebook')]
+prismatic-distributed:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🚀 Starting Prismatic in distributed mode{{NC}}"
+    echo -e "{{CYAN}}Node: prismatic@{{LIVEBOOK_HOST}}{{NC}}"
+    echo -e "{{CYAN}}Cookie: {{LIVEBOOK_COOKIE}}{{NC}}"
+    echo -e "{{CYAN}}Web: http://localhost:4000{{NC}}"
+    echo ""
+    iex --name "prismatic@{{LIVEBOOK_HOST}}" --cookie "{{LIVEBOOK_COOKIE}}" -S mix phx.server
+
+# Start both Prismatic and Livebook in tmux session
+[group('livebook')]
+livebook-both:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    command -v tmux >/dev/null 2>&1 || (echo "❌ tmux required: brew install tmux" && exit 1)
+
+    echo -e "{{CYAN}}🎛️ Starting Prismatic + Livebook in tmux{{NC}}"
+    echo -e "{{CYAN}}Session: prismatic_livebook{{NC}}"
+
+    tmux new-session -d -s prismatic_livebook -c "{{justfile_directory()}}" "just prismatic-distributed" \; \
+      split-window -h -c "{{justfile_directory()}}" "sleep 3 && just livebook-distributed" \; \
+      select-layout even-horizontal \; \
+      attach-session -t prismatic_livebook
+
+# Show Livebook connection help
+[group('livebook')]
+livebook-connect:
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}📚 Livebook Connection Guide{{NC}}"
+    echo "================================="
+    echo ""
+    echo -e "{{BLUE}}1. Start both services:{{NC}}"
+    echo "   just livebook-both"
+    echo ""
+    echo -e "{{BLUE}}2. In your Livebook notebook (first cell):{{NC}}"
+    echo ""
+    echo -e "{{YELLOW}}# Connect to Prismatic runtime{{NC}}"
+    echo "Node.connect(:\"prismatic@{{LIVEBOOK_HOST}}\")"
+    echo "Node.list()"
+    echo ""
+    echo -e "{{YELLOW}}# Test connection{{NC}}"
+    echo ":rpc.call(:\"prismatic@{{LIVEBOOK_HOST}}\", System, :version, [])"
+    echo ""
+    echo -e "{{YELLOW}}# Example: Call Prismatic functions{{NC}}"
+    echo ":rpc.call(:\"prismatic@{{LIVEBOOK_HOST}}\", Prismatic, :status, [])"
+    echo ""
+    echo -e "{{BLUE}}3. Interactive UI Components (Kino):{{NC}}"
+    echo "   import Kino"
+    echo "   threshold = Kino.Input.range(\"Threshold\", 0.0..1.0)"
+    echo "   Kino.render(threshold)"
+    echo ""
+
+# Install sample notebooks
+[group('livebook')]
+livebook-install:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}📥 Installing Livebook notebooks...{{NC}}"
+    mix livebook.install
+
+# Create notebook from template
+[group('livebook')]
+livebook-template template name="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}📝 Creating notebook from template: {{template}}{{NC}}"
+    if [ -n "{{name}}" ]; then
+        mix livebook.new --template {{template}} --name "{{name}}"
+    else
+        mix livebook.new --template {{template}}
+    fi
+
+# List available notebook templates
+[group('livebook')]
+livebook-templates:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}📋 Available Livebook Templates{{NC}}"
+    mix livebook --list-templates
+
+# Import existing notebook
+[group('livebook')]
+livebook-import file:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}📥 Importing notebook: {{file}}{{NC}}"
+    mix livebook --import "{{file}}"
+
+# Validate notebook format
+[group('livebook')]
+livebook-validate file:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}✅ Validating notebook: {{file}}{{NC}}"
+    mix livebook --validate "{{file}}"
+
+# Export notebook to different formats
+[group('livebook')]
+livebook-export file format="html":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}📤 Exporting notebook to {{format}}: {{file}}{{NC}}"
+    mix livebook --export "{{file}}" --format {{format}}
+
+# System health monitoring notebook
+[group('livebook')]
+livebook-health:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}🏥 Creating system health monitoring notebook{{NC}}"
+    mix livebook --template system_health --name "System Health Monitor"
+
+# Database analysis notebook
+[group('livebook')]
+livebook-db:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}🗄️ Creating database analysis notebook{{NC}}"
+    mix livebook --template database_analysis --name "Database Analysis"
+
+# API testing notebook
+[group('livebook')]
+livebook-api:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}🔌 Creating API testing notebook{{NC}}"
+    mix livebook --template api_testing --name "API Testing Suite"
+
+# Performance profiling notebook
+[group('livebook')]
+livebook-perf:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}⚡ Creating performance profiling notebook{{NC}}"
+    mix livebook --template performance_profiling --name "Performance Analysis"
+
+# OSINT investigation notebook
+[group('livebook')]
+livebook-osint:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}🔍 Creating OSINT investigation notebook{{NC}}"
+    mix livebook --template osint_investigation --name "OSINT Investigation"
+
+# AI & Agents domain notebooks
+[group('livebook')]
+livebook-agents:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}🤖 Creating AI & Agents domain notebook{{NC}}"
+    mix livebook --template agent_orchestration --name "Agent Orchestration Center"
+
+# Security & Compliance domain notebooks
+[group('livebook')]
+livebook-security:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}🛡️ Creating Security domain notebook{{NC}}"
+    mix livebook --template security_operations --name "Security Operations Center"
+
+# Data Analysis domain notebooks
+[group('livebook')]
+livebook-data:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}📊 Creating Data Analysis domain notebook{{NC}}"
+    mix livebook --template statistical_analysis --name "Statistical Analysis Studio"
+
+# Platform Administration domain notebooks
+[group('livebook')]
+livebook-admin:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}⚙️ Creating Platform Administration domain notebook{{NC}}"
+    mix livebook --template platform_admin --name "Platform Administration Hub"
+
+# Custom Livebook with specified port and token
+[group('livebook')]
+livebook-custom port="8080" token="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}🔧 Launching custom Livebook (port {{port}}){{NC}}"
+    if [ -n "{{token}}" ]; then
+        mix livebook --local --port {{port}} --token "{{token}}"
+    else
+        mix livebook --local --port {{port}}
+    fi
 
 # 🚢 Production deployment orchestration
 deploy target="staging":
@@ -1584,6 +1819,18 @@ help:
     @echo "  compile [env]   Smart compilation"
     @echo "  test [type]     Run tests"
     @echo "  clean           Deep cleanup"
+    @echo ""
+    @echo -e "{{BLUE}}📚 LIVEBOOK (Interactive Notebooks):{{NC}}"
+    @echo "  livebook               Start local Livebook"
+    @echo "  livebook-remote        Connect to remote instance"
+    @echo "  livebook-templates     List available templates"
+    @echo "  livebook-template      Create from template"
+    @echo "  livebook-health        System monitoring notebook"
+    @echo "  livebook-osint         OSINT investigation notebook"
+    @echo "  livebook-agents        AI & Agents domain notebook"
+    @echo "  livebook-security      Security & Compliance notebook"
+    @echo "  livebook-data          Data Analysis domain notebook"
+    @echo "  livebook-admin         Platform Administration notebook"
     @echo ""
     @echo -e "{{BLUE}}🎯 QUALITY:{{NC}}"
     @echo "  quality         Run quality gates"

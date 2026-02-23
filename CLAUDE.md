@@ -68,6 +68,88 @@ end
 
 ---
 
+## Comprehensive Livebook Ecosystem
+
+**Status**: 100 Interactive Livebooks Deployed | **Architecture**: Domain-Based Organization | **Integration**: Full Cross-Platform
+
+Revolutionary interactive computational notebooks providing hands-on experience across all platform domains with real-time data visualization, collaborative development, and template-based workflow acceleration.
+
+### Ecosystem Overview
+
+| Domain | Livebooks | Difficulty Range | Key Features |
+|--------|-----------|------------------|--------------|
+| **OSINT & Intelligence** | 10 | Beginner → Expert | Multi-source intelligence, real-time monitoring, threat analysis |
+| **Storage & Data** | 10 | Intermediate → Expert | Performance benchmarking, multi-adapter queries, graph analysis |
+| **AI & Agents** | 10 | Intermediate → Expert | Agent orchestration, local AI models, behavior analysis |
+| **Academy & Learning** | 10 | Beginner → Advanced | Interactive learning, skill assessment, knowledge mapping |
+| **Quality & Testing** | 10 | Intermediate → Expert | Quality gates, test coverage, performance regression |
+| **Performance & Monitoring** | 10 | Advanced → Expert | System health, profiling, telemetry, anomaly detection |
+| **Security & Compliance** | 10 | Advanced → Expert | Security operations, vulnerability assessment, compliance |
+| **API & Integration** | 10 | Intermediate → Advanced | API testing, integration patterns, service mesh |
+| **Data Analysis & Visualization** | 10 | Advanced → Expert | Statistical analysis, ML playground, visualization lab |
+| **Platform Administration** | 10 | Expert | Platform management, deployment monitoring, security hardening |
+
+### Technical Architecture
+
+```
+livebooks/domains/
+├── osint_intelligence/     # 10 OSINT & intelligence notebooks
+├── storage_data/           # 10 Storage & database notebooks
+├── ai_agents/              # 10 AI & agent management notebooks
+├── academy_learning/       # 10 Educational & learning notebooks
+├── quality_testing/        # 10 Quality assurance notebooks
+├── performance_monitoring/ # 10 System monitoring notebooks
+├── security_compliance/    # 10 Security & compliance notebooks
+├── api_integration/        # 10 API & integration notebooks
+├── data_analysis/          # 10 Data analysis & ML notebooks
+└── platform_administration/ # 10 Platform admin notebooks
+```
+
+### Integration Points
+
+- **Academy Integration**: Learning paths incorporate livebook exercises and hands-on labs
+- **Labs Cross-Reference**: All lab experiments link to related interactive livebooks
+- **Glossary Terms**: 500+ new terms with hover card integration from livebook content
+- **Documentation**: Comprehensive guides and examples for each domain
+- **API Integration**: Direct connection to platform runtime via distributed Erlang nodes
+
+### Signature Examples
+
+| Livebook | Domain | Highlights |
+|----------|---------|------------|
+| **OSINT Command Center** | Intelligence | Expert-level multi-source intelligence with 127 tool integration |
+| **Agent Orchestration Center** | AI & Agents | Complex multi-agent coordination with workflow visualization |
+| **Performance Profiling Lab** | Monitoring | Real-time flame graphs and bottleneck analysis |
+| **Security Operations Center** | Security | Comprehensive threat monitoring and incident response |
+| **Statistical Analysis Studio** | Data Analysis | Advanced statistical methods with interactive visualizations |
+
+### Getting Started
+
+```bash
+# Launch Livebook with platform integration
+just livebook
+
+# Start with distributed Prismatic connection
+just livebook-distributed
+
+# Access specific domain
+just livebook-osint     # Intelligence domain
+just livebook-agents    # AI & Agents domain
+just livebook-security  # Security domain
+```
+
+### Quality Standards
+
+- **Interactive Components**: Every livebook includes Kino widgets and real-time visualizations
+- **Platform Integration**: Direct access to 127 OSINT tools, 530+ agents, and all storage adapters
+- **Performance**: Sub-second notebook startup, real-time data streaming
+- **Documentation**: Comprehensive Academy and Glossary cross-referencing
+- **Security**: Sandboxed execution with proper access controls
+
+**Docs**: [Comprehensive Ecosystem Plan](docs/livebook/COMPREHENSIVE_ECOSYSTEM_PLAN.md) | [Interactive Components Guide](docs/livebook/interactive-components.md) | [Template Development](docs/livebook/template-development.md)
+
+---
+
 ## Ollama Local AI Integration
 
 **Models**: qwen3-coder (7B, <3s), gpt-oss:20b (20B, <5s), deepseek-coder (6.7B, <3s)
@@ -961,6 +1043,7 @@ zola build                     # Build to public/ (~240s, 2,381 pages)
 **Promo Site**: `mix promo.enhance`, `mix promo.glossary_data`, `zola build`, `zola serve`
 **Crisis**: `/emergency`, `/archer-supreme`
 **Local AI**: `/ollama status|models|install|config|test|optimize`
+**Livebook**: `just livebook`, `just livebook-distributed`, `just livebook-osint`, `just livebook-agents`, `just livebook-security`, `mix livebook create|start|validate`
 
 **Full catalog**: [COMMAND_REGISTRY.md](.claude/COMMAND_REGISTRY.md)
 
