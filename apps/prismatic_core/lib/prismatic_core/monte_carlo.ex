@@ -208,6 +208,12 @@ defmodule PrismaticCore.MonteCarlo do
     sample_beta(alpha, beta_param)
   end
 
+  def sample(:gamma, opts) do
+    shape = Keyword.get(opts, :shape, 2.0)
+    scale = Keyword.get(opts, :scale, 1.0)
+    sample_gamma(shape) * scale
+  end
+
   def sample(:exponential, opts) do
     lambda = Keyword.get(opts, :lambda, 1.0)
     -:math.log(1 - :rand.uniform()) / lambda

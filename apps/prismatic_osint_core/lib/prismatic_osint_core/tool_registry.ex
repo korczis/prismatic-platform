@@ -46,9 +46,13 @@ defmodule PrismaticOsintCore.ToolRegistry do
   Called automatically by the Tool macro during module compilation
   and by legacy discovery at startup.
   """
-  @spec register_tool(module(), map()) :: :ok
+  @spec register_tool(module(), map()) :: :ok | {:error, term()}
   def register_tool(module, config) do
-    GenServer.cast(__MODULE__, {:register_tool, module, config})
+    if GenServer.whereis(__MODULE__) do
+      GenServer.call(__MODULE__, {:register_tool, module, config})
+    else
+      :ok
+    end
   end
 
   @doc """
@@ -62,7 +66,9 @@ defmodule PrismaticOsintCore.ToolRegistry do
   @doc """
   Get a specific tool by slug.
   """
-  @spec get_tool(String.t()) :: {:ok, {module(), map()}} | {:error, :not_found}
+  @spec get_tool(String.t() | nil) :: {:ok, {module(), map()}} | {:error, :not_found}
+  def get_tool(nil), do: {:error, :not_found}
+
   def get_tool(slug) when is_binary(slug) do
     GenServer.call(__MODULE__, {:get_tool, slug})
   end
@@ -116,19 +122,30 @@ defmodule PrismaticOsintCore.ToolRegistry do
   end
 
   @impl true
-  def handle_cast({:register_tool, module, config}, state) do
+  def handle_call({:register_tool, module, config}, _from, state) do
     case Tool.validate_config(config) do
       :ok ->
-        register_tool_internal(module, config)
-        build_search_index(config)
-        build_category_index(config)
-        Logger.debug("Registered tool: #{config.slug}")
+        slug = config.slug
+
+        cond do
+          Enum.any?(:ets.tab2list(@tools_table), fn {_s, mod, _c} -> mod == module end) ->
+            {:reply, {:error, :already_registered}, state}
+
+          :ets.lookup(@tools_table, slug) != [] ->
+            {:reply, {:error, :slug_already_exists}, state}
+
+          true ->
+            register_tool_internal(module, config)
+            build_search_index(config)
+            build_category_index(config)
+            Logger.debug("Registered tool: #{slug}")
+            {:reply, :ok, state}
+        end
 
       {:error, reason} ->
         Logger.warning("Failed to register tool from #{inspect(module)}: #{inspect(reason)}")
+        {:reply, {:error, reason}, state}
     end
-
-    {:noreply, state}
   end
 
   @impl true
@@ -181,6 +198,7 @@ defmodule PrismaticOsintCore.ToolRegistry do
       |> apply_category_filter(Map.get(filters, :category))
       |> apply_search_filter(Map.get(filters, :search))
       |> apply_auth_filter(Map.get(filters, :requires_auth))
+      |> apply_api_style_filter(Map.get(filters, :api_style))
       |> apply_tag_filter(Map.get(filters, :tag))
 
     result = apply_pagination(filtered, pagination_opts)
@@ -201,13 +219,13 @@ defmodule PrismaticOsintCore.ToolRegistry do
     auth_stats =
       tools
       |> Enum.split_with(fn {_mod, config} -> Map.get(config, :requires_auth, false) end)
-      |> then(fn {auth, free} -> %{requires_auth: length(auth), free: length(free)} end)
+      |> then(fn {auth, free} -> %{required: length(auth), free: length(free)} end)
 
     api_style_distribution =
       tools
       |> Enum.group_by(fn {_mod, config} -> Map.get(config, :api_style, :search) end)
       |> Enum.map(fn {style, list} -> {style, length(list)} end)
-      |> Enum.into(%{})
+      |> Enum.into(%{search: 0, provider: 0})
 
     stats = %{
       total_tools: total,
@@ -316,6 +334,14 @@ defmodule PrismaticOsintCore.ToolRegistry do
     end)
   end
 
+  defp apply_api_style_filter(tools, nil), do: tools
+
+  defp apply_api_style_filter(tools, api_style) do
+    Enum.filter(tools, fn {_mod, config} ->
+      Map.get(config, :api_style) == api_style
+    end)
+  end
+
   defp apply_tag_filter(tools, nil), do: tools
 
   defp apply_tag_filter(tools, tag) do
@@ -345,7 +371,6 @@ defmodule PrismaticOsintCore.ToolRegistry do
   end
 
   defp apply_pagination(tools, _opts) do
-    sorted = Enum.sort_by(tools, fn {_mod, config} -> config.name end)
-    %{tools: sorted, pagination: nil}
+    Enum.sort_by(tools, fn {_mod, config} -> config.name end)
   end
 end

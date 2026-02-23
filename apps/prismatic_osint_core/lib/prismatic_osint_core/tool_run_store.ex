@@ -11,11 +11,11 @@ defmodule PrismaticOsintCore.ToolRunStore do
 
   ## Usage
 
-      {:ok, run} = ToolRunStore.create_run("czech-ares", "Navigara", %{}, user_id: "user123")
-      :ok = ToolRunStore.update_run(run.id, %{status: :running})
-      :ok = ToolRunStore.update_run(run.id, %{status: :completed, result: results})
+      {:ok, run} = ToolRunStore.create_run("czech-ares", TestModule, "Navigara", %{}, user_id: "user123")
+      {:ok, updated} = ToolRunStore.update_run(run.id, %{status: :running})
+      {:ok, updated} = ToolRunStore.update_run(run.id, %{status: :completed, result: results})
       {:ok, run} = ToolRunStore.get_run(run.id)
-      {:ok, runs} = ToolRunStore.list_runs("czech-ares")
+      {:ok, runs} = ToolRunStore.list_runs(tool_slug: "czech-ares")
   """
 
   use GenServer
@@ -25,13 +25,14 @@ defmodule PrismaticOsintCore.ToolRunStore do
 
   @runs_table :osint_runs
   @max_ets_runs_per_tool 100
+  @valid_statuses [:pending, :running, :completed, :failed]
 
   @type run_status :: :pending | :running | :completed | :failed
 
   @type tool_run :: %{
           id: String.t(),
           tool_slug: String.t(),
-          tool_module: module(),
+          tool_module: String.t(),
           user_id: String.t() | nil,
           query: String.t(),
           params: map(),
@@ -62,8 +63,10 @@ defmodule PrismaticOsintCore.ToolRunStore do
 
   @doc """
   Update an existing run record.
+
+  Returns `{:ok, updated_run}` on success, `{:error, reason}` on failure.
   """
-  @spec update_run(String.t(), map()) :: :ok | {:error, :not_found}
+  @spec update_run(String.t(), map()) :: {:ok, tool_run()} | {:error, :not_found | :invalid_update}
   def update_run(run_id, updates) do
     GenServer.call(__MODULE__, {:update_run, run_id, updates})
   end
@@ -71,36 +74,36 @@ defmodule PrismaticOsintCore.ToolRunStore do
   @doc """
   Get a specific run by ID.
   """
-  @spec get_run(String.t()) :: {:ok, tool_run()} | {:error, :not_found}
+  @spec get_run(String.t() | nil) :: {:ok, tool_run()} | {:error, :not_found}
+  def get_run(nil), do: {:error, :not_found}
+
   def get_run(run_id) do
     GenServer.call(__MODULE__, {:get_run, run_id})
   end
 
   @doc """
-  List runs for a specific tool, most recent first.
+  List runs with optional filtering.
+
+  Options:
+  - `:tool_slug` - Filter by tool slug
+  - `:user_id` - Filter by user ID
+  - `:status` - Filter by run status
+  - `:limit` - Maximum number of results (default: 20)
   """
-  @spec list_runs(String.t(), pos_integer()) :: {:ok, [tool_run()]}
-  def list_runs(tool_slug, limit \\ 20) do
-    GenServer.call(__MODULE__, {:list_runs, tool_slug, limit})
+  @spec list_runs(keyword()) :: {:ok, [tool_run()]}
+  def list_runs(opts \\ []) do
+    GenServer.call(__MODULE__, {:list_runs, opts})
   end
 
   @doc """
-  Get run history for a tool, optionally filtered by user_id.
+  Get run history for a tool, filtered by user_id.
 
-  When called with a string user_id, filters runs for that user.
-  When called with an integer, uses it as a limit (alias for list_runs).
+  Options:
+  - `:limit` - Maximum number of results
   """
-  @spec get_history(String.t(), String.t() | pos_integer()) :: {:ok, [tool_run()]}
-  def get_history(tool_slug, user_id) when is_binary(user_id) do
-    GenServer.call(__MODULE__, {:get_history, tool_slug, user_id})
-  end
-
-  def get_history(tool_slug, limit) when is_integer(limit) do
-    list_runs(tool_slug, limit)
-  end
-
-  def get_history(tool_slug, _) do
-    list_runs(tool_slug)
+  @spec get_history(String.t(), String.t(), keyword()) :: {:ok, [tool_run()]}
+  def get_history(tool_slug, user_id, opts \\ []) when is_binary(user_id) do
+    GenServer.call(__MODULE__, {:get_history, tool_slug, user_id, opts})
   end
 
   @doc """
@@ -128,7 +131,7 @@ defmodule PrismaticOsintCore.ToolRunStore do
     run = %{
       id: Ecto.UUID.generate(),
       tool_slug: tool_slug,
-      tool_module: tool_module,
+      tool_module: Atom.to_string(tool_module),
       user_id: user_id,
       query: query,
       params: params,
@@ -149,19 +152,25 @@ defmodule PrismaticOsintCore.ToolRunStore do
 
   @impl true
   def handle_call({:update_run, run_id, updates}, _from, state) do
-    case :ets.lookup(@runs_table, run_id) do
-      [{^run_id, run}] ->
-        updated =
-          run
-          |> Map.merge(updates)
-          |> maybe_set_completed_at(updates)
+    case validate_updates(updates) do
+      :ok ->
+        case :ets.lookup(@runs_table, run_id) do
+          [{^run_id, run}] ->
+            updated =
+              run
+              |> Map.merge(updates)
+              |> maybe_set_completed_at(updates)
 
-        :ets.insert(@runs_table, {run_id, updated})
-        persist_update_async(run_id, updated)
-        {:reply, :ok, state}
+            :ets.insert(@runs_table, {run_id, updated})
+            persist_update_async(run_id, updated)
+            {:reply, {:ok, updated}, state}
 
-      [] ->
-        {:reply, {:error, :not_found}, state}
+          [] ->
+            {:reply, {:error, :not_found}, state}
+        end
+
+      {:error, _} = error ->
+        {:reply, error, state}
     end
   end
 
@@ -177,12 +186,19 @@ defmodule PrismaticOsintCore.ToolRunStore do
   end
 
   @impl true
-  def handle_call({:list_runs, tool_slug, limit}, _from, state) do
+  def handle_call({:list_runs, opts}, _from, state) do
+    limit = Keyword.get(opts, :limit, 20)
+    tool_slug = Keyword.get(opts, :tool_slug)
+    user_id = Keyword.get(opts, :user_id)
+    status = Keyword.get(opts, :status)
+
     runs =
       @runs_table
       |> :ets.tab2list()
       |> Enum.map(fn {_id, run} -> run end)
-      |> Enum.filter(fn run -> run.tool_slug == tool_slug end)
+      |> maybe_filter(:tool_slug, tool_slug)
+      |> maybe_filter(:user_id, user_id)
+      |> maybe_filter(:status, status)
       |> Enum.sort_by(fn run -> run.started_at end, {:desc, DateTime})
       |> Enum.take(limit)
 
@@ -190,13 +206,16 @@ defmodule PrismaticOsintCore.ToolRunStore do
   end
 
   @impl true
-  def handle_call({:get_history, tool_slug, user_id}, _from, state) do
+  def handle_call({:get_history, tool_slug, user_id, opts}, _from, state) do
+    limit = Keyword.get(opts, :limit, 1000)
+
     runs =
       @runs_table
       |> :ets.tab2list()
       |> Enum.map(fn {_id, run} -> run end)
       |> Enum.filter(fn run -> run.tool_slug == tool_slug and run.user_id == user_id end)
       |> Enum.sort_by(fn run -> run.started_at end, {:desc, DateTime})
+      |> Enum.take(limit)
 
     {:reply, {:ok, runs}, state}
   end
@@ -206,6 +225,22 @@ defmodule PrismaticOsintCore.ToolRunStore do
     result = fetch_persistent_runs(tool_slug, user_id, limit)
     {:reply, result, state}
   end
+
+  ## Private Functions - Filtering
+
+  defp maybe_filter(runs, _field, nil), do: runs
+
+  defp maybe_filter(runs, field, value) do
+    Enum.filter(runs, fn run -> Map.get(run, field) == value end)
+  end
+
+  ## Private Functions - Validation
+
+  defp validate_updates(%{status: status}) when status not in @valid_statuses do
+    {:error, :invalid_update}
+  end
+
+  defp validate_updates(_updates), do: :ok
 
   ## Private Functions - Persistence
 
