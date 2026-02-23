@@ -266,22 +266,47 @@ Each phase includes rigorous academic quality validation:
 
 ---
 
-## 📚 Related Documentation
+## 📚 Academic References & Related Research
 
-- [Blackboard System](../../blackboard/README.md) — Shared agent memory  
-- [Nabla-Infinity](../../nabla-infinity/README.md) — Recursive introspection  
-- [Glossary](../../reference/glossary.md) — Terms and definitions  
-- [Appendix](../../reference/appendix.md) — File formats
+### Foundational Academic Literature
+- **Black, F., & Scholes, M. (1973)**: "The Pricing of Options and Corporate Liabilities", *Journal of Political Economy*
+- **Merton, R. C. (1973)**: "Theory of Rational Option Pricing", *Bell Journal of Economics and Management Science*
+- **Heston, S. L. (1993)**: "A Closed-Form Solution for Options with Stochastic Volatility", *Review of Financial Studies*
+- **Hull, J. & White, A. (1987)**: "The Pricing of Options on Assets with Stochastic Volatilities", *Journal of Finance*
+- **Gatheral, J. (2006)**: "The Volatility Surface: A Practitioner's Guide", Wiley Finance
+
+### Mathematical & Computational References
+- **Glasserman, P. (2003)**: "Monte Carlo Methods in Financial Engineering", Springer-Verlag
+- **Jäckel, P. (2002)**: "Monte Carlo Methods in Finance", John Wiley & Sons
+- **Shreve, S. E. (2004)**: "Stochastic Calculus for Finance II: Continuous-Time Models", Springer
+- **Wilmott, P. (2006)**: "Paul Wilmott Introduces Quantitative Finance", John Wiley & Sons
+
+### Related Prismatic Research Modules
+- [Quantitative Finance Research Framework](../../quantitative-finance/README.md) — Mathematical modeling foundation
+- [Monte Carlo Simulation Engine](../../simulation/monte-carlo/README.md) — Stochastic process simulation
+- [Academic Validation Framework](../../validation/academic/README.md) — Research quality assurance
+- [Financial Mathematics Library](../../libraries/financial-math/README.md) — Core mathematical functions
+
+### Open Source Academic Contributions
+- **QuantLib**: Open-source quantitative finance library integration
+- **Academic Datasets**: CRSP, OptionMetrics, Bloomberg Terminal API access
+- **Research Reproducibility**: Complete parameter sets and random seed documentation
+- **Peer Review Support**: Methodology documentation suitable for academic publication
 
 ---
 
-*Status: Draft. This application follows Prismatic documentation standards and ADR-style structure.*
+*Status: Academic Research Framework. Designed for theoretical quantitative finance research and educational purposes only.*
+
+**⚠️ FINAL RESEARCH DISCLAIMER**: This derivatives pricing simulation framework is intended exclusively for academic research, educational purposes, and theoretical investigation of quantitative finance methodologies. It is NOT designed for, nor should it be used for, actual investment decisions, trading activities, risk management, or any form of financial advice. All results should be interpreted within the context of academic research limitations and model assumptions.
 
 ---
 
-## Connect & Contribute
+## Academic Collaboration & Research Contribution
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source Academic Research under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
-- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- **Research Collaboration**: [GitHub](https://github.com/korczis/prismatic-platform) | [Academic GitLab](https://gitlab.com/korczis/prismatic-platform)
+- **Academic Contact**: [LinkedIn](https://linkedin.com/in/korczis) | [Research Email](mailto:korczis@gmail.com)
+- **Academic Resources**: [Research Portal](/developers/) | [Quantitative Methods](/architecture/) | [Academic Profile](/about/author/)
+
+*Contributing to open academic research in computational finance and quantitative methodology.*

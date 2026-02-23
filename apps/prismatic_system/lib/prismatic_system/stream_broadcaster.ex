@@ -362,11 +362,12 @@ defmodule PrismaticSystem.StreamBroadcaster do
     })
   end
 
-  defp format_timestamp(ts) do
+  defp format_timestamp(ts) when is_integer(ts) do
     ts
     |> DateTime.from_unix!(:millisecond)
     |> DateTime.to_string()
   end
+  defp format_timestamp(_), do: DateTime.utc_now() |> DateTime.to_string()
 
   defp increment_stat(state, key) do
     new_stats = Map.update!(state.stats, key, &(&1 + 1))

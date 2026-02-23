@@ -49,107 +49,263 @@ The Multi-Agent Investment Strategy Research Simulation provides a theoretical p
 
 ---
 
-## 📜 Context
+## 📜 Academic Research Context & Investment Theory
 
-### Problem Statement
-Organizations need reliable, explainable multi-agent hedge fund at scale. Current approaches are often brittle or opaque, lack auditability, and fail to integrate with multi-agent reasoning. We require a transparent, resilient solution that aligns with Prismatic’s epistemic standards and safety rails for the algorithmic trading & finance context.
+### Theoretical Foundation in Investment Management
+Modern investment theory recognizes that institutional fund management involves complex coordination among multiple investment strategies, risk management layers, and decision-making hierarchies. Academic research in this area examines how agent interactions affect overall fund performance, risk characteristics, and market efficiency.
 
-### Forces & Constraints
-**Technical:** low-latency pipelines, fault tolerance, explainability, reproducibility.  
-**Business:** integration with existing workflows, measurable ROI, compliance.  
-**Ethical:** human dignity, non-harm defaults, privacy by design.
+**Portfolio Theory Evolution:**
+- **Markowitz Mean-Variance Optimization (1952)**: Single-period mathematical optimization
+- **Capital Asset Pricing Model (1964)**: Systematic risk factor identification
+- **Arbitrage Pricing Theory (1976)**: Multi-factor risk decomposition framework
+- **Behavioral Portfolio Theory (2000s)**: Integration of cognitive biases and agent heterogeneity
 
----
+### Research Questions in Multi-Agent Investment Systems
+1. **Coordination Efficiency**: How do multiple investment agents coordinate without redundancy?
+2. **Risk Aggregation**: What are optimal methods for combining individual agent risk models?
+3. **Performance Attribution**: How to decompose fund returns across agent contributions?
+4. **Market Impact**: How do agent interactions affect overall portfolio market impact?
+5. **Behavioral Dynamics**: How do cognitive biases propagate through agent hierarchies?
 
-## 🗝️ Decision
+### Academic Research Requirements
+**Investment Theory Compliance**: All strategies must align with established financial theory
+**Risk Management Standards**: Academic-standard risk measurement and monitoring
+**Performance Measurement**: GIPS-compliant performance calculation and reporting
+**Regulatory Research**: Academic investigation of fiduciary duty and compliance requirements
 
-We implement a **Prismatic-native application** using:
-1. **Blackboard** for shared state and pub/sub of cognitive events.
-2. **Trait/Modality Engine** to maintain agent state vectors.
-3. **LLM + formal checks** for interpretable decisions.
-4. **Replay Framework** for total observability of sessions.
-
-### Architectural Components
-- **Input Adapters:** channel connectors and normalizers.
-- **Feature Extractors:** linguistic, acoustic, temporal, and graph features.
-- **Risk/Value Scorers:** agent ensemble producing normalized indices.
-- **Supervisor Agent:** policy engine for escalation/routing.
-- **Visualization:** LiveView dashboards, ReplayTimeline overlays.
-
----
-
-## 🔍 Alternatives Considered
-1. **Pure black-box ML** — fast but unexplainable; rejected for safety-critical usage.  
-2. **Manual-only operations** — high cognitive load; not scalable; rejected.  
-3. **Keyword heuristics** — brittle, high FP/FN; rejected.
+### Investment Research Constraints
+**Simulation Only**: All research conducted in theoretical simulation environment
+**Academic Standards**: Research suitable for peer-reviewed finance journals
+**No Real Capital**: Theoretical research with synthetic portfolio data only
+**Educational Purpose**: Framework designed for academic teaching and research
 
 ---
 
-## 🏗️ Architecture & Data Flow
+## 🗝️ Research Architecture Decision
 
-**Flow:** Input → Normalization → Feature Extraction → Agent Ensemble → Blackboard → Supervisor → Actions → Replay.  
+We implement a **multi-agent investment research simulation** using:
 
-**Data Artifacts:**  
-- `.replay.json` (full timeline), `.belief.gml` (belief graph), `.identity.yaml` (state snapshot), `.modality.csv` (intensity series).
+1. **Investment Strategy Agent Society**: Specialized agents representing different investment approaches
+2. **Hierarchical Risk Management**: Multi-level oversight with formal risk budgeting
+3. **Performance Attribution Engine**: Academic-quality factor decomposition and style analysis
+4. **Market Simulation Environment**: Realistic trading cost and market impact modeling
+5. **Academic Reporting Framework**: Research publication-quality performance analysis
 
-**Resilience:** OTP supervision trees, circuit breakers, backpressure; NIFs with safe fallbacks.
+### Investment Strategy Agent Specializations
 
----
+**Equity Long-Short Agent**
+- Fundamental analysis with financial statement modeling
+- Pairs trading and market-neutral strategy execution
+- Sector rotation and momentum factor exploitation
+- Risk-adjusted alpha generation with Sharpe ratio optimization
 
-## 🚀 Implementation Plan
+**Fixed Income Relative Value Agent**
+- Yield curve positioning and duration management
+- Credit spread analysis and sovereign bond arbitrage
+- Interest rate volatility trading and convexity strategies
+- Currency hedging and international bond allocation
 
-**Phase 1 — Prototype**
-- Minimal feature set, baseline scoring, LiveView debug panels.
+**Quantitative Systematic Agent**
+- Factor-based portfolio construction with academic factor models
+- Statistical arbitrage using mean-reversion and momentum signals
+- Machine learning alpha generation with overfitting controls
+- Risk model validation and factor exposure management
 
-**Phase 2 — Agent Society**
-- Ensemble of scorers, policy supervisor, replay export & visualization.
+**Alternative Risk Premia Agent**
+- Volatility risk premium harvesting strategies
+- Carry trade implementation across asset classes
+- Trend-following and momentum capture across timeframes
+- Low-volatility anomaly exploitation with academic validation
 
-**Phase 3 — Production**
-- Performance tuning, compliance audit, monitoring/telemetry dashboards.
+**Risk Management Oversight Agent**
+- Portfolio-level risk monitoring and stress testing
+- Correlation analysis and tail risk measurement
+- Regulatory capital requirement calculation
+- Performance-based risk budgeting and allocation adjustments
 
----
-
-## 🧪 Metrics & KPIs
-
-- Latency (p95), throughput, uptime.  
-- Precision/Recall on domain ground-truth.  
-- Operator load reduction and intervention success metrics.  
-- Replay completeness and drift detection.
-
----
-
-## 🔐 Security & Compliance
-
-- PII redaction, encryption at-rest/in-transit, least-privilege access.  
-- Audit logs bound to replay timelines; GDPR/consent capture.  
-- Safety rails and red-team adversarial tests.
-
----
-
-## ⚠️ Risks & Mitigations
-
-- **Model drift** → scheduled evaluation & auto-recalibration.  
-- **Adversarial inputs** → filters, anomaly detection, rate limiting.  
-- **Over-reliance** → UI that foregrounds uncertainty & human oversight.
-
----
-
-## 📚 Related Documentation
-
-- [Blackboard System](../../blackboard/README.md) — Shared agent memory  
-- [Nabla-Infinity](../../nabla-infinity/README.md) — Recursive introspection  
-- [Glossary](../../reference/glossary.md) — Terms and definitions  
-- [Appendix](../../reference/appendix.md) — File formats
+### Academic Research Architecture Components
+- **Strategy Agent Ecosystem**: Specialized investment strategy research agents with transparent decision-making
+- **Risk Management Hierarchy**: Multi-level academic risk oversight with formal governance structures
+- **Performance Attribution Engine**: Academic-quality factor decomposition and statistical analysis
+- **Market Impact Modeling**: Research simulation of trading effects on price formation
+- **Behavioral Finance Integration**: Cognitive bias modeling and decision-making psychology research
 
 ---
 
-*Status: Draft. This application follows Prismatic documentation standards and ADR-style structure.*
+## 🔍 Alternative Investment Management Approaches Evaluated
+
+**1. Single-Manager Traditional Approach**
+- **Pros**: Clear accountability, simpler risk management, established track record
+- **Cons**: Concentration risk, limited strategy diversification, scalability constraints
+- **Research Decision**: Used as baseline for multi-agent performance comparison
+
+**2. Fund-of-Funds Structure**
+- **Pros**: Professional manager selection, established due diligence processes
+- **Cons**: Double layer of fees, limited transparency, manager selection risk
+- **Research Decision**: Academic reference point for fee structure and performance analysis
+
+**3. Quantitative Multi-Factor Model**
+- **Pros**: Systematic approach, risk factor diversification, academic theoretical foundation
+- **Cons**: Model risk, parameter instability, limited adaptability to regime changes
+- **Research Decision**: Integrated as one agent type within multi-agent framework
+
+**4. AI-Driven Single Algorithm**
+- **Pros**: Consistent execution, data processing capabilities, reduced emotional bias
+- **Cons**: Black-box nature, overfitting risk, limited interpretability for academic research
+- **Research Decision**: Rejected for primary research due to transparency requirements
 
 ---
 
-## Connect & Contribute
+## 🏗️ Multi-Agent Investment Research Architecture
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+### Agent Coordination & Communication Framework
+```
+Market Data → Strategy Agents → Risk Assessment → Portfolio Construction →
+Performance Attribution → Academic Reporting
+```
 
-- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+### Research Simulation Data Flow
+**Stage 1**: Historical market data ingestion and normalization
+**Stage 2**: Parallel strategy agent execution with transparent decision logging
+**Stage 3**: Risk management hierarchy oversight with formal risk budgeting
+**Stage 4**: Portfolio construction with optimization and constraint handling
+**Stage 5**: Performance measurement and academic-quality attribution analysis
+
+### Academic Research Artifacts
+- `.strategy_decisions.json`: Detailed decision rationale from each investment agent
+- `.risk_hierarchy.csv`: Multi-level risk oversight decisions and escalation patterns
+- `.performance_attribution.json`: Factor-based return decomposition and statistical significance
+- `.coordination_analysis.csv`: Agent interaction patterns and communication efficiency metrics
+- `.academic_report.tex`: Peer-review quality research summary with statistical validation
+
+---
+
+## 🚀 Academic Research Implementation Phases
+
+**Phase 1 — Agent Strategy Development (Weeks 1-8)**
+- Implementation of 5 core investment strategy agents with academic theoretical foundations
+- Risk management hierarchy design with formal governance and escalation protocols
+- Market data pipeline and historical backtesting infrastructure
+- Academic literature review and theoretical framework documentation
+
+**Phase 2 — Multi-Agent Coordination Research (Weeks 9-16)**
+- Agent communication protocol implementation and coordination efficiency analysis
+- Performance attribution system with academic-standard factor decomposition
+- Behavioral finance integration: cognitive bias modeling in agent decision-making
+- Statistical validation of multi-agent performance vs. single-manager benchmarks
+
+**Phase 3 — Academic Validation & Publication (Weeks 17-24)**
+- Comprehensive backtesting across multiple market regimes and time periods
+- Academic paper preparation suitable for top-tier finance journal submission
+- Open-source research contribution to academic community
+- Conference presentation and academic conference submission
+
+---
+
+## 🧪 Academic Performance Metrics & Investment Research Validation
+
+### Investment Strategy Performance Measurement
+- **Risk-Adjusted Returns**: Sharpe ratio, Information ratio, Sortino ratio with confidence intervals
+- **Factor Attribution**: Fama-French multi-factor model alpha and beta decomposition
+- **Drawdown Analysis**: Maximum drawdown, recovery time, tail risk characteristics
+- **Transaction Cost Analysis**: Implementation shortfall and market impact measurement
+
+### Multi-Agent Coordination Efficiency Metrics
+- **Decision Consistency**: Cross-agent agreement on market outlook and positioning
+- **Risk Budget Utilization**: Optimal allocation of risk across agent strategies
+- **Diversification Benefits**: Correlation analysis and portfolio risk reduction measurement
+- **Communication Efficiency**: Information flow optimization and coordination overhead analysis
+
+### Academic Research Quality Indicators
+- **Statistical Significance**: All performance metrics reported with p-values and bootstrap confidence intervals
+- **Robustness Testing**: Performance consistency across different market conditions and time periods
+- **Publication Readiness**: Research methodology and results suitable for peer-reviewed academic journals
+- **Reproducibility**: Complete parameter documentation enabling independent research replication
+
+---
+
+## 🔐 Academic Research Ethics & Investment Simulation Governance
+
+### Academic Research Integrity Standards
+- **Simulation-Only Environment**: All research conducted with synthetic portfolio data and historical backtesting
+- **No Real Capital**: Framework designed exclusively for academic research, not operational fund management
+- **Transparent Methodology**: Complete documentation of agent decision-making algorithms and risk management processes
+- **Bias Disclosure**: Full acknowledgment of model assumptions and research limitations
+
+### Investment Research Data Governance
+- **Academic Database Access**: Institutional access to CRSP, Compustat, Bloomberg Terminal for research
+- **Privacy Protection**: No use of proprietary trading strategies or confidential investment information
+- **Regulatory Compliance Research**: Academic investigation of fiduciary duty standards and investment advisory regulations
+- **Ethical Investment Research**: Investigation of ESG integration and responsible investment practices
+
+---
+
+## ⚠️ Academic Research Limitations & Investment Theory Considerations
+
+### Multi-Agent System Research Limitations
+- **Coordination Complexity**: Potential for agent coordination failures or sub-optimal decision-making
+- **Model Risk Amplification**: Multiple models may compound individual model uncertainties
+- **Computational Requirements**: Significant computational resources required for multi-agent simulation
+- **Scalability Questions**: Uncertain performance characteristics as agent society complexity increases
+
+### Investment Management Theoretical Constraints
+- **Market Impact Modeling**: Simplified assumptions about trading costs and market liquidity
+- **Regime Dependency**: Agent performance may vary significantly across different market conditions
+- **Behavioral Modeling Limitations**: Simplified representation of complex human cognitive biases
+- **Regulatory Environment**: Research conducted outside actual regulatory oversight and compliance requirements
+
+### Academic Research Mitigations
+- **Comprehensive Validation**: Extensive backtesting across multiple asset classes and market regimes
+- **Sensitivity Analysis**: Robustness testing across agent parameter variations and coordination mechanisms
+- **Academic Peer Review**: External validation through finance conferences and journal submission processes
+- **Literature Integration**: Systematic comparison with published academic research in multi-manager investment strategies
+
+---
+
+## 📚 Academic References & Investment Management Literature
+
+### Multi-Manager Investment Theory
+- **Grinblatt, M., & Titman, S. (1989)**: "Portfolio Performance Evaluation", *Journal of Business*
+- **Brown, S., & Goetzmann, W. (1995)**: "Performance Persistence", *Journal of Finance*
+- **Carhart, M. (1997)**: "On Persistence in Mutual Fund Performance", *Journal of Finance*
+- **Fama, E., & French, K. (2010)**: "Luck versus Skill in the Cross-Section of Mutual Fund Returns", *Journal of Finance*
+
+### Agent-Based Financial Modeling
+- **LeBaron, B. (2006)**: "Agent-based Computational Finance", *Handbook of Computational Economics*
+- **Farmer, J. D., & Foley, D. (2009)**: "The Economy Needs Agent-Based Modelling", *Nature*
+- **Hommes, C., & Wagener, F. (2009)**: "Complex Evolutionary Systems in Behavioral Finance", *Handbook of Financial Markets*
+
+### Behavioral Finance & Decision-Making
+- **Kahneman, D., & Tversky, A. (1979)**: "Prospect Theory: An Analysis of Decision under Risk", *Econometrica*
+- **De Bondt, W., & Thaler, R. (1985)**: "Does the Stock Market Overreact?", *Journal of Finance*
+- **Barber, B., & Odean, T. (2001)**: "Boys Will Be Boys: Gender, Overconfidence, and Common Stock Investment", *Quarterly Journal of Economics*
+
+### Related Prismatic Research Modules
+- [Investment Strategy Research Framework](../../investment-strategies/README.md) — Academic strategy analysis foundation
+- [Multi-Agent Coordination System](../../agents/coordination/README.md) — Agent communication and decision-making
+- [Performance Attribution Analytics](../../analytics/performance/README.md) — Academic-quality factor decomposition
+- [Behavioral Finance Modeling](../../behavioral/finance/README.md) — Cognitive bias integration in investment decisions
+
+### Open Source Academic Contributions
+- **Academic Strategy Backtesting**: Historical performance analysis with statistical significance testing
+- **Multi-Agent Simulation Framework**: Open-source agent-based investment research platform
+- **Research Reproducibility Package**: Complete parameter sets and validation frameworks
+- **Academic Publication Support**: Methodology documentation suitable for top-tier finance journals
+
+---
+
+*Status: Academic Research Simulation. Designed for theoretical investigation of multi-agent investment strategies and fund management dynamics.*
+
+**⚠️ FINAL RESEARCH DISCLAIMER**: This multi-agent investment strategy research simulation is intended exclusively for academic research, educational purposes, and theoretical investigation of multi-manager investment coordination. It is NOT designed for, nor should it be used for, actual fund management, investment advisory services, or any form of investment decision-making. All results should be interpreted within the context of academic research limitations, simulation constraints, and the theoretical nature of agent-based modeling in finance.
+
+---
+
+## Academic Investment Research Collaboration
+
+**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source Academic Research under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- **Research Collaboration**: [GitHub](https://github.com/korczis/prismatic-platform) | [Academic GitLab](https://gitlab.com/korczis/prismatic-platform)
+- **Academic Contact**: [LinkedIn](https://linkedin.com/in/korczis) | [Research Email](mailto:korczis@gmail.com)
+- **Academic Resources**: [Investment Research Portal](/developers/) | [Multi-Agent Systems](/architecture/) | [Academic Profile](/about/author/)
+
+*Advancing academic research in computational finance and multi-agent investment management systems.*

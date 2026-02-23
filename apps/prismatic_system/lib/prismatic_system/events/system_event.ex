@@ -312,11 +312,12 @@ defmodule PrismaticSystem.Events.SystemEvent do
   defp should_persist_telemetry?([:vm, :memory]), do: true
   defp should_persist_telemetry?(_), do: false
 
-  defp format_timestamp(ts) do
+  defp format_timestamp(ts) when is_integer(ts) do
     ts
     |> DateTime.from_unix!(:millisecond)
     |> DateTime.to_string()
   end
+  defp format_timestamp(_), do: DateTime.utc_now() |> DateTime.to_string()
 
   defp format_source(nil), do: "unknown"
   defp format_source(module) when is_atom(module), do: to_string(module)
