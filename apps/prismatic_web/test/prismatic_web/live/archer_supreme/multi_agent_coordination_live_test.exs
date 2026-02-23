@@ -18,6 +18,8 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
 
   use PrismaticWeb.ConnCase, async: false
 
+  setup :register_and_log_in_user
+
   import Phoenix.LiveViewTest
 
   alias Phoenix.PubSub
@@ -26,14 +28,14 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
 
   describe "mount/3 - Component Lifecycle" do
     test "renders form successfully", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
 
       assert html =~ "Multi Agent Coordination"
       assert has_element?(view, "[data-test='archer-supreme-multi-agent-coordination-live']")
     end
 
     test "subscribes to PubSub for real-time updates", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
 
       # Simulate PubSub broadcast
       PubSub.broadcast(Prismatic.PubSub, "test_topic", {:test_event, %{data: "test"}})
@@ -44,7 +46,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
     end
 
     test "sets correct initial assigns", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
 
       assert view.assigns.page_title
       assert view.assigns.loading == false
@@ -53,7 +55,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
 
   describe "handle_event/3 - User Interactions" do
     test "handles form field changes", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
 
       view
       |> form("form", %{field: "new_value"})
@@ -64,7 +66,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
     end
 
     test "handles form submission successfully", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
 
       view
       |> form("form[phx-submit='submit']", %{form_data: %{field: "test_value"}})
@@ -75,7 +77,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
     end
 
     test "handles form validation errors", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
 
       view
       |> form("form[phx-submit='submit']", %{form_data: %{field: ""}})
@@ -86,7 +88,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
     end
 
     test "handles button clicks and navigation", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
 
       if has_element?(view, "button") do
         view
@@ -101,7 +103,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
 
   describe "handle_info/2 - Real-time Updates" do
     test "receives and processes PubSub messages", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
 
       # Simulate real-time update
       PubSub.broadcast(Prismatic.PubSub, "archer_supreme_updates", {
@@ -114,7 +116,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
     end
 
     test "handles multiple concurrent updates", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
 
       # Send multiple updates
       for i <- 1..3 do
@@ -129,7 +131,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
     end
 
     test "handles error notifications via PubSub", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
 
       PubSub.broadcast(Prismatic.PubSub, "archer_supreme_updates", {
         :error_occurred,
@@ -144,7 +146,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
   describe "Error Handling & Edge Cases" do
     test "handles malformed parameters gracefully", %{conn: conn} do
       # Test with invalid/malformed parameters
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/multi-agent-coordination?invalid=param")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination?invalid=param")
 
       # Should render without crashing
       assert html =~ "Multi Agent Coordination"
@@ -155,12 +157,12 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
       fake_id = "00000000-0000-0000-0000-000000000000"
 
       assert_raise Ecto.NoResultsError, fn ->
-        live(conn, ~p"/archer-supreme/multi-agent-coordination/#{fake_id}")
+        live(conn, ~p"/hub/archer-supreme/multi-agent-coordination/#{fake_id}")
       end
     end
 
     test "handles network errors gracefully", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
 
       # Simulate network error scenarios
       # The page should continue to function
@@ -168,7 +170,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
     end
 
     test "handles rapid user interactions", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
 
       # Rapid clicks should be handled gracefully
       for _ <- 1..5 do
@@ -184,7 +186,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
 
   describe "Mobile Responsiveness" do
     test "renders mobile-friendly layout", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
 
       # Check for responsive design classes
       assert html =~ "sm:" || html =~ "md:" || html =~ "lg:"
@@ -196,7 +198,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
     end
 
     test "handles touch interactions", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
 
       # Should have touch-friendly elements
       buttons = view |> element("button") |> render()
@@ -204,7 +206,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
     end
 
     test "adapts to different screen sizes", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
 
       # Should include responsive breakpoint classes
       assert html =~ "sm:" || html =~ "md:" || html =~ "lg:" || html =~ "xl:"
@@ -213,7 +215,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
 
   describe "Accessibility Compliance" do
     test "includes proper ARIA labels and roles", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
 
       # Should include accessibility attributes
       aria_present = html =~ "aria-" || html =~ "role=" || html =~ "tabindex"
@@ -221,7 +223,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
     end
 
     test "supports keyboard navigation", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
 
       # Should have keyboard event handlers or focusable elements
       keyboard_support =
@@ -234,7 +236,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
     end
 
     test "provides screen reader support", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
 
       # Should include screen reader friendly elements
       sr_support =
@@ -250,7 +252,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
   describe "Performance Testing" do
     test "loads initial page efficiently", %{conn: conn} do
       start_time = System.monotonic_time(:millisecond)
-      {:ok, _view, _html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+      {:ok, _view, _html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
       end_time = System.monotonic_time(:millisecond)
 
       load_time = end_time - start_time
@@ -264,7 +266,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
       tasks =
         for _i <- 1..3 do
           Task.async(fn ->
-            {:ok, _view, _html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+            {:ok, _view, _html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
             :ok
           end)
         end
@@ -276,7 +278,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
 
   describe "ARCHER SUPREME Domain Features" do
     test "displays ARCHER SUPREME authority", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
 
       # Should display ARCHER SUPREME branding and authority
       supreme_indicators =
@@ -287,7 +289,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
     end
 
     test "handles mission-critical operations", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
 
       # Should show mission-critical status
       mission_features =
@@ -298,7 +300,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
     end
 
     test "displays legendary achievement status", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/multi-agent-coordination")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/multi-agent-coordination")
 
       # Should show achievement indicators
       achievement_indicators =

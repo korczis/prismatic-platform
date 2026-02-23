@@ -16,20 +16,22 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLiveTest do
 
   use PrismaticWeb.ConnCase, async: true
 
+  setup :register_and_log_in_user
+
   import Phoenix.LiveViewTest
 
   # Setup can be added as needed
 
   describe "mount/3 - Component Lifecycle" do
     test "renders dashboard successfully", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/optimization-dashboard")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/optimization-dashboard")
 
       assert html =~ "Optimization Dashboard"
       assert has_element?(view, "[data-test='archer-supreme-optimization-dashboard-live']")
     end
 
     test "sets correct initial assigns", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/optimization-dashboard")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/optimization-dashboard")
 
       assert view.assigns.page_title
       assert view.assigns.loading == false
@@ -38,7 +40,7 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLiveTest do
 
   describe "handle_event/3 - User Interactions" do
     test "handles dashboard refresh", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/optimization-dashboard")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/optimization-dashboard")
 
       view
       |> element("button[data-test='refresh']")
@@ -49,7 +51,7 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLiveTest do
     end
 
     test "handles metric filter changes", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/optimization-dashboard")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/optimization-dashboard")
 
       view
       |> element("select[data-test='metric-filter']")
@@ -60,7 +62,7 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLiveTest do
     end
 
     test "handles button clicks and navigation", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/optimization-dashboard")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/optimization-dashboard")
 
       if has_element?(view, "button") do
         view
@@ -76,7 +78,7 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLiveTest do
   describe "Error Handling & Edge Cases" do
     test "handles malformed parameters gracefully", %{conn: conn} do
       # Test with invalid/malformed parameters
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/optimization-dashboard?invalid=param")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/optimization-dashboard?invalid=param")
 
       # Should render without crashing
       assert html =~ "Optimization Dashboard"
@@ -84,7 +86,7 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLiveTest do
     end
 
     test "handles network errors gracefully", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/optimization-dashboard")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/optimization-dashboard")
 
       # Simulate network error scenarios
       # The page should continue to function
@@ -92,7 +94,7 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLiveTest do
     end
 
     test "handles rapid user interactions", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/optimization-dashboard")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/optimization-dashboard")
 
       # Rapid clicks should be handled gracefully
       for _ <- 1..5 do
@@ -108,7 +110,7 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLiveTest do
 
   describe "Mobile Responsiveness" do
     test "renders mobile-friendly layout", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/optimization-dashboard")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/optimization-dashboard")
 
       # Check for responsive design classes
       assert html =~ "sm:" || html =~ "md:" || html =~ "lg:"
@@ -120,7 +122,7 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLiveTest do
     end
 
     test "handles touch interactions", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/optimization-dashboard")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/optimization-dashboard")
 
       # Should have touch-friendly elements
       buttons = view |> element("button") |> render()
@@ -128,7 +130,7 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLiveTest do
     end
 
     test "adapts to different screen sizes", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/optimization-dashboard")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/optimization-dashboard")
 
       # Should include responsive breakpoint classes
       assert html =~ "sm:" || html =~ "md:" || html =~ "lg:" || html =~ "xl:"
@@ -137,7 +139,7 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLiveTest do
 
   describe "Accessibility Compliance" do
     test "includes proper ARIA labels and roles", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/optimization-dashboard")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/optimization-dashboard")
 
       # Should include accessibility attributes
       aria_present = html =~ "aria-" || html =~ "role=" || html =~ "tabindex"
@@ -145,7 +147,7 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLiveTest do
     end
 
     test "supports keyboard navigation", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/optimization-dashboard")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/optimization-dashboard")
 
       # Should have keyboard event handlers or focusable elements
       keyboard_support =
@@ -158,7 +160,7 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLiveTest do
     end
 
     test "provides screen reader support", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/optimization-dashboard")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/optimization-dashboard")
 
       # Should include screen reader friendly elements
       sr_support =
@@ -174,7 +176,7 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLiveTest do
   describe "Performance Testing" do
     test "loads initial page efficiently", %{conn: conn} do
       start_time = System.monotonic_time(:millisecond)
-      {:ok, _view, _html} = live(conn, ~p"/archer-supreme/optimization-dashboard")
+      {:ok, _view, _html} = live(conn, ~p"/hub/archer-supreme/optimization-dashboard")
       end_time = System.monotonic_time(:millisecond)
 
       load_time = end_time - start_time
@@ -188,7 +190,7 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLiveTest do
       tasks =
         for _i <- 1..3 do
           Task.async(fn ->
-            {:ok, _view, _html} = live(conn, ~p"/archer-supreme/optimization-dashboard")
+            {:ok, _view, _html} = live(conn, ~p"/hub/archer-supreme/optimization-dashboard")
             :ok
           end)
         end
@@ -200,7 +202,7 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLiveTest do
 
   describe "ARCHER SUPREME Domain Features" do
     test "displays ARCHER SUPREME authority", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/optimization-dashboard")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/optimization-dashboard")
 
       # Should display ARCHER SUPREME branding and authority
       supreme_indicators =
@@ -211,7 +213,7 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLiveTest do
     end
 
     test "handles mission-critical operations", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/optimization-dashboard")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/optimization-dashboard")
 
       # Should show mission-critical status
       mission_features =
@@ -222,7 +224,7 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLiveTest do
     end
 
     test "displays legendary achievement status", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/optimization-dashboard")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/optimization-dashboard")
 
       # Should show achievement indicators
       achievement_indicators =

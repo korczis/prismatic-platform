@@ -79,6 +79,7 @@ defmodule PrismaticWeb.ConnCase do
     {:ok, user} =
       PrismaticWeb.Accounts.register_user(%{
         email: email,
+        name: "Test User #{unique_id}",
         password: "SecureTestPassword123!"
       })
 

@@ -19,6 +19,8 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
 
   use PrismaticWeb.ConnCase, async: false
 
+  setup :register_and_log_in_user
+
   import Phoenix.LiveViewTest
 
   alias Phoenix.PubSub
@@ -27,14 +29,14 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
 
   describe "mount/3 - Component Lifecycle" do
     test "renders dashboard successfully", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       assert html =~ "Mission Orchestration"
       assert has_element?(view, "[data-test='archer-supreme-mission-orchestration-live']")
     end
 
     test "subscribes to PubSub for real-time updates", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       # Simulate PubSub broadcast
       PubSub.broadcast(Prismatic.PubSub, "test_topic", {:test_event, %{data: "test"}})
@@ -45,7 +47,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
     end
 
     test "sets correct initial assigns", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       assert view.assigns.page_title
       assert view.assigns.loading == false
@@ -54,7 +56,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
 
   describe "handle_event/3 - User Interactions" do
     test "handles dashboard refresh", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       view
       |> element("button[data-test='refresh']")
@@ -65,7 +67,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
     end
 
     test "handles metric filter changes", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       view
       |> element("select[data-test='metric-filter']")
@@ -76,7 +78,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
     end
 
     test "handles form submission successfully", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       view
       |> form("form[phx-submit='submit']", %{form_data: %{field: "test_value"}})
@@ -87,7 +89,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
     end
 
     test "handles form validation errors", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       view
       |> form("form[phx-submit='submit']", %{form_data: %{field: ""}})
@@ -98,7 +100,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
     end
 
     test "handles button clicks and navigation", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       if has_element?(view, "button") do
         view
@@ -113,7 +115,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
 
   describe "handle_info/2 - Real-time Updates" do
     test "receives and processes PubSub messages", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       # Simulate real-time update
       PubSub.broadcast(Prismatic.PubSub, "archer_supreme_updates", {
@@ -126,7 +128,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
     end
 
     test "handles multiple concurrent updates", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       # Send multiple updates
       for i <- 1..3 do
@@ -141,7 +143,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
     end
 
     test "handles error notifications via PubSub", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       PubSub.broadcast(Prismatic.PubSub, "archer_supreme_updates", {
         :error_occurred,
@@ -156,7 +158,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
   describe "Error Handling & Edge Cases" do
     test "handles malformed parameters gracefully", %{conn: conn} do
       # Test with invalid/malformed parameters
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/mission-orchestration?invalid=param")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration?invalid=param")
 
       # Should render without crashing
       assert html =~ "Mission Orchestration"
@@ -164,7 +166,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
     end
 
     test "handles network errors gracefully", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       # Simulate network error scenarios
       # The page should continue to function
@@ -172,7 +174,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
     end
 
     test "handles rapid user interactions", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       # Rapid clicks should be handled gracefully
       for _ <- 1..5 do
@@ -188,7 +190,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
 
   describe "Mobile Responsiveness" do
     test "renders mobile-friendly layout", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       # Check for responsive design classes
       assert html =~ "sm:" || html =~ "md:" || html =~ "lg:"
@@ -200,7 +202,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
     end
 
     test "handles touch interactions", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       # Should have touch-friendly elements
       buttons = view |> element("button") |> render()
@@ -208,7 +210,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
     end
 
     test "adapts to different screen sizes", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       # Should include responsive breakpoint classes
       assert html =~ "sm:" || html =~ "md:" || html =~ "lg:" || html =~ "xl:"
@@ -217,7 +219,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
 
   describe "Accessibility Compliance" do
     test "includes proper ARIA labels and roles", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       # Should include accessibility attributes
       aria_present = html =~ "aria-" || html =~ "role=" || html =~ "tabindex"
@@ -225,7 +227,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
     end
 
     test "supports keyboard navigation", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       # Should have keyboard event handlers or focusable elements
       keyboard_support =
@@ -238,7 +240,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
     end
 
     test "provides screen reader support", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       # Should include screen reader friendly elements
       sr_support =
@@ -254,7 +256,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
   describe "Performance Testing" do
     test "loads initial page efficiently", %{conn: conn} do
       start_time = System.monotonic_time(:millisecond)
-      {:ok, _view, _html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, _view, _html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
       end_time = System.monotonic_time(:millisecond)
 
       load_time = end_time - start_time
@@ -264,7 +266,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
     end
 
     test "renders charts efficiently", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       start_time = System.monotonic_time(:millisecond)
       # Trigger chart rendering
@@ -283,7 +285,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
       tasks =
         for _i <- 1..3 do
           Task.async(fn ->
-            {:ok, _view, _html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+            {:ok, _view, _html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
             :ok
           end)
         end
@@ -295,7 +297,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
 
   describe "ARCHER SUPREME Domain Features" do
     test "displays ARCHER SUPREME authority", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       # Should display ARCHER SUPREME branding and authority
       supreme_indicators =
@@ -306,7 +308,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
     end
 
     test "handles mission-critical operations", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       # Should show mission-critical status
       mission_features =
@@ -317,7 +319,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
     end
 
     test "displays legendary achievement status", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/mission-orchestration")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/mission-orchestration")
 
       # Should show achievement indicators
       achievement_indicators =

@@ -26,7 +26,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
 
   describe "mount/3 - Quality Gates Dashboard" do
     test "renders quality gates dashboard successfully", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       assert html =~ "Quality Gates Dashboard"
       assert html =~ "ARCHER SUPREME"
@@ -38,7 +38,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "displays current quality metrics", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Should display quality metrics
       assert html =~ "Quality Score"
@@ -52,7 +52,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "displays quality gate enforcement status", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       assert html =~ "Enforcement Status"
       assert html =~ "ABSOLUTE ENFORCEMENT" || html =~ "ACTIVE"
@@ -63,7 +63,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "displays quality domains breakdown", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Should show all 13 quality domains
       assert html =~ "Credo"
@@ -86,7 +86,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "shows perfect quality domain indicators", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Should show perfect domains with green indicators
       assert has_element?(view, "[data-test='perfect-domain-indicator']")
@@ -97,7 +97,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
 
   describe "handle_event/3 - Quality Operations" do
     test "handles manual quality scan trigger", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       view
       |> element("button[data-test='trigger-quality-scan']")
@@ -111,7 +111,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "handles QDP elimination trigger", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       view
       |> element("button[data-test='eliminate-qdp']")
@@ -125,7 +125,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "handles quality gate enforcement toggle", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       view
       |> element("button[data-test='toggle-enforcement']")
@@ -138,7 +138,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "handles domain filter selection", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       view
       |> element("select[data-test='domain-filter']")
@@ -151,7 +151,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "handles quality history view toggle", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       view
       |> element("button[data-test='view-history']")
@@ -166,7 +166,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "handles export quality report", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       view
       |> element("button[data-test='export-report']")
@@ -181,7 +181,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
 
   describe "handle_info/2 - Real-time Quality Updates" do
     test "receives quality scan progress via PubSub", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Simulate quality scan progress
       PubSub.broadcast(Prismatic.PubSub, "quality_gates", {
@@ -201,7 +201,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "receives QDP elimination progress via PubSub", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Simulate QDP elimination progress
       PubSub.broadcast(Prismatic.PubSub, "quality_gates", {
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "receives quality score updates via PubSub", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Simulate quality score improvement
       PubSub.broadcast(Prismatic.PubSub, "quality_gates", {
@@ -242,7 +242,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "receives perfect domain achievement notifications", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Simulate perfect domain achievement
       PubSub.broadcast(Prismatic.PubSub, "quality_gates", {
@@ -263,7 +263,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "receives enforcement status changes via PubSub", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Simulate enforcement activation
       PubSub.broadcast(Prismatic.PubSub, "quality_gates", {
@@ -285,7 +285,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
 
   describe "Quality Trend Analysis" do
     test "displays quality score trends", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       view
       |> element("button[data-test='view-trends']")
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "displays QDP elimination history", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       view
       |> element("button[data-test='qdp-history']")
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "displays domain perfection progression", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       view
       |> element("button[data-test='domain-progression']")
@@ -330,7 +330,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
 
   describe "Performance Impact Monitoring" do
     test "displays compilation performance impact", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       assert html =~ "Performance Impact"
       assert html =~ "Compilation time"
@@ -340,7 +340,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "shows quality gate overhead metrics", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       view
       |> element("button[data-test='show-overhead']")
@@ -356,7 +356,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
 
   describe "Error Handling & Edge Cases" do
     test "handles quality scan failure gracefully", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Simulate scan failure
       PubSub.broadcast(Prismatic.PubSub, "quality_gates", {
@@ -376,7 +376,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "handles missing quality data gracefully", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Should handle missing data without crashing
       assert html =~ "Quality Gates Dashboard"
@@ -385,7 +385,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "handles enforcement toggle failure", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Simulate toggle failure
       view
@@ -399,7 +399,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "handles large quality datasets efficiently", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       start_time = System.monotonic_time(:millisecond)
 
@@ -425,7 +425,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
 
   describe "Mobile Responsiveness" do
     test "renders mobile-friendly layout", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       assert html =~ "sm:block"
       assert html =~ "lg:grid"
@@ -434,7 +434,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "shows mobile-optimized metrics cards", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       assert html =~ "flex-col"
       assert has_element?(view, "[data-test='mobile-metric-card']")
@@ -442,7 +442,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "handles mobile touch interactions", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Should have touch-friendly buttons
       assert has_element?(view, "button[class*='touch']")
@@ -452,7 +452,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
 
   describe "Accessibility Compliance" do
     test "includes proper ARIA labels and roles", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       assert html =~ "role=\"main\""
       assert html =~ "aria-label="
@@ -465,7 +465,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "supports keyboard navigation", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       assert has_element?(view, "[phx-keydown]")
       assert has_element?(view, "[tabindex]")
@@ -473,7 +473,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "provides screen reader announcements", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       assert html =~ "sr-only"
       assert has_element?(view, "[aria-live='polite']")
@@ -481,7 +481,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "includes focus management", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Should manage focus for dynamic content
       assert has_element?(view, "[data-test='focus-target']")
@@ -491,7 +491,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
 
   describe "Integration with ARCHER SUPREME Protocol" do
     test "displays ARCHER SUPREME authority indicators", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       assert html =~ "ARCHER SUPREME"
       assert html =~ "UNLIMITED AUTHORITY" || html =~ "SUPREME COMMAND"
@@ -499,7 +499,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "shows mission-critical quality enforcement", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       assert html =~ "MISSION CRITICAL"
       assert html =~ "100%" || html =~ "COMPLETE"
@@ -508,7 +508,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
     end
 
     test "displays legendary achievement status", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Should show achievement levels
       assert html =~ "LEGENDARY" || html =~ "COSMIC" || html =~ "SUPREME"

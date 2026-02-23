@@ -18,20 +18,22 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
 
   use PrismaticWeb.ConnCase, async: true
 
+  setup :register_and_log_in_user
+
   import Phoenix.LiveViewTest
 
   # Setup can be added as needed
 
   describe "mount/3 - Component Lifecycle" do
     test "renders dashboard successfully", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/storage-operations")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/storage-operations")
 
       assert html =~ "Storage Operations"
       assert has_element?(view, "[data-test='archer-supreme-storage-operations-live']")
     end
 
     test "sets correct initial assigns", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/storage-operations")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/storage-operations")
 
       assert view.assigns.page_title
       assert view.assigns.loading == false
@@ -40,7 +42,7 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
 
   describe "handle_event/3 - User Interactions" do
     test "handles dashboard refresh", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/storage-operations")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/storage-operations")
 
       view
       |> element("button[data-test='refresh']")
@@ -51,7 +53,7 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
     end
 
     test "handles metric filter changes", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/storage-operations")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/storage-operations")
 
       view
       |> element("select[data-test='metric-filter']")
@@ -62,7 +64,7 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
     end
 
     test "handles form submission successfully", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/storage-operations")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/storage-operations")
 
       view
       |> form("form[phx-submit='submit']", %{form_data: %{field: "test_value"}})
@@ -73,7 +75,7 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
     end
 
     test "handles form validation errors", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/storage-operations")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/storage-operations")
 
       view
       |> form("form[phx-submit='submit']", %{form_data: %{field: ""}})
@@ -84,7 +86,7 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
     end
 
     test "handles search functionality", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/storage-operations")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/storage-operations")
 
       view
       |> form("form[phx-submit='search']", %{search: %{query: "test"}})
@@ -95,7 +97,7 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
     end
 
     test "handles button clicks and navigation", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/storage-operations")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/storage-operations")
 
       if has_element?(view, "button") do
         view
@@ -111,7 +113,7 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
   describe "Error Handling & Edge Cases" do
     test "handles malformed parameters gracefully", %{conn: conn} do
       # Test with invalid/malformed parameters
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/storage-operations?invalid=param")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/storage-operations?invalid=param")
 
       # Should render without crashing
       assert html =~ "Storage Operations"
@@ -119,7 +121,7 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
     end
 
     test "handles network errors gracefully", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/storage-operations")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/storage-operations")
 
       # Simulate network error scenarios
       # The page should continue to function
@@ -127,7 +129,7 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
     end
 
     test "handles rapid user interactions", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/storage-operations")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/storage-operations")
 
       # Rapid clicks should be handled gracefully
       for _ <- 1..5 do
@@ -143,7 +145,7 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
 
   describe "Mobile Responsiveness" do
     test "renders mobile-friendly layout", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/storage-operations")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/storage-operations")
 
       # Check for responsive design classes
       assert html =~ "sm:" || html =~ "md:" || html =~ "lg:"
@@ -155,7 +157,7 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
     end
 
     test "handles touch interactions", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/storage-operations")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/storage-operations")
 
       # Should have touch-friendly elements
       buttons = view |> element("button") |> render()
@@ -163,7 +165,7 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
     end
 
     test "adapts to different screen sizes", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/storage-operations")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/storage-operations")
 
       # Should include responsive breakpoint classes
       assert html =~ "sm:" || html =~ "md:" || html =~ "lg:" || html =~ "xl:"
@@ -172,7 +174,7 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
 
   describe "Accessibility Compliance" do
     test "includes proper ARIA labels and roles", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/storage-operations")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/storage-operations")
 
       # Should include accessibility attributes
       aria_present = html =~ "aria-" || html =~ "role=" || html =~ "tabindex"
@@ -180,7 +182,7 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
     end
 
     test "supports keyboard navigation", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/storage-operations")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/storage-operations")
 
       # Should have keyboard event handlers or focusable elements
       keyboard_support =
@@ -193,7 +195,7 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
     end
 
     test "provides screen reader support", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/storage-operations")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/storage-operations")
 
       # Should include screen reader friendly elements
       sr_support =
@@ -209,7 +211,7 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
   describe "Performance Testing" do
     test "loads initial page efficiently", %{conn: conn} do
       start_time = System.monotonic_time(:millisecond)
-      {:ok, _view, _html} = live(conn, ~p"/archer-supreme/storage-operations")
+      {:ok, _view, _html} = live(conn, ~p"/hub/archer-supreme/storage-operations")
       end_time = System.monotonic_time(:millisecond)
 
       load_time = end_time - start_time
@@ -223,7 +225,7 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
       tasks =
         for _i <- 1..3 do
           Task.async(fn ->
-            {:ok, _view, _html} = live(conn, ~p"/archer-supreme/storage-operations")
+            {:ok, _view, _html} = live(conn, ~p"/hub/archer-supreme/storage-operations")
             :ok
           end)
         end
@@ -235,7 +237,7 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
 
   describe "ARCHER SUPREME Domain Features" do
     test "displays ARCHER SUPREME authority", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/storage-operations")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/storage-operations")
 
       # Should display ARCHER SUPREME branding and authority
       supreme_indicators =
@@ -246,7 +248,7 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
     end
 
     test "handles mission-critical operations", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/storage-operations")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/storage-operations")
 
       # Should show mission-critical status
       mission_features =
@@ -257,7 +259,7 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
     end
 
     test "displays legendary achievement status", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/storage-operations")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/storage-operations")
 
       # Should show achievement indicators
       achievement_indicators =

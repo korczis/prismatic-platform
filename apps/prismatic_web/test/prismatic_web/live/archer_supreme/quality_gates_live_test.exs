@@ -16,20 +16,22 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLiveTest do
 
   use PrismaticWeb.ConnCase, async: true
 
+  setup :register_and_log_in_user
+
   import Phoenix.LiveViewTest
 
   # Setup can be added as needed
 
   describe "mount/3 - Component Lifecycle" do
     test "renders dashboard successfully", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       assert html =~ "Quality Gates"
       assert has_element?(view, "[data-test='archer-supreme-quality-gates-live']")
     end
 
     test "sets correct initial assigns", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       assert view.assigns.page_title
       assert view.assigns.loading == false
@@ -38,7 +40,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLiveTest do
 
   describe "handle_event/3 - User Interactions" do
     test "handles dashboard refresh", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       view
       |> element("button[data-test='refresh']")
@@ -49,7 +51,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLiveTest do
     end
 
     test "handles metric filter changes", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       view
       |> element("select[data-test='metric-filter']")
@@ -60,7 +62,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLiveTest do
     end
 
     test "handles button clicks and navigation", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       if has_element?(view, "button") do
         view
@@ -76,7 +78,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLiveTest do
   describe "Error Handling & Edge Cases" do
     test "handles malformed parameters gracefully", %{conn: conn} do
       # Test with invalid/malformed parameters
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates?invalid=param")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates?invalid=param")
 
       # Should render without crashing
       assert html =~ "Quality Gates"
@@ -84,7 +86,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLiveTest do
     end
 
     test "handles network errors gracefully", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Simulate network error scenarios
       # The page should continue to function
@@ -92,7 +94,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLiveTest do
     end
 
     test "handles rapid user interactions", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Rapid clicks should be handled gracefully
       for _ <- 1..5 do
@@ -108,7 +110,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLiveTest do
 
   describe "Mobile Responsiveness" do
     test "renders mobile-friendly layout", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Check for responsive design classes
       assert html =~ "sm:" || html =~ "md:" || html =~ "lg:"
@@ -120,7 +122,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLiveTest do
     end
 
     test "handles touch interactions", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Should have touch-friendly elements
       buttons = view |> element("button") |> render()
@@ -128,7 +130,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLiveTest do
     end
 
     test "adapts to different screen sizes", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Should include responsive breakpoint classes
       assert html =~ "sm:" || html =~ "md:" || html =~ "lg:" || html =~ "xl:"
@@ -137,7 +139,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLiveTest do
 
   describe "Accessibility Compliance" do
     test "includes proper ARIA labels and roles", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Should include accessibility attributes
       aria_present = html =~ "aria-" || html =~ "role=" || html =~ "tabindex"
@@ -145,7 +147,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLiveTest do
     end
 
     test "supports keyboard navigation", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Should have keyboard event handlers or focusable elements
       keyboard_support =
@@ -158,7 +160,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLiveTest do
     end
 
     test "provides screen reader support", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Should include screen reader friendly elements
       sr_support =
@@ -174,7 +176,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLiveTest do
   describe "Performance Testing" do
     test "loads initial page efficiently", %{conn: conn} do
       start_time = System.monotonic_time(:millisecond)
-      {:ok, _view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, _view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
       end_time = System.monotonic_time(:millisecond)
 
       load_time = end_time - start_time
@@ -188,7 +190,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLiveTest do
       tasks =
         for _i <- 1..3 do
           Task.async(fn ->
-            {:ok, _view, _html} = live(conn, ~p"/archer-supreme/quality-gates")
+            {:ok, _view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
             :ok
           end)
         end
@@ -200,7 +202,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLiveTest do
 
   describe "ARCHER SUPREME Domain Features" do
     test "displays ARCHER SUPREME authority", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Should display ARCHER SUPREME branding and authority
       supreme_indicators =
@@ -211,7 +213,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLiveTest do
     end
 
     test "handles mission-critical operations", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Should show mission-critical status
       mission_features =
@@ -222,7 +224,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLiveTest do
     end
 
     test "displays legendary achievement status", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/archer-supreme/quality-gates")
+      {:ok, view, html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
       # Should show achievement indicators
       achievement_indicators =

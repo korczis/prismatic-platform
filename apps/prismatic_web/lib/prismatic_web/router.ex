@@ -1149,6 +1149,18 @@ defmodule PrismaticWeb.Router do
       # FINANCIAL INTELLIGENCE COMMANDER - Financial Analytics Operations
       live "/financial-intelligence/:target", FinancialIntelligenceLive, :index
 
+      # ARCHER SUPREME - Supreme Command & Control Dashboard
+      live "/archer-supreme", ArcherSupreme.MissionOrchestrationLive, :index
+      live "/archer-supreme/mission-orchestration", ArcherSupreme.MissionOrchestrationLive, :index
+      live "/archer-supreme/multi-agent-coordination", ArcherSupreme.MultiAgentCoordinationLive, :index
+      live "/archer-supreme/crisis-management", ArcherSupreme.CrisisManagementLive, :index
+      live "/archer-supreme/risk-matrix", ArcherSupreme.RiskMatrixLive, :index
+      live "/archer-supreme/quality-gates", ArcherSupreme.QualityGatesLive, :index
+      live "/archer-supreme/optimization", ArcherSupreme.OptimizationDashboardLive, :index
+      live "/archer-supreme/osint", ArcherSupreme.OsintDashboardLive, :index
+      live "/archer-supreme/storage", ArcherSupreme.StorageOperationsLive, :index
+      live "/archer-supreme/strategic-planning", ArcherSupreme.StrategicPlanningLive, :index
+
       # AGENT REGISTRY - Comprehensive agent directory and management
       live "/agents", AgentRegistryLive, :index
       live "/agent-builder", AgentBuilderLive, :index
