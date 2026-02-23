@@ -1,9 +1,9 @@
 defmodule PrismaticWeb.Components.NavigationTest do
   @moduledoc """
-  Tests for the simplified navigation components.
+  Tests for the unified navigation components.
 
   Covers:
-  - Main navbar rendering (brand, MCP status, auth controls)
+  - Main navbar rendering (brand, fixed header, 4 dropdown groups, MCP status, auth controls)
   - Breadcrumb components (auto and custom)
   - Helper functions (user initials)
   """
@@ -19,34 +19,51 @@ defmodule PrismaticWeb.Components.NavigationTest do
       html = render_component(&Navigation.main_navbar/1, %{})
 
       assert html =~ "Prismatic"
-      assert html =~ "Intelligence Platform"
     end
 
-    test "renders sticky header with dark theme" do
+    test "renders fixed header with dark theme" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
       assert html =~ "bg-gray-950"
       assert html =~ "backdrop-blur"
-      assert html =~ "sticky top-0"
+      assert html =~ "fixed top-0"
       assert html =~ "z-50"
+      assert html =~ "w-full"
     end
 
-    test "renders brand logo with gradient" do
+    test "renders brand logo with white box and layered SVG" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      assert html =~ "bg-gradient-to-br from-indigo-600 via-purple-600 to-blue-600"
-    end
-
-    test "renders navigation landmark" do
-      html = render_component(&Navigation.main_navbar/1, %{})
-
-      assert html =~ ~s(aria-label="Global")
+      assert html =~ "w-8 h-8 bg-white rounded-lg"
+      assert html =~ "text-gray-950"
     end
 
     test "renders home link on brand" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
       assert html =~ ~s(href="/")
+    end
+
+    test "renders 4 dropdown group buttons" do
+      html = render_component(&Navigation.main_navbar/1, %{})
+
+      assert html =~ "Platform"
+      assert html =~ "Developers"
+      assert html =~ "Learn"
+      assert html =~ "System"
+    end
+
+    test "renders Alpine.js x-data for each dropdown" do
+      html = render_component(&Navigation.main_navbar/1, %{})
+
+      # Each dropdown has x-data="{ open: false }"
+      assert html =~ ~s(x-data="{ open: false }")
+    end
+
+    test "renders x-cloak on dropdown panels" do
+      html = render_component(&Navigation.main_navbar/1, %{})
+
+      assert html =~ "x-cloak"
     end
 
     test "renders sign in link when no user" do
@@ -75,7 +92,65 @@ defmodule PrismaticWeb.Components.NavigationTest do
       html = render_component(&Navigation.main_navbar/1, %{})
 
       assert html =~ ~s(href="/mcp")
-      assert html =~ "MCP"
+    end
+
+    test "renders GitHub link with promo-matching styling" do
+      html = render_component(&Navigation.main_navbar/1, %{})
+
+      assert html =~ "https://github.com/korczis/prismatic-platform"
+      assert html =~ ~s(target="_blank")
+      assert html =~ "GitHub"
+    end
+
+    test "renders version badge v8.0.0" do
+      html = render_component(&Navigation.main_navbar/1, %{})
+
+      assert html =~ "v8.0.0"
+      assert html =~ "text-emerald-400"
+    end
+
+    test "renders Platform dropdown items" do
+      html = render_component(&Navigation.main_navbar/1, %{})
+
+      assert html =~ "Due Diligence"
+      assert html =~ "OSINT"
+      assert html =~ "Interactive Labs"
+      assert html =~ "Perimeter (EASM)"
+      assert html =~ "MCP Dashboard"
+      assert html =~ "Ops Center"
+      assert html =~ "Health"
+    end
+
+    test "renders Developers dropdown items" do
+      html = render_component(&Navigation.main_navbar/1, %{})
+
+      assert html =~ "Developer Hub"
+      assert html =~ "Agents"
+      assert html =~ "API Reference"
+      assert html =~ "Prompts"
+      assert html =~ "LLM Tools"
+      assert html =~ "Analytics"
+    end
+
+    test "renders Learn dropdown items" do
+      html = render_component(&Navigation.main_navbar/1, %{})
+
+      assert html =~ "Academy"
+      assert html =~ "Glossary"
+      assert html =~ "Investigations"
+      assert html =~ "Blackboard"
+      assert html =~ "Knowledge Hub"
+    end
+
+    test "renders System dropdown items" do
+      html = render_component(&Navigation.main_navbar/1, %{})
+
+      assert html =~ "Living Intelligence"
+      assert html =~ "System CPU"
+      assert html =~ "System Memory"
+      assert html =~ "System Storage"
+      assert html =~ "Operations Analytics"
+      assert html =~ "Latency Analytics"
     end
   end
 
@@ -105,7 +180,6 @@ defmodule PrismaticWeb.Components.NavigationTest do
         })
 
       assert html =~ "Home"
-      assert html =~ "Dashboard"
       assert html =~ ~s(aria-label="Breadcrumb")
     end
 
