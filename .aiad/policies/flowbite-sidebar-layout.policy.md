@@ -1,12 +1,12 @@
 ---
 policy-spec: "1.0"
 name: "flowbite-sidebar-layout"
-version: "1.0.0"
+version: "1.1.0"
 description: "Enforces Flowbite-compliant responsive sidebar patterns in promo site templates"
 enforcement: mandatory
 scope: "sites/promo/templates/**/*.html"
 created: "2026-02-18"
-updated: "2026-02-18"
+updated: "2026-02-23"
 doctrine: "no-mercy-no-doubts"
 compliance: mandatory
 ---
@@ -84,6 +84,37 @@ Section content (`{{ section.content | safe }}`) MUST be wrapped in a
 Use `bg-gray-900`, `text-white`, `border-gray-700` directly.
 Do NOT use `dark:` prefix conditionals - the site is always dark.
 
+### R7: Section Content MUST Be Inline Within Main Column (MANDATORY)
+
+`{{ section.content | safe }}` MUST render inside the `lg:col-span-3` main content column,
+after cards/tiles and pagination. It MUST NOT be placed in a standalone full-width `<section>`
+outside the grid layout.
+
+**Correct** (inline after pagination, inside main column):
+```html
+<div class="lg:col-span-3">
+    <!-- cards, pagination, etc. -->
+    <div class="mt-10 prose prose-invert prose-lg max-w-none text-gray-300 leading-relaxed">
+        {{ section.content | safe }}
+    </div>
+</div>
+```
+
+**Incorrect** (standalone section outside grid):
+```html
+</section> <!-- grid section ends -->
+<section class="bg-gray-900 py-12 border-t border-white/5">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="prose prose-invert prose-lg max-w-none">
+            {{ section.content | safe }}
+        </div>
+    </div>
+</section>
+```
+
+**Rationale**: Placing content in a separate full-width section creates a visual disconnect
+from the sidebar grid layout and breaks the page's content hierarchy.
+
 ## Template Patterns
 
 ### Section List Template (3/4 + 1/4)
@@ -146,6 +177,7 @@ Automated validation via `scripts/validate-flowbite-sidebar.sh`.
 | V2 | `<p>` wrapping section.content | BLOCK COMMIT |
 | V3 | Wrong breakpoint on grid | WARNING |
 | V4 | `dark:` prefix usage | WARNING |
+| V5 | `section.content` outside main grid column | BLOCK COMMIT |
 
 ## Enforcement
 
