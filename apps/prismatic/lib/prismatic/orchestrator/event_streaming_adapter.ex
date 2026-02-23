@@ -116,7 +116,17 @@ defmodule Prismatic.Orchestrator.EventStreamingAdapter do
     :node_failure_handled,
     :job_distributed,
     :node_joined,
-    :node_left
+    :node_left,
+    # Workflow lifecycle events
+    :workflow_submitted,
+    :workflow_started,
+    :workflow_completed,
+    :workflow_failed,
+    :workflow_cancelled,
+    :workflow_paused,
+    :workflow_resumed,
+    :workflow_step_started,
+    :workflow_step_completed
   ]
 
   # ============================================================================

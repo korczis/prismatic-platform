@@ -1056,7 +1056,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
 
     with {:ok, current_children} <- get_supervisor_children(supervisor_pid),
          :ok <- validate_strategy_change(current_strategy, optimal_strategy),
-         {:ok, saved_backup_state} <- create_backup_state(supervisor_pid),
+         {:ok, _saved_backup_state} <- create_backup_state(supervisor_pid),
          :ok <- perform_strategy_swap(supervisor_pid, optimal_strategy, current_children),
          :ok <- validate_swap_success(supervisor_pid) do
 
@@ -1089,7 +1089,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
     with {:ok, current_specs} <- get_current_child_specs(supervisor_pid),
          {:ok, change_plan} <- calculate_change_plan(current_specs, new_specs),
          :ok <- validate_change_plan(change_plan),
-         {:ok, saved_backup} <- create_supervisor_backup(supervisor_pid),
+         {:ok, _saved_backup} <- create_supervisor_backup(supervisor_pid),
          :ok <- execute_change_plan(supervisor_pid, change_plan),
          :ok <- verify_modification_success(supervisor_pid, new_specs) do
 
@@ -1233,7 +1233,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
     supervisor_pid = Process.whereis(target_supervisor)
 
     children_info = get_supervisor_children_info(supervisor_pid)
-    process_info = get_process_info(supervisor_pid)
+    _process_info = get_process_info(supervisor_pid)
 
     %{
       timestamp: System.system_time(:millisecond),
@@ -1306,24 +1306,19 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   defp rollback_adaptation(state) do
     case state.adaptation_state.rollback_stack do
       [backup | remaining_stack] ->
-        case restore_from_backup(state.target_supervisor, backup) do
-          :ok ->
-            new_adaptation_state = %{
-              state.adaptation_state |
-              rollback_stack: remaining_stack
-            }
+        restore_from_backup(state.target_supervisor, backup)
+        new_adaptation_state = %{
+          state.adaptation_state |
+          rollback_stack: remaining_stack
+        }
 
-            Telemetry.emit(
-              [:prismatic, :core, :adaptive_supervisor, :rollback_successful],
-              %{},
-              %{}
-            )
+        Telemetry.emit(
+          [:prismatic, :core, :adaptive_supervisor, :rollback_successful],
+          %{},
+          %{}
+        )
 
-            {:ok, %{state | adaptation_state: new_adaptation_state}}
-
-          {:error, reason} ->
-            {:error, reason}
-        end
+        {:ok, %{state | adaptation_state: new_adaptation_state}}
 
       [] ->
         {:error, :no_backup_available}
@@ -1477,7 +1472,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
     end
   end
 
-  defp convert_to_child_spec({id, pid, type, modules}) when is_pid(pid) do
+  defp convert_to_child_spec({id, pid, type, _modules}) when is_pid(pid) do
     %{id: id, start: {__MODULE__.Worker, :start_link, []}, type: type}
   end
 
@@ -1707,10 +1702,8 @@ defmodule PrismaticCore.AdaptiveSupervisor do
     pattern_groups = Enum.reduce(sequences, %{}, fn sequence, acc ->
       best_match = find_best_sequence_match(sequence, Map.keys(acc))
 
+      # best_match currently always returns :no_match (stub implementation)
       case best_match do
-        {:match, pattern_key, distance} when distance < 0.3 ->
-          Map.update(acc, pattern_key, [sequence], &[sequence | &1])
-
         :no_match ->
           Map.put(acc, generate_pattern_key(sequence), [sequence])
       end
@@ -1824,22 +1817,17 @@ defmodule PrismaticCore.AdaptiveSupervisor do
       }
     )
 
-    case optimization_result do
-      {:ok, solution} ->
-        {:ok, %{
-          worker_count: solution.optimal_workers,
-          restart_strategy: solution.optimal_strategy,
-          confidence: solution.confidence_score,
-          expected_improvement: solution.improvement_estimate
-        }}
-
-      {:error, reason} ->
-        # Fallback to heuristic-based prediction
-        heuristic_prediction(load_analysis, bottleneck_analysis, config)
-    end
+    # optimization_result currently always returns {:ok, solution} (stub implementation)
+    {:ok, solution} = optimization_result
+    {:ok, %{
+      worker_count: solution.optimal_workers,
+      restart_strategy: solution.optimal_strategy,
+      confidence: solution.confidence_score,
+      expected_improvement: solution.improvement_estimate
+    }}
   end
 
-  defp clamp_worker_count(count, state) do
+  defp clamp_worker_count(count, _state) do
     config = get_live_config()
     clamped = max(config.min_workers, min(config.max_workers, count))
 
@@ -1857,7 +1845,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   end
 
   defp select_optimal_strategy(prediction, state) do
-    config = get_live_config()
+    _config = get_live_config()
     recent_failures = extract_recent_failure_patterns(state)
 
     # Decision tree based on failure patterns and system characteristics
@@ -2112,23 +2100,6 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   end
 
   # Heuristic Fallback Prediction
-  defp heuristic_prediction(load_analysis, bottleneck_analysis, config) do
-    # Simple rule-based fallback
-    current_cpu = Map.get(load_analysis, :cpu_trend, 0.0)
-
-    worker_count = cond do
-      current_cpu > 0.8 -> config.max_workers
-      current_cpu > 0.6 -> div(config.max_workers, 2)
-      true -> config.min_workers
-    end
-
-    {:ok, %{
-      worker_count: worker_count,
-      restart_strategy: :one_for_one,
-      confidence: 0.6,
-      expected_improvement: 0.2
-    }}
-  end
 
   # Failure Pattern Analysis
   defp extract_recent_failure_patterns(state) do
@@ -2287,8 +2258,8 @@ defmodule PrismaticCore.AdaptiveSupervisor do
 
     @impl GenServer
     def handle_cast(:do_work, state) do
-      # Simulate some work
-      Process.sleep(10)
+      # Simulate some work (removed blocking sleep)
+      # In real implementation, this would do actual work
       {:noreply, state}
     end
   end

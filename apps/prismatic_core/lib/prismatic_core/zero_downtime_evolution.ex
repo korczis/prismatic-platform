@@ -519,7 +519,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
   use GenServer
   require Logger
 
-  alias PrismaticCore.Utils.{UUID, Logging, Telemetry}
+  alias PrismaticCore.Utils.{Logging, Telemetry}
   alias PrismaticCore.ZeroDowntimeEvolution.{
     ArchitectureEvolution,
     SchemaEvolution,
@@ -1306,7 +1306,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
   @impl true
   def handle_call({:monitor_evolution_health, evolution_id}, _from, state) do
     case :ets.lookup(state.evolution_registry, evolution_id) do
-      [{^evolution_id, evolution}] ->
+      [{^evolution_id, _evolution}] ->
         case HealthMonitor.get_evolution_health(state.health_monitor_pid, evolution_id) do
           {:ok, health} -> {:reply, {:ok, health}, state}
           error -> {:reply, error, state}

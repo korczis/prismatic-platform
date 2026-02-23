@@ -252,7 +252,7 @@ defmodule PrismaticCore.LiveInspector do
   ## GenServer Implementation
 
   @impl GenServer
-  def init(opts) do
+  def init(_opts) do
     # Setup telemetry handler
     handler_id = "live_inspector_#{:erlang.phash2(self())}"
     setup_telemetry_handler(handler_id)
@@ -584,7 +584,19 @@ defmodule PrismaticCore.LiveInspector do
     quantum_health = inspect_quantum_optimizer()
 
     # System resource metrics
-    {:ok, memory_info} = :memsup.get_system_memory_data()
+    memory_info = try do
+      if Code.ensure_loaded?(:memsup) do
+        case apply(:memsup, :get_system_memory_data, []) do
+          {:ok, info} -> info
+          _ -> %{system_total_memory: 0, free_memory: 0}
+        end
+      else
+        %{system_total_memory: 0, free_memory: 0}
+      end
+    rescue
+      UndefinedFunctionError -> %{system_total_memory: 0, free_memory: 0}
+      _ -> %{system_total_memory: 0, free_memory: 0}
+    end
     cpu_utilization = get_cpu_utilization()
     disk_usage = get_disk_usage()
     network_stats = get_network_statistics()

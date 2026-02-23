@@ -133,11 +133,11 @@ version:release:
     - when: never
   needs:
     # Wait for all quality gates to pass
-    - job: quality:ultra
+    - job: quality:comprehensive
       artifacts: false
     - job: test:unit
       artifacts: false
-    - job: test:integration
+    - job: test:integration:critical
       artifacts: false
     # Include version analysis artifacts
     - job: version:analyze
@@ -322,7 +322,7 @@ release:auto-patch:
     - when: manual
       allow_failure: true
   needs:
-    - job: quality:ultra
+    - job: quality:comprehensive
       artifacts: false
     - job: test:unit
       artifacts: false

@@ -103,6 +103,7 @@ FROM deps AS builder
 # Copy full source
 COPY apps apps
 COPY .aiad .aiad
+COPY .claude .claude
 COPY rel rel
 RUN rm -rf apps/prismatic_property_intelligence
 
@@ -164,8 +165,9 @@ WORKDIR /app
 # Copy release from builder (was copied out of cache mount)
 COPY --from=builder --chown=prismatic:prismatic /app/_release ./
 
-# Copy AIAD agent definitions for runtime agent registry
+# Copy AIAD agent definitions and Claude configurations for runtime registry
 COPY --from=builder --chown=prismatic:prismatic /app/.aiad ./.aiad
+COPY --from=builder --chown=prismatic:prismatic /app/.claude ./.claude
 
 RUN mkdir -p /app/data /app/tmp /app/log && \
   chown -R prismatic:prismatic /app
