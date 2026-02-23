@@ -72,7 +72,8 @@ defmodule AiComplianceAuditTest do
 
       # Validate monetary valuation
       assert is_integer(audit_result.monetary_valuation)
-      assert audit_result.monetary_valuation >= 5000  # At least base service price
+      # At least base service price
+      assert audit_result.monetary_valuation >= 5000
     end
 
     test "handles single framework audit efficiently" do
@@ -262,7 +263,9 @@ defmodule AiComplianceAuditTest do
         decision_impact: :life_critical
       }
 
-      {:ok, complex_assessment} = AiComplianceAudit.quick_check(complex_overview, [:ai_act, :nis2, :zkb, :gdpr])
+      {:ok, complex_assessment} =
+        AiComplianceAudit.quick_check(complex_overview, [:ai_act, :nis2, :zkb, :gdpr])
+
       assert complex_assessment.estimated_audit_scope in [:comprehensive, :enterprise]
     end
   end

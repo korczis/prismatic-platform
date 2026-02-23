@@ -28,7 +28,8 @@ defmodule AiComplianceAudit.ComplianceAssessorsTest do
 
       opts = [confidence_level: 0.95, frameworks: [:ai_act, :nis2, :zkb, :gdpr]]
 
-      {:ok, framework_assessments} = ComplianceAssessors.evaluate_compliance_frameworks(audit_config, analysis_results, opts)
+      {:ok, framework_assessments} =
+        ComplianceAssessors.evaluate_compliance_frameworks(audit_config, analysis_results, opts)
 
       # Validate framework scores are present
       assert Map.has_key?(framework_assessments, :ai_act)
@@ -78,7 +79,8 @@ defmodule AiComplianceAudit.ComplianceAssessorsTest do
 
       analysis_results = generate_minimal_analysis_results()
 
-      {:ok, framework_assessments} = ComplianceAssessors.evaluate_compliance_frameworks(audit_config, analysis_results, [])
+      {:ok, framework_assessments} =
+        ComplianceAssessors.evaluate_compliance_frameworks(audit_config, analysis_results, [])
 
       # Should only have AI Act assessment
       assert Map.has_key?(framework_assessments, :ai_act)
@@ -102,7 +104,10 @@ defmodule AiComplianceAudit.ComplianceAssessorsTest do
       analysis_results = generate_minimal_analysis_results()
 
       start_time = System.monotonic_time(:millisecond)
-      {:ok, framework_assessments} = ComplianceAssessors.evaluate_compliance_frameworks(audit_config, analysis_results, [])
+
+      {:ok, framework_assessments} =
+        ComplianceAssessors.evaluate_compliance_frameworks(audit_config, analysis_results, [])
+
       end_time = System.monotonic_time(:millisecond)
 
       execution_time = end_time - start_time
@@ -111,7 +116,8 @@ defmodule AiComplianceAudit.ComplianceAssessorsTest do
       assert execution_time < 5000
 
       # Should have all four frameworks processed
-      assert map_size(framework_assessments) >= 8  # 4 scores + 4 detailed assessments
+      # 4 scores + 4 detailed assessments
+      assert map_size(framework_assessments) >= 8
     end
   end
 
@@ -130,14 +136,26 @@ defmodule AiComplianceAudit.ComplianceAssessorsTest do
 
       analysis_results = generate_comprehensive_analysis_results()
 
-      {:ok, ai_act_assessment} = ComplianceAssessors.assess_eu_ai_act_compliance(audit_config, analysis_results, [])
+      {:ok, ai_act_assessment} =
+        ComplianceAssessors.assess_eu_ai_act_compliance(audit_config, analysis_results, [])
 
       # Validate assessment structure
       assert ai_act_assessment.framework == :ai_act
       assert is_float(ai_act_assessment.overall_score)
       assert ai_act_assessment.overall_score >= 0.0 and ai_act_assessment.overall_score <= 1.0
-      assert ai_act_assessment.risk_classification in [:prohibited, :high_risk, :limited_risk, :minimal_risk]
-      assert ai_act_assessment.compliance_status in [:compliant, :partially_compliant, :non_compliant]
+
+      assert ai_act_assessment.risk_classification in [
+               :prohibited,
+               :high_risk,
+               :limited_risk,
+               :minimal_risk
+             ]
+
+      assert ai_act_assessment.compliance_status in [
+               :compliant,
+               :partially_compliant,
+               :non_compliant
+             ]
 
       # Validate detailed scores structure
       detailed_scores = ai_act_assessment.detailed_scores
@@ -156,7 +174,8 @@ defmodule AiComplianceAudit.ComplianceAssessorsTest do
       assert Map.has_key?(risk_class, :systems)
       assert Map.has_key?(risk_class, :justification)
       assert is_list(risk_class.systems)
-      assert length(risk_class.systems) == 2  # Two systems provided
+      # Two systems provided
+      assert length(risk_class.systems) == 2
 
       # Validate conformity assessment
       conformity = detailed_scores.conformity_assessment
@@ -182,7 +201,9 @@ defmodule AiComplianceAudit.ComplianceAssessorsTest do
         ai_systems: [%{name: "Mass Surveillance AI", type: :prohibited, domain: :biometric}]
       }
 
-      {:ok, prohibited_assessment} = ComplianceAssessors.assess_eu_ai_act_compliance(prohibited_config, %{}, [])
+      {:ok, prohibited_assessment} =
+        ComplianceAssessors.assess_eu_ai_act_compliance(prohibited_config, %{}, [])
+
       assert prohibited_assessment.risk_classification == :prohibited
 
       # Test high-risk system (healthcare)
@@ -191,7 +212,9 @@ defmodule AiComplianceAudit.ComplianceAssessorsTest do
         ai_systems: [%{name: "Surgery Robot AI", type: :high_risk, domain: :healthcare}]
       }
 
-      {:ok, high_risk_assessment} = ComplianceAssessors.assess_eu_ai_act_compliance(high_risk_config, %{}, [])
+      {:ok, high_risk_assessment} =
+        ComplianceAssessors.assess_eu_ai_act_compliance(high_risk_config, %{}, [])
+
       assert high_risk_assessment.risk_classification == :high_risk
 
       # Test limited risk system (media recommendation)
@@ -200,7 +223,9 @@ defmodule AiComplianceAudit.ComplianceAssessorsTest do
         ai_systems: [%{name: "Content Recommender", type: :recommendation, domain: :media}]
       }
 
-      {:ok, limited_risk_assessment} = ComplianceAssessors.assess_eu_ai_act_compliance(limited_risk_config, %{}, [])
+      {:ok, limited_risk_assessment} =
+        ComplianceAssessors.assess_eu_ai_act_compliance(limited_risk_config, %{}, [])
+
       # Note: The risk classification logic should be implemented to handle this correctly
       assert limited_risk_assessment.risk_classification in [:limited_risk, :minimal_risk]
     end
@@ -213,7 +238,8 @@ defmodule AiComplianceAudit.ComplianceAssessorsTest do
 
       analysis_results = generate_minimal_analysis_results()
 
-      {:ok, ai_act_assessment} = ComplianceAssessors.assess_eu_ai_act_compliance(audit_config, analysis_results, [])
+      {:ok, ai_act_assessment} =
+        ComplianceAssessors.assess_eu_ai_act_compliance(audit_config, analysis_results, [])
 
       recommendations = ai_act_assessment.recommendations
 
@@ -234,19 +260,28 @@ defmodule AiComplianceAudit.ComplianceAssessorsTest do
       audit_config = %{
         client: "Critical Infrastructure Corp",
         frameworks: [:nis2],
-        ai_systems: [%{name: "Network Security AI", type: :critical_infrastructure, domain: :cybersecurity}],
+        ai_systems: [
+          %{name: "Network Security AI", type: :critical_infrastructure, domain: :cybersecurity}
+        ],
         assessment_level: :comprehensive,
         timeline_days: 35
       }
 
       analysis_results = generate_comprehensive_analysis_results()
 
-      {:ok, nis2_assessment} = ComplianceAssessors.assess_nis2_compliance(audit_config, analysis_results, [])
+      {:ok, nis2_assessment} =
+        ComplianceAssessors.assess_nis2_compliance(audit_config, analysis_results, [])
 
       # Validate assessment structure
       assert nis2_assessment.framework == :nis2
       assert is_float(nis2_assessment.overall_score)
-      assert nis2_assessment.compliance_status in [:compliant, :partially_compliant, :non_compliant]
+
+      assert nis2_assessment.compliance_status in [
+               :compliant,
+               :partially_compliant,
+               :non_compliant
+             ]
+
       assert nis2_assessment.risk_classification == :essential_entity
 
       # Validate detailed scores structure
@@ -272,19 +307,28 @@ defmodule AiComplianceAudit.ComplianceAssessorsTest do
       audit_config = %{
         client: "Czech Infrastructure Corp",
         frameworks: [:zkb],
-        ai_systems: [%{name: "Critical AI System", type: :critical_infrastructure, domain: :energy}],
+        ai_systems: [
+          %{name: "Critical AI System", type: :critical_infrastructure, domain: :energy}
+        ],
         assessment_level: :comprehensive,
         timeline_days: 30
       }
 
       analysis_results = generate_comprehensive_analysis_results()
 
-      {:ok, zkb_assessment} = ComplianceAssessors.assess_zkb_compliance(audit_config, analysis_results, [])
+      {:ok, zkb_assessment} =
+        ComplianceAssessors.assess_zkb_compliance(audit_config, analysis_results, [])
 
       # Validate assessment structure
       assert zkb_assessment.framework == :zkb
       assert is_float(zkb_assessment.overall_score)
-      assert zkb_assessment.compliance_status in [:compliant, :partially_compliant, :non_compliant]
+
+      assert zkb_assessment.compliance_status in [
+               :compliant,
+               :partially_compliant,
+               :non_compliant
+             ]
+
       assert zkb_assessment.risk_classification == :critical_infrastructure
 
       # Validate detailed scores structure
@@ -310,19 +354,28 @@ defmodule AiComplianceAudit.ComplianceAssessorsTest do
       audit_config = %{
         client: "Data Processing Corp",
         frameworks: [:gdpr],
-        ai_systems: [%{name: "Automated Decision System", type: :automated_decision_making, domain: :hr}],
+        ai_systems: [
+          %{name: "Automated Decision System", type: :automated_decision_making, domain: :hr}
+        ],
         assessment_level: :comprehensive,
         timeline_days: 25
       }
 
       analysis_results = generate_comprehensive_analysis_results()
 
-      {:ok, gdpr_assessment} = ComplianceAssessors.assess_gdpr_compliance(audit_config, analysis_results, [])
+      {:ok, gdpr_assessment} =
+        ComplianceAssessors.assess_gdpr_compliance(audit_config, analysis_results, [])
 
       # Validate assessment structure
       assert gdpr_assessment.framework == :gdpr
       assert is_float(gdpr_assessment.overall_score)
-      assert gdpr_assessment.compliance_status in [:compliant, :partially_compliant, :non_compliant]
+
+      assert gdpr_assessment.compliance_status in [
+               :compliant,
+               :partially_compliant,
+               :non_compliant
+             ]
+
       assert gdpr_assessment.risk_classification == :high_risk
 
       # Validate detailed scores structure
@@ -351,7 +404,8 @@ defmodule AiComplianceAudit.ComplianceAssessorsTest do
         frameworks: [:unknown_framework]
       }
 
-      result = ComplianceAssessors.assess_framework_compliance(:unknown_framework, audit_config, %{}, [])
+      result =
+        ComplianceAssessors.assess_framework_compliance(:unknown_framework, audit_config, %{}, [])
 
       assert {:error, {:unsupported_framework, :unknown_framework}} = result
     end
@@ -362,7 +416,8 @@ defmodule AiComplianceAudit.ComplianceAssessorsTest do
         frameworks: [:ai_act]
       }
 
-      {:ok, {framework, assessment}} = ComplianceAssessors.assess_framework_compliance(:ai_act, audit_config, %{}, [])
+      {:ok, {framework, assessment}} =
+        ComplianceAssessors.assess_framework_compliance(:ai_act, audit_config, %{}, [])
 
       assert framework == :ai_act
       assert assessment.framework == :ai_act

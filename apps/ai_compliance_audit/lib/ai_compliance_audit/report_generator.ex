@@ -73,7 +73,13 @@ defmodule AiComplianceAudit.ReportGenerator do
 
   `{:ok, deliverable_package()}` with all client reports
   """
-  @spec generate_package(map(), GapAnalysis.gap_analysis_result(), RemediationRoadmap.roadmap(), map(), keyword()) ::
+  @spec generate_package(
+          map(),
+          GapAnalysis.gap_analysis_result(),
+          RemediationRoadmap.roadmap(),
+          map(),
+          keyword()
+        ) ::
           {:ok, deliverable_package()} | {:error, term()}
   def generate_package(audit_result, gap_analysis, roadmap, audit_config, opts \\ []) do
     format = Keyword.get(opts, :format, :json)
@@ -105,8 +111,20 @@ defmodule AiComplianceAudit.ReportGenerator do
 
   High-level compliance status, key risks, and recommended actions.
   """
-  @spec generate_executive_summary(map(), GapAnalysis.gap_analysis_result(), RemediationRoadmap.roadmap(), map(), report_format()) :: report()
-  def generate_executive_summary(audit_result, gap_analysis, roadmap, audit_config, format \\ :json) do
+  @spec generate_executive_summary(
+          map(),
+          GapAnalysis.gap_analysis_result(),
+          RemediationRoadmap.roadmap(),
+          map(),
+          report_format()
+        ) :: report()
+  def generate_executive_summary(
+        audit_result,
+        gap_analysis,
+        roadmap,
+        audit_config,
+        format \\ :json
+      ) do
     content = %{
       title: "AI Compliance Audit - Executive Summary",
       client: Map.get(audit_config, :client, "Enterprise Client"),
@@ -128,7 +146,8 @@ defmodule AiComplianceAudit.ReportGenerator do
       investment_overview: %{
         total_remediation_cost_eur: roadmap.total_estimated_cost_eur,
         total_risk_reduction_eur: roadmap.total_penalty_risk_reduction_eur,
-        roi_ratio: safe_divide(roadmap.total_penalty_risk_reduction_eur, roadmap.total_estimated_cost_eur),
+        roi_ratio:
+          safe_divide(roadmap.total_penalty_risk_reduction_eur, roadmap.total_estimated_cost_eur),
         implementation_timeline_days: roadmap.total_estimated_effort_days
       },
       conclusion: generate_executive_conclusion(audit_result, gap_analysis)
@@ -150,12 +169,14 @@ defmodule AiComplianceAudit.ReportGenerator do
       client: Map.get(audit_config, :client, "Enterprise Client"),
       date: Date.utc_today(),
       model_calibration: %{
-        summary: "Model calibration assessment using Platt scaling, isotonic regression, and ECE analysis",
+        summary:
+          "Model calibration assessment using Platt scaling, isotonic regression, and ECE analysis",
         metrics: Map.get(audit_result, :calibration_metrics, %{}),
         compliance_impact: assess_technical_compliance_impact(:calibration, audit_result)
       },
       drift_analysis: %{
-        summary: "Distribution drift detection using Population Stability Index and KL divergence",
+        summary:
+          "Distribution drift detection using Population Stability Index and KL divergence",
         metrics: Map.get(audit_result, :drift_analysis, %{}),
         compliance_impact: assess_technical_compliance_impact(:drift, audit_result)
       },
@@ -194,9 +215,10 @@ defmodule AiComplianceAudit.ReportGenerator do
       client: Map.get(audit_config, :client, "Enterprise Client"),
       date: Date.utc_today(),
       frameworks_assessed: frameworks,
-      framework_details: Enum.map(frameworks, fn framework ->
-        build_framework_detail(framework, audit_result)
-      end),
+      framework_details:
+        Enum.map(frameworks, fn framework ->
+          build_framework_detail(framework, audit_result)
+        end),
       cross_framework_matrix: build_cross_framework_matrix(frameworks, audit_result),
       regulatory_timeline: build_regulatory_timeline(frameworks),
       applicable_penalties: build_penalty_overview(frameworks)
@@ -208,7 +230,8 @@ defmodule AiComplianceAudit.ReportGenerator do
   @doc """
   Generate gap analysis report from gap analysis results.
   """
-  @spec generate_gap_analysis_report(GapAnalysis.gap_analysis_result(), map(), report_format()) :: report()
+  @spec generate_gap_analysis_report(GapAnalysis.gap_analysis_result(), map(), report_format()) ::
+          report()
   def generate_gap_analysis_report(gap_analysis, audit_config, format \\ :json) do
     content = %{
       title: "AI Compliance Audit - Gap Analysis",
@@ -295,7 +318,10 @@ defmodule AiComplianceAudit.ReportGenerator do
 
   defp generate_package_id(client) do
     date = Date.utc_today() |> Date.to_iso8601()
-    slug = client |> String.downcase() |> String.replace(~r/[^a-z0-9]/, "-") |> String.slice(0, 20)
+
+    slug =
+      client |> String.downcase() |> String.replace(~r/[^a-z0-9]/, "-") |> String.slice(0, 20)
+
     "PKG-#{slug}-#{date}-#{:erlang.unique_integer([:positive])}"
   end
 
@@ -379,22 +405,31 @@ defmodule AiComplianceAudit.ReportGenerator do
         metrics = Map.get(audit_result, :calibration_metrics, %{})
         rating = Map.get(metrics, :compliance_rating, :unknown)
         %{dimension: :calibration, rating: rating, impact: impact_from_rating(rating)}
+
       :drift ->
         metrics = Map.get(audit_result, :drift_analysis, %{})
         severity = Map.get(metrics, :drift_severity, :unknown)
         %{dimension: :drift, severity: severity, impact: impact_from_severity(severity)}
+
       :uncertainty ->
         metrics = Map.get(audit_result, :uncertainty_bounds, %{})
         assessment = Map.get(metrics, :regulatory_uncertainty_assessment, :unknown)
         %{dimension: :uncertainty, assessment: assessment, impact: impact_from_rating(assessment)}
+
       :risk ->
         metrics = Map.get(audit_result, :risk_assessment, %{})
         rating = Map.get(metrics, :risk_rating, :unknown)
         %{dimension: :risk, rating: rating, impact: impact_from_rating(rating)}
+
       :stability ->
         metrics = Map.get(audit_result, :bifurcation_stability, %{})
         score = Map.get(metrics, :overall_score, 0.0)
-        %{dimension: :stability, score: score, impact: if(score >= 0.8, do: :positive, else: :negative)}
+
+        %{
+          dimension: :stability,
+          score: score,
+          impact: if(score >= 0.8, do: :positive, else: :negative)
+        }
     end
   end
 
@@ -412,15 +447,22 @@ defmodule AiComplianceAudit.ReportGenerator do
   defp build_methodology_section do
     %{
       title: "Assessment Methodology",
-      description: "This assessment employs enterprise-grade mathematical and statistical analysis " <>
-        "leveraging the Prismatic Platform's advanced capabilities.",
+      description:
+        "This assessment employs enterprise-grade mathematical and statistical analysis " <>
+          "leveraging the Prismatic Platform's advanced capabilities.",
       techniques: [
         %{name: "Platt Scaling", purpose: "Probability calibration using logistic regression"},
-        %{name: "Isotonic Regression", purpose: "Non-parametric calibration via pool-adjacent-violators"},
+        %{
+          name: "Isotonic Regression",
+          purpose: "Non-parametric calibration via pool-adjacent-violators"
+        },
         %{name: "Population Stability Index", purpose: "Distribution drift detection"},
         %{name: "KL Divergence", purpose: "Information-theoretic distribution comparison"},
         %{name: "Bootstrap Variance", purpose: "Non-parametric uncertainty estimation"},
-        %{name: "Monte Carlo Simulation", purpose: "Probabilistic risk modeling (100,000 samples)"},
+        %{
+          name: "Monte Carlo Simulation",
+          purpose: "Probabilistic risk modeling (100,000 samples)"
+        },
         %{name: "Bifurcation Analysis", purpose: "Mathematical system stability assessment"},
         %{name: "Lyapunov Stability", purpose: "Convergence and attractor characterization"}
       ],
@@ -529,40 +571,52 @@ defmodule AiComplianceAudit.ReportGenerator do
   defp framework_compliance_deadline(_), do: nil
 
   defp framework_penalties(:ai_act) do
-    %{framework: :ai_act, display_name: "EU AI Act",
+    %{
+      framework: :ai_act,
+      display_name: "EU AI Act",
       max_penalty: "EUR 35M or 7% global turnover",
       penalty_tiers: [
         %{tier: "Prohibited AI", max_eur: 35_000_000, max_pct: 7},
         %{tier: "High-risk non-compliance", max_eur: 15_000_000, max_pct: 3},
         %{tier: "Information obligations", max_eur: 7_500_000, max_pct: 1.5}
-      ]}
+      ]
+    }
   end
 
   defp framework_penalties(:nis2) do
-    %{framework: :nis2, display_name: "NIS2 Directive",
+    %{
+      framework: :nis2,
+      display_name: "NIS2 Directive",
       max_penalty: "EUR 10M or 2% global turnover",
       penalty_tiers: [
         %{tier: "Essential entities", max_eur: 10_000_000, max_pct: 2},
         %{tier: "Important entities", max_eur: 7_000_000, max_pct: 1.4}
-      ]}
+      ]
+    }
   end
 
   defp framework_penalties(:zkb) do
-    %{framework: :zkb, display_name: "Czech ZKB 264/2025",
+    %{
+      framework: :zkb,
+      display_name: "Czech ZKB 264/2025",
       max_penalty: "CZK 250M (approx. EUR 10M)",
       penalty_tiers: [
         %{tier: "Critical infrastructure", max_czk: 250_000_000},
         %{tier: "Important services", max_czk: 100_000_000}
-      ]}
+      ]
+    }
   end
 
   defp framework_penalties(:gdpr) do
-    %{framework: :gdpr, display_name: "GDPR",
+    %{
+      framework: :gdpr,
+      display_name: "GDPR",
       max_penalty: "EUR 20M or 4% global turnover",
       penalty_tiers: [
         %{tier: "Major violations", max_eur: 20_000_000, max_pct: 4},
         %{tier: "Minor violations", max_eur: 10_000_000, max_pct: 2}
-      ]}
+      ]
+    }
   end
 
   defp framework_penalties(f) do
@@ -593,10 +647,22 @@ defmodule AiComplianceAudit.ReportGenerator do
 
   defp compute_effort_by_severity(gaps) do
     %{
-      critical: gaps |> Enum.filter(&(&1.severity == :critical)) |> Enum.reduce(0, &(&1.estimated_effort_days + &2)),
-      major: gaps |> Enum.filter(&(&1.severity == :major)) |> Enum.reduce(0, &(&1.estimated_effort_days + &2)),
-      minor: gaps |> Enum.filter(&(&1.severity == :minor)) |> Enum.reduce(0, &(&1.estimated_effort_days + &2)),
-      observation: gaps |> Enum.filter(&(&1.severity == :observation)) |> Enum.reduce(0, &(&1.estimated_effort_days + &2))
+      critical:
+        gaps
+        |> Enum.filter(&(&1.severity == :critical))
+        |> Enum.reduce(0, &(&1.estimated_effort_days + &2)),
+      major:
+        gaps
+        |> Enum.filter(&(&1.severity == :major))
+        |> Enum.reduce(0, &(&1.estimated_effort_days + &2)),
+      minor:
+        gaps
+        |> Enum.filter(&(&1.severity == :minor))
+        |> Enum.reduce(0, &(&1.estimated_effort_days + &2)),
+      observation:
+        gaps
+        |> Enum.filter(&(&1.severity == :observation))
+        |> Enum.reduce(0, &(&1.estimated_effort_days + &2))
     }
   end
 
@@ -614,7 +680,8 @@ defmodule AiComplianceAudit.ReportGenerator do
   end
 
   defp build_milestone_timeline(roadmap) do
-    all_actions = roadmap.immediate_actions ++ roadmap.medium_term_actions ++ roadmap.long_term_actions
+    all_actions =
+      roadmap.immediate_actions ++ roadmap.medium_term_actions ++ roadmap.long_term_actions
 
     all_actions
     |> Enum.flat_map(fn action ->
@@ -641,7 +708,8 @@ defmodule AiComplianceAudit.ReportGenerator do
       total_penalty_exposure_eur: gap_analysis.total_penalty_exposure_eur,
       total_remediation_cost_eur: roadmap.total_estimated_cost_eur,
       implementation_timeline_days: roadmap.total_estimated_effort_days,
-      roi_ratio: safe_divide(roadmap.total_penalty_risk_reduction_eur, roadmap.total_estimated_cost_eur)
+      roi_ratio:
+        safe_divide(roadmap.total_penalty_risk_reduction_eur, roadmap.total_estimated_cost_eur)
     }
   end
 

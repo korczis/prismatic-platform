@@ -57,7 +57,9 @@ defmodule AiComplianceAudit.StabilityScorerTest do
 
       # Validate comprehensive assessment structure
       assert is_float(stability_assessment.overall_score)
-      assert stability_assessment.overall_score >= 0.0 and stability_assessment.overall_score <= 1.0
+
+      assert stability_assessment.overall_score >= 0.0 and
+               stability_assessment.overall_score <= 1.0
 
       # Validate all stability dimensions are assessed
       assert Map.has_key?(stability_assessment, :mathematical_stability)
@@ -140,8 +142,11 @@ defmodule AiComplianceAudit.StabilityScorerTest do
       ai_data = generate_minimal_ai_data()
       system_config = generate_minimal_system_config()
 
-      {:ok, standard_assessment} = StabilityScorer.assess_stability(ai_data, system_config, [depth: :standard])
-      {:ok, comprehensive_assessment} = StabilityScorer.assess_stability(ai_data, system_config, [depth: :comprehensive])
+      {:ok, standard_assessment} =
+        StabilityScorer.assess_stability(ai_data, system_config, depth: :standard)
+
+      {:ok, comprehensive_assessment} =
+        StabilityScorer.assess_stability(ai_data, system_config, depth: :comprehensive)
 
       # Both should have the same structure but potentially different details
       assert Map.has_key?(standard_assessment, :mathematical_stability)
@@ -282,9 +287,10 @@ defmodule AiComplianceAudit.StabilityScorerTest do
       assert is_list(recommendations)
 
       # Should have at least base stability monitoring recommendation
-      stability_monitoring = Enum.find(recommendations, fn rec ->
-        rec.category == :stability_monitoring
-      end)
+      stability_monitoring =
+        Enum.find(recommendations, fn rec ->
+          rec.category == :stability_monitoring
+        end)
 
       assert stability_monitoring != nil
       assert stability_monitoring.priority == :high
@@ -305,10 +311,14 @@ defmodule AiComplianceAudit.StabilityScorerTest do
         type: :simple
       }
 
-      {:ok, stability_assessment} = StabilityScorer.assess_stability(minimal_ai_data, minimal_system_config, [])
+      {:ok, stability_assessment} =
+        StabilityScorer.assess_stability(minimal_ai_data, minimal_system_config, [])
 
       assert is_float(stability_assessment.overall_score)
-      assert stability_assessment.overall_score >= 0.0 and stability_assessment.overall_score <= 1.0
+
+      assert stability_assessment.overall_score >= 0.0 and
+               stability_assessment.overall_score <= 1.0
+
       assert Map.has_key?(stability_assessment, :mathematical_stability)
     end
   end

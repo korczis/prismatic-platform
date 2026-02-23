@@ -27,16 +27,16 @@ defmodule AiComplianceAudit.StabilityScorer do
   require Logger
 
   @type stability_score :: %{
-    overall_score: float(),
-    mathematical_stability: map(),
-    operational_stability: map(),
-    input_sensitivity: map(),
-    distribution_stability: map(),
-    regulatory_stability: map(),
-    confidence_level: float(),
-    assessment_timestamp: DateTime.t(),
-    recommendations: [map()]
-  }
+          overall_score: float(),
+          mathematical_stability: map(),
+          operational_stability: map(),
+          input_sensitivity: map(),
+          distribution_stability: map(),
+          regulatory_stability: map(),
+          confidence_level: float(),
+          assessment_timestamp: DateTime.t(),
+          recommendations: [map()]
+        }
 
   @doc """
   Perform comprehensive stability assessment using advanced mathematical analysis.
@@ -69,14 +69,14 @@ defmodule AiComplianceAudit.StabilityScorer do
          {:ok, input_sensitivity} <- assess_input_sensitivity(ai_data, system_config, opts),
          {:ok, dist_stability} <- assess_distribution_stability(ai_data, system_config, opts),
          {:ok, reg_stability} <- assess_regulatory_stability(ai_data, system_config, opts) do
-
-      overall_score = calculate_weighted_stability_score(%{
-        mathematical: math_stability,
-        operational: ops_stability,
-        input_sensitivity: input_sensitivity,
-        distribution: dist_stability,
-        regulatory: reg_stability
-      })
+      overall_score =
+        calculate_weighted_stability_score(%{
+          mathematical: math_stability,
+          operational: ops_stability,
+          input_sensitivity: input_sensitivity,
+          distribution: dist_stability,
+          regulatory: reg_stability
+        })
 
       stability_assessment = %{
         overall_score: overall_score,
@@ -88,13 +88,14 @@ defmodule AiComplianceAudit.StabilityScorer do
         confidence_level: confidence_level,
         assessment_depth: assessment_depth,
         assessment_timestamp: DateTime.utc_now(),
-        recommendations: generate_stability_recommendations(overall_score, %{
-          mathematical: math_stability,
-          operational: ops_stability,
-          input_sensitivity: input_sensitivity,
-          distribution: dist_stability,
-          regulatory: reg_stability
-        })
+        recommendations:
+          generate_stability_recommendations(overall_score, %{
+            mathematical: math_stability,
+            operational: ops_stability,
+            input_sensitivity: input_sensitivity,
+            distribution: dist_stability,
+            regulatory: reg_stability
+          })
       }
 
       Logger.info("Stability assessment completed", %{
@@ -125,7 +126,6 @@ defmodule AiComplianceAudit.StabilityScorer do
          {:ok, saddle_node_analysis} <- perform_saddle_node_analysis(system_params, opts),
          {:ok, lyapunov_analysis} <- perform_lyapunov_analysis(system_params, opts),
          {:ok, phase_space_analysis} <- perform_phase_space_analysis(system_params, opts) do
-
       mathematical_stability = %{
         hopf_bifurcation: %{
           analysis: hopf_analysis,
@@ -151,12 +151,13 @@ defmodule AiComplianceAudit.StabilityScorer do
           basin_of_attraction: analyze_basin_of_attraction(phase_space_analysis),
           structural_stability: assess_structural_stability(phase_space_analysis)
         },
-        overall_mathematical_score: calculate_mathematical_stability_score(%{
-          hopf: hopf_analysis,
-          saddle_node: saddle_node_analysis,
-          lyapunov: lyapunov_analysis,
-          phase_space: phase_space_analysis
-        }),
+        overall_mathematical_score:
+          calculate_mathematical_stability_score(%{
+            hopf: hopf_analysis,
+            saddle_node: saddle_node_analysis,
+            lyapunov: lyapunov_analysis,
+            phase_space: phase_space_analysis
+          }),
         confidence_bounds: calculate_mathematical_confidence_bounds(system_params, opts),
         assessment_rigor: :enterprise_grade
       }
@@ -180,7 +181,6 @@ defmodule AiComplianceAudit.StabilityScorer do
          {:ok, performance_stability} <- analyze_performance_stability(ai_data, opts),
          {:ok, resource_stability} <- analyze_resource_stability(ai_data, system_config, opts),
          {:ok, error_pattern_analysis} <- analyze_error_patterns(ai_data, opts) do
-
       operational_stability = %{
         prediction_consistency: %{
           analysis: prediction_consistency,
@@ -206,18 +206,20 @@ defmodule AiComplianceAudit.StabilityScorer do
           error_trend_stability: analyze_error_trends(error_pattern_analysis),
           failure_mode_stability: assess_failure_mode_stability(error_pattern_analysis)
         },
-        overall_operational_score: calculate_operational_stability_score(%{
-          prediction: prediction_consistency,
-          performance: performance_stability,
-          resource: resource_stability,
-          errors: error_pattern_analysis
-        }),
-        operational_recommendations: generate_operational_recommendations(%{
-          prediction: prediction_consistency,
-          performance: performance_stability,
-          resource: resource_stability,
-          errors: error_pattern_analysis
-        })
+        overall_operational_score:
+          calculate_operational_stability_score(%{
+            prediction: prediction_consistency,
+            performance: performance_stability,
+            resource: resource_stability,
+            errors: error_pattern_analysis
+          }),
+        operational_recommendations:
+          generate_operational_recommendations(%{
+            prediction: prediction_consistency,
+            performance: performance_stability,
+            resource: resource_stability,
+            errors: error_pattern_analysis
+          })
       }
 
       {:ok, operational_stability}
@@ -239,7 +241,6 @@ defmodule AiComplianceAudit.StabilityScorer do
          {:ok, adversarial_analysis} <- analyze_adversarial_robustness(ai_data, opts),
          {:ok, feature_stability} <- analyze_feature_importance_stability(ai_data, opts),
          {:ok, boundary_analysis} <- analyze_boundary_conditions(ai_data, system_config, opts) do
-
       input_sensitivity = %{
         perturbation_sensitivity: %{
           analysis: perturbation_analysis,
@@ -265,18 +266,20 @@ defmodule AiComplianceAudit.StabilityScorer do
           edge_case_performance: evaluate_edge_case_performance(boundary_analysis),
           operational_boundaries: define_operational_boundaries(boundary_analysis)
         },
-        overall_sensitivity_score: calculate_input_sensitivity_score(%{
-          perturbation: perturbation_analysis,
-          adversarial: adversarial_analysis,
-          feature: feature_stability,
-          boundary: boundary_analysis
-        }),
-        sensitivity_recommendations: generate_sensitivity_recommendations(%{
-          perturbation: perturbation_analysis,
-          adversarial: adversarial_analysis,
-          feature: feature_stability,
-          boundary: boundary_analysis
-        })
+        overall_sensitivity_score:
+          calculate_input_sensitivity_score(%{
+            perturbation: perturbation_analysis,
+            adversarial: adversarial_analysis,
+            feature: feature_stability,
+            boundary: boundary_analysis
+          }),
+        sensitivity_recommendations:
+          generate_sensitivity_recommendations(%{
+            perturbation: perturbation_analysis,
+            adversarial: adversarial_analysis,
+            feature: feature_stability,
+            boundary: boundary_analysis
+          })
       }
 
       {:ok, input_sensitivity}
@@ -297,8 +300,8 @@ defmodule AiComplianceAudit.StabilityScorer do
     with {:ok, population_drift_analysis} <- analyze_population_drift_stability(ai_data, opts),
          {:ok, covariate_shift_analysis} <- analyze_covariate_shift_robustness(ai_data, opts),
          {:ok, concept_drift_analysis} <- analyze_concept_drift_stability(ai_data, opts),
-         {:ok, adaptation_analysis} <- analyze_distribution_adaptation(ai_data, system_config, opts) do
-
+         {:ok, adaptation_analysis} <-
+           analyze_distribution_adaptation(ai_data, system_config, opts) do
       distribution_stability = %{
         population_drift_stability: %{
           analysis: population_drift_analysis,
@@ -324,18 +327,20 @@ defmodule AiComplianceAudit.StabilityScorer do
           learning_stability: evaluate_learning_stability(adaptation_analysis),
           adaptation_speed: calculate_adaptation_speed(adaptation_analysis)
         },
-        overall_distribution_score: calculate_distribution_stability_score(%{
-          population: population_drift_analysis,
-          covariate: covariate_shift_analysis,
-          concept: concept_drift_analysis,
-          adaptation: adaptation_analysis
-        }),
-        distribution_recommendations: generate_distribution_recommendations(%{
-          population: population_drift_analysis,
-          covariate: covariate_shift_analysis,
-          concept: concept_drift_analysis,
-          adaptation: adaptation_analysis
-        })
+        overall_distribution_score:
+          calculate_distribution_stability_score(%{
+            population: population_drift_analysis,
+            covariate: covariate_shift_analysis,
+            concept: concept_drift_analysis,
+            adaptation: adaptation_analysis
+          }),
+        distribution_recommendations:
+          generate_distribution_recommendations(%{
+            population: population_drift_analysis,
+            covariate: covariate_shift_analysis,
+            concept: concept_drift_analysis,
+            adaptation: adaptation_analysis
+          })
       }
 
       {:ok, distribution_stability}
@@ -355,17 +360,20 @@ defmodule AiComplianceAudit.StabilityScorer do
   def assess_regulatory_stability(ai_data, system_config, opts) do
     frameworks = Keyword.get(opts, :frameworks, [:ai_act, :gdpr, :nis2, :zkb])
 
-    with {:ok, compliance_consistency} <- analyze_compliance_consistency(ai_data, frameworks, opts),
-         {:ok, requirement_stability} <- analyze_regulatory_requirement_stability(ai_data, frameworks, opts),
-         {:ok, audit_trail_stability} <- analyze_audit_trail_consistency(ai_data, system_config, opts),
+    with {:ok, compliance_consistency} <-
+           analyze_compliance_consistency(ai_data, frameworks, opts),
+         {:ok, requirement_stability} <-
+           analyze_regulatory_requirement_stability(ai_data, frameworks, opts),
+         {:ok, audit_trail_stability} <-
+           analyze_audit_trail_consistency(ai_data, system_config, opts),
          {:ok, documentation_stability} <- analyze_documentation_stability(system_config, opts) do
-
       regulatory_stability = %{
         compliance_consistency: %{
           analysis: compliance_consistency,
           consistency_scores: calculate_compliance_consistency_scores(compliance_consistency),
           temporal_compliance: assess_temporal_compliance_stability(compliance_consistency),
-          framework_stability: assess_framework_compliance_stability(compliance_consistency, frameworks)
+          framework_stability:
+            assess_framework_compliance_stability(compliance_consistency, frameworks)
         },
         regulatory_requirement_stability: %{
           analysis: requirement_stability,
@@ -383,20 +391,26 @@ defmodule AiComplianceAudit.StabilityScorer do
           analysis: documentation_stability,
           documentation_completeness: assess_documentation_completeness(documentation_stability),
           version_consistency: evaluate_version_consistency(documentation_stability),
-          compliance_documentation: assess_compliance_documentation_stability(documentation_stability)
+          compliance_documentation:
+            assess_compliance_documentation_stability(documentation_stability)
         },
-        overall_regulatory_score: calculate_regulatory_stability_score(%{
-          compliance: compliance_consistency,
-          requirements: requirement_stability,
-          audit: audit_trail_stability,
-          documentation: documentation_stability
-        }),
-        regulatory_recommendations: generate_regulatory_recommendations(%{
-          compliance: compliance_consistency,
-          requirements: requirement_stability,
-          audit: audit_trail_stability,
-          documentation: documentation_stability
-        }, frameworks)
+        overall_regulatory_score:
+          calculate_regulatory_stability_score(%{
+            compliance: compliance_consistency,
+            requirements: requirement_stability,
+            audit: audit_trail_stability,
+            documentation: documentation_stability
+          }),
+        regulatory_recommendations:
+          generate_regulatory_recommendations(
+            %{
+              compliance: compliance_consistency,
+              requirements: requirement_stability,
+              audit: audit_trail_stability,
+              documentation: documentation_stability
+            },
+            frameworks
+          )
       }
 
       {:ok, regulatory_stability}
@@ -417,42 +431,46 @@ defmodule AiComplianceAudit.StabilityScorer do
 
   defp perform_hopf_analysis(system_params, _opts) do
     # Hopf bifurcation analysis for periodic behavior detection
-    {:ok, %{
-      bifurcation_points: [],
-      stability_regions: [],
-      periodic_orbits: [],
-      stability_classification: :stable
-    }}
+    {:ok,
+     %{
+       bifurcation_points: [],
+       stability_regions: [],
+       periodic_orbits: [],
+       stability_classification: :stable
+     }}
   end
 
   defp perform_saddle_node_analysis(system_params, _opts) do
     # Saddle-node bifurcation analysis for critical transitions
-    {:ok, %{
-      critical_points: [],
-      stability_boundaries: [],
-      bifurcation_diagram: [],
-      transition_dynamics: []
-    }}
+    {:ok,
+     %{
+       critical_points: [],
+       stability_boundaries: [],
+       bifurcation_diagram: [],
+       transition_dynamics: []
+     }}
   end
 
   defp perform_lyapunov_analysis(system_params, _opts) do
     # Lyapunov stability analysis
-    {:ok, %{
-      lyapunov_exponents: [],
-      stability_matrix: [],
-      convergence_analysis: [],
-      attractor_analysis: []
-    }}
+    {:ok,
+     %{
+       lyapunov_exponents: [],
+       stability_matrix: [],
+       convergence_analysis: [],
+       attractor_analysis: []
+     }}
   end
 
   defp perform_phase_space_analysis(system_params, _opts) do
     # Phase space topology analysis
-    {:ok, %{
-      phase_portrait: [],
-      topological_structure: [],
-      invariant_sets: [],
-      structural_stability: []
-    }}
+    {:ok,
+     %{
+       phase_portrait: [],
+       topological_structure: [],
+       invariant_sets: [],
+       structural_stability: []
+     }}
   end
 
   defp calculate_weighted_stability_score(stability_components) do
@@ -469,10 +487,28 @@ defmodule AiComplianceAudit.StabilityScorer do
     |> Map.get(:mathematical, %{})
     |> Map.get(:overall_mathematical_score, 0.85)
     |> Kernel.*(weights.mathematical)
-    |> Kernel.+(Map.get(Map.get(stability_components, :operational, %{}), :overall_operational_score, 0.80) * weights.operational)
-    |> Kernel.+(Map.get(Map.get(stability_components, :input_sensitivity, %{}), :overall_sensitivity_score, 0.75) * weights.input_sensitivity)
-    |> Kernel.+(Map.get(Map.get(stability_components, :distribution, %{}), :overall_distribution_score, 0.82) * weights.distribution)
-    |> Kernel.+(Map.get(Map.get(stability_components, :regulatory, %{}), :overall_regulatory_score, 0.88) * weights.regulatory)
+    |> Kernel.+(
+      Map.get(Map.get(stability_components, :operational, %{}), :overall_operational_score, 0.80) *
+        weights.operational
+    )
+    |> Kernel.+(
+      Map.get(
+        Map.get(stability_components, :input_sensitivity, %{}),
+        :overall_sensitivity_score,
+        0.75
+      ) * weights.input_sensitivity
+    )
+    |> Kernel.+(
+      Map.get(
+        Map.get(stability_components, :distribution, %{}),
+        :overall_distribution_score,
+        0.82
+      ) * weights.distribution
+    )
+    |> Kernel.+(
+      Map.get(Map.get(stability_components, :regulatory, %{}), :overall_regulatory_score, 0.88) *
+        weights.regulatory
+    )
   end
 
   defp generate_stability_recommendations(overall_score, stability_components) do
@@ -487,10 +523,11 @@ defmodule AiComplianceAudit.StabilityScorer do
     ]
 
     # Add specific recommendations based on component scores
-    component_recommendations = stability_components
-    |> Enum.flat_map(fn {component, analysis} ->
-      generate_component_specific_recommendations(component, analysis, overall_score)
-    end)
+    component_recommendations =
+      stability_components
+      |> Enum.flat_map(fn {component, analysis} ->
+        generate_component_specific_recommendations(component, analysis, overall_score)
+      end)
 
     base_recommendations ++ component_recommendations
   end
@@ -498,22 +535,29 @@ defmodule AiComplianceAudit.StabilityScorer do
   defp generate_component_specific_recommendations(component, analysis, overall_score) do
     case {component, overall_score} do
       {:mathematical, score} when score < 0.7 ->
-        [%{
-          category: :mathematical_stability,
-          priority: :high,
-          description: "Enhance mathematical stability through parameter tuning",
-          implementation_effort: :high,
-          regulatory_impact: :medium
-        }]
+        [
+          %{
+            category: :mathematical_stability,
+            priority: :high,
+            description: "Enhance mathematical stability through parameter tuning",
+            implementation_effort: :high,
+            regulatory_impact: :medium
+          }
+        ]
+
       {:operational, score} when score < 0.75 ->
-        [%{
-          category: :operational_stability,
-          priority: :medium,
-          description: "Improve operational consistency monitoring",
-          implementation_effort: :medium,
-          regulatory_impact: :medium
-        }]
-      _ -> []
+        [
+          %{
+            category: :operational_stability,
+            priority: :medium,
+            description: "Improve operational consistency monitoring",
+            implementation_effort: :medium,
+            regulatory_impact: :medium
+          }
+        ]
+
+      _ ->
+        []
     end
   end
 

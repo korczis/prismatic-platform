@@ -248,22 +248,40 @@ defmodule AiComplianceAudit do
     case Map.get(audit_result, :detailed_report) do
       report when is_binary(report) ->
         # Full pipeline ran - extract deliverable package
-        gap_analysis = get_in(audit_result, [:gap_analysis]) || %{gaps: [], summary: %{total_gaps: 0, critical: 0, major: 0, minor: 0, observations: 0}, cross_framework_findings: [], overall_gap_score: 1.0, total_penalty_exposure_eur: 0, total_remediation_effort_days: 0, analysis_timestamp: DateTime.utc_now()}
+        gap_analysis =
+          get_in(audit_result, [:gap_analysis]) ||
+            %{
+              gaps: [],
+              summary: %{total_gaps: 0, critical: 0, major: 0, minor: 0, observations: 0},
+              cross_framework_findings: [],
+              overall_gap_score: 1.0,
+              total_penalty_exposure_eur: 0,
+              total_remediation_effort_days: 0,
+              analysis_timestamp: DateTime.utc_now()
+            }
+
         roadmap = get_in(audit_result, [:roadmap])
         deliverable_package = get_in(audit_result, [:deliverable_package])
 
-        {:ok, %{
-          deliverable_package: deliverable_package,
-          gap_analysis: gap_analysis,
-          roadmap: roadmap,
-          executive_summary: executive_report,
-          reports_count: if(deliverable_package, do: length(Map.get(deliverable_package, :reports, [])), else: 0)
-        }}
+        {:ok,
+         %{
+           deliverable_package: deliverable_package,
+           gap_analysis: gap_analysis,
+           roadmap: roadmap,
+           executive_summary: executive_report,
+           reports_count:
+             if(deliverable_package,
+               do: length(Map.get(deliverable_package, :reports, [])),
+               else: 0
+             )
+         }}
+
       _ ->
-        {:ok, %{
-          executive_summary: executive_report,
-          reports_count: 0
-        }}
+        {:ok,
+         %{
+           executive_summary: executive_report,
+           reports_count: 0
+         }}
     end
   end
 
@@ -300,13 +318,14 @@ defmodule AiComplianceAudit do
     compliance_gaps = identify_compliance_gaps(ai_system_overview, target_frameworks)
     estimated_effort = estimate_remediation_effort(compliance_gaps)
 
-    {:ok, %{
-      preliminary_score: calculate_preliminary_score(ai_system_overview, target_frameworks),
-      estimated_compliance_gaps: compliance_gaps,
-      remediation_effort_days: estimated_effort,
-      full_audit_recommended: length(compliance_gaps) > 2,
-      estimated_audit_scope: determine_audit_scope(ai_system_overview, compliance_gaps)
-    }}
+    {:ok,
+     %{
+       preliminary_score: calculate_preliminary_score(ai_system_overview, target_frameworks),
+       estimated_compliance_gaps: compliance_gaps,
+       remediation_effort_days: estimated_effort,
+       full_audit_recommended: length(compliance_gaps) > 2,
+       estimated_audit_scope: determine_audit_scope(ai_system_overview, compliance_gaps)
+     }}
   end
 
   @doc """
@@ -343,14 +362,25 @@ defmodule AiComplianceAudit do
       comprehensive_audit: %{
         price_eur: 5000,
         timeline_days: 28,
-        deliverables: ["Executive summary", "Technical report", "Risk dashboard",
-                      "Regulatory mapping", "Implementation plan", "Ongoing support"]
+        deliverables: [
+          "Executive summary",
+          "Technical report",
+          "Risk dashboard",
+          "Regulatory mapping",
+          "Implementation plan",
+          "Ongoing support"
+        ]
       },
       enterprise_audit: %{
         price_eur: 8500,
         timeline_days: 35,
-        deliverables: ["All comprehensive features", "Multiple AI systems",
-                      "Board presentation", "Regulatory liaison", "6-month monitoring"]
+        deliverables: [
+          "All comprehensive features",
+          "Multiple AI systems",
+          "Board presentation",
+          "Regulatory liaison",
+          "6-month monitoring"
+        ]
       }
     }
   end

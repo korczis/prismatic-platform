@@ -10,6 +10,7 @@ defmodule AiComplianceAudit.ReportGeneratorTest do
       audit_result = build_audit_result()
       gap_analysis = build_gap_analysis()
       roadmap = build_roadmap()
+
       config = %{
         client: "Test Enterprise Corp",
         frameworks: [:ai_act, :nis2, :zkb, :gdpr],
@@ -17,7 +18,8 @@ defmodule AiComplianceAudit.ReportGeneratorTest do
         ai_systems: [%{name: "Test AI", type: :high_risk}]
       }
 
-      {:ok, package} = ReportGenerator.generate_package(audit_result, gap_analysis, roadmap, config, [])
+      {:ok, package} =
+        ReportGenerator.generate_package(audit_result, gap_analysis, roadmap, config, [])
 
       assert is_binary(package.package_id)
       assert package.client == "Test Enterprise Corp"
@@ -60,7 +62,14 @@ defmodule AiComplianceAudit.ReportGeneratorTest do
       stats = package.summary_statistics
       assert is_float(stats.overall_score)
       assert stats.overall_grade in [:A, :B, :C, :D, :F]
-      assert stats.compliance_status in [:compliant, :partially_compliant, :non_compliant, :unknown]
+
+      assert stats.compliance_status in [
+               :compliant,
+               :partially_compliant,
+               :non_compliant,
+               :unknown
+             ]
+
       assert is_integer(stats.total_gaps)
       assert is_integer(stats.critical_gaps)
       assert is_integer(stats.total_penalty_exposure_eur)
@@ -76,7 +85,8 @@ defmodule AiComplianceAudit.ReportGeneratorTest do
       roadmap = build_roadmap()
       config = %{client: "Test Corp", frameworks: [:ai_act]}
 
-      report = ReportGenerator.generate_executive_summary(audit_result, gap_analysis, roadmap, config)
+      report =
+        ReportGenerator.generate_executive_summary(audit_result, gap_analysis, roadmap, config)
 
       assert report.type == :executive_summary
       assert is_map(report.content.overall_compliance)
@@ -88,14 +98,37 @@ defmodule AiComplianceAudit.ReportGeneratorTest do
     end
 
     test "compliance grade reflects score" do
-      high_score_result = %{overall_score: 0.92, compliance_status: :compliant, framework_scores: %{ai_act: 0.92}}
-      low_score_result = %{overall_score: 0.45, compliance_status: :non_compliant, framework_scores: %{ai_act: 0.45}}
+      high_score_result = %{
+        overall_score: 0.92,
+        compliance_status: :compliant,
+        framework_scores: %{ai_act: 0.92}
+      }
+
+      low_score_result = %{
+        overall_score: 0.45,
+        compliance_status: :non_compliant,
+        framework_scores: %{ai_act: 0.45}
+      }
+
       gap_analysis = build_gap_analysis()
       roadmap = build_roadmap()
       config = %{client: "Test", frameworks: [:ai_act]}
 
-      high_report = ReportGenerator.generate_executive_summary(high_score_result, gap_analysis, roadmap, config)
-      low_report = ReportGenerator.generate_executive_summary(low_score_result, gap_analysis, roadmap, config)
+      high_report =
+        ReportGenerator.generate_executive_summary(
+          high_score_result,
+          gap_analysis,
+          roadmap,
+          config
+        )
+
+      low_report =
+        ReportGenerator.generate_executive_summary(
+          low_score_result,
+          gap_analysis,
+          roadmap,
+          config
+        )
 
       assert high_report.content.overall_compliance.grade == :A
       assert low_report.content.overall_compliance.grade == :F
@@ -215,6 +248,7 @@ defmodule AiComplianceAudit.ReportGeneratorTest do
     audit_result = build_audit_result()
     gap_analysis = build_gap_analysis()
     roadmap = build_roadmap()
+
     config = %{
       client: "Test Enterprise Corp",
       frameworks: [:ai_act, :nis2, :zkb, :gdpr],
@@ -232,7 +266,10 @@ defmodule AiComplianceAudit.ReportGeneratorTest do
       risk_assessment: %{risk_rating: :moderate, value_at_risk: %{var_95: 0.15}},
       calibration_metrics: %{compliance_rating: :compliant, expected_calibration_error: 0.04},
       drift_analysis: %{drift_severity: :low, population_stability_index: 0.08},
-      uncertainty_bounds: %{regulatory_uncertainty_assessment: :compliant, bootstrap_variance: 0.003},
+      uncertainty_bounds: %{
+        regulatory_uncertainty_assessment: :compliant,
+        bootstrap_variance: 0.003
+      },
       bifurcation_stability: %{overall_score: 0.85},
       compliance_status: :partially_compliant,
       recommendations: [],
@@ -295,12 +332,19 @@ defmodule AiComplianceAudit.ReportGeneratorTest do
       generated_at: DateTime.utc_now(),
       immediate_actions: [
         %{
-          id: "REM-1", gap_id: "GAP-1", title: "Remediate Risk Management",
-          description: "Address critical gap", priority: :p0_immediate,
-          horizon: :immediate, estimated_cost_eur: 44_000,
-          estimated_effort_days: 30, responsible_role: "Risk Manager",
-          dependencies: [], expected_score_improvement: 0.30,
-          penalty_risk_reduction_eur: 350_000, roi_score: 7.95,
+          id: "REM-1",
+          gap_id: "GAP-1",
+          title: "Remediate Risk Management",
+          description: "Address critical gap",
+          priority: :p0_immediate,
+          horizon: :immediate,
+          estimated_cost_eur: 44_000,
+          estimated_effort_days: 30,
+          responsible_role: "Risk Manager",
+          dependencies: [],
+          expected_score_improvement: 0.30,
+          penalty_risk_reduction_eur: 350_000,
+          roi_score: 7.95,
           milestones: [
             %{name: "Assessment", target_day: 7, description: "Gap validated"},
             %{name: "Plan approved", target_day: 14, description: "Signed off"},
@@ -319,15 +363,33 @@ defmodule AiComplianceAudit.ReportGeneratorTest do
       expected_compliance_improvement: 0.30,
       total_penalty_risk_reduction_eur: 350_000,
       implementation_phases: [
-        %{phase: 1, name: "Immediate (0-90d)", description: "Critical gaps",
-          actions_count: 1, estimated_cost_eur: 44_000, key_deliverables: ["Risk Management"],
-          success_metric: "Critical gaps closed"},
-        %{phase: 2, name: "Medium (91-180d)", description: "Improvements",
-          actions_count: 0, estimated_cost_eur: 0, key_deliverables: [],
-          success_metric: "Frameworks above 70%"},
-        %{phase: 3, name: "Long-term (181-365d)", description: "Optimization",
-          actions_count: 0, estimated_cost_eur: 0, key_deliverables: [],
-          success_metric: "All targets met"}
+        %{
+          phase: 1,
+          name: "Immediate (0-90d)",
+          description: "Critical gaps",
+          actions_count: 1,
+          estimated_cost_eur: 44_000,
+          key_deliverables: ["Risk Management"],
+          success_metric: "Critical gaps closed"
+        },
+        %{
+          phase: 2,
+          name: "Medium (91-180d)",
+          description: "Improvements",
+          actions_count: 0,
+          estimated_cost_eur: 0,
+          key_deliverables: [],
+          success_metric: "Frameworks above 70%"
+        },
+        %{
+          phase: 3,
+          name: "Long-term (181-365d)",
+          description: "Optimization",
+          actions_count: 0,
+          estimated_cost_eur: 0,
+          key_deliverables: [],
+          success_metric: "All targets met"
+        }
       ],
       resource_summary: %{
         unique_roles_required: 1,

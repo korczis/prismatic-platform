@@ -16,17 +16,17 @@ defmodule AiComplianceAudit.ComplianceAssessors do
   require Logger
 
   @type compliance_assessment :: %{
-    framework: atom(),
-    overall_score: float(),
-    risk_classification: atom(),
-    compliance_status: atom(),
-    detailed_scores: map(),
-    requirements_met: [map()],
-    requirements_failed: [map()],
-    recommendations: [map()],
-    assessment_timestamp: DateTime.t(),
-    confidence_level: float()
-  }
+          framework: atom(),
+          overall_score: float(),
+          risk_classification: atom(),
+          compliance_status: atom(),
+          detailed_scores: map(),
+          requirements_met: [map()],
+          requirements_failed: [map()],
+          recommendations: [map()],
+          assessment_timestamp: DateTime.t(),
+          confidence_level: float()
+        }
 
   @doc """
   Evaluate compliance across all specified frameworks.
@@ -43,26 +43,29 @@ defmodule AiComplianceAudit.ComplianceAssessors do
       client: audit_config.client
     })
 
-    framework_assessments = frameworks
-    |> Enum.map(fn framework ->
-      Task.async(fn ->
-        assess_framework_compliance(framework, audit_config, analysis_results, opts)
+    framework_assessments =
+      frameworks
+      |> Enum.map(fn framework ->
+        Task.async(fn ->
+          assess_framework_compliance(framework, audit_config, analysis_results, opts)
+        end)
       end)
-    end)
-    |> Task.await_many(30_000)
+      |> Task.await_many(30_000)
 
     # Combine results
-    compliance_scores = framework_assessments
-    |> Enum.reduce(%{}, fn
-      {:ok, {framework, assessment}}, acc -> Map.put(acc, framework, assessment.overall_score)
-      {:error, _}, acc -> acc
-    end)
+    compliance_scores =
+      framework_assessments
+      |> Enum.reduce(%{}, fn
+        {:ok, {framework, assessment}}, acc -> Map.put(acc, framework, assessment.overall_score)
+        {:error, _}, acc -> acc
+      end)
 
-    detailed_assessments = framework_assessments
-    |> Enum.reduce(%{}, fn
-      {:ok, {framework, assessment}}, acc -> Map.put(acc, :"#{framework}_detailed", assessment)
-      {:error, _}, acc -> acc
-    end)
+    detailed_assessments =
+      framework_assessments
+      |> Enum.reduce(%{}, fn
+        {:ok, {framework, assessment}}, acc -> Map.put(acc, :"#{framework}_detailed", assessment)
+        {:error, _}, acc -> acc
+      end)
 
     result = Map.merge(compliance_scores, detailed_assessments)
 
@@ -77,7 +80,8 @@ defmodule AiComplianceAudit.ComplianceAssessors do
   @doc """
   Assess compliance for a specific regulatory framework.
   """
-  @spec assess_framework_compliance(atom(), map(), map(), keyword()) :: {:ok, {atom(), compliance_assessment()}} | {:error, term()}
+  @spec assess_framework_compliance(atom(), map(), map(), keyword()) ::
+          {:ok, {atom(), compliance_assessment()}} | {:error, term()}
   def assess_framework_compliance(framework, audit_config, analysis_results, opts) do
     case framework do
       :ai_act -> assess_eu_ai_act_compliance(audit_config, analysis_results, opts)
@@ -105,19 +109,22 @@ defmodule AiComplianceAudit.ComplianceAssessors do
   - Human oversight requirements
   - Accuracy, robustness and cybersecurity
   """
-  @spec assess_eu_ai_act_compliance(map(), map(), keyword()) :: {:ok, compliance_assessment()} | {:error, term()}
+  @spec assess_eu_ai_act_compliance(map(), map(), keyword()) ::
+          {:ok, compliance_assessment()} | {:error, term()}
   def assess_eu_ai_act_compliance(audit_config, analysis_results, opts) do
     Logger.info("Assessing EU AI Act compliance", %{client: audit_config.client})
 
     with {:ok, risk_classification} <- classify_ai_act_risk(audit_config, analysis_results),
-         {:ok, conformity_assessment} <- assess_ai_act_conformity(audit_config, analysis_results, risk_classification),
-         {:ok, quality_management} <- assess_ai_act_quality_management(audit_config, analysis_results),
+         {:ok, conformity_assessment} <-
+           assess_ai_act_conformity(audit_config, analysis_results, risk_classification),
+         {:ok, quality_management} <-
+           assess_ai_act_quality_management(audit_config, analysis_results),
          {:ok, risk_management} <- assess_ai_act_risk_management(audit_config, analysis_results),
          {:ok, data_governance} <- assess_ai_act_data_governance(audit_config, analysis_results),
          {:ok, transparency} <- assess_ai_act_transparency(audit_config, analysis_results),
          {:ok, human_oversight} <- assess_ai_act_human_oversight(audit_config, analysis_results),
-         {:ok, technical_robustness} <- assess_ai_act_technical_robustness(audit_config, analysis_results) do
-
+         {:ok, technical_robustness} <-
+           assess_ai_act_technical_robustness(audit_config, analysis_results) do
       detailed_scores = %{
         risk_classification: risk_classification,
         conformity_assessment: conformity_assessment,
@@ -161,18 +168,22 @@ defmodule AiComplianceAudit.ComplianceAssessors do
   - Vulnerability management
   - Cybersecurity awareness and training
   """
-  @spec assess_nis2_compliance(map(), map(), keyword()) :: {:ok, compliance_assessment()} | {:error, term()}
+  @spec assess_nis2_compliance(map(), map(), keyword()) ::
+          {:ok, compliance_assessment()} | {:error, term()}
   def assess_nis2_compliance(audit_config, analysis_results, opts) do
     Logger.info("Assessing NIS2 compliance", %{client: audit_config.client})
 
     with {:ok, security_measures} <- assess_nis2_security_measures(audit_config, analysis_results),
-         {:ok, incident_reporting} <- assess_nis2_incident_reporting(audit_config, analysis_results),
+         {:ok, incident_reporting} <-
+           assess_nis2_incident_reporting(audit_config, analysis_results),
          {:ok, supply_chain} <- assess_nis2_supply_chain(audit_config, analysis_results),
          {:ok, governance_risk} <- assess_nis2_governance_risk(audit_config, analysis_results),
-         {:ok, business_continuity} <- assess_nis2_business_continuity(audit_config, analysis_results),
-         {:ok, vulnerability_mgmt} <- assess_nis2_vulnerability_management(audit_config, analysis_results),
-         {:ok, awareness_training} <- assess_nis2_awareness_training(audit_config, analysis_results) do
-
+         {:ok, business_continuity} <-
+           assess_nis2_business_continuity(audit_config, analysis_results),
+         {:ok, vulnerability_mgmt} <-
+           assess_nis2_vulnerability_management(audit_config, analysis_results),
+         {:ok, awareness_training} <-
+           assess_nis2_awareness_training(audit_config, analysis_results) do
       detailed_scores = %{
         security_measures: security_measures,
         incident_reporting: incident_reporting,
@@ -215,18 +226,21 @@ defmodule AiComplianceAudit.ComplianceAssessors do
   - Audit and monitoring requirements
   - Personnel security measures
   """
-  @spec assess_zkb_compliance(map(), map(), keyword()) :: {:ok, compliance_assessment()} | {:error, term()}
+  @spec assess_zkb_compliance(map(), map(), keyword()) ::
+          {:ok, compliance_assessment()} | {:error, term()}
   def assess_zkb_compliance(audit_config, analysis_results, opts) do
     Logger.info("Assessing ZKB compliance", %{client: audit_config.client})
 
-    with {:ok, cybersecurity_measures} <- assess_zkb_cybersecurity_measures(audit_config, analysis_results),
+    with {:ok, cybersecurity_measures} <-
+           assess_zkb_cybersecurity_measures(audit_config, analysis_results),
          {:ok, isms} <- assess_zkb_isms(audit_config, analysis_results),
-         {:ok, incident_reporting} <- assess_zkb_incident_reporting(audit_config, analysis_results),
+         {:ok, incident_reporting} <-
+           assess_zkb_incident_reporting(audit_config, analysis_results),
          {:ok, risk_assessment} <- assess_zkb_risk_assessment(audit_config, analysis_results),
          {:ok, security_controls} <- assess_zkb_security_controls(audit_config, analysis_results),
          {:ok, audit_monitoring} <- assess_zkb_audit_monitoring(audit_config, analysis_results),
-         {:ok, personnel_security} <- assess_zkb_personnel_security(audit_config, analysis_results) do
-
+         {:ok, personnel_security} <-
+           assess_zkb_personnel_security(audit_config, analysis_results) do
       detailed_scores = %{
         cybersecurity_measures: cybersecurity_measures,
         information_security_management: isms,
@@ -270,19 +284,23 @@ defmodule AiComplianceAudit.ComplianceAssessors do
   - Profiling safeguards
   - Impact assessment (DPIA) requirements
   """
-  @spec assess_gdpr_compliance(map(), map(), keyword()) :: {:ok, compliance_assessment()} | {:error, term()}
+  @spec assess_gdpr_compliance(map(), map(), keyword()) ::
+          {:ok, compliance_assessment()} | {:error, term()}
   def assess_gdpr_compliance(audit_config, analysis_results, opts) do
     Logger.info("Assessing GDPR Article 22 compliance", %{client: audit_config.client})
 
-    with {:ok, automated_decision_making} <- assess_gdpr_automated_decision_making(audit_config, analysis_results),
+    with {:ok, automated_decision_making} <-
+           assess_gdpr_automated_decision_making(audit_config, analysis_results),
          {:ok, legal_basis} <- assess_gdpr_legal_basis(audit_config, analysis_results),
          {:ok, transparency_info} <- assess_gdpr_transparency(audit_config, analysis_results),
-         {:ok, data_subject_rights} <- assess_gdpr_data_subject_rights(audit_config, analysis_results),
-         {:ok, human_intervention} <- assess_gdpr_human_intervention(audit_config, analysis_results),
+         {:ok, data_subject_rights} <-
+           assess_gdpr_data_subject_rights(audit_config, analysis_results),
+         {:ok, human_intervention} <-
+           assess_gdpr_human_intervention(audit_config, analysis_results),
          {:ok, logic_explanation} <- assess_gdpr_logic_explanation(audit_config, analysis_results),
-         {:ok, profiling_safeguards} <- assess_gdpr_profiling_safeguards(audit_config, analysis_results),
+         {:ok, profiling_safeguards} <-
+           assess_gdpr_profiling_safeguards(audit_config, analysis_results),
          {:ok, dpia_assessment} <- assess_gdpr_dpia(audit_config, analysis_results) do
-
       detailed_scores = %{
         automated_decision_making: automated_decision_making,
         legal_basis: legal_basis,
@@ -319,18 +337,21 @@ defmodule AiComplianceAudit.ComplianceAssessors do
   defp classify_ai_act_risk(audit_config, analysis_results) do
     ai_systems = Map.get(audit_config, :ai_systems, [])
 
-    risk_classifications = ai_systems
-    |> Enum.map(fn system ->
-      classify_single_system_risk(system, analysis_results)
-    end)
+    risk_classifications =
+      ai_systems
+      |> Enum.map(fn system ->
+        classify_single_system_risk(system, analysis_results)
+      end)
 
     overall_risk = determine_overall_risk_classification(risk_classifications)
 
-    {:ok, %{
-      classification: overall_risk,
-      systems: risk_classifications,
-      justification: generate_risk_classification_justification(overall_risk, risk_classifications)
-    }}
+    {:ok,
+     %{
+       classification: overall_risk,
+       systems: risk_classifications,
+       justification:
+         generate_risk_classification_justification(overall_risk, risk_classifications)
+     }}
   end
 
   defp classify_single_system_risk(system, analysis_results) do
@@ -338,17 +359,18 @@ defmodule AiComplianceAudit.ComplianceAssessors do
     use_case = Map.get(system, :type, :general)
 
     # Risk classification based on AI Act Annex III
-    risk_level = case {domain, use_case} do
-      {:biometric, _} -> :prohibited
-      {:law_enforcement, _} -> :high_risk
-      {:critical_infrastructure, _} -> :high_risk
-      {:education, _} -> :high_risk
-      {:employment, _} -> :high_risk
-      {:healthcare, _} -> :high_risk
-      {:finance, _} -> :high_risk
-      {:media, :recommendation} -> :limited_risk
-      _ -> :minimal_risk
-    end
+    risk_level =
+      case {domain, use_case} do
+        {:biometric, _} -> :prohibited
+        {:law_enforcement, _} -> :high_risk
+        {:critical_infrastructure, _} -> :high_risk
+        {:education, _} -> :high_risk
+        {:employment, _} -> :high_risk
+        {:healthcare, _} -> :high_risk
+        {:finance, _} -> :high_risk
+        {:media, :recommendation} -> :limited_risk
+        _ -> :minimal_risk
+      end
 
     %{
       system: system,
@@ -371,10 +393,18 @@ defmodule AiComplianceAudit.ComplianceAssessors do
   end
 
   defp get_risk_level_requirements(:prohibited), do: ["System deployment prohibited"]
-  defp get_risk_level_requirements(:high_risk), do: [
-    "Conformity assessment", "Quality management system", "Risk management",
-    "Data governance", "Transparency", "Human oversight", "Technical robustness"
-  ]
+
+  defp get_risk_level_requirements(:high_risk),
+    do: [
+      "Conformity assessment",
+      "Quality management system",
+      "Risk management",
+      "Data governance",
+      "Transparency",
+      "Human oversight",
+      "Technical robustness"
+    ]
+
   defp get_risk_level_requirements(:limited_risk), do: ["Transparency obligations"]
   defp get_risk_level_requirements(:minimal_risk), do: ["Voluntary codes of conduct"]
 
@@ -384,24 +414,28 @@ defmodule AiComplianceAudit.ComplianceAssessors do
 
   defp assess_ai_act_conformity(_audit_config, analysis_results, risk_classification) do
     # Detailed conformity assessment based on risk level
-    conformity_score = case risk_classification.classification do
-      :prohibited -> 0.0
-      :high_risk -> assess_high_risk_conformity(analysis_results)
-      :limited_risk -> assess_limited_risk_conformity(analysis_results)
-      :minimal_risk -> 1.0
-    end
+    conformity_score =
+      case risk_classification.classification do
+        :prohibited -> 0.0
+        :high_risk -> assess_high_risk_conformity(analysis_results)
+        :limited_risk -> assess_limited_risk_conformity(analysis_results)
+        :minimal_risk -> 1.0
+      end
 
-    {:ok, %{
-      score: conformity_score,
-      assessment_type: determine_conformity_assessment_type(risk_classification.classification),
-      notified_body_required: risk_classification.classification == :high_risk,
-      ce_marking_required: risk_classification.classification == :high_risk
-    }}
+    {:ok,
+     %{
+       score: conformity_score,
+       assessment_type: determine_conformity_assessment_type(risk_classification.classification),
+       notified_body_required: risk_classification.classification == :high_risk,
+       ce_marking_required: risk_classification.classification == :high_risk
+     }}
   end
 
   defp assess_high_risk_conformity(analysis_results) do
     # High-risk systems require comprehensive conformity assessment
-    calibration_score = get_in(analysis_results, [:calibration, :compliance_rating]) |> score_to_float()
+    calibration_score =
+      get_in(analysis_results, [:calibration, :compliance_rating]) |> score_to_float()
+
     stability_score = get_in(analysis_results, [:stability, :overall_score]) || 0.85
     risk_score = 1.0 - (get_in(analysis_results, [:risk, :value_at_risk, :var_95]) || 0.1)
 
@@ -410,10 +444,13 @@ defmodule AiComplianceAudit.ComplianceAssessors do
 
   defp assess_limited_risk_conformity(_analysis_results) do
     # Limited risk systems require mainly transparency measures
-    0.88  # Default score for transparency compliance
+    # Default score for transparency compliance
+    0.88
   end
 
-  defp determine_conformity_assessment_type(:high_risk), do: :internal_control_plus_supervised_testing
+  defp determine_conformity_assessment_type(:high_risk),
+    do: :internal_control_plus_supervised_testing
+
   defp determine_conformity_assessment_type(:limited_risk), do: :self_declaration
   defp determine_conformity_assessment_type(_), do: :not_required
 
@@ -424,6 +461,7 @@ defmodule AiComplianceAudit.ComplianceAssessors do
 
   defp calculate_average_compliance_score(compliance_scores) do
     scores = compliance_scores |> Map.values()
+
     case scores do
       [] -> 0.0
       _ -> Enum.sum(scores) / length(scores)
@@ -457,12 +495,13 @@ defmodule AiComplianceAudit.ComplianceAssessors do
       technical_robustness: 0.10
     }
 
-    weighted_sum = scores
-    |> Enum.reduce(0.0, fn {key, score_map}, acc ->
-      weight = weights[key] || 0.0
-      score = Map.get(score_map, :score, 0.0)
-      acc + (weight * score)
-    end)
+    weighted_sum =
+      scores
+      |> Enum.reduce(0.0, fn {key, score_map}, acc ->
+        weight = weights[key] || 0.0
+        score = Map.get(score_map, :score, 0.0)
+        acc + weight * score
+      end)
 
     Float.round(weighted_sum, 2)
   end
@@ -493,7 +532,9 @@ defmodule AiComplianceAudit.ComplianceAssessors do
     Enum.sum(score_values) / length(score_values)
   end
 
-  defp determine_nis2_compliance_status(score, _scores), do: if(score >= 0.8, do: :compliant, else: :non_compliant)
+  defp determine_nis2_compliance_status(score, _scores),
+    do: if(score >= 0.8, do: :compliant, else: :non_compliant)
+
   defp classify_nis2_entity(_config), do: :essential_entity
   defp identify_met_nis2_requirements(_scores), do: []
   defp identify_failed_nis2_requirements(_scores), do: []
@@ -513,7 +554,9 @@ defmodule AiComplianceAudit.ComplianceAssessors do
     Enum.sum(score_values) / length(score_values)
   end
 
-  defp determine_zkb_compliance_status(score, _scores), do: if(score >= 0.8, do: :compliant, else: :non_compliant)
+  defp determine_zkb_compliance_status(score, _scores),
+    do: if(score >= 0.8, do: :compliant, else: :non_compliant)
+
   defp classify_zkb_entity(_config), do: :critical_infrastructure
   defp identify_met_zkb_requirements(_scores), do: []
   defp identify_failed_zkb_requirements(_scores), do: []
@@ -534,7 +577,9 @@ defmodule AiComplianceAudit.ComplianceAssessors do
     Enum.sum(score_values) / length(score_values)
   end
 
-  defp determine_gdpr_compliance_status(score, _scores), do: if(score >= 0.8, do: :compliant, else: :non_compliant)
+  defp determine_gdpr_compliance_status(score, _scores),
+    do: if(score >= 0.8, do: :compliant, else: :non_compliant)
+
   defp classify_gdpr_processing(_config, _results), do: :high_risk
   defp identify_met_gdpr_requirements(_scores), do: []
   defp identify_failed_gdpr_requirements(_scores), do: []

@@ -62,17 +62,24 @@ defmodule AiComplianceAudit.GapAnalysis do
   # Severity thresholds - derived from regulatory risk tolerance model
   # NOT magic constants: these map to EU AI Act penalty tiers
   @severity_thresholds %{
-    critical: 0.4,  # Below 40% → Article 99 penalty zone (up to 35M EUR / 7% turnover)
-    major: 0.6,     # Below 60% → Significant non-compliance requiring action plan
-    minor: 0.8      # Below 80% → Partial compliance, improvement pathway
+    # Below 40% → Article 99 penalty zone (up to 35M EUR / 7% turnover)
+    critical: 0.4,
+    # Below 60% → Significant non-compliance requiring action plan
+    major: 0.6,
+    # Below 80% → Partial compliance, improvement pathway
+    minor: 0.8
   }
 
   # Target scores per framework - based on regulatory safe harbor provisions
   @framework_targets %{
-    ai_act: 0.85,   # EU AI Act Article 43 conformity threshold
-    nis2: 0.80,     # NIS2 Article 21 security measure adequacy
-    zkb: 0.80,      # ZKB §7-17 compliance baseline
-    gdpr: 0.85      # GDPR Article 22 adequate safeguards threshold
+    # EU AI Act Article 43 conformity threshold
+    ai_act: 0.85,
+    # NIS2 Article 21 security measure adequacy
+    nis2: 0.80,
+    # ZKB §7-17 compliance baseline
+    zkb: 0.80,
+    # GDPR Article 22 adequate safeguards threshold
+    gdpr: 0.85
   }
 
   @doc """
@@ -218,14 +225,18 @@ defmodule AiComplianceAudit.GapAnalysis do
         affected_frameworks: cat_gaps |> Enum.map(& &1.framework) |> Enum.uniq(),
         gap_count: length(cat_gaps),
         avg_severity: compute_avg_severity(cat_gaps),
-        description: "Systemic weakness in #{category} affecting #{length(Enum.uniq_by(cat_gaps, & &1.framework))} frameworks"
+        description:
+          "Systemic weakness in #{category} affecting #{length(Enum.uniq_by(cat_gaps, & &1.framework))} frameworks"
       }
     end)
   end
 
   defp compute_avg_severity(gaps) do
     severity_scores = %{critical: 1.0, major: 0.66, minor: 0.33, observation: 0.1}
-    total = Enum.reduce(gaps, 0.0, fn gap, acc -> acc + Map.get(severity_scores, gap.severity, 0.0) end)
+
+    total =
+      Enum.reduce(gaps, 0.0, fn gap, acc -> acc + Map.get(severity_scores, gap.severity, 0.0) end)
+
     total / max(length(gaps), 1)
   end
 
@@ -233,158 +244,247 @@ defmodule AiComplianceAudit.GapAnalysis do
   # Each requirement maps to specific regulatory articles/sections
 
   defp get_requirement_info(:ai_act, :risk_classification) do
-    %{label: "Risk Classification (Annex III)", reference: "EU AI Act Article 6, Annex III",
-      remediation_category: :risk_management}
+    %{
+      label: "Risk Classification (Annex III)",
+      reference: "EU AI Act Article 6, Annex III",
+      remediation_category: :risk_management
+    }
   end
 
   defp get_requirement_info(:ai_act, :conformity_assessment) do
-    %{label: "Conformity Assessment", reference: "EU AI Act Article 43",
-      remediation_category: :quality_management}
+    %{
+      label: "Conformity Assessment",
+      reference: "EU AI Act Article 43",
+      remediation_category: :quality_management
+    }
   end
 
   defp get_requirement_info(:ai_act, :quality_management) do
-    %{label: "Quality Management System", reference: "EU AI Act Article 17",
-      remediation_category: :quality_management}
+    %{
+      label: "Quality Management System",
+      reference: "EU AI Act Article 17",
+      remediation_category: :quality_management
+    }
   end
 
   defp get_requirement_info(:ai_act, :risk_management) do
-    %{label: "Risk Management System", reference: "EU AI Act Article 9",
-      remediation_category: :risk_management}
+    %{
+      label: "Risk Management System",
+      reference: "EU AI Act Article 9",
+      remediation_category: :risk_management
+    }
   end
 
   defp get_requirement_info(:ai_act, :data_governance) do
-    %{label: "Data Governance", reference: "EU AI Act Article 10",
-      remediation_category: :data_governance}
+    %{
+      label: "Data Governance",
+      reference: "EU AI Act Article 10",
+      remediation_category: :data_governance
+    }
   end
 
   defp get_requirement_info(:ai_act, :transparency) do
-    %{label: "Transparency Requirements", reference: "EU AI Act Article 13",
-      remediation_category: :transparency}
+    %{
+      label: "Transparency Requirements",
+      reference: "EU AI Act Article 13",
+      remediation_category: :transparency
+    }
   end
 
   defp get_requirement_info(:ai_act, :human_oversight) do
-    %{label: "Human Oversight", reference: "EU AI Act Article 14",
-      remediation_category: :human_oversight}
+    %{
+      label: "Human Oversight",
+      reference: "EU AI Act Article 14",
+      remediation_category: :human_oversight
+    }
   end
 
   defp get_requirement_info(:ai_act, :technical_robustness) do
-    %{label: "Technical Robustness", reference: "EU AI Act Article 15",
-      remediation_category: :technical_robustness}
+    %{
+      label: "Technical Robustness",
+      reference: "EU AI Act Article 15",
+      remediation_category: :technical_robustness
+    }
   end
 
   defp get_requirement_info(:nis2, :security_measures) do
-    %{label: "Security Measures", reference: "NIS2 Article 21(2)",
-      remediation_category: :security_measures}
+    %{
+      label: "Security Measures",
+      reference: "NIS2 Article 21(2)",
+      remediation_category: :security_measures
+    }
   end
 
   defp get_requirement_info(:nis2, :incident_reporting) do
-    %{label: "Incident Reporting", reference: "NIS2 Article 23",
-      remediation_category: :incident_management}
+    %{
+      label: "Incident Reporting",
+      reference: "NIS2 Article 23",
+      remediation_category: :incident_management
+    }
   end
 
   defp get_requirement_info(:nis2, :supply_chain_security) do
-    %{label: "Supply Chain Security", reference: "NIS2 Article 21(2)(d)",
-      remediation_category: :supply_chain}
+    %{
+      label: "Supply Chain Security",
+      reference: "NIS2 Article 21(2)(d)",
+      remediation_category: :supply_chain
+    }
   end
 
   defp get_requirement_info(:nis2, :governance_risk_management) do
-    %{label: "Governance & Risk Management", reference: "NIS2 Article 20",
-      remediation_category: :risk_management}
+    %{
+      label: "Governance & Risk Management",
+      reference: "NIS2 Article 20",
+      remediation_category: :risk_management
+    }
   end
 
   defp get_requirement_info(:nis2, :business_continuity) do
-    %{label: "Business Continuity", reference: "NIS2 Article 21(2)(c)",
-      remediation_category: :business_continuity}
+    %{
+      label: "Business Continuity",
+      reference: "NIS2 Article 21(2)(c)",
+      remediation_category: :business_continuity
+    }
   end
 
   defp get_requirement_info(:nis2, :vulnerability_management) do
-    %{label: "Vulnerability Management", reference: "NIS2 Article 21(2)(e)",
-      remediation_category: :vulnerability_management}
+    %{
+      label: "Vulnerability Management",
+      reference: "NIS2 Article 21(2)(e)",
+      remediation_category: :vulnerability_management
+    }
   end
 
   defp get_requirement_info(:nis2, :awareness_training) do
-    %{label: "Security Awareness & Training", reference: "NIS2 Article 21(2)(g)",
-      remediation_category: :training}
+    %{
+      label: "Security Awareness & Training",
+      reference: "NIS2 Article 21(2)(g)",
+      remediation_category: :training
+    }
   end
 
   defp get_requirement_info(:zkb, :cybersecurity_measures) do
-    %{label: "Cybersecurity Measures", reference: "ZKB 264/2025 §7",
-      remediation_category: :security_measures}
+    %{
+      label: "Cybersecurity Measures",
+      reference: "ZKB 264/2025 §7",
+      remediation_category: :security_measures
+    }
   end
 
   defp get_requirement_info(:zkb, :information_security_management) do
-    %{label: "Information Security Management", reference: "ZKB 264/2025 §8",
-      remediation_category: :risk_management}
+    %{
+      label: "Information Security Management",
+      reference: "ZKB 264/2025 §8",
+      remediation_category: :risk_management
+    }
   end
 
   defp get_requirement_info(:zkb, :incident_reporting) do
-    %{label: "NUKIB Incident Reporting", reference: "ZKB 264/2025 §11",
-      remediation_category: :incident_management}
+    %{
+      label: "NUKIB Incident Reporting",
+      reference: "ZKB 264/2025 §11",
+      remediation_category: :incident_management
+    }
   end
 
   defp get_requirement_info(:zkb, :risk_assessment) do
-    %{label: "Risk Assessment", reference: "ZKB 264/2025 §8",
-      remediation_category: :risk_management}
+    %{
+      label: "Risk Assessment",
+      reference: "ZKB 264/2025 §8",
+      remediation_category: :risk_management
+    }
   end
 
   defp get_requirement_info(:zkb, :security_controls) do
-    %{label: "Security Controls", reference: "ZKB 264/2025 §9",
-      remediation_category: :security_measures}
+    %{
+      label: "Security Controls",
+      reference: "ZKB 264/2025 §9",
+      remediation_category: :security_measures
+    }
   end
 
   defp get_requirement_info(:zkb, :audit_monitoring) do
-    %{label: "Audit & Monitoring", reference: "ZKB 264/2025 §16",
-      remediation_category: :monitoring}
+    %{
+      label: "Audit & Monitoring",
+      reference: "ZKB 264/2025 §16",
+      remediation_category: :monitoring
+    }
   end
 
   defp get_requirement_info(:zkb, :personnel_security) do
-    %{label: "Personnel Security", reference: "ZKB 264/2025 §10",
-      remediation_category: :training}
+    %{label: "Personnel Security", reference: "ZKB 264/2025 §10", remediation_category: :training}
   end
 
   defp get_requirement_info(:gdpr, :automated_decision_making) do
-    %{label: "Automated Decision-Making", reference: "GDPR Article 22(1)",
-      remediation_category: :transparency}
+    %{
+      label: "Automated Decision-Making",
+      reference: "GDPR Article 22(1)",
+      remediation_category: :transparency
+    }
   end
 
   defp get_requirement_info(:gdpr, :legal_basis) do
-    %{label: "Legal Basis for Processing", reference: "GDPR Article 22(2)",
-      remediation_category: :data_governance}
+    %{
+      label: "Legal Basis for Processing",
+      reference: "GDPR Article 22(2)",
+      remediation_category: :data_governance
+    }
   end
 
   defp get_requirement_info(:gdpr, :transparency_information) do
-    %{label: "Transparency Information", reference: "GDPR Articles 13-14",
-      remediation_category: :transparency}
+    %{
+      label: "Transparency Information",
+      reference: "GDPR Articles 13-14",
+      remediation_category: :transparency
+    }
   end
 
   defp get_requirement_info(:gdpr, :data_subject_rights) do
-    %{label: "Data Subject Rights", reference: "GDPR Article 22(3)",
-      remediation_category: :data_governance}
+    %{
+      label: "Data Subject Rights",
+      reference: "GDPR Article 22(3)",
+      remediation_category: :data_governance
+    }
   end
 
   defp get_requirement_info(:gdpr, :human_intervention) do
-    %{label: "Human Intervention Rights", reference: "GDPR Article 22(3)",
-      remediation_category: :human_oversight}
+    %{
+      label: "Human Intervention Rights",
+      reference: "GDPR Article 22(3)",
+      remediation_category: :human_oversight
+    }
   end
 
   defp get_requirement_info(:gdpr, :logic_explanation) do
-    %{label: "Logic Explanation", reference: "GDPR Article 13(2)(f)",
-      remediation_category: :transparency}
+    %{
+      label: "Logic Explanation",
+      reference: "GDPR Article 13(2)(f)",
+      remediation_category: :transparency
+    }
   end
 
   defp get_requirement_info(:gdpr, :profiling_safeguards) do
-    %{label: "Profiling Safeguards", reference: "GDPR Article 22(4)",
-      remediation_category: :data_governance}
+    %{
+      label: "Profiling Safeguards",
+      reference: "GDPR Article 22(4)",
+      remediation_category: :data_governance
+    }
   end
 
   defp get_requirement_info(:gdpr, :data_protection_impact_assessment) do
-    %{label: "Data Protection Impact Assessment", reference: "GDPR Article 35",
-      remediation_category: :risk_management}
+    %{
+      label: "Data Protection Impact Assessment",
+      reference: "GDPR Article 35",
+      remediation_category: :risk_management
+    }
   end
 
   defp get_requirement_info(framework, requirement) do
-    %{label: "#{requirement} (#{framework})", reference: "#{framework} - #{requirement}",
-      remediation_category: :general}
+    %{
+      label: "#{requirement} (#{framework})",
+      reference: "#{framework} - #{requirement}",
+      remediation_category: :general
+    }
   end
 
   # --- Effort Estimation ---

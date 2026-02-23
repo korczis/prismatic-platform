@@ -8,6 +8,7 @@ defmodule AiComplianceAudit.GapAnalysisTest do
   describe "analyze_gaps/3" do
     test "identifies gaps from framework assessments with mixed scores" do
       framework_assessments = build_mixed_assessments()
+
       audit_config = %{
         client: "Test Enterprise Corp",
         frameworks: [:ai_act, :nis2],
@@ -87,8 +88,10 @@ defmodule AiComplianceAudit.GapAnalysisTest do
 
       {:ok, result} = GapAnalysis.analyze_gaps(assessments, config, [])
 
-      total = result.summary.critical + result.summary.major +
-              result.summary.minor + result.summary.observations
+      total =
+        result.summary.critical + result.summary.major +
+          result.summary.minor + result.summary.observations
+
       assert total == result.summary.total_gaps
       assert total == length(result.gaps)
     end

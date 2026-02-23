@@ -58,7 +58,8 @@ defmodule AiComplianceAudit.RemediationRoadmapTest do
 
       {:ok, roadmap} = RemediationRoadmap.generate_roadmap(gap_analysis, config, [])
 
-      all_actions = roadmap.immediate_actions ++ roadmap.medium_term_actions ++ roadmap.long_term_actions
+      all_actions =
+        roadmap.immediate_actions ++ roadmap.medium_term_actions ++ roadmap.long_term_actions
 
       Enum.each(all_actions, fn action ->
         assert is_binary(action.id)
@@ -138,6 +139,7 @@ defmodule AiComplianceAudit.RemediationRoadmapTest do
         total_remediation_effort_days: 0,
         analysis_timestamp: DateTime.utc_now()
       }
+
       config = %{client: "Compliant Corp", frameworks: [:ai_act]}
 
       {:ok, roadmap} = RemediationRoadmap.generate_roadmap(gap_analysis, config, [])
@@ -155,7 +157,8 @@ defmodule AiComplianceAudit.RemediationRoadmapTest do
       config = %{client: "Test", frameworks: [:ai_act]}
       {:ok, roadmap} = RemediationRoadmap.generate_roadmap(gap_analysis, config, [])
 
-      all_actions = roadmap.immediate_actions ++ roadmap.medium_term_actions ++ roadmap.long_term_actions
+      all_actions =
+        roadmap.immediate_actions ++ roadmap.medium_term_actions ++ roadmap.long_term_actions
 
       {:ok, analysis} = RemediationRoadmap.cost_benefit_analysis(all_actions)
 

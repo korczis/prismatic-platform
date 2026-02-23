@@ -101,7 +101,8 @@ defmodule AiComplianceAudit.AuditOrchestratorTest do
 
       ai_data = generate_minimal_ai_data()
 
-      assert {:error, _reason} = AuditOrchestrator.execute_compliance_audit(invalid_config, ai_data)
+      assert {:error, _reason} =
+               AuditOrchestrator.execute_compliance_audit(invalid_config, ai_data)
     end
 
     test "handles empty AI systems list gracefully" do
@@ -211,7 +212,8 @@ defmodule AiComplianceAudit.AuditOrchestratorTest do
         }
       }
 
-      {:ok, calibration_assessment} = AuditOrchestrator.assess_model_calibration(signal_analysis, [])
+      {:ok, calibration_assessment} =
+        AuditOrchestrator.assess_model_calibration(signal_analysis, [])
 
       # Validate Platt scaling results
       assert Map.has_key?(calibration_assessment, :platt_scaling)
@@ -239,7 +241,12 @@ defmodule AiComplianceAudit.AuditOrchestratorTest do
 
       # Validate compliance assessment
       assert Map.has_key?(calibration_assessment, :compliance_rating)
-      assert calibration_assessment.compliance_rating in [:compliant, :non_compliant, :partially_compliant]
+
+      assert calibration_assessment.compliance_rating in [
+               :compliant,
+               :non_compliant,
+               :partially_compliant
+             ]
 
       # Validate recommendations
       assert Map.has_key?(calibration_assessment, :recommendations)

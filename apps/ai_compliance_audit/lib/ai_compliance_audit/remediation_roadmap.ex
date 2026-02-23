@@ -63,12 +63,20 @@ defmodule AiComplianceAudit.RemediationRoadmap do
 
   # Cost model per remediation category - based on market rates for EU compliance consulting
   @category_cost_model %{
-    risk_management: %{base_cost: 8_000, per_day: 1_200, role: "Risk Manager / Compliance Officer"},
+    risk_management: %{
+      base_cost: 8_000,
+      per_day: 1_200,
+      role: "Risk Manager / Compliance Officer"
+    },
     quality_management: %{base_cost: 6_000, per_day: 1_000, role: "Quality Assurance Lead"},
     data_governance: %{base_cost: 10_000, per_day: 1_400, role: "Data Protection Officer"},
     transparency: %{base_cost: 5_000, per_day: 800, role: "AI Ethics Officer"},
     human_oversight: %{base_cost: 4_000, per_day: 900, role: "Operations Manager"},
-    technical_robustness: %{base_cost: 12_000, per_day: 1_500, role: "ML Engineer / Security Engineer"},
+    technical_robustness: %{
+      base_cost: 12_000,
+      per_day: 1_500,
+      role: "ML Engineer / Security Engineer"
+    },
     security_measures: %{base_cost: 15_000, per_day: 1_600, role: "CISO / Security Architect"},
     incident_management: %{base_cost: 7_000, per_day: 1_100, role: "Incident Response Lead"},
     supply_chain: %{base_cost: 6_000, per_day: 1_000, role: "Vendor Risk Manager"},
@@ -117,7 +125,8 @@ defmodule AiComplianceAudit.RemediationRoadmap do
       total_estimated_cost_eur: Enum.reduce(actions, 0, &(&1.estimated_cost_eur + &2)),
       total_estimated_effort_days: Enum.reduce(actions, 0, &(&1.estimated_effort_days + &2)),
       expected_compliance_improvement: estimate_total_improvement(actions),
-      total_penalty_risk_reduction_eur: Enum.reduce(actions, 0, &(&1.penalty_risk_reduction_eur + &2)),
+      total_penalty_risk_reduction_eur:
+        Enum.reduce(actions, 0, &(&1.penalty_risk_reduction_eur + &2)),
       implementation_phases: phases,
       resource_summary: resource_summary,
       success_criteria: generate_success_criteria(actions, opts)
@@ -156,7 +165,9 @@ defmodule AiComplianceAudit.RemediationRoadmap do
   # --- Private Implementation ---
 
   defp build_remediation_action(gap) do
-    cost_model = Map.get(@category_cost_model, gap.remediation_category, @category_cost_model.general)
+    cost_model =
+      Map.get(@category_cost_model, gap.remediation_category, @category_cost_model.general)
+
     estimated_cost = cost_model.base_cost + cost_model.per_day * gap.estimated_effort_days
     penalty_reduction = round(gap.penalty_exposure_eur * 0.7)
     roi = if estimated_cost > 0, do: Float.round(penalty_reduction / estimated_cost, 2), else: 0.0
@@ -225,58 +236,124 @@ defmodule AiComplianceAudit.RemediationRoadmap do
 
   defp generate_milestones(gap, horizon) do
     base_milestones = [
-      %{name: "Gap assessment validated", target_day: 7,
-        description: "Confirm gap details and remediation approach with stakeholders"},
-      %{name: "Remediation plan approved", target_day: 14,
-        description: "Management sign-off on remediation approach and resource allocation"}
+      %{
+        name: "Gap assessment validated",
+        target_day: 7,
+        description: "Confirm gap details and remediation approach with stakeholders"
+      },
+      %{
+        name: "Remediation plan approved",
+        target_day: 14,
+        description: "Management sign-off on remediation approach and resource allocation"
+      }
     ]
 
-    horizon_milestones = case horizon do
-      :immediate ->
-        [%{name: "Initial remediation complete", target_day: 45,
-           description: "Core remediation actions implemented"},
-         %{name: "Verification & evidence collection", target_day: 75,
-           description: "Verify compliance improvement and collect audit evidence"},
-         %{name: "Compliance target achieved", target_day: 90,
-           description: "#{gap.requirement_label} meets #{Float.round(gap.target_score * 100, 1)}% threshold"}]
-      :medium_term ->
-        [%{name: "Process changes designed", target_day: 60,
-           description: "Updated processes and controls documented"},
-         %{name: "Implementation complete", target_day: 120,
-           description: "All process changes deployed and operational"},
-         %{name: "Compliance validated", target_day: 180,
-           description: "#{gap.requirement_label} verified at target level"}]
-      :long_term ->
-        [%{name: "Maturity assessment", target_day: 120,
-           description: "Evaluate current maturity and optimization opportunities"},
-         %{name: "Continuous monitoring deployed", target_day: 240,
-           description: "Automated compliance monitoring operational"},
-         %{name: "Target maturity achieved", target_day: 365,
-           description: "#{gap.requirement_label} at optimized maturity level"}]
-    end
+    horizon_milestones =
+      case horizon do
+        :immediate ->
+          [
+            %{
+              name: "Initial remediation complete",
+              target_day: 45,
+              description: "Core remediation actions implemented"
+            },
+            %{
+              name: "Verification & evidence collection",
+              target_day: 75,
+              description: "Verify compliance improvement and collect audit evidence"
+            },
+            %{
+              name: "Compliance target achieved",
+              target_day: 90,
+              description:
+                "#{gap.requirement_label} meets #{Float.round(gap.target_score * 100, 1)}% threshold"
+            }
+          ]
+
+        :medium_term ->
+          [
+            %{
+              name: "Process changes designed",
+              target_day: 60,
+              description: "Updated processes and controls documented"
+            },
+            %{
+              name: "Implementation complete",
+              target_day: 120,
+              description: "All process changes deployed and operational"
+            },
+            %{
+              name: "Compliance validated",
+              target_day: 180,
+              description: "#{gap.requirement_label} verified at target level"
+            }
+          ]
+
+        :long_term ->
+          [
+            %{
+              name: "Maturity assessment",
+              target_day: 120,
+              description: "Evaluate current maturity and optimization opportunities"
+            },
+            %{
+              name: "Continuous monitoring deployed",
+              target_day: 240,
+              description: "Automated compliance monitoring operational"
+            },
+            %{
+              name: "Target maturity achieved",
+              target_day: 365,
+              description: "#{gap.requirement_label} at optimized maturity level"
+            }
+          ]
+      end
 
     base_milestones ++ horizon_milestones
   end
 
   defp determine_resources(gap, cost_model) do
     base_resources = [
-      %{type: :personnel, role: cost_model.role, allocation_pct: 50,
-        duration_days: gap.estimated_effort_days}
+      %{
+        type: :personnel,
+        role: cost_model.role,
+        allocation_pct: 50,
+        duration_days: gap.estimated_effort_days
+      }
     ]
 
-    category_resources = case gap.remediation_category do
-      :technical_robustness ->
-        [%{type: :tooling, description: "Security testing tools and infrastructure",
-           estimated_cost_eur: 5_000}]
-      :security_measures ->
-        [%{type: :tooling, description: "Security monitoring and SIEM integration",
-           estimated_cost_eur: 8_000}]
-      :training ->
-        [%{type: :external_service, description: "Training materials and delivery",
-           estimated_cost_eur: 2_000}]
-      _ ->
-        []
-    end
+    category_resources =
+      case gap.remediation_category do
+        :technical_robustness ->
+          [
+            %{
+              type: :tooling,
+              description: "Security testing tools and infrastructure",
+              estimated_cost_eur: 5_000
+            }
+          ]
+
+        :security_measures ->
+          [
+            %{
+              type: :tooling,
+              description: "Security monitoring and SIEM integration",
+              estimated_cost_eur: 8_000
+            }
+          ]
+
+        :training ->
+          [
+            %{
+              type: :external_service,
+              description: "Training materials and delivery",
+              estimated_cost_eur: 2_000
+            }
+          ]
+
+        _ ->
+          []
+      end
 
     base_resources ++ category_resources
   end
@@ -391,7 +468,9 @@ defmodule AiComplianceAudit.RemediationRoadmap do
   end
 
   defp estimate_breakeven(cost, risk_reduction) when cost > 0 do
-    annual_savings = risk_reduction * 0.3  # 30% probability of penalty realization
+    # 30% probability of penalty realization
+    annual_savings = risk_reduction * 0.3
+
     if annual_savings > 0 do
       round(cost / (annual_savings / 12))
     else

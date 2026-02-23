@@ -31,7 +31,14 @@ defmodule AiComplianceAudit.AuditOrchestrator do
   alias PrismaticCore.{MonteCarlo, Schema}
   alias PrismaticCore.Bifurcation
   alias PrismaticAlgorithms.{Calibration, Drift, Uncertainty}
-  alias AiComplianceAudit.{StabilityScorer, ComplianceAssessors, GapAnalysis, RemediationRoadmap, ReportGenerator}
+
+  alias AiComplianceAudit.{
+    StabilityScorer,
+    ComplianceAssessors,
+    GapAnalysis,
+    RemediationRoadmap,
+    ReportGenerator
+  }
 
   require Logger
 
@@ -106,15 +113,20 @@ defmodule AiComplianceAudit.AuditOrchestrator do
          {:ok, uncertainty_analysis} <- quantify_uncertainty(signal_analysis, opts),
          {:ok, risk_assessment} <- perform_risk_assessment(signal_analysis, opts),
          {:ok, bifurcation_analysis} <- assess_system_stability(signal_analysis, opts),
-         {:ok, compliance_scores} <- evaluate_compliance_frameworks(audit_config, %{
-           calibration: calibration_assessment,
-           drift: drift_analysis,
-           uncertainty: uncertainty_analysis,
-           risk: risk_assessment,
-           stability: bifurcation_analysis
-         }, opts),
-         {:ok, executive_report} <- generate_executive_report(audit_config, compliance_scores, opts) do
-
+         {:ok, compliance_scores} <-
+           evaluate_compliance_frameworks(
+             audit_config,
+             %{
+               calibration: calibration_assessment,
+               drift: drift_analysis,
+               uncertainty: uncertainty_analysis,
+               risk: risk_assessment,
+               stability: bifurcation_analysis
+             },
+             opts
+           ),
+         {:ok, executive_report} <-
+           generate_executive_report(audit_config, compliance_scores, opts) do
       audit_result = %{
         overall_score: calculate_overall_compliance_score(compliance_scores),
         framework_scores: compliance_scores,
@@ -146,6 +158,7 @@ defmodule AiComplianceAudit.AuditOrchestrator do
           client: audit_config.client,
           error: inspect(error)
         })
+
         error
     end
   end
@@ -160,7 +173,8 @@ defmodule AiComplianceAudit.AuditOrchestrator do
   def setup_validation_chain(audit_config, opts) do
     chain_config = %{
       chain_name: "AI Compliance Assessment - #{audit_config.client}",
-      consciousness_level: :l8_epistemic_resonance,  # Enterprise-grade consciousness
+      # Enterprise-grade consciousness
+      consciousness_level: :l8_epistemic_resonance,
       dependency_graph: build_dependency_graph(audit_config.frameworks),
       execution_order: determine_execution_order(audit_config.frameworks),
       total_steps: calculate_total_validation_steps(audit_config),
@@ -213,7 +227,6 @@ defmodule AiComplianceAudit.AuditOrchestrator do
     with {:ok, platt_result} <- Calibration.platt_scaling(predictions, ground_truth),
          {:ok, isotonic_result} <- Calibration.isotonic_regression(predictions, ground_truth),
          {:ok, ece_result} <- Calibration.expected_calibration_error(ground_truth, predictions) do
-
       calibration_assessment = %{
         platt_scaling: %{
           parameters: %{a: platt_result.a, b: platt_result.b},
@@ -233,7 +246,8 @@ defmodule AiComplianceAudit.AuditOrchestrator do
           bin_boundaries: ece_result.bin_boundaries
         },
         compliance_rating: assess_calibration_compliance(ece_result.ece),
-        recommendations: generate_calibration_recommendations(platt_result, isotonic_result, ece_result)
+        recommendations:
+          generate_calibration_recommendations(platt_result, isotonic_result, ece_result)
       }
 
       {:ok, calibration_assessment}
@@ -252,7 +266,6 @@ defmodule AiComplianceAudit.AuditOrchestrator do
 
     with {:ok, psi_result} <- Drift.psi(baseline_distribution, current_distribution),
          {:ok, kl_result} <- Drift.kl_divergence(baseline_distribution, current_distribution) do
-
       psi_value = psi_result.psi
       kl_value = kl_result.kl_divergence
 
@@ -292,10 +305,11 @@ defmodule AiComplianceAudit.AuditOrchestrator do
     residuals = Nx.subtract(predictions, mean_val)
 
     with {:ok, bootstrap_result} <- Uncertainty.bootstrap_variance(predictions),
-         {:ok, pi_result} <- Uncertainty.prediction_intervals(predictions, residuals, [0.025, 0.975]),
+         {:ok, pi_result} <-
+           Uncertainty.prediction_intervals(predictions, residuals, [0.025, 0.975]),
          {:ok, uncertainty_decomposition} <- analyze_uncertainty_sources(signal_analysis, opts) do
-
       variance = bootstrap_result.variance
+
       uncertainty_analysis = %{
         bootstrap_analysis: %{
           variance: variance,
@@ -330,21 +344,27 @@ defmodule AiComplianceAudit.AuditOrchestrator do
     risk_simulation = fn _iteration, params ->
       # Model regulatory risk as beta distribution (regulatory compliance typically follows beta patterns)
       compliance_risk = MonteCarlo.sample(:beta, alpha: params.alpha, beta: params.beta)
-      operational_risk = MonteCarlo.sample(:gamma, shape: params.gamma_shape, scale: params.gamma_scale)
+
+      operational_risk =
+        MonteCarlo.sample(:gamma, shape: params.gamma_shape, scale: params.gamma_scale)
+
       reputational_risk = MonteCarlo.sample(:normal, mean: params.rep_mean, std: params.rep_std)
 
       # Combined risk score
       total_risk = compliance_risk * 0.5 + operational_risk * 0.3 + reputational_risk * 0.2
-      max(0.0, min(1.0, total_risk))  # Bound to [0,1]
+      # Bound to [0,1]
+      max(0.0, min(1.0, total_risk))
     end
 
     risk_params = derive_risk_parameters(signal_analysis)
 
-    with {:ok, simulation_result} <- MonteCarlo.simulate(
-           risk_simulation,
-           risk_params,
-           iterations: 100_000,
-           parallel: true) do
+    with {:ok, simulation_result} <-
+           MonteCarlo.simulate(
+             risk_simulation,
+             risk_params,
+             iterations: 100_000,
+             parallel: true
+           ) do
       # value_at_risk and expected_shortfall return bare floats, not {:ok, float}
       var_95 = MonteCarlo.value_at_risk(simulation_result.samples, 0.95)
       expected_shortfall = MonteCarlo.expected_shortfall(simulation_result.samples, 0.95)
@@ -359,11 +379,13 @@ defmodule AiComplianceAudit.AuditOrchestrator do
         },
         value_at_risk: %{
           var_95: var_95,
-          interpretation: "95% confidence that risk will not exceed #{Float.round(var_95 * 100, 2)}%"
+          interpretation:
+            "95% confidence that risk will not exceed #{Float.round(var_95 * 100, 2)}%"
         },
         expected_shortfall: %{
           cvar_95: expected_shortfall,
-          interpretation: "Expected risk given worst 5% scenarios: #{Float.round(expected_shortfall * 100, 2)}%"
+          interpretation:
+            "Expected risk given worst 5% scenarios: #{Float.round(expected_shortfall * 100, 2)}%"
         },
         risk_rating: classify_enterprise_risk(var_95, expected_shortfall),
         regulatory_risk_profile: assess_regulatory_risk_profile(simulation_result.statistics),
@@ -387,7 +409,8 @@ defmodule AiComplianceAudit.AuditOrchestrator do
     system_config = extract_system_config_for_stability(signal_analysis, opts)
 
     # Use sophisticated stability scorer
-    with {:ok, stability_assessment} <- StabilityScorer.assess_stability(ai_data, system_config, opts) do
+    with {:ok, stability_assessment} <-
+           StabilityScorer.assess_stability(ai_data, system_config, opts) do
       math = stability_assessment.mathematical_stability
 
       # Expose bifurcation data at top level for audit reporting compatibility
@@ -398,7 +421,8 @@ defmodule AiComplianceAudit.AuditOrchestrator do
           rating: classify_overall_stability(stability_assessment.overall_score),
           stability_rating: classify_overall_stability(stability_assessment.overall_score),
           assessment: :comprehensive_bifurcation_analysis,
-          compliance_implications: assess_stability_compliance_implications(stability_assessment.overall_score),
+          compliance_implications:
+            assess_stability_compliance_implications(stability_assessment.overall_score),
           assessment_timestamp: stability_assessment.assessment_timestamp
         },
         hopf_bifurcation: %{
@@ -494,9 +518,12 @@ defmodule AiComplianceAudit.AuditOrchestrator do
   end
 
   defp calculate_total_validation_steps(audit_config) do
-    base_steps = 7  # Core validation steps
-    framework_steps = length(audit_config.frameworks) * 3  # 3 steps per framework
-    system_steps = length(audit_config.ai_systems) * 2  # 2 steps per AI system
+    # Core validation steps
+    base_steps = 7
+    # 3 steps per framework
+    framework_steps = length(audit_config.frameworks) * 3
+    # 2 steps per AI system
+    system_steps = length(audit_config.ai_systems) * 2
 
     base_steps + framework_steps + system_steps
   end
@@ -523,10 +550,14 @@ defmodule AiComplianceAudit.AuditOrchestrator do
   defp assess_regulatory_uncertainty(_var, _ci), do: %{assessment: :acceptable}
   defp rate_uncertainty_compliance(_var), do: :compliant
   defp generate_uncertainty_recommendations(_var, _ci), do: []
-  defp derive_risk_parameters(_analysis), do: %{alpha: 2, beta: 5, gamma_shape: 2, gamma_scale: 1, rep_mean: 0.1, rep_std: 0.05}
+
+  defp derive_risk_parameters(_analysis),
+    do: %{alpha: 2, beta: 5, gamma_shape: 2, gamma_scale: 1, rep_mean: 0.1, rep_std: 0.05}
+
   defp classify_enterprise_risk(_var, _es), do: :moderate
   defp assess_regulatory_risk_profile(_stats), do: %{profile: :standard}
   defp generate_risk_mitigation_plan(_var, _es), do: []
+
   defp extract_ai_data_for_stability(signal_analysis) do
     %{
       predictions: extract_predictions_tensor(signal_analysis),
@@ -566,9 +597,11 @@ defmodule AiComplianceAudit.AuditOrchestrator do
   defp extract_operational_parameters(signal_analysis) do
     get_in(signal_analysis, [:routing_metadata, :operational]) || %{}
   end
+
   defp evaluate_compliance_frameworks(config, analyses, opts) do
     ComplianceAssessors.evaluate_compliance_frameworks(config, analyses, opts)
   end
+
   defp generate_executive_report(config, scores, opts) do
     # Build a preliminary audit result for gap analysis
     preliminary_result = %{
@@ -579,20 +612,30 @@ defmodule AiComplianceAudit.AuditOrchestrator do
 
     with {:ok, gap_analysis} <- GapAnalysis.analyze_gaps(scores, config, opts),
          {:ok, roadmap} <- RemediationRoadmap.generate_roadmap(gap_analysis, config, opts),
-         {:ok, package} <- ReportGenerator.generate_package(preliminary_result, gap_analysis, roadmap, config, opts) do
+         {:ok, package} <-
+           ReportGenerator.generate_package(
+             preliminary_result,
+             gap_analysis,
+             roadmap,
+             config,
+             opts
+           ) do
       summary = package.summary_statistics
-      {:ok, %{
-        summary: generate_executive_summary_text(config, summary),
-        detailed: "Full deliverable package generated with #{length(package.reports)} reports",
-        gap_analysis: gap_analysis,
-        roadmap: roadmap,
-        deliverable_package: package
-      }}
+
+      {:ok,
+       %{
+         summary: generate_executive_summary_text(config, summary),
+         detailed: "Full deliverable package generated with #{length(package.reports)} reports",
+         gap_analysis: gap_analysis,
+         roadmap: roadmap,
+         deliverable_package: package
+       }}
     end
   end
 
   defp generate_executive_summary_text(config, stats) do
     client = Map.get(config, :client, "Enterprise Client")
+
     "AI Compliance Audit for #{client}: Overall score #{Float.round(stats.overall_score * 100, 1)}% " <>
       "(Grade #{stats.overall_grade}). #{stats.total_gaps} gaps identified " <>
       "(#{stats.critical_gaps} critical). Total penalty exposure: EUR #{stats.total_penalty_exposure_eur}. " <>
@@ -614,6 +657,7 @@ defmodule AiComplianceAudit.AuditOrchestrator do
 
   defp determine_compliance_status(scores) do
     avg = calculate_overall_compliance_score(scores)
+
     cond do
       avg >= 0.85 -> :compliant
       avg >= 0.65 -> :partially_compliant
@@ -636,7 +680,9 @@ defmodule AiComplianceAudit.AuditOrchestrator do
             estimated_effort_days: gap.estimated_effort_days
           }
         end)
-      _ -> []
+
+      _ ->
+        []
     end
   end
 
@@ -645,6 +691,7 @@ defmodule AiComplianceAudit.AuditOrchestrator do
       {:ok, gap_analysis} ->
         # Base audit price + penalty exposure as monetary impact
         5000 + gap_analysis.total_penalty_exposure_eur
+
       _ ->
         5000
     end
@@ -662,6 +709,7 @@ defmodule AiComplianceAudit.AuditOrchestrator do
       audit_recommendation: :standard_monitoring
     }
   end
+
   defp assess_stability_compliance_implications(_score) do
     %{
       regulatory_status: :review_required,
