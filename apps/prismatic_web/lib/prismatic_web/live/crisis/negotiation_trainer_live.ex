@@ -205,25 +205,25 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
           timestamp: DateTime.utc_now()
         }
 
-        _opponent_response = %{
+        opponent_response = %{
           round: socket.assigns.current_round,
           type: :counter_offer,
           content: response.counter_offer,
           timestamp: DateTime.utc_now()
         }
 
-        new_history = [_opponent_response, new_history_item | history]
+        new_history = [opponent_response, new_history_item | history]
 
         # Analyze communication and update metrics
-        _comm_analysis = CommunicationAnalyzer.analyze_exchange(offer_params, response)
-        _psych_profile = PsychProfiler.update_opponent_assessment(socket.assigns.opponent_profile, response)
+        comm_analysis = CommunicationAnalyzer.analyze_exchange(offer_params, response)
+        psych_profile = PsychProfiler.update_opponent_assessment(socket.assigns.opponent_profile, response)
 
         socket =
           socket
           |> assign(:negotiation_history, new_history)
           |> assign(:current_round, socket.assigns.current_round + 1)
-          |> assign(:communication_analysis, _comm_analysis)
-          |> assign(:opponent_profile, _psych_profile)
+          |> assign(:communication_analysis, comm_analysis)
+          |> assign(:opponent_profile, psych_profile)
           |> assign(:opponent_mood, response.mood_change)
           |> assign(:relationship_score, response.relationship_impact)
           |> assign(:outcome_probability, response.outcome_probability)
@@ -1156,8 +1156,11 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
         _ -> {"text-gray-400", "Unknown"}
       end
 
+    assigns = assign(assigns, :computed_color, color)
+    assigns = assign(assigns, :computed_text, text)
+
     ~H"""
-    <span class={color}>{text}</span>
+    <span class={@computed_color}>{@computed_text}</span>
     """
   end
 
@@ -1211,9 +1214,12 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
         _ -> "bg-gray-500"
       end
 
+    assigns = assign(assigns, :computed_width, width)
+    assigns = assign(assigns, :computed_color, color)
+
     ~H"""
     <div class="w-full bg-gray-800 rounded-full h-2">
-      <div class={[color, "h-2 rounded-full transition-all duration-500"]} style={"width: #{width}%"}></div>
+      <div class={[@computed_color, "h-2 rounded-full transition-all duration-500"]} style={"width: #{@computed_width}%"}></div>
     </div>
     """
   end
@@ -1288,7 +1294,7 @@ defmodule PrismaticCrisis.NegotiationEngine do
     {:ok, session}
   end
 
-  def process_offer(session_id, offer_params) do
+  def process_offer(_session_id, offer_params) do
     # Simulate AI opponent response
     response = %{
       status: if(Enum.random([true, false]), do: :active, else: :concluded),
@@ -1306,7 +1312,7 @@ defmodule PrismaticCrisis.NegotiationEngine do
     {:ok, response}
   end
 
-  def cleanup_session(session_id), do: :ok
+  def cleanup_session(_session_id), do: :ok
 
   defp generate_session_id do
     "neg_#{8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
@@ -1388,17 +1394,17 @@ defmodule PrismaticCrisis.CommunicationAnalyzer do
     }
   end
 
-  defp detect_communication_style(offer) do
+  defp detect_communication_style(_offer) do
     # Analyze text for communication style indicators
     Enum.random([:assertive, :collaborative, :competitive, :accommodating, :analytical])
   end
 
-  defp detect_persuasion_techniques(offer) do
+  defp detect_persuasion_techniques(_offer) do
     # Analyze for persuasion techniques used
     Enum.take([:social_proof, :authority, :reciprocity, :scarcity, :consistency], Enum.random(1..3))
   end
 
-  defp analyze_emotional_tone(offer) do
+  defp analyze_emotional_tone(_offer) do
     # Analyze emotional content
     %{
       positivity: Enum.random(0..100),
@@ -1407,12 +1413,12 @@ defmodule PrismaticCrisis.CommunicationAnalyzer do
     }
   end
 
-  defp calculate_effectiveness(user_offer, opponent_response) do
+  defp calculate_effectiveness(_user_offer, _opponent_response) do
     # Calculate effectiveness based on opponent reaction
     Enum.random(40..90)
   end
 
-  defp generate_suggestions(offer) do
+  defp generate_suggestions(_offer) do
     [
       "Consider using more specific data to support your position",
       "Try incorporating their stated priorities into your offer",
@@ -1437,23 +1443,23 @@ defmodule PrismaticCrisis.PsychProfiler do
     })
   end
 
-  defp detect_stress_level(response) do
+  defp detect_stress_level(_response) do
     Enum.random([:low, :moderate, :high, :very_high])
   end
 
-  defp analyze_decision_style(response) do
+  defp analyze_decision_style(_response) do
     Enum.random([:analytical, :intuitive, :consensus_seeking, :decisive])
   end
 
-  defp assess_experience(response) do
+  defp assess_experience(_response) do
     Enum.random([:novice, :intermediate, :experienced, :expert])
   end
 
-  defp identify_triggers(response) do
+  defp identify_triggers(_response) do
     Enum.take(["time pressure", "fairness concerns", "status threats", "financial loss"], Enum.random(1..2))
   end
 
-  defp analyze_motivations(response) do
+  defp analyze_motivations(_response) do
     Enum.take(["financial gain", "relationship preservation", "reputation", "efficiency"], Enum.random(2..3))
   end
 end
