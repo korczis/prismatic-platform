@@ -385,7 +385,7 @@ defmodule PrismaticWeb.Router do
     # SEO Sitemaps - Public access for search engines
     get "/sitemap.xml", SitemapController, :index
     get "/osint-sitemap.xml", SitemapController, :osint
-    get "/sitemap/:category.xml", SitemapController, :category
+    get "/sitemap/category/:category", SitemapController, :category
 
     # Prometheus metrics endpoint for monitoring (less strict rate limiting)
     get "/metrics", MetricsController, :index
