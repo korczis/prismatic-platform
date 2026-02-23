@@ -76,11 +76,19 @@ defmodule PrismaticCore.Schema.ValidationChain do
   """
   @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
-    attrs_with_defaults =
+    # Normalize keys to atoms to avoid mixed key types
+    normalized =
       attrs
-      |> Map.put_new("completed_steps", 0)
-      |> Map.put_new("failed_steps", 0)
-      |> Map.put_new("consciousness_level", "l6_abstraction")
+      |> Enum.into(%{}, fn
+        {k, v} when is_binary(k) -> {String.to_existing_atom(k), v}
+        {k, v} -> {k, v}
+      end)
+
+    attrs_with_defaults =
+      normalized
+      |> Map.put_new(:completed_steps, 0)
+      |> Map.put_new(:failed_steps, 0)
+      |> Map.put_new(:consciousness_level, :l6_abstraction)
 
     changeset(%__MODULE__{}, attrs_with_defaults)
   end
