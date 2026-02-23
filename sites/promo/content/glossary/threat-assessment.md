@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["threat scoring accuracy", "risk calculation consistency", "compliance assessment completeness", "threat model coverage", "false positive rate validation"]
 keywords = ["threat assessment", "threat modeling", "risk scoring", "security rating", "STRIDE", "DREAD", "MITRE ATT&CK", "NIS2", "ZKB", "attack surface"]
 related_terms = ["threat-intelligence", "risk-score", "security-assessment", "black-team", "vulnerability-assessment", "cyber-threat-intelligence", "easm", "attack-surface", "compliance-framework", "color-teams"]
+word_count = 1611
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Threat Assessment - Prismatic Platform"
 +++
 
 ## Definition

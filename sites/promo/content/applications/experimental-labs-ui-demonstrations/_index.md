@@ -15,6 +15,16 @@ featured_pages = []
 toc = true
 github_edit = true
 page_template = "applications/detail.html"
+author = "Tomas Korcak (korczis)"
+reading_time = "1 min"
+word_count = 145
+date_modified = "2026-02-23"
+keywords = ["Experimental", "Labs", "Demonstrations", "Prismatic", "applications", "Prismatic Platform", "Experimental Labs", "Debug", "Agent"]
+tags = ["applications", "experimental-labs--ui-demonstrations", "prismatic"]
+quality_score = 15
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/applications.png"
+image_alt = "Experimental Labs & UI Demonstrations - Prismatic Platform"
 +++
 
 # Experimental Labs & UI Demonstrations

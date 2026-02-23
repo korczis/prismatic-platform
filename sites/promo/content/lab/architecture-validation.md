@@ -9,6 +9,17 @@ difficulty = "advanced"
 glossary_terms = ["no-mercy", "no-doubts", "cascade", "quality-dna"]
 related_lab = ["agent-prototyping", "multi-agent-coordination", "pipeline-experimentation"]
 technologies = ["elixir", "otp", "ets", "genserver"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 820
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["OTP", "Supervision", "Tree", "Optimization", "Testing", "lab", "architecture", "Prismatic Platform", "Topology", "Domain"]
+tags = ["lab", "architecture", "otp-supervision-tree-optimization", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "capabilities", "agents"]
+image = "/images/sections/lab.png"
+image_alt = "OTP Supervision Tree Optimization - Prismatic Platform"
 +++
 
 ## Hypothesis

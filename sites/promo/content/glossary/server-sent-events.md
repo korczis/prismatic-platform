@@ -5,6 +5,17 @@ weight = 22
 category = "technology"
 description = "HTTP-based protocol for unidirectional real-time server-to-client event streaming"
 related_terms = ["websocket", "phoenix", "liveview", "pubsub", "stream-processing", "rest-api", "channel"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1281
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Server-Sent", "Events", "HTTP-based", "glossary", "technology", "Prismatic Platform", "HTTP", "Server"]
+tags = ["glossary", "technology", "server-sent-events", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Server-Sent Events - Prismatic Platform"
 +++
 
 ## Definition

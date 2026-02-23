@@ -8,6 +8,17 @@ description = "Monte Carlo simulation engine for probabilistic analysis and risk
 category = "Analytics"
 files = "130"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 990
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Monte", "Carlo", "apps", "Analytics", "Prismatic Platform", "Distributions", "PrismaticMonteCarlo", "Monte Carlo", "Distribution"]
+tags = ["apps", "analytics", "prismatic-monte-carlo", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Monte Carlo - Prismatic Platform"
 +++
 
 ## Overview

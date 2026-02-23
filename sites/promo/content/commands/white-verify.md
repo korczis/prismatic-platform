@@ -9,6 +9,17 @@ authority = "L3"
 agent = "white-verifier-commander"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1216
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["white-verify", "White", "commands", "Color Teams", "Prismatic Platform", "White Team", "Trinity Gate", "Property", "Phase"]
+tags = ["commands", "color-teams", "white-verify", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/white-verify - Prismatic Platform"
 +++
 
 ## Overview

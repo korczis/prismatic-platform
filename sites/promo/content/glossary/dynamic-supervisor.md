@@ -23,6 +23,17 @@ key_functions = ["start_child/2", "terminate_child/2", "count_children/1", "whic
 max_children_default = ":infinity"
 prismatic_agent_count = 530
 session_management = true
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1324
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["DynamicSupervisor", "supervisor", "starts", "child", "processes", "demand", "runtime", "glossary", "otp", "Prismatic Platform"]
+tags = ["glossary", "otp", "dynamicsupervisor", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "DynamicSupervisor - Prismatic Platform"
 +++
 
 ## Definition

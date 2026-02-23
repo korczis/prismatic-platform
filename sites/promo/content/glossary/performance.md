@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["load_testing", "benchmark_regression", "memory_profiling", "latency_percentile_validation"]
 keywords = ["performance", "optimization", "latency", "throughput", "benchmarking", "profiling", "p95", "p99", "response-time", "resource-utilization"]
 related_terms = ["latency", "throughput", "scalability", "caching", "telemetry", "backpressure", "load-balancing", "observability", "beam", "ets"]
+word_count = 1786
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Performance - Prismatic Platform"
 +++
 
 ## Definition

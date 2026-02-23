@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["valid_credentials_grant_access", "invalid_credentials_deny_access", "expired_token_rejection", "api_key_rotation", "session_fixation_prevention", "brute_force_protection"]
 keywords = ["authentication", "identity verification", "JWT", "API key", "session", "Phoenix auth", "Plug pipeline", "credential validation", "token refresh", "multi-factor"]
 related_terms = ["authorization", "rbac", "jwt", "oauth2", "credential-management", "security-operations", "plug", "phoenix", "encryption", "tls"]
+word_count = 1294
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Authentication - Prismatic Platform"
 +++
 
 ## Definition

@@ -15,6 +15,16 @@ featured_pages = []
 toc = true
 github_edit = true
 page_template = "applications/detail.html"
+author = "Tomas Korcak (korczis)"
+reading_time = "1 min"
+word_count = 147
+date_modified = "2026-02-23"
+keywords = ["Business", "Organizational", "Training", "Prismatic", "applications", "Prismatic Platform", "Organizational Training"]
+tags = ["applications", "business--organizational-training", "prismatic"]
+quality_score = 15
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/applications.png"
+image_alt = "Business & Organizational Training - Prismatic Platform"
 +++
 
 # Business & Organizational Training

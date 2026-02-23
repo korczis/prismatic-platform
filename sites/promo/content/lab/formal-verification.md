@@ -9,6 +9,17 @@ difficulty = "advanced"
 glossary_terms = ["trinity-gate", "nabla-infinity", "no-mercy", "no-doubts", "quality-dna"]
 related_lab = ["epistemic-framework", "color-team-simulation", "quality-evolution"]
 technologies = ["elixir", "otp", "lean4", "postgresql"]
+author = "Tomas Korcak (korczis)"
+reading_time = "17 min"
+word_count = 3358
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Lean4", "Proof", "Construction", "Pipeline", "Testing", "lab", "formal methods", "Prismatic Platform", "Elixir", "Formal"]
+tags = ["lab", "formal-methods", "lean4-proof-construction-pipeline", "prismatic"]
+quality_score = 100
+see_also = ["technologies", "capabilities", "agents"]
+image = "/images/sections/lab.png"
+image_alt = "Lean4 Proof Construction Pipeline - Prismatic Platform"
 +++
 
 ## Hypothesis

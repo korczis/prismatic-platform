@@ -24,6 +24,17 @@ key_commands = ["deps.get", "deps.compile", "hex.audit", "hex.outdated", "hex.pu
 lockfile = "mix.lock"
 dependency_count_platform = "200+"
 umbrella_app_count = 115
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1499
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Hex", "Package", "ErlangElixir", "glossary", "infrastructure", "Prismatic Platform", "Elixir", "Docker"]
+tags = ["glossary", "infrastructure", "hex", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Hex - Prismatic Platform"
 +++
 
 ## Definition

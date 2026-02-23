@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "gitlab-mr-specialist"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1223
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["gitlab-mr", "GitLab", "commands", "Prismatic Platform", "Target", "Auto"]
+tags = ["commands", "gitlab", "gitlab-mr", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/gitlab-mr - Prismatic Platform"
 +++
 
 ## Overview

@@ -20,6 +20,13 @@ platform_relevance = "critical"
 elixir_version = "1.19+"
 otp_version = "27+"
 tldr = "System health encompasses the continuous assessment, monitoring, and self-healing of distributed platform components through layered health checks, degraded mode detection, and OTP-native supervision strategies."
+word_count = 1727
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["System", "Health", "Comprehensive", "ElixirOTP", "glossary", "architecture", "Prismatic Platform", "The Prismatic", "Platform"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "System Health - Prismatic Platform"
 +++
 
 ## Definition

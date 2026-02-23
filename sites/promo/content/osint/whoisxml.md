@@ -10,6 +10,17 @@ has_api = true
 url = "https://whoisxmlapi.com"
 rate_limit = "500 req/month (free), tiered plans available"
 capabilities = ["WHOIS Lookup", "DNS Intelligence", "Reverse WHOIS", "Domain Availability", "IP Geolocation", "Subdomain Discovery"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1577
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["WhoisXML", "API", "Comprehensive", "WHOIS", "osint", "global", "Prismatic Platform", "WhoisXML API"]
+tags = ["osint", "global", "whoisxml-api", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "WhoisXML API - Prismatic Platform"
 +++
 
 ## Overview

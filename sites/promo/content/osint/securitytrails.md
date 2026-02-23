@@ -13,6 +13,17 @@ has_api = true
 url = "https://securitytrails.com"
 rate_limit = "Free: 50 req/mo, API plans from $50/mo"
 capabilities = ["DNS History", "Subdomain Enumeration", "WHOIS History", "Reverse DNS", "IP Neighbors", "Associated Domains"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1535
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["SecurityTrails", "WHOIS", "osint", "global", "Prismatic Platform", "Filter"]
+tags = ["osint", "global", "securitytrails", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "SecurityTrails - Prismatic Platform"
 +++
 
 ## Overview

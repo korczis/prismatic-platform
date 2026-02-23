@@ -26,6 +26,12 @@ testing_scenarios = ["container build verification", "image size optimization", 
 keywords = ["container", "docker", "deployment", "isolation", "portable", "multi-stage build", "alpine", "non-root", "OCI", "image"]
 tags = ["glossary", "infrastructure", "docker", "deployment", "devops", "containers"]
 related_terms = ["docker", "deployment", "blue-green-deployment", "fly-io", "continuous-deployment", "continuous-integration", "microservices", "production-environment", "release", "releases-elixir"]
+word_count = 1879
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Containerization - Prismatic Platform"
 +++
 
 ## Definition

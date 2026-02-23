@@ -7,6 +7,17 @@ color = "red"
 agent_count = 38
 commands = ["/security-audit", "/perimeter", "/cer-vet", "/cer-screen"]
 description = "External attack surface management, compliance assessment, and defensive security operations"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 705
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Security", "Operations", "Agents", "External", "Prismatic Platform", "EASM", "Color", "Team", "Full"]
+tags = ["agents", "security-operations-agents", "prismatic"]
+quality_score = 60
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "Security Operations Agents - Prismatic Platform"
 +++
 
 ## Overview

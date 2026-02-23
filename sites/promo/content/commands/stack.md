@@ -9,6 +9,17 @@ authority = "Universal"
 agent = "stack-conversation-manager"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1037
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["stack", "Display", "commands", "Stack Mode", "Prismatic Platform", "Show", "DESTRUCTIVE", "Immutable", "State", "Phase"]
+tags = ["commands", "stack-mode", "stack", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/stack - Prismatic Platform"
 +++
 
 ## Overview

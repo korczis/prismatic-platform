@@ -9,6 +9,17 @@ category = "Storage"
 files = "290"
 status = "Production"
 port = "N/A"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 882
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Graph", "KuzuDB", "apps", "Storage", "Prismatic Platform", "PrismaticGraph", "OSINT", "Entity"]
+tags = ["apps", "storage", "prismatic-graph", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Graph - Prismatic Platform"
 +++
 
 ## Overview

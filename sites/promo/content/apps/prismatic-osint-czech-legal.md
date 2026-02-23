@@ -8,6 +8,17 @@ description = "Czech legal and regulatory OSINT adapters - courts, insolvency, a
 category = "OSINT"
 files = "240"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 802
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "OSINT", "Czech", "Legal", "apps", "Prismatic Platform", "ARES", "Content"]
+tags = ["apps", "osint", "prismatic-osint-czech-legal", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic OSINT Czech Legal - Prismatic Platform"
 +++
 
 ## Overview

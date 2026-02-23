@@ -10,6 +10,17 @@ has_api = true
 url = "https://community.riskiq.com"
 rate_limit = "15 req/min (community), custom (enterprise)"
 capabilities = ["Passive DNS", "WHOIS History", "SSL Certificate Intelligence", "Host Pair Analysis", "Tracker Detection", "Component Analysis", "Malware Intelligence", "OSINT Enrichment"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1085
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["PassiveTotal", "Passive", "RiskIQ", "Microsoft", "osint", "global", "Prismatic Platform", "WHOIS", "Passive DNS"]
+tags = ["osint", "global", "passivetotal", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "PassiveTotal - Prismatic Platform"
 +++
 
 ## Overview

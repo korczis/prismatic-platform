@@ -8,6 +8,17 @@ description = "Real-time signal processing and event stream analysis for threat 
 category = "Intelligence"
 files = "195"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1109
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Signals", "Real-time", "apps", "Intelligence", "Prismatic Platform", "PrismaticSignals", "Pipeline", "Signal", "GenStage"]
+tags = ["apps", "intelligence", "prismatic-signals", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Signals - Prismatic Platform"
 +++
 
 ## Overview

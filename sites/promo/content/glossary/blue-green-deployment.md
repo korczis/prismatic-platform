@@ -23,6 +23,15 @@ prismatic_usage = "active"
 deployment_target = "fly-io"
 rollback_time = "seconds"
 coined_by = "Martin Fowler"
+reading_time = "6 min"
+word_count = 1193
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Blue-Green", "Deployment", "Zero-downtime", "glossary", "architecture", "Prismatic Platform", "Blue", "Green", "LIVE"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Blue-Green Deployment - Prismatic Platform"
 +++
 
 ## Definition and Overview

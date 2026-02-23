@@ -15,6 +15,12 @@ date_created = "2026-02-22"
 version = "2.0.0"
 platform_relevance = "critical"
 use_cases = ["production resilience", "chaos engineering", "fault injection", "disaster recovery", "adversarial defense"]
+word_count = 1559
+date_modified = "2026-02-23"
+keywords = ["Real-World", "Chaos", "Prismatic", "Platform", "glossary", "resilience", "Prismatic Platform", "The Prismatic", "Medium"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Real-World Chaos - Prismatic Platform"
 +++
 
 ## Definition

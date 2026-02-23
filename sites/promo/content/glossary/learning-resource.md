@@ -16,6 +16,11 @@ use_cases = ["developer onboarding", "self-directed learning", "team training", 
 see_also = ["educational content strategy", "technical documentation", "developer relations", "knowledge base"]
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
+word_count = 1709
+date_modified = "2026-02-23"
+keywords = ["Learning", "Resource", "glossary", "education", "Prismatic Platform", "Learning Resource"]
+image = "/images/sections/glossary.png"
+image_alt = "Learning Resource - Prismatic Platform"
 +++
 
 ## Definition

@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "ma-report-generator"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1459
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ma-report", "Generate", "commands", "M&A Operations", "Prismatic Platform", "Report", "Deal", "OSINT", "Financial"]
+tags = ["commands", "m&a-operations", "ma-report", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/ma-report - Prismatic Platform"
 +++
 
 ## Overview

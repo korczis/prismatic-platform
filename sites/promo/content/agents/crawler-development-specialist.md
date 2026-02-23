@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 1850
 quality_score = 82
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["crawler-development-specialist", "Crawler", "Development", "Specialist", "OSINT", "agents", "agent", "Prismatic Platform", "Every", "HTTP"]
+tags = ["agents", "agent", "crawler-development-specialist", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "crawler-development-specialist - Prismatic Platform"
 +++
 
 ## Overview

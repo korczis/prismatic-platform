@@ -8,6 +8,17 @@ description = "Real estate intelligence from Czech land registry and property da
 category = "Intelligence"
 files = "130"
 status = "Development"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1082
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Property", "Intelligence", "Real", "Czech", "apps", "Prismatic Platform", "PrismaticPropertyIntelligence", "Corporate", "CUZK"]
+tags = ["apps", "intelligence", "prismatic-property-intelligence", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Property Intelligence - Prismatic Platform"
 +++
 
 ## Overview

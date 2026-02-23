@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["contribution-workflow-validation", "review-pipeline-testing", "community-health-metrics-verification", "onboarding-path-testing"]
 keywords = ["developer community", "open source community", "contributors", "collaboration", "peer review", "knowledge sharing", "ecosystem", "governance"]
 related_terms = ["open-source", "collaborative-development", "community-building", "code-reviews", "mentorship", "documentation", "ecosystem", "community-engagement", "community-contributions", "ghl-license"]
+word_count = 1694
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Developer Community - Prismatic Platform"
 +++
 
 ## Definition

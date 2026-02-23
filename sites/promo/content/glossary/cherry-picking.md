@@ -6,6 +6,17 @@ weight = 206
 category = "epistemic"
 description = "Epistemic anti-pattern of selectively presenting evidence that supports a predetermined conclusion while suppressing or downweighting contradictory signals."
 related_terms = ["nabla-infinity", "contradiction-preservation", "signal-plurality", "belief-graph", "confidence-scoring", "epistemic-robustness", "qeve", "trinity-gate", "provenance-mandatory", "audit-trail", "red-team", "blue-team", "time-decay"]
+author = "Tomas Korcak (korczis)"
+reading_time = "14 min"
+word_count = 2830
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Cherry", "Picking", "Epistemic", "glossary", "Prismatic Platform", "Signal", "Cherry Picking"]
+tags = ["glossary", "epistemic", "cherry-picking", "prismatic"]
+quality_score = 97
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Cherry Picking - Prismatic Platform"
 +++
 
 ## Definition

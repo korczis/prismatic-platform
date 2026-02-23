@@ -5,6 +5,17 @@ weight = 48
 category = "technology"
 description = "Retrieval-Augmented Generation combining search with LLM generation"
 related_terms = ["ollama", "vector-database", "meilisearch", "knowledge-graph", "osint", "data-pipeline"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1321
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["RAG", "Retrieval-Augmented", "Generation", "glossary", "technology", "Prismatic Platform", "README", "Retrieval", "Hybrid"]
+tags = ["glossary", "technology", "rag", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "RAG - Prismatic Platform"
 +++
 
 ## Definition & Overview

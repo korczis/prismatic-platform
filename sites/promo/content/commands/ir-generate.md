@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "ir-generator"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1322
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ir-generate", "Generate", "Information", "Retrieval", "commands", "PVM", "Prismatic Platform", "Generated", "Post"]
+tags = ["commands", "pvm", "ir-generate", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/ir-generate - Prismatic Platform"
 +++
 
 ## Overview

@@ -35,6 +35,10 @@ code_examples = true
 version_introduced = "0.5.0"
 stability_level = "stable"
 keywords = ["dashboard", "monitoring", "visualization", "LiveView", "real-time", "metrics", "Flowbite", "Phoenix", "observability"]
+word_count = 2861
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Dashboard - Prismatic Platform"
 +++
 
 ## Overview

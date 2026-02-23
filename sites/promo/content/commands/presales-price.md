@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "pricing-strategist"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1232
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["presales-price", "Pricing", "commands", "Presales", "Prismatic Platform", "Phase"]
+tags = ["commands", "presales", "presales-price", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/presales-price - Prismatic Platform"
 +++
 
 ## Overview

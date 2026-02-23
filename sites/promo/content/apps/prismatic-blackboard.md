@@ -8,6 +8,17 @@ description = "Blackboard architecture for multi-agent problem solving and knowl
 category = "AI"
 files = "220"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 983
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Blackboard", "apps", "Prismatic Platform", "Controller", "PrismaticBlackboard", "Knowledge"]
+tags = ["apps", "ai", "prismatic-blackboard", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Blackboard - Prismatic Platform"
 +++
 
 ## Overview

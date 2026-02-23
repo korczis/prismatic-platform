@@ -5,6 +5,17 @@ weight = 15
 category = "architecture"
 description = "Process registry enabling name-based lookup and dispatch of dynamically created processes in OTP applications."
 related_terms = ["dynamic-supervisor", "supervisor", "cluster", "agent", "beam", "process-isolation", "message-passing", "pubsub", "adapter-pattern"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 853
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Registry", "OTP", "Process", "glossary", "architecture", "Prismatic Platform"]
+tags = ["glossary", "architecture", "registry-otp", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Registry (OTP) - Prismatic Platform"
 +++
 
 ## Definition

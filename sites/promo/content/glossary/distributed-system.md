@@ -21,6 +21,14 @@ acronyms = ["BEAM", "OTP", "CAP", "CRDT", "FLP", "DNS", "ETS"]
 standards = ["CAP-theorem", "FLP-impossibility", "Lamport-clocks", "vector-clocks"]
 tools = ["libcluster", "Horde", "Phoenix.PubSub", "pg", "rpc", "global"]
 platforms = ["beam-vm", "fly-io", "wireguard"]
+author = "Tomas Korcak (korczis)"
+reading_time = "10 min"
+word_count = 2054
+date_modified = "2026-02-23"
+keywords = ["Distributed", "System", "Computing", "glossary", "architecture", "Prismatic Platform", "BEAM", "Horde"]
+quality_score = 90
+image = "/images/sections/glossary.png"
+image_alt = "Distributed System - Prismatic Platform"
 +++
 
 ## Definition and Overview

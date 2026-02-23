@@ -5,6 +5,17 @@ weight = 23
 category = "security"
 description = "Standardized identifiers for publicly known cybersecurity vulnerabilities"
 related_terms = ["vulnerability-assessment", "penetration-testing", "easm", "security-rating", "risk-score", "threat-intelligence"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1318
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["CVE", "Standardized", "glossary", "security", "Prismatic Platform", "CVSS", "CVEs"]
+tags = ["glossary", "security", "cve", "prismatic"]
+quality_score = 72
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "CVE - Prismatic Platform"
 +++
 
 ## Definition and Overview

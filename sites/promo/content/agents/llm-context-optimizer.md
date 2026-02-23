@@ -17,6 +17,13 @@ word_count = 2100
 quality_score = 92
 keywords = ["context window", "token optimization", "llm context", "information retrieval", "relevance scoring"]
 tags = ["prismatic", "agent", "llm", "context-optimization", "token-management"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "llm-context-optimizer - Prismatic Platform"
 +++
 
 ## Overview

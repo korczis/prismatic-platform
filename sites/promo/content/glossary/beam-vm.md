@@ -26,6 +26,12 @@ testing_scenarios = ["process isolation under crash", "scheduler fairness valida
 keywords = ["BEAM virtual machine", "Erlang Abstract Machine", "BEAM VM processes", "preemptive scheduling BEAM", "fault isolation BEAM", "BEAM garbage collection", "hot code reload BEAM", "BEAM scheduler"]
 tags = ["beam", "runtime", "erlang", "elixir", "otp", "concurrency", "fault-tolerance"]
 related_terms = ["beam", "elixir", "erlang", "otp", "genserver", "process-isolation", "hot-code-reload", "virtual-machine", "fault-tolerance", "supervision-tree"]
+word_count = 1758
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "BEAM VM - Prismatic Platform"
 +++
 
 ## Definition

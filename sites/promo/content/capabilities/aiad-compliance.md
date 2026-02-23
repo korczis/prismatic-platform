@@ -8,6 +8,16 @@ description = "Autonomous Intelligence Agent Design standard compliance and enfo
 category = "governance"
 status = "active"
 reading_time = "12 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1349
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["AIAD", "Compliance", "Autonomous", "Intelligence", "Agent", "Design", "capabilities", "governance", "Prismatic Platform", "MANDATORY"]
+tags = ["capabilities", "governance", "aiad-compliance", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "agents", "architecture"]
+image = "/images/sections/capabilities.png"
+image_alt = "AIAD Compliance - Prismatic Platform"
 +++
 
 ## Overview

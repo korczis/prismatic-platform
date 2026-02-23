@@ -26,6 +26,12 @@ testing_scenarios = ["agent-execution-validation", "inference-latency-measuremen
 keywords = ["artificial intelligence", "AI", "machine learning", "LLM", "agent", "inference", "neural network", "AIAD"]
 tags = ["glossary", "core", "artificial-intelligence", "agents", "llm", "machine-learning"]
 related_terms = ["agent", "llm", "ollama", "aiad", "prompt-engineering", "embedding", "rag", "fine-tuning"]
+word_count = 1922
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Artificial Intelligence - Prismatic Platform"
 +++
 
 ## Definition

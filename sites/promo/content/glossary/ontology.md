@@ -22,6 +22,17 @@ evolution_strategy = "Versioned Schema Migrations"
 inference_engine = "Rule-based transitive closure"
 validation = "Compile-time + Runtime"
 reasoning_model = "Open-world with closed-world constraints"
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1536
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Ontology", "Formal", "glossary", "intelligence", "Prismatic Platform", "Domain", "High", "Organization"]
+tags = ["glossary", "intelligence", "ontology", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Ontology - Prismatic Platform"
 +++
 
 ## Definition

@@ -22,6 +22,14 @@ acronyms = ["NIS2", "CSIRT", "ENISA", "NUKIB", "TLS", "DNS", "DNSSEC", "SPF", "D
 standards = ["EU-2022/2555", "ISO-27001", "NIST-CSF", "OWASP", "ZKB-264/2025"]
 tools = ["PrismaticPerimeter.Compliance.NIS2", "PrismaticPerimeter.Compliance.Engine", "PrismaticPerimeter.Compliance.NIS2.EvidenceCollector"]
 platforms = ["prismatic-platform", "prismatic-perimeter"]
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1743
+date_modified = "2026-02-23"
+keywords = ["NIS2", "Directive", "20222555", "glossary", "security", "Prismatic Platform", "Article", "Large", "Medium"]
+quality_score = 90
+image = "/images/sections/glossary.png"
+image_alt = "NIS2 Directive - Prismatic Platform"
 +++
 
 ## Definition and Overview

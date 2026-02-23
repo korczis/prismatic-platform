@@ -12,6 +12,15 @@ rate_limit = "250 req/5min (free), 500 req/5min (researcher), custom (enterprise
 capabilities = ["Host Search", "Certificate Search", "Service Discovery", "Subdomain Enumeration", "Risk Assessment", "Historical Data", "Cloud Asset Discovery"]
 keywords = ["Censys internet scanning", "certificate transparency search", "host discovery platform", "attack surface enumeration", "cloud asset discovery", "TLS certificate analysis", "internet-wide scanning", "ZMap research platform"]
 tags = ["osint", "censys", "scanning", "certificates"]
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1715
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Censys - Prismatic Platform"
 +++
 
 ## Overview

@@ -5,6 +5,17 @@ weight = 30
 category = "technology"
 description = "In-memory key-value storage with concurrent read access on the BEAM"
 related_terms = ["ets", "genserver", "beam", "otp", "process-isolation", "registry-otp"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1200
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ETS", "Table", "In-memory", "BEAM", "glossary", "technology", "Prismatic Platform", "GenServer", "Erlang"]
+tags = ["glossary", "technology", "ets-table", "prismatic"]
+quality_score = 72
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "ETS Table - Prismatic Platform"
 +++
 
 ## Definition and Overview

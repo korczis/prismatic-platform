@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 2100
 quality_score = 85
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["bayesian-analyst", "Probabilistic", "Bayesian", "Monte", "Carlo", "agents", "agent", "Prismatic Platform", "Monte Carlo", "Step"]
+tags = ["agents", "agent", "bayesian-analyst", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "bayesian-analyst - Prismatic Platform"
 +++
 
 ## Overview

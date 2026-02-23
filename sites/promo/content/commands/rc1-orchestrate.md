@@ -9,6 +9,17 @@ authority = "SUPREME"
 agent = "archer-supreme"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1235
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["rc1-orchestrate", "Complete", "commands", "Framework", "Prismatic Platform", "Phase", "AIAD"]
+tags = ["commands", "framework", "rc1-orchestrate", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/rc1-orchestrate - Prismatic Platform"
 +++
 
 ## Overview

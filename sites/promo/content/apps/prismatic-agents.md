@@ -11,6 +11,15 @@ status = "Production"
 port = "N/A"
 keywords = ["autonomous AI agent runtime", "AIAD standard compliance", "multi-agent orchestration system", "agent authority hierarchy", "OTP process-per-agent isolation", "slash command routing", "circuit breaker protection", "agent telemetry monitoring"]
 tags = ["agents", "ai", "runtime", "orchestration"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1141
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Agents - Prismatic Platform"
 +++
 
 ## Abstract

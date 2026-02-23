@@ -10,6 +10,17 @@ has_api = true
 url = "https://netlas.io"
 rate_limit = "50 req/month (free), tiered plans"
 capabilities = ["Response Search", "DNS Search", "Certificate Search", "WHOIS Search", "Domain Search", "Vulnerability Detection"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1146
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Netlasio", "Internet", "osint", "global", "Prismatic Platform", "Netlas", "HTTP"]
+tags = ["osint", "global", "netlasio", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Netlas.io - Prismatic Platform"
 +++
 
 ## Overview

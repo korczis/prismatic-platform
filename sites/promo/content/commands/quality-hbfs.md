@@ -9,6 +9,17 @@ authority = "L3"
 agent = "quality-unified-supreme"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1033
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["quality-hbfs", "Hottest-bug-first", "commands", "Quality", "Prismatic Platform", "HBFS", "Phase", "Issues", "Heat"]
+tags = ["commands", "quality", "quality-hbfs", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/quality-hbfs - Prismatic Platform"
 +++
 
 ## Overview

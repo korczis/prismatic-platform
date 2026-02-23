@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["checkpoint pass/fail", "phase ordering", "timeout recovery", "partial failure rollback"]
 keywords = ["checkpoint", "verification", "gate", "pre-commit", "quality", "pipeline", "validation", "guard", "enforcement"]
 related_terms = ["quality-gate", "pre-commit-hooks", "continuous-integration", "verification-gate", "clean-run", "regression-testing", "static-analysis", "credo", "dialyzer", "trinity-gate"]
+word_count = 1664
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Automated Checkpoints - Prismatic Platform"
 +++
 
 ## Definition

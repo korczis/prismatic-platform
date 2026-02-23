@@ -26,6 +26,12 @@ testing_scenarios = ["architecture-review-checklist", "quality-assessment-valida
 keywords = ["architecture consulting", "technical advisory", "system design", "technology selection", "architectural review", "platform engineering"]
 tags = ["glossary", "architecture", "consulting", "engineering-practice", "strategic"]
 related_terms = ["domain-driven-design", "bounded-context", "quality-gates", "supervision-tree", "adapter-pattern", "distributed-system", "aiad", "clean-run"]
+word_count = 1999
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Architecture Consulting - Prismatic Platform"
 +++
 
 ## Definition

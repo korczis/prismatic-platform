@@ -10,6 +10,16 @@ icon = "flowbite"
 color = "blue"
 status = "active"
 reading_time = "8 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1259
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Flowbite", "Open-source", "TailwindCSS", "technologies", "frontend", "Prismatic Platform", "JavaScript"]
+tags = ["technologies", "frontend", "flowbite", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "Flowbite - Prismatic Platform"
 +++
 
 ## Overview

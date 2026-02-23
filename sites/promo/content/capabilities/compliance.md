@@ -7,6 +7,17 @@ color = "emerald"
 description = "Automated regulatory compliance assessment for NIS2, GDPR, and ZKB frameworks with audit trails, policy enforcement, and continuous monitoring"
 category = "compliance"
 status = "active"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1273
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Compliance", "Regulatory", "Automated", "NIS2", "GDPR", "capabilities", "Prismatic Platform", "EASM"]
+tags = ["capabilities", "compliance", "compliance--regulatory", "prismatic"]
+quality_score = 75
+see_also = ["glossary", "agents", "architecture"]
+image = "/images/sections/capabilities.png"
+image_alt = "Compliance & Regulatory - Prismatic Platform"
 +++
 
 ## Overview

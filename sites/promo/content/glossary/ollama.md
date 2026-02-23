@@ -22,6 +22,14 @@ prerequisites = ["basic understanding of LLMs", "familiarity with REST APIs", "E
 estimated_reading_time = "12 minutes"
 related_apps = ["prismatic_ollama", "prismatic_agents", "prismatic_claude", "prismatic_ai_alignment_core"]
 related_architectures = ["hybrid AI inference", "fallback routing", "quality gate pipeline"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1511
+date_modified = "2026-02-23"
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Ollama - Prismatic Platform"
 +++
 
 ## Definition

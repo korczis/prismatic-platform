@@ -9,6 +9,17 @@ authority = "L3"
 agent = "brutal-gitlab-enforcer"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1194
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["gitlab-enforce", "GitLab", "commands", "Prismatic Platform", "GitLab API", "DOUBTS"]
+tags = ["commands", "gitlab", "gitlab-enforce", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/gitlab-enforce - Prismatic Platform"
 +++
 
 ## Overview

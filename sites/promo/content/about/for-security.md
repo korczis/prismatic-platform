@@ -7,6 +7,17 @@ description = "Color Teams in your IDE -- adversarial simulation, epistemic defe
 audience = "security"
 difficulty = "advanced"
 glossary_terms = ["color-teams", "red-team", "blue-team", "purple-team", "gray-team", "white-team", "black-team", "easm"]
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1794
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Security", "Risk", "Color", "Teams", "about", "Prismatic Platform", "Agent", "Blue", "Operational Specialist"]
+tags = ["about", "prismatic-for-security--risk", "prismatic"]
+quality_score = 82
+see_also = ["capabilities", "architecture", "teams"]
+image = "/images/sections/about.png"
+image_alt = "Prismatic for Security & Risk - Prismatic Platform"
 +++
 
 ## Color Teams That Never Sleep

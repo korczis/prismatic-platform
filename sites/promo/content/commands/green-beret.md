@@ -9,6 +9,17 @@ authority = "L3"
 agent = "green-beret-operator"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1305
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["green-beret", "Unconventional", "commands", "Intelligence", "Prismatic Platform", "OSINT", "Investigation", "Intelligence Fusion"]
+tags = ["commands", "intelligence", "green-beret", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/green-beret - Prismatic Platform"
 +++
 
 ## Overview

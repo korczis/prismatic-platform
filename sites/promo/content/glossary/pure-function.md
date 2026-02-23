@@ -22,6 +22,15 @@ production_tested = true
 prismatic_usage = "pervasive"
 formal_property = "referential-transparency"
 testing_benefit = "trivial"
+reading_time = "6 min"
+word_count = 1262
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Pure", "Function", "glossary", "architecture", "Prismatic Platform", "Side", "Move"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Pure Function - Prismatic Platform"
 +++
 
 ## Definition

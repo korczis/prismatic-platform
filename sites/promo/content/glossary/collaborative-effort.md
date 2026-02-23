@@ -26,6 +26,12 @@ testing_scenarios = ["multi-agent task coordination", "concurrent code modificat
 keywords = ["collaborative effort", "team development", "multi-agent coordination", "code review", "open source", "pair programming", "collective intelligence", "human-AI collaboration", "distributed development"]
 tags = ["glossary", "methodology", "collaboration", "team-development", "open-source", "multi-agent", "community"]
 related_terms = ["collaborative-development", "collaborative-intelligence", "multi-agent-system", "code-reviews", "open-source", "community-building", "agent-orchestration", "collective-intelligence", "community-ownership", "developer-community"]
+word_count = 1500
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Collaborative Effort - Prismatic Platform"
 +++
 
 ## Definition

@@ -21,6 +21,16 @@ framework = "NABLA Infinity"
 independence_requirement = "Signals must not share upstream dependencies"
 weighting_model = "Freshness and source reliability weighted"
 date_created = "2026-02-22"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1355
+date_modified = "2026-02-23"
+keywords = ["Signal", "Plurality", "Hard-enforced", "NABLA", "Infinity", "Prismatic", "Platform", "glossary", "epistemic", "Prismatic Platform"]
+tags = ["glossary", "epistemic", "signal-plurality", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Signal Plurality - Prismatic Platform"
 +++
 
 ## Definition and Overview

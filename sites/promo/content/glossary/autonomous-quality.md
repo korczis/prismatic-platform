@@ -26,6 +26,12 @@ testing_scenarios = ["quality floor enforcement verification", "pre-commit gate 
 keywords = ["autonomous quality", "quality automation", "quality gates", "quality floor", "zero defects", "quality debt", "continuous quality", "quality assurance"]
 tags = ["glossary", "quality", "autonomy", "quality-assurance", "automation"]
 related_terms = ["quality-gate", "quality-floor-guardian", "quality-dna", "automated-self-improvement", "zero-compromise-quality", "clean-run", "qdp", "cascade-pattern", "autoevolve", "no-mercy-no-doubts"]
+word_count = 1791
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Autonomous Quality - Prismatic Platform"
 +++
 
 ## Definition

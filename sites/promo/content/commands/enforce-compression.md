@@ -9,6 +9,17 @@ authority = "MANDATORY"
 agent = "context-compression-enforcer"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1255
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["enforce-compression", "Mandatory", "commands", "Documentation", "Prismatic Platform", "AIAD", "Provider", "Target"]
+tags = ["commands", "documentation", "enforce-compression", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/enforce-compression - Prismatic Platform"
 +++
 
 ## Overview

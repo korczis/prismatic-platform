@@ -10,6 +10,17 @@ status = "stable"
 auth_required = true
 glossary_terms = ["easm", "trinity-gate", "no-mercy", "nabla-infinity"]
 technologies = ["elixir", "phoenix", "openapi"]
+author = "Tomas Korcak (korczis)"
+reading_time = "3 min"
+word_count = 515
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Compliance", "Assessment", "NIS2", "Directive", "2642025", "api", "perimeter", "Prismatic Platform", "Type", "Description"]
+tags = ["api", "perimeter", "compliance-assessment", "prismatic"]
+quality_score = 67
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/api.png"
+image_alt = "Compliance Assessment - Prismatic Platform"
 +++
 
 ## Overview

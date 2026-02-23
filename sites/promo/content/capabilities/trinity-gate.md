@@ -8,6 +8,16 @@ description = "Three-layer epistemic verification through structural consistency
 category = "verification"
 status = "active"
 reading_time = "9 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1032
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Trinity", "Gate", "Three-layer", "capabilities", "verification", "Prismatic Platform", "Trinity Gate", "Formal", "Logical", "The Trinity"]
+tags = ["capabilities", "verification", "trinity-gate", "prismatic"]
+quality_score = 75
+see_also = ["glossary", "agents", "architecture"]
+image = "/images/sections/capabilities.png"
+image_alt = "Trinity Gate - Prismatic Platform"
 +++
 
 ## Overview

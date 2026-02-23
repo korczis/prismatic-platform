@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "mcp-evolution-coordinator"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1206
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["mcp", "Complete", "Model", "Context", "Protocol", "commands", "Infrastructure", "Prismatic Platform", "Subcommand", "Error"]
+tags = ["commands", "infrastructure", "mcp", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/mcp - Prismatic Platform"
 +++
 
 ## Overview

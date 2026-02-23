@@ -19,6 +19,12 @@ version = "2.0.0"
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 acronyms = ["SOLID = Single responsibility, Open-closed, Liskov substitution, Interface segregation, Dependency inversion", "OTP = Open Telecom Platform", "BEAM = Bogdan/Bjorn Erlang Abstract Machine", "SRP = Single Responsibility Principle", "DIP = Dependency Inversion Principle"]
+word_count = 1699
+date_modified = "2026-02-23"
+keywords = ["System", "Design", "Principle", "Prismatic", "Platform", "SOLID", "OTP-specific", "MERCYNO", "glossary", "architecture"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "System Design Principle - Prismatic Platform"
 +++
 
 ## Definition

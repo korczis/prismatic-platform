@@ -26,6 +26,12 @@ testing_scenarios = ["end-to-end collection pipeline", "multi-source fusion accu
 keywords = ["intelligence platform definition", "threat intelligence platform", "OSINT platform architecture", "intelligence collection system", "multi-source intelligence fusion", "security intelligence platform", "compliance intelligence automation", "intelligence dissemination framework"]
 tags = ["intelligence", "osint", "platform", "security", "architecture", "compliance"]
 related_terms = ["osint", "intelligence-fusion", "intelligence-analysis", "easm", "hawkeye", "prismatic-perimeter", "entity-resolution", "risk-score", "cyber-threat-intelligence", "knowledge-graph"]
+word_count = 1303
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Intelligence Platform - Prismatic Platform"
 +++
 
 ## Definition

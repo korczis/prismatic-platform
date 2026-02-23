@@ -10,6 +10,17 @@ has_api = false
 url = "https://www.ceecr.cz"
 rate_limit = "Paid access per query, no bulk API"
 capabilities = ["Execution Search", "Debtor Check", "Proceeding Status", "Executor Identification", "Amount Lookup", "Historical Records"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1033
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Executors", "Czech", "Bailiff", "Proceedings", "Registry", "Centralni", "osint", "Prismatic Platform", "Coll", "Description"]
+tags = ["osint", "czech", "executors", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Executors - Prismatic Platform"
 +++
 
 ## Overview

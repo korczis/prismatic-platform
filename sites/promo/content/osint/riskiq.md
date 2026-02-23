@@ -10,6 +10,17 @@ has_api = true
 url = "https://community.riskiq.com"
 rate_limit = "API key required, tiered access"
 capabilities = ["Passive DNS", "Web Crawling", "SSL Intelligence", "Host Pairs", "WHOIS History", "Attack Surface Management"]
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1724
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["RiskIQ", "Microsoft", "Defender", "Internet", "osint", "global", "Prismatic Platform", "Certificate", "WHOIS"]
+tags = ["osint", "global", "riskiq---microsoft-defender-ti", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "RiskIQ / Microsoft Defender TI - Prismatic Platform"
 +++
 
 ## Overview

@@ -9,6 +9,17 @@ difficulty = "advanced"
 glossary_terms = ["aiad", "no-mercy", "cascade", "seadf", "quality-dna"]
 related_lab = ["agent-prototyping", "architecture-validation", "color-team-simulation"]
 technologies = ["elixir", "otp", "ets", "genserver", "pubsub"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 918
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["N-Agent", "Orchestration", "Patterns", "Testing", "lab", "agent systems", "Prismatic Platform", "Hierarchical", "Gossip", "Centralized"]
+tags = ["lab", "agent-systems", "n-agent-orchestration-patterns", "prismatic"]
+quality_score = 77
+see_also = ["technologies", "capabilities", "agents"]
+image = "/images/sections/lab.png"
+image_alt = "N-Agent Orchestration Patterns - Prismatic Platform"
 +++
 
 ## Hypothesis

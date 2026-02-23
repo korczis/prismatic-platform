@@ -19,6 +19,10 @@ version = "1.0.0"
 learning_outcomes = ["Understand the epistemic foundations requiring verifiable evidence", "Trace evidence through the NABLA provenance chain", "Apply the seven NABLA axioms to evidence evaluation", "Evaluate evidence quality using confidence scoring", "Understand Trinity Gate's three-layer verification process", "Implement evidence tracking in Elixir systems"]
 prerequisites = ["nabla-infinity", "trinity-gate", "signal-plurality", "provenance-mandatory"]
 see_also = ["evidence-over-opinion", "confidence-threshold", "quality-evidence-truth", "structural-consistency", "logical-consistency"]
+word_count = 1398
+date_modified = "2026-02-23"
+image = "/images/sections/glossary.png"
+image_alt = "Verifiable Evidence - Prismatic Platform"
 +++
 
 ## Definition and Overview

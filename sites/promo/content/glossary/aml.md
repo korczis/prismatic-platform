@@ -28,6 +28,12 @@ keywords = ["anti-money laundering", "AML", "financial crime", "sanctions screen
 tags = ["compliance", "aml", "financial-crime", "sanctions", "kyc", "due-diligence", "regulatory", "intelligence"]
 related_terms = ["kyc", "sanctions-screening", "due-diligence", "beneficial-ownership", "risk-score", "entity-resolution", "compliance-framework", "pep-screening"]
 abbreviation = "AML"
+word_count = 1955
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "AML (Anti-Money Laundering) - Prismatic Platform"
 +++
 
 ## Definition

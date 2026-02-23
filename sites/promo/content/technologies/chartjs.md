@@ -10,6 +10,16 @@ icon = "chartjs"
 color = "pink"
 status = "active"
 reading_time = "8 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1104
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Chartjs", "Simple", "technologies", "frontend", "Prismatic Platform", "Chart", "LiveView", "Canvas", "Good"]
+tags = ["technologies", "frontend", "chartjs", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "Chart.js - Prismatic Platform"
 +++
 
 ## Overview

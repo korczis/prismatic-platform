@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["pre-commit hook validation", "code review automation", "merge conflict resolution", "quality gate enforcement"]
 keywords = ["collaborative development", "shared ownership", "peer review", "code review", "open source", "team workflow", "collective decision-making", "contribution guidelines"]
 related_terms = ["code-reviews", "open-source", "community-building", "development-workflow", "continuous-integration", "quality-gates", "pre-commit-hooks", "gitops"]
+word_count = 1763
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Collaborative Development - Prismatic Platform"
 +++
 
 ## Definition

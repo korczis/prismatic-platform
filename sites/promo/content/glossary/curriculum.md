@@ -27,6 +27,12 @@ testing_scenarios = ["learning-path-progression-test", "prerequisite-validation"
 keywords = ["curriculum", "learning path", "training", "education", "skill development", "knowledge transfer", "competency framework", "progressive learning", "mentorship"]
 tags = ["glossary", "education", "training", "learning-path", "skill-development", "mentorship"]
 related_terms = ["learning-path", "learning-resource", "mentorship", "elixir-otp-training", "certification-programs", "workshop-facilitation", "office-hours", "progressive-disclosure", "documentation", "knowledge-graph"]
+word_count = 1665
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Curriculum - Prismatic Platform"
 +++
 
 ## Definition

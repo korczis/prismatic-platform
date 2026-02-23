@@ -23,6 +23,14 @@ estimated_reading_time = "14 minutes"
 related_apps = ["prismatic_storage_core", "prismatic_storage_ecto", "prismatic_storage_ets", "prismatic_storage_meilisearch"]
 related_architectures = ["multi-store consistency", "write-through caching", "CQRS read projections"]
 theoretical_foundation = "CAP theorem (Brewer, 2000), CRDTs (Shapiro et al., 2011)"
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1524
+date_modified = "2026-02-23"
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Eventual Consistency - Prismatic Platform"
 +++
 
 ## Definition

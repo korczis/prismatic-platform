@@ -10,6 +10,16 @@ icon = "ollama"
 color = "gray"
 status = "active"
 reading_time = "8 min"
+author = "Tomas Korcak (korczis)"
+word_count = 809
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Ollama", "Local", "technologies", "ai ml", "Prismatic Platform", "OpenAI", "HTTP", "CUDA"]
+tags = ["technologies", "ai-ml", "ollama", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "Ollama - Prismatic Platform"
 +++
 
 ## Overview

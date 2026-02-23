@@ -10,6 +10,17 @@ has_api = true
 url = "https://sslmate.com/certspotter/"
 rate_limit = "Free: 100 queries/hr; Paid: 1000 queries/hr"
 capabilities = ["CT Log Monitoring", "Certificate Discovery", "Subdomain Enumeration", "Unauthorized Certificate Detection", "Certificate Expiry Alerts", "Wildcard Certificate Tracking", "Issuance Notifications", "Historical Certificate Data"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 877
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["SSLMate", "Cert", "Spotter", "Certificate", "Transparency", "osint", "global", "Prismatic Platform", "Cert Spotter", "High"]
+tags = ["osint", "global", "sslmate-cert-spotter", "prismatic"]
+quality_score = 75
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "SSLMate Cert Spotter - Prismatic Platform"
 +++
 
 ## Overview

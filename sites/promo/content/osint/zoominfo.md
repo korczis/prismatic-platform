@@ -10,6 +10,17 @@ has_api = true
 url = "https://www.zoominfo.com"
 rate_limit = "Rate limits vary by contract tier"
 capabilities = ["Company Lookup", "Contact Search", "Organizational Charts", "Technology Profiling", "Intent Data", "Scoops (News/Events)", "Revenue Intelligence"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 703
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ZoomInfo", "Enterprise", "osint", "global", "Prismatic Platform", "Czech", "Crunchbase", "ARES", "Shodan"]
+tags = ["osint", "global", "zoominfo", "prismatic"]
+quality_score = 65
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "ZoomInfo - Prismatic Platform"
 +++
 
 ## Overview

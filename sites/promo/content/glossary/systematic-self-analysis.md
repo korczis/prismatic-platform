@@ -21,6 +21,11 @@ acronyms = ["SSA = Systematic Self-Analysis", "QDP = Quality Debt Point", "QFG =
 platforms = ["Prismatic Platform", "BEAM/OTP", "Elixir Ecosystem"]
 use_cases = ["Platform quality monitoring", "Autonomous evolution triggering", "Regression detection", "Architecture health assessment", "Technical debt quantification"]
 key_metrics = ["Quality score (0-100)", "QDP count", "Domain compliance (13/13)", "Evolution fitness (0.0-1.0)", "Warning count"]
+word_count = 1760
+date_modified = "2026-02-23"
+keywords = ["Systematic", "Self-Analysis", "glossary", "architecture", "Prismatic Platform", "BEAM"]
+image = "/images/sections/glossary.png"
+image_alt = "Systematic Self-Analysis - Prismatic Platform"
 +++
 
 ## Definition

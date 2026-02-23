@@ -21,6 +21,15 @@ industry_standard = "OpenTelemetry, Prometheus, Grafana"
 first_introduced = "Gen 1"
 last_updated = "2026-02-22"
 tags = ["observability", "telemetry", "monitoring", "metrics", "logging", "tracing", "quality", "operations"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1671
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Observability", "Ability", "glossary", "quality", "Prismatic Platform", "Missing", "BEAM", "Platform"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Observability - Prismatic Platform"
 +++
 
 ## Definition

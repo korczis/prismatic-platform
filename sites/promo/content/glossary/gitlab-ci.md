@@ -25,6 +25,16 @@ milestones_tracked = 20
 issues_tracked = "102+"
 forbidden_yaml_patterns = ["literal-block", "folded-block", "heredoc"]
 see_also = ["quality-gates", "clean-run", "pre-commit-hooks", "docker", "fly-io", "credo", "dialyzer"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1545
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["GitLab", "CICD", "Continuous", "glossary", "architecture", "Prismatic Platform", "YAML", "Platform"]
+tags = ["glossary", "architecture", "gitlab-ci-cd", "prismatic"]
+quality_score = 90
+image = "/images/sections/glossary.png"
+image_alt = "GitLab CI/CD - Prismatic Platform"
 +++
 
 ## Definition and Overview

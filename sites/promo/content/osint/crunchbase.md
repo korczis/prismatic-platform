@@ -13,6 +13,17 @@ has_api = true
 url = "https://www.crunchbase.com"
 rate_limit = "Basic: limited, Pro: $49/mo, Enterprise: custom"
 capabilities = ["Company Profiles", "Funding Rounds", "Acquisition Tracking", "People Search", "Industry Analysis", "Investment Chains"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1585
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Crunchbase", "Business", "osint", "global", "Prismatic Platform", "Basic", "Companies"]
+tags = ["osint", "global", "crunchbase", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Crunchbase - Prismatic Platform"
 +++
 
 ## Overview

@@ -15,6 +15,15 @@ content_version = "1.0.0"
 last_enhanced = "2026-02-01"
 word_count = 137
 quality_score = 31
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["source-archive-specialist", "Source", "Archive", "Specialist", "agents", "agent", "Prismatic Platform", "Tier", "Source Archive"]
+tags = ["agents", "agent", "source-archive-specialist", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "source-archive-specialist - Prismatic Platform"
 +++
 
 ## Overview

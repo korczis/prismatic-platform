@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "pattern-lookup-specialist"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1174
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["pattern", "lookup", "library", "access", "commands", "Framework", "Prismatic Platform", "GARDEN", "Patterns"]
+tags = ["commands", "framework", "pattern", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/pattern - Prismatic Platform"
 +++
 
 ## Overview

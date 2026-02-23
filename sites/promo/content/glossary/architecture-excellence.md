@@ -26,6 +26,12 @@ testing_scenarios = ["quality-score-validation", "fitness-function-execution", "
 keywords = ["architecture excellence", "quality score", "fitness functions", "architectural quality", "zero compromise", "continuous validation"]
 tags = ["glossary", "architecture", "quality", "excellence", "fitness-functions", "governance"]
 related_terms = ["quality-gates", "clean-run", "fitness-score", "credo", "dialyzer", "quality-dna", "quality-floor-guardian", "no-mercy-no-doubts"]
+word_count = 1969
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Architecture Excellence - Prismatic Platform"
 +++
 
 ## Definition

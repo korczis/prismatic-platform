@@ -23,6 +23,16 @@ authorization = "RBAC"
 rate_limiting = "Token Bucket per Client"
 content_type = "application/json"
 versioning_strategy = "URL Path (/api/v1/)"
+reading_time = "7 min"
+word_count = 1301
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["REST", "API", "Representational", "State", "Transfer", "HTTP", "URLs", "glossary", "technology", "Prismatic Platform"]
+tags = ["glossary", "technology", "rest-api", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "REST API - Prismatic Platform"
 +++
 
 ## Definition

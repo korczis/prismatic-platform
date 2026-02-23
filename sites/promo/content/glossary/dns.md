@@ -31,6 +31,10 @@ implementation_status = "production"
 stability_level = "stable"
 keywords = ["DNS", "Domain Name System", "name resolution", "DNS records", "DNS security", "zone transfer", "subdomain enumeration", "DNSSEC", "DNS over HTTPS", "recursive resolver", "authoritative nameserver", "root server", "TLD"]
 external_resources = ["https://datatracker.ietf.org/doc/html/rfc1035", "https://www.cloudflare.com/learning/dns/what-is-dns/", "https://hexdocs.pm/dns_cluster/readme.html"]
+word_count = 2777
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "DNS (Domain Name System) - Prismatic Platform"
 +++
 
 ## Overview

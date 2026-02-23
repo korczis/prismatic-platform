@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "aiad-hot-reload-coordinator"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1217
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["reload", "Hot-reload", "AIAD", "commands", "Infrastructure", "Prismatic Platform", "Step"]
+tags = ["commands", "infrastructure", "reload", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/reload - Prismatic Platform"
 +++
 
 ## Overview

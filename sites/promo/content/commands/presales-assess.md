@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "technical-assessor"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1169
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["presales-assess", "Technical", "commands", "Presales", "Prismatic Platform", "Assessment", "Phase"]
+tags = ["commands", "presales", "presales-assess", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/presales-assess - Prismatic Platform"
 +++
 
 ## Overview

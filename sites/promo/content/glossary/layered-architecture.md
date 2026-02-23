@@ -21,6 +21,11 @@ version = "2.0.0"
 platform_relevance = "critical"
 elixir_version = "1.19+"
 otp_version = "27+"
+word_count = 1780
+date_modified = "2026-02-23"
+keywords = ["Layered", "Architecture", "glossary", "Prismatic Platform", "Layer", "Elixir", "Applications"]
+image = "/images/sections/glossary.png"
+image_alt = "Layered Architecture - Prismatic Platform"
 +++
 
 ## Definition

@@ -9,6 +9,17 @@ duration = "70 min"
 prerequisites = ["agent-orchestration", "nabla-infinity-guide"]
 glossary_terms = ["color-teams", "nabla-infinity", "trinity-gate", "aiad", "no-mercy", "no-doubts"]
 technologies = ["elixir", "otp"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 996
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Color", "Team", "Security", "Operations", "Understanding", "academy", "advanced", "Prismatic Platform", "Blue", "Black"]
+tags = ["academy", "advanced", "color-team-security-operations", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "capabilities", "technologies"]
+image = "/images/sections/academy.png"
+image_alt = "Color Team Security Operations - Prismatic Platform"
 +++
 
 ## Overview

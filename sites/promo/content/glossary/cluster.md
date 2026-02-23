@@ -5,6 +5,17 @@ weight = 12
 category = "infrastructure"
 description = "Distributed Erlang cluster enabling transparent process communication and fault tolerance across multiple nodes."
 related_terms = ["beam", "distributed-system", "fly-io", "process-isolation", "consensus-algorithm", "pubsub", "cluster"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1650
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Cluster", "Distributed", "Erlang", "glossary", "infrastructure", "Prismatic Platform", "Horde", "BEAM", "Node"]
+tags = ["glossary", "infrastructure", "cluster", "prismatic"]
+quality_score = 87
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Cluster - Prismatic Platform"
 +++
 
 ## Definition

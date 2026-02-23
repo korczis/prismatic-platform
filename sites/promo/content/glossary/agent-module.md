@@ -5,6 +5,17 @@ weight = 12
 category = "technology"
 description = "Elixir module for simple state management around a process"
 related_terms = ["genserver", "otp", "ets", "process-isolation", "beam", "supervision-tree"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1147
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Agent", "Module", "Elixir", "glossary", "technology", "Prismatic Platform", "Agents", "GenServer"]
+tags = ["glossary", "technology", "agent-module", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Agent Module - Prismatic Platform"
 +++
 
 ## Definition and Overview

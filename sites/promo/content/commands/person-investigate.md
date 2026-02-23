@@ -9,6 +9,17 @@ authority = "L3"
 agent = "czech-registry-person-investigator"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1266
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["person-investigate", "Czech", "Registry", "ARCHER", "SUPREME", "commands", "Intelligence", "Prismatic Platform", "Phase"]
+tags = ["commands", "intelligence", "person-investigate", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/person-investigate - Prismatic Platform"
 +++
 
 ## Overview

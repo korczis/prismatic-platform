@@ -8,6 +8,17 @@ description = "Business and financial OSINT adapters - company data, sanctions, 
 category = "OSINT"
 files = "310"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1045
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "OSINT", "Business", "apps", "Prismatic Platform", "PrismaticOsintBusiness", "Sanctions", "Multi", "Czech", "Corporate"]
+tags = ["apps", "osint", "prismatic-osint-business", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic OSINT Business - Prismatic Platform"
 +++
 
 ## Overview

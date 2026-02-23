@@ -22,6 +22,17 @@ pipeline_model = "Broadway stream processing"
 prismatic_module = "PrismaticResolution"
 false_positive_impact = "Incorrectly merged entities"
 false_negative_impact = "Missed entity connections"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1234
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Entity", "Resolution", "Intelligence", "glossary", "Prismatic Platform", "High", "Graph", "Name"]
+tags = ["glossary", "intelligence", "entity-resolution", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Entity Resolution - Prismatic Platform"
 +++
 
 ## Definition

@@ -12,6 +12,14 @@ difficulty = "intermediate"
 tags = ["meilisearch", "full-text-search", "typo-tolerance", "faceted-search", "real-time-indexing", "search-relevance"]
 related_articles = ["postgresql-kuzudb", "storage-adapters", "telemetry", "phoenix-liveview"]
 maturity = "production"
+author = "Tomas Korcak (korczis)"
+word_count = 1388
+date_modified = "2026-02-23"
+keywords = ["Meilisearch", "Full-text", "architecture", "Prismatic Platform", "PostgreSQL", "Elasticsearch", "Search"]
+quality_score = 80
+see_also = ["capabilities", "technologies", "glossary"]
+image = "/images/sections/architecture.png"
+image_alt = "Meilisearch - Prismatic Platform"
 +++
 
 ## Overview

@@ -31,6 +31,11 @@ importance = "foundational"
 elixir_version = "1.19+"
 otp_version = "27+"
 tldr = "Technical vocabulary is the curated, enforced set of terms and naming conventions that ensure unambiguous communication across code, documentation, APIs, and operational procedures in a platform with 115 applications and 530+ agents."
+word_count = 1639
+date_modified = "2026-02-23"
+keywords = ["Technical", "Vocabulary", "glossary", "core", "Prismatic Platform", "Domain"]
+image = "/images/sections/glossary.png"
+image_alt = "Technical Vocabulary - Prismatic Platform"
 +++
 
 ## Definition

@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "quickstart-generator"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1091
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["quickstart", "Project", "commands", "Development", "Prismatic Platform", "Generated", "Phase", "AIAD", "LiveView"]
+tags = ["commands", "development", "quickstart", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/quickstart - Prismatic Platform"
 +++
 
 ## Overview

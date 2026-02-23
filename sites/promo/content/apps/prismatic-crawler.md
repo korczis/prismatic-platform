@@ -9,6 +9,17 @@ category = "Intelligence"
 files = "410"
 status = "Production"
 port = "N/A"
+author = "Tomas Korcak (korczis)"
+reading_time = "3 min"
+word_count = 627
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Crawler", "crawling", "infrastructure", "limiting", "politeness", "extraction", "apps", "Intelligence", "Prismatic Platform"]
+tags = ["apps", "intelligence", "prismatic-crawler", "prismatic"]
+quality_score = 70
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Crawler - Prismatic Platform"
 +++
 
 ## Overview

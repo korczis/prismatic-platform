@@ -12,6 +12,14 @@ status = "active"
 reading_time = "9 min"
 keywords = ["PostgreSQL database platform", "JSONB column indexing", "TimescaleDB time-series data", "Ecto PostgreSQL integration", "relational database ACID", "PostgreSQL full-text search", "pgvector AI embeddings", "enterprise database reliability"]
 tags = ["postgresql", "database", "sql", "persistence"]
+author = "Tomas Korcak (korczis)"
+word_count = 1080
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "PostgreSQL - Prismatic Platform"
 +++
 
 ## Overview

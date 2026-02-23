@@ -8,6 +8,17 @@ description = "Alert suppression, noise reduction, and false positive management
 category = "Operations"
 files = "95"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1300
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Suppression", "Alert", "apps", "Operations", "Prismatic Platform", "During"]
+tags = ["apps", "operations", "prismatic-suppression", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Suppression - Prismatic Platform"
 +++
 
 ## Overview

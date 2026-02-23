@@ -17,6 +17,12 @@ platform_relevance = "critical"
 elixir_version = "1.19+"
 otp_version = "27+"
 last_updated = "2026-02-22"
+word_count = 1994
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Multi-Agent Systems - Prismatic Platform"
 +++
 
 ## Definition

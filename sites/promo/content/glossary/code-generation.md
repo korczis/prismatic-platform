@@ -26,6 +26,12 @@ testing_scenarios = ["generated code compilation", "generated code correctness",
 keywords = ["code generation", "metaprogramming", "macros", "AST", "scaffolding", "templates", "Mix generator", "schema-driven", "boilerplate elimination", "automation"]
 tags = ["glossary", "software-engineering", "metaprogramming", "automation", "elixir", "code-quality"]
 related_terms = ["macro", "compilation", "ast", "mix-task", "code-quality", "code-example", "protocol", "behaviour", "typespec", "static-analysis"]
+word_count = 1635
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Code Generation - Prismatic Platform"
 +++
 
 ## Definition

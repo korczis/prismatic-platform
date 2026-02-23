@@ -31,6 +31,8 @@ integration_patterns = ["multi-agent", "epistemic-reasoning", "blackboard-collab
 compliance_frameworks = ["healthcare", "finance", "defense", "education", "legal"]
 tags = ["applications", "ai-blueprints", "production-ready", "domain-expertise", "multi-agent", "compliance"]
 see_also = ["agents", "architecture", "apps", "osint", "developers", "capabilities"]
+date_modified = "2026-02-23"
+keywords = ["Real-World", "Applications", "production-ready", "application", "blueprints", "across", "industry", "domains", "Prismatic Platform", "Advanced"]
 +++
 
 ## Perex

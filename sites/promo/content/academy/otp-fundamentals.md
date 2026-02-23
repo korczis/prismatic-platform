@@ -9,6 +9,17 @@ duration = "55 min"
 prerequisites = ["getting-started"]
 glossary_terms = ["aiad", "no-mercy", "no-doubts", "quality-dna"]
 technologies = ["elixir", "otp", "genserver", "erlang-otp"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1152
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["OTP", "Design", "Patterns", "Prismatic", "GenServer", "Supervisor", "Application", "academy", "beginner", "Prismatic Platform"]
+tags = ["academy", "beginner", "otp-design-patterns-for-prismatic", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "capabilities", "technologies"]
+image = "/images/sections/academy.png"
+image_alt = "OTP Design Patterns for Prismatic - Prismatic Platform"
 +++
 
 ## Overview

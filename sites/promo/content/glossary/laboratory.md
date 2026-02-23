@@ -26,6 +26,12 @@ testing_scenarios = ["experiment lifecycle management", "resource isolation vali
 keywords = ["laboratory", "labs", "experimentation", "sandbox", "hypothesis testing", "simulation", "interactive", "validation", "pre-production"]
 tags = ["glossary", "infrastructure", "experimentation", "labs", "development", "sandbox", "validation"]
 related_terms = ["proof-of-concept", "simulation", "property-based-testing", "chaos-engineering", "sandbox", "feature-flag", "liveview", "phoenix", "telemetry", "observability", "monitoring", "quality-gate", "formal-verification", "agent", "circuit-breaker", "fault-tolerance"]
+word_count = 1689
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Laboratory - Prismatic Platform"
 +++
 
 ## Definition

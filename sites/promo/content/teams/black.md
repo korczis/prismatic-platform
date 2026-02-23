@@ -8,6 +8,17 @@ commander = "black-theorist-commander"
 role = "Theoretical Threat Modeling"
 isolated = true
 description = "Theoretical threat modeling, abstract risk assessment (ISOLATED)"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1462
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Black", "Team", "Theoretical", "ISOLATED", "teams", "Prismatic Platform", "Black Team", "Purple Team", "FULL", "Every"]
+tags = ["teams", "black-team", "prismatic"]
+quality_score = 80
+see_also = ["agents", "capabilities", "architecture"]
+image = "/images/sections/teams.png"
+image_alt = "Black Team - Prismatic Platform"
 +++
 
 ## Overview

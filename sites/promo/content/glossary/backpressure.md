@@ -5,6 +5,17 @@ weight = 30
 category = "pattern"
 description = "Flow control mechanism where consumers signal producers to slow down when overwhelmed, preventing buffer overflow and memory exhaustion in data pipelines."
 related_terms = ["genstage", "broadway", "otp", "seadf", "stream-processing", "data-pipeline", "circuit-breaker", "fault-tolerance", "supervisor", "observability"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1252
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Backpressure", "Flow", "glossary", "pattern", "Prismatic Platform", "GenStage", "Broadway", "Manual"]
+tags = ["glossary", "pattern", "backpressure", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Backpressure - Prismatic Platform"
 +++
 
 ## Definition

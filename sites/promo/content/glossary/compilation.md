@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["zero-warning compilation verification", "incremental compilation correctness", "cross-dependency compilation order", "umbrella application compilation", "release compilation with consolidation"]
 keywords = ["compilation", "compiler", "BEAM bytecode", "Elixir compilation", "mix compile", "warnings-as-errors", "static analysis", "AST"]
 related_terms = ["beam-vm", "ast", "static-analysis", "dialyzer", "credo", "zero-warning-policy", "quality-gate", "clean-run", "typespec", "release"]
+word_count = 1658
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Compilation - Prismatic Platform"
 +++
 
 ## Definition

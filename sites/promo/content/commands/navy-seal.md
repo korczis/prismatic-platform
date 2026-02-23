@@ -9,6 +9,17 @@ authority = "L3"
 agent = "navy-seal-operator"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1224
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["navy-seal", "Deep-dive", "commands", "Intelligence", "Prismatic Platform", "PrismaticIntelligence", "Phase", "NavySeal"]
+tags = ["commands", "intelligence", "navy-seal", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/navy-seal - Prismatic Platform"
 +++
 
 ## Overview

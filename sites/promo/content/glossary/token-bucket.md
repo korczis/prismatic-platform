@@ -21,6 +21,11 @@ enforcement_level = "mandatory"
 version = "2.0.0"
 date_created = "2025-04-12"
 date_updated = "2026-02-22"
+word_count = 866
+date_modified = "2026-02-23"
+keywords = ["Token", "Bucket", "Prismatic", "Platform", "glossary", "infrastructure", "Prismatic Platform", "OSINT"]
+image = "/images/sections/glossary.png"
+image_alt = "Token Bucket - Prismatic Platform"
 +++
 
 ## Definition

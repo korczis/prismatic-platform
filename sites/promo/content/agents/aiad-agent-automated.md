@@ -17,6 +17,13 @@ word_count = 2050
 quality_score = 95
 keywords = ["dependency management", "vulnerability detection", "automated scanning", "hex packages", "CVE correlation", "umbrella dependencies"]
 tags = ["prismatic", "agent", "critical-automation", "dependency-management", "security"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "AIAD Agent: automated - Prismatic Platform"
 +++
 
 ## Overview

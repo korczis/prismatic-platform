@@ -8,6 +8,17 @@ description = "AI-powered development acceleration with automatic API and test g
 category = "DevOps"
 files = "85"
 status = "Development"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1284
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Tidewave", "AI-powered", "apps", "DevOps", "Prismatic Platform", "OpenAPI", "Generated"]
+tags = ["apps", "devops", "prismatic-tidewave", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Tidewave - Prismatic Platform"
 +++
 
 ## Overview

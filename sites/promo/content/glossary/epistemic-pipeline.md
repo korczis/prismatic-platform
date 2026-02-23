@@ -8,6 +8,16 @@ description = "16-level processing pipeline from raw data (L0) through Meta and 
 related_terms = ["nabla-infinity", "trinity-gate", "consciousness-traits", "three-nl", "provenance-mandatory", "confidence-threshold", "belief-graph", "qeve", "signal-plurality", "contradiction-preservation", "time-decay", "confidence-scoring", "formal-verification", "monte-carlo-verification", "property-based-testing", "entity-resolution", "cherry-picking", "quality-gates", "seadf", "audit-trail", "agent", "color-teams", "nm-nd"]
 date_created = "2026-01-15"
 date_updated = "2026-02-14"
+author = "Tomas Korcak (korczis)"
+reading_time = "16 min"
+word_count = 3267
+date_modified = "2026-02-23"
+keywords = ["Epistemic", "Pipeline", "16-level", "Meta", "Consciousness", "glossary", "Prismatic Platform", "Trinity Gate", "NABLA"]
+tags = ["glossary", "epistemic", "epistemic-pipeline", "prismatic"]
+quality_score = 97
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Epistemic Pipeline - Prismatic Platform"
 +++
 
 ## Definition

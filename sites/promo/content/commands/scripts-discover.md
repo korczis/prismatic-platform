@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "scripts-infrastructure-supreme"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1137
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["scripts-discover", "AI-powered", "commands", "Infrastructure", "Prismatic Platform", "Phase", "Script", "Show"]
+tags = ["commands", "infrastructure", "scripts-discover", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/scripts-discover - Prismatic Platform"
 +++
 
 ## Overview

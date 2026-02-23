@@ -10,6 +10,17 @@ has_api = true
 url = "https://intelx.io"
 rate_limit = "10 req/day (free), 10000 req/day (professional), unlimited (enterprise)"
 capabilities = ["Leak Search", "Dark Web Archive", "Paste Search", "Domain Intelligence", "Email Search", "Phone Search", "Bitcoin Address Search", "IBAN Search", "Historical Data", "Phonebook API"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1156
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Intelligence", "Search", "osint", "global", "Prismatic Platform", "Description", "Email", "Indefinite"]
+tags = ["osint", "global", "intelligence-x", "prismatic"]
+quality_score = 75
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Intelligence X - Prismatic Platform"
 +++
 
 ## Overview

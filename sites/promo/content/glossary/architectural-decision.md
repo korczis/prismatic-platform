@@ -26,6 +26,12 @@ testing_scenarios = ["ADR completeness validation", "decision consistency checki
 keywords = ["ADR", "architectural decision", "decision record", "trade-off", "quality attributes", "design rationale", "architecture governance"]
 tags = ["glossary", "architecture", "governance", "decision-making"]
 related_terms = ["domain-driven-design", "architectural-pattern", "software-architecture", "architectural-thinking", "bounded-context", "system-design-principle", "architectural-insights", "quality-attribute"]
+word_count = 1638
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Architectural Decision - Prismatic Platform"
 +++
 
 ## Definition

@@ -9,6 +9,17 @@ authority = "L3"
 agent = "perimeter-scanner"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1309
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["perimeter-easm", "Advanced", "EASM", "commands", "Perimeter", "Prismatic Platform", "Phase"]
+tags = ["commands", "perimeter", "perimeter-easm", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/perimeter-easm - Prismatic Platform"
 +++
 
 ## Overview

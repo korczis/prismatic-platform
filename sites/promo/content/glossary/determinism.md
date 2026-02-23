@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["state-machine-transition-determinism", "concurrent-message-ordering", "serialization-roundtrip-identity", "property-based-invariant-verification"]
 keywords = ["determinism", "deterministic", "reproducibility", "referential transparency", "idempotent", "pure functions", "predictable behavior", "formal methods"]
 related_terms = ["pure-function", "immutability", "state-machine", "formal-verification", "idempotency", "property-based-testing", "concurrency", "pattern-matching", "fault-tolerance", "genserver"]
+word_count = 1840
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Determinism - Prismatic Platform"
 +++
 
 ## Definition

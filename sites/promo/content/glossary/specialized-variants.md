@@ -17,6 +17,11 @@ see_also = ["adapter-pattern", "behaviour-pattern", "protocol", "composability"]
 key_takeaway = "Specialized variants enable a platform to maintain a single coherent architecture while adapting behavior to diverse domains -- storage backends, agent types, security models, and UI patterns all emerge as specializations of shared abstractions"
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
+word_count = 1227
+date_modified = "2026-02-23"
+keywords = ["Specialized", "Variants", "Domain-specific", "Prismatic", "Platforms", "115-app", "glossary", "architecture", "Prismatic Platform", "Elixir"]
+image = "/images/sections/glossary.png"
+image_alt = "Specialized Variants - Prismatic Platform"
 +++
 
 ## Definition

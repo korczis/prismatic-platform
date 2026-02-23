@@ -26,6 +26,12 @@ testing_scenarios = ["error propagation verification", "supervisor restart under
 keywords = ["error handling", "fault tolerance", "let it crash", "supervision", "circuit breaker", "retry", "exponential backoff", "tagged tuples", "with clause"]
 tags = ["glossary", "core", "error-handling", "fault-tolerance", "elixir", "otp", "resilience"]
 related_terms = ["fault-tolerance", "let-it-crash", "supervisor", "circuit-breaker", "retry-pattern", "exponential-backoff", "supervision-tree", "pattern-matching", "genserver", "beam", "observability", "telemetry"]
+word_count = 1594
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Error Handling - Prismatic Platform"
 +++
 
 ## Definition

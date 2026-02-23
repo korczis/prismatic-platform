@@ -9,6 +9,17 @@ authority = "COSMIC+"
 agent = "archer-supreme"
 status = "Experimental"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1248
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["auto-pro", "Steroids", "commands", "Orchestration", "Prismatic Platform", "COSMIC", "Phase", "MENDEL", "Cross"]
+tags = ["commands", "orchestration", "auto-pro", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/auto-pro - Prismatic Platform"
 +++
 
 ## Overview

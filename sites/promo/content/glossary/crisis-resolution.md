@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["full_resolution_lifecycle", "root_cause_identification", "recovery_validation", "regression_test_generation", "authority_revocation", "post_mortem_report"]
 keywords = ["crisis resolution", "root cause analysis", "post-mortem", "recovery orchestration", "regression prevention", "blameless review", "incident timeline", "corrective action", "system recovery", "resilience improvement"]
 related_terms = ["crisis-intervention", "incident-response", "self-healing", "disaster-recovery", "archer-supreme", "fault-tolerance", "circuit-breaker", "quality-floor-guardian", "autoevolve", "autoheal"]
+word_count = 1579
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Crisis Resolution - Prismatic Platform"
 +++
 
 ## Definition

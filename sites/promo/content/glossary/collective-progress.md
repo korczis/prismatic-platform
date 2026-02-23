@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["contribution-aggregation", "progress-measurement", "evolution-tracking", "quality-regression-prevention"]
 keywords = ["collective progress", "community advancement", "distributed improvement", "compound growth", "emergent evolution", "open source momentum", "platform maturity"]
 related_terms = ["community-contributions", "community-engagement", "community-impact", "collaborative-development", "open-source", "continuous-evolution", "quality-dna", "autoevolve", "generation-evolution", "ecosystem-expansion"]
+word_count = 1894
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Collective Progress - Prismatic Platform"
 +++
 
 ## Definition

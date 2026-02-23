@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "gitlab-auto-sync-orchestrator"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1115
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["gitlab-auto-sync", "Automatic", "GitLab", "AIAD", "commands", "Prismatic Platform", "Sync"]
+tags = ["commands", "gitlab", "gitlab-auto-sync", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/gitlab-auto-sync - Prismatic Platform"
 +++
 
 ## Overview

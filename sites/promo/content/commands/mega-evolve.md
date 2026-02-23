@@ -9,6 +9,17 @@ authority = "SUPREME"
 agent = "evolution-orchestrator"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1289
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["mega-evolve", "Unified", "commands", "Evolution", "Prismatic Platform", "Phase", "Flag", "String"]
+tags = ["commands", "evolution", "mega-evolve", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/mega-evolve - Prismatic Platform"
 +++
 
 ## Overview

@@ -22,6 +22,14 @@ current_level = "OPTIMAL"
 quality_domains_count = 13
 risk_patterns_tracked = ["length_gt_zero", "process_sleep", "missing_spec", "unsafe_map_access", "high_risk_file_modification"]
 enforcement_level = "P0"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1306
+date_modified = "2026-02-23"
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Quality Floor Guardian - Prismatic Platform"
 +++
 
 ## Definition and Overview

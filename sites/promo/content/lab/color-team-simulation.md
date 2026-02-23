@@ -9,6 +9,17 @@ difficulty = "advanced"
 glossary_terms = ["color-teams", "red-team", "blue-team", "purple-team", "trinity-gate", "nabla-infinity", "gray-team", "white-team", "black-team", "signal-plurality", "contradiction-preservation", "epistemic-pipeline"]
 related_lab = ["epistemic-framework", "drift-detection", "formal-verification", "agent-prototyping", "multi-agent-coordination"]
 technologies = ["elixir", "otp", "ets", "postgresql", "lean4"]
+author = "Tomas Korcak (korczis)"
+reading_time = "21 min"
+word_count = 4203
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Adversarial-Defensive", "Synthesis", "Cycles", "Simulating", "Blue", "Purple", "lab", "security research", "Prismatic Platform", "Red Team"]
+tags = ["lab", "security-research", "adversarial-defensive-synthesis-cycles", "prismatic"]
+quality_score = 100
+see_also = ["technologies", "capabilities", "agents"]
+image = "/images/sections/lab.png"
+image_alt = "Adversarial-Defensive Synthesis Cycles - Prismatic Platform"
 +++
 
 ## Hypothesis

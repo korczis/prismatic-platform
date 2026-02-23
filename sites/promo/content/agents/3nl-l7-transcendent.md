@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 1900
 quality_score = 92
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["3nl-l7-transcendent", "Transcendent", "18-level", "21-axiom", "7-layer", "Trinity", "Gate", "agents", "agent", "Prismatic Platform"]
+tags = ["agents", "agent", "3nl-l7-transcendent", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "3nl-l7-transcendent - Prismatic Platform"
 +++
 
 ## Overview

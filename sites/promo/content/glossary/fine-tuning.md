@@ -5,6 +5,17 @@ weight = 33
 category = "technology"
 description = "Specializing a pre-trained AI model on domain-specific data"
 related_terms = ["ollama", "vector-database", "data-pipeline", "quality-gates", "telemetry", "knowledge-graph"]
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1804
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Fine-Tuning", "Specializing", "glossary", "technology", "Prismatic Platform", "LoRA", "Fine", "Quality"]
+tags = ["glossary", "technology", "fine-tuning", "prismatic"]
+quality_score = 87
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Fine-Tuning - Prismatic Platform"
 +++
 
 ## Definition & Overview

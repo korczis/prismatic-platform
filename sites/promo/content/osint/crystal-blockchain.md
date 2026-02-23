@@ -10,6 +10,17 @@ has_api = true
 url = "https://crystalblockchain.com"
 rate_limit = "Plan-dependent enterprise contracts"
 capabilities = ["Transaction Tracing", "Wallet Analysis", "Risk Scoring", "AML Compliance", "Cluster Analysis", "Cross-Chain Tracking", "Visual Graph Explorer", "Real-Time Monitoring"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1456
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Crystal", "Blockchain", "osint", "global", "Prismatic Platform", "Chainalysis", "Elliptic", "Enterprise"]
+tags = ["osint", "global", "crystal-blockchain", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Crystal Blockchain - Prismatic Platform"
 +++
 
 ## Overview

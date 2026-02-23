@@ -25,6 +25,9 @@ keywords = ["philosophical framework", "epistemic rigor", "engineering philosoph
 learning_path = ["doctrine", "nabla-infinity", "trinity-gate", "no-mercy-no-doubts", "philosophical-concepts"]
 code_examples = true
 version = "1.0.0"
+date_modified = "2026-02-23"
+image = "/images/sections/glossary.png"
+image_alt = "Philosophical Concepts - Prismatic Platform"
 +++
 
 ## Definition

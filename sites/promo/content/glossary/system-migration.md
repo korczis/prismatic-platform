@@ -20,6 +20,13 @@ platform_relevance = "critical"
 elixir_version = "1.19+"
 otp_version = "27+"
 tldr = "System migration encompasses strategies and patterns for safely evolving database schemas, transforming data, and upgrading system components in distributed Elixir/OTP platforms without service interruption."
+word_count = 1402
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["System", "Migration", "Comprehensive", "ElixirOTP", "glossary", "architecture", "Prismatic Platform", "Ecto"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "System Migration - Prismatic Platform"
 +++
 
 ## Definition

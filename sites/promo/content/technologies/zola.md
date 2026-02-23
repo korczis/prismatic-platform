@@ -10,6 +10,16 @@ icon = "zola"
 color = "teal"
 status = "active"
 reading_time = "8 min"
+author = "Tomas Korcak (korczis)"
+word_count = 951
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Zola", "Fast", "Rust", "Sass", "technologies", "tools", "Prismatic Platform", "Markdown", "Built", "TOML"]
+tags = ["technologies", "tools", "zola", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "Zola - Prismatic Platform"
 +++
 
 ## Overview

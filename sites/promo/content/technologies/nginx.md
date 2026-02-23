@@ -10,6 +10,16 @@ icon = "nginx"
 color = "green"
 status = "active"
 reading_time = "9 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1202
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Nginx", "High-performance", "HTTP", "technologies", "infrastructure", "Prismatic Platform", "Phoenix", "Full", "WebSocket"]
+tags = ["technologies", "infrastructure", "nginx", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "Nginx - Prismatic Platform"
 +++
 
 ## Overview

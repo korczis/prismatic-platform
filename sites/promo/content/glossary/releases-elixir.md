@@ -5,6 +5,17 @@ weight = 50
 category = "technology"
 description = "Self-contained deployment bundles with embedded BEAM runtime"
 related_terms = ["mix", "otp", "docker", "fly-io", "beam", "hot-code-reload"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 980
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Releases", "Elixir", "Self-contained", "BEAM", "glossary", "technology", "Prismatic Platform", "Erlang"]
+tags = ["glossary", "technology", "releases-elixir", "prismatic"]
+quality_score = 72
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Releases (Elixir) - Prismatic Platform"
 +++
 
 ## Definition & Overview

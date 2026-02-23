@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "elixir-core-specialist"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1056
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["prismatic-api-spec", "Generate", "OpenAPI", "commands", "API", "Prismatic Platform", "Elixir", "Prismatic"]
+tags = ["commands", "api", "prismatic-api-spec", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/prismatic-api-spec - Prismatic Platform"
 +++
 
 ## Overview

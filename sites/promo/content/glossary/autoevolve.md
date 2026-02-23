@@ -25,6 +25,14 @@ current_generation = 19
 current_fitness = 0.9995
 total_improvements = 2847
 scanning_modes = ["quick", "status", "mega-evolution"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1420
+date_modified = "2026-02-23"
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "AutoEvolve - Prismatic Platform"
 +++
 
 ## Definition

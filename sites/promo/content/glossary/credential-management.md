@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["credential_rotation_zero_downtime", "expired_credential_rejection", "secret_leak_detection", "environment_variable_resolution", "api_key_hash_verification", "certificate_expiry_alerting"]
 keywords = ["credential management", "secret storage", "API key rotation", "token lifecycle", "certificate management", "environment variables", "key derivation", "vault integration", "zero-trust credentials", "credential auditing"]
 related_terms = ["authentication", "authorization", "encryption", "encryption-at-rest", "security-operations", "jwt", "oauth2", "tls", "api-gateway", "audit-trail"]
+word_count = 1799
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Credential Management - Prismatic Platform"
 +++
 
 ## Definition

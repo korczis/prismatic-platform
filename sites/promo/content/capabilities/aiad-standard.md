@@ -8,6 +8,16 @@ description = "AI-Agent Interface Definition standard governing the specificatio
 category = "specification"
 status = "active"
 reading_time = "13 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1063
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["AIAD", "Standard", "AI-Agent", "Interface", "Definition", "capabilities", "specification", "Prismatic Platform", "Schema", "AIAD Standard"]
+tags = ["capabilities", "specification", "aiad-standard", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "agents", "architecture"]
+image = "/images/sections/capabilities.png"
+image_alt = "AIAD Standard - Prismatic Platform"
 +++
 
 ## Overview

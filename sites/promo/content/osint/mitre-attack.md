@@ -10,6 +10,17 @@ has_api = true
 url = "https://attack.mitre.org"
 rate_limit = "No rate limit, open framework"
 capabilities = ["TTP Mapping", "Adversary Profiling", "Detection Engineering", "Threat Modeling", "Coverage Assessment", "Campaign Tracking"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1314
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["MITRE", "ATTCK", "Knowledge", "TTPs", "osint", "global", "Prismatic Platform", "STIX"]
+tags = ["osint", "global", "mitre-attck", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "MITRE ATT&CK - Prismatic Platform"
 +++
 
 ## Overview

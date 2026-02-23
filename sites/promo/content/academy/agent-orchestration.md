@@ -9,6 +9,17 @@ duration = "60 min"
 prerequisites = ["first-agent", "otp-fundamentals"]
 glossary_terms = ["aiad", "agent", "agent-tier", "agent-registry", "nabla-infinity", "trinity-gate"]
 technologies = ["elixir", "otp", "genserver", "pubsub"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 926
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Multi-Agent", "Orchestration", "Patterns", "Supreme", "academy", "intermediate", "Prismatic Platform", "PubSub", "Step", "Communication"]
+tags = ["academy", "intermediate", "multi-agent-orchestration-patterns", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "capabilities", "technologies"]
+image = "/images/sections/academy.png"
+image_alt = "Multi-Agent Orchestration Patterns - Prismatic Platform"
 +++
 
 ## Overview

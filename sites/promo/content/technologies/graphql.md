@@ -10,6 +10,16 @@ icon = "graphql"
 color = "pink"
 status = "active"
 reading_time = "9 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1251
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["GraphQL", "Query", "APIs", "technologies", "protocol", "Prismatic Platform", "Dataloader"]
+tags = ["technologies", "protocol", "graphql", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "GraphQL - Prismatic Platform"
 +++
 
 ## Overview

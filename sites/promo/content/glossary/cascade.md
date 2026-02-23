@@ -21,6 +21,16 @@ quality_score_after = "100/100 (PERFECT)"
 quality_domains_clean = "13/13"
 enforcement_level = "Pre-commit blocking"
 date_created = "2026-02-22"
+author = "Tomas Korcak (korczis)"
+reading_time = "10 min"
+word_count = 2015
+date_modified = "2026-02-23"
+keywords = ["CASCADE", "Quality", "Debt", "Points", "Prismatic", "Platform", "glossary", "Prismatic Platform", "Dialyzer", "Nuclear Cache"]
+tags = ["glossary", "quality", "cascade", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "CASCADE - Prismatic Platform"
 +++
 
 ## Definition

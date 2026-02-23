@@ -9,6 +9,17 @@ category = "Quality"
 files = "380"
 status = "Production"
 port = "N/A"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1033
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Testing", "Comprehensive", "apps", "Quality", "Prismatic Platform", "Phase", "StreamData", "Contract"]
+tags = ["apps", "quality", "prismatic-testing", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Testing - Prismatic Platform"
 +++
 
 ## Overview

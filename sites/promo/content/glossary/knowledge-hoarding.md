@@ -17,6 +17,12 @@ last_updated = "2026-02-22"
 domain = "organizational-patterns"
 platform_relevance = "high"
 elixir_specific = true
+word_count = 1812
+date_modified = "2026-02-23"
+keywords = ["Knowledge", "Hoarding", "glossary", "anti pattern", "Prismatic Platform", "Documentation", "The Prismatic"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Knowledge Hoarding - Prismatic Platform"
 +++
 
 ## Definition

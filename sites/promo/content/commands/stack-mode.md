@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "stack-conversation-manager"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1126
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["stack-mode", "Stack-based", "commands", "Stack Mode", "Prismatic Platform", "Stack", "Create"]
+tags = ["commands", "stack-mode", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/stack-mode - Prismatic Platform"
 +++
 
 ## Overview

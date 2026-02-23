@@ -30,6 +30,9 @@ storybook_url = "https://components.prismatic-platform.org"
 target_audience = ["frontend_developers", "ui_designers", "full_stack_developers"]
 learning_objectives = ["component integration", "theme customization", "data binding", "event handling"]
 see_also = ["sdk", "plugins", "api"]
+date_modified = "2026-02-23"
+keywords = ["Components", "Library", "Production-ready", "React", "Pre-built", "OSINT", "developers", "Prismatic Platform", "Web Components", "Integration"]
+tags = ["developers", "ui-components-library", "prismatic"]
 +++
 
 # Prismatic UI Components Library

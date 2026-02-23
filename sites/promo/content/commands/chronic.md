@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "chronic-scanner"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 902
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["chronic", "commands", "Documentation", "Prismatic Platform", "Every", "Cross", "Session"]
+tags = ["commands", "documentation", "chronic", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/chronic - Prismatic Platform"
 +++
 
 ## Overview

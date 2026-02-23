@@ -9,6 +9,17 @@ difficulty = "intermediate"
 glossary_terms = ["quality-dna", "aiad", "no-mercy", "no-doubts", "genserver", "otp", "supervision-tree", "ets-table", "session-discipline", "autoevolve", "telemetry", "message-passing", "process-isolation", "let-it-crash"]
 related_lab = ["agent-prototyping", "llm-comparison", "multi-agent-coordination"]
 technologies = ["elixir", "otp", "ets", "genserver"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1061
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Session", "Context", "Persistence", "Testing", "lab", "infrastructure", "Prismatic Platform", "Frames", "GenServer"]
+tags = ["lab", "infrastructure", "session-context-persistence", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "capabilities", "agents"]
+image = "/images/sections/lab.png"
+image_alt = "Session Context Persistence - Prismatic Platform"
 +++
 
 ## Hypothesis

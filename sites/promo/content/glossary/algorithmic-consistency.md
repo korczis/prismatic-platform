@@ -27,6 +27,12 @@ testing_scenarios = ["cross-platform-determinism", "temporal-stability-verificat
 keywords = ["determinism", "reproducibility", "consistency", "idempotency", "formal verification", "property-based testing"]
 tags = ["quality", "determinism", "consistency", "formal-verification", "property-testing", "reproducibility"]
 related_terms = ["formal-verification", "property-based-testing", "idempotency", "determinism", "trinity-gate", "nabla-infinity", "quality-gates", "pure-function"]
+word_count = 1684
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Algorithmic Consistency - Prismatic Platform"
 +++
 
 ## Definition

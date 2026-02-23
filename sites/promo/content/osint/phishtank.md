@@ -10,6 +10,17 @@ has_api = true
 url = "https://phishtank.org"
 rate_limit = "Varies by API key; database download unlimited"
 capabilities = ["Phishing URL Check", "URL Submission", "Community Verification", "Phishing Database Download", "Domain Analysis", "Target Brand Identification", "Trend Analysis"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1114
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["PhishTank", "Community-driven", "Cisco", "Talos", "osint", "global", "Prismatic Platform", "URLs"]
+tags = ["osint", "global", "phishtank", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "PhishTank - Prismatic Platform"
 +++
 
 ## Overview

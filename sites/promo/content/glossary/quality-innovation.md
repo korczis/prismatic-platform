@@ -18,6 +18,11 @@ learning_path = ["quality", "quality-gate", "quality-innovation", "autoevolve", 
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 version = "2.0.0"
+word_count = 1811
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Quality Innovation - Prismatic Platform"
 +++
 
 ## Definition

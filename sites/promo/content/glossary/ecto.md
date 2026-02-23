@@ -5,6 +5,17 @@ weight = 24
 category = "framework"
 description = "Elixir database toolkit providing schema definitions, composable queries, changesets for data validation, and migration management for PostgreSQL and other databases."
 related_terms = ["otp", "supervision-tree", "beam", "adapter-pattern", "postgresql"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 874
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Ecto", "Elixir", "PostgreSQL", "glossary", "framework", "Prismatic Platform", "Repo"]
+tags = ["glossary", "framework", "ecto", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Ecto - Prismatic Platform"
 +++
 
 ## Definition

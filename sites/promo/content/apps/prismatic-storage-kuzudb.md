@@ -8,6 +8,17 @@ description = "KuzuDB graph database adapter for relationship-centric intelligen
 category = "Storage"
 files = "110"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1151
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Storage", "KuzuDB", "apps", "Prismatic Platform", "Cypher", "Graph", "Prismatic Storage"]
+tags = ["apps", "storage", "prismatic-storage-kuzudb", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Storage KuzuDB - Prismatic Platform"
 +++
 
 ## Overview

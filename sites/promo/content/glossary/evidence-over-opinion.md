@@ -26,6 +26,12 @@ testing_scenarios = ["claim validation with evidence", "rejection of unsubstanti
 keywords = ["evidence", "opinion", "epistemic", "verification", "provenance", "truth", "scientific method", "empiricism"]
 tags = ["glossary", "epistemic", "nabla", "doctrine", "evidence", "verification"]
 related_terms = ["nabla-infinity", "provenance-mandatory", "scientific-rigor", "proves-before-claiming", "quality-evidence-truth", "contradiction-preservation", "trinity-gate", "confidence-scoring", "belief-graph", "epistemic-robustness"]
+word_count = 1985
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Evidence Over Opinion - Prismatic Platform"
 +++
 
 ## Definition

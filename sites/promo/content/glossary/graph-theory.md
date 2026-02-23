@@ -17,6 +17,12 @@ related_terms = ["graph-database", "knowledge-graph", "trinity-gate", "structura
 platforms = ["prismatic-platform"]
 audience = ["engineers", "architects", "mathematicians", "formal-methods-practitioners"]
 prerequisite_knowledge = ["mathematics", "data-structures", "algorithms"]
+word_count = 1758
+date_modified = "2026-02-23"
+keywords = ["Graph", "Theory", "Prismatic", "Platforms", "Trinity", "Gate", "glossary", "mathematics", "Prismatic Platform", "Trinity Gate"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Graph Theory - Prismatic Platform"
 +++
 
 ## Definition

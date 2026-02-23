@@ -17,6 +17,12 @@ prerequisites = ["ci-cd", "docker", "release"]
 version = "1.0.0"
 schema_type = "DefinedTerm"
 date_created = "2026-02-22"
+word_count = 1793
+date_modified = "2026-02-23"
+keywords = ["Production", "Environment", "user-facing", "deployment", "application", "traffic", "glossary", "infrastructure", "Prismatic Platform", "Docker"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Production Environment - Prismatic Platform"
 +++
 
 ## Definition

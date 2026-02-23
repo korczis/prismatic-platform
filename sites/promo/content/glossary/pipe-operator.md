@@ -22,6 +22,15 @@ production_tested = true
 prismatic_usage = "pervasive"
 elixir_version = "1.0+"
 operator_symbol = "|>"
+reading_time = "6 min"
+word_count = 1268
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Pipe", "Operator", "Elixir", "glossary", "technology", "Prismatic Platform", "Data", "Ecto", "Stable"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Pipe Operator - Prismatic Platform"
 +++
 
 ## Definition

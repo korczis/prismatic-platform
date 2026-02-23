@@ -10,6 +10,17 @@ has_api = true
 url = "https://www.sukl.cz"
 rate_limit = "Public database access, API for registered users"
 capabilities = ["Drug Registry Search", "Pharmacy Lookup", "Clinical Trial Registry", "Distributor Verification", "Adverse Event Database", "API Numbering"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1145
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["SUKL", "State", "Institute", "Drug", "Control", "osint", "czech", "Prismatic Platform", "Description", "Level"]
+tags = ["osint", "czech", "sukl", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "SUKL - Prismatic Platform"
 +++
 
 ## Overview

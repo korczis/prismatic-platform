@@ -27,6 +27,15 @@ query_language = "Cypher"
 storage_model = "columnar-property-graph"
 deployment_model = "embedded"
 sdk = "kuzu-ex"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1337
+date_modified = "2026-02-23"
+tags = ["glossary", "storage", "kuzudb", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "KuzuDB - Prismatic Platform"
 +++
 
 ## Definition

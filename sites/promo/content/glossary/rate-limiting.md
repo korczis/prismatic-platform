@@ -5,6 +5,17 @@ weight = 40
 category = "security"
 description = "Technique controlling the frequency of requests to prevent abuse and ensure fair resource usage"
 related_terms = ["api-gateway", "rest-api", "load-balancing", "circuit-breaker", "backpressure", "plug", "shodan"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1068
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Rate", "Limiting", "Technique", "glossary", "security", "Prismatic Platform", "API Gateway"]
+tags = ["glossary", "security", "rate-limiting", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Rate Limiting - Prismatic Platform"
 +++
 
 ## Definition

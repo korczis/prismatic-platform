@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["pre-commit-hook-validation", "ci-pipeline-execution", "quality-gate-enforcement", "deployment-verification", "rollback-procedure"]
 keywords = ["development workflow", "CI/CD", "quality gates", "pre-commit", "code review", "deployment pipeline", "testing workflow", "automation"]
 related_terms = ["ci-cd", "pre-commit-hooks", "quality-gates", "code-reviews", "testing", "continuous-integration", "continuous-deployment", "gitops", "code-quality", "static-analysis"]
+word_count = 1677
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Development Workflow - Prismatic Platform"
 +++
 
 ## Definition

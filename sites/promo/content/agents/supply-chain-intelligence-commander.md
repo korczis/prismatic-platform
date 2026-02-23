@@ -15,6 +15,15 @@ content_version = "1.0.0"
 last_enhanced = "2026-02-19"
 word_count = 1500
 quality_score = 75
+author = "Tomas Korcak (korczis)"
+reading_time = "2 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["supply-chain-intelligence-commander", "Autonomous", "AIAD", "Prismatic", "Platform", "agents", "agent", "Prismatic Platform", "MERCY"]
+tags = ["agents", "agent", "supply-chain-intelligence-commander", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "supply-chain-intelligence-commander - Prismatic Platform"
 +++
 
 ## Overview

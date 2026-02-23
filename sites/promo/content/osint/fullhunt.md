@@ -10,6 +10,17 @@ has_api = true
 url = "https://fullhunt.io"
 rate_limit = "100 req/month (free), tiered plans"
 capabilities = ["Attack Surface Discovery", "Subdomain Enumeration", "Port Scanning", "Technology Detection", "Vulnerability Detection", "API Integration"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1429
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["FullHunt", "Attack", "osint", "global", "Prismatic Platform", "EASM", "Censys"]
+tags = ["osint", "global", "fullhunt", "prismatic"]
+quality_score = 77
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "FullHunt - Prismatic Platform"
 +++
 
 ## Overview

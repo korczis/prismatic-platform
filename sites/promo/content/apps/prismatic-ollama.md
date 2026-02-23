@@ -8,6 +8,17 @@ description = "Local AI integration with Ollama for sovereign, on-premise langua
 category = "AI"
 files = "185"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 710
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Ollama", "Local", "apps", "Prismatic Platform", "Auto", "Quality Gate", "NABLA", "Response Time"]
+tags = ["apps", "ai", "prismatic-ollama", "prismatic"]
+quality_score = 70
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Ollama - Prismatic Platform"
 +++
 
 ## Overview

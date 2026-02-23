@@ -17,6 +17,13 @@ word_count = 1800
 quality_score = 92
 keywords = ["ecosystem evolution", "genetic algorithms", "fitness evaluation", "pattern propagation", "mycelial network", "quality optimization"]
 tags = ["prismatic", "agent", "evolution", "ecosystem", "genetic-algorithms"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "aiad-ecosystem-improver - Prismatic Platform"
 +++
 
 ## Overview

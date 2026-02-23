@@ -26,6 +26,12 @@ testing_scenarios = ["cascade failure prevention", "supervisor restart verificat
 keywords = ["system reliability", "BEAM reliability", "OTP fault tolerance", "supervision tree reliability", "high availability", "five nines", "MTBF", "MTTR", "reliability engineering", "self-healing systems"]
 tags = ["reliability", "fault-tolerance", "otp", "architecture", "quality", "monitoring", "self-healing", "infrastructure"]
 related_terms = ["fault-tolerance", "supervision-tree", "process-isolation", "self-healing", "monitoring", "observability", "circuit-breaker", "health-monitoring", "autoheal", "telemetry"]
+word_count = 835
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Reliability - Prismatic Platform"
 +++
 
 ## Definition

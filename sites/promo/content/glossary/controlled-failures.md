@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["process kill and restart validation", "network partition simulation", "resource exhaustion handling", "cascading failure prevention", "timeout and deadline enforcement"]
 keywords = ["controlled failures", "chaos engineering", "fault injection", "resilience testing", "graceful degradation", "failure modes", "blast radius", "supervision", "let it crash", "recovery testing"]
 related_terms = ["chaos-engineering", "fault-tolerance", "let-it-crash", "circuit-breaker", "supervision-tree", "self-healing", "disaster-recovery", "backpressure", "process-isolation", "reliability"]
+word_count = 1446
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Controlled Failures - Prismatic Platform"
 +++
 
 ## Definition

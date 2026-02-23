@@ -6,6 +6,17 @@ category = "AI/ML"
 files = 32
 description = "AI decision drift monitoring and detection engine"
 status = "Active"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1179
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Drift", "decision", "monitoring", "detection", "engine", "apps", "AI/ML", "Prismatic Platform", "AppAiDrift", "Governance"]
+tags = ["apps", "ai/ml", "ai-drift", "prismatic"]
+quality_score = 77
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "AI Drift - Prismatic Platform"
 +++
 
 ## Abstract

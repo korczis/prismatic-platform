@@ -5,6 +5,17 @@ weight = 20
 category = "security"
 description = "Public logging framework for TLS certificate issuance accountability"
 related_terms = ["tls", "easm", "attack-surface", "security-rating", "osint", "censys"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1029
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Certificate", "Transparency", "Public", "glossary", "security", "Prismatic Platform", "Certificate Transparency", "SCTs"]
+tags = ["glossary", "security", "certificate-transparency", "prismatic"]
+quality_score = 72
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Certificate Transparency - Prismatic Platform"
 +++
 
 ## Definition and Overview

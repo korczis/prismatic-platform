@@ -8,6 +8,16 @@ description = "Agent capability for applying multiple problem-solving paradigms 
 category = "analytical"
 status = "active"
 reading_time = "14 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1156
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Multi-Paradigm", "Problem", "Solving", "Agent", "capabilities", "analytical", "Prismatic Platform", "Platform Application", "Epistemic", "Functional"]
+tags = ["capabilities", "analytical", "multi-paradigm-problem-solving", "prismatic"]
+quality_score = 75
+see_also = ["glossary", "agents", "architecture"]
+image = "/images/sections/capabilities.png"
+image_alt = "Multi-Paradigm Problem Solving - Prismatic Platform"
 +++
 
 ## Overview

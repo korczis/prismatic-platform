@@ -10,6 +10,17 @@ has_api = true
 url = "https://www.rzp.cz"
 rate_limit = "No official limit, recommended 1 req/sec"
 capabilities = ["License Search", "ICO Lookup", "License Type Verification", "Person Search", "License History", "Business Activity Classification"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1212
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["RZP", "Czech", "Trade", "Licensing", "Register", "Zivnostensky", "osint", "Prismatic Platform", "ARES", "License"]
+tags = ["osint", "czech", "rzp", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "RZP - Prismatic Platform"
 +++
 
 ## Overview

@@ -26,6 +26,12 @@ testing_scenarios = ["end-to-end autonomy verification", "cross-system coordinat
 keywords = ["autonomous platforms", "self-managing systems", "platform autonomy", "self-optimization", "autonomous architecture", "intelligent infrastructure"]
 tags = ["glossary", "architecture", "autonomy", "platforms", "self-management", "ai-systems"]
 related_terms = ["autonomous-evolution", "autonomous-agent", "self-healing", "intelligent-platforms", "autonomous-operation", "autonomous-quality", "autonomous-decision-making", "autoevolve", "autoheal", "quality-floor-guardian"]
+word_count = 1684
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Autonomous Platforms - Prismatic Platform"
 +++
 
 ## Definition

@@ -26,6 +26,12 @@ testing_scenarios = ["axiom violation detection", "enforcement level escalation"
 keywords = ["axiom enforcement", "epistemic axioms", "NABLA enforcement", "non-bypassable validation", "belief system integrity", "signal plurality enforcement", "contradiction preservation", "provenance mandatory"]
 tags = ["epistemic", "nabla", "enforcement", "axioms", "trinity-gate", "formal-verification"]
 related_terms = ["nabla-infinity", "nabla-axioms", "signal-plurality", "contradiction-preservation", "provenance-mandatory", "enforcement-policy", "trinity-gate", "trinity-passage", "belief-graph", "epistemic-robustness"]
+word_count = 1605
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Axiom Enforcement - Prismatic Platform"
 +++
 
 ## Definition

@@ -9,6 +9,17 @@ difficulty = "advanced"
 glossary_terms = ["sparkline", "cascade", "seadf", "quality-dna"]
 related_lab = ["storage-benchmarks", "osint-pipeline", "drift-detection"]
 technologies = ["elixir", "otp", "postgresql", "ets", "genserver"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 803
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Data", "Pipeline", "Architecture", "Validation", "Testing", "Prismatic", "lab", "data infrastructure", "Prismatic Platform", "Variant"]
+tags = ["lab", "data-infrastructure", "data-pipeline-architecture-validation", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "capabilities", "agents"]
+image = "/images/sections/lab.png"
+image_alt = "Data Pipeline Architecture Validation - Prismatic Platform"
 +++
 
 ## Hypothesis

@@ -22,6 +22,16 @@ date_created = "2025-03-10"
 date_updated = "2026-02-22"
 doctrine = "no-mercy-no-doubts"
 violation_level = "L4 Supreme Review for bypass attempts"
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1622
+date_modified = "2026-02-23"
+keywords = ["Pre-Commit", "Hooks", "Automated", "glossary", "architecture", "Prismatic Platform", "Supreme Review"]
+tags = ["glossary", "architecture", "pre-commit-hooks", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Pre-Commit Hooks - Prismatic Platform"
 +++
 
 ## Definition

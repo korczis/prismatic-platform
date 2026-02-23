@@ -8,6 +8,17 @@ description = "ETS-backed storage adapter for high-performance in-memory data ac
 category = "Storage"
 files = "95"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1254
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Storage", "ETS", "ETS-backed", "apps", "Prismatic Platform", "Prismatic Storage", "Memory"]
+tags = ["apps", "storage", "prismatic-storage-ets", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Storage ETS - Prismatic Platform"
 +++
 
 ## Overview

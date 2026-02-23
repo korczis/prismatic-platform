@@ -19,6 +19,12 @@ platform_relevance = "critical"
 version = "2.0.0"
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
+word_count = 2398
+date_modified = "2026-02-23"
+keywords = ["Formal", "Necessity", "Trinity", "Gate", "glossary", "verification", "Prismatic Platform", "Trinity Gate", "The Prismatic"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Formal Necessity - Prismatic Platform"
 +++
 
 ## Definition

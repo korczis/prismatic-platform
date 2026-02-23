@@ -8,6 +8,17 @@ description = "Presales intelligence and demo environment for customer engagemen
 category = "Business"
 files = "145"
 status = "Development"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1056
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Presales", "apps", "Business", "Prismatic Platform", "PrismaticPresales", "Demo"]
+tags = ["apps", "business", "prismatic-presales", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Presales - Prismatic Platform"
 +++
 
 ## Overview

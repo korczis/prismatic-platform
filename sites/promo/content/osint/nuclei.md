@@ -10,6 +10,17 @@ has_api = false
 url = "https://nuclei.projectdiscovery.io"
 rate_limit = "Self-hosted, unlimited"
 capabilities = ["Vulnerability Scanning", "Misconfiguration Detection", "Exposed Panel Discovery", "CVE Detection", "Technology Detection", "Custom Templates"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1324
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Nuclei", "Templates", "Community-powered", "7000", "osint", "global", "Prismatic Platform", "Description"]
+tags = ["osint", "global", "nuclei-templates", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Nuclei Templates - Prismatic Platform"
 +++
 
 ## Overview

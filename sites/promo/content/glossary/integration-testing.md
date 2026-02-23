@@ -18,6 +18,11 @@ related_terms = ["unit-testing", "testing", "exunit", "test-coverage", "property
 aliases = ["integration-tests", "system-integration-testing", "component-integration-testing"]
 prerequisites = ["unit-testing", "testing", "elixir"]
 see_also = ["unit-testing", "property-based-testing", "regression-testing", "performance-testing"]
+word_count = 1814
+date_modified = "2026-02-23"
+keywords = ["Integration", "Testing", "Comprehensive", "Prismatic", "Platform", "glossary", "quality", "Prismatic Platform", "Phase", "Sandbox"]
+image = "/images/sections/glossary.png"
+image_alt = "Integration Testing - Prismatic Platform"
 +++
 
 ## Definition

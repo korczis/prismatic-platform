@@ -10,6 +10,17 @@ has_api = true
 url = "https://business.linkedin.com/sales-solutions"
 rate_limit = "Rate limits governed by LinkedIn API terms"
 capabilities = ["Advanced People Search", "Company Intelligence", "Employee Discovery", "Organizational Mapping", "Lead Recommendations", "Account Alerts", "CRM Integration"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1466
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["LinkedIn", "Sales", "Navigator", "Professional", "900M", "osint", "global", "Prismatic Platform", "Sales Navigator", "ZoomInfo"]
+tags = ["osint", "global", "linkedin-sales-navigator", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "LinkedIn Sales Navigator - Prismatic Platform"
 +++
 
 ## Overview

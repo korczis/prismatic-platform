@@ -9,6 +9,17 @@ authority = "REGRESSION PREVENTION"
 agent = "regression-guard"
 status = "Production"
 usage = "high"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1317
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["regression-check", "Execute", "Credo", "commands", "Quality", "Prismatic Platform", "Check"]
+tags = ["commands", "quality", "regression-check", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/regression-check - Prismatic Platform"
 +++
 
 ## Overview

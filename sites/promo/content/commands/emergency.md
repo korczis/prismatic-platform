@@ -9,6 +9,17 @@ authority = "SUPREME"
 agent = "emergency-responder"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1187
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["emergency", "commands", "Crisis", "Prismatic Platform", "SUPREME"]
+tags = ["commands", "crisis", "emergency", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/emergency - Prismatic Platform"
 +++
 
 ## Overview

@@ -6,6 +6,17 @@ weight = 203
 category = "epistemic"
 description = "Quantified measure of how stable a conclusion remains under systematic perturbation of input signals and assumptions."
 related_terms = ["qeve", "monte-carlo-verification", "confidence-threshold", "nabla-infinity", "signal-plurality", "trinity-gate", "belief-graph", "confidence-scoring", "formal-verification", "contradiction-preservation"]
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1774
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Epistemic", "Robustness", "Quantified", "glossary", "Prismatic Platform", "Weight", "Signal"]
+tags = ["glossary", "epistemic", "epistemic-robustness", "prismatic"]
+quality_score = 87
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Epistemic Robustness - Prismatic Platform"
 +++
 
 ## Definition

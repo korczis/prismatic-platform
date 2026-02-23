@@ -8,6 +8,17 @@ description = "Rule-based and ML detection engine for threats, anomalies, and po
 category = "Security"
 files = "250"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 998
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Detection", "Engine", "Rule-based", "apps", "Security", "Prismatic Platform", "YAML", "PrismaticDetectionEngine", "Rule"]
+tags = ["apps", "security", "prismatic-detection-engine", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Detection Engine - Prismatic Platform"
 +++
 
 ## Overview

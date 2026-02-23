@@ -7,6 +7,17 @@ description = "Quantified Epistemic Verification Engine -- from AI scores to aud
 audience = "technical"
 difficulty = "advanced"
 glossary_terms = ["qeve", "lean4", "nabla-infinity", "trinity-gate", "no-mercy"]
+author = "Tomas Korcak (korczis)"
+reading_time = "10 min"
+word_count = 2008
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["QEVE", "Deep", "Dive", "Quantified", "Epistemic", "Verification", "Engine", "about", "Prismatic Platform", "PASSED"]
+tags = ["about", "qeve-deep-dive", "prismatic"]
+quality_score = 82
+see_also = ["capabilities", "architecture", "teams"]
+image = "/images/sections/about.png"
+image_alt = "QEVE Deep Dive - Prismatic Platform"
 +++
 
 ## The Problem: "The Model Says 87%"

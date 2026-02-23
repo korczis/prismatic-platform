@@ -17,6 +17,12 @@ related_terms = ["kuzudb", "knowledge-graph", "entity-resolution", "graph-theory
 platforms = ["prismatic-platform", "kuzudb"]
 audience = ["engineers", "data-architects", "intelligence-analysts"]
 prerequisite_knowledge = ["databases", "data-modeling", "graph-theory"]
+word_count = 1759
+date_modified = "2026-02-23"
+keywords = ["Graph", "Database", "Prismatic", "Platforms", "OSINT", "KuzuDB", "glossary", "data", "Prismatic Platform", "Cypher"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Graph Database - Prismatic Platform"
 +++
 
 ## Definition

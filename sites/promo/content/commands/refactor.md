@@ -9,6 +9,17 @@ authority = "L3"
 agent = "refactoring-specialist"
 status = "Production"
 usage = "high"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1164
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["refactor", "Safe", "commands", "Development", "Prismatic Platform", "Step", "Refactoring", "Credo"]
+tags = ["commands", "development", "refactor", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/refactor - Prismatic Platform"
 +++
 
 ## Overview

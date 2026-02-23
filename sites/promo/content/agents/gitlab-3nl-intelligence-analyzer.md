@@ -17,6 +17,13 @@ word_count = 1850
 quality_score = 92
 keywords = ["3nl", "gitlab", "intelligence", "neurosymbolic", "strategic-analysis", "workflow-optimization"]
 tags = ["prismatic", "agent", "gitlab", "intelligence", "3nl"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "GitLab 3NL Intelligence Analyzer - Prismatic Platform"
 +++
 
 ## Overview

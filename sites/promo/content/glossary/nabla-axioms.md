@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["single-signal-rejection", "contradiction-preservation-verification", "time-decay-enforcement", "provenance-chain-validation"]
 keywords = ["NABLA axioms", "epistemic axioms", "signal plurality", "contradiction preservation", "absence informative", "time decay", "unknown valid", "source independence", "provenance mandatory", "belief formation"]
 related_terms = ["nabla-infinity", "signal-plurality", "contradiction-preservation", "time-decay", "provenance-mandatory", "axiom-enforcement", "trinity-gate", "belief-graph", "addiction-recovery", "epistemic-robustness"]
+word_count = 2174
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "NABLA Axioms - Prismatic Platform"
 +++
 
 ## Definition

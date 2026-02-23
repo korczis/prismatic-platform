@@ -9,6 +9,17 @@ category = "Infrastructure"
 files = "195"
 status = "Production"
 port = "N/A"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1191
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Cache", "Multi-layer", "Redis", "apps", "Infrastructure", "Prismatic Platform"]
+tags = ["apps", "infrastructure", "prismatic-cache", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Cache - Prismatic Platform"
 +++
 
 ## Abstract

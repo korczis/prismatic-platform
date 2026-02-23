@@ -21,6 +21,16 @@ testing_framework = "Phoenix.LiveViewTest"
 deployment_target = "production web interface"
 user_experience = "SPA-like interactivity with server-side rendering"
 business_value = "Real-time visibility into platform operations with enterprise performance"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1114
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+tags = ["glossary", "technology", "prismatic-web", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Prismatic Web - Prismatic Platform"
 +++
 
 ## Definition and Overview

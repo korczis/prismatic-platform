@@ -26,6 +26,12 @@ testing_scenarios = ["license compliance validation", "dependency security audit
 keywords = ["open source strategy", "OSS business model", "open source adoption", "inner source", "open core model", "dual licensing", "open source governance", "community strategy"]
 tags = ["open-source", "strategy", "business", "community", "licensing", "ecosystem", "governance"]
 related_terms = ["open-source-leadership", "open-source-superiority", "platform-strategy", "developer-portal", "sdk", "community-building", "developer-community", "collaborative-development", "community-ownership", "rest-api"]
+word_count = 1858
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Open Source Strategy - Prismatic Platform"
 +++
 
 ## Definition

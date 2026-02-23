@@ -11,6 +11,15 @@ status = "Production"
 usage = "high"
 keywords = ["AI task orchestration command", "multi-agent workflow automation", "10x development efficiency", "parallel task execution", "quality-enforced orchestration", "supreme command interface", "automated development pipeline", "unified orchestrator agent"]
 tags = ["orchestration", "commands", "automation", "ai"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1204
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/orchestrate - Prismatic Platform"
 +++
 
 ## Overview

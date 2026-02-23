@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 2150
 quality_score = 84
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["systematic-verifier", "Platform-wide", "agents", "agent", "Prismatic Platform", "Stage", "Blocking", "Systematic Verifier"]
+tags = ["agents", "agent", "systematic-verifier", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "systematic-verifier - Prismatic Platform"
 +++
 
 ## Overview

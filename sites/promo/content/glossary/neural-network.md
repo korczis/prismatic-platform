@@ -24,6 +24,13 @@ section_count = 14
 has_code_examples = true
 has_diagrams = false
 review_status = "comprehensive"
+author = "Tomas Korcak (korczis)"
+reading_time = "15 min"
+word_count = 3074
+keywords = ["Neural", "Network", "Prismatic", "Platform", "glossary", "Prismatic Platform", "Transformer", "Ollama"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Neural Network - Prismatic Platform"
 +++
 
 ## Overview

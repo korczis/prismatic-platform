@@ -5,6 +5,17 @@ weight = 11
 category = "security"
 description = "Strategies and procedures for restoring systems and data after catastrophic failures"
 related_terms = ["incident-response", "fault-tolerance", "blue-green-deployment", "postgresql", "self-healing"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1347
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Disaster", "Recovery", "Strategies", "glossary", "security", "Prismatic Platform", "Seconds"]
+tags = ["glossary", "security", "disaster-recovery", "prismatic"]
+quality_score = 72
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Disaster Recovery - Prismatic Platform"
 +++
 
 ## Definition

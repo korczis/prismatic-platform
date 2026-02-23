@@ -10,6 +10,17 @@ status = "beta"
 auth_required = true
 glossary_terms = ["aiad", "no-mercy", "trinity-gate", "easm"]
 technologies = ["elixir", "phoenix", "openapi"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 960
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Batch", "API", "Operations", "Bulk", "infrastructure", "Prismatic Platform", "Description"]
+tags = ["api", "infrastructure", "batch-api-operations", "prismatic"]
+quality_score = 80
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/api.png"
+image_alt = "Batch API Operations - Prismatic Platform"
 +++
 
 ## Overview

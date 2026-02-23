@@ -9,6 +9,17 @@ category = "Security"
 files = "520"
 status = "Production"
 port = "N/A"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1196
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Dark", "Color", "apps", "Security", "Prismatic Platform", "PrismaticDark", "Sandbox", "Blue"]
+tags = ["apps", "security", "prismatic-dark", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Dark - Prismatic Platform"
 +++
 
 ## Abstract

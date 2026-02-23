@@ -9,6 +9,17 @@ difficulty = "intermediate"
 glossary_terms = ["easm", "nabla-infinity", "quality-dna", "sparkline"]
 related_lab = ["pipeline-experimentation", "easm-discovery", "storage-benchmarks"]
 technologies = ["elixir", "otp", "postgresql", "meilisearch", "redis"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 892
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["OSINT", "Source", "Integration", "Benchmarks", "Testing", "lab", "intelligence", "Prismatic Platform", "Strategy", "Adaptive"]
+tags = ["lab", "intelligence", "osint-source-integration-benchmarks", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "capabilities", "agents"]
+image = "/images/sections/lab.png"
+image_alt = "OSINT Source Integration Benchmarks - Prismatic Platform"
 +++
 
 ## Hypothesis

@@ -18,6 +18,15 @@ prerequisites = ["programming fundamentals", "version control"]
 use_cases = ["API documentation", "developer onboarding", "architecture decision records", "runbooks", "knowledge preservation"]
 complexity = "medium"
 stability = "stable"
+author = "Tomas Korcak (korczis)"
+reading_time = "11 min"
+word_count = 2165
+date_modified = "2026-02-23"
+keywords = ["Documentation", "Comprehensive", "APIs", "glossary", "Prismatic Platform", "Elixir", "The Prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Documentation - Prismatic Platform"
 +++
 
 ## Definition and Overview

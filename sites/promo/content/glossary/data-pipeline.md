@@ -5,6 +5,17 @@ weight = 34
 category = "architecture"
 description = "Automated sequence of data processing stages moving data from sources to destinations"
 related_terms = ["stream-processing", "broadway", "etl", "pipe-operator", "genstage", "backpressure", "data-pipeline", "observability"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1057
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Data", "Pipeline", "Automated", "glossary", "architecture", "Prismatic Platform", "Broadway", "GenStage"]
+tags = ["glossary", "architecture", "data-pipeline", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Data Pipeline - Prismatic Platform"
 +++
 
 ## Definition

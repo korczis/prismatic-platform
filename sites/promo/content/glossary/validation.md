@@ -26,6 +26,12 @@ testing_scenarios = ["changeset-validation", "schema-validation", "axiom-complia
 keywords = ["validation", "data validation", "input validation", "schema validation", "changeset", "constraint", "invariant", "precondition", "postcondition"]
 tags = ["glossary", "quality", "validation", "data-integrity", "ecto", "testing"]
 related_terms = ["verification", "formal-verification", "property-based-testing", "quality-gate", "trinity-gate", "epistemic-validation", "ecto", "quality-gates", "security-assessment", "testing", "zero-tolerance", "assertion"]
+word_count = 1348
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Validation - Prismatic Platform"
 +++
 
 ## Definition

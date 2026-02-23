@@ -5,6 +5,17 @@ weight = 37
 category = "quality"
 description = "Numeric measurements collected over time to quantify system behavior and performance"
 related_terms = ["observability", "structured-logging", "distributed-tracing", "timescaledb", "metrics"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 938
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Metrics", "Numeric", "glossary", "quality", "Prismatic Platform", "Example", "Telemetry", "Always"]
+tags = ["glossary", "quality", "metrics", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Metrics - Prismatic Platform"
 +++
 
 ## Definition

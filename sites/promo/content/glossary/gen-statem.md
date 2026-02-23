@@ -26,6 +26,15 @@ version = "2.0.0"
 erlang_otp_version = "19+"
 callback_modes = ["state_functions", "handle_event_function"]
 timeout_types = ["event_timeout", "state_timeout", "generic_timeout"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1310
+date_modified = "2026-02-23"
+tags = ["glossary", "technology", "genstatem", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "GenStatem - Prismatic Platform"
 +++
 
 ## Definition

@@ -23,6 +23,15 @@ performance_critical = true
 date_created = "2025-06-15"
 date_updated = "2026-02-22"
 version = "2.0.0"
+author = "Tomas Korcak (korczis)"
+reading_time = "10 min"
+word_count = 1958
+date_modified = "2026-02-23"
+tags = ["glossary", "technology", "embedding", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Embedding - Prismatic Platform"
 +++
 
 ## Definition

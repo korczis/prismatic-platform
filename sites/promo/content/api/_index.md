@@ -50,6 +50,7 @@ documentation_format = "OpenAPI 3.0"
 swagger_ui = true
 rate_limiting = true
 versioning = "URL path (v1)"
+date_modified = "2026-02-23"
 +++
 
 ## Overview

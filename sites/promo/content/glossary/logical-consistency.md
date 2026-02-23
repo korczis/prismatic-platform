@@ -16,6 +16,11 @@ testing_scenarios = ["contradiction detection in belief graphs", "logical implic
 prerequisites = ["belief-graph", "epistemic-reasoning", "trinity-gate"]
 learning_path = ["epistemic-reasoning", "structural-consistency", "logical-consistency", "formal-necessity", "trinity-gate", "nabla-infinity"]
 date_created = "2026-02-22"
+word_count = 1848
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Logical Consistency - Prismatic Platform"
 +++
 
 ## Definition

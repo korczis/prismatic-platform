@@ -8,6 +8,17 @@ description = "Influence operation detection and information warfare analysis"
 category = "Intelligence"
 files = "175"
 status = "Development"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1047
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Influence", "apps", "Intelligence", "Prismatic Platform", "PrismaticInfluence", "Multi", "Campaign"]
+tags = ["apps", "intelligence", "prismatic-influence", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Influence - Prismatic Platform"
 +++
 
 ## Overview

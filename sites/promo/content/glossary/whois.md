@@ -5,6 +5,17 @@ weight = 56
 category = "intelligence"
 description = "Domain registration lookup protocol for ownership and infrastructure data"
 related_terms = ["osint", "easm", "attack-surface", "dns-enumeration", "censys", "gdpr"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1360
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["WHOIS", "Domain", "glossary", "intelligence", "Prismatic Platform", "Available", "GDPR", "RDAP"]
+tags = ["glossary", "intelligence", "whois", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "WHOIS - Prismatic Platform"
 +++
 
 ## Definition & Overview

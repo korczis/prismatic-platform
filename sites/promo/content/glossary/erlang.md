@@ -26,6 +26,12 @@ testing_scenarios = ["process isolation verification", "hot code reload safety",
 keywords = ["erlang", "beam", "otp", "concurrent programming", "fault tolerance", "distributed systems", "telecom", "ericsson", "functional programming"]
 tags = ["glossary", "core", "erlang", "beam", "otp", "language", "concurrency", "distributed"]
 related_terms = ["beam", "elixir", "otp", "genserver", "fault-tolerance", "hot-code-reload", "distributed-system", "supervisor", "let-it-crash", "actor-model", "concurrency", "message-passing"]
+word_count = 2032
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Erlang - Prismatic Platform"
 +++
 
 ## Definition

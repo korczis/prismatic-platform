@@ -26,6 +26,12 @@ testing_scenarios = ["breach record ingestion", "credential deduplication", "PII
 keywords = ["breach database", "credential leak", "data breach", "compromised credentials", "exposure monitoring", "breach intelligence", "HIBP", "dark web", "OSINT security"]
 tags = ["glossary", "security", "osint", "breach-intelligence", "threat-intelligence", "credential-monitoring"]
 related_terms = ["osint", "security", "threat-intelligence", "attack-surface", "credential-management", "encryption", "vulnerability", "easm", "risk-assessment", "authentication"]
+word_count = 1802
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Breach Database - Prismatic Platform"
 +++
 
 ## Definition

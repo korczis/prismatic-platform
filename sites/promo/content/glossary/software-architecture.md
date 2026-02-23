@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["dependency graph validation", "circular dependency detection", "adapter contract testing", "domain boundary enforcement", "compilation order verification"]
 keywords = ["software architecture", "umbrella", "domain-driven design", "adapter pattern", "bounded context", "hexagonal architecture", "3NL", "supervision tree", "OTP design"]
 related_terms = ["domain-driven-design", "adapter-pattern", "3nl", "enterprise-architecture", "layered-architecture", "microservices", "bounded-context", "supervision", "otp", "behaviour"]
+word_count = 1665
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Software Architecture - Prismatic Platform"
 +++
 
 ## Definition

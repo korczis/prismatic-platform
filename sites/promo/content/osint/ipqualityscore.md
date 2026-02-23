@@ -10,6 +10,17 @@ has_api = true
 url = "https://www.ipqualityscore.com"
 rate_limit = "5000 req/mo (free), 100000 req/mo (starter), unlimited (enterprise)"
 capabilities = ["IP Fraud Score", "Proxy/VPN Detection", "Email Validation", "Phone Validation", "URL Scanning", "Device Fingerprinting", "Leaked Data Check", "Transaction Scoring"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1003
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["IPQualityScore", "Fraud", "osint", "global", "Prismatic Platform", "IPQS", "Description"]
+tags = ["osint", "global", "ipqualityscore", "prismatic"]
+quality_score = 75
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "IPQualityScore - Prismatic Platform"
 +++
 
 ## Overview

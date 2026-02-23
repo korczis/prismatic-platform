@@ -16,6 +16,16 @@ toc = true
 github_edit = true
 featured_application = false
 demo_available = false
+author = "Tomas Korcak (korczis)"
+reading_time = "2 min"
+word_count = 480
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Cultural", "adaptation", "negotiation", "tactics", "Prismatic-native", "Crisis", "Intervention", "applications", "Prismatic Platform", "Prismatic"]
+quality_score = 55
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/applications.png"
+image_alt = "Cultural adaptation of negotiation tactics - Prismatic Platform"
 +++
 
 # Cultural adaptation of negotiation tactics

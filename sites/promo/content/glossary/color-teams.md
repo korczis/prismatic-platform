@@ -21,6 +21,17 @@ enforcement_level = "cosmic"
 documentation_quality = "academic"
 last_updated = "2026-02-22"
 version = "2.0.0"
+author = "Tomas Korcak (korczis)"
+reading_time = "11 min"
+word_count = 2254
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Color", "Teams", "adversarial-defensive", "security", "providing", "epistemic", "glossary", "Prismatic Platform", "Purple Team", "Blue Team"]
+tags = ["glossary", "security", "color-teams", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Color Teams - Prismatic Platform"
 +++
 
 ## Definition and Overview

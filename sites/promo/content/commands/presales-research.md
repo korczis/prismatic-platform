@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "competitor-researcher"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1214
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["presales-research", "Competitor", "commands", "Presales", "Prismatic Platform", "Research", "Phase", "OSINT", "Competitive"]
+tags = ["commands", "presales", "presales-research", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/presales-research - Prismatic Platform"
 +++
 
 ## Overview

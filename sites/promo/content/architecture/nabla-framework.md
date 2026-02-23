@@ -12,6 +12,14 @@ difficulty = "advanced"
 tags = ["epistemic-framework", "nabla", "trinity-gate", "formal-verification", "belief-graphs", "uncertainty-quantification"]
 related_articles = ["supervision-trees", "telemetry", "storage-adapters"]
 maturity = "production"
+author = "Tomas Korcak (korczis)"
+word_count = 1706
+date_modified = "2026-02-23"
+keywords = ["NABLA", "Framework", "Epistemic", "Trinity", "Gate", "Lean4", "architecture", "Prismatic Platform", "Axiom", "HARD"]
+quality_score = 90
+see_also = ["capabilities", "technologies", "glossary"]
+image = "/images/sections/architecture.png"
+image_alt = "NABLA Framework - Prismatic Platform"
 +++
 
 ## Overview

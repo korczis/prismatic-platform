@@ -24,6 +24,17 @@ related_disciplines = ["devops", "site_reliability_engineering", "quality_assura
 organizational_requirements = "high_trust_automation"
 description = "Automated release of validated code changes to production environments after CI passes"
 related_terms = ["continuous-integration", "gitlab-ci", "fly-io", "feature-flag", "blue-green-deployment", "quality-gates", "automated-testing", "pipeline-as-code", "infrastructure-as-code", "monitoring"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 933
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Continuous", "Deployment", "Automated", "glossary", "quality", "Prismatic Platform", "Continuous Deployment", "GitLab"]
+tags = ["glossary", "quality", "continuous-deployment", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Continuous Deployment - Prismatic Platform"
 +++
 
 ## Definition and Overview

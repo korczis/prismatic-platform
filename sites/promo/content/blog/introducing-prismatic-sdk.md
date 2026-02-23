@@ -11,6 +11,12 @@ reading_time = "5 min"
 keywords = ["prismatic sdk", "open source intelligence sdk", "OSINT developer tools", "intelligence API client", "TypeScript SDK", "Python SDK", "Elixir SDK"]
 image = "/images/blog/prismatic-sdk-launch.png"
 featured = true
+word_count = 251
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+quality_score = 27
+see_also = ["capabilities", "architecture", "about"]
+image_alt = "Introducing Prismatic SDK: Open Source Intelligence Development Kit - Prismatic Platform"
 +++
 
 We are excited to announce the general availability of [Prismatic SDK](/developers/sdk/) -- an open-source, MIT-licensed client library that makes it easy to integrate intelligence capabilities into any application.

@@ -27,6 +27,12 @@ testing_scenarios = ["sub-threshold-drift-detection", "cascade-propagation-analy
 keywords = ["adversarial drift", "sub-threshold manipulation", "gradual degradation", "drift detection", "cascade propagation", "epistemic erosion"]
 tags = ["security", "drift", "epistemic", "adversarial", "detection", "monitoring"]
 related_terms = ["blue-team", "red-team", "purple-team", "adversarial-architecture", "adversarial-conditions", "chaos-engineering", "drift-detection", "confidence-scoring", "belief-graph", "addiction-recovery", "circuit-breaker", "nabla-infinity", "time-decay"]
+word_count = 1792
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Adversarial Drift - Prismatic Platform"
 +++
 
 ## Definition

@@ -10,6 +10,17 @@ has_api = false
 url = "https://rozhodnuti.justice.cz"
 rate_limit = "Public web access, no official rate limit"
 capabilities = ["Decision Search", "Case Law Lookup", "Judge Identification", "Legal Reasoning Analysis", "Penalty Records", "Appeal Tracking"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1501
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Court", "Cases", "Czech", "osint", "Prismatic Platform", "Decisions", "Supreme Court", "Constitutional Court"]
+tags = ["osint", "czech", "court-cases-czech", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Court Cases (Czech) - Prismatic Platform"
 +++
 
 ## Overview

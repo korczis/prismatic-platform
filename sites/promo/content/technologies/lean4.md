@@ -10,6 +10,16 @@ icon = "lean"
 color = "blue"
 status = "active"
 reading_time = "9 min"
+author = "Tomas Korcak (korczis)"
+word_count = 961
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Lean", "Theorem", "technologies", "ai ml", "Prismatic Platform", "QEVE", "Trinity Gate", "Proof"]
+tags = ["technologies", "ai-ml", "lean-4", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "Lean 4 - Prismatic Platform"
 +++
 
 ## Overview

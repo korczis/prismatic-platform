@@ -26,6 +26,12 @@ testing_scenarios = ["workflow-execution", "step-failure-handling", "retry-logic
 keywords = ["workflow", "pipeline", "orchestration", "automation", "task sequence", "CI/CD", "quality gates", "autoevolve", "AIAD pipeline"]
 tags = ["glossary", "core", "workflow", "orchestration", "automation", "pipeline"]
 related_terms = ["orchestration", "data-pipeline", "continuous-integration", "aiad", "command", "automation", "quality-gate", "autoevolve", "autoheal", "agent-orchestration", "backpressure", "actor-model"]
+word_count = 1396
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Workflow - Prismatic Platform"
 +++
 
 ## Definition

@@ -9,6 +9,17 @@ authority = "L3"
 agent = "formal-verification-specialist"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1218
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["formal-verify", "Formal", "commands", "Formal Verification", "Prismatic Platform", "Trinity Gate", "Prolog", "NABLA"]
+tags = ["commands", "formal-verification", "formal-verify", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/formal-verify - Prismatic Platform"
 +++
 
 ## Overview

@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["l1_agent_cannot_access_l3_resources", "l5_agent_overrides_lower_levels", "escalation_requires_approval", "authority_downgrade_on_violation", "cross_level_delegation"]
 keywords = ["authority level", "L1", "L2", "L3", "L4", "L5", "agent hierarchy", "AIAD governance", "access classification", "privilege tiers", "agent capabilities", "escalation"]
 related_terms = ["agent-tier", "aiad", "authority-structure", "rbac", "chain-of-command", "decision-making-hierarchy", "l1-operational-units", "l2-tactical-specialists", "l3-strategic-commanders", "l5-supreme-authority"]
+word_count = 1421
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Authority Level - Prismatic Platform"
 +++
 
 ## Definition

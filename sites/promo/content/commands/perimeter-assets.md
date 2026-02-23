@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "perimeter-scanner"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1123
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["perimeter-assets", "Asset", "commands", "Perimeter", "Prismatic Platform", "Discovery", "OSINT"]
+tags = ["commands", "perimeter", "perimeter-assets", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/perimeter-assets - Prismatic Platform"
 +++
 
 ## Overview

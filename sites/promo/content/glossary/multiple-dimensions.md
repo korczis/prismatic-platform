@@ -16,6 +16,11 @@ tags = ["architecture", "analysis", "data-modeling", "observability", "quality"]
 date_created = "2026-02-22"
 use_cases = ["security posture assessment", "quality scoring", "performance profiling", "compliance evaluation", "risk analysis", "system health monitoring"]
 technologies = ["Elixir", "ETS", "PostgreSQL", "KuzuDB", "Telemetry"]
+word_count = 1898
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Multiple Dimensions - Prismatic Platform"
 +++
 
 ## Definition

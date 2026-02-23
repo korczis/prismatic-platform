@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "nmnd-specialist"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1127
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["nmnd", "MERCY", "DOUBTS", "commands", "Framework", "Prismatic Platform", "AIAD", "Subcommand", "Doctrine"]
+tags = ["commands", "framework", "nmnd", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/nmnd - Prismatic Platform"
 +++
 
 ## Overview

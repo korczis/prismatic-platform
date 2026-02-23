@@ -26,6 +26,12 @@ testing_scenarios = ["cross-domain coordination accuracy", "delegation chain val
 keywords = ["L3 strategic commanders definition", "AIAD agent hierarchy", "strategic tier agents", "multi-domain coordination", "agent orchestration patterns", "cross-domain command", "AIAD L3 specification", "intelligence campaign management"]
 tags = ["agents", "aiad", "hierarchy", "architecture", "strategic", "coordination", "l3"]
 related_terms = ["agent-tier", "authority-level", "l1-operational-units", "l2-tactical-specialists", "l5-supreme-authority", "aiad", "chain-of-command", "strategic-command", "supervision-tree", "genserver"]
+word_count = 1476
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "L3 Strategic Commanders - Prismatic Platform"
 +++
 
 ## Definition

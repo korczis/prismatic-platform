@@ -26,6 +26,11 @@ keywords = ["quality systems", "quality architecture", "system-of-systems", "qua
 learning_path = ["quality-gates", "quality-dna", "quality-monitoring", "quality-systems", "seadf"]
 code_examples = true
 external_resources = ["https://hexdocs.pm/elixir/Supervisor.html", "https://hexdocs.pm/telemetry/readme.html"]
+word_count = 1580
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Quality Systems - Prismatic Platform"
 +++
 
 ## Definition and Overview

@@ -20,6 +20,11 @@ date_created = "2025-09-01"
 date_modified = "2026-02-22"
 version = "3.0.0"
 safety_level = "MAXIMUM_ISOLATION"
+word_count = 1471
+keywords = ["Theoretical", "Threat", "Modeling", "Comprehensive", "Prismatic", "Platform", "Black", "Team", "MAXIMUM", "glossary"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Theoretical Threat Modeling - Prismatic Platform"
 +++
 
 ## Definition

@@ -9,6 +9,17 @@ authority = "L3"
 agent = "evolution-orchestrator"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1340
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["evolve-quality-gates", "Quality", "commands", "Evolution", "Prismatic Platform", "Gate", "Credo", "Dialyzer"]
+tags = ["commands", "evolution", "evolve-quality-gates", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/evolve-quality-gates - Prismatic Platform"
 +++
 
 ## Overview

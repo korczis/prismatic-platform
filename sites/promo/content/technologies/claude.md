@@ -10,6 +10,16 @@ icon = "claude"
 color = "orange"
 status = "active"
 reading_time = "9 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1053
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Claude", "Anthropic", "Advanced", "technologies", "ai ml", "Prismatic Platform", "Elixir", "Good"]
+tags = ["technologies", "ai-ml", "claude-anthropic", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "Claude (Anthropic) - Prismatic Platform"
 +++
 
 ## Overview

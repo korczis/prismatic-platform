@@ -26,6 +26,12 @@ testing_scenarios = ["architectural reasoning validation", "trade-off analysis a
 keywords = ["architectural thinking", "trade-off analysis", "quality attributes", "system reasoning", "technical leadership", "architecture skills", "design thinking", "system evolution"]
 tags = ["glossary", "architecture", "cognition", "leadership", "advanced"]
 related_terms = ["architectural-decision", "system-design-principle", "domain-driven-design", "software-architecture", "architectural-pattern", "architectural-insights", "bounded-context", "system-analysis"]
+word_count = 1860
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Architectural Thinking - Prismatic Platform"
 +++
 
 ## Definition

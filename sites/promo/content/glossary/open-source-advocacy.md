@@ -15,6 +15,11 @@ tags = ["community", "open-source", "philosophy", "licensing", "advocacy"]
 date_created = "2026-02-22"
 use_cases = ["platform licensing decisions", "community building", "contributor recruitment", "corporate open-source strategy", "technology evangelism", "ecosystem development", "sustainable funding models"]
 technologies = ["Elixir", "Phoenix", "Git", "GitHub", "GitLab"]
+word_count = 1743
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Open Source Advocacy - Prismatic Platform"
 +++
 
 ## Definition

@@ -9,6 +9,17 @@ authority = "L3"
 agent = "cicd-guardrails-enforcer"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1155
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["guardrails", "CICD", "commands", "DevOps", "Prismatic Platform", "Guardrail", "MERCY", "DOUBTS"]
+tags = ["commands", "devops", "guardrails", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/guardrails - Prismatic Platform"
 +++
 
 ## Overview

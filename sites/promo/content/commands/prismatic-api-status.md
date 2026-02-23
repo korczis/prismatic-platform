@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "elixir-core-specialist"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 991
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["prismatic-api-status", "Prismatic", "REST", "commands", "API", "Prismatic Platform", "Telemetry", "PrismaticApi"]
+tags = ["commands", "api", "prismatic-api-status", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/prismatic-api-status - Prismatic Platform"
 +++
 
 ## Overview

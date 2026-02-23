@@ -17,6 +17,13 @@ word_count = 1750
 quality_score = 92
 keywords = ["dashboard monitoring", "real-time visualization", "LiveView", "telemetry aggregation", "agent health", "ecosystem observability"]
 tags = ["prismatic", "agent", "monitoring", "dashboard", "observability"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "aiad-dashboard-commander - Prismatic Platform"
 +++
 
 ## Overview

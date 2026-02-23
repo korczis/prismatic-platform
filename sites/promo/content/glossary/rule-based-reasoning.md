@@ -15,6 +15,12 @@ difficulty = "intermediate"
 quality_score = 95
 version = "1.0.0"
 tldr = "Rule-based reasoning applies explicit if-then rules to facts to derive conclusions, enforce policies, and automate decisions -- forming the deterministic enforcement backbone of the Prismatic Platform's quality gates, NABLA axioms, and doctrine compliance."
+word_count = 1077
+date_modified = "2026-02-23"
+keywords = ["Rule-Based", "Reasoning", "knowledge", "representation", "inference", "methodology", "applies", "explicit", "glossary", "epistemic"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Rule-Based Reasoning - Prismatic Platform"
 +++
 
 ## Definition

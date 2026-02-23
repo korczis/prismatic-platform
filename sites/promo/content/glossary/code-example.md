@@ -26,6 +26,12 @@ testing_scenarios = ["example compilation verification", "example output validat
 keywords = ["code example", "code snippet", "documentation", "developer experience", "doctest", "sample code", "tutorial", "API usage", "technical writing"]
 tags = ["glossary", "documentation", "developer-experience", "code-quality", "knowledge-transfer", "learning"]
 related_terms = ["documentation", "developer-experience", "code-quality", "testing", "typespec", "code-coverage", "exunit", "reference-documentation", "learning-resource", "code-reviews"]
+word_count = 1626
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Code Example - Prismatic Platform"
 +++
 
 ## Definition

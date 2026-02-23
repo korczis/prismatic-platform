@@ -16,6 +16,16 @@ toc = true
 github_edit = true
 featured_application = false
 demo_available = false
+author = "Tomas Korcak (korczis)"
+reading_time = "2 min"
+word_count = 480
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Sandbox", "labs", "integration", "Prismatic-native", "Experimental", "Demonstrations", "applications", "Prismatic Platform", "Prismatic", "Blackboard"]
+quality_score = 55
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/applications.png"
+image_alt = "Sandbox labs /labs integration - Prismatic Platform"
 +++
 
 # Sandbox labs /labs integration

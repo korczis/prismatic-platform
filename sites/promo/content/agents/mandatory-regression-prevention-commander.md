@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 2200
 quality_score = 82
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Mandatory", "Regression", "Prevention", "Commander", "Autonomous", "AIAD", "agents", "agent", "Prismatic Platform", "Enforcement"]
+tags = ["agents", "agent", "mandatory-regression-prevention-commander", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "Mandatory Regression Prevention Commander - Prismatic Platform"
 +++
 
 ## Overview

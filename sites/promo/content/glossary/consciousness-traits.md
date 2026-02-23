@@ -5,6 +5,17 @@ weight = 63
 category = "evolution"
 description = "11 emergent platform properties tracked at 0.998 fitness"
 related_terms = ["generation", "fitness-score", "epistemic-pipeline", "nabla-infinity", "trinity-gate", "seadf", "quality-dna", "agent", "aiad", "signal-plurality", "contradiction-preservation", "provenance-mandatory", "time-decay", "confidence-scoring", "quality-floor-guardian", "self-healing", "belief-graph", "qeve", "color-teams"]
+author = "Tomas Korcak (korczis)"
+reading_time = "16 min"
+word_count = 3199
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Consciousness", "Traits", "0998", "glossary", "evolution", "Prismatic Platform", "Self", "Generation", "Trinity Gate"]
+tags = ["glossary", "evolution", "consciousness-traits", "prismatic"]
+quality_score = 97
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Consciousness Traits - Prismatic Platform"
 +++
 
 ## Definition

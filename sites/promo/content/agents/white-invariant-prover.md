@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 2300
 quality_score = 84
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["white-invariant-prover", "System", "agents", "agent", "Prismatic Platform", "White Team", "Trinity Gate"]
+tags = ["agents", "agent", "white-invariant-prover", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "white-invariant-prover - Prismatic Platform"
 +++
 
 ## Overview

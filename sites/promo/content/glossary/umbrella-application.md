@@ -20,6 +20,14 @@ build_tool = "Mix"
 deployment_model = "single OTP release"
 see_also = ["architecture", "technologies", "apps"]
 prerequisites = ["elixir", "otp", "mix"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1388
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+quality_score = 80
+image = "/images/sections/glossary.png"
+image_alt = "Umbrella Application - Prismatic Platform"
 +++
 
 ## Definition and Overview

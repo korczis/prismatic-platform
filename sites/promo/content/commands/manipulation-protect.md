@@ -9,6 +9,17 @@ authority = "L3"
 agent = "manipulation-detector"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1443
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["manipulation-protect", "Activate", "commands", "Defensive Security", "Prismatic Platform", "Protection", "Maximum", "Lockdown"]
+tags = ["commands", "defensive-security", "manipulation-protect", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/manipulation-protect - Prismatic Platform"
 +++
 
 ## Overview

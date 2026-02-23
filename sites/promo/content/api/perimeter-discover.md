@@ -10,6 +10,17 @@ status = "stable"
 auth_required = true
 glossary_terms = ["easm", "aiad", "no-mercy", "color-teams"]
 technologies = ["elixir", "phoenix", "openapi"]
+author = "Tomas Korcak (korczis)"
+reading_time = "3 min"
+word_count = 663
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Attack", "Surface", "Discovery", "Domain", "api", "perimeter", "Prismatic Platform", "Type", "Description", "Whether"]
+tags = ["api", "perimeter", "attack-surface-discovery", "prismatic"]
+quality_score = 70
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/api.png"
+image_alt = "Attack Surface Discovery - Prismatic Platform"
 +++
 
 ## Overview

@@ -13,6 +13,14 @@ reading_time = "14 min"
 difficulty = "intermediate"
 tags = ["telemetry", "observability", "metrics", "prometheus", "opentelemetry", "distributed-tracing"]
 related_articles = ["supervision-trees", "umbrella-apps", "event-sourcing", "pubsub", "phoenix-liveview"]
+author = "Tomas Korcak (korczis)"
+word_count = 1123
+date_modified = "2026-02-23"
+keywords = ["Telemetry", "Metrics", "Full", "architecture", "Prismatic Platform", "OpenTelemetry", "Distribution", "Counter", "Prometheus"]
+quality_score = 80
+see_also = ["capabilities", "technologies", "glossary"]
+image = "/images/sections/architecture.png"
+image_alt = "Telemetry & Metrics - Prismatic Platform"
 +++
 
 ## Overview

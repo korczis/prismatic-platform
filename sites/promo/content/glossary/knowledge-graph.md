@@ -23,6 +23,16 @@ quality_gates = ["performance", "consistency", "completeness"]
 testing_approach = ["property-based", "graph-traversal", "relationship-validation"]
 monitoring = ["query-performance", "graph-size", "update-latency"]
 scalability = "horizontal"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1412
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+tags = ["glossary", "intelligence", "knowledge-graph", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Knowledge Graph - Prismatic Platform"
 +++
 
 ## Definition

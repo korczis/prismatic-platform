@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["taxonomy tree validation", "classification consistency", "tier assignment correctness", "taxonomy evolution integrity", "cross-reference validation"]
 keywords = ["taxonomy", "classification", "hierarchy", "ontology", "agent tier", "quality domain", "attack taxonomy", "knowledge organization", "controlled vocabulary"]
 related_terms = ["ontology", "knowledge-graph", "domain-driven-design", "agent-tier", "agent", "quality", "red-team", "color-teams", "classification", "belief-graph"]
+word_count = 1683
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Taxonomy - Prismatic Platform"
 +++
 
 ## Definition

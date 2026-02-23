@@ -16,6 +16,10 @@ quality_score = 95
 tags = ["performance", "testing", "benchmarking", "load-testing", "stress-testing", "quality", "telemetry", "latency", "throughput", "elixir", "beam"]
 related_terms = ["performance-tracking", "performance", "testing", "latency", "throughput", "telemetry", "observability", "quality-gates", "regression-testing", "scalability"]
 see_also = ["architecture", "capabilities", "technologies"]
+date_modified = "2026-02-23"
+keywords = ["Performance", "Testing", "Systematic", "Prismatic", "Platform", "glossary", "quality", "Prismatic Platform", "BEAM", "Benchee"]
+image = "/images/sections/glossary.png"
+image_alt = "Performance Testing - Prismatic Platform"
 +++
 
 ## Definition

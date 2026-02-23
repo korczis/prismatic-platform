@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "brainstorm-facilitator"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1259
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["brainstorm", "Technical", "commands", "Development", "Prismatic Platform", "Brainstorming", "Phase", "Agent"]
+tags = ["commands", "development", "brainstorm", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/brainstorm - Prismatic Platform"
 +++
 
 ## Overview

@@ -6,6 +6,17 @@ description = "Open Telecom Platform - Erlang/Elixir application framework for f
 category = "elixir"
 abbreviation = "OTP"
 related_terms = ["genserver", "supervision-tree", "ets", "behaviour", "elixir", "hot-code-reload", "3nl", "agent", "backpressure", "beam", "broadway", "circuit-breaker", "dynamic-supervisor", "ecto", "genstage", "hex", "liveview", "message-passing", "mix-task", "ollama", "openapi", "phoenix", "postgresql", "process-isolation", "protocol", "pvm", "release", "supervisor", "telemetry", "umbrella", "umbrella-application"]
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1822
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["OTP", "Open", "Telecom", "Platform", "ErlangElixir", "glossary", "elixir", "Prismatic Platform", "GenServer", "BEAM"]
+tags = ["glossary", "elixir", "otp", "prismatic"]
+quality_score = 87
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "OTP - Prismatic Platform"
 +++
 
 ## Definition and Overview

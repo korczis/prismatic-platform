@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["quality-gate-enforcement-validation", "forbidden-pattern-detection", "regression-test-protocol-verification", "documentation-coverage-check"]
 keywords = ["disciplined approach", "engineering discipline", "quality enforcement", "systematic methodology", "rigorous standards", "automated enforcement", "zero tolerance", "NO MERCY"]
 related_terms = ["no-mercy-no-doubts", "quality-gates", "zero-tolerance", "code-quality", "testing", "pre-commit-hooks", "static-analysis", "regression-testing", "clean-run", "zero-warning-policy"]
+word_count = 1900
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Disciplined Approach - Prismatic Platform"
 +++
 
 ## Definition

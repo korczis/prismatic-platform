@@ -7,6 +7,17 @@ color = "red"
 description = "Continuous external attack surface discovery, security ratings (A-F), asset inventory, and NIS2/ZKB compliance assessment"
 category = "security"
 status = "active"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1029
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["External", "Attack", "Surface", "Management", "Continuous", "NIS2ZKB", "capabilities", "security", "Prismatic Platform", "None"]
+tags = ["capabilities", "security", "external-attack-surface-management", "prismatic"]
+quality_score = 75
+see_also = ["glossary", "agents", "architecture"]
+image = "/images/sections/capabilities.png"
+image_alt = "External Attack Surface Management - Prismatic Platform"
 +++
 
 ## Overview

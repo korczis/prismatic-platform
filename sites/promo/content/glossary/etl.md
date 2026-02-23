@@ -21,6 +21,14 @@ prerequisites = ["broadway", "genstage", "ecto", "postgresql"]
 pipeline_stages = ["extraction", "transformation", "loading"]
 data_formats = ["json", "xml", "csv", "binary", "protobuf"]
 date_created = "2026-02-22"
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1746
+date_modified = "2026-02-23"
+keywords = ["ETL", "Extract-Transform-Load", "glossary", "architecture", "Prismatic Platform", "Broadway", "Transform", "Load", "OSINT"]
+quality_score = 90
+image = "/images/sections/glossary.png"
+image_alt = "ETL - Prismatic Platform"
 +++
 
 ## Definition

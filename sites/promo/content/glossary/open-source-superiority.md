@@ -26,6 +26,12 @@ testing_scenarios = ["quality comparison metrics", "vulnerability response time 
 keywords = ["open source superiority", "open source quality", "Linus law", "many eyes", "open source security", "OSS vs proprietary", "code transparency", "open source innovation"]
 tags = ["open-source", "quality", "security", "philosophy", "innovation", "transparency", "community"]
 related_terms = ["open-source-leadership", "open-source-strategy", "code-quality", "security", "community-owned-innovation", "quality-assurance", "community-over-corporation", "complete-transparency", "quality-and-transparency", "transparency-builds-trust"]
+word_count = 2095
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Open Source Superiority - Prismatic Platform"
 +++
 
 ## Definition

@@ -7,6 +7,17 @@ agent_count = 3
 commander = "white-verifier-commander"
 role = "Constructive Verification"
 description = "Constructive verification, formal proofs, Lean4 validation"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1278
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["White", "Team", "Constructive", "Lean4", "teams", "Prismatic Platform", "Trinity Gate", "White Team", "Purple", "FULL"]
+tags = ["teams", "white-team", "prismatic"]
+quality_score = 80
+see_also = ["agents", "capabilities", "architecture"]
+image = "/images/sections/teams.png"
+image_alt = "White Team - Prismatic Platform"
 +++
 
 ## Overview

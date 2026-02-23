@@ -25,6 +25,16 @@ persistence_path = ".claude/quality-dna/current-state.json"
 date_created = "2025-05-01"
 date_updated = "2026-02-22"
 doctrine = "no-mercy-no-doubts"
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1550
+date_modified = "2026-02-23"
+keywords = ["Fitness", "Score", "Composite", "00-10", "glossary", "evolution", "Prismatic Platform", "Custom", "Fitness Score"]
+tags = ["glossary", "evolution", "fitness-score", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Fitness Score - Prismatic Platform"
 +++
 
 ## Definition

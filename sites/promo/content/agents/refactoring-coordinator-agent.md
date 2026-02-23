@@ -17,6 +17,13 @@ word_count = 2100
 quality_score = 92
 keywords = ["formal verification", "refactoring safety", "Lean4 theorems", "behavior preservation", "code evolution", "semantic equivalence"]
 tags = ["prismatic", "agent", "formal-verification", "refactoring", "lean4"]
+author = "Tomas Korcak (korczis)"
+reading_time = "3 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "Refactoring Coordinator Agent - Prismatic Platform"
 +++
 
 ## Overview

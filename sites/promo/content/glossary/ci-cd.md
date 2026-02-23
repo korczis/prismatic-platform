@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["pipeline-execution", "hook-enforcement", "deployment-validation", "rollback-verification"]
 keywords = ["CI/CD", "continuous integration", "continuous deployment", "GitLab CI", "pre-commit hooks", "quality gates", "Fly.io", "pipeline", "automation", "11-phase"]
 related_terms = ["continuous-integration", "continuous-deployment", "gitlab-ci", "pre-commit-hooks", "quality-gate", "clean-run", "fly-io", "docker", "credo", "dialyzer", "zero-tolerance-quality"]
+word_count = 1464
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "CI/CD - Prismatic Platform"
 +++
 
 ## Definition

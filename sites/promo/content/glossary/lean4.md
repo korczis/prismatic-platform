@@ -5,6 +5,17 @@ weight = 41
 category = "verification"
 description = "Functional programming language and interactive theorem prover used for formal verification, enabling machine-checked mathematical proofs of system properties and invariants."
 related_terms = ["trinity-gate", "nabla-infinity", "color-teams", "qeve", "formal-verification", "white-team", "property-based-testing", "monte-carlo-verification", "quality-gates", "fitness-score", "belief-graph", "confidence-threshold", "epistemic-robustness"]
+author = "Tomas Korcak (korczis)"
+reading_time = "15 min"
+word_count = 2959
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Lean4", "Functional", "glossary", "verification", "Prismatic Platform", "Trinity Gate", "Elixir"]
+tags = ["glossary", "verification", "lean4", "prismatic"]
+quality_score = 97
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Lean4 - Prismatic Platform"
 +++
 
 ## Definition

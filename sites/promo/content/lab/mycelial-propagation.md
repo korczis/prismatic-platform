@@ -9,6 +9,17 @@ difficulty = "advanced"
 glossary_terms = ["seadf", "cascade", "quality-dna", "nabla-infinity", "no-mercy"]
 related_lab = ["quality-evolution", "multi-agent-coordination", "architecture-validation"]
 technologies = ["elixir", "otp", "ets", "postgresql"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 971
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Cross-Domain", "Pattern", "Propagation", "Testing", "lab", "evolution", "Prismatic Platform", "Phase", "Type Safety", "Enhancement"]
+tags = ["lab", "evolution", "cross-domain-pattern-propagation", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "capabilities", "agents"]
+image = "/images/sections/lab.png"
+image_alt = "Cross-Domain Pattern Propagation - Prismatic Platform"
 +++
 
 ## Hypothesis

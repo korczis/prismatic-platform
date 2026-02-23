@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["Encryption/decryption round-trip", "Key rotation", "Invalid key handling", "Algorithm negotiation", "Certificate validation"]
 keywords = ["encryption", "cryptography", "AES", "TLS", "SSL", "data protection", "key management", "symmetric", "asymmetric", "cipher"]
 related_terms = ["encryption-at-rest", "tls", "authentication", "security-operations", "certificate-transparency", "credential-management", "authorization", "audit-trail", "policy", "attack-surface"]
+word_count = 1617
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Encryption - Prismatic Platform"
 +++
 
 ## Definition

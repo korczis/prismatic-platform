@@ -15,6 +15,15 @@ content_version = "3.0.0"
 last_enhanced = "2026-02-15"
 word_count = 2200
 quality_score = 92
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["data-migration-architect", "Large-scale", "agents", "agent", "Prismatic Platform", "Phase", "PostgreSQL", "Migration"]
+tags = ["agents", "agent", "data-migration-architect", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "data-migration-architect - Prismatic Platform"
 +++
 
 ## Overview

@@ -13,6 +13,17 @@ has_api = true
 url = "https://www.binaryedge.io"
 rate_limit = "Free: 250 req/mo, Starter: $10/mo, Business: custom"
 capabilities = ["Host Discovery", "Vulnerability Scanning", "Data Leak Detection", "Subdomain Enumeration", "Torrent Monitoring", "Image Search"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1619
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["BinaryEdge", "Internet", "osint", "global", "Prismatic Platform"]
+tags = ["osint", "global", "binaryedge", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "BinaryEdge - Prismatic Platform"
 +++
 
 ## Overview

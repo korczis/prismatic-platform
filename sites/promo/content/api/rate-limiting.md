@@ -10,6 +10,17 @@ status = "stable"
 auth_required = false
 glossary_terms = ["no-mercy", "quality-dna", "aiad"]
 technologies = ["elixir", "phoenix", "openapi"]
+author = "Tomas Korcak (korczis)"
+reading_time = "3 min"
+word_count = 681
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Rate", "Limiting", "Throttling", "Per-endpoint", "api", "infrastructure", "Prismatic Platform", "Standard"]
+tags = ["api", "infrastructure", "rate-limiting--throttling", "prismatic"]
+quality_score = 70
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/api.png"
+image_alt = "Rate Limiting & Throttling - Prismatic Platform"
 +++
 
 ## Overview

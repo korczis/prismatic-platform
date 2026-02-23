@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "chatgpt-bridge"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1287
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["chatgpt-workflow", "Multi-step", "commands", "Development", "Prismatic Platform", "Workflow", "Ollama", "AIAD"]
+tags = ["commands", "development", "chatgpt-workflow", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/chatgpt-workflow - Prismatic Platform"
 +++
 
 ## Overview

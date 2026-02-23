@@ -9,6 +9,17 @@ authority = "L4"
 agent = "fly-io-deployment-agent"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 811
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["deploy-production", "Production", "Flyio", "commands", "Operations", "Prismatic Platform", "Deployment", "Post", "Rollback"]
+tags = ["commands", "operations", "deploy-production", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/deploy-production - Prismatic Platform"
 +++
 
 ## Overview

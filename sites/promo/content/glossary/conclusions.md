@@ -29,6 +29,11 @@ related_terms = ["evidence", "confidence-scoring", "epistemic-reasoning", "bayes
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 platforms = ["Prismatic Platform", "BEAM/OTP"]
+word_count = 1616
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Conclusions - Prismatic Platform"
 +++
 
 ## Definition

@@ -22,6 +22,13 @@ tools = ["mix", "phoenix_live_reload", "esbuild", "tailwind", "openapispex"]
 platforms = ["beam", "fly-io", "docker", "postgresql"]
 keywords = ["Phoenix web framework", "Elixir Phoenix LiveView", "real-time web applications", "Phoenix channels WebSocket", "fault-tolerant web framework", "Phoenix request lifecycle", "server-rendered reactivity", "Phoenix framework architecture"]
 tags = ["phoenix", "web-framework", "elixir", "liveview", "real-time"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1587
+date_modified = "2026-02-23"
+quality_score = 90
+image = "/images/sections/glossary.png"
+image_alt = "Phoenix - Prismatic Platform"
 +++
 
 ## Definition

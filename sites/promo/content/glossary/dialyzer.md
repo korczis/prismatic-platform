@@ -5,6 +5,17 @@ weight = 55
 category = "quality"
 description = "Erlang/Elixir type analysis via success typing for type safety verification"
 related_terms = ["quality-gates", "credo", "zero-warning-policy", "behaviour", "typespec", "clean-run"]
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1737
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Dialyzer", "ErlangElixir", "glossary", "quality", "Prismatic Platform", "Erlang"]
+tags = ["glossary", "quality", "dialyzer", "prismatic"]
+quality_score = 87
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Dialyzer - Prismatic Platform"
 +++
 
 ## Definition and Overview

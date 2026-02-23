@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["bug fix regression validation", "refactoring safety verification", "dependency upgrade testing", "performance regression detection", "cross-module interaction testing"]
 keywords = ["regression testing", "regression test", "ExUnit", "property-based testing", "bug fix", "quality gate", "test coverage", "CI/CD", "pre-commit"]
 related_terms = ["exunit", "property-based-testing", "code-coverage", "continuous-integration", "quality-gate", "clean-run", "dialyzer", "credo", "chaos-engineering", "fitness-score"]
+word_count = 1701
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Regression Testing - Prismatic Platform"
 +++
 
 ## Definition

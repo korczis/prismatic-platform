@@ -9,6 +9,17 @@ category = "Infrastructure"
 files = "260"
 port = "N/A"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "3 min"
+word_count = 653
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Resilience", "Chaos", "apps", "Infrastructure", "Prismatic Platform", "PrismaticResilience", "Fallback"]
+tags = ["apps", "infrastructure", "prismatic-resilience", "prismatic"]
+quality_score = 70
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Resilience - Prismatic Platform"
 +++
 
 ## Overview

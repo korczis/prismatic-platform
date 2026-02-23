@@ -13,6 +13,17 @@ has_api = true
 url = "https://opencorporates.com"
 rate_limit = "Free: 200 req/day, API plans from $500/mo"
 capabilities = ["Company Search", "Officer Lookup", "Jurisdiction Coverage", "Corporate Relationships", "Filing History", "Bulk Data Access"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1159
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["OpenCorporates", "Global", "200M", "osint", "Prismatic Platform", "Czech", "Variable"]
+tags = ["osint", "global", "opencorporates", "prismatic"]
+quality_score = 74
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "OpenCorporates - Prismatic Platform"
 +++
 
 ## Overview

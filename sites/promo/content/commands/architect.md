@@ -9,6 +9,17 @@ authority = "L3"
 agent = "architecture-analyst"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1517
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["architect", "Architecture", "commands", "Prismatic Platform", "Analysis", "Phase", "System"]
+tags = ["commands", "architecture", "architect", "prismatic"]
+quality_score = 90
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/architect - Prismatic Platform"
 +++
 
 ## Overview

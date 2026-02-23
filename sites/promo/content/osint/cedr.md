@@ -13,6 +13,17 @@ has_api = true
 url = "https://cedr.mfcr.cz"
 rate_limit = "No official limit, public open data"
 capabilities = ["Subsidy Search", "Recipient Lookup", "Program Tracking", "EU Funds Monitoring", "Financial Flow Analysis", "Cross-Reference by ICO"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1572
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["CEDR", "Czech", "Central", "Register", "Subsidies", "osint", "Prismatic Platform", "ERDF"]
+tags = ["osint", "czech", "cedr", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "CEDR - Prismatic Platform"
 +++
 
 ## Overview

@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "chatgpt-prompt-engineer"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1246
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["chatgpt-convert", "Convert", "LLM-specific", "commands", "LLM Operations", "Prismatic Platform", "ChatGPT", "Claude", "OpenAI"]
+tags = ["commands", "llm-operations", "chatgpt-convert", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/chatgpt-convert - Prismatic Platform"
 +++
 
 ## Overview

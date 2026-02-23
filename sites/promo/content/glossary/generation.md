@@ -21,6 +21,13 @@ designation = "Ecosystem Expansion"
 abbreviation = "Gen"
 see_also = ["architecture", "technologies", "agents"]
 prerequisites = ["autoevolve", "quality-dna", "fitness-score"]
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1883
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+image = "/images/sections/glossary.png"
+image_alt = "Generation - Prismatic Platform"
 +++
 
 ## Definition and Overview

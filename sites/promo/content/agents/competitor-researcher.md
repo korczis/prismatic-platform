@@ -17,6 +17,13 @@ word_count = 2100
 quality_score = 92
 keywords = ["competitive intelligence", "market analysis", "OSINT", "strategic positioning", "technology tracking", "trend forecasting"]
 tags = ["prismatic", "agent", "intelligence", "apex-predator-domain", "competitive-analysis"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "competitor-researcher - Prismatic Platform"
 +++
 
 ## Executive Summary

@@ -9,6 +9,17 @@ authority = "L3"
 agent = "quality-unified-supreme"
 status = "Production"
 usage = "high"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 989
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["quality-unified", "Unified", "commands", "Quality", "Prismatic Platform", "Credo", "Phase", "Compilation"]
+tags = ["commands", "quality", "quality-unified", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/quality-unified - Prismatic Platform"
 +++
 
 ## Overview

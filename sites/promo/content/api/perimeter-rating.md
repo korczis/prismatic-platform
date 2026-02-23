@@ -10,6 +10,17 @@ status = "stable"
 auth_required = true
 glossary_terms = ["easm", "trinity-gate", "quality-dna", "no-mercy"]
 technologies = ["elixir", "phoenix", "openapi"]
+author = "Tomas Korcak (korczis)"
+reading_time = "3 min"
+word_count = 659
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Security", "Rating", "300-900", "api", "perimeter", "Prismatic Platform", "Description", "Type", "Category"]
+tags = ["api", "perimeter", "security-rating", "prismatic"]
+quality_score = 67
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/api.png"
+image_alt = "Security Rating - Prismatic Platform"
 +++
 
 ## Overview

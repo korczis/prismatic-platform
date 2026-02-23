@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["agent aggregation accuracy", "emergent behavior validation", "independence verification", "diversity measurement"]
 keywords = ["collective intelligence", "emergence", "swarm intelligence", "wisdom of crowds", "distributed cognition", "self-organization", "aggregation", "stigmergy"]
 related_terms = ["collaborative-intelligence", "multi-agent-system", "agent-orchestration", "autonomous-agent", "signal-plurality", "adversarial-architecture", "distributed-systems", "emergence"]
+word_count = 1521
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Collective Intelligence - Prismatic Platform"
 +++
 
 ## Definition

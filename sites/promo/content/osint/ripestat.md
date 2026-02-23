@@ -10,6 +10,17 @@ has_api = true
 url = "https://stat.ripe.net"
 rate_limit = "No strict limit; fair use policy, 1000 req/day recommended"
 capabilities = ["IP Prefix Information", "ASN Analysis", "BGP Routing Data", "Geolocation", "Abuse Contact Lookup", "Network History", "Peering Information", "RPKI Validation", "RIR Allocation Data", "Looking Glass"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1119
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["RIPEstat", "Authoritative", "RIPE", "Internet", "osint", "global", "Prismatic Platform"]
+tags = ["osint", "global", "ripestat", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "RIPEstat - Prismatic Platform"
 +++
 
 ## Overview

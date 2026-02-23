@@ -10,6 +10,17 @@ has_api = true
 url = "https://www.gdeltproject.org"
 rate_limit = "BigQuery-based, generous free tier"
 capabilities = ["Global Event Monitoring", "Media Analysis", "Sentiment Analysis", "Entity Extraction", "Geographic Analysis", "Temporal Trend Detection", "Image Analysis", "Theme Classification"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1022
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["GDELT", "Project", "Global", "Database", "Events", "Language", "Tone", "osint", "Prismatic Platform", "CAMEO"]
+tags = ["osint", "global", "gdelt-project", "prismatic"]
+quality_score = 75
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "GDELT Project - Prismatic Platform"
 +++
 
 ## Overview

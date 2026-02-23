@@ -24,6 +24,13 @@ section_count = 14
 has_code_examples = true
 has_diagrams = false
 review_status = "comprehensive"
+author = "Tomas Korcak (korczis)"
+reading_time = "10 min"
+word_count = 1986
+keywords = ["TypeScript", "Microsofts", "JavaScript", "glossary", "Prismatic Platform", "Type"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "TypeScript - Prismatic Platform"
 +++
 
 ## Overview

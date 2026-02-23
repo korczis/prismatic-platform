@@ -7,6 +7,17 @@ color = "indigo"
 description = "Automated due diligence, corporate entity resolution, financial analysis, and multi-source intelligence synthesis for mergers and acquisitions"
 category = "intelligence"
 status = "active"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 992
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Intelligence", "Automated", "capabilities", "Prismatic Platform", "Cross", "Sanctions", "Trinity Gate"]
+tags = ["capabilities", "intelligence", "ma-intelligence", "prismatic"]
+quality_score = 75
+see_also = ["glossary", "agents", "architecture"]
+image = "/images/sections/capabilities.png"
+image_alt = "M&A Intelligence - Prismatic Platform"
 +++
 
 ## Overview

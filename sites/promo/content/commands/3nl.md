@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "3nl-coordinator"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1660
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["3nl", "Three-layer", "commands", "Framework", "Prismatic Platform", "Depths", "Logic", "Neural"]
+tags = ["commands", "framework", "3nl", "prismatic"]
+quality_score = 90
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/3nl - Prismatic Platform"
 +++
 
 ## Overview

@@ -9,6 +9,17 @@ authority = "SUPREME"
 agent = "gitlab-sync-orchestrator"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1208
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["gitlab-supreme-sync", "Comprehensive", "GitLab", "commands", "Prismatic Platform", "Include", "Identify", "SUPREME"]
+tags = ["commands", "gitlab", "gitlab-supreme-sync", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/gitlab-supreme-sync - Prismatic Platform"
 +++
 
 ## Overview

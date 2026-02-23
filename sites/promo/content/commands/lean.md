@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "lean-specialist"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1209
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["lean", "Execute", "commands", "Formal Verification", "Prismatic Platform", "Elixir", "QEVE", "Proof"]
+tags = ["commands", "formal-verification", "lean", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/lean - Prismatic Platform"
 +++
 
 ## Overview

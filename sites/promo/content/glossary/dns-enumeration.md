@@ -22,6 +22,15 @@ performance_impact = "low"
 dependencies = ["easm", "certificate-transparency"]
 dns_record_types = ["A", "AAAA", "CNAME", "MX", "TXT", "NS", "SRV", "SOA", "CAA", "DNSKEY", "TLSA", "PTR"]
 techniques = ["forward-lookup", "subdomain-brute-force", "zone-transfer", "reverse-DNS", "passive-DNS", "CT-log-mining", "cache-snooping"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1675
+date_modified = "2026-02-23"
+keywords = ["DNS", "Enumeration", "Systematic", "glossary", "intelligence", "Prismatic Platform", "DNSSEC", "CNAME", "EASM"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "DNS Enumeration - Prismatic Platform"
 +++
 
 ## Definition

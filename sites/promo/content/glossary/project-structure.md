@@ -17,6 +17,12 @@ prerequisites = ["otp-application", "modularity"]
 version = "1.0.0"
 schema_type = "DefinedTerm"
 date_created = "2026-02-22"
+word_count = 1645
+date_modified = "2026-02-23"
+keywords = ["Project", "Structure", "glossary", "architecture", "Prismatic Platform", "Elixir", "The Prismatic"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Project Structure - Prismatic Platform"
 +++
 
 ## Definition

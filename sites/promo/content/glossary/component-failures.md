@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["process crash recovery", "supervisor restart limits", "cascading failure containment", "network partition handling", "resource exhaustion simulation"]
 keywords = ["component failures", "fault tolerance", "failure detection", "failure isolation", "failure recovery", "crash recovery", "let it crash", "resilience", "reliability engineering"]
 related_terms = ["circuit-breaker", "supervision-tree", "process-isolation", "self-healing", "chaos-engineering", "bulkhead-pattern", "disaster-recovery", "reliability", "controlled-failures", "process-restart"]
+word_count = 1577
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Component Failures - Prismatic Platform"
 +++
 
 ## Definition

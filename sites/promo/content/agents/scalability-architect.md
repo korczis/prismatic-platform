@@ -15,6 +15,15 @@ content_version = "1.0.0"
 last_enhanced = "2026-02-01"
 word_count = 139
 quality_score = 31
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["scalability-architect", "Horizontal", "agents", "agent", "Prismatic Platform", "Scalability Architect", "Automatic", "BEAM", "Multi"]
+tags = ["agents", "agent", "scalability-architect", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "scalability-architect - Prismatic Platform"
 +++
 
 ## Overview

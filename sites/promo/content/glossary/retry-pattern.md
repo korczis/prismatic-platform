@@ -22,6 +22,17 @@ monitoring = "telemetry"
 documentation_quality = "academic"
 last_updated = "2026-02-22"
 version = "2.0.0"
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1723
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Retry", "Pattern", "Transient", "glossary", "architecture", "Prismatic Platform", "HTTP", "Exponential Backoff"]
+tags = ["glossary", "architecture", "retry-pattern", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Retry Pattern - Prismatic Platform"
 +++
 
 ## Definition and Overview

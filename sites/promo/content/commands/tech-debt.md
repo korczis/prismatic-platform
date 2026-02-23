@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "debt-hunter"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1081
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["tech-debt", "Technical", "commands", "Development", "Prismatic Platform", "Medium", "Debt", "Phase", "Architecture"]
+tags = ["commands", "development", "tech-debt", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/tech-debt - Prismatic Platform"
 +++
 
 ## Overview

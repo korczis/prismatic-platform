@@ -22,6 +22,16 @@ ci_integration = "JUnitFormatter output"
 async_model = "Per-module BEAM process isolation"
 max_parallel = "System.schedulers_online() * 2"
 date_created = "2026-02-22"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1381
+date_modified = "2026-02-23"
+keywords = ["ExUnit", "Elixirs", "Prismatic", "Platforms", "5500", "glossary", "quality", "Prismatic Platform", "BEAM", "Shows"]
+tags = ["glossary", "quality", "exunit", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "ExUnit - Prismatic Platform"
 +++
 
 ## Definition

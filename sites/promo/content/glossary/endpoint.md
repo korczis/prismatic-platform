@@ -21,6 +21,14 @@ plug_pipeline_stages = 9
 enforcement_level = "P0"
 performance_budget_ms = 250
 socket_types = ["LiveView", "Channel", "LiveReload"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1695
+date_modified = "2026-02-23"
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Endpoint - Prismatic Platform"
 +++
 
 ## Definition and Overview

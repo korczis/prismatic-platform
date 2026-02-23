@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["provenance chain integrity verification", "transformation audit completeness", "cross-system lineage tracing", "temporal provenance decay validation"]
 keywords = ["data provenance", "data lineage", "data traceability", "chain of custody", "data origin", "transformation history", "NABLA provenance", "epistemic traceability"]
 related_terms = ["provenance-mandatory", "nabla-infinity", "audit-trail", "audit-logging", "data-pipeline", "belief-graph", "epistemic-pipeline", "trinity-gate", "time-decay", "contradiction-preservation"]
+word_count = 1997
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Data Provenance - Prismatic Platform"
 +++
 
 ## Definition

@@ -10,6 +10,16 @@ icon = "gitlab"
 color = "orange"
 status = "active"
 reading_time = "9 min"
+author = "Tomas Korcak (korczis)"
+word_count = 954
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["GitLab", "CICD", "Integrated", "technologies", "infrastructure", "Prismatic Platform", "YAML", "Blocking", "Dialyzer", "Reject"]
+tags = ["technologies", "infrastructure", "gitlab-ci-cd", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "GitLab CI/CD - Prismatic Platform"
 +++
 
 ## Overview

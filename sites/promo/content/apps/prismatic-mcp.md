@@ -8,6 +8,17 @@ description = "Model Context Protocol server providing 27 tools for AI-platform 
 category = "AI"
 files = "160"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 723
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "MCP", "Model", "Context", "Protocol", "AI-platform", "apps", "Prismatic Platform", "OSINT", "Tool"]
+tags = ["apps", "ai", "prismatic-mcp", "prismatic"]
+quality_score = 70
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic MCP - Prismatic Platform"
 +++
 
 ## Overview

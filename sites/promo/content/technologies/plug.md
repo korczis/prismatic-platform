@@ -10,6 +10,16 @@ icon = "plug"
 color = "blue"
 status = "active"
 reading_time = "8 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1114
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Plug", "Composable", "Elixir", "technologies", "web framework", "Prismatic Platform", "Conn", "Phoenix"]
+tags = ["technologies", "web-framework", "plug", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "Plug - Prismatic Platform"
 +++
 
 ## Overview

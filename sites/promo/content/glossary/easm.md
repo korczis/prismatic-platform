@@ -7,6 +7,17 @@ category = "security"
 abbreviation = "EASM"
 related_app = "prismatic-perimeter"
 related_terms = ["security-rating", "nis2", "zkb", "color-teams", "risk-score", "attack-surface", "censys", "hawkeye", "liveview", "osint", "sanctions-screening", "shodan", "threat-intelligence", "timescaledb"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1137
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["EASM", "External", "Attack", "Surface", "Management", "glossary", "security", "Prismatic Platform", "SaaS", "README"]
+tags = ["glossary", "security", "easm", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "EASM - Prismatic Platform"
 +++
 
 ## Definition

@@ -21,6 +21,11 @@ version = "2.0.0"
 platform_relevance = "critical"
 elixir_version = "1.19+"
 otp_version = "27+"
+word_count = 1785
+date_modified = "2026-02-23"
+keywords = ["Boot", "Time", "System", "OTP-based", "BEAM", "Prismatic", "Platform", "glossary", "performance", "Prismatic Platform"]
+image = "/images/sections/glossary.png"
+image_alt = "Boot Time - Prismatic Platform"
 +++
 
 ## Definition

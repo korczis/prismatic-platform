@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "ir-linter"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1300
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ir-lint", "Static", "commands", "Quality", "Prismatic Platform", "Auto", "Lint", "AIAD"]
+tags = ["commands", "quality", "ir-lint", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/ir-lint - Prismatic Platform"
 +++
 
 ## Overview

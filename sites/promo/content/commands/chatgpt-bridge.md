@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "chatgpt-bridge-commander"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1166
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["chatgpt-bridge", "ChatGPT", "commands", "LLM Operations", "Prismatic Platform", "OpenAI API"]
+tags = ["commands", "llm-operations", "chatgpt-bridge", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/chatgpt-bridge - Prismatic Platform"
 +++
 
 ## Overview

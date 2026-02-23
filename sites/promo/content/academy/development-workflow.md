@@ -9,6 +9,17 @@ duration = "50 min"
 prerequisites = ["getting-started", "quality-standards"]
 glossary_terms = ["no-mercy", "quality-dna", "clean-run", "aiad", "cascade"]
 technologies = ["elixir", "git", "gitlab-ci", "docker", "flyio"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1130
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Development", "Workflow", "CICD", "Setting", "academy", "beginner", "Prismatic Platform", "GitLab", "Step", "Quality DNA"]
+tags = ["academy", "beginner", "development-workflow--ci-cd", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "capabilities", "technologies"]
+image = "/images/sections/academy.png"
+image_alt = "Development Workflow & CI/CD - Prismatic Platform"
 +++
 
 ## Overview

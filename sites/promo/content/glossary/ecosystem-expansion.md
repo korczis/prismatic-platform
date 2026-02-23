@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["package compatibility testing", "cross-package integration", "ecosystem health metrics", "community contribution workflow"]
 keywords = ["ecosystem", "expansion", "open-source", "OSS", "packages", "SDK", "developer portal", "dual-track", "community"]
 related_terms = ["generation", "autoevolve", "fitness-score", "application", "aiad", "garden", "open-source", "quality-gate", "continuous-integration", "api-gateway"]
+word_count = 1686
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Ecosystem Expansion - Prismatic Platform"
 +++
 
 ## Definition

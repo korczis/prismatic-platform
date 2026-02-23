@@ -6,6 +6,17 @@ weight = 201
 category = "epistemic"
 description = "Mathematical proof-based verification of system properties using Lean4 theorem proving within the QEVE framework."
 related_terms = ["qeve", "lean4", "trinity-gate", "property-based-testing", "white-team", "nabla-infinity", "modal-logic", "monte-carlo-verification", "belief-graph", "epistemic-robustness"]
+author = "Tomas Korcak (korczis)"
+reading_time = "12 min"
+word_count = 2489
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Formal", "Verification", "Mathematical", "Lean4", "QEVE", "glossary", "epistemic", "Prismatic Platform", "Stage", "Monte Carlo"]
+tags = ["glossary", "epistemic", "formal-verification", "prismatic"]
+quality_score = 87
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Formal Verification - Prismatic Platform"
 +++
 
 ## Definition

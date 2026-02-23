@@ -9,6 +9,17 @@ authority = "L3"
 agent = "deployment-coordinator"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 832
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["deploy-unified", "Safe", "commands", "Operations", "Prismatic Platform", "Production", "Rollback"]
+tags = ["commands", "operations", "deploy-unified", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/deploy-unified - Prismatic Platform"
 +++
 
 ## Overview

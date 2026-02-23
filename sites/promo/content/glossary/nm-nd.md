@@ -23,6 +23,16 @@ qdp_eliminated = "905"
 pre_commit_phases = "11"
 bypass_mechanisms = "none"
 session_protocol = "mandatory"
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1864
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["NMND", "Doctrine", "Combined", "MERCY", "DOUBTS", "glossary", "Prismatic Platform"]
+tags = ["glossary", "doctrine", "nm-nd-doctrine", "prismatic"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "NM/ND Doctrine - Prismatic Platform"
 +++
 
 ## Definition and Overview

@@ -19,6 +19,10 @@ version = "1.0.0"
 learning_outcomes = ["Understand the let-it-crash philosophy and its relationship to supervision trees", "Distinguish between expected errors and unexpected conditions", "Implement defensive programming patterns using pattern matching and guards", "Design supervision strategies for different failure modes", "Apply circuit breaker and back-pressure patterns", "Use telemetry to detect and respond to unexpected conditions in production"]
 prerequisites = ["otp", "genserver", "supervision-tree", "pattern-matching", "error-handling"]
 see_also = ["fault-tolerance", "process-isolation", "circuit-breaker", "telemetry", "observability"]
+word_count = 1578
+date_modified = "2026-02-23"
+image = "/images/sections/glossary.png"
+image_alt = "Unexpected Conditions - Prismatic Platform"
 +++
 
 ## Definition and Overview

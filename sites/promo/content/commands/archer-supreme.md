@@ -9,6 +9,17 @@ authority = "SUPREME"
 agent = "archer-supreme"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1296
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["archer-supreme", "Supreme", "commands", "Crisis", "Prismatic Platform", "ARCHER SUPREME", "Phase", "Description"]
+tags = ["commands", "crisis", "archer-supreme", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/archer-supreme - Prismatic Platform"
 +++
 
 ## Overview

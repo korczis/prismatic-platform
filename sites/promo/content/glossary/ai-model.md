@@ -27,6 +27,12 @@ testing_scenarios = ["model-inference-latency", "response-quality-validation", "
 keywords = ["artificial intelligence", "machine learning", "neural network", "language model", "inference", "model serving"]
 tags = ["ai", "models", "llm", "machine-learning", "inference", "ollama", "claude"]
 related_terms = ["llm", "ollama", "fine-tuning", "embedding", "ai-inference", "prompt-engineering", "neural-network", "machine-learning"]
+word_count = 1698
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "AI Model - Prismatic Platform"
 +++
 
 ## Definition

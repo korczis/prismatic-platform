@@ -28,6 +28,11 @@ keywords = ["abstract syntax tree", "AST", "compiler", "metaprogramming", "macro
 tags = ["ast", "compiler-theory", "metaprogramming", "elixir", "static-analysis", "code-generation", "advanced"]
 related_terms = ["compilation", "macro", "pattern-matching", "static-analysis", "code-generation", "elixir", "dialyzer", "credo", "typespec", "introspection"]
 date_created = "2026-02-22"
+word_count = 1805
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Abstract Syntax Tree (AST) - Prismatic Platform"
 +++
 
 ## Definition

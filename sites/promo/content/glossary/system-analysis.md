@@ -18,6 +18,12 @@ key_takeaway = "System analysis transforms opaque complexity into actionable und
 platforms = ["elixir", "phoenix", "prismatic"]
 use_cases = ["architecture-review", "quality-assessment", "performance-optimization", "risk-identification", "technical-debt-analysis"]
 prerequisites = ["system-architecture", "software-architecture", "static-analysis"]
+word_count = 1122
+date_modified = "2026-02-23"
+keywords = ["System", "Analysis", "Comprehensive", "ElixirOTP", "Prismatic", "Platform", "glossary", "architecture", "Prismatic Platform", "Dialyzer"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "System Analysis - Prismatic Platform"
 +++
 
 ## Definition

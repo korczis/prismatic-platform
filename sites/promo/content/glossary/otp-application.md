@@ -26,6 +26,12 @@ testing_scenarios = ["application startup and shutdown", "supervision tree initi
 keywords = ["OTP application", "Elixir application", "application callback", "application supervision tree", "mix application", "application environment", "umbrella application", "application lifecycle"]
 tags = ["otp", "application", "elixir", "erlang", "beam", "supervision", "architecture", "runtime"]
 related_terms = ["otp-behaviour", "supervision-tree", "beam-vm", "genserver", "umbrella-application", "supervisor", "process-isolation", "elixir", "erlang", "application"]
+word_count = 1743
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "OTP Application - Prismatic Platform"
 +++
 
 ## Definition

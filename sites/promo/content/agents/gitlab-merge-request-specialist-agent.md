@@ -15,6 +15,15 @@ content_version = "3.0.0"
 last_enhanced = "2026-02-15"
 word_count = 1970
 quality_score = 85
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["GitLab", "Merge", "Request", "Specialist", "Agent", "Expert", "agents", "Prismatic Platform", "The Specialist", "Blocks"]
+tags = ["agents", "agent", "gitlab-merge-request-specialist-agent", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "GitLab Merge Request Specialist Agent - Prismatic Platform"
 +++
 
 ## Overview

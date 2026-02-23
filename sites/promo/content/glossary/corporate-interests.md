@@ -27,6 +27,12 @@ testing_scenarios = ["license-compliance-validation", "dependency-audit", "vendo
 keywords = ["corporate interests", "open source", "vendor lock-in", "governance", "platform economics", "community ownership", "transparency", "software freedom"]
 tags = ["glossary", "governance", "open-source", "platform-strategy", "community"]
 related_terms = ["open-source", "community-ownership", "platform-strategy", "ghl-license", "transparency-builds-trust", "community-over-corporation", "perfection-over-profit", "sustainable-funding-models", "knowledge-hoarding", "proprietary-solutions"]
+word_count = 1776
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Corporate Interests - Prismatic Platform"
 +++
 
 ## Definition

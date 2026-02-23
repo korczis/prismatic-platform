@@ -22,6 +22,15 @@ agent_count = 530
 communication_latency = "microseconds"
 date_created = "2025-01-15"
 date_updated = "2026-02-22"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1252
+date_modified = "2026-02-23"
+keywords = ["Umbrella", "Application", "Elixir", "glossary", "architecture", "Prismatic Platform", "Layer"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Umbrella Application - Prismatic Platform"
 +++
 
 ## Definition and Overview

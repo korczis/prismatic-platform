@@ -17,6 +17,13 @@ word_count = 1800
 quality_score = 92
 keywords = ["code quality", "static analysis", "quality floor guardian", "dialyzer", "credo", "technical debt", "quality enforcement"]
 tags = ["prismatic", "agent", "code-quality", "predator-domain", "enforcement"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "code-quality-commander - Prismatic Platform"
 +++
 
 ## Executive Summary

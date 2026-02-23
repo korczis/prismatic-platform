@@ -21,6 +21,16 @@ industry_standard = "OpenAPI Initiative (Linux Foundation)"
 first_introduced = "Gen 14"
 last_updated = "2026-02-22"
 tags = ["openapi", "api", "rest", "swagger", "specification", "documentation", "validation", "code-generation"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1331
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["OpenAPI", "Specification", "REST", "APIs", "glossary", "api", "Prismatic Platform", "Elixir"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "OpenAPI - Prismatic Platform"
 +++
 
 ## Definition

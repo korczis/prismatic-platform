@@ -23,6 +23,9 @@ content_version = "1.0.0"
 last_enhanced = "2026-02-17"
 quality_score = 90
 see_also = ["methodology", "graph-analysis", "czech-registries"]
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Entity", "Management", "System", "Comprehensive", "core", "Prismatic Platform", "Czech", "Full"]
 +++
 
 ## Abstract

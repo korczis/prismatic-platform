@@ -24,6 +24,13 @@ section_count = 14
 has_code_examples = true
 has_diagrams = false
 review_status = "comprehensive"
+author = "Tomas Korcak (korczis)"
+reading_time = "12 min"
+word_count = 2442
+keywords = ["Performance", "Tracking", "glossary", "Prismatic Platform", "Elixir", "BEAM"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Performance Tracking - Prismatic Platform"
 +++
 
 ## Overview

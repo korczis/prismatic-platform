@@ -9,6 +9,17 @@ authority = "P0 ABSOLUTE"
 agent = "quality-enforcement-commander"
 status = "Production"
 usage = "high"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1082
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["quality-enforce", "Mandatory", "AIAD", "commands", "Quality", "Prismatic Platform", "ABSOLUTE", "Domain"]
+tags = ["commands", "quality", "quality-enforce", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/quality-enforce - Prismatic Platform"
 +++
 
 ## Overview

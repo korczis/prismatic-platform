@@ -17,6 +17,11 @@ date_created = "2026-02-22"
 date_updated = "2026-02-22"
 related_concepts = ["epistemic verification", "formal necessity", "modal logic", "graph theory", "belief networks", "multi-layer validation"]
 see_also = ["nabla-infinity", "lean4", "nm-nd", "epistemic-pipeline", "white-team"]
+word_count = 1939
+date_modified = "2026-02-23"
+keywords = ["Trinity", "Gate", "4-layer", "glossary", "epistemic", "Prismatic Platform", "Trinity Gate", "NABLA Infinity", "Core"]
+image = "/images/sections/glossary.png"
+image_alt = "Trinity Gate - Prismatic Platform"
 +++
 
 ## Definition

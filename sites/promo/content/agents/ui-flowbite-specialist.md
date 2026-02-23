@@ -15,6 +15,15 @@ content_version = "1.0.0"
 last_enhanced = "2026-02-01"
 word_count = 141
 quality_score = 31
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ui-flowbite-specialist", "UIUX", "Flowbite", "TailwindCSS", "agents", "agent", "Prismatic Platform", "Flowbite Specialist"]
+tags = ["agents", "agent", "ui-flowbite-specialist", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "ui-flowbite-specialist - Prismatic Platform"
 +++
 
 ## Overview

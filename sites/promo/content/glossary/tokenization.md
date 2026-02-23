@@ -5,6 +5,17 @@ weight = 55
 category = "technology"
 description = "Converting text into discrete token units for AI model processing"
 related_terms = ["ollama", "vector-database", "meilisearch", "data-pipeline", "stream-processing", "etl"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1015
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Tokenization", "Converting", "glossary", "technology", "Prismatic Platform", "Elixir", "SentencePiece", "English"]
+tags = ["glossary", "technology", "tokenization", "prismatic"]
+quality_score = 72
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Tokenization - Prismatic Platform"
 +++
 
 ## Definition and Overview

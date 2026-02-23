@@ -5,6 +5,17 @@ weight = 43
 description = "Elixir mechanism for type-based polymorphic dispatch"
 category = "elixir"
 related_terms = ["behaviour", "adapter-pattern", "otp", "sparkline", "elixir", "umbrella-application"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1483
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Protocol", "Elixir", "glossary", "Prismatic Platform", "Dispatches", "Storable", "Protocols"]
+tags = ["glossary", "elixir", "protocol", "prismatic"]
+quality_score = 72
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Protocol - Prismatic Platform"
 +++
 
 ## Definition and Overview

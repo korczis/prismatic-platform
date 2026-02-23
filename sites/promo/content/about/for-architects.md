@@ -7,6 +7,17 @@ description = "Prismatic as a runtime for decisions over code -- working with co
 audience = "architect"
 difficulty = "advanced"
 glossary_terms = ["nabla-infinity", "trinity-gate", "qeve", "epistemic-pipeline", "color-teams"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1535
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Architects", "about", "Prismatic Platform", "Trinity Gate", "Every"]
+tags = ["about", "prismatic-for-architects", "prismatic"]
+quality_score = 87
+see_also = ["capabilities", "architecture", "teams"]
+image = "/images/sections/about.png"
+image_alt = "Prismatic for Architects - Prismatic Platform"
 +++
 
 ## A Runtime for Decisions Over Code

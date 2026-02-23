@@ -9,6 +9,17 @@ authority = "L3"
 agent = "purple-coordinator"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1177
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["purple-team", "Purple", "Red-Blue", "commands", "Color Teams", "Prismatic Platform", "Blue", "Purple Team", "Blue Team"]
+tags = ["commands", "color-teams", "purple-team", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/purple-team - Prismatic Platform"
 +++
 
 ## Overview

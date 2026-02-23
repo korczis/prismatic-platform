@@ -6,6 +6,17 @@ description = "Epistemic framework with 7 non-negotiable axioms governing all be
 category = "epistemic"
 abbreviation = "nabla"
 related_terms = ["trinity-gate", "signal-plurality", "confidence-threshold", "three-nl", "provenance-mandatory", "blue-team", "consciousness-traits", "entity-resolution", "epistemic-pipeline", "gray-team", "intelligence-fusion", "lean4", "no-doubts", "no-mercy", "nm-nd", "ollama", "qeve", "red-team", "white-team"]
+author = "Tomas Korcak (korczis)"
+reading_time = "11 min"
+word_count = 2258
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["NABLA", "Infinity", "Epistemic", "glossary", "Prismatic Platform", "BLOCK", "Trinity Gate", "NABLA Infinity"]
+tags = ["glossary", "epistemic", "nabla-infinity", "prismatic"]
+quality_score = 87
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "NABLA Infinity - Prismatic Platform"
 +++
 
 ## Definition

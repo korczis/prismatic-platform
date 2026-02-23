@@ -26,6 +26,9 @@ use_cases = ["Choosing a funding model for a new open source project", "Transiti
 complexity = "intermediate"
 acronyms = ["OSS = Open Source Software", "SaaS = Software as a Service", "FOSS = Free and Open Source Software", "COSS = Commercial Open Source Software", "ARR = Annual Recurring Revenue", "OSPO = Open Source Program Office"]
 word_count = 3100
+date_modified = "2026-02-23"
+image = "/images/sections/glossary.png"
+image_alt = "Sustainable Funding Models - Prismatic Platform"
 +++
 
 ## Definition

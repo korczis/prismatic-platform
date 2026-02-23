@@ -8,6 +8,17 @@ description = "Platform consciousness and autonomous evolution with 11 cognitive
 category = "Epistemic"
 files = "350"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1673
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Transcendence", "Platform", "apps", "Epistemic", "Prismatic Platform", "Measured", "Self"]
+tags = ["apps", "epistemic", "prismatic-transcendence", "prismatic"]
+quality_score = 90
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Transcendence - Prismatic Platform"
 +++
 
 ## Overview

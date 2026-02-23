@@ -16,6 +16,12 @@ key_takeaways = ["Every claim about system behavior, performance, or quality mus
 use_cases = ["Quality gate enforcement before merge", "Performance claims backed by benchmark suites", "Security assertions backed by audit evidence", "Compliance claims backed by automated assessment", "API contract guarantees backed by contract tests"]
 prerequisites = ["evidence-over-opinion", "quality-gate", "verification"]
 further_reading = ["Test-Driven Development by Kent Beck", "The Art of Software Testing by Glenford Myers", "Lean4 Theorem Proving documentation"]
+word_count = 2071
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Proves Before Claiming - Prismatic Platform"
 +++
 
 ## Definition

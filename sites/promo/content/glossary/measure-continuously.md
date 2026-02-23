@@ -21,6 +21,10 @@ date_created = "2026-02-22"
 date_updated = "2026-02-22"
 version = "2.0.0"
 word_count = 2800
+date_modified = "2026-02-23"
+keywords = ["Measure", "Continuously", "Comprehensive", "ElixirOTP", "Prismatic", "Platforms", "glossary", "core", "Prismatic Platform", "BEAM"]
+image = "/images/sections/glossary.png"
+image_alt = "Measure Continuously - Prismatic Platform"
 +++
 
 ## Definition

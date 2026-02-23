@@ -22,6 +22,13 @@ tools = ["telemetry", "quality-gates", "pre-commit-hooks", "sobelow", "mix-audit
 platforms = ["beam", "fly-io", "postgresql", "prismatic-platform"]
 keywords = ["SOC 2 compliance", "trust services criteria", "security audit framework", "Type 2 report", "continuous compliance monitoring", "AICPA audit", "service organization controls", "SOC 2 readiness"]
 tags = ["compliance", "security", "audit", "soc2", "trust-services"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1366
+date_modified = "2026-02-23"
+quality_score = 80
+image = "/images/sections/glossary.png"
+image_alt = "SOC 2 - Prismatic Platform"
 +++
 
 ## Definition and Overview

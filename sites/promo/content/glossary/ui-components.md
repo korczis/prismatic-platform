@@ -24,6 +24,9 @@ use_cases = ["Building platform dashboards", "Creating OSINT tool interfaces", "
 complexity = "intermediate"
 acronyms = ["WCAG = Web Content Accessibility Guidelines", "ARIA = Accessible Rich Internet Applications", "DOM = Document Object Model", "CSS = Cascading Style Sheets"]
 word_count = 3200
+date_modified = "2026-02-23"
+image = "/images/sections/glossary.png"
+image_alt = "UI Components - Prismatic Platform"
 +++
 
 ## Definition and Overview

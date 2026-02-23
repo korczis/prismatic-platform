@@ -5,6 +5,17 @@ weight = 1
 description = "Zero tolerance for incomplete implementations, untested code, quality violations"
 category = "doctrine"
 related_terms = ["no-doubts", "nm-nd", "violation-protocol", "clean-run", "cascade-pattern", "code-coverage", "exunit", "property-based-testing", "qdp", "typespec"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1084
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["MERCY", "Zero", "glossary", "doctrine", "Prismatic Platform", "Pattern", "Every"]
+tags = ["glossary", "doctrine", "no-mercy", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "NO MERCY - Prismatic Platform"
 +++
 
 ## Definition & Overview

@@ -23,6 +23,17 @@ enforcement_level = "mandatory"
 documentation_quality = "academic"
 last_updated = "2026-02-22"
 version = "2.0.0"
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1572
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Threat", "Intelligence", "Structured", "glossary", "osint", "Prismatic Platform", "EASM", "Blue Team", "Source", "IOCs"]
+tags = ["glossary", "osint", "threat-intelligence", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Threat Intelligence - Prismatic Platform"
 +++
 
 ## Definition and Overview

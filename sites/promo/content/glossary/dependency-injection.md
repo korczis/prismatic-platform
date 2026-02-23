@@ -5,6 +5,17 @@ weight = 29
 category = "architecture"
 description = "Design pattern providing dependencies externally rather than creating them internally"
 related_terms = ["adapter-pattern", "behaviour", "protocol", "bounded-context", "property-based-testing"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1122
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Dependency", "Injection", "Design", "glossary", "architecture", "Prismatic Platform", "Elixir", "Application", "Behaviour"]
+tags = ["glossary", "architecture", "dependency-injection", "prismatic"]
+quality_score = 72
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Dependency Injection - Prismatic Platform"
 +++
 
 ## Definition and Overview

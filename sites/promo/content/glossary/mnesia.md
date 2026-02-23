@@ -25,6 +25,16 @@ query_methods = ["key-lookup", "index-read", "match-object", "qlc"]
 related_apps = ["prismatic_cluster", "prismatic_agents", "prismatic_supervisor"]
 cap_theorem_position = "CP (consistency + partition tolerance)"
 see_also = ["ets", "otp", "beam", "cluster", "postgresql", "distributed-system"]
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1741
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Mnesia", "Distributed", "ErlangOTP", "ACID", "glossary", "technology", "Prismatic Platform", "BEAM"]
+tags = ["glossary", "technology", "mnesia", "prismatic"]
+quality_score = 90
+image = "/images/sections/glossary.png"
+image_alt = "Mnesia - Prismatic Platform"
 +++
 
 ## Definition

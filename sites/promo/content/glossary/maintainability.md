@@ -16,6 +16,11 @@ testing_scenarios = ["codebase comprehension time for new developers", "defect f
 prerequisites = ["code-quality", "testing"]
 learning_path = ["code-quality", "testing", "refactoring", "maintainability", "technical-debt", "quality-gates", "continuous-evolution"]
 date_created = "2026-02-22"
+word_count = 2053
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Maintainability - Prismatic Platform"
 +++
 
 ## Definition

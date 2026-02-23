@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["encryption_at_rest_verification", "breach_detection_response", "consent_management_flow", "data_subject_access_request", "cross_border_transfer_check", "retention_policy_enforcement"]
 keywords = ["data protection", "GDPR compliance", "privacy regulation", "personal data security", "breach notification", "consent management", "data subject rights", "privacy by design", "data processing agreement", "cross-border transfer"]
 related_terms = ["gdpr", "data-minimization", "encryption", "encryption-at-rest", "compliance-framework", "audit-trail", "security-operations", "nis2", "zkb", "credential-management"]
+word_count = 1587
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Data Protection - Prismatic Platform"
 +++
 
 ## Definition

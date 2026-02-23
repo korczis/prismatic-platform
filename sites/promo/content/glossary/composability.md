@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["pipeline composition", "protocol dispatch", "behaviour contract compliance", "adapter interchangeability", "middleware ordering"]
 keywords = ["composability", "pipe operator", "functional composition", "protocols", "behaviours", "adapter pattern", "plug", "middleware", "modularity", "Elixir"]
 related_terms = ["modularity", "pipe-operator", "protocol", "behaviour", "adapter-pattern", "functional-programming-language", "otp", "genserver"]
+word_count = 1634
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Composability - Prismatic Platform"
 +++
 
 ## Definition

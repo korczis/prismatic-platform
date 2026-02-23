@@ -15,6 +15,15 @@ content_version = "2.1.0"
 last_enhanced = "2026-02-16"
 word_count = 2100
 quality_score = 92
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["archer-supreme-dx-commander", "Supreme", "Developer", "Experience", "Prismatic", "Platform", "Governs", "agents", "agent", "Prismatic Platform"]
+tags = ["agents", "agent", "archer-supreme-dx-commander", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "archer-supreme-dx-commander - Prismatic Platform"
 +++
 
 ## Overview

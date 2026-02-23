@@ -23,6 +23,14 @@ audience = ["security-engineers", "compliance-officers", "ciso", "platform-archi
 prerequisites = ["osint", "easm", "phoenix", "liveview"]
 competitors = ["bitsight", "black-kite", "securityscorecard", "riskrecon"]
 date_created = "2026-02-22"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1287
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Perimeter", "External", "Attack", "Surface", "Management", "glossary", "security", "Prismatic Platform", "Prismatic Perimeter"]
+quality_score = 80
+image = "/images/sections/glossary.png"
+image_alt = "Prismatic Perimeter - Prismatic Platform"
 +++
 
 ## Definition and Overview

@@ -12,6 +12,14 @@ status = "active"
 reading_time = "9 min"
 keywords = ["Elixir programming language", "BEAM virtual machine runtime", "functional concurrent programming", "Elixir pattern matching", "OTP supervision trees", "Elixir Mix build tool", "actor model concurrency", "immutable data structures Elixir"]
 tags = ["elixir", "language", "beam", "functional-programming"]
+author = "Tomas Korcak (korczis)"
+word_count = 1075
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "Elixir - Prismatic Platform"
 +++
 
 ## Overview

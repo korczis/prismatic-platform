@@ -17,6 +17,13 @@ word_count = 2100
 quality_score = 92
 keywords = ["git commit", "conventional commits", "quality gates", "commit validation", "GitLab integration", "session discipline"]
 tags = ["prismatic", "agent", "git-operations", "predator-domain", "commit-management"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "commit-coordinator - Prismatic Platform"
 +++
 
 ## Executive Summary

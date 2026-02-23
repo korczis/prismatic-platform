@@ -21,6 +21,14 @@ tier_levels = "L1-L5"
 telemetry_namespace = "prismatic_agents"
 see_also = ["architecture", "technologies", "apps"]
 prerequisites = ["genserver", "supervision-tree", "ets", "aiad"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1384
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+quality_score = 80
+image = "/images/sections/glossary.png"
+image_alt = "Prismatic Agents - Prismatic Platform"
 +++
 
 ## Definition and Overview

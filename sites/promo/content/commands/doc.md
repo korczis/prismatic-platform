@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "documentation-specialist"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 794
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["doc", "Technical", "commands", "Development", "Prismatic Platform", "Documentation", "ExDoc", "Target"]
+tags = ["commands", "development", "doc", "prismatic"]
+quality_score = 70
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/doc - Prismatic Platform"
 +++
 
 ## Overview

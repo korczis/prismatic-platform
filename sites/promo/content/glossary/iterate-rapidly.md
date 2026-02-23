@@ -16,6 +16,12 @@ related_terms = ["continuous-integration", "continuous-deployment", "fast-safe-i
 aliases = ["rapid-iteration", "fast-iteration", "iterative-development", "quick-iteration-cycles"]
 prerequisites = ["continuous-integration", "testing", "ci-cd"]
 use_cases = ["product-development", "platform-evolution", "bug-fixing", "feature-delivery"]
+word_count = 1894
+date_modified = "2026-02-23"
+keywords = ["Iterate", "Rapidly", "glossary", "methodology", "Prismatic Platform", "Rapid", "Achieved"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Iterate Rapidly - Prismatic Platform"
 +++
 
 ## Definition

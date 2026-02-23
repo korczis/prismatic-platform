@@ -26,6 +26,12 @@ testing_scenarios = ["pipeline execution", "quality gate enforcement", "parallel
 keywords = ["continuous integration", "CI", "build automation", "automated testing", "quality gates", "pre-commit hooks", "GitLab CI", "pipeline", "merge validation"]
 tags = ["glossary", "devops", "ci-cd", "quality", "automation", "testing", "pipeline"]
 related_terms = ["ci-cd", "continuous-deployment", "pre-commit-hooks", "quality-gate", "testing", "gitlab-ci", "compilation", "static-analysis", "quality-gates", "credo"]
+word_count = 1813
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Continuous Integration (CI) - Prismatic Platform"
 +++
 
 ## Definition

@@ -24,6 +24,11 @@ difficulty_level = "intermediate"
 importance = "critical"
 prerequisites = ["continuous-integration", "docker", "gitlab-ci"]
 learning_path = ["continuous-integration", "continuous-deployment", "gitops", "release", "infrastructure"]
+word_count = 1699
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "GitOps - Prismatic Platform"
 +++
 
 ## Definition and Overview

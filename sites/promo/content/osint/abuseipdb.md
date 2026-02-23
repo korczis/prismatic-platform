@@ -10,6 +10,17 @@ has_api = true
 url = "https://www.abuseipdb.com"
 rate_limit = "1000 checks/day (free), 5000/day (basic), unlimited (premium)"
 capabilities = ["IP Reputation Check", "Abuse Confidence Scoring", "Report Submission", "Bulk Checking", "CIDR Range Check", "Blacklist Export"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1542
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["AbuseIPDB", "Global", "osint", "Prismatic Platform", "Internet"]
+tags = ["osint", "global", "abuseipdb", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "AbuseIPDB - Prismatic Platform"
 +++
 
 ## Overview

@@ -27,6 +27,11 @@ keywords = ["epistemic developers", "evidence-based development", "contradiction
 tags = ["epistemic", "philosophy", "development-practice", "verification", "evidence", "platform", "advanced"]
 related_terms = ["epistemic-reasoning", "nabla-infinity", "contradiction-preservation", "evidence", "trinity-gate", "formal-verification", "adversarial-thinking", "code-as-hypothesis", "bayesian-reasoning", "proves-before-claiming"]
 date_created = "2026-02-22"
+word_count = 2172
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Epistemic Developers - Prismatic Platform"
 +++
 
 ## Definition

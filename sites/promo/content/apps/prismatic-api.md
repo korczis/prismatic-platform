@@ -11,6 +11,15 @@ status = "Development"
 port = "4004"
 keywords = ["auto-introspecting REST gateway", "OpenAPI 3.0 documentation", "Elixir reflection API", "zero-configuration endpoints", "generic dispatch controller", "SwaggerUI integration", "type-safe API dispatch", "facade module introspection"]
 tags = ["api", "rest", "openapi", "gateway"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1316
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic API - Prismatic Platform"
 +++
 
 ## Abstract

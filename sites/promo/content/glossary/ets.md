@@ -27,6 +27,17 @@ data_types = "erlang_terms"
 key_uniqueness = "configurable"
 ordering_support = true
 heap_allocation = false
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1496
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ETS", "Erlang", "Term", "Storage", "glossary", "elixir", "Prismatic Platform", "BEAM", "README"]
+tags = ["glossary", "elixir", "ets", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "ETS - Prismatic Platform"
 +++
 
 ## Definition & Overview

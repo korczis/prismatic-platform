@@ -9,6 +9,17 @@ authority = "MANDATORY"
 agent = "context-preservation-specialist"
 status = "Production"
 usage = "high"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 878
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["context-preserve", "Real-time", "commands", "Documentation", "Prismatic Platform", "MANDATORY", "Every", "Context", "Wave"]
+tags = ["commands", "documentation", "context-preserve", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/context-preserve - Prismatic Platform"
 +++
 
 ## Overview

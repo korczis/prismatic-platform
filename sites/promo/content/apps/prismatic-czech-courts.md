@@ -6,6 +6,17 @@ category = "OSINT"
 files = 10
 description = "Czech court decision and insolvency register data extraction"
 status = "Active"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 988
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Czech", "Courts", "apps", "OSINT", "Prismatic Platform", "ISIR", "PrismaticCzechCourts"]
+tags = ["apps", "osint", "prismatic-czech-courts", "prismatic"]
+quality_score = 77
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Czech Courts - Prismatic Platform"
 +++
 
 ## Overview

@@ -28,6 +28,17 @@ ordered_unordered_results = true
 yield_await_distinction = true
 timeout_handling = "configurable"
 crash_propagation = "controllable"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 870
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Task", "Module", "Elixir", "glossary", "technology", "Prismatic Platform", "Supervisor", "Tasks", "GenServer"]
+tags = ["glossary", "technology", "task-module", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Task Module - Prismatic Platform"
 +++
 
 ## Definition and Overview

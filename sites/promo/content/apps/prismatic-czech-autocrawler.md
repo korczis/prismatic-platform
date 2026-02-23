@@ -8,6 +8,17 @@ description = "Automated crawler for Czech government registries and public data
 category = "Collection"
 files = "185"
 status = "Development"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1028
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Czech", "Autocrawler", "Automated", "apps", "Collection", "Prismatic Platform", "PrismaticCzechAutocrawler"]
+tags = ["apps", "collection", "prismatic-czech-autocrawler", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Czech Autocrawler - Prismatic Platform"
 +++
 
 ## Overview

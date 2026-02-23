@@ -8,6 +8,17 @@ description = "Visitor intelligence dashboard with real-time analytics and behav
 category = "Intelligence"
 files = "210"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1061
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Hawkeye", "Web", "Visitor", "apps", "Intelligence", "Prismatic Platform", "PrismaticHawkeyeWeb", "WebSocket", "PubSub"]
+tags = ["apps", "intelligence", "prismatic-hawkeye-web", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Hawkeye Web - Prismatic Platform"
 +++
 
 ## Overview

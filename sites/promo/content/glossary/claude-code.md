@@ -26,6 +26,12 @@ testing_scenarios = ["session-lifecycle", "hook-integration", "mcp-server-connec
 keywords = ["claude-code", "cli", "anthropic", "ai-development", "agentic", "tool-use", "mcp", "code-generation", "terminal"]
 tags = ["glossary", "development-tools", "ai", "cli"]
 related_terms = ["claude-ai", "llm", "development-workflow", "mcp", "slash-command", "aiad", "agent", "code-generation", "quality-gate", "pre-commit-hooks", "session-discipline", "autoevolve"]
+word_count = 1641
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Claude Code - Prismatic Platform"
 +++
 
 ## Definition

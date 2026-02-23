@@ -47,6 +47,9 @@ quality_score = 95
 # Cross-references
 glossary_terms = ["ROI", "EASM", "OSINT", "Risk Mitigation", "Compliance"]
 see_also = ["capabilities", "architecture", "apps", "perimeter", "dd"]
+date_modified = "2026-02-23"
+keywords = ["Executive", "Value", "Proposition", "Framework", "Comprehensive", "Prismatic", "Platforms", "C-suite", "Prismatic Platform", "Platform"]
+tags = ["executive", "executive-value-proposition-framework", "prismatic"]
 +++
 
 # Executive Value Proposition Framework

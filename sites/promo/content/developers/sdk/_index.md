@@ -30,6 +30,9 @@ hex_package = "prismatic_sdk"
 target_audience = ["full_stack_developers", "backend_engineers", "data_scientists"]
 learning_objectives = ["SDK installation", "API authentication", "OSINT operations", "error handling"]
 see_also = ["plugins", "ui-components", "api"]
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "SDK", "Type-safe", "AI-orchestrated", "Multi-language", "developers", "Prismatic Platform", "Prismatic SDK", "OSINT", "Setup"]
+tags = ["developers", "prismatic-sdk", "prismatic"]
 +++
 
 # Prismatic SDK

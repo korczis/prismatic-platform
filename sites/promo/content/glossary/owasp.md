@@ -23,6 +23,16 @@ compliance_mapping = ["pci-dss", "soc2", "gdpr", "nis2", "iso-27001"]
 platform_modules = ["prismatic_perimeter", "prismatic_web", "prismatic_safety"]
 enforcement_level = "automated"
 keywords = ["web security", "application security", "top 10", "ASVS", "WSTG", "vulnerability", "injection", "access control"]
+author = "Tomas Korcak (korczis)"
+reading_time = "11 min"
+word_count = 2244
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+tags = ["glossary", "security", "owasp", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "OWASP - Prismatic Platform"
 +++
 
 ## Definition

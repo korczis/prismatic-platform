@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 1900
 quality_score = 85
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["deployment-rollback-specialist", "Safe", "agents", "agent", "Prismatic Platform", "Drill", "Specialist"]
+tags = ["agents", "agent", "deployment-rollback-specialist", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "deployment-rollback-specialist - Prismatic Platform"
 +++
 
 ## Overview

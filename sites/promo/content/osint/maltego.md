@@ -10,6 +10,17 @@ has_api = true
 url = "https://maltego.com"
 rate_limit = "Transform-dependent, varies by data provider"
 capabilities = ["Entity Resolution", "Link Analysis", "Graph Visualization", "Transform Hub", "Social Network Mapping", "Infrastructure Mapping"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1347
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Maltego", "Visual", "OSINT", "global", "Prismatic Platform", "Email", "Person"]
+tags = ["osint", "global", "maltego", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Maltego - Prismatic Platform"
 +++
 
 ## Overview

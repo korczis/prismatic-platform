@@ -17,6 +17,12 @@ difficulty_level = "intermediate"
 platform_relevance = "critical"
 elixir_relevance = "high"
 version = "1.0.0"
+word_count = 1875
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Manual Processes - Prismatic Platform"
 +++
 
 ## Definition

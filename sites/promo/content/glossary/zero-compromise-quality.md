@@ -27,6 +27,12 @@ testing_scenarios = ["quality gate passage rate", "regression test coverage comp
 keywords = ["zero compromise quality", "NO MERCY", "quality philosophy", "production-ready", "zero technical debt", "quality gates", "quality floor", "regression prevention", "forbidden patterns", "continuous quality"]
 related_terms = ["zero-tolerance-quality", "zero-warning-policy", "quality-floor", "technical-debt", "test-coverage", "verification", "testing", "regression-testing", "autoevolve", "autoheal", "autonomous-quality", "violation-protocol"]
 learning_outcomes = ["Articulate the philosophical foundation of zero-compromise quality and its relationship to the NO MERCY doctrine", "Implement quality gates that enforce production-readiness at every commit", "Design regression test protocols that prevent known defects from recurring", "Configure forbidden pattern detection to block stubs, mocks, and placeholders", "Build quality monitoring systems that maintain perfect scores across large codebases"]
+word_count = 1486
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Zero Compromise Quality - Prismatic Platform"
 +++
 
 ## Definition

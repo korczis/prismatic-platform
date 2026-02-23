@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "monte-carlo-specialist"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1408
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["monte-carlo", "Monte", "Carlo", "commands", "Formal Verification", "Prismatic Platform", "Monte Carlo", "Output", "Distribution"]
+tags = ["commands", "formal-verification", "monte-carlo", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/monte-carlo - Prismatic Platform"
 +++
 
 ## Overview

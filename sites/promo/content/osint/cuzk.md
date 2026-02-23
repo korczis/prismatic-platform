@@ -13,6 +13,17 @@ has_api = true
 url = "https://www.cuzk.cz"
 rate_limit = "DPMR/WSDP services, registered access required"
 capabilities = ["Property Search", "Ownership Lookup", "Parcel Information", "Building Registry", "Title Deed Access", "Geospatial Data"]
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1735
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["CUZK", "Czech", "Cadastral", "Office", "Republic", "osint", "Prismatic Platform", "Property", "DPMR"]
+tags = ["osint", "czech", "cuzk", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "CUZK - Prismatic Platform"
 +++
 
 ## Overview

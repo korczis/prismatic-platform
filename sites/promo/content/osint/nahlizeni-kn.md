@@ -10,6 +10,17 @@ has_api = false
 url = "https://nahlizenidokn.cuzk.cz"
 rate_limit = "Web interface, no official API"
 capabilities = ["Property Search", "Ownership Lookup", "Encumbrance Check", "Parcel Information", "Building Data", "Map Integration"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1528
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Nahlizeni", "Czech", "Land", "Registry", "osint", "Prismatic Platform", "Complete", "CUZK"]
+tags = ["osint", "czech", "nahlizeni-do-kn", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Nahlizeni do KN - Prismatic Platform"
 +++
 
 ## Overview

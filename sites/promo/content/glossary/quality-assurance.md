@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["quality_gate_enforcement", "regression_detection", "forbidden_pattern_blocking", "compilation_warning_detection"]
 keywords = ["quality-assurance", "qa", "testing", "quality-gate", "regression-testing", "code-quality", "zero-qdp", "dialyzer", "credo", "clean-run"]
 related_terms = ["quality-gate", "quality-standard", "quality-dna", "code-quality", "regression-testing", "clean-run", "code-coverage", "credo", "dialyzer", "quality-floor-guardian"]
+word_count = 1600
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Quality Assurance - Prismatic Platform"
 +++
 
 ## Definition

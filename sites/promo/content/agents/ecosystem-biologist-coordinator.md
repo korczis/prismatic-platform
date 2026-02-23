@@ -15,6 +15,15 @@ content_version = "1.0.0"
 last_enhanced = "2026-02-01"
 word_count = 206
 quality_score = 42
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ecosystem-biologist-coordinator", "Ecosystem", "Biologist", "Coordinator", "Prismatic", "Platform", "agents", "agent", "Prismatic Platform", "Phase"]
+tags = ["agents", "agent", "ecosystem-biologist-coordinator", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "ecosystem-biologist-coordinator - Prismatic Platform"
 +++
 
 ## Overview

@@ -15,6 +15,12 @@ difficulty = "intermediate"
 quality_score = 95
 version = "1.0.0"
 tldr = "A schema is a formal specification of data structure and constraints that serves as the source of truth for data validation, database design, API contracts, and code generation -- implemented in the Prismatic Platform through Ecto schemas, OpenApiSpex definitions, and protocol specifications."
+word_count = 1245
+date_modified = "2026-02-23"
+keywords = ["Schema", "formal", "definition", "structure", "types", "constraints", "relationships", "glossary", "core", "Prismatic Platform"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Schema - Prismatic Platform"
 +++
 
 ## Definition

@@ -20,6 +20,11 @@ platforms = ["elixir", "phoenix", "prismatic"]
 use_cases = ["adversarial-simulation", "defensive-analysis", "formal-verification", "boundary-exploration", "drift-detection"]
 prerequisites = ["aiad", "agent-tier", "color-teams"]
 key_takeaway = "L2 Tactical Execution agents are domain-focused specialists forming the operational backbone of the platform, executing precise tasks within defined authority boundaries under L3 commander coordination."
+word_count = 1473
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Tactical Execution - Prismatic Platform"
 +++
 
 ## Definition and Overview

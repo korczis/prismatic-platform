@@ -17,6 +17,7 @@
     "test:e2e:alpine": "npx playwright test alpine-js",
     "test:e2e:visual": "npx playwright test visual-consistency",
     "test:e2e:responsive": "npx playwright test responsive",
+    "test:e2e:navbar": "npx playwright test navbar",
     "test:e2e:perf": "npx playwright test performance",
     "test:e2e:report": "npx playwright show-report",
     "test:full": "bash scripts/test-template-regression.sh --all && npx playwright test --project=chromium",

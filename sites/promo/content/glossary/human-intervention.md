@@ -16,6 +16,12 @@ platform_relevance = "critical"
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 aliases = ["human-in-the-loop", "manual override", "human oversight"]
+word_count = 1895
+date_modified = "2026-02-23"
+keywords = ["Human", "Intervention", "glossary", "operations", "Prismatic Platform", "Platform", "The Prismatic"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Human Intervention - Prismatic Platform"
 +++
 
 ## Definition

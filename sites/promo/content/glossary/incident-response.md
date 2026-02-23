@@ -19,6 +19,16 @@ business_impact = ["downtime reduction", "damage limitation", "regulatory compli
 success_metrics = ["MTTD", "MTTR", "containment time", "false positive rate", "lessons implemented"]
 learning_resources = ["NIST SP 800-61 Guide", "SANS training", "ISO 27035 standard"]
 prerequisites = ["security fundamentals", "network knowledge", "log analysis", "forensics basics"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1575
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+tags = ["glossary", "security", "incident-response", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Incident Response - Prismatic Platform"
 +++
 
 ## Definition

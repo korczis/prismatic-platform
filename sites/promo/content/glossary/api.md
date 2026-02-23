@@ -18,6 +18,15 @@ prerequisites = ["http-fundamentals", "json", "client-server-architecture"]
 use_cases = ["service-integration", "public-apis", "microservices", "mobile-backends", "third-party-access"]
 complexity = "medium"
 stability = "stable"
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1520
+date_modified = "2026-02-23"
+keywords = ["API", "Application", "Programming", "Interface", "REST", "GraphQL", "WebSocket", "glossary", "architecture", "Prismatic Platform"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "API - Prismatic Platform"
 +++
 
 ## Definition and Overview

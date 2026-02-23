@@ -9,6 +9,17 @@ duration = "50 min"
 prerequisites = ["getting-started", "storage-patterns"]
 glossary_terms = ["aiad", "no-mercy", "easm", "sparkline", "quality-dna"]
 technologies = ["elixir", "phoenix", "openapi"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1055
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["API", "Integration", "Guide", "REST", "OpenAPI", "academy", "intermediate", "Prismatic Platform", "Step", "Prismatic"]
+tags = ["academy", "intermediate", "api-integration-guide", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "capabilities", "technologies"]
+image = "/images/sections/academy.png"
+image_alt = "API Integration Guide - Prismatic Platform"
 +++
 
 ## Overview

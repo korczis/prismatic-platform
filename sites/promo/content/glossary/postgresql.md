@@ -23,6 +23,17 @@ prismatic_repositories = "multiple"
 storage_adapter = "prismatic_storage_ecto"
 elixir_driver = "postgrex"
 connection_pool = "db_connection"
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1794
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["PostgreSQL", "Advanced", "ACID", "JSON", "TimescaleDB", "Prismatic", "Platform", "glossary", "database", "Prismatic Platform"]
+tags = ["glossary", "database", "postgresql", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "PostgreSQL - Prismatic Platform"
 +++
 
 ## Definition and Overview

@@ -17,6 +17,13 @@ word_count = 2100
 quality_score = 92
 keywords = ["commit orchestration", "branch protection", "merge request automation", "conflict detection", "release coordination", "evolutionary lifecycle"]
 tags = ["prismatic", "agent", "git-operations", "aiad-domain", "workflow-management"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "commit-orchestrator - Prismatic Platform"
 +++
 
 ## Executive Summary

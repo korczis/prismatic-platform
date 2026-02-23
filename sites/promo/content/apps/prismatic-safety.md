@@ -9,6 +9,17 @@ category = "Quality"
 files = "445"
 status = "Production"
 port = "N/A"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1408
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Safety", "Quality", "Floor", "Guardian", "apps", "Prismatic Platform", "Quality DNA", "PrismaticSafety"]
+tags = ["apps", "quality", "prismatic-safety", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Safety - Prismatic Platform"
 +++
 
 ## Abstract

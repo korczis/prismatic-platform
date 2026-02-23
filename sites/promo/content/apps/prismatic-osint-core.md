@@ -9,6 +9,17 @@ category = "Intelligence"
 files = "892"
 status = "Production"
 port = "N/A"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1432
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "OSINT", "Core", "intelligence", "sources", "across", "categories", "unified", "interface", "apps"]
+tags = ["apps", "intelligence", "prismatic-osint-core", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic OSINT Core - Prismatic Platform"
 +++
 
 ## Abstract

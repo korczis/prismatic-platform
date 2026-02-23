@@ -15,6 +15,15 @@ content_version = "3.0.0"
 last_enhanced = "2026-02-15"
 word_count = 2200
 quality_score = 92
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["czech-media-intelligence-monitor", "Czech", "Media", "Monitoring", "agents", "agent", "Prismatic Platform", "Czech Media", "Intelligence Monitor", "The Czech"]
+tags = ["agents", "agent", "czech-media-intelligence-monitor", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "czech-media-intelligence-monitor - Prismatic Platform"
 +++
 
 ## Overview

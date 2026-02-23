@@ -13,6 +13,17 @@ has_api = true
 url = "https://web.archive.org"
 rate_limit = "Free, public access, no official rate limit"
 capabilities = ["Historical Snapshots", "URL Lookup", "Timestamp Search", "CDX API Search", "Bulk Availability", "Content Diffing"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 832
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Wayback", "Machine", "Internet", "Archive", "1996", "osint", "global", "Prismatic Platform", "Wayback Machine", "Description"]
+tags = ["osint", "global", "wayback-machine", "prismatic"]
+quality_score = 75
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Wayback Machine - Prismatic Platform"
 +++
 
 ## Overview

@@ -10,6 +10,17 @@ has_api = true
 url = "https://etherscan.io"
 rate_limit = "5 calls/sec (free), 10 calls/sec (pro)"
 capabilities = ["Transaction Lookup", "Address Analytics", "Smart Contract Verification", "Token Tracking", "Gas Analytics", "Event Log Search", "Internal Transaction Tracing"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1404
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Etherscan", "Ethereum", "osint", "global", "Prismatic Platform", "DeFi"]
+tags = ["osint", "global", "etherscan", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Etherscan - Prismatic Platform"
 +++
 
 ## Overview

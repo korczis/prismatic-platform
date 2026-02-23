@@ -10,6 +10,17 @@ has_api = true
 url = "https://newsapi.org"
 rate_limit = "Free: 100 req/day, Developer: 250/day, Business: 1000/day"
 capabilities = ["Headline Search", "Full-Text Article Search", "Source Filtering", "Language Filtering", "Date Range Queries", "Keyword Monitoring", "Category Filtering", "Country-Specific News"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1347
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["NewsAPI", "Global", "80000", "osint", "Prismatic Platform", "Prismatic", "GDELT"]
+tags = ["osint", "global", "newsapi", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "NewsAPI - Prismatic Platform"
 +++
 
 ## Overview

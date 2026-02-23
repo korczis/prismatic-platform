@@ -15,6 +15,12 @@ date_updated = "2026-02-22"
 related_terms = ["artificial-intelligence", "machine-learning", "observability", "transparency-builds-trust", "bias-detection", "audit-trail", "compliance-framework", "nabla-infinity", "trinity-gate", "epistemic-reasoning"]
 key_takeaway = "Explainability transforms opaque AI systems into transparent, auditable decision-making processes that humans can understand, trust, and regulate."
 version = "2.0.0"
+word_count = 1989
+date_modified = "2026-02-23"
+keywords = ["Explainability", "glossary", "Prismatic Platform"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Explainability - Prismatic Platform"
 +++
 
 ## Definition

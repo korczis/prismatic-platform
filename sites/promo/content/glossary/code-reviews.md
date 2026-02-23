@@ -26,6 +26,12 @@ testing_scenarios = ["automated-credo-check", "dialyzer-analysis", "pre-commit-h
 keywords = ["code review", "peer review", "pull request", "merge request", "static analysis", "quality assurance", "Credo", "Dialyzer"]
 tags = ["glossary", "quality", "development-practices", "collaboration"]
 related_terms = ["code-quality", "credo", "static-analysis", "quality-gate", "collaborative-development", "dialyzer", "clean-run", "zero-warning-policy", "quality-dna", "quality-gates", "mix-task", "pre-commit"]
+word_count = 1712
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Code Reviews - Prismatic Platform"
 +++
 
 ## Definition

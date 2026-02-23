@@ -23,6 +23,9 @@ content_version = "1.0.0"
 last_enhanced = "2026-02-17"
 quality_score = 93
 see_also = ["methodology", "graph-analysis", "compliance", "ma-due-diligence"]
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Risk", "Assessment", "Framework", "7-dimensional", "300-900", "analysis", "Prismatic Platform", "Weight", "Assessment Criteria", "Indicator"]
 +++
 
 ## Abstract

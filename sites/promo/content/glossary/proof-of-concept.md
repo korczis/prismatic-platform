@@ -16,6 +16,12 @@ key_takeaways = ["A PoC validates a specific technical hypothesis with minimal i
 use_cases = ["Technology selection and evaluation", "Architectural risk mitigation", "Stakeholder demonstration and buy-in", "Integration feasibility validation", "Performance hypothesis testing"]
 prerequisites = ["architecture", "testing", "validation"]
 further_reading = ["The Lean Startup by Eric Ries", "Building Evolutionary Architectures by Neal Ford, Rebecca Parsons, and Patrick Kua", "Accelerate by Nicole Forsgren, Jez Humble, and Gene Kim"]
+word_count = 1815
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Proof of Concept - Prismatic Platform"
 +++
 
 ## Definition

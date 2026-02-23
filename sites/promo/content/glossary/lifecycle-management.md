@@ -16,6 +16,11 @@ use_cases = ["OTP application management", "agent lifecycle", "connection poolin
 see_also = ["process supervision", "state management", "deployment strategies", "resource management"]
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
+word_count = 1788
+date_modified = "2026-02-23"
+keywords = ["Lifecycle", "Management", "glossary", "operations", "Prismatic Platform", "GenServer", "Elixir"]
+image = "/images/sections/glossary.png"
+image_alt = "Lifecycle Management - Prismatic Platform"
 +++
 
 ## Definition

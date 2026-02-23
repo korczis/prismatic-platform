@@ -20,6 +20,15 @@ callback_count = "709+"
 quality_enforcement = "zero-violations"
 elixir_version = "1.19+"
 estimated_reading_time = "13 minutes"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1273
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Behaviour - Prismatic Platform"
 +++
 
 ## Definition and Overview

@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "debug-investigation-specialist"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 815
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["debug-investigation", "Comprehensive", "commands", "Development", "Prismatic Platform", "Scope", "GenServer"]
+tags = ["commands", "development", "debug-investigation", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/debug-investigation - Prismatic Platform"
 +++
 
 ## Overview

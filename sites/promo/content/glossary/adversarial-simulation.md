@@ -27,6 +27,12 @@ testing_scenarios = ["sandbox-isolation-verification", "synthetic-data-integrity
 keywords = ["adversarial simulation", "security testing", "red team exercises", "sandbox execution", "epistemic attack testing", "controlled opposition"]
 tags = ["security", "testing", "red-team", "simulation", "adversarial", "sandbox"]
 related_terms = ["red-team", "blue-team", "purple-team", "black-team", "gray-team", "chaos-engineering", "penetration-testing", "synthetic-data", "adversarial-architecture", "adversarial-conditions", "adversarial-drift", "attack-surface", "color-teams", "sandbox-isolation"]
+word_count = 1979
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Adversarial Simulation - Prismatic Platform"
 +++
 
 ## Definition

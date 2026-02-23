@@ -15,6 +15,12 @@ date_created = "2026-02-22"
 version = "2.0.0"
 platform_relevance = "critical"
 use_cases = ["code improvement", "technical debt reduction", "architecture evolution", "performance optimization", "test improvement"]
+word_count = 1235
+date_modified = "2026-02-23"
+keywords = ["Refactoring", "Prismatic", "Platforms", "MERCY", "glossary", "engineering", "Prismatic Platform", "Credo", "Refactor", "Check"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Refactoring - Prismatic Platform"
 +++
 
 ## Definition

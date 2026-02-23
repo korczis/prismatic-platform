@@ -10,6 +10,16 @@ icon = "kuzu"
 color = "green"
 status = "active"
 reading_time = "9 min"
+author = "Tomas Korcak (korczis)"
+word_count = 927
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["KuzuDB", "Embedded", "technologies", "database", "Prismatic Platform", "Full", "PostgreSQL", "Cypher"]
+tags = ["technologies", "database", "kuzudb", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "KuzuDB - Prismatic Platform"
 +++
 
 ## Overview

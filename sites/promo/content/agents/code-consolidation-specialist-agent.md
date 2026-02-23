@@ -17,6 +17,13 @@ word_count = 2100
 quality_score = 92
 keywords = ["code consolidation", "deduplication", "shared library extraction", "umbrella architecture", "code reuse", "AST analysis", "refactoring"]
 tags = ["prismatic", "agent", "code-quality", "consolidation", "primary-domain"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "Code Consolidation Specialist Agent - Prismatic Platform"
 +++
 
 ## Overview

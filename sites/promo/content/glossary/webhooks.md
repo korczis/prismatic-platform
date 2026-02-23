@@ -27,6 +27,12 @@ testing_scenarios = ["signature verification correctness", "retry backoff timing
 keywords = ["webhooks", "HTTP callbacks", "event-driven", "push notifications", "HMAC", "retry strategy", "idempotency", "dead letter queue", "webhook security", "payload delivery"]
 related_terms = ["api-integration", "api-gateway", "api", "websocket", "event-driven-architecture", "authentication", "authorization", "structured-logging", "telemetry", "backpressure", "stream-processing", "distributed-systems"]
 learning_outcomes = ["Design secure webhook delivery systems with HMAC signature verification", "Implement exponential backoff retry strategies with jitter", "Build idempotent webhook receivers that handle duplicate deliveries", "Configure dead letter queues for failed webhook deliveries", "Evaluate trade-offs between webhooks, polling, WebSockets, and SSE"]
+word_count = 1576
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Webhooks - Prismatic Platform"
 +++
 
 ## Definition

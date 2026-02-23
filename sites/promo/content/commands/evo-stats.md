@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "evolution-orchestrator"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1170
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["evo-stats", "Evolution", "commands", "Framework", "Prismatic Platform", "Quality DNA"]
+tags = ["commands", "framework", "evo-stats", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/evo-stats - Prismatic Platform"
 +++
 
 ## Overview

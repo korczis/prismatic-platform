@@ -9,6 +9,17 @@ authority = "L3"
 agent = "ghost-recon-operator"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1210
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ghost-recon", "Ghost", "commands", "Intelligence", "Prismatic Platform", "Source", "Zero", "Public"]
+tags = ["commands", "intelligence", "ghost-recon", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/ghost-recon - Prismatic Platform"
 +++
 
 ## Overview

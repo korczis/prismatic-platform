@@ -13,6 +13,17 @@ has_api = true
 url = "https://adisreg.mfcr.cz/adistc/DphReg"
 rate_limit = "No official limit, public data"
 capabilities = ["VAT Number Validation", "Unreliable Payer Check", "Bank Account Verification", "Registration Status", "DIC Lookup", "Bulk Screening"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1547
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["DPH", "Czech", "Payer", "Registry", "osint", "Prismatic Platform", "Section", "SOAP"]
+tags = ["osint", "czech", "dph", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "DPH - Prismatic Platform"
 +++
 
 ## Overview

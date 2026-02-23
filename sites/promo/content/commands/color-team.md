@@ -9,6 +9,17 @@ authority = "L3+"
 agent = "supreme-coordinator"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 896
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["color-team", "Color", "commands", "Color Teams", "Prismatic Platform", "Black", "Blue", "Gray"]
+tags = ["commands", "color-teams", "color-team", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/color-team - Prismatic Platform"
 +++
 
 ## Overview

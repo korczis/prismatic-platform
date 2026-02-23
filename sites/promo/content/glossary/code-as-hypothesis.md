@@ -26,6 +26,12 @@ testing_scenarios = ["hypothesis-formulation", "test-as-proof", "production-vali
 keywords = ["code-as-hypothesis", "hypothesis-driven", "testable-code", "scientific-rigor", "evidence-based", "validation", "verification"]
 tags = ["glossary", "philosophy", "quality", "testing"]
 related_terms = ["property-based-testing", "scientific-rigor", "code-quality", "regression-testing", "formal-verification", "code-as-truth", "trinity-gate", "nabla-infinity", "code-coverage", "exunit", "clean-run", "no-mercy-no-doubts"]
+word_count = 1817
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Code as Hypothesis - Prismatic Platform"
 +++
 
 ## Definition

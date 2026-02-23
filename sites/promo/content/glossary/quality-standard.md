@@ -17,6 +17,12 @@ prerequisites = ["quality-gates", "credo", "dialyzer"]
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 version = "1.0.0"
+word_count = 1165
+date_modified = "2026-02-23"
+keywords = ["Quality", "Standard", "Codified", "Prismatic", "Platform", "glossary", "Prismatic Platform", "Quality DNA", "Quality Standard", "CLAUDE"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Quality Standard - Prismatic Platform"
 +++
 
 ## Definition and Overview

@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-16"
 word_count = 2400
 quality_score = 82
+author = "Tomas Korcak (korczis)"
+reading_time = "3 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["monte-carlo-specialist", "Autonomous", "AIAD", "agents", "agent", "Prismatic Platform", "Monte Carlo", "BEAM", "PRNG", "Kahan"]
+tags = ["agents", "agent", "monte-carlo-specialist", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "monte-carlo-specialist - Prismatic Platform"
 +++
 
 ## Overview

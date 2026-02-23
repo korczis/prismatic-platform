@@ -9,6 +9,17 @@ duration = "60 min"
 prerequisites = ["getting-started", "development-workflow"]
 glossary_terms = ["aiad", "no-mercy", "quality-dna", "cascade", "easm"]
 technologies = ["elixir", "phoenix-liveview", "tailwindcss", "flowbite"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 871
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Building", "LiveView", "Dashboards", "Real-time", "Phoenix", "Flowbite", "TailwindCSS", "academy", "intermediate", "Prismatic Platform"]
+tags = ["academy", "intermediate", "building-liveview-dashboards", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "capabilities", "technologies"]
+image = "/images/sections/academy.png"
+image_alt = "Building LiveView Dashboards - Prismatic Platform"
 +++
 
 ## Overview

@@ -13,6 +13,17 @@ has_api = true
 url = "https://www.vestnikverejnychzakazek.cz"
 rate_limit = "Open data, no official rate limit"
 capabilities = ["Tender Search", "Contract Award Tracking", "Bidder Analysis", "Procurement Statistics", "ICO-Based Lookup", "Historical Procurement Data"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1439
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Verejne", "zakazky", "Czech", "Public", "Procurement", "osint", "Prismatic Platform", "Public Procurement"]
+tags = ["osint", "czech", "verejne-zakazky", "prismatic"]
+quality_score = 77
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Verejne zakazky - Prismatic Platform"
 +++
 
 ## Overview

@@ -17,6 +17,12 @@ prerequisites = ["telemetry", "quality-gates"]
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 version = "1.0.0"
+word_count = 1160
+date_modified = "2026-02-23"
+keywords = ["Quantitative", "Measure", "Numerical", "Prismatic", "Platform", "glossary", "core", "Prismatic Platform", "Gate", "Quality DNA"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Quantitative Measure - Prismatic Platform"
 +++
 
 ## Definition and Overview

@@ -8,6 +8,16 @@ description = "Adaptive specialization across multiple operational domains with 
 category = "operational"
 status = "active"
 reading_time = "12 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1031
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Cross-Domain", "Operational", "Flexibility", "Adaptive", "OSINT", "capabilities", "Prismatic Platform", "Cross", "Domain Operational"]
+tags = ["capabilities", "operational", "cross-domain-operational-flexibility", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "agents", "architecture"]
+image = "/images/sections/capabilities.png"
+image_alt = "Cross-Domain Operational Flexibility - Prismatic Platform"
 +++
 
 ## Overview

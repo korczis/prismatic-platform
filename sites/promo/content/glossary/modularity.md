@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["module-isolation", "adapter-swapping", "cross-app-integration", "behaviour-compliance"]
 keywords = ["modularity", "modular design", "decomposition", "separation of concerns", "umbrella application", "OTP application", "adapter pattern", "behaviour", "interface", "encapsulation"]
 related_terms = ["composability", "adapter-pattern", "bounded-context", "umbrella-application", "dependency-injection", "behaviour", "otp-application", "domain-driven-design", "microservices", "cohesion"]
+word_count = 1816
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Modularity - Prismatic Platform"
 +++
 
 ## Definition

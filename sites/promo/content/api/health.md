@@ -10,6 +10,17 @@ status = "stable"
 auth_required = false
 glossary_terms = ["easm", "aiad", "quality-dna"]
 technologies = ["elixir", "phoenix", "openapi"]
+author = "Tomas Korcak (korczis)"
+reading_time = "3 min"
+word_count = 608
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Health", "Check", "Endpoint", "System", "api", "core", "Prismatic Platform", "Health Check", "Rate Limiting"]
+tags = ["api", "core", "health-check-endpoint", "prismatic"]
+quality_score = 70
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/api.png"
+image_alt = "Health Check Endpoint - Prismatic Platform"
 +++
 
 ## Overview

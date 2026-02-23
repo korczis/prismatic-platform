@@ -27,6 +27,12 @@ testing_scenarios = ["formal proof validation", "property generation coverage", 
 keywords = ["verification", "formal verification", "Lean4", "proof systems", "White Team", "Trinity Gate", "property-based testing", "type safety", "correctness", "model checking"]
 related_terms = ["validation", "testing", "trinity-gate", "white-team", "theorem-proving", "typespec", "test-coverage", "quality-floor", "zero-compromise-quality", "structural-consistency", "formal-necessity", "verification-gate"]
 learning_outcomes = ["Understand the difference between verification and validation", "Implement property-based tests in Elixir with StreamData", "Read and write basic Lean4 proofs for system invariants", "Design verification pipelines with multiple confidence levels", "Apply the Trinity Gate three-phase verification model"]
+word_count = 1830
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Verification - Prismatic Platform"
 +++
 
 ## Definition

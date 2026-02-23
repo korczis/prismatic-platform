@@ -5,6 +5,17 @@ weight = 21
 category = "technology"
 description = "Vector distance metric measuring angular proximity for semantic comparison"
 related_terms = ["vector-database", "meilisearch", "knowledge-graph", "entity-resolution", "ollama", "osint"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1343
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Cosine", "Similarity", "Vector", "glossary", "technology", "Prismatic Platform", "Meilisearch", "Architecture"]
+tags = ["glossary", "technology", "cosine-similarity", "prismatic"]
+quality_score = 72
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Cosine Similarity - Prismatic Platform"
 +++
 
 ## Definition and Overview

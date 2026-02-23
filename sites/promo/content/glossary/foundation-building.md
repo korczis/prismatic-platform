@@ -19,6 +19,12 @@ platform_relevance = "critical"
 version = "2.0.0"
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
+word_count = 2001
+date_modified = "2026-02-23"
+keywords = ["Foundation", "Building", "glossary", "architecture", "Prismatic Platform", "The Prismatic", "Platform", "Foundation Building"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Foundation Building - Prismatic Platform"
 +++
 
 ## Definition

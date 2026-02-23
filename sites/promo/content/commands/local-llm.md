@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "local-llm-coordinator"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 930
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["local-llm", "Execute", "commands", "LLM Operations", "Prismatic Platform", "Ollama", "Model", "Local"]
+tags = ["commands", "llm-operations", "local-llm", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/local-llm - Prismatic Platform"
 +++
 
 ## Overview

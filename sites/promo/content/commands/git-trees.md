@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "git-trees-specialist"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1095
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["git-trees", "100x", "commands", "Framework", "Prismatic Platform", "Elixir"]
+tags = ["commands", "framework", "git-trees", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/git-trees - Prismatic Platform"
 +++
 
 ## Overview

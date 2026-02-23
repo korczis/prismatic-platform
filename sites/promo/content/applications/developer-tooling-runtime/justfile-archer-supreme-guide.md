@@ -7,6 +7,16 @@ weight = 100
 difficulty = "advanced"
 reading_time = "15 min"
 status = "production"
+author = "Tomas Korcak (korczis)"
+word_count = 1117
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Justfile", "ARCHER", "SUPREME", "Edition", "Complete", "applications", "Prismatic Platform", "Purpose", "Features", "Parameters"]
+tags = ["applications", "justfile-archer-supreme-edition", "prismatic"]
+quality_score = 62
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/applications.png"
+image_alt = "Justfile ARCHER SUPREME Edition - Prismatic Platform"
 +++
 
 # Justfile ARCHER SUPREME Edition - Complete Developer Guide

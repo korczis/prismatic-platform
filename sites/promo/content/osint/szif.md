@@ -10,6 +10,17 @@ has_api = false
 url = "https://szif.cz"
 rate_limit = "Public website, open data available"
 capabilities = ["Subsidy Recipients", "Payment Data", "CAP Payments", "Rural Development", "Market Intervention", "Cross-Compliance Data"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1654
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["SZIF", "Czech", "State", "Agricultural", "Intervention", "Fund", "osint", "Prismatic Platform", "Cross", "Justice"]
+tags = ["osint", "czech", "szif", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "SZIF - Prismatic Platform"
 +++
 
 ## Overview

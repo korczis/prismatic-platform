@@ -17,6 +17,13 @@ word_count = 2100
 quality_score = 92
 keywords = ["context compression", "session management", "size enforcement", "compliance monitoring", "retention thresholds", "context optimization"]
 tags = ["prismatic", "agent", "context-management", "general-domain", "enforcement"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "Context Compression Enforcer Agent - Prismatic Platform"
 +++
 
 ## Overview

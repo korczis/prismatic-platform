@@ -16,6 +16,12 @@ related_terms = ["ets", "redis", "caching", "database", "mnesia", "distributed-s
 aliases = ["kv-store", "key-value-database", "key-value-pair-storage"]
 prerequisites = ["database", "caching", "distributed-system"]
 use_cases = ["caching", "session-management", "configuration-storage", "api-registry", "rate-limiting"]
+word_count = 1927
+date_modified = "2026-02-23"
+keywords = ["Key-Value", "Store", "storage", "paradigm", "associates", "unique", "glossary", "data", "Prismatic Platform", "Redis"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Key-Value Store - Prismatic Platform"
 +++
 
 ## Definition

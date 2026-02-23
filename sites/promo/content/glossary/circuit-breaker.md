@@ -5,6 +5,17 @@ weight = 29
 category = "pattern"
 description = "Resilience pattern that prevents cascading failures by temporarily halting requests to a failing service, allowing it time to recover before resuming normal operation."
 related_terms = ["otp", "supervisor", "seadf", "chaos-engineering", "fault-tolerance", "let-it-crash", "backpressure", "self-healing", "observability", "rate-limiting", "distributed-system"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1250
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Circuit", "Breaker", "Resilience", "glossary", "pattern", "Prismatic Platform", "Backpressure"]
+tags = ["glossary", "pattern", "circuit-breaker", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Circuit Breaker - Prismatic Platform"
 +++
 
 ## Definition

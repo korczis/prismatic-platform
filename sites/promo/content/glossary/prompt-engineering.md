@@ -34,6 +34,10 @@ code_examples = true
 version_introduced = "0.1.0"
 stability_level = "stable"
 keywords = ["prompt engineering", "LLM", "few-shot", "chain-of-thought", "context window", "system message", "AIAD", "agent prompts", "NABLA"]
+word_count = 1787
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Prompt Engineering - Prismatic Platform"
 +++
 
 ## Definition and Overview

@@ -8,6 +8,16 @@ description = "Continuous event-driven monitoring of platform health, quality me
 category = "observability"
 status = "active"
 reading_time = "9 min"
+author = "Tomas Korcak (korczis)"
+word_count = 989
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Real-Time", "Monitoring", "Continuous", "capabilities", "observability", "Prismatic Platform", "PostgreSQL", "Domain"]
+tags = ["capabilities", "observability", "real-time-monitoring", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "agents", "architecture"]
+image = "/images/sections/capabilities.png"
+image_alt = "Real-Time Monitoring - Prismatic Platform"
 +++
 
 ## Overview

@@ -26,6 +26,12 @@ testing_scenarios = ["multi-agent belief convergence", "contradictory signal han
 keywords = ["epistemic coordination", "knowledge management", "belief alignment", "multi-agent epistemics", "signal synthesis", "evidence aggregation", "distributed knowledge"]
 tags = ["glossary", "epistemic", "coordination", "multi-agent", "nabla", "purple-team"]
 related_terms = ["purple-team", "nabla-infinity", "epistemic-pipeline", "signal-plurality", "intelligence-fusion", "color-teams", "contradiction-preservation", "epistemic-reasoning", "trinity-gate", "confidence-threshold", "red-team", "blue-team"]
+word_count = 1786
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Epistemic Coordination - Prismatic Platform"
 +++
 
 ## Definition

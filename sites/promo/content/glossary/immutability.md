@@ -18,6 +18,14 @@ data_structures = ["list", "map", "tuple", "binary", "struct", "keyword-list"]
 concurrency_hazards_eliminated = ["data-race", "lost-update", "dirty-read", "deadlock", "priority-inversion", "ABA-problem"]
 enforcement_level = "language-level"
 beam_mechanism = "per-process heap with copy semantics"
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1668
+date_modified = "2026-02-23"
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Immutability - Prismatic Platform"
 +++
 
 ## Definition and Overview

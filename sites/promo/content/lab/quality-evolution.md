@@ -9,6 +9,17 @@ difficulty = "intermediate"
 glossary_terms = ["quality-dna", "no-mercy", "cascade", "seadf", "no-doubts"]
 related_lab = ["agent-prototyping", "epistemic-framework", "drift-detection"]
 technologies = ["elixir", "otp", "ets", "credo", "dialyzer"]
+author = "Tomas Korcak (korczis)"
+reading_time = "19 min"
+word_count = 3734
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Autonomous", "Quality", "Floor", "Maintenance", "Testing", "100100", "lab", "quality systems", "Prismatic Platform", "CASCADE"]
+tags = ["lab", "quality-systems", "autonomous-quality-floor-maintenance", "prismatic"]
+quality_score = 100
+see_also = ["technologies", "capabilities", "agents"]
+image = "/images/sections/lab.png"
+image_alt = "Autonomous Quality Floor Maintenance - Prismatic Platform"
 +++
 
 ## Hypothesis

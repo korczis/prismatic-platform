@@ -21,6 +21,14 @@ acronyms = ["ETF", "AST", "BEAM"]
 standards = ["elixir-lang-spec", "collectable-protocol", "enumerable-protocol"]
 tools = ["for-special-form", "Enum", "Stream", "Collectable", "MapSet"]
 platforms = ["beam-vm", "elixir"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1286
+date_modified = "2026-02-23"
+keywords = ["Comprehension", "Elixir", "Collectable", "glossary", "technology", "Prismatic Platform", "Enum", "Comprehensions"]
+quality_score = 80
+image = "/images/sections/glossary.png"
+image_alt = "Comprehension - Prismatic Platform"
 +++
 
 ## Definition and Overview

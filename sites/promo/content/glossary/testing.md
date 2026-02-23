@@ -19,6 +19,11 @@ ecosystem_layer = "quality-infrastructure"
 date_created = "2025-06-15"
 date_modified = "2026-02-22"
 version = "3.0.0"
+word_count = 1433
+keywords = ["Testing", "Comprehensive", "Prismatic", "Platform", "ExUnit", "StreamData", "MERCY", "glossary", "quality", "Prismatic Platform"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Testing - Prismatic Platform"
 +++
 
 ## Definition

@@ -10,6 +10,17 @@ has_api = true
 url = "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
 rate_limit = "No official limit"
 capabilities = ["Entity Search", "Person Search", "Vessel Search", "Sanctions Program Lookup", "Fuzzy Name Matching", "Regime Classification"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1630
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Sanctions", "European", "Union", "Consolidated", "List", "osint", "Prismatic Platform", "OFAC"]
+tags = ["osint", "eu", "eu-sanctions", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "EU Sanctions - Prismatic Platform"
 +++
 
 ## Overview

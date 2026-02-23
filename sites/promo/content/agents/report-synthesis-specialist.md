@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 1850
 quality_score = 83
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["report-synthesis-specialist", "Synthesizes", "Intermediate", "Result", "agents", "agent", "Prismatic Platform", "Contradiction", "Entity", "High"]
+tags = ["agents", "agent", "report-synthesis-specialist", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "report-synthesis-specialist - Prismatic Platform"
 +++
 
 ## Overview

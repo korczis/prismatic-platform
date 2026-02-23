@@ -9,6 +9,17 @@ duration = "55 min"
 prerequisites = ["quality-standards", "first-agent"]
 glossary_terms = ["nabla-infinity", "trinity-gate", "no-mercy", "no-doubts", "confidence-threshold", "aiad"]
 technologies = ["elixir", "lean4"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1154
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Applying", "NABLA", "Infinity", "Axioms", "Practical", "Trinity", "Gate", "academy", "intermediate", "Prismatic Platform"]
+tags = ["academy", "intermediate", "applying-nabla-infinity-axioms", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "capabilities", "technologies"]
+image = "/images/sections/academy.png"
+image_alt = "Applying NABLA Infinity Axioms - Prismatic Platform"
 +++
 
 ## Overview

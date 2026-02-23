@@ -26,6 +26,12 @@ testing_scenarios = ["concurrent registration stress test", "partition affinity 
 keywords = ["Elixir Registry", "OTP process registry", "process name registration", "service discovery Elixir", "pub/sub registry", "partitioned registry", "distributed registry", "Horde Registry"]
 tags = ["registry", "otp", "elixir", "process-management", "service-discovery", "infrastructure", "concurrency"]
 related_terms = ["genserver", "ets", "otp", "process-isolation", "supervision-tree", "pubsub", "cluster", "agent", "adapter", "scalability"]
+word_count = 1771
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Registry - Prismatic Platform"
 +++
 
 ## Definition

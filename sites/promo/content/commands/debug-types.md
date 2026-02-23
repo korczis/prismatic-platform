@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "type-inference-debugger"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 834
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["debug-types", "Troubleshoot", "Dialyzer", "commands", "Development", "Prismatic Platform", "Type", "Issue", "Medium"]
+tags = ["commands", "development", "debug-types", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/debug-types - Prismatic Platform"
 +++
 
 ## Overview

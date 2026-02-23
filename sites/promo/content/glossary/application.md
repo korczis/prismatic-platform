@@ -24,6 +24,17 @@ related_disciplines = ["systems_architecture", "process_management", "dependency
 architectural_patterns = "hierarchical_composition"
 description = "OTP packaging unit with supervised process trees and lifecycle management"
 related_terms = ["otp", "supervision-tree", "umbrella-application", "mix", "supervisor", "beam", "application-behaviour", "dependency-graph", "lifecycle-management", "process-hierarchy"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1056
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Application", "packaging", "supervised", "process", "trees", "lifecycle", "management", "glossary", "technology", "Prismatic Platform"]
+tags = ["glossary", "technology", "application", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Application - Prismatic Platform"
 +++
 
 ## Definition and Overview

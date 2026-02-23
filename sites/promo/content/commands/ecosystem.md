@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "ecosystem-coordinator"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1046
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ecosystem", "Platform", "commands", "Framework", "Prismatic Platform", "AIAD", "Show", "Architecture"]
+tags = ["commands", "framework", "ecosystem", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/ecosystem - Prismatic Platform"
 +++
 
 ## Overview

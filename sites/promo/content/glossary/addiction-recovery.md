@@ -27,6 +27,12 @@ testing_scenarios = ["contradiction-suppression-detection", "rationalization-pat
 keywords = ["epistemic hygiene", "evidence integrity", "rationalization prevention", "cognitive bias defense", "contradiction vigilance"]
 tags = ["epistemic", "nabla", "doctrine", "quality", "integrity"]
 related_terms = ["nabla-infinity", "contradiction-preservation", "cherry-picking", "signal-plurality", "evidence-over-opinion", "belief-graph", "confidence-scoring", "trinity-gate", "provenance-mandatory", "epistemic-robustness", "time-decay", "qeve"]
+word_count = 2550
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Addiction Recovery - Prismatic Platform"
 +++
 
 ## Definition

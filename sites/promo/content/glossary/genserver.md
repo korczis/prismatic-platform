@@ -19,6 +19,15 @@ platform_components = ["StackConversation", "SessionLifecycle", "QualityFloorGua
 elixir_version = "1.19+"
 otp_version = "27+"
 estimated_reading_time = "12 minutes"
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1582
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "GenServer - Prismatic Platform"
 +++
 
 ## Definition and Overview

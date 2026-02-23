@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["O(1) ETS lookup under load", "hash collision resistance", "constant-time comparison for secrets", "benchmark regression detection"]
 keywords = ["constant time", "O(1)", "algorithmic complexity", "ETS", "hash table", "timing attack", "performance guarantee", "predictable latency", "lookup time", "amortized constant"]
 related_terms = ["performance", "latency", "throughput", "ets-table", "ets", "caching", "algorithmic-consistency", "concurrency", "determinism", "scalability"]
+word_count = 1579
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Constant Time - Prismatic Platform"
 +++
 
 ## Definition

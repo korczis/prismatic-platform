@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "mcp-service-controller"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1292
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["mcp-service", "Manage", "Prismatic", "commands", "Infrastructure", "Prismatic Platform", "Subcommand", "Service"]
+tags = ["commands", "infrastructure", "mcp-service", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/mcp-service - Prismatic Platform"
 +++
 
 ## Overview

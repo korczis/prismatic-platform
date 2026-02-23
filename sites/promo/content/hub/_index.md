@@ -10,6 +10,15 @@ category = "navigation"
 tags = ["hub", "platform", "interactive", "dashboard"]
 date_created = "2026-02-22"
 platform_redirect = true
+author = "Tomas Korcak (korczis)"
+reading_time = "1 min"
+word_count = 280
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Platform", "Hub", "Interactive", "Access", "navigation", "Prismatic Platform", "Real", "Interactive Platform"]
+quality_score = 27
+see_also = ["agents", "capabilities", "technologies"]
+image = "/images/sections/hub.png"
+image_alt = "Prismatic Platform Hub - Prismatic Platform"
 +++
 
 # Prismatic Platform Hub

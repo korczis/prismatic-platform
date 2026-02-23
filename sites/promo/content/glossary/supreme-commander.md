@@ -22,6 +22,17 @@ escalation_target = "None (highest authority)"
 process_model = "GenServer"
 telemetry_namespace = "prismatic.supreme_commander"
 coordination_model = "Topological layer parallelism"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1034
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Supreme", "Commander", "Platform-wide", "glossary", "agents", "Prismatic Platform", "Supreme Commander", "Archer Supreme"]
+tags = ["glossary", "agents", "supreme-commander", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Supreme Commander - Prismatic Platform"
 +++
 
 ## Definition and Overview

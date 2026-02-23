@@ -9,6 +9,17 @@ category = "Storage"
 files = "1240"
 status = "Production"
 port = "N/A"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1415
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Storage", "Unified", "apps", "Prismatic Platform", "Redis", "Meilisearch", "PostgreSQL", "Ecto"]
+tags = ["apps", "storage", "prismatic-storage", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Storage - Prismatic Platform"
 +++
 
 ## Abstract

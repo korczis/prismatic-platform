@@ -20,6 +20,15 @@ beam_specific = true
 otp_pattern = true
 production_tested = true
 prismatic_usage = "extensive"
+reading_time = "7 min"
+word_count = 1486
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Bulkhead", "Pattern", "Failure", "glossary", "architecture", "Prismatic Platform", "Bulkheads", "BEAM", "Without"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Bulkhead Pattern - Prismatic Platform"
 +++
 
 ## Definition and Overview

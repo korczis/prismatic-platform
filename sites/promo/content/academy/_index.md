@@ -39,6 +39,7 @@ glossary_terms = ["AIAD", "NABLA", "Trinity Gate", "OTP", "LiveView", "GenServer
 keywords = ["structured learning paths", "autonomous agent development", "epistemic framework training", "Elixir OTP curriculum", "platform architecture courses", "hands-on coding tutorials", "progressive skill development", "developer certification program"]
 tags = ["academy", "learning", "education", "training", "curriculum", "certification", "hands-on"]
 see_also = ["lab", "api", "agents", "capabilities", "developers", "architecture"]
+date_modified = "2026-02-23"
 +++
 
 ## Perex

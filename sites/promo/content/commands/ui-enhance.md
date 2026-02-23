@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "ui-enhance-specialist"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1095
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ui-enhance", "UIUX", "TailwindCSS", "Flowbite", "commands", "Development", "Prismatic Platform", "Phase"]
+tags = ["commands", "development", "ui-enhance", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/ui-enhance - Prismatic Platform"
 +++
 
 ## Overview

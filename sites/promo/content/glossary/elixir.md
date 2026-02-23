@@ -27,6 +27,15 @@ language_features = "pattern_matching_pipe_operator_macros_protocols"
 related_terms = ["beam", "otp", "phoenix", "mix", "hex", "genserver", "supervision-tree", "ets", "protocol", "behaviour", "pattern-matching", "immutable-data", "actor-model", "fault-tolerance"]
 keywords = ["Elixir programming language", "functional programming BEAM", "fault-tolerant Elixir apps", "Elixir concurrency model", "Jose Valim Elixir", "Elixir pattern matching", "BEAM lightweight processes", "Elixir OTP development"]
 tags = ["elixir", "functional-programming", "beam", "otp"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1199
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+quality_score = 75
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Elixir - Prismatic Platform"
 +++
 
 ## Definition

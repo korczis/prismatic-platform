@@ -8,6 +8,17 @@ description = "Web crawling engine with rate limiting, politeness, and structure
 category = "Collection"
 files = "230"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1241
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Crawler", "Core", "crawling", "engine", "limiting", "politeness", "structured", "extraction", "apps"]
+tags = ["apps", "collection", "prismatic-crawler-core", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Crawler Core - Prismatic Platform"
 +++
 
 ## Overview

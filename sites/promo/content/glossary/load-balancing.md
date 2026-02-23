@@ -24,6 +24,17 @@ related_disciplines = ["systems_architecture", "network_engineering", "performan
 algorithmic_strategies = "workload_aware"
 description = "Distributing incoming requests across multiple server instances to optimize throughput, reduce latency, and increase reliability through redundancy."
 related_terms = ["distributed-system", "cluster", "fly-io", "rate-limiting", "api-gateway", "fault-tolerance", "beam", "backpressure", "connection-pooling", "anycast", "geographic-routing", "scheduler"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1104
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Load", "Balancing", "Distributing", "glossary", "architecture", "Prismatic Platform", "BEAM", "Load Balancing", "HTTP"]
+tags = ["glossary", "architecture", "load-balancing", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Load Balancing - Prismatic Platform"
 +++
 
 ## Definition

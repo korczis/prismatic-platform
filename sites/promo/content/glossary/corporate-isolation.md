@@ -27,6 +27,12 @@ testing_scenarios = ["cross-tenant-data-leakage-test", "process-isolation-failur
 keywords = ["corporate isolation", "process isolation", "multi-tenancy", "supervision trees", "fault tolerance", "data partitioning", "security boundaries", "tenant separation", "BEAM isolation"]
 tags = ["glossary", "architecture", "security", "multi-tenancy", "otp", "fault-tolerance"]
 related_terms = ["process-isolation", "supervision-tree", "bounded-context", "fault-tolerance", "bulkhead-pattern", "zero-trust", "data-protection", "security", "distributed-system", "let-it-crash"]
+word_count = 2042
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Corporate Isolation - Prismatic Platform"
 +++
 
 ## Definition

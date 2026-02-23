@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 2050
 quality_score = 85
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Black", "Abstraction", "Enforcer", "Safety-critical", "Teams", "agents", "agent", "Prismatic Platform", "Black Team", "The Black"]
+tags = ["agents", "agent", "black-abstraction-enforcer", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "Black Abstraction Enforcer - Prismatic Platform"
 +++
 
 ## Overview

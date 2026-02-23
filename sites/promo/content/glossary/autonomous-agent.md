@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["authority boundary enforcement", "agent lifecycle management", "inter-agent communication", "escalation protocols", "failure recovery"]
 keywords = ["agent", "autonomous", "aiad", "authority", "intelligence", "orchestration", "multi-agent", "delegation", "perception", "decision", "action"]
 related_terms = ["agent", "aiad", "ai-agent", "agent-tier", "multi-agent-system", "orchestration", "authority-level", "agent-registry", "agent-module", "archer-supreme"]
+word_count = 1956
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Autonomous Agent - Prismatic Platform"
 +++
 
 ## Definition

@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["escalation_follows_chain", "override_requires_authority", "domain_isolation_enforced", "cross_domain_requires_approval", "emergency_bypass_audit", "deadlock_prevention"]
 keywords = ["authority structure", "organizational hierarchy", "decision-making", "override", "escalation", "agent governance", "command structure", "domain authority", "accountability", "delegation"]
 related_terms = ["authority-level", "chain-of-command", "agent-tier", "decision-making-hierarchy", "aiad", "supervision-tree", "l3-strategic-commanders", "l5-supreme-authority", "no-mercy", "policy"]
+word_count = 1343
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Authority Structure - Prismatic Platform"
 +++
 
 ## Definition

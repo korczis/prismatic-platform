@@ -5,6 +5,17 @@ weight = 15
 category = "architecture"
 description = "Concurrent, multi-stage data ingestion and processing framework built on GenStage for building robust data pipelines."
 related_terms = ["genstage", "backpressure", "otp"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1284
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Broadway", "Concurrent", "GenStage", "glossary", "architecture", "Prismatic Platform", "Manual", "Built", "Producer"]
+tags = ["glossary", "architecture", "broadway", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Broadway - Prismatic Platform"
 +++
 
 ## Definition

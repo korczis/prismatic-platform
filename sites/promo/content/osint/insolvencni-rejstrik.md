@@ -10,6 +10,17 @@ has_api = true
 url = "https://isir.justice.cz"
 rate_limit = "No official limit, ISIR REST API available"
 capabilities = ["Insolvency Search", "Proceeding Status", "Creditor Lists", "Debtor Information", "Court Documents", "Real-Time Updates"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 761
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Insolvency", "Register", "Czech", "ISIR", "osint", "Prismatic Platform", "Description", "Justice", "Konkurs"]
+tags = ["osint", "czech", "insolvency-register", "prismatic"]
+quality_score = 65
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Insolvency Register - Prismatic Platform"
 +++
 
 ## Overview

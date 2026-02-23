@@ -25,6 +25,17 @@ related_disciplines = ["cybersecurity", "risk_management", "compliance", "third_
 assessment_frequency = "continuous"
 related_app = "prismatic-perimeter"
 related_terms = ["easm", "nis2", "zkb", "risk-score", "greynoise", "shodan", "vulnerability-assessment", "compliance-framework", "attack-surface", "security-posture"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 819
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Security", "Rating", "300-900", "glossary", "Prismatic Platform", "README", "Architecture"]
+tags = ["glossary", "security", "security-rating", "prismatic"]
+quality_score = 75
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Security Rating - Prismatic Platform"
 +++
 
 ## Definition and Overview

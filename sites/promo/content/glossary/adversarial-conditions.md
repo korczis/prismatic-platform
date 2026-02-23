@@ -27,6 +27,12 @@ testing_scenarios = ["byzantine-actor-simulation", "compromised-data-source-hand
 keywords = ["hostile environment", "threat conditions", "adversarial operating context", "malicious actors", "compromised data", "defensive operations"]
 tags = ["security", "resilience", "threat-modeling", "operations", "adversarial"]
 related_terms = ["fault-tolerance", "chaos-engineering", "red-team", "blue-team", "defensive-posture", "adversarial-architecture", "adversarial-drift", "circuit-breaker", "bulkhead-pattern", "process-isolation", "attack-surface", "byzantine-fault", "epistemic-robustness"]
+word_count = 1760
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Adversarial Conditions - Prismatic Platform"
 +++
 
 ## Definition

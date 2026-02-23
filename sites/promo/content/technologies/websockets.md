@@ -10,6 +10,16 @@ icon = "websocket"
 color = "blue"
 status = "active"
 reading_time = "8 min"
+author = "Tomas Korcak (korczis)"
+word_count = 979
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["WebSockets", "Full-duplex", "technologies", "protocol", "Prismatic Platform", "WebSocket", "LiveView", "Phoenix", "HTTP"]
+tags = ["technologies", "protocol", "websockets", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "WebSockets - Prismatic Platform"
 +++
 
 ## Overview

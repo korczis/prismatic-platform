@@ -5,6 +5,17 @@ weight = 50
 category = "epistemic"
 description = "Constructing mathematical proofs to verify that properties hold for all possible inputs"
 related_terms = ["formal-verification", "lean4", "qeve", "trinity-gate", "property-based-testing", "monte-carlo-verification", "consciousness-traits", "epistemic-pipeline"]
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1765
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Theorem", "Proving", "Constructing", "glossary", "epistemic", "Prismatic Platform", "Proof", "QEVE"]
+tags = ["glossary", "epistemic", "theorem-proving", "prismatic"]
+quality_score = 87
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Theorem Proving - Prismatic Platform"
 +++
 
 ## Definition

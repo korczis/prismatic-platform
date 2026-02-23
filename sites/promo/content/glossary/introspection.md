@@ -16,6 +16,12 @@ related_terms = ["api-gateway", "openapi", "rest-api", "facade-modules", "typesp
 aliases = ["reflection", "self-examination", "meta-inspection", "runtime-reflection"]
 prerequisites = ["elixir", "api", "typespec"]
 use_cases = ["api-discovery", "documentation-generation", "schema-validation", "sdk-generation"]
+word_count = 1584
+date_modified = "2026-02-23"
+keywords = ["Introspection", "glossary", "architecture", "Prismatic Platform", "Elixir", "OpenAPI"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Introspection - Prismatic Platform"
 +++
 
 ## Definition

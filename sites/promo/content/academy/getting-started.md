@@ -9,6 +9,17 @@ duration = "45 min"
 prerequisites = []
 glossary_terms = ["aiad", "no-mercy", "no-doubts", "quality-dna", "seadf"]
 technologies = ["elixir", "otp", "phoenix", "postgresql"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1172
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Getting", "Started", "Prismatic", "Platform", "academy", "beginner", "Prismatic Platform", "Elixir", "Git Trees"]
+tags = ["academy", "beginner", "getting-started-with-prismatic-platform", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "capabilities", "technologies"]
+image = "/images/sections/academy.png"
+image_alt = "Getting Started with Prismatic Platform - Prismatic Platform"
 +++
 
 ## Overview

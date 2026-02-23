@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["decision boundary validation", "authority escalation", "confidence threshold enforcement", "audit trail completeness"]
 keywords = ["decision-making", "automation", "rules-engine", "epistemic", "confidence", "authority", "delegation", "governance"]
 related_terms = ["algorithmic-decision-making", "autonomous-agent", "nabla-infinity", "epistemic-pipeline", "confidence-threshold", "trinity-gate", "agent-tier", "authority-level", "rule-based-reasoning", "quality-gate"]
+word_count = 1747
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Automated Decision Making - Prismatic Platform"
 +++
 
 ## Definition

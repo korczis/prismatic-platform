@@ -9,6 +9,17 @@ category = "Compliance"
 files = "380"
 status = "Production"
 port = "N/A"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1106
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Compliance", "NIS2", "GDPR", "apps", "Prismatic Platform", "Evidence", "PrismaticCompliance"]
+tags = ["apps", "compliance", "prismatic-compliance", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Compliance - Prismatic Platform"
 +++
 
 ## Abstract

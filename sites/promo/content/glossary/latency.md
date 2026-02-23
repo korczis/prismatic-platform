@@ -26,6 +26,12 @@ testing_scenarios = ["page load under 250ms", "server render under 100ms", "hand
 keywords = ["latency", "response time", "page load", "server render", "handle_event", "P95", "P99", "tail latency", "performance budget", "TTFB"]
 tags = ["glossary", "performance", "latency", "optimization", "monitoring", "telemetry"]
 related_terms = ["performance", "throughput", "load-balancing", "caching", "connection-pooling", "telemetry", "observability", "monitoring", "circuit-breaker", "ets", "genserver", "phoenix", "liveview", "distributed-system", "websocket", "beam"]
+word_count = 1848
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Latency - Prismatic Platform"
 +++
 
 ## Definition

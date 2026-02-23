@@ -8,6 +8,17 @@ description = "Multi-modal intelligence processing - text, image, audio, and str
 category = "Intelligence"
 files = "120"
 status = "Development"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1061
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Modalities", "Multi-modal", "apps", "Intelligence", "Prismatic Platform", "PrismaticModalities", "Behavioral", "Prismatic Storage", "HARD"]
+tags = ["apps", "intelligence", "prismatic-modalities", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Modalities - Prismatic Platform"
 +++
 
 ## Overview

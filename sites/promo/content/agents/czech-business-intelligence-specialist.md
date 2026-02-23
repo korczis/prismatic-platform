@@ -17,6 +17,13 @@ word_count = 1900
 quality_score = 92
 keywords = ["czech business intelligence", "entity profiling", "ownership chains", "beneficial ownership", "due diligence", "cross-registry correlation"]
 tags = ["prismatic", "agent", "intelligence", "czech-domain", "business-analysis"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "czech-business-intelligence-specialist - Prismatic Platform"
 +++
 
 ## Overview

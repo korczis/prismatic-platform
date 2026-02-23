@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-01"
 word_count = 1180
 quality_score = 82
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["gen17-design-spec", "Design", "Generation", "Superintelligence", "Integration", "Prismatic", "Platform", "agents", "agent", "Prismatic Platform"]
+tags = ["agents", "agent", "gen17-design-spec", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "gen17-design-spec - Prismatic Platform"
 +++
 
 ## Executive Summary

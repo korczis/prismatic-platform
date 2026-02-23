@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-16"
 word_count = 2200
 quality_score = 82
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["qdp-enforcement-supreme", "decrease", "never", "increase", "agents", "agent", "Prismatic Platform", "CASCADE", "Quality Debt"]
+tags = ["agents", "agent", "qdp-enforcement-supreme", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "qdp-enforcement-supreme - Prismatic Platform"
 +++
 
 ## Overview

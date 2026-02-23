@@ -28,6 +28,9 @@ npm_package = "@prismatic-platform/plugin-kit"
 target_audience = ["plugin_developers", "security_engineers", "data_analysts"]
 learning_objectives = ["plugin architecture", "adapter development", "testing frameworks", "deployment strategies"]
 see_also = ["sdk", "ui-components", "community"]
+date_modified = "2026-02-23"
+keywords = ["Plugin", "Development", "Kit", "Extensible", "Scaffold", "OSINT", "developers", "Prismatic Platform", "Plugins", "Prismatic Plugin"]
+tags = ["developers", "plugin-development-kit", "prismatic"]
 +++
 
 # Prismatic Plugin Development Kit

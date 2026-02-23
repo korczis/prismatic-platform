@@ -15,6 +15,16 @@ featured_pages = []
 toc = true
 github_edit = true
 page_template = "applications/detail.html"
+author = "Tomas Korcak (korczis)"
+reading_time = "1 min"
+word_count = 149
+date_modified = "2026-02-23"
+keywords = ["Communication", "Media", "Prismatic", "applications", "Prismatic Platform"]
+tags = ["applications", "communication--media", "prismatic"]
+quality_score = 15
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/applications.png"
+image_alt = "Communication & Media - Prismatic Platform"
 +++
 
 # Communication & Media

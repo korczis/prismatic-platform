@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "garden-cultivator"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1236
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["garden-extract", "Extract", "GARDEN", "commands", "Infrastructure", "Prismatic Platform", "Elixir"]
+tags = ["commands", "infrastructure", "garden-extract", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/garden-extract - Prismatic Platform"
 +++
 
 ## Overview

@@ -6,6 +6,17 @@ description = "AI-Agent Interface Definition standard governing 404+ platform ag
 category = "agents"
 abbreviation = "AIAD"
 related_terms = ["agent-tier", "agent-registry", "nm-nd", "archer-supreme", "ollama", "3nl", "agent", "openapi", "pvm", "rbac", "strategic-command", "supreme-commander", "tactical-execution", "three-nl"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 968
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["AIAD", "AI-Agent", "Interface", "Definition", "glossary", "agents", "Prismatic Platform", "README"]
+tags = ["glossary", "agents", "aiad", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "AIAD - Prismatic Platform"
 +++
 
 ## Definition and Overview

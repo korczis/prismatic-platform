@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "google-hacking-specialist"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1205
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["google-hacking", "Google", "commands", "Intelligence", "Prismatic Platform", "OSINT", "Google Hacking", "Prismatic Perimeter"]
+tags = ["commands", "intelligence", "google-hacking", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/google-hacking - Prismatic Platform"
 +++
 
 ## Overview

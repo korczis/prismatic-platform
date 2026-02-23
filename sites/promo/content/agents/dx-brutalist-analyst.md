@@ -15,6 +15,15 @@ content_version = "1.1.0"
 last_enhanced = "2026-02-14"
 word_count = 400
 quality_score = 62
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["dx-brutalist-analyst", "Transform", "DX-related", "AIAD", "Claude", "CICD", "agents", "agent", "Prismatic Platform", "Phase"]
+tags = ["agents", "agent", "dx-brutalist-analyst", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "dx-brutalist-analyst - Prismatic Platform"
 +++
 
 ## Overview

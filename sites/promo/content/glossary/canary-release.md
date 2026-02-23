@@ -22,6 +22,17 @@ related_disciplines = ["devops", "site_reliability_engineering", "deployment_aut
 deployment_paradigm = "progressive"
 description = "Gradual rollout strategy routing a small percentage of traffic to a new version first"
 related_terms = ["blue-green-deployment", "feature-flag", "continuous-deployment", "load-balancing", "observability", "traffic-splitting", "progressive-delivery", "blast-radius", "rollback-automation"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 942
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Canary", "Release", "Gradual", "glossary", "architecture", "Prismatic Platform", "Based", "Users", "Plug", "Conn"]
+tags = ["glossary", "architecture", "canary-release", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Canary Release - Prismatic Platform"
 +++
 
 ## Definition and Overview

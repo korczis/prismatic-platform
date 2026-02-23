@@ -27,6 +27,16 @@ core_features = ["compilation", "dependency-management", "task-system", "umbrell
 integration_points = ["hex", "elixir-compiler", "otp", "external-tools"]
 task_types = ["built-in", "custom", "third-party", "domain-specific"]
 project_types = ["single-app", "umbrella", "library", "web-application"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 927
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+tags = ["glossary", "infrastructure", "mix", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Mix - Prismatic Platform"
 +++
 
 ## Definition

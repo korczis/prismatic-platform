@@ -27,6 +27,13 @@ data_sources = ["Gartner", "Forrester", "Public Financial Data", "Product Docume
 # Cross-references
 glossary_terms = ["EASM", "SIEM", "SOAR", "MSS", "Competitive Moat"]
 see_also = ["executive", "capabilities", "perimeter"]
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Competitive", "Analysis", "Market", "Positioning", "Comprehensive", "Prismatic", "Platform", "EASM", "SIEM", "executive"]
+tags = ["executive", "competitive-analysis--market-positioning", "prismatic"]
+quality_score = 75
+image = "/images/sections/executive.png"
+image_alt = "Competitive Analysis & Market Positioning - Prismatic Platform"
 +++
 
 # Competitive Analysis & Market Positioning

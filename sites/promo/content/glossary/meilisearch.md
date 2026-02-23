@@ -21,6 +21,16 @@ license = "MIT"
 adapter_module = "PrismaticStorage.Meilisearch.Adapter"
 indexed_content = ["Documentation", "Agents", "OSINT entities", "Assets", "Glossary"]
 date_created = "2026-02-22"
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1717
+date_modified = "2026-02-23"
+keywords = ["Meilisearch", "Open-source", "Rust-built", "Prismatic", "Platform", "glossary", "storage", "Prismatic Platform", "String", "Client"]
+tags = ["glossary", "storage", "meilisearch", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Meilisearch - Prismatic Platform"
 +++
 
 ## Definition

@@ -10,6 +10,17 @@ has_api = true
 url = "https://hunter.io"
 rate_limit = "25 req/mo (free), 500/mo (starter), 10000/mo (business), 50000/mo (enterprise)"
 capabilities = ["Email Finder", "Email Verification", "Domain Search", "Author Finder", "Bulk Verification", "Company Enrichment", "Lead Generation"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 733
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Hunterio", "Email", "OSINT", "global", "Prismatic Platform", "Been Pwned", "Server", "Identify", "Hunter"]
+tags = ["osint", "global", "hunterio", "prismatic"]
+quality_score = 65
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Hunter.io - Prismatic Platform"
 +++
 
 ## Overview

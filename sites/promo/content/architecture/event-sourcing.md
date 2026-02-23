@@ -13,6 +13,14 @@ reading_time = "14 min"
 difficulty = "advanced"
 tags = ["event-sourcing", "cqrs", "immutability", "audit-trail", "commanded", "projections"]
 related_articles = ["supervision-trees", "telemetry", "umbrella-apps", "storage-adapters", "postgresql-kuzudb"]
+author = "Tomas Korcak (korczis)"
+word_count = 1243
+date_modified = "2026-02-23"
+keywords = ["Event", "Sourcing", "Immutable", "architecture", "Prismatic Platform", "Events"]
+quality_score = 80
+see_also = ["capabilities", "technologies", "glossary"]
+image = "/images/sections/architecture.png"
+image_alt = "Event Sourcing - Prismatic Platform"
 +++
 
 ## Overview

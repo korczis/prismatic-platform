@@ -9,6 +9,17 @@ authority = "P0"
 agent = "session-compressor-specialist"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1307
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["session-compress", "Advanced", "commands", "Session", "Prismatic Platform", "PrismaticClaude", "SessionCompressor", "Pattern"]
+tags = ["commands", "session", "session-compress", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/session-compress - Prismatic Platform"
 +++
 
 ## Overview

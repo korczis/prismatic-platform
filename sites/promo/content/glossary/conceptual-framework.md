@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["framework-consistency-validation", "concept-relationship-verification", "architectural-alignment-audit"]
 keywords = ["conceptual framework", "systems thinking", "architectural model", "design scaffold", "mental model", "abstraction", "domain model", "reasoning framework"]
 related_terms = ["architecture", "domain-driven-design", "architectural-pattern", "system-design-principle", "epistemic-reasoning", "nabla-infinity", "trinity-gate", "doctrine", "knowledge-representation", "ontology"]
+word_count = 1737
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Conceptual Framework - Prismatic Platform"
 +++
 
 ## Definition

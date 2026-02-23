@@ -8,6 +8,17 @@ description = "OSINT source registry and adapter management for 121+ intelligenc
 category = "OSINT"
 files = "260"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 997
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "OSINT", "Sources", "apps", "Prismatic Platform", "Source", "PrismaticOsintSources"]
+tags = ["apps", "osint", "prismatic-osint-sources", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic OSINT Sources - Prismatic Platform"
 +++
 
 ## Overview

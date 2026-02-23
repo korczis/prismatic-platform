@@ -27,6 +27,12 @@ testing_scenarios = ["threat-model-completeness", "attack-tree-coverage", "adver
 keywords = ["adversarial thinking", "attacker mindset", "threat modeling", "security cognition", "defensive design", "attack anticipation", "hostile reasoning", "security architecture"]
 tags = ["security", "cognition", "adversarial", "threat-modeling", "defensive-design", "red-team"]
 related_terms = ["red-team", "threat-assessment", "security-modeling", "defensive-security", "adversarial-testing", "attack-surface", "adversarial-simulation", "blue-team", "adversarial-architecture", "adversarial-conditions"]
+word_count = 2009
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Adversarial Thinking - Prismatic Platform"
 +++
 
 ## Definition

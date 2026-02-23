@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["cycle-detection", "compilation-order-validation", "dependency-graph-analysis", "refactoring-verification"]
 keywords = ["circular dependency", "dependency cycle", "compilation order", "DAG", "directed acyclic graph", "umbrella apps", "modularity", "coupling", "decoupling"]
 related_terms = ["dependency-injection", "modularity", "bounded-context", "compilation", "umbrella-application", "adapter-pattern", "behaviour", "supervision-tree", "graph-theory", "otp"]
+word_count = 1587
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Circular Dependency - Prismatic Platform"
 +++
 
 ## Definition

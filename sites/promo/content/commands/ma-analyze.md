@@ -9,6 +9,17 @@ authority = "L3+"
 agent = "ma-financial-analyst"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1452
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ma-analyze", "Comprehensive", "commands", "M&A Operations", "Prismatic Platform", "Analysis", "OSINT", "NABLA"]
+tags = ["commands", "m&a-operations", "ma-analyze", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/ma-analyze - Prismatic Platform"
 +++
 
 ## Overview

@@ -13,6 +13,17 @@ has_api = true
 url = "https://www.cnb.cz"
 rate_limit = "No official limit, public data"
 capabilities = ["Regulated Entity Lookup", "License Verification", "Exchange Rate Data", "Financial Institution Registry", "Supervisory Decisions", "AML Obligated Entities"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1584
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["CNB", "Czech", "National", "Bank", "osint", "Prismatic Platform", "Czech Republic"]
+tags = ["osint", "czech", "cnb", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "CNB - Prismatic Platform"
 +++
 
 ## Overview

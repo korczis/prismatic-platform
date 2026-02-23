@@ -22,6 +22,7 @@ keywords = ["Prismatic Platform FAQ", "Elixir OTP questions answered", "AI agent
 tags = ["faq", "documentation", "guide", "overview"]
 see_also = ["architecture", "apps", "glossary"]
 total_questions = 25
+date_modified = "2026-02-23"
 +++
 
 Frequently asked questions about the Prismatic Platform -- a comprehensive reference covering platform fundamentals, architectural decisions, intelligence capabilities, development workflows, quality enforcement, and deployment infrastructure. This FAQ consolidates the most common inquiries from developers, security professionals, intelligence analysts, and compliance officers evaluating or working with the platform.

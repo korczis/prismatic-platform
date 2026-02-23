@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "compliance-checker"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1402
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["perimeter-compliance", "NIS2", "commands", "Perimeter", "Prismatic Platform", "Phase"]
+tags = ["commands", "perimeter", "perimeter-compliance", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/perimeter-compliance - Prismatic Platform"
 +++
 
 ## Overview

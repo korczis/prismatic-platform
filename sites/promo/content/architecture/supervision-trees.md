@@ -13,6 +13,14 @@ reading_time = "12 min"
 difficulty = "advanced"
 tags = ["otp", "fault-tolerance", "erlang", "supervision", "self-healing", "process-isolation"]
 related_articles = ["event-sourcing", "telemetry", "umbrella-apps", "pubsub", "storage-adapters"]
+author = "Tomas Korcak (korczis)"
+word_count = 1592
+date_modified = "2026-02-23"
+keywords = ["Supervision", "Trees", "Self-healing", "architecture", "Prismatic Platform", "The Prismatic", "Platform"]
+quality_score = 90
+see_also = ["capabilities", "technologies", "glossary"]
+image = "/images/sections/architecture.png"
+image_alt = "Supervision Trees - Prismatic Platform"
 +++
 
 ## Overview

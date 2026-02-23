@@ -6,6 +6,17 @@ category = "Verification"
 files = 5
 description = "Lean4 formal proof engine for Trinity Gate verification"
 status = "Active"
+author = "Tomas Korcak (korczis)"
+reading_time = "3 min"
+word_count = 648
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Lean4", "Trinity", "Gate", "apps", "Verification", "Prismatic Platform", "Trinity Gate", "Proven", "Elixir"]
+tags = ["apps", "verification", "prismatic-lean4", "prismatic"]
+quality_score = 67
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Lean4 - Prismatic Platform"
 +++
 
 ## Overview

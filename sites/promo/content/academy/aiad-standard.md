@@ -9,6 +9,17 @@ duration = "50 min"
 prerequisites = ["first-agent", "quality-standards"]
 glossary_terms = ["aiad", "agent", "agent-registry", "agent-tier", "no-mercy", "no-doubts", "quality-dna"]
 technologies = ["elixir", "otp"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 965
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["AIAD", "Standard", "Explained", "Agent-Command-Pipeline-Policy", "academy", "intermediate", "Prismatic Platform", "YAML", "Step", "The AIAD"]
+tags = ["academy", "intermediate", "the-aiad-standard-explained", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "capabilities", "technologies"]
+image = "/images/sections/academy.png"
+image_alt = "The AIAD Standard Explained - Prismatic Platform"
 +++
 
 ## Overview

@@ -35,6 +35,7 @@ tags = ["agents", "aiad", "ai-orchestration", "autonomous-systems", "multi-agent
 see_also = ["commands", "apps", "architecture", "capabilities", "developers", "applications"]
 related_sections = ["commands", "apps", "architecture"]
 glossary_terms = ["aiad", "agent", "multi-agent-system", "orchestration", "nabla-infinity", "trinity-gate"]
+date_modified = "2026-02-23"
 +++
 
 ## Perex

@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "gitlab-issue-sync-specialist"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1172
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["gitlab-sync", "GitLab", "commands", "Prismatic Platform", "Issue"]
+tags = ["commands", "gitlab", "gitlab-sync", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/gitlab-sync - Prismatic Platform"
 +++
 
 ## Overview

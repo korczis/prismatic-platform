@@ -19,6 +19,12 @@ platform_relevance = "critical"
 elixir_specific = true
 codebase_size = "2.8M LOC"
 application_count = 115
+word_count = 1493
+date_modified = "2026-02-23"
+keywords = ["Large", "Systems", "Prismatic", "Platforms", "115-application", "glossary", "architecture", "Prismatic Platform", "Elixir", "The Prismatic"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Large Systems - Prismatic Platform"
 +++
 
 ## Definition

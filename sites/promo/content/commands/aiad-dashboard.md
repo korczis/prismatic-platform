@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "aiad-dashboard-commander"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1167
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["aiad-dashboard", "AIAD", "commands", "Operations", "Prismatic Platform", "Real", "Strategic Intelligence"]
+tags = ["commands", "operations", "aiad-dashboard", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/aiad-dashboard - Prismatic Platform"
 +++
 
 ## Overview

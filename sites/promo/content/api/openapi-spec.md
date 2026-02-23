@@ -10,6 +10,17 @@ status = "stable"
 auth_required = false
 glossary_terms = ["aiad", "trinity-gate", "quality-dna"]
 technologies = ["elixir", "phoenix", "openapi"]
+author = "Tomas Korcak (korczis)"
+reading_time = "2 min"
+word_count = 483
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["OpenAPI", "Specification", "Auto-generated", "Elixir", "api", "infrastructure", "Prismatic Platform", "Direct"]
+tags = ["api", "infrastructure", "openapi-30-specification", "prismatic"]
+quality_score = 70
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/api.png"
+image_alt = "OpenAPI 3.0 Specification - Prismatic Platform"
 +++
 
 ## Overview

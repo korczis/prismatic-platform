@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["drift-detection-accuracy", "signal-aggregation-completeness", "evidence-synthesis-quality", "defensive-posture-validation"]
 keywords = ["blue team", "epistemic defense", "signal aggregation", "drift detection", "evidence synthesis", "defensive posture", "NABLA compliance", "color teams"]
 related_terms = ["color-teams", "red-team", "purple-team", "nabla-infinity", "signal-plurality", "white-team", "black-team", "gray-team", "blue-team", "contradiction-preservation", "epistemic-robustness", "confidence-scoring", "drift-detection"]
+word_count = 2613
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Blue Team - Prismatic Platform"
 +++
 
 ## Definition

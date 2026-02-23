@@ -8,6 +8,16 @@ description = "Mandatory regression test protocol ensuring every bug fix include
 category = "testing"
 status = "active"
 reading_time = "8 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1023
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Regression", "Testing", "Mandatory", "capabilities", "Prismatic Platform", "Regression Test"]
+tags = ["capabilities", "testing", "regression-testing", "prismatic"]
+quality_score = 75
+see_also = ["glossary", "agents", "architecture"]
+image = "/images/sections/capabilities.png"
+image_alt = "Regression Testing - Prismatic Platform"
 +++
 
 ## Overview

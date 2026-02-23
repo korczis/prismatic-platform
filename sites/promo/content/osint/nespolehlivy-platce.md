@@ -10,6 +10,17 @@ has_api = true
 url = "https://adisreg.mfcr.cz/adistc/DphReg"
 rate_limit = "Public access via ADIS"
 capabilities = ["Unreliable Status Check", "Flagging Date Lookup", "Reason Classification", "Published Account Verification", "Batch Screening", "Historical Status"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1476
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Nespolehlivy", "Platce", "Unreliable", "Payer", "List", "Czech", "Financial", "Administration", "osint", "Prismatic Platform"]
+tags = ["osint", "czech", "nespolehlivy-platce", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Nespolehlivy Platce - Prismatic Platform"
 +++
 
 ## Overview

@@ -9,6 +9,17 @@ difficulty = "advanced"
 glossary_terms = ["nabla-infinity", "quality-dna", "cascade", "seadf", "no-mercy"]
 related_lab = ["epistemic-framework", "color-team-simulation", "quality-evolution"]
 technologies = ["elixir", "otp", "ets", "postgresql", "timescaledb"]
+author = "Tomas Korcak (korczis)"
+reading_time = "19 min"
+word_count = 3801
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Sub-Threshold", "Drift", "Detection", "Testing", "lab", "monitoring", "Prismatic Platform", "CUSUM", "Configuration", "Dependency"]
+tags = ["lab", "monitoring", "sub-threshold-drift-detection", "prismatic"]
+quality_score = 100
+see_also = ["technologies", "capabilities", "agents"]
+image = "/images/sections/lab.png"
+image_alt = "Sub-Threshold Drift Detection - Prismatic Platform"
 +++
 
 ## Hypothesis

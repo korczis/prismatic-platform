@@ -8,6 +8,17 @@ description = "Physical-digital bridge for IoT integration and sensor data proce
 category = "Intelligence"
 files = "90"
 status = "Development"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1026
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Embodiment", "Physical-digital", "apps", "Intelligence", "Prismatic Platform", "PrismaticEmbodiment", "Broadway", "Protocol", "Device"]
+tags = ["apps", "intelligence", "prismatic-embodiment", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Embodiment - Prismatic Platform"
 +++
 
 ## Overview

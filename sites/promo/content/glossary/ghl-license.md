@@ -17,6 +17,12 @@ related_terms = ["open-source", "community-ownership", "developer-portal", "ecos
 platforms = ["prismatic-platform"]
 audience = ["engineers", "architects", "legal", "open-source-maintainers"]
 prerequisite_knowledge = ["software-licensing", "open-source"]
+word_count = 1839
+date_modified = "2026-02-23"
+keywords = ["GHL", "License", "General", "Hybrid", "Prismatic", "Platforms", "glossary", "governance", "Prismatic Platform", "The GHL"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "GHL License - Prismatic Platform"
 +++
 
 ## Definition

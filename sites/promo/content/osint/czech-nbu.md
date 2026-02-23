@@ -10,6 +10,17 @@ has_api = false
 url = "https://nbu.cz"
 rate_limit = "Public website, restricted data"
 capabilities = ["Security Clearance Registry", "Classified Info Handling", "Cybersecurity Standards", "Supplier Verification", "NATO/EU Clearance", "Industrial Security"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1403
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["NBU", "Czech", "Security", "Authority", "National", "osint", "Prismatic Platform", "The NBU", "NATO"]
+tags = ["osint", "czech", "nbu---czech-security-authority", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "NBU / Czech Security Authority - Prismatic Platform"
 +++
 
 ## Overview

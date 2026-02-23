@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "chatgpt-analyze"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1161
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["chatgpt-analyze", "Launch", "ChatGPT", "ANALYZE", "commands", "LLM Operations", "Prismatic Platform", "Claude", "Claude Code", "Analysis"]
+tags = ["commands", "llm-operations", "chatgpt-analyze", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/chatgpt-analyze - Prismatic Platform"
 +++
 
 ## Overview

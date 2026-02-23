@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-16"
 word_count = 2200
 quality_score = 82
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["production-deployment-specialist", "Core", "Lean4", "agents", "agent", "Prismatic Platform", "Theorem", "Every", "State Preservation"]
+tags = ["agents", "agent", "production-deployment-specialist", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "production-deployment-specialist - Prismatic Platform"
 +++
 
 ## Overview

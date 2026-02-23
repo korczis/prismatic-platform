@@ -8,6 +8,17 @@ description = "Social media OSINT adapters - profile discovery, sentiment analys
 category = "OSINT"
 files = "190"
 status = "Development"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1006
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "OSINT", "Social", "Media", "apps", "Prismatic Platform", "HARD", "Prismatic OSINT"]
+tags = ["apps", "osint", "prismatic-osint-social-media", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic OSINT Social Media - Prismatic Platform"
 +++
 
 ## Overview

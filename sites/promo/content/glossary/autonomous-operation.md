@@ -26,6 +26,12 @@ testing_scenarios = ["supervisor restart verification", "health check failure re
 keywords = ["autonomous operation", "self-monitoring", "self-healing", "self-optimization", "fault tolerance", "supervision", "zero-downtime", "operational autonomy"]
 tags = ["glossary", "operations", "autonomy", "fault-tolerance", "otp", "supervision"]
 related_terms = ["autonomous-agent", "self-healing", "health-monitoring", "autoheal", "fault-tolerance", "supervision-tree", "circuit-breaker", "genserver", "otp", "telemetry"]
+word_count = 1623
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Autonomous Operation - Prismatic Platform"
 +++
 
 ## Definition

@@ -17,6 +17,11 @@ see_also = ["adapter-pattern", "caching", "polyglot-persistence", "acid-transact
 key_takeaway = "The storage pattern abstracts persistence behind a unified adapter contract, enabling the same business logic to operate across ETS (microsecond in-memory), Ecto/PostgreSQL (ACID relational), Meilisearch (full-text search), and KuzuDB (graph traversal) without coupling to any specific backend"
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
+word_count = 829
+date_modified = "2026-02-23"
+keywords = ["Storage", "Pattern", "Prismatic", "Platforms", "Ecto", "Meilisearch", "KuzuDB", "glossary", "architecture", "Prismatic Platform"]
+image = "/images/sections/glossary.png"
+image_alt = "Storage Pattern - Prismatic Platform"
 +++
 
 ## Definition

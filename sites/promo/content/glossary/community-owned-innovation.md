@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["innovation attribution verification", "community contribution tracking", "IP governance compliance", "open-source license validation"]
 keywords = ["community innovation", "collective ownership", "open innovation", "commons-based production", "distributed R&D", "collaborative invention"]
 related_terms = ["community-ownership", "community-over-corporation", "collaborative-development", "collective-intelligence", "share-openly", "developer-community", "community-contributions", "community-building", "community-engagement", "complete-transparency"]
+word_count = 1707
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Community-Owned Innovation - Prismatic Platform"
 +++
 
 ## Definition

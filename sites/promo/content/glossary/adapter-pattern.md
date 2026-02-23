@@ -17,6 +17,11 @@ date_created = "2026-02-22"
 date_updated = "2026-02-22"
 related_concepts = ["structural design pattern", "interface abstraction", "backend composition", "contract testing", "dependency inversion"]
 see_also = ["behaviour", "protocol", "ets", "ecto", "kuzudb", "meilisearch"]
+word_count = 1126
+date_modified = "2026-02-23"
+keywords = ["Adapter", "Pattern", "Unified", "Elixir", "glossary", "storage", "Prismatic Platform", "PostgreSQL", "Milliseconds"]
+image = "/images/sections/glossary.png"
+image_alt = "Adapter Pattern - Prismatic Platform"
 +++
 
 ## Definition

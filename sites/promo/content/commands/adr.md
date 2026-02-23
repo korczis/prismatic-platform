@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "architecture-decision-specialist"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1138
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["adr", "Create", "Architecture", "Decision", "Records", "commands", "Documentation", "Prismatic Platform", "ADRs"]
+tags = ["commands", "documentation", "adr", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/adr - Prismatic Platform"
 +++
 
 ## Overview

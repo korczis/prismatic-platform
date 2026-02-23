@@ -9,6 +9,17 @@ authority = "SUPREME"
 agent = "quality-unified-supreme"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1341
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["six-sigma-psycho", "Sigma", "PSYCHO", "MODE", "commands", "Quality", "Prismatic Platform", "Layer", "PSYCHO MODE", "Zero"]
+tags = ["commands", "quality", "six-sigma-psycho", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/six-sigma-psycho - Prismatic Platform"
 +++
 
 ## Overview

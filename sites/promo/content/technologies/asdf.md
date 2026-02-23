@@ -10,6 +10,16 @@ icon = "asdf"
 color = "purple"
 status = "active"
 reading_time = "8 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1129
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["asdf", "Extendable", "technologies", "tools", "Prismatic Platform", "Erlang", "Elixir", "Node", "Docker"]
+tags = ["technologies", "tools", "asdf", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "asdf - Prismatic Platform"
 +++
 
 ## Overview

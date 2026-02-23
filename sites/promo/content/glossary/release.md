@@ -24,6 +24,16 @@ industry_standard = "OTP Releases, Docker, Kubernetes"
 first_introduced = "Gen 1"
 last_updated = "2026-02-22"
 tags = ["release", "deployment", "otp", "docker", "fly-io", "erts", "mix-release", "production", "ci-cd"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1067
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Release", "ERTS", "glossary", "infrastructure", "Prismatic Platform", "BEAM", "Elixir", "Docker", "Compile"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Release - Prismatic Platform"
 +++
 
 ## Definition

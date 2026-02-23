@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "email-intelligence-specialist"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1208
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["email-osint", "Email-based", "OSINT", "commands", "Intelligence", "Prismatic Platform", "Email"]
+tags = ["commands", "intelligence", "email-osint", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/email-osint - Prismatic Platform"
 +++
 
 ## Overview

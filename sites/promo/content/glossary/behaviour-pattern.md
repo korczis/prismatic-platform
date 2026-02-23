@@ -26,6 +26,12 @@ testing_scenarios = ["callback implementation completeness", "typespec complianc
 keywords = ["Elixir behaviour pattern", "OTP behaviour callbacks", "behaviour contract", "callback specification", "behaviour-based polymorphism", "Elixir dependency injection", "adapter pattern behaviour", "behaviour vs protocol"]
 tags = ["architecture", "elixir", "otp", "design-patterns", "contracts", "polymorphism"]
 related_terms = ["behaviour", "protocol", "adapter-pattern", "genserver", "otp-behaviour", "dependency-injection", "supervision-tree", "gen-statem", "elixir", "otp"]
+word_count = 1462
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Behaviour Pattern - Prismatic Platform"
 +++
 
 ## Definition

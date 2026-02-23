@@ -10,6 +10,17 @@ has_api = true
 url = "https://circl.lu"
 rate_limit = "API key required, community access available"
 capabilities = ["Passive DNS", "Passive SSL", "MISP Integration", "Threat Sharing", "BGP Ranking", "Hash Lookup"]
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1706
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["CIRCL", "Luxembourg", "CERT", "MISP", "osint", "global", "Prismatic Platform"]
+tags = ["osint", "global", "circl", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "CIRCL - Prismatic Platform"
 +++
 
 ## Overview

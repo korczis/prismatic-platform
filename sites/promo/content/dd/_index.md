@@ -30,6 +30,8 @@ last_enhanced = "2026-02-22"
 quality_score = 98
 tags = ["due-diligence", "compliance", "risk-assessment", "osint", "kyc", "aml", "czech-registries", "graph-analysis"]
 see_also = ["osint", "agents", "capabilities", "glossary", "academy", "lab", "api"]
+date_modified = "2026-02-23"
+keywords = ["Due", "Diligence", "Intelligence", "Comprehensive", "OSINT", "Prismatic Platform", "Czech", "Advanced", "Justice"]
 +++
 
 ## Perex

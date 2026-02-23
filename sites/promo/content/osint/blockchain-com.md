@@ -13,6 +13,17 @@ has_api = true
 url = "https://www.blockchain.com/explorer"
 rate_limit = "Free: rate limited, API key available"
 capabilities = ["Transaction Lookup", "Address Balance", "Block Explorer", "Wallet Clustering", "Payment Verification", "Network Statistics"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1470
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Blockchaincom", "Blockchain", "Bitcoin", "Ethereum", "osint", "global", "Prismatic Platform", "None"]
+tags = ["osint", "global", "blockchaincom", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Blockchain.com - Prismatic Platform"
 +++
 
 ## Overview

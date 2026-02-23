@@ -26,6 +26,12 @@ testing_scenarios = ["quality-gate-passage", "credo-compliance", "dialyzer-valid
 keywords = ["code-quality", "quality-score", "static-analysis", "credo", "dialyzer", "quality-gates", "clean-run", "code-coverage", "maintainability"]
 tags = ["glossary", "quality", "core", "static-analysis"]
 related_terms = ["credo", "dialyzer", "static-analysis", "quality-gate", "clean-run", "code-coverage", "code-reviews", "pre-commit-hooks", "regression-testing", "typespec", "no-mercy-no-doubts", "technical-debt"]
+word_count = 1543
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Code Quality - Prismatic Platform"
 +++
 
 ## Definition

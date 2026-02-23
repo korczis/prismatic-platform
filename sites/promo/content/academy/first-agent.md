@@ -9,6 +9,17 @@ duration = "60 min"
 prerequisites = ["getting-started"]
 glossary_terms = ["aiad", "agent", "agent-registry", "agent-tier", "no-mercy", "quality-dna"]
 technologies = ["elixir", "otp", "genserver"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1021
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Building", "Autonomous", "Agent", "Step-by-step", "AIAD-compliant", "academy", "beginner", "Prismatic Platform", "GenServer", "AIAD"]
+tags = ["academy", "beginner", "building-your-first-autonomous-agent", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "capabilities", "technologies"]
+image = "/images/sections/academy.png"
+image_alt = "Building Your First Autonomous Agent - Prismatic Platform"
 +++
 
 ## Overview

@@ -21,6 +21,15 @@ teams_involved = ["white-team", "purple-team"]
 contract_domains = ["storage", "agent-communication", "api-endpoints", "security-operations", "quality-systems"]
 date_created = "2025-06-15"
 date_updated = "2026-02-22"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1427
+date_modified = "2026-02-23"
+keywords = ["Sparkline", "Contract-locked", "glossary", "architecture", "Prismatic Platform", "Contract", "Locked", "White Team"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Sparkline - Prismatic Platform"
 +++
 
 ## Definition and Overview

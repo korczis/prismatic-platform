@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["vertical_escalation_detection", "horizontal_escalation_detection", "role_boundary_enforcement", "session_hijack_prevention"]
 keywords = ["privilege-escalation", "security", "authorization", "rbac", "vertical-escalation", "horizontal-escalation", "least-privilege", "access-control", "blue-team", "auth-sentinel"]
 related_terms = ["authorization", "rbac", "security-operations", "blue-team", "vulnerability", "attack-surface", "authentication", "zero-trust", "penetration-testing", "audit-trail"]
+word_count = 1809
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Privilege Escalation - Prismatic Platform"
 +++
 
 ## Definition

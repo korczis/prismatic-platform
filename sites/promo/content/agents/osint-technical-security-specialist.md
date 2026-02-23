@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-16"
 word_count = 2200
 quality_score = 82
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["osint-technical-security-specialist", "Core", "Lean4", "agents", "agent", "Prismatic Platform", "OSINT", "HTTP"]
+tags = ["agents", "agent", "osint-technical-security-specialist", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "osint-technical-security-specialist - Prismatic Platform"
 +++
 
 ## Overview

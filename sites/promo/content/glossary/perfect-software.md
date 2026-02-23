@@ -17,6 +17,12 @@ prerequisites = ["quality", "quality-gates", "doctrine"]
 see_also = ["perfect-systems", "perfection-over-profit", "perfection-unacceptable", "technical-perfection"]
 glossary_letter = "P"
 weight_category = "philosophy"
+word_count = 1704
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Perfect", "Software", "Prismatic", "Platform", "MERCY", "DOUBTS", "glossary", "philosophy", "Prismatic Platform", "BLOCKING"]
+image = "/images/sections/glossary.png"
+image_alt = "Perfect Software - Prismatic Platform"
 +++
 
 ## Definition

@@ -9,6 +9,17 @@ authority = "L3"
 agent = "pattern-matching-auditor"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1011
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["verify-patterns", "Pattern", "commands", "Quality", "Prismatic Platform", "Anti", "Phase", "Elixir"]
+tags = ["commands", "quality", "verify-patterns", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/verify-patterns - Prismatic Platform"
 +++
 
 ## Overview

@@ -8,6 +8,17 @@ description = "Core EASM logic - scoring algorithms, compliance engines, and rat
 category = "Security"
 files = "320"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 954
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Perimeter", "Core", "EASM", "apps", "Security", "Prismatic Platform", "PrismaticPerimeterCore", "Multi", "Evidence"]
+tags = ["apps", "security", "prismatic-perimeter-core", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Perimeter Core - Prismatic Platform"
 +++
 
 ## Overview

@@ -15,6 +15,12 @@ date_created = "2026-02-22"
 version = "2.0.0"
 platform_relevance = "critical"
 use_cases = ["epistemic validation", "evidence integrity", "decision auditing", "bias prevention", "quality assurance"]
+word_count = 1806
+date_modified = "2026-02-23"
+keywords = ["Rationalize", "Evidence", "Prismatic", "Platforms", "NABLA", "Infinity", "Addiction", "Preservation", "glossary", "epistemic"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Rationalize Evidence - Prismatic Platform"
 +++
 
 ## Definition

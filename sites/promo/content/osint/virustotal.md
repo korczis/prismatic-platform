@@ -12,6 +12,15 @@ rate_limit = "4 req/min (free), 1000 req/day (premium)"
 capabilities = ["File Scanning", "URL Analysis", "Domain Reputation", "IP Intelligence", "Behavior Analysis", "YARA Rules"]
 keywords = ["VirusTotal malware analysis", "multi-antivirus scanning service", "threat intelligence platform", "file hash reputation check", "YARA rule hunting", "malware behavior analysis", "domain reputation scoring", "Google threat intelligence"]
 tags = ["osint", "virustotal", "malware", "threat-intelligence"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1615
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "VirusTotal - Prismatic Platform"
 +++
 
 ## Overview

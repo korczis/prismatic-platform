@@ -18,6 +18,12 @@ key_takeaway = "Synthetic data enables rigorous security testing, ML model train
 platforms = ["elixir", "phoenix", "prismatic"]
 use_cases = ["security-testing", "ml-training", "privacy-compliance", "load-testing", "adversarial-simulation"]
 prerequisites = ["data-protection", "machine-learning", "property-based-testing"]
+word_count = 1277
+date_modified = "2026-02-23"
+keywords = ["Synthetic", "Data", "Comprehensive", "glossary", "security", "Prismatic Platform", "GDPR", "GANs"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Synthetic Data - Prismatic Platform"
 +++
 
 ## Definition

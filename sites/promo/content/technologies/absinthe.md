@@ -10,6 +10,16 @@ icon = "absinthe"
 color = "pink"
 status = "active"
 reading_time = "8 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1192
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Absinthe", "Full-featured", "GraphQL", "Elixir", "technologies", "web framework", "Prismatic Platform", "Dataloader", "WebSocket"]
+tags = ["technologies", "web-framework", "absinthe", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "Absinthe - Prismatic Platform"
 +++
 
 ## Overview

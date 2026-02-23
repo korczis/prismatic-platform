@@ -10,6 +10,17 @@ has_api = true
 url = "https://haveibeenpwned.com"
 rate_limit = "10 req/min (API key required for email search)"
 capabilities = ["Breach Search", "Password Exposure Check", "Domain Search", "Paste Monitoring", "Breach Notification", "Data Class Analysis"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 814
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Pwned", "Comprehensive", "osint", "global", "Prismatic Platform", "HIBP", "Medium", "Description"]
+tags = ["osint", "global", "have-i-been-pwned", "prismatic"]
+quality_score = 75
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Have I Been Pwned - Prismatic Platform"
 +++
 
 ## Overview

@@ -26,6 +26,15 @@ version = "2.0.0"
 agent_count = 530
 tier_levels = ["L1", "L2", "L3", "L4", "L5"]
 domains_covered = 16
+author = "Tomas Korcak (korczis)"
+reading_time = "10 min"
+word_count = 1997
+date_modified = "2026-02-23"
+tags = ["glossary", "architecture", "agent", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Agent - Prismatic Platform"
 +++
 
 ## Definition

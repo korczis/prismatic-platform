@@ -20,6 +20,14 @@ compliance_frameworks = ["NIS2", "ZKB", "SOC2", "GDPR", "ISO27001"]
 supported_siem_platforms = ["Splunk", "Elastic SIEM", "Microsoft Sentinel", "Syslog"]
 event_categories = ["authentication", "authorization", "data_access", "configuration_change", "system_event", "security_alert", "compliance_event"]
 enforcement_level = "P1"
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1777
+date_modified = "2026-02-23"
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "SIEM - Prismatic Platform"
 +++
 
 ## Definition and Overview

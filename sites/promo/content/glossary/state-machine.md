@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["state transition validation", "invalid transition rejection", "timeout handling", "concurrent state access", "state persistence and recovery"]
 keywords = ["state machine", "finite automata", "gen_statem", "FSM", "state transition", "Mealy machine", "Moore machine", "OTP behaviour", "workflow"]
 related_terms = ["gen-statem", "genserver", "otp", "behaviour", "event-sourcing", "workflow", "circuit-breaker", "supervision", "fault-tolerance", "backpressure"]
+word_count = 1702
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "State Machine - Prismatic Platform"
 +++
 
 ## Definition

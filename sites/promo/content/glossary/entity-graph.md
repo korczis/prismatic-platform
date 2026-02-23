@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["entity creation and linking", "ownership chain traversal", "entity deduplication", "graph consistency validation", "temporal relationship tracking"]
 keywords = ["entity graph", "knowledge graph", "graph database", "KuzuDB", "OSINT", "due diligence", "beneficial ownership", "entity resolution", "relationship mapping"]
 related_terms = ["knowledge-graph", "graph-database", "entity-resolution", "due-diligence", "belief-graph", "ecto", "data-pipeline", "embedding", "cosine-similarity", "epistemic-pipeline"]
+word_count = 1692
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Entity Graph - Prismatic Platform"
 +++
 
 ## Definition

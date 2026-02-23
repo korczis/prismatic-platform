@@ -25,6 +25,9 @@ see_also = ["architecture", "capabilities", "technologies"]
 keywords = ["philosophical statement", "engineering philosophy", "value commitment", "governance hierarchy", "doctrine generation", "principle enforcement", "automated compliance"]
 learning_path = ["philosophical-concepts", "philosophical-statement", "doctrine", "no-mercy-no-doubts", "nabla-infinity", "trinity-gate"]
 prerequisites = ["doctrine", "quality-gates", "epistemic-reasoning"]
+date_modified = "2026-02-23"
+image = "/images/sections/glossary.png"
+image_alt = "Philosophical Statement - Prismatic Platform"
 +++
 
 ## Definition

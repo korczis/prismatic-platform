@@ -26,6 +26,12 @@ testing_scenarios = ["contributor onboarding flow", "feedback loop processing", 
 keywords = ["community", "open source", "contributor ecosystem", "developer relations", "shared ownership", "transparent governance", "GHL license"]
 tags = ["glossary", "community", "open-source", "ecosystem", "governance", "collaboration"]
 related_terms = ["open-source", "community-over-corporation", "developer-community", "collaborative-development", "ghl-license", "developer-portal", "ecosystem-expansion", "community-engagement", "community-contributions", "community-ownership"]
+word_count = 2053
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Community Building - Prismatic Platform"
 +++
 
 ## Definition

@@ -18,6 +18,11 @@ date_created = "2026-02-22"
 date_updated = "2026-02-22"
 related_concepts = ["virtual machine abstraction", "process topology", "agent runtime", "epistemic pipeline", "self-referential computation"]
 see_also = ["beam", "supervisor", "agent", "epistemic-pipeline", "consciousness-traits"]
+word_count = 1481
+date_modified = "2026-02-23"
+keywords = ["PVM", "Platform", "Virtual", "Machine", "BEAM", "Prismatic-specific", "glossary", "architecture", "Prismatic Platform", "Agent"]
+image = "/images/sections/glossary.png"
+image_alt = "PVM - Prismatic Platform"
 +++
 
 ## Definition

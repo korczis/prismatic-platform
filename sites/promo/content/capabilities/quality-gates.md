@@ -8,6 +8,16 @@ description = "Automated multi-stage enforcement at every commit ensuring compil
 category = "enforcement"
 status = "active"
 reading_time = "8 min"
+author = "Tomas Korcak (korczis)"
+word_count = 732
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Quality", "Gates", "Automated", "capabilities", "enforcement", "Prismatic Platform", "Commit", "Dialyzer", "Quality Gates", "Merge"]
+tags = ["capabilities", "enforcement", "quality-gates", "prismatic"]
+quality_score = 70
+see_also = ["glossary", "agents", "architecture"]
+image = "/images/sections/capabilities.png"
+image_alt = "Quality Gates - Prismatic Platform"
 +++
 
 ## Overview

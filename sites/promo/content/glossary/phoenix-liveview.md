@@ -5,6 +5,17 @@ weight = 7
 description = "Server-rendered reactive UI framework for real-time dashboards"
 category = "architecture"
 related_terms = ["tailwindcss", "flowbite", "umbrella-application", "elixir", "telemetry", "genserver"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1000
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Phoenix", "LiveView", "Server-rendered", "glossary", "architecture", "Prismatic Platform", "WebSocket", "Server", "PubSub", "Client"]
+tags = ["glossary", "architecture", "phoenix-liveview", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Phoenix LiveView - Prismatic Platform"
 +++
 
 ## Definition

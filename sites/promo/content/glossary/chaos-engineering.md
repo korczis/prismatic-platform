@@ -20,6 +20,16 @@ principles_count = 5
 date_created = "2025-07-05"
 date_updated = "2026-02-22"
 doctrine = "no-mercy-no-doubts"
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1663
+date_modified = "2026-02-23"
+keywords = ["Chaos", "Engineering", "Controlled", "glossary", "architecture", "Prismatic Platform", "Level", "BEAM", "Without", "Chaos Engineering"]
+tags = ["glossary", "architecture", "chaos-engineering", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Chaos Engineering - Prismatic Platform"
 +++
 
 ## Definition

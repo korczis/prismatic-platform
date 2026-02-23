@@ -10,6 +10,17 @@ status = "stable"
 auth_required = true
 glossary_terms = ["aiad", "quality-dna", "no-mercy", "color-teams"]
 technologies = ["elixir", "phoenix", "openapi"]
+author = "Tomas Korcak (korczis)"
+reading_time = "2 min"
+word_count = 421
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Agent", "Status", "Real-time", "api", "agents", "Prismatic Platform", "Type", "Description", "Filter", "Agent Registry"]
+tags = ["api", "agents", "agent-status", "prismatic"]
+quality_score = 70
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/api.png"
+image_alt = "Agent Status - Prismatic Platform"
 +++
 
 ## Overview

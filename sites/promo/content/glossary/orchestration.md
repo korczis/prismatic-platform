@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["multi-agent-coordination", "pipeline-failure-recovery", "task-decomposition", "agent-selection", "timeout-handling"]
 keywords = ["orchestration", "agent orchestration", "multi-agent coordination", "workflow execution", "pipeline management", "task decomposition", "AIAD hierarchy", "supreme commander", "agent dispatch", "concurrent execution"]
 related_terms = ["agent-orchestration", "multi-agent-system", "workflow", "aiad", "archer-supreme", "command", "pipeline", "agent-tier", "supervision-tree", "strategic-command"]
+word_count = 1578
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Orchestration - Prismatic Platform"
 +++
 
 ## Definition

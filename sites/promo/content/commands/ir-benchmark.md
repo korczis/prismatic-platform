@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "ir-pvm-profiler"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1256
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ir-benchmark", "Comprehensive", "Benchee", "commands", "PVM", "Prismatic Platform", "Regression", "Benchmark"]
+tags = ["commands", "pvm", "ir-benchmark", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/ir-benchmark - Prismatic Platform"
 +++
 
 ## Overview

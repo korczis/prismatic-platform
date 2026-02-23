@@ -28,6 +28,13 @@ financial_validation = "cfo_signed"
 # Cross-references
 glossary_terms = ["ROI", "MTTR", "MTTD", "Risk Mitigation", "Autonomous Operations"]
 see_also = ["executive", "roi-calculator", "competitive-analysis"]
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Executive", "Case", "Studies", "Success", "Stories", "Comprehensive", "Prismatic", "Platforms", "Prismatic Platform", "Board"]
+tags = ["executive", "executive-case-studies--success-stories", "prismatic"]
+quality_score = 70
+image = "/images/sections/executive.png"
+image_alt = "Executive Case Studies & Success Stories - Prismatic Platform"
 +++
 
 # Executive Case Studies & Success Stories

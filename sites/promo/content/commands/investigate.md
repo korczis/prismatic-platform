@@ -11,6 +11,15 @@ status = "Production"
 usage = "high"
 keywords = ["OSINT investigation command", "multi-source intelligence gathering", "comprehensive entity investigation", "121 OSINT sources", "automated intelligence collection", "domain email IP investigation", "sig-osint-commander agent", "open source intelligence automation"]
 tags = ["intelligence", "osint", "investigation", "commands"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1145
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/investigate - Prismatic Platform"
 +++
 
 ## Overview

@@ -16,6 +16,12 @@ related_terms = ["autonomous-platforms", "ai-agent", "self-healing", "machine-le
 aliases = ["smart-platforms", "ai-powered-platforms", "cognitive-platforms"]
 prerequisites = ["architecture", "artificial-intelligence", "autonomous-operation"]
 use_cases = ["enterprise-automation", "self-healing-infrastructure", "adaptive-systems", "ai-orchestration"]
+word_count = 1871
+date_modified = "2026-02-23"
+keywords = ["Intelligent", "Platforms", "glossary", "architecture", "Prismatic Platform", "Layer", "Self"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Intelligent Platforms - Prismatic Platform"
 +++
 
 ## Definition

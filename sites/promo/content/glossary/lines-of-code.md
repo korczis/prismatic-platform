@@ -16,6 +16,11 @@ use_cases = ["project estimation", "complexity assessment", "maintenance plannin
 see_also = ["cyclomatic complexity", "function points", "code churn", "technical debt quantification"]
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
+word_count = 2039
+date_modified = "2026-02-23"
+keywords = ["Lines", "Code", "glossary", "metrics", "Prismatic Platform", "SLOC", "Elixir", "The Prismatic"]
+image = "/images/sections/glossary.png"
+image_alt = "Lines of Code - Prismatic Platform"
 +++
 
 ## Definition

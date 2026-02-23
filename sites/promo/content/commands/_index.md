@@ -25,6 +25,7 @@ tags = ["commands", "aiad", "cli", "orchestration", "automation"]
 see_also = ["agents", "capabilities", "architecture"]
 total_commands = 216
 domains_count = 14
+date_modified = "2026-02-23"
 +++
 
 216+ slash commands organized across 14 operational domains, forming the primary interaction surface of the Prismatic Platform. Every command is defined as a declarative AIAD specification, automatically discovered at boot time, and executable through Claude Code's Skill integration or direct invocation in the terminal.

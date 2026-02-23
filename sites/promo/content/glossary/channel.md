@@ -5,6 +5,17 @@ weight = 15
 category = "architecture"
 description = "Phoenix abstraction for real-time bidirectional communication over WebSockets between server and clients."
 related_terms = ["phoenix", "pubsub", "liveview", "genserver", "graphql"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1128
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Channel", "Phoenix", "WebSockets", "glossary", "architecture", "Prismatic Platform", "WebSocket", "Phoenix Channels"]
+tags = ["glossary", "architecture", "channel", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Channel - Prismatic Platform"
 +++
 
 ## Definition

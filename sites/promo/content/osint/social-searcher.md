@@ -10,6 +10,17 @@ has_api = true
 url = "https://www.social-searcher.com"
 rate_limit = "100 searches/day (free), 3000/day (premium)"
 capabilities = ["Real-Time Social Search", "Sentiment Analysis", "Trend Monitoring", "Mention Tracking", "User Profiling", "Platform-Specific Search", "Historical Archive"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1107
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Social", "Searcher", "Real-time", "osint", "global", "Prismatic Platform", "Social Searcher", "Track", "Good"]
+tags = ["osint", "global", "social-searcher", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Social Searcher - Prismatic Platform"
 +++
 
 ## Overview

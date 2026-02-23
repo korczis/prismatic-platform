@@ -9,6 +9,16 @@ category = "platform-redirect"
 tags = ["osint", "intelligence", "toolbox", "live-data"]
 platform_path = "/hub/osint/toolbox"
 static_equivalent = "/osint/"
+author = "Tomas Korcak (korczis)"
+reading_time = "1 min"
+word_count = 213
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["OSINT", "Hub", "Interactive", "platform redirect", "Prismatic Platform", "OSINT Hub", "Real", "Czech", "Multi"]
+quality_score = 27
+see_also = ["agents", "capabilities", "technologies"]
+image = "/images/sections/hub.png"
+image_alt = "OSINT Hub - Prismatic Platform"
 +++
 
 # OSINT Hub - Intelligence Toolbox

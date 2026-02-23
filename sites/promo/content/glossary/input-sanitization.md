@@ -18,6 +18,11 @@ related_terms = ["security", "validation", "injection-vulnerability", "owasp", "
 aliases = ["input-validation", "data-sanitization", "input-cleansing"]
 prerequisites = ["security", "validation", "error-handling"]
 see_also = ["injection-vulnerability", "owasp", "authentication", "authorization"]
+word_count = 1949
+date_modified = "2026-02-23"
+keywords = ["Input", "Sanitization", "Comprehensive", "glossary", "security", "Prismatic Platform", "HTML", "Ecto", "Validation", "Phoenix"]
+image = "/images/sections/glossary.png"
+image_alt = "Input Sanitization - Prismatic Platform"
 +++
 
 ## Definition

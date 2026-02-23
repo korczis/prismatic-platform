@@ -19,6 +19,12 @@ version = "2.0.0"
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 acronyms = ["NABLA = Navigation through Ambiguity via Bayesian Logic and Axiomatic reasoning", "QDP = Quality Debt Point", "CI = Continuous Integration", "SLA = Service Level Agreement"]
+word_count = 1613
+date_modified = "2026-02-23"
+keywords = ["Scientific", "Rigor", "Prismatic", "Platform", "NABLA", "Infinity", "Trinity", "glossary", "core", "Prismatic Platform"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Scientific Rigor - Prismatic Platform"
 +++
 
 ## Definition

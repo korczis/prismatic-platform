@@ -25,6 +25,15 @@ default_port = 80
 secure_port = 443
 protocol_prefix = "ws://"
 secure_prefix = "wss://"
+reading_time = "7 min"
+word_count = 1430
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["WebSocket", "Full-duplex", "glossary", "technology", "Prismatic Platform", "HTTP", "Server", "Phoenix", "Client"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "WebSocket - Prismatic Platform"
 +++
 
 ## Definition

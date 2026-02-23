@@ -8,6 +8,17 @@ description = "Audio intelligence - transcription, speaker identification, and a
 category = "Intelligence"
 files = "80"
 status = "Development"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1217
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Audio", "apps", "Intelligence", "Prismatic Platform", "PrismaticAudio", "OSINT"]
+tags = ["apps", "intelligence", "prismatic-audio", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Audio - Prismatic Platform"
 +++
 
 ## Overview

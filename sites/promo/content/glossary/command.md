@@ -26,6 +26,12 @@ testing_scenarios = ["command-dispatch", "argument-parsing", "authorization-chec
 keywords = ["command", "AIAD command", "slash command", "mix task", "CLI", "invocation", "dispatch", "orchestration"]
 tags = ["glossary", "agents", "aiad", "commands", "orchestration"]
 related_terms = ["aiad", "slash-command", "agent", "orchestration", "agent-registry", "mix-task", "pipeline", "agent-tier", "authority-level", "agent-module", "mix", "genserver"]
+word_count = 1431
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Command - Prismatic Platform"
 +++
 
 ## Definition

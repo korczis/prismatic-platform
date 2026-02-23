@@ -5,6 +5,17 @@ weight = 3
 category = "doctrine"
 description = "NABLA axiom requiring all beliefs and knowledge claims to maintain complete traceability back to their original sources."
 related_terms = ["nabla-infinity", "signal-plurality", "epistemic-pipeline", "trinity-gate", "belief-graph", "contradiction-preservation", "time-decay", "qeve", "confidence-scoring", "entity-resolution", "knowledge-graph", "blue-team", "white-team"]
+author = "Tomas Korcak (korczis)"
+reading_time = "10 min"
+word_count = 1908
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Provenance", "Mandatory", "NABLA", "glossary", "doctrine", "Prismatic Platform", "Provenance Mandatory", "Trinity Gate", "NABLA Infinity"]
+tags = ["glossary", "doctrine", "provenance-mandatory", "prismatic"]
+quality_score = 87
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Provenance Mandatory - Prismatic Platform"
 +++
 
 ## Definition

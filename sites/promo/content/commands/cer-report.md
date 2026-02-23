@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "cer-compliance-commander"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1149
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["cer-report", "Czech", "commands", "Compliance", "Prismatic Platform", "Report"]
+tags = ["commands", "compliance", "cer-report", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/cer-report - Prismatic Platform"
 +++
 
 ## Overview

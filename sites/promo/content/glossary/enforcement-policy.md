@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["Policy compliance verification", "Violation detection accuracy", "Escalation path testing", "Auto-remediation validation", "Hook bypass prevention"]
 keywords = ["enforcement", "policy", "quality", "compliance", "gates", "hooks", "violations", "doctrine", "governance", "automation"]
 related_terms = ["policy", "no-mercy-no-doubts", "quality-gate", "violation-protocol", "clean-run", "zero-warning-policy", "pre-commit-hooks", "regression-testing", "audit-trail", "axiom-enforcement"]
+word_count = 1614
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Enforcement Policy - Prismatic Platform"
 +++
 
 ## Definition

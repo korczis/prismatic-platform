@@ -10,6 +10,17 @@ status = "beta"
 auth_required = true
 glossary_terms = ["easm", "aiad", "quality-dna", "color-teams", "no-mercy"]
 technologies = ["elixir", "phoenix", "openapi"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 752
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Webhook", "Events", "Real-time", "api", "infrastructure", "Prismatic Platform", "Event", "Agent", "Trigger", "Payload Contains"]
+tags = ["api", "infrastructure", "webhook-events", "prismatic"]
+quality_score = 67
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/api.png"
+image_alt = "Webhook Events - Prismatic Platform"
 +++
 
 ## Overview

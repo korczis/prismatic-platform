@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["Truth distortion detection", "Confidence manipulation resistance", "Signal poisoning identification", "Drift accumulation tracking", "Salience hijacking prevention"]
 keywords = ["epistemic attack", "truth distortion", "confidence manipulation", "signal poisoning", "drift induction", "salience hijacking", "adversarial", "red team", "epistemic security"]
 related_terms = ["red-team", "adversarial-simulation", "epistemic-robustness", "nabla-infinity", "color-teams", "adversarial-drift", "trinity-gate", "blue-team", "signal-plurality", "belief-graph"]
+word_count = 1818
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Epistemic Attack - Prismatic Platform"
 +++
 
 ## Definition

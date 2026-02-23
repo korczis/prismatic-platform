@@ -9,6 +9,17 @@ duration = "70 min"
 prerequisites = ["agent-orchestration", "storage-patterns", "liveview-dashboards"]
 glossary_terms = ["due-diligence", "kyc", "aml", "entity-resolution", "beneficial-ownership", "sanctions-screening", "triple-check", "risk-score"]
 technologies = ["elixir", "phoenix-liveview", "postgresql", "kuzudb", "meilisearch"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1244
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Due", "Diligence", "Investigation", "Techniques", "Comprehensive", "Prismatic", "Platform", "academy", "advanced", "Prismatic Platform"]
+tags = ["academy", "advanced", "due-diligence-investigation-techniques", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "capabilities", "technologies"]
+image = "/images/sections/academy.png"
+image_alt = "Due Diligence Investigation Techniques - Prismatic Platform"
 +++
 
 ## Overview

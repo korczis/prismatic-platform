@@ -34,6 +34,10 @@ code_examples = true
 version_introduced = "0.1.0"
 stability_level = "stable"
 keywords = ["Prismatic API", "auto-introspection", "OpenAPI", "REST", "generic dispatch", "scanner", "type mapping", "SwaggerUI"]
+word_count = 1228
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Prismatic API - Prismatic Platform"
 +++
 
 ## Definition and Overview

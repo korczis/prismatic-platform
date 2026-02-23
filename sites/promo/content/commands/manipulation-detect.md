@@ -9,6 +9,17 @@ authority = "L3"
 agent = "manipulation-detector"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1377
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["manipulation-detect", "Detect", "commands", "Defensive Security", "Prismatic Platform", "Detection", "Red Team", "Detections"]
+tags = ["commands", "defensive-security", "manipulation-detect", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/manipulation-detect - Prismatic Platform"
 +++
 
 ## Overview

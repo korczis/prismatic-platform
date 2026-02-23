@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["communication-channel-validation", "review-protocol-enforcement", "decision-process-testing", "conflict-resolution-workflow", "async-coordination-testing"]
 keywords = ["community interaction", "open source communication", "code review", "RFC process", "asynchronous collaboration", "distributed teams", "conflict resolution", "decision making"]
 related_terms = ["community-contributions", "community-engagement", "community-impact", "collective-progress", "collaborative-development", "code-reviews", "developer-community", "community-building", "open-source", "community-ownership"]
+word_count = 1985
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Community Interaction - Prismatic Platform"
 +++
 
 ## Definition

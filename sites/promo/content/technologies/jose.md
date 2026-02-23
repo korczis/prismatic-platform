@@ -10,6 +10,16 @@ icon = "jose"
 color = "rose"
 status = "active"
 reading_time = "8 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1361
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["JOSE", "JSON", "Object", "Signing", "Encryption", "technologies", "security", "Prismatic Platform", "JSON Web"]
+tags = ["technologies", "security", "jose", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "JOSE - Prismatic Platform"
 +++
 
 ## Overview

@@ -9,6 +9,17 @@ authority = "L3"
 agent = "elixir-core-specialist"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1202
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["prismatic-api-rescan", "Trigger", "Prismatic", "commands", "API", "Prismatic Platform", "Phase"]
+tags = ["commands", "api", "prismatic-api-rescan", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/prismatic-api-rescan - Prismatic Platform"
 +++
 
 ## Overview

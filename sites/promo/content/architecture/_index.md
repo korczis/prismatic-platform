@@ -28,6 +28,7 @@ see_also = ["apps", "technologies", "capabilities"]
 architecture_components = 12
 total_otp_apps = 93
 beam_schedulers = 10
+date_modified = "2026-02-23"
 +++
 
 Technical deep-dive into Prismatic Platform's deterministic, [fault-tolerant](@/glossary/fault-tolerance.md) architecture built on [Elixir](@/glossary/elixir.md)/[OTP](@/glossary/otp.md). The platform runs as 93 OTP applications on a single [BEAM](@/glossary/beam.md) node, coordinated through [supervision trees](@/glossary/supervision-tree.md), [PubSub](@/glossary/pubsub.md) event buses, and a pluggable storage [adapter](@/glossary/adapter-pattern.md) layer -- achieving microsecond inter-service latency without the operational complexity of distributed [microservices](@/glossary/microservices.md).

@@ -15,6 +15,15 @@ content_version = "2.1.0"
 last_enhanced = "2026-02-15"
 word_count = 2150
 quality_score = 85
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["backup-restore-specialist", "Database", "agents", "agent", "Prismatic Platform", "Infrastructure"]
+tags = ["agents", "agent", "backup-restore-specialist", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "backup-restore-specialist - Prismatic Platform"
 +++
 
 ## Overview

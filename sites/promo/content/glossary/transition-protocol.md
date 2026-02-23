@@ -22,6 +22,11 @@ enforcement_level = "mandatory"
 version = "2.0.0"
 date_created = "2025-06-15"
 date_updated = "2026-02-22"
+word_count = 2355
+date_modified = "2026-02-23"
+keywords = ["Transition", "Protocol", "NABLA", "Infinity", "NMND", "Trinity", "Gate", "glossary", "epistemic", "Prismatic Platform"]
+image = "/images/sections/glossary.png"
+image_alt = "Transition Protocol - Prismatic Platform"
 +++
 
 ## Definition

@@ -10,6 +10,16 @@ icon = "git"
 color = "orange"
 status = "active"
 reading_time = "8 min"
+author = "Tomas Korcak (korczis)"
+word_count = 948
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Git", "Distributed", "technologies", "tools", "Prismatic Platform", "Credo"]
+tags = ["technologies", "tools", "git", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "Git - Prismatic Platform"
 +++
 
 ## Overview

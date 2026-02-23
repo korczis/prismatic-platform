@@ -8,6 +8,17 @@ description = "Entity-centric due diligence investigation platform with graph-ba
 category = "Intelligence"
 files = "1561"
 status = "MVP"
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1884
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Entity-centric", "apps", "Intelligence", "Prismatic Platform", "Case", "Entity", "Graph"]
+tags = ["apps", "intelligence", "prismatic-dd", "prismatic"]
+quality_score = 90
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic DD - Prismatic Platform"
 +++
 
 ## Abstract

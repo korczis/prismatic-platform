@@ -9,6 +9,16 @@ category = "platform-redirect"
 tags = ["agents", "registry", "interactive", "live-data"]
 platform_path = "/hub/agents"
 static_equivalent = "/agents/"
+author = "Tomas Korcak (korczis)"
+reading_time = "1 min"
+word_count = 193
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Agent", "Registry", "Hub", "Interactive", "platform redirect", "Prismatic Platform", "Agent Registry", "Real", "Status"]
+quality_score = 17
+see_also = ["agents", "capabilities", "technologies"]
+image = "/images/sections/hub.png"
+image_alt = "Agent Registry Hub - Prismatic Platform"
 +++
 
 # Agent Registry Hub

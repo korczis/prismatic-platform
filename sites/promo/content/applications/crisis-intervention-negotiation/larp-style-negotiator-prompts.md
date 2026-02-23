@@ -16,6 +16,16 @@ toc = true
 github_edit = true
 featured_application = false
 demo_available = false
+author = "Tomas Korcak (korczis)"
+reading_time = "2 min"
+word_count = 472
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["LARP-style", "negotiator", "prompts", "Prismatic-native", "Crisis", "Intervention", "Negotiation", "applications", "Prismatic Platform", "Prismatic"]
+quality_score = 55
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/applications.png"
+image_alt = "LARP-style negotiator prompts - Prismatic Platform"
 +++
 
 # LARP-style negotiator prompts

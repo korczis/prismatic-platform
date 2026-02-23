@@ -21,6 +21,16 @@ performance_impact = "1-5% CPU with AES-NI"
 enforcement_level = "mandatory"
 data_classification = ["critical", "high", "medium", "low"]
 keywords = ["encryption", "AES-256-GCM", "Cloak", "field-level encryption", "key management", "data protection", "AEAD", "cryptography"]
+author = "Tomas Korcak (korczis)"
+reading_time = "10 min"
+word_count = 1915
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+tags = ["glossary", "security", "encryption-at-rest", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Encryption at Rest - Prismatic Platform"
 +++
 
 ## Definition

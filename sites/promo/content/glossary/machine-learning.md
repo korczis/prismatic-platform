@@ -16,6 +16,11 @@ testing_scenarios = ["model accuracy validation against held-out test sets", "dr
 prerequisites = ["artificial-intelligence", "data-pipeline"]
 learning_path = ["artificial-intelligence", "machine-learning", "neural-network", "embedding", "fine-tuning", "llm", "rag"]
 date_created = "2026-02-22"
+word_count = 1961
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Machine Learning - Prismatic Platform"
 +++
 
 ## Definition

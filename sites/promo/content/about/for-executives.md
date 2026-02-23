@@ -7,6 +7,17 @@ description = "Prismatic turns software development from art into an auditable p
 audience = "executive"
 difficulty = "beginner"
 glossary_terms = ["qeve", "trinity-gate", "easm", "color-teams"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1503
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Executives", "about", "Prismatic Platform", "Every"]
+tags = ["about", "prismatic-for-executives", "prismatic"]
+quality_score = 87
+see_also = ["capabilities", "architecture", "teams"]
+image = "/images/sections/about.png"
+image_alt = "Prismatic for Executives - Prismatic Platform"
 +++
 
 ## Development as an Auditable Process

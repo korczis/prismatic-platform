@@ -19,6 +19,15 @@ platform_components = ["PrismaticStorage.Ecto", "PrismaticStorage.ETS", "Prismat
 academic_references = ["Brewer 2000", "Gilbert-Lynch 2002", "Abadi 2012 PACELC"]
 estimated_reading_time = "14 minutes"
 formulated_by = "Eric Brewer (2000), proved by Seth Gilbert and Nancy Lynch (2002)"
+author = "Tomas Korcak (korczis)"
+reading_time = "11 min"
+word_count = 2178
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "CAP Theorem - Prismatic Platform"
 +++
 
 ## Definition and Overview

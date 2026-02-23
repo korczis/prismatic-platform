@@ -23,6 +23,11 @@ use_cases = ["Anti-pattern identification", "Engineering culture assessment", "Q
 key_metrics = ["QDP accumulation rate", "Warning count trajectory", "Test coverage gaps", "Code review rejection rate", "Mean time to quality regression"]
 severity = "critical"
 anti_pattern = true
+word_count = 1686
+date_modified = "2026-02-23"
+keywords = ["Technical", "Mediocrity", "MERCY", "DOUBTS", "glossary", "core", "Prismatic Platform", "BLOCK", "Stage", "Quality"]
+image = "/images/sections/glossary.png"
+image_alt = "Technical Mediocrity - Prismatic Platform"
 +++
 
 ## Definition

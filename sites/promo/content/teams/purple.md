@@ -7,6 +7,17 @@ agent_count = 4
 commander = "purple-coordinator"
 role = "Synthesis & Closure"
 description = "Synthesis & closure, Red-Blue loop coordination"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1376
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Purple", "Team", "Synthesis", "Red-Blue", "teams", "Prismatic Platform", "Blue", "Purple Team"]
+tags = ["teams", "purple-team", "prismatic"]
+quality_score = 80
+see_also = ["agents", "capabilities", "architecture"]
+image = "/images/sections/teams.png"
+image_alt = "Purple Team - Prismatic Platform"
 +++
 
 ## Overview

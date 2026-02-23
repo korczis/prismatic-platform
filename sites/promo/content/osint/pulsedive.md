@@ -13,6 +13,17 @@ has_api = true
 url = "https://pulsedive.com"
 rate_limit = "Free: 30 req/min, Pro: 100 req/min, Enterprise: custom"
 capabilities = ["IOC Enrichment", "Risk Scoring", "Threat Feeds", "Passive DNS", "WHOIS History", "Linked Indicators"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1238
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Pulsedive", "Threat", "osint", "global", "Prismatic Platform", "IOCs"]
+tags = ["osint", "global", "pulsedive", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Pulsedive - Prismatic Platform"
 +++
 
 ## Overview

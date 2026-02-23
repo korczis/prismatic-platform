@@ -27,6 +27,11 @@ keywords = ["domain specialization", "bounded context", "domain-driven design", 
 tags = ["architecture", "design-patterns", "domain-driven-design", "agent-systems", "platform", "core"]
 related_terms = ["domain-driven-design", "bounded-context", "agent", "modularity", "supervision-tree", "microservices", "composability", "adapter-pattern", "umbrella-application", "architecture"]
 date_created = "2026-02-22"
+word_count = 1902
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Domain Specialization - Prismatic Platform"
 +++
 
 ## Definition

@@ -16,6 +16,12 @@ key_takeaways = ["Proprietary solutions trade transparency and control for conve
 use_cases = ["Enterprise software evaluation and selection", "Build vs. buy decision frameworks", "Vendor risk assessment for critical infrastructure", "Migration planning from proprietary to open-source stacks", "Compliance and audit requirements for software supply chains"]
 prerequisites = ["open-source", "architecture", "technical-debt"]
 further_reading = ["The Cathedral and the Bazaar by Eric Raymond", "Open Sources: Voices from the Open Source Revolution", "Producing Open Source Software by Karl Fogel"]
+word_count = 2027
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Proprietary Solutions - Prismatic Platform"
 +++
 
 ## Definition

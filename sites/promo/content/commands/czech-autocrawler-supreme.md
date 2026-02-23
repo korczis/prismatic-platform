@@ -9,6 +9,17 @@ authority = "L3"
 agent = "czech-autocrawler"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 878
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["czech-autocrawler-supreme", "Czech", "Registry", "Autocrawler", "AIAD", "commands", "Intelligence", "Prismatic Platform", "Meilisearch", "OSINT"]
+tags = ["commands", "intelligence", "czech-autocrawler-supreme", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/czech-autocrawler-supreme - Prismatic Platform"
 +++
 
 ## Overview

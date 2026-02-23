@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["false positive rate measurement", "pattern detection accuracy", "AST indexing performance", "cross-module type inference"]
 keywords = ["static analysis", "code analysis", "AST", "linting", "type checking", "Credo", "Dialyzer", "pattern detection", "code quality", "forbidden patterns"]
 related_terms = ["credo", "dialyzer", "code-quality", "quality-gate", "typespec", "compilation", "ast", "pre-commit-hooks", "refactoring", "zero-warning-policy"]
+word_count = 1631
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Static Analysis - Prismatic Platform"
 +++
 
 ## Definition

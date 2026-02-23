@@ -15,6 +15,16 @@ featured_pages = []
 toc = true
 github_edit = true
 page_template = "applications/detail.html"
+author = "Tomas Korcak (korczis)"
+reading_time = "1 min"
+word_count = 155
+date_modified = "2026-02-23"
+keywords = ["Ethics", "Moral", "Philosophy", "Prismatic", "applications", "Prismatic Platform", "Moral Philosophy"]
+tags = ["applications", "ethics--moral-philosophy", "prismatic"]
+quality_score = 15
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/applications.png"
+image_alt = "Ethics & Moral Philosophy - Prismatic Platform"
 +++
 
 # Ethics & Moral Philosophy

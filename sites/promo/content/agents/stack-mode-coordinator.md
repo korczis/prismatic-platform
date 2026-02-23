@@ -15,6 +15,15 @@ content_version = "1.0.0"
 last_enhanced = "2026-02-01"
 word_count = 144
 quality_score = 31
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["stack-mode-coordinator", "Stack", "Mode", "Coordinator", "Generation", "agents", "agent", "Prismatic Platform", "Immutable", "Stack Mode"]
+tags = ["agents", "agent", "stack-mode-coordinator", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "stack-mode-coordinator - Prismatic Platform"
 +++
 
 ## Overview

@@ -29,6 +29,11 @@ acronyms = ["REST = Representational State Transfer", "API = Application Program
 standards = ["HTTP/1.1 RFC 7231", "OpenAPI 3.0", "JSON RFC 8259", "Richardson Maturity Model"]
 tools = ["mix phx.server", "curl", "openapi-generator", "swagger-ui"]
 platforms = ["prismatic-platform", "elixir-otp", "phoenix-liveview", "fly-io"]
+word_count = 1312
+date_modified = "2026-02-23"
+keywords = ["REST", "API", "Representational", "State", "Transfer", "Prismatic", "Platforms", "glossary", "technical", "Prismatic Platform"]
+image = "/images/sections/glossary.png"
+image_alt = "REST API - Prismatic Platform"
 +++
 
 ## Definition

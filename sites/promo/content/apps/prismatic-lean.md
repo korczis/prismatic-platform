@@ -8,6 +8,17 @@ description = "Formal verification bridge to Lean4 theorem prover for mathematic
 category = "Verification"
 files = "160"
 status = "Development"
+author = "Tomas Korcak (korczis)"
+reading_time = "3 min"
+word_count = 594
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Lean", "Formal", "Lean4", "apps", "Verification", "Prismatic Platform", "PrismaticLean", "Elixir", "Trinity Gate"]
+tags = ["apps", "verification", "prismatic-lean", "prismatic"]
+quality_score = 70
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Lean - Prismatic Platform"
 +++
 
 ## Overview

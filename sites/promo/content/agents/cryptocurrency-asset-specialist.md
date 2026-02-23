@@ -17,6 +17,13 @@ word_count = 1850
 quality_score = 92
 keywords = ["cryptocurrency assets", "blockchain analysis", "wallet attribution", "DeFi monitoring", "multi-chain tracking", "asset valuation"]
 tags = ["prismatic", "agent", "intelligence", "cryptocurrency-domain", "blockchain"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "cryptocurrency-asset-specialist - Prismatic Platform"
 +++
 
 ## Overview

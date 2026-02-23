@@ -5,6 +5,17 @@ weight = 31
 category = "otp"
 description = "BEAM property ensuring each process has its own memory heap, garbage collector, and failure boundary, preventing one process from corrupting or crashing another."
 related_terms = ["beam", "fault-tolerance", "let-it-crash", "supervisor", "message-passing", "immutability", "process-isolation"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1460
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Process", "Isolation", "BEAM", "glossary", "otp", "Prismatic Platform", "Shared"]
+tags = ["glossary", "otp", "process-isolation", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Process Isolation - Prismatic Platform"
 +++
 
 ## Definition

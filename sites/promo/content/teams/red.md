@@ -7,6 +7,17 @@ agent_count = 4
 commander = "red-commander"
 role = "Adversarial Simulation"
 description = "Adversarial simulation, epistemic attacks, threat modeling"
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1503
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Red", "Team", "Adversarial", "teams", "Prismatic Platform", "Red Team", "Blue Team", "Tests"]
+tags = ["teams", "red-team", "prismatic"]
+quality_score = 90
+see_also = ["agents", "capabilities", "architecture"]
+image = "/images/sections/teams.png"
+image_alt = "Red Team - Prismatic Platform"
 +++
 
 ## Overview

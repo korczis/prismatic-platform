@@ -12,6 +12,14 @@ difficulty = "intermediate"
 tags = ["phoenix", "liveview", "real-time", "websocket", "beam", "elixir", "dashboards"]
 related_articles = ["pubsub", "telemetry", "supervision-trees", "umbrella-apps"]
 authors = ["Tomáš Korcak (korczis)"]
+author = "Tomas Korcak (korczis)"
+word_count = 1496
+date_modified = "2026-02-23"
+keywords = ["Phoenix", "LiveView", "Real-time", "architecture", "Prismatic Platform", "JavaScript", "BEAM"]
+quality_score = 80
+see_also = ["capabilities", "technologies", "glossary"]
+image = "/images/sections/architecture.png"
+image_alt = "Phoenix LiveView - Prismatic Platform"
 +++
 
 ## Overview

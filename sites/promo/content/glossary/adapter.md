@@ -35,6 +35,10 @@ code_examples = true
 version_introduced = "0.1.0"
 stability_level = "stable"
 keywords = ["adapter", "behaviour", "protocol", "storage", "pluggable", "backend", "abstraction", "interface", "dependency-inversion", "hexagonal-architecture"]
+word_count = 1461
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Adapter - Prismatic Platform"
 +++
 
 ## Overview

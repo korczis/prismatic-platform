@@ -8,6 +8,17 @@ description = "Three Natural Language framework for epistemic processing and sem
 category = "Intelligence"
 files = "290"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1258
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "3NL", "Three", "Natural", "Language", "apps", "Intelligence", "Prismatic Platform", "Level", "Czech"]
+tags = ["apps", "intelligence", "prismatic-3nl", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic 3NL - Prismatic Platform"
 +++
 
 ## Abstract

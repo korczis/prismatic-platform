@@ -10,6 +10,17 @@ has_api = true
 url = "https://www.greynoise.io"
 rate_limit = "50 req/day (community), 5000 req/day (paid)"
 capabilities = ["IP Context", "Noise Classification", "RIOT Dataset", "Mass Scanner Detection", "Tag-Based Search", "CVE Exploitation Tracking"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 817
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["GreyNoise", "Internet", "osint", "global", "Prismatic Platform", "RIOT", "Mirai"]
+tags = ["osint", "global", "greynoise", "prismatic"]
+quality_score = 75
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "GreyNoise - Prismatic Platform"
 +++
 
 ## Overview

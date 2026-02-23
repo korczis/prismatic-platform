@@ -9,6 +9,17 @@ duration = "75 min"
 prerequisites = ["nabla-infinity-guide", "quality-standards"]
 glossary_terms = ["trinity-gate", "nabla-infinity", "no-mercy", "no-doubts", "quality-dna", "aiad"]
 technologies = ["elixir", "lean4", "exunit"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1006
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Formal", "Verification", "Lean4", "QEVE", "academy", "advanced", "Prismatic Platform", "Monte Carlo", "Property", "Trinity Gate"]
+tags = ["academy", "advanced", "formal-verification-with-lean4", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "capabilities", "technologies"]
+image = "/images/sections/academy.png"
+image_alt = "Formal Verification with Lean4 - Prismatic Platform"
 +++
 
 ## Overview

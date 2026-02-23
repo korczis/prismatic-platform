@@ -26,6 +26,12 @@ testing_scenarios = ["referential integrity enforcement", "concurrent transactio
 keywords = ["relational database", "PostgreSQL", "Ecto", "SQL database", "ACID transactions", "relational model", "database schema", "referential integrity", "database migrations", "query optimization"]
 tags = ["database", "postgresql", "ecto", "data", "persistence", "sql", "acid", "infrastructure"]
 related_terms = ["postgresql", "ecto", "acid-transactions", "data-pipeline", "scalability", "performance", "monitoring", "telemetry", "security", "encryption"]
+word_count = 1554
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Relational Database - Prismatic Platform"
 +++
 
 ## Definition

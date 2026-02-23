@@ -9,6 +9,17 @@ authority = "L4"
 agent = "ma-deal-commander"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1444
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ma-create", "Create", "commands", "M&A Operations", "Prismatic Platform", "Deal", "OSINT", "TERMINATED", "Primary"]
+tags = ["commands", "m&a-operations", "ma-create", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/ma-create - Prismatic Platform"
 +++
 
 ## Overview

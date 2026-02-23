@@ -26,6 +26,12 @@ testing_scenarios = ["model response validation", "token budget enforcement", "f
 keywords = ["LLM", "large language model", "transformer", "GPT", "Claude", "Ollama", "natural language processing", "text generation", "reasoning", "inference", "foundation model"]
 tags = ["glossary", "ai", "llm", "machine-learning", "inference", "agents", "claude", "ollama"]
 related_terms = ["ai-model", "ai-inference", "ollama", "claude-ai", "prompt-engineering", "fine-tuning", "neural-network", "embedding", "rag", "agent", "agent-registry", "agent-tier", "aiad", "knowledge-graph", "ontology", "elixir"]
+word_count = 1916
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "LLM - Prismatic Platform"
 +++
 
 ## Definition

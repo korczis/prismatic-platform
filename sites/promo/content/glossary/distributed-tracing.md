@@ -22,6 +22,17 @@ complementary_pillars = ["Logging", "Metrics"]
 key_protocols = ["W3C Trace Context", "OpenTelemetry Protocol (OTLP)"]
 sampling_default = "head-based"
 span_storage = "In-memory buffer with periodic flush"
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1701
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Distributed", "Tracing", "Technique", "glossary", "quality", "Prismatic Platform", "OpenTelemetry", "Elixir", "BEAM", "Trace"]
+tags = ["glossary", "quality", "distributed-tracing", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Distributed Tracing - Prismatic Platform"
 +++
 
 ## Definition

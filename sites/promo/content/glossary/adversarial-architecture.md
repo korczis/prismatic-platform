@@ -27,6 +27,12 @@ testing_scenarios = ["color-team-signal-flow", "sandbox-isolation-verification",
 keywords = ["adversarial design", "security architecture", "structured opposition", "red-blue dynamics", "epistemic security", "threat modeling"]
 tags = ["security", "architecture", "color-teams", "resilience", "adversarial"]
 related_terms = ["red-team", "blue-team", "purple-team", "black-team", "gray-team", "white-team", "color-teams", "trinity-gate", "nabla-infinity", "fault-tolerance", "chaos-engineering", "penetration-testing", "attack-surface", "defensive-posture"]
+word_count = 2392
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Adversarial Architecture - Prismatic Platform"
 +++
 
 ## Definition

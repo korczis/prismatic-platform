@@ -27,6 +27,10 @@ stability_level = "stable"
 keywords = ["software industry transformation", "open source", "AI development", "quality engineering", "platform architecture", "community governance", "developer productivity"]
 prerequisites = ["software-engineering-fundamentals", "open-source-concepts", "ai-basics"]
 learning_outcomes = ["Understand the five pillars driving software industry transformation", "Evaluate organizational readiness for transformation adoption", "Design transformation strategy using platform-centric principles", "Measure transformation progress through leading indicators"]
+word_count = 1565
+date_modified = "2026-02-23"
+image = "/images/sections/glossary.png"
+image_alt = "Software Industry Transformation - Prismatic Platform"
 +++
 
 ## Definition

@@ -10,6 +10,17 @@ has_api = false
 url = "https://www.databazeknih.cz"
 rate_limit = "Web interface, no official API"
 capabilities = ["Company Search", "Contact Information", "Financial Summaries", "Industry Classification", "Business Relationships", "Regional Analysis"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1321
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Databaze", "firem", "Czech", "osint", "Prismatic Platform", "ARES", "Justice"]
+tags = ["osint", "czech", "databaze-firem", "prismatic"]
+quality_score = 74
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Databaze firem - Prismatic Platform"
 +++
 
 ## Overview

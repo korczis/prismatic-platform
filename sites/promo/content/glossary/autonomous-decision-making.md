@@ -26,6 +26,12 @@ testing_scenarios = ["authority boundary validation", "confidence threshold enfo
 keywords = ["autonomous decisions", "AI agency", "authority boundaries", "decision scope", "confidence gating", "escalation protocols", "agent autonomy"]
 tags = ["glossary", "agents", "autonomy", "decision-making", "ai-systems"]
 related_terms = ["automated-decision-making", "authority-level", "nabla-infinity", "epistemic-pipeline", "agent-tier", "confidence-threshold", "trinity-gate", "autonomous-agent", "no-mercy-no-doubts", "agent-registry"]
+word_count = 1889
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Autonomous Decision Making - Prismatic Platform"
 +++
 
 ## Definition

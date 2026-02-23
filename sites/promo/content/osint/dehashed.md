@@ -10,6 +10,17 @@ has_api = true
 url = "https://dehashed.com"
 rate_limit = "API key required, plan-dependent"
 capabilities = ["Breach Search", "Credential Monitoring", "Email Intelligence", "Username Search", "Password Exposure", "Domain Monitoring"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1326
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["DeHashed", "Breach", "osint", "global", "Prismatic Platform", "Email"]
+tags = ["osint", "global", "dehashed", "prismatic"]
+quality_score = 77
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "DeHashed - Prismatic Platform"
 +++
 
 ## Overview

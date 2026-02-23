@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "ma-report-generator"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1340
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ma-dashboard", "pipeline", "dashboard", "real-time", "status", "tracking", "commands", "M&A Operations", "Prismatic Platform", "Deal"]
+tags = ["commands", "m&a-operations", "ma-dashboard", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/ma-dashboard - Prismatic Platform"
 +++
 
 ## Overview

@@ -9,6 +9,17 @@ difficulty = "advanced"
 glossary_terms = ["nabla-infinity", "trinity-gate", "no-mercy", "no-doubts", "quality-dna"]
 related_lab = ["drift-detection", "formal-verification", "color-team-simulation"]
 technologies = ["elixir", "otp", "lean4", "postgresql"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1463
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["NABLA", "Infinity", "Axiom", "Enforcement", "Validating", "Trinity", "Gate", "lab", "epistemic systems", "Prismatic Platform"]
+tags = ["lab", "epistemic-systems", "nabla-infinity-axiom-enforcement", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "capabilities", "agents"]
+image = "/images/sections/lab.png"
+image_alt = "NABLA Infinity Axiom Enforcement - Prismatic Platform"
 +++
 
 ## Hypothesis

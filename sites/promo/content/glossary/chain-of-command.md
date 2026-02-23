@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["authority-escalation", "tier-boundary-enforcement", "delegation-validation"]
 keywords = ["chain of command", "authority hierarchy", "agent tiers", "decision flow", "command structure", "AIAD governance", "L5 Supreme", "delegation"]
 related_terms = ["authority-level", "authority-structure", "agent-tier", "decision-making-hierarchy", "aiad", "strategic-command", "supervision-tree", "agent-orchestration", "archer-supreme", "no-mercy-no-doubts"]
+word_count = 1463
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Chain of Command - Prismatic Platform"
 +++
 
 ## Definition

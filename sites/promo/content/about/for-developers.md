@@ -7,6 +7,17 @@ description = "How Prismatic transforms the developer experience with 400+ AI ag
 audience = "developer"
 difficulty = "intermediate"
 glossary_terms = ["trinity-gate", "no-mercy", "no-doubts", "quality-dna", "aiad"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1435
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Developers", "about", "Prismatic Platform", "Trinity Gate", "Every"]
+tags = ["about", "prismatic-for-developers", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "teams"]
+image = "/images/sections/about.png"
+image_alt = "Prismatic for Developers - Prismatic Platform"
 +++
 
 ## You Are Not Getting a Copilot

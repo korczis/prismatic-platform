@@ -26,6 +26,12 @@ testing_scenarios = ["intrusion-detection", "log-analysis", "incident-response-d
 keywords = ["defensive security", "blue team", "security operations", "intrusion detection", "incident response", "threat monitoring", "security hardening", "access control", "SIEM", "security posture"]
 tags = ["glossary", "security", "blue-team", "defensive-operations", "monitoring", "incident-response", "compliance"]
 related_terms = ["blue-team", "security-operations", "defensive-posture", "security-assessment", "attack-surface", "red-team", "purple-team", "siem", "audit-logging", "threat-intelligence"]
+word_count = 1918
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Defensive Security - Prismatic Platform"
 +++
 
 ## Definition

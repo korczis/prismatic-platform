@@ -10,6 +10,16 @@ icon = "pubsub"
 color = "orange"
 status = "active"
 reading_time = "9 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1037
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Phoenix", "PubSub", "Distributed", "technologies", "protocol", "Prismatic Platform", "LiveView", "Redis", "Erlang", "BEAM"]
+tags = ["technologies", "protocol", "phoenix-pubsub", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "Phoenix PubSub - Prismatic Platform"
 +++
 
 ## Overview

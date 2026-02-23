@@ -24,6 +24,16 @@ quality_gates = ["fitness-score", "subsystem-health", "evolution-success"]
 testing_approach = ["integration", "property-based", "evolutionary-testing"]
 monitoring = ["fitness-score", "healing-actions", "evolution-cycles"]
 scalability = "platform-wide"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1476
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+tags = ["glossary", "evolution", "seadf", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "SEADF - Prismatic Platform"
 +++
 
 ## Definition

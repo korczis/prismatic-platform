@@ -10,6 +10,17 @@ has_api = true
 url = "https://onyphe.io"
 rate_limit = "API key required, tiered plans"
 capabilities = ["IP Intelligence", "Domain Discovery", "Vulnerability Detection", "Geolocation", "Threat Detection", "Passive DNS"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1335
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ONYPHE", "French", "osint", "global", "Prismatic Platform", "European"]
+tags = ["osint", "global", "onyphe", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "ONYPHE - Prismatic Platform"
 +++
 
 ## Overview

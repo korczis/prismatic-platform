@@ -17,6 +17,12 @@ prerequisites = ["phoenix-liveview", "composability"]
 version = "1.0.0"
 schema_type = "DefinedTerm"
 date_created = "2026-02-22"
+word_count = 2023
+date_modified = "2026-02-23"
+keywords = ["Progressive", "Disclosure", "glossary", "design", "Prismatic Platform", "Step", "Clicking", "LiveView"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Progressive Disclosure - Prismatic Platform"
 +++
 
 ## Definition

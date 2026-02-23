@@ -6,6 +6,17 @@ weight = 207
 category = "epistemic"
 description = "QEVE multiplicative formula computing final confidence from belief strength, robustness score, and contradiction index -- ensuring no single weak dimension is masked by strengths in others."
 related_terms = ["qeve", "belief-graph", "epistemic-robustness", "contradiction-preservation", "signal-plurality", "nabla-infinity", "trinity-gate", "confidence-threshold", "monte-carlo-verification", "time-decay", "provenance-mandatory", "cherry-picking", "audit-trail"]
+author = "Tomas Korcak (korczis)"
+reading_time = "14 min"
+word_count = 2749
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Confidence", "Scoring", "QEVE", "glossary", "epistemic", "Prismatic Platform", "Example", "Component", "Conclusion"]
+tags = ["glossary", "epistemic", "confidence-scoring", "prismatic"]
+quality_score = 97
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Confidence Scoring - Prismatic Platform"
 +++
 
 ## Definition

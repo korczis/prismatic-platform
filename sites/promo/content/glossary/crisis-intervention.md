@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["l5_authority_activation", "emergency_command_trigger", "multi_agent_coordination", "cascading_failure_containment", "service_isolation", "rollback_execution"]
 keywords = ["crisis intervention", "emergency response", "rapid response", "incident management", "authority escalation", "Archer Supreme", "L5 activation", "system triage", "failure containment", "coordinated response"]
 related_terms = ["crisis-resolution", "incident-response", "fault-tolerance", "self-healing", "disaster-recovery", "archer-supreme", "circuit-breaker", "supervisor", "dynamic-supervisor", "backpressure"]
+word_count = 1608
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Crisis Intervention - Prismatic Platform"
 +++
 
 ## Definition

@@ -18,6 +18,12 @@ domain = "agent-architecture"
 platform_relevance = "critical"
 elixir_specific = true
 agent_count = 12
+word_count = 1590
+date_modified = "2026-02-23"
+keywords = ["Tactical", "Specialists", "Prismatic", "Platforms", "AIAD", "Strategic", "glossary", "agent hierarchy", "Prismatic Platform", "Tactical Specialists"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "L2 Tactical Specialists - Prismatic Platform"
 +++
 
 ## Definition

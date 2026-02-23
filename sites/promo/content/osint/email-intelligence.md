@@ -10,6 +10,17 @@ has_api = true
 url = "https://emailrep.io"
 rate_limit = "Varies by underlying source, internally managed"
 capabilities = ["Email Verification", "Breach Check", "Domain Intelligence", "Social Profile Discovery", "Reputation Scoring", "Deliverability Analysis", "Disposable Detection", "Batch Processing"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1131
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Email", "Intelligence", "Hub", "Multi-source", "osint", "universal", "Prismatic Platform", "Hunter", "High", "EmailRep"]
+tags = ["osint", "universal", "email-intelligence-hub", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Email Intelligence Hub - Prismatic Platform"
 +++
 
 ## Overview

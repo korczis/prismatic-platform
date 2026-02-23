@@ -10,6 +10,16 @@ icon = "ecto"
 color = "green"
 status = "active"
 reading_time = "9 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1014
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Ecto", "Database", "technologies", "web framework", "Prismatic Platform", "PostgreSQL", "Built", "Changesets"]
+tags = ["technologies", "web-framework", "ecto", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "Ecto - Prismatic Platform"
 +++
 
 ## Overview

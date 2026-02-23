@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "dx-brutalist-analyst"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1135
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["dx-brutalist-analysis", "Developer", "commands", "Framework", "Prismatic Platform", "SEADF", "Git Trees", "HIGH"]
+tags = ["commands", "framework", "dx-brutalist-analysis", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/dx-brutalist-analysis - Prismatic Platform"
 +++
 
 ## Overview

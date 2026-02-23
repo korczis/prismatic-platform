@@ -10,6 +10,17 @@ has_api = true
 url = "https://pipl.com"
 rate_limit = "Rate limits vary by contract tier"
 capabilities = ["People Search", "Identity Resolution", "Email-to-Person Lookup", "Phone Lookup", "Social Profile Aggregation", "Address History", "Associated Identities"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1177
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Pipl", "Deep", "osint", "global", "Prismatic Platform", "LinkedIn", "Cross", "Prismatic"]
+tags = ["osint", "global", "pipl", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Pipl - Prismatic Platform"
 +++
 
 ## Overview

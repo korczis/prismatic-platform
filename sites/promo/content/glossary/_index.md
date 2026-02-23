@@ -25,6 +25,7 @@ tags = ["glossary", "terminology", "reference", "documentation"]
 see_also = ["architecture", "capabilities", "agents"]
 total_terms = 225
 categories_count = 7
+date_modified = "2026-02-23"
 +++
 
 Comprehensive terminology reference for the Prismatic Platform. 225+ defined terms spanning architecture, doctrine, agents, intelligence, security, epistemic frameworks, and core technologies -- each with formal definitions, contextual usage, and cross-references to related concepts.

@@ -24,6 +24,14 @@ related_architectures = ["multi-store architecture", "adapter pattern", "analyti
 storage_type = "embedded"
 query_paradigm = "OLAP"
 file_formats = ["Parquet", "CSV", "JSON", "Arrow IPC"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1418
+date_modified = "2026-02-23"
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "DuckDB - Prismatic Platform"
 +++
 
 ## Definition

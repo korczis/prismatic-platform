@@ -20,6 +20,16 @@ elixir_alignment = ["GenServer as Aggregate", "Umbrella as Bounded Context", "Pr
 quality_impact = "Foundational"
 prerequisites = ["object-oriented-programming", "functional-programming", "message-passing"]
 further_reading = ["Domain-Driven Design by Eric Evans", "Implementing Domain-Driven Design by Vaughn Vernon", "Domain Modeling Made Functional by Scott Wlaschin"]
+reading_time = "9 min"
+word_count = 1706
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Domain-Driven", "Design", "Software", "glossary", "architecture", "Prismatic Platform", "Elixir", "Domain"]
+tags = ["glossary", "architecture", "domain-driven-design", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Domain-Driven Design - Prismatic Platform"
 +++
 
 ## Definition

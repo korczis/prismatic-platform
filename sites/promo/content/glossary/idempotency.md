@@ -22,6 +22,13 @@ tools = ["ecto", "oban", "broadway", "gen_stage"]
 platforms = ["beam", "postgresql", "fly-io"]
 keywords = ["idempotent operations", "idempotency key pattern", "distributed system correctness", "safe retry semantics", "at-least-once delivery", "exactly-once processing", "upsert pattern", "conflict resolution"]
 tags = ["distributed-systems", "reliability", "api-design", "fault-tolerance", "data-integrity"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1619
+date_modified = "2026-02-23"
+quality_score = 90
+image = "/images/sections/glossary.png"
+image_alt = "Idempotency - Prismatic Platform"
 +++
 
 ## Definition

@@ -24,6 +24,11 @@ prerequisites = ["qeve", "belief-graph", "nabla-infinity", "lean4"]
 implementation_status = "production"
 authority_level = "L2-operational"
 stability_level = "stable"
+word_count = 2403
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Monte Carlo Verification - Prismatic Platform"
 +++
 
 ## Definition

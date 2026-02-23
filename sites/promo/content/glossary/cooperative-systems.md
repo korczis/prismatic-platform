@@ -21,6 +21,11 @@ version = "2.0.0"
 platform_relevance = "critical"
 elixir_version = "1.19+"
 otp_version = "27+"
+word_count = 1601
+date_modified = "2026-02-23"
+keywords = ["Cooperative", "Systems", "glossary", "architecture", "Prismatic Platform", "BEAM"]
+image = "/images/sections/glossary.png"
+image_alt = "Cooperative Systems - Prismatic Platform"
 +++
 
 ## Definition

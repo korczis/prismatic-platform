@@ -15,6 +15,12 @@ date_updated = "2026-02-22"
 related_terms = ["ci-cd", "quality-gates", "pre-commit-hooks", "regression-testing", "automate-relentlessly", "continuous-integration", "test-coverage", "code-quality", "autoheal", "autoevolve"]
 key_takeaway = "Fast safe iteration eliminates the false dichotomy between speed and quality by embedding automated quality checks so deeply into the workflow that they become invisible guardrails rather than obstacles to velocity."
 version = "2.0.0"
+word_count = 1923
+date_modified = "2026-02-23"
+keywords = ["Fast", "Safe", "Iteration", "glossary", "methodology", "Prismatic Platform", "Quality DNA", "Step", "High"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Fast Safe Iteration - Prismatic Platform"
 +++
 
 ## Definition

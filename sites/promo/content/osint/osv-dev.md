@@ -10,6 +10,17 @@ has_api = true
 url = "https://osv.dev"
 rate_limit = "No rate limit, open API"
 capabilities = ["Vulnerability Search", "Package Scanning", "Ecosystem Coverage", "SBOM Analysis", "Dependency Checking", "Advisory Aggregation"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1327
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["OSVdev", "Googles", "osint", "global", "Prismatic Platform", "Comprehensive"]
+tags = ["osint", "global", "osvdev", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "OSV.dev - Prismatic Platform"
 +++
 
 ## Overview

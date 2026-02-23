@@ -13,6 +13,17 @@ has_api = true
 url = "https://builtwith.com"
 rate_limit = "Free: limited lookups, Basic: $246/mo, Pro: $495/mo"
 capabilities = ["Technology Detection", "CMS Identification", "Analytics Tracking", "CDN Detection", "Hosting Provider", "Technology Trends"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1575
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["BuiltWith", "Technology", "osint", "global", "Prismatic Platform", "JavaScript"]
+tags = ["osint", "global", "builtwith", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "BuiltWith - Prismatic Platform"
 +++
 
 ## Overview

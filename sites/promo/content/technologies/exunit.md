@@ -10,6 +10,16 @@ icon = "exunit"
 color = "green"
 status = "active"
 reading_time = "9 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1080
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ExUnit", "Built-in", "Elixir", "technologies", "testing", "Prismatic Platform", "Built", "Database", "Test"]
+tags = ["technologies", "testing", "exunit", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "ExUnit - Prismatic Platform"
 +++
 
 ## Overview

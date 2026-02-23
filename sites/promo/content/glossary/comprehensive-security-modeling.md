@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["threat model validation", "attack surface enumeration", "penetration testing", "security regression testing", "compliance verification"]
 keywords = ["security modeling", "threat modeling", "attack surface", "risk assessment", "defense in depth", "security architecture", "STRIDE", "MITRE ATT&CK", "color teams", "security posture"]
 related_terms = ["security", "attack-surface", "threat-assessment", "red-team", "blue-team", "purple-team", "color-teams", "security-audit", "vulnerability-assessment", "zero-trust"]
+word_count = 1511
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Comprehensive Security Modeling - Prismatic Platform"
 +++
 
 ## Definition

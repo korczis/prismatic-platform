@@ -9,6 +9,17 @@ authority = "L3"
 agent = "osint-engine-coordinator"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1147
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["osint-engines", "Multi-engine", "OSINT", "commands", "Intelligence", "Prismatic Platform", "Phase", "WHOIS"]
+tags = ["commands", "intelligence", "osint-engines", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/osint-engines - Prismatic Platform"
 +++
 
 ## Overview

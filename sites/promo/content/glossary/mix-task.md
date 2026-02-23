@@ -24,6 +24,14 @@ related_architectures = ["quality gate pipeline", "session lifecycle", "autonomo
 task_count = "30+"
 built_in_tasks = "~40"
 platform_custom_tasks = ["quality.gates", "autoheal.cycle", "autoheal.baseline", "autoevolve.mega", "autoevolve.scan", "git_trees", "promo.enhance", "quality.forbidden_patterns", "quality.enforce_standard"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1219
+date_modified = "2026-02-23"
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Mix Task - Prismatic Platform"
 +++
 
 ## Definition

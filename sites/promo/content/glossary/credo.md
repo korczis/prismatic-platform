@@ -24,6 +24,11 @@ date_updated = "2026-02-22"
 platforms = ["Prismatic Platform", "BEAM/OTP"]
 prerequisites = ["elixir-basics", "mix-tooling", "compilation"]
 learning_outcomes = ["Understand Credo's AST-based analysis model", "Configure Credo for strict mode enforcement", "Write custom Credo checks for project-specific conventions", "Integrate Credo into pre-commit hooks and CI pipelines"]
+word_count = 1822
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Credo - Prismatic Platform"
 +++
 
 ## Definition and Overview

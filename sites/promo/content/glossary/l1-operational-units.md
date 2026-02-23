@@ -26,6 +26,12 @@ testing_scenarios = ["authority boundary enforcement", "read-only access validat
 keywords = ["L1 operational units definition", "AIAD agent hierarchy", "operational tier agents", "agent authority levels", "single-domain agents", "data collector agents", "AIAD L1 specification", "agent chain of command"]
 tags = ["agents", "aiad", "hierarchy", "architecture", "operational", "l1"]
 related_terms = ["agent-tier", "authority-level", "l2-tactical-specialists", "l3-strategic-commanders", "l5-supreme-authority", "aiad", "chain-of-command", "strategic-command", "supervision-tree", "genserver"]
+word_count = 1474
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "L1 Operational Units - Prismatic Platform"
 +++
 
 ## Definition

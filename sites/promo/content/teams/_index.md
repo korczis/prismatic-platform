@@ -25,6 +25,7 @@ tags = ["security", "color-teams", "adversarial", "defense", "simulation"]
 see_also = ["agents", "capabilities", "architecture"]
 total_teams = 6
 total_agents = 20
+date_modified = "2026-02-23"
 +++
 
 Six color-coded [security teams](@/glossary/color-teams.md) with 20 specialized [agents](@/glossary/agent.md) implement [adversarial-defensive](@/glossary/adversarial-architecture.md) [epistemic security](@/glossary/epistemic-robustness.md) through simulation-based [threat modeling](@/glossary/threat-intelligence.md), [formal verification](@/glossary/formal-verification.md), and continuous synthesis. Every operation executes in [sandboxed](@/glossary/process-isolation.md) environments with synthetic data only -- no production access, no real data, no network connectivity for adversarial operations.

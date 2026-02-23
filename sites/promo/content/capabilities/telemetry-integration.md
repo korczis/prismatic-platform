@@ -8,6 +8,16 @@ description = "Comprehensive instrumentation layer built on Erlang :telemetry fo
 category = "observability"
 status = "active"
 reading_time = "9 min"
+author = "Tomas Korcak (korczis)"
+word_count = 926
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Telemetry", "Integration", "Comprehensive", "Erlang", "capabilities", "observability", "Prismatic Platform", "Duration", "Phoenix LiveView", "Real"]
+tags = ["capabilities", "observability", "telemetry-integration", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "agents", "architecture"]
+image = "/images/sections/capabilities.png"
+image_alt = "Telemetry Integration - Prismatic Platform"
 +++
 
 ## Overview

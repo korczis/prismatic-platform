@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["chaos engineering", "fault injection", "load testing", "partition tolerance", "cascading failure simulation"]
 keywords = ["complex systems", "system design", "architecture patterns", "emergent behavior", "non-linear dynamics", "distributed architecture", "adaptive systems", "resilience engineering"]
 related_terms = ["architecture", "distributed-systems", "supervision-tree", "circuit-breaker", "cascade-pattern", "bulkhead-pattern", "chaos-engineering", "fault-tolerance", "cap-theorem", "system-architecture"]
+word_count = 2187
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Complex System Designs - Prismatic Platform"
 +++
 
 ## Definition

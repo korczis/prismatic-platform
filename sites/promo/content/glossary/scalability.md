@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["horizontal_scale_test", "cluster_formation_test", "load_distribution_test", "failover_recovery_test"]
 keywords = ["scalability", "horizontal-scaling", "vertical-scaling", "distributed-system", "beam", "cluster", "horde", "load-balancing", "auto-scaling", "elasticity"]
 related_terms = ["performance", "distributed-system", "load-balancing", "beam", "cluster", "fault-tolerance", "backpressure", "supervision-tree", "horde", "fly-io"]
+word_count = 2032
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Scalability - Prismatic Platform"
 +++
 
 ## Definition

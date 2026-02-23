@@ -26,6 +26,12 @@ testing_scenarios = ["prior-posterior convergence", "multi-signal update accurac
 keywords = ["Bayesian reasoning", "Bayes theorem", "posterior probability", "prior probability", "likelihood ratio", "belief updating", "evidence integration", "confidence scoring Bayesian"]
 tags = ["epistemic", "statistics", "bayesian", "confidence", "nabla", "reasoning"]
 related_terms = ["confidence-scoring", "confidence-threshold", "epistemic-reasoning", "nabla-infinity", "signal-plurality", "belief-graph", "contradiction-preservation", "provenance-mandatory", "trinity-gate", "epistemic-robustness"]
+word_count = 1649
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Bayesian Reasoning - Prismatic Platform"
 +++
 
 ## Definition

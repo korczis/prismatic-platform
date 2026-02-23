@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["audience-engagement-metrics", "knowledge-transfer-assessment", "feedback-analysis", "community-growth-measurement"]
 keywords = ["conference speaking", "technical presentations", "knowledge sharing", "developer community", "public speaking", "workshops", "keynotes", "CFP"]
 related_terms = ["community-building", "mentorship", "open-source-advocacy", "developer-community", "workshop-facilitation", "community-engagement", "knowledge-hoarding", "open-source-leadership", "community-impact", "learning-resource"]
+word_count = 1606
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Conference Speaking - Prismatic Platform"
 +++
 
 ## Definition

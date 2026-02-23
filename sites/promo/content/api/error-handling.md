@@ -10,6 +10,17 @@ status = "stable"
 auth_required = false
 glossary_terms = ["no-mercy", "trinity-gate", "quality-dna", "aiad"]
 technologies = ["elixir", "phoenix", "openapi"]
+author = "Tomas Korcak (korczis)"
+reading_time = "3 min"
+word_count = 663
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Error", "Handling", "Response", "Codes", "Standard", "HTTP", "api", "infrastructure", "Prismatic Platform", "Request"]
+tags = ["api", "infrastructure", "error-handling--response-codes", "prismatic"]
+quality_score = 65
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/api.png"
+image_alt = "Error Handling & Response Codes - Prismatic Platform"
 +++
 
 ## Overview

@@ -15,6 +15,11 @@ difficulty = "intermediate"
 quality_score = 95
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
+word_count = 1425
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Software Development Kit (SDK) - Prismatic Platform"
 +++
 
 ## Definition

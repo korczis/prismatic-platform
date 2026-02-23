@@ -26,6 +26,12 @@ testing_scenarios = ["contract testing", "integration testing", "load testing", 
 keywords = ["API", "integration", "REST", "GraphQL", "OpenAPI", "webhook", "HTTP", "endpoint", "microservices"]
 tags = ["glossary", "integration", "api", "architecture"]
 related_terms = ["api-gateway", "openapi", "rest-api", "graphql", "endpoint", "webhook", "microservices", "authentication"]
+word_count = 1648
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "API Integration - Prismatic Platform"
 +++
 
 ## Definition

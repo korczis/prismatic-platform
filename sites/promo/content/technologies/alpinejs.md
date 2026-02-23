@@ -10,6 +10,16 @@ icon = "alpine"
 color = "cyan"
 status = "active"
 reading_time = "8 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1142
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Alpinejs", "Lightweight", "JavaScript", "HTML", "technologies", "frontend", "Prismatic Platform", "Alpine", "LiveView", "Phoenix LiveView"]
+tags = ["technologies", "frontend", "alpinejs", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "Alpine.js - Prismatic Platform"
 +++
 
 ## Overview

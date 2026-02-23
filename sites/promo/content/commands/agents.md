@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "supreme-coordinator"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1200
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["agents", "List", "commands", "Operations", "Prismatic Platform", "Agent", "AIAD", "Domain"]
+tags = ["commands", "operations", "agents", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/agents - Prismatic Platform"
 +++
 
 ## Overview

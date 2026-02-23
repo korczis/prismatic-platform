@@ -20,6 +20,15 @@ complexity = "very-high"
 stability = "evolving"
 pioneer = "Carl Hewitt, Marvin Minsky"
 year_introduced = "1986"
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1527
+date_modified = "2026-02-23"
+keywords = ["Multi-Agent", "System", "Distributed", "glossary", "Prismatic Platform", "Agents", "High", "Platform"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Multi-Agent System - Prismatic Platform"
 +++
 
 ## Definition and Overview

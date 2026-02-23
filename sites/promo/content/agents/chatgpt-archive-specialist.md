@@ -15,6 +15,15 @@ content_version = "1.1.0"
 last_enhanced = "2026-02-14"
 word_count = 400
 quality_score = 62
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["chatgpt-archive-specialist", "Autonomy", "Created", "2025-12-05", "AIAD", "Compliance", "agents", "agent", "Prismatic Platform", "Phase"]
+tags = ["agents", "agent", "chatgpt-archive-specialist", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "chatgpt-archive-specialist - Prismatic Platform"
 +++
 
 ## Overview

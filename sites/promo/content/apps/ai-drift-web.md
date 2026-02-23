@@ -6,6 +6,17 @@ category = "Web"
 files = 24
 description = "LiveView dashboard for AI drift monitoring and visualization"
 status = "Active"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1357
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Drift", "Web", "LiveView", "apps", "Prismatic Platform", "WebSocket", "AppAiDriftWeb", "PubSub"]
+tags = ["apps", "web", "ai-drift-web", "prismatic"]
+quality_score = 77
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "AI Drift Web - Prismatic Platform"
 +++
 
 ## Abstract

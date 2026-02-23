@@ -23,6 +23,16 @@ consistency_model = "eventual"
 related_apps = ["prismatic_api", "prismatic_web", "prismatic_perimeter", "prismatic_storage_core"]
 anti_patterns = ["premature-cqrs", "neglected-synchronization", "over-engineering"]
 see_also = ["event-sourcing", "domain-driven-design", "bounded-context", "eventual-consistency", "adapter-pattern"]
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1830
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["CQRS", "Command", "Query", "Responsibility", "Segregation", "glossary", "architecture", "Prismatic Platform", "Read"]
+tags = ["glossary", "architecture", "cqrs", "prismatic"]
+quality_score = 90
+image = "/images/sections/glossary.png"
+image_alt = "CQRS - Prismatic Platform"
 +++
 
 ## Definition

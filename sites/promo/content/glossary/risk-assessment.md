@@ -15,6 +15,12 @@ difficulty = "intermediate"
 quality_score = 95
 version = "1.0.0"
 tldr = "Risk assessment is the systematic identification, analysis, and evaluation of risks to determine their likelihood and potential impact, forming the evidential basis for security ratings, compliance decisions, and resource allocation in the Prismatic Platform."
+word_count = 1401
+date_modified = "2026-02-23"
+keywords = ["Risk", "Assessment", "Systematic", "glossary", "security", "Prismatic Platform", "Platform"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Risk Assessment - Prismatic Platform"
 +++
 
 ## Definition

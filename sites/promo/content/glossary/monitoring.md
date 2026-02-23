@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["metric-emission", "health-check-degraded", "threshold-alerting", "dashboard-rendering"]
 keywords = ["monitoring", "system monitoring", "health check", "telemetry", "metrics", "observability", "alerting", "dashboards", "quality floor", "operational health"]
 related_terms = ["observability", "telemetry", "health-monitoring", "system-monitoring", "metrics", "structured-logging", "distributed-tracing", "quality-floor-guardian", "liveview", "circuit-breaker"]
+word_count = 1472
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Monitoring - Prismatic Platform"
 +++
 
 ## Definition

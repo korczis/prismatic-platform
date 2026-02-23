@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "ma-status-tracker"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1221
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ma-status", "pipeline", "status", "overview", "progress", "tracking", "commands", "M&A Operations", "Prismatic Platform", "Deal"]
+tags = ["commands", "m&a-operations", "ma-status", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/ma-status - Prismatic Platform"
 +++
 
 ## Overview

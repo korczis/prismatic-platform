@@ -9,6 +9,17 @@ authority = "L3"
 agent = "evolution-orchestrator"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1271
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["evolve-patterns", "Pattern", "commands", "Evolution", "Prismatic Platform", "Meta", "GARDEN"]
+tags = ["commands", "evolution", "evolve-patterns", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/evolve-patterns - Prismatic Platform"
 +++
 
 ## Overview

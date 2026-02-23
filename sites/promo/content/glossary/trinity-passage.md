@@ -21,6 +21,11 @@ enforcement_level = "mandatory"
 version = "2.0.0"
 date_created = "2025-07-20"
 date_updated = "2026-02-22"
+word_count = 1988
+date_modified = "2026-02-23"
+keywords = ["Trinity", "Passage", "Gate", "glossary", "epistemic", "Prismatic Platform", "Layer", "Trinity Passage"]
+image = "/images/sections/glossary.png"
+image_alt = "Trinity Passage - Prismatic Platform"
 +++
 
 ## Definition

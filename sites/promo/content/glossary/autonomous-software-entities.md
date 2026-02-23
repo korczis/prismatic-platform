@@ -26,6 +26,12 @@ testing_scenarios = ["entity autonomy boundary validation", "coordination protoc
 keywords = ["autonomous software entities", "self-governing agents", "AIAD agent architecture", "multi-agent coordination", "agent autonomy boundaries", "software entity lifecycle", "agent decision engine", "entity fault isolation"]
 tags = ["agents", "aiad", "autonomy", "coordination", "otp", "architecture"]
 related_terms = ["autonomous-agent", "agent", "aiad", "multi-agent-system", "self-coordinating", "agent-orchestration", "agent-tier", "agent-pool", "genserver", "supervision-tree"]
+word_count = 1595
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Autonomous Software Entities - Prismatic Platform"
 +++
 
 ## Definition

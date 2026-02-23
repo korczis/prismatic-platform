@@ -17,6 +17,12 @@ last_updated = "2026-02-22"
 domain = "knowledge-engineering"
 platform_relevance = "critical"
 elixir_specific = true
+word_count = 1587
+date_modified = "2026-02-23"
+keywords = ["Knowledge", "Representation", "glossary", "knowledge management", "Prismatic Platform", "AIAD", "OSINT", "KuzuDB"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Knowledge Representation - Prismatic Platform"
 +++
 
 ## Definition

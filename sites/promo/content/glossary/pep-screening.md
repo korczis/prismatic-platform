@@ -17,6 +17,12 @@ prerequisites = ["aml", "kyc", "compliance-framework"]
 see_also = ["sanctions-screening", "entity-resolution", "beneficial-ownership", "risk-score"]
 glossary_letter = "P"
 weight_category = "compliance"
+word_count = 1761
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["PEP", "Screening", "Politically", "Exposed", "Person", "AMLKYC", "glossary", "compliance", "Prismatic Platform", "PEPs"]
+image = "/images/sections/glossary.png"
+image_alt = "PEP Screening - Prismatic Platform"
 +++
 
 ## Definition

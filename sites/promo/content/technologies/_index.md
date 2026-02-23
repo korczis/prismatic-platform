@@ -34,6 +34,7 @@ glossary_terms = ["BEAM", "OTP", "LiveView", "ETS", "GenServer", "KuzuDB", "NABL
 keywords = ["Elixir technology stack", "Phoenix LiveView framework", "BEAM runtime technologies", "PostgreSQL database platform", "AI model integration stack", "formal verification Lean 4", "KuzuDB graph database", "production infrastructure tools"]
 tags = ["technologies", "elixir", "phoenix", "stack", "infrastructure", "ai-integration", "fault-tolerance"]
 see_also = ["architecture", "apps", "capabilities", "developers", "agents", "applications"]
+date_modified = "2026-02-23"
 +++
 
 ## Perex

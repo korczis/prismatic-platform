@@ -19,6 +19,12 @@ version = "2.0.0"
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 acronyms = ["EASM = External Attack Surface Management", "OSINT = Open Source Intelligence", "TTPs = Tactics, Techniques, and Procedures", "MITRE ATT&CK = MITRE Adversarial Tactics, Techniques, and Common Knowledge"]
+word_count = 1680
+date_modified = "2026-02-23"
+keywords = ["Security", "Synthesis", "Team", "Blue", "Prismatic", "Platform", "glossary", "Prismatic Platform", "Blue Team", "Purple Team"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Security Synthesis - Prismatic Platform"
 +++
 
 ## Definition

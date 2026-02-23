@@ -17,6 +17,13 @@ word_count = 1650
 quality_score = 92
 keywords = ["context preservation", "session restoration", "quality DNA", "decision provenance", "stack frames", "continuity management"]
 tags = ["prismatic", "agent", "context-management", "authority-domain", "session-continuity"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "Context Preservation Specialist Agent - Prismatic Platform"
 +++
 
 ## Overview

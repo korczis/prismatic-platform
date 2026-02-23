@@ -26,6 +26,12 @@ testing_scenarios = ["entity-search-accuracy", "sanctions-hit-detection", "cross
 keywords = ["due diligence", "KYC", "AML", "compliance", "entity resolution", "sanctions screening", "beneficial ownership", "risk assessment", "OSINT", "Czech registry", "ARES", "commercial register"]
 tags = ["glossary", "intelligence", "compliance", "osint", "kyc", "aml", "risk-assessment", "entity-resolution", "sanctions"]
 related_terms = ["kyc", "aml", "sanctions-screening", "beneficial-ownership", "entity-resolution", "osint", "compliance-framework", "risk-score", "knowledge-graph", "triple-check"]
+word_count = 1728
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Due Diligence - Prismatic Platform"
 +++
 
 ## Definition

@@ -8,6 +8,17 @@ description = "EU institutional data adapters - ECB, Europol, EU sanctions, and 
 category = "OSINT"
 files = "150"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1031
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "OSINT", "Institutions", "Europol", "apps", "Prismatic Platform", "PrismaticOsintEuInstitutions", "ECHA"]
+tags = ["apps", "osint", "prismatic-osint-eu-institutions", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic OSINT EU Institutions - Prismatic Platform"
 +++
 
 ## Overview

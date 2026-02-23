@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["debt measurement accuracy", "QDP tracking completeness", "elimination velocity metrics", "regression detection"]
 keywords = ["technical debt", "code debt", "design debt", "quality debt", "QDP", "refactoring", "maintenance burden", "software entropy", "debt elimination"]
 related_terms = ["quality-debt", "qdp", "refactoring", "code-quality", "quality-gate", "zero-compromise-quality", "zero-tolerance", "no-mercy-no-doubts", "clean-run", "quality-dna"]
+word_count = 1792
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Technical Debt - Prismatic Platform"
 +++
 
 ## Definition

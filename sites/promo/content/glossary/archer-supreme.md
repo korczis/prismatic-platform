@@ -22,6 +22,15 @@ activation_channels = ["direct-command", "violation-escalation", "quality-emerge
 teams_coordinated = ["gray-team", "red-team", "blue-team", "purple-team", "white-team", "black-team"]
 date_created = "2025-07-01"
 date_updated = "2026-02-22"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1322
+date_modified = "2026-02-23"
+keywords = ["Archer", "Supreme", "glossary", "agents", "Prismatic Platform", "Archer Supreme", "Every", "GitLab"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Archer Supreme - Prismatic Platform"
 +++
 
 ## Definition and Overview

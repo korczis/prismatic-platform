@@ -10,6 +10,17 @@ has_api = true
 url = "https://www.eru.cz"
 rate_limit = "Public license holder database"
 capabilities = ["License Holder Search", "Price Decision Lookup", "Market Participant Verification", "Supported Source Registry", "Penalty Records", "Statistical Reports"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1108
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ERU", "Energy", "Regulatory", "Office", "osint", "czech", "Prismatic Platform", "License", "Compliant"]
+tags = ["osint", "czech", "eru", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "ERU - Prismatic Platform"
 +++
 
 ## Overview

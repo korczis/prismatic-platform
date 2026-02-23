@@ -10,6 +10,17 @@ has_api = true
 url = "https://commoncrawl.org"
 rate_limit = "S3 access: AWS rate limits apply; Index API: reasonable use"
 capabilities = ["Domain Discovery", "URL Indexing", "Content Analysis", "Historical Snapshots", "Link Graph", "Technology Detection", "Subdomain Enumeration"]
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1818
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Common", "Crawl", "Open", "osint", "global", "Prismatic Platform", "Common Crawl"]
+tags = ["osint", "global", "common-crawl", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Common Crawl - Prismatic Platform"
 +++
 
 ## Overview

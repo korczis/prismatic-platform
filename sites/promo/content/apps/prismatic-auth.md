@@ -9,6 +9,17 @@ category = "Security"
 files = "340"
 status = "Production"
 port = "N/A"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1336
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Auth", "Authentication", "RBAC", "apps", "Security", "Prismatic Platform", "PrismaticAuth", "Plug"]
+tags = ["apps", "security", "prismatic-auth", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Auth - Prismatic Platform"
 +++
 
 ## Abstract

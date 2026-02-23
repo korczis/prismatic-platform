@@ -6,6 +6,17 @@ category = "epistemic"
 description = "Tau values defining required confidence for decisions (0.95 critical to 0.50 research)"
 abbreviation = "tau"
 related_terms = ["nabla-infinity", "trinity-gate", "signal-plurality", "nm-nd", "epistemic-pipeline", "qeve", "confidence-scoring", "belief-graph", "epistemic-robustness", "contradiction-preservation", "provenance-mandatory", "time-decay", "monte-carlo-verification", "formal-verification", "property-based-testing", "cherry-picking", "no-mercy", "no-doubts", "easm", "entity-resolution", "quality-gates", "lean4", "white-team", "purple-team", "color-teams", "agent", "fitness-score", "three-nl"]
+author = "Tomas Korcak (korczis)"
+reading_time = "13 min"
+word_count = 2632
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Confidence", "Threshold", "values", "defining", "required", "decisions", "critical", "glossary", "epistemic", "Prismatic Platform"]
+tags = ["glossary", "epistemic", "confidence-threshold", "prismatic"]
+quality_score = 97
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Confidence Threshold - Prismatic Platform"
 +++
 
 ## Definition

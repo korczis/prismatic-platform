@@ -23,6 +23,16 @@ industry_standard = "Node.js real-time ecosystem"
 first_introduced = "Reference only"
 last_updated = "2026-02-22"
 tags = ["socket-io", "real-time", "websocket", "node-js", "phoenix-channels", "bidirectional", "event-driven", "transport"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1651
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["SocketIO", "Real-time", "glossary", "technology", "Prismatic Platform", "Socket", "WebSocket", "BEAM", "Phoenix Channels", "Node"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Socket.IO - Prismatic Platform"
 +++
 
 ## Definition

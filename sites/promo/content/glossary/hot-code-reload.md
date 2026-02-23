@@ -5,6 +5,17 @@ weight = 43
 category = "otp"
 description = "BEAM capability to replace running module code at runtime without stopping the system, enabling zero-downtime deployments and live debugging in production."
 related_terms = ["beam", "release", "fly-io", "supervisor", "hot-code-reload"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1495
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Hot", "Code", "Reload", "BEAM", "glossary", "otp", "Prismatic Platform", "Release"]
+tags = ["glossary", "otp", "hot-code-reload", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Hot Code Reload - Prismatic Platform"
 +++
 
 ## Definition

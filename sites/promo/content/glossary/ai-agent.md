@@ -27,6 +27,12 @@ testing_scenarios = ["agent-lifecycle-management", "perception-action-loop", "go
 keywords = ["AI agent", "autonomous agent", "intelligent agent", "software agent", "agent architecture", "agent reasoning", "goal-directed", "perception-action"]
 tags = ["agents", "ai", "autonomous", "aiad", "intelligent-systems", "elixir", "otp"]
 related_terms = ["agent", "aiad", "autonomous-agent", "llm", "agent-tier", "agent-orchestration", "multi-agent-system", "genserver", "agent-registry", "agent-pool"]
+word_count = 1524
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "AI Agent - Prismatic Platform"
 +++
 
 ## Definition

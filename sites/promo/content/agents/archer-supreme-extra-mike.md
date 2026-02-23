@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-01"
 word_count = 1180
 quality_score = 82
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["archer-supreme-extra-mike", "Supreme", "Prismatic", "Platforms", "90-application", "agents", "agent", "Prismatic Platform", "Quality", "Phase"]
+tags = ["agents", "agent", "archer-supreme-extra-mike", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "archer-supreme-extra-mike - Prismatic Platform"
 +++
 
 ## Executive Summary

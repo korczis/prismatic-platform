@@ -5,6 +5,17 @@ weight = 56
 category = "intelligence"
 description = "Evidence-based knowledge about threats enabling informed defensive decisions"
 related_terms = ["threat-intelligence", "osint", "vulnerability-assessment", "easm", "red-team"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1370
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Cyber", "Threat", "Intelligence", "Evidence-based", "glossary", "Prismatic Platform", "IOCs", "TTPs", "Medium"]
+tags = ["glossary", "intelligence", "cyber-threat-intelligence", "prismatic"]
+quality_score = 72
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Cyber Threat Intelligence - Prismatic Platform"
 +++
 
 ## Definition and Overview

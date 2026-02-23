@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "lowfruit-finder"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1240
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["find-lowfruit", "Identify", "commands", "Documentation", "Prismatic Platform", "Findings", "NABLA", "Scanner", "Code Quality"]
+tags = ["commands", "documentation", "find-lowfruit", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/find-lowfruit - Prismatic Platform"
 +++
 
 ## Overview

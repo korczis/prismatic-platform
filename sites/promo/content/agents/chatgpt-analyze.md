@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-14"
 word_count = 400
 quality_score = 62
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["chatgpt-analyze", "Level", "Strategic", "Autonomy", "Created", "2025-12-21", "AIAD", "agents", "agent", "Prismatic Platform"]
+tags = ["agents", "agent", "chatgpt-analyze", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "chatgpt-analyze - Prismatic Platform"
 +++
 
 ## Overview

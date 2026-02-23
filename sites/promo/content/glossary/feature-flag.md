@@ -18,6 +18,16 @@ lifecycle_stages = ["Created", "Testing", "Rolling out", "Fully released", "Clea
 cleanup_policy = "Remove within 1-2 sprints after full rollout"
 enforcement_level = "Test both paths mandatory"
 date_created = "2026-02-22"
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1533
+date_modified = "2026-02-23"
+keywords = ["Feature", "Flag", "Runtime", "ElixirOTP", "glossary", "architecture", "Prismatic Platform", "GenServer"]
+tags = ["glossary", "architecture", "feature-flag", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Feature Flag - Prismatic Platform"
 +++
 
 ## Definition and Overview

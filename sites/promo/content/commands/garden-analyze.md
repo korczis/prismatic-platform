@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "garden-analyzer"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1285
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["garden-analyze", "Deep", "commands", "Infrastructure", "Prismatic Platform", "GARDEN", "Analysis", "TypeScript"]
+tags = ["commands", "infrastructure", "garden-analyze", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/garden-analyze - Prismatic Platform"
 +++
 
 ## Overview

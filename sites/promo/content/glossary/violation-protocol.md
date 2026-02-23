@@ -20,6 +20,11 @@ platforms = ["elixir", "phoenix", "prismatic"]
 use_cases = ["quality-enforcement", "violation-detection", "audit-compliance", "pre-commit-validation", "ci-pipeline-gating"]
 prerequisites = ["nm-nd", "quality-gates", "pre-commit-hooks"]
 key_takeaway = "The Violation Protocol transforms quality enforcement from an informal process into a formal state machine with four deterministic escalation levels, ensuring every deviation receives a proportional, auditable response."
+word_count = 2226
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Violation Protocol - Prismatic Platform"
 +++
 
 ## Definition & Overview

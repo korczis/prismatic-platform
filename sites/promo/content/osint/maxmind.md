@@ -10,6 +10,17 @@ has_api = true
 url = "https://maxmind.com"
 rate_limit = "Plan-dependent, database downloads available"
 capabilities = ["IP Geolocation", "ASN Lookup", "Anonymous IP Detection", "Risk Scoring", "Connection Type", "Domain Resolution"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1410
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["MaxMind", "GeoIP", "GeoIP2", "osint", "global", "Prismatic Platform", "MMDB", "Weekly"]
+tags = ["osint", "global", "maxmind-geoip", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "MaxMind GeoIP - Prismatic Platform"
 +++
 
 ## Overview

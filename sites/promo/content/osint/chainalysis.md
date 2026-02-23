@@ -10,6 +10,17 @@ has_api = true
 url = "https://www.chainalysis.com"
 rate_limit = "Contract-dependent, typically 100 req/min"
 capabilities = ["Transaction Screening", "Address Risk Scoring", "Cluster Analysis", "Flow Visualization", "Sanctions Compliance", "DeFi Monitoring", "Cross-Chain Tracing", "Real-Time Alerts"]
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1753
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Chainalysis", "Enterprise", "osint", "global", "Prismatic Platform", "High", "VASP", "OFAC"]
+tags = ["osint", "global", "chainalysis", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Chainalysis - Prismatic Platform"
 +++
 
 ## Overview

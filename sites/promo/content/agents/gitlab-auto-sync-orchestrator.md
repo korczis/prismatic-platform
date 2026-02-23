@@ -17,6 +17,13 @@ word_count = 1920
 quality_score = 92
 keywords = ["gitlab", "synchronization", "lean4", "bidirectional-sync", "event-driven", "formal-verification"]
 tags = ["prismatic", "agent", "gitlab", "synchronization", "lean4"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "GitLab Auto-Sync Orchestrator - Prismatic Platform"
 +++
 
 ## Overview

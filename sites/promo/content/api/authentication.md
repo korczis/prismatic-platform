@@ -10,6 +10,17 @@ status = "stable"
 auth_required = false
 glossary_terms = ["aiad", "no-mercy", "trinity-gate", "color-teams"]
 technologies = ["elixir", "phoenix", "openapi"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 745
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Authentication", "Authorization", "Bearer", "api", "infrastructure", "Prismatic Platform", "Token", "Read", "Description", "Tokens"]
+tags = ["api", "infrastructure", "authentication--authorization", "prismatic"]
+quality_score = 70
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/api.png"
+image_alt = "Authentication & Authorization - Prismatic Platform"
 +++
 
 ## Overview

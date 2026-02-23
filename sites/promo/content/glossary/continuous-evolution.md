@@ -26,6 +26,12 @@ testing_scenarios = ["fitness evaluation accuracy", "generation transition valid
 keywords = ["evolution", "autoevolve", "generation", "fitness", "autonomous", "self-improving", "quality DNA", "SEADF", "adaptive system"]
 tags = ["glossary", "core", "evolution", "autonomous", "quality", "platform-philosophy"]
 related_terms = ["autoevolve", "autonomous-evolution", "generation", "fitness-score", "seadf", "automated-self-improvement", "quality-dna", "quality-floor-guardian", "autoheal", "generation-evolution"]
+word_count = 1728
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Continuous Evolution - Prismatic Platform"
 +++
 
 ## Definition

@@ -9,6 +9,17 @@ duration = "60 min"
 prerequisites = ["agent-orchestration", "nabla-infinity-guide", "quality-standards"]
 glossary_terms = ["aiad", "quality-dna", "seadf", "cascade", "nabla-infinity", "trinity-gate"]
 technologies = ["elixir", "otp"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 924
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Self-Evolving", "Agent", "Ecosystems", "Understanding", "Darwinian", "academy", "advanced", "Prismatic Platform", "Quality DNA", "Fitness"]
+tags = ["academy", "advanced", "self-evolving-agent-ecosystems", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "capabilities", "technologies"]
+image = "/images/sections/academy.png"
+image_alt = "Self-Evolving Agent Ecosystems - Prismatic Platform"
 +++
 
 ## Overview

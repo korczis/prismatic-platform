@@ -20,6 +20,14 @@ date_updated = "2026-02-22"
 version = "2.0.0"
 license = "GHL"
 author = "Tomáš Korcak"
+reading_time = "10 min"
+word_count = 1949
+date_modified = "2026-02-23"
+keywords = ["Structured", "Logging", "glossary", "quality", "Prismatic Platform", "Logger", "Elixir"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Structured Logging - Prismatic Platform"
 +++
 
 ## Definition

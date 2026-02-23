@@ -12,6 +12,14 @@ status = "active"
 reading_time = "9 min"
 keywords = ["Phoenix Framework Elixir", "LiveView real-time UI", "Phoenix channels WebSocket", "compiled route dispatch", "Bandit HTTP server", "HEEx template engine", "Phoenix PubSub system", "server-rendered web framework"]
 tags = ["phoenix", "web-framework", "liveview", "elixir"]
+author = "Tomas Korcak (korczis)"
+word_count = 1179
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "Phoenix Framework - Prismatic Platform"
 +++
 
 ## Overview

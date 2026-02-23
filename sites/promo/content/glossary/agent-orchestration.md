@@ -27,6 +27,12 @@ testing_scenarios = ["parallel-agent-coordination", "failure-recovery-orchestrat
 keywords = ["agent orchestration", "multi-agent coordination", "agent scheduling", "task distribution", "agent communication", "workflow orchestration", "agent pipeline", "agent supervision"]
 tags = ["agents", "orchestration", "aiad", "multi-agent", "coordination", "otp", "supervision"]
 related_terms = ["orchestration", "aiad", "agent-registry", "multi-agent-system", "archer-supreme", "agent-tier", "supervision-tree", "genserver", "agent", "agent-pool"]
+word_count = 1459
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Agent Orchestration - Prismatic Platform"
 +++
 
 ## Definition

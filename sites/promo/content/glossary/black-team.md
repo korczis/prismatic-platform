@@ -5,6 +5,17 @@ weight = 24
 category = "security"
 description = "Maximum isolation theoretical threat modeling team producing abstract models only"
 related_terms = ["color-teams", "gray-team", "red-team", "blue-team", "purple-team", "white-team", "nabla-infinity", "trinity-gate", "epistemic-pipeline", "formal-verification", "lean4", "agent-tier", "agent-registry", "consciousness-traits"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1662
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Black", "Team", "Maximum", "glossary", "security", "Prismatic Platform", "Black Team"]
+tags = ["glossary", "security", "black-team", "prismatic"]
+quality_score = 87
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Black Team - Prismatic Platform"
 +++
 
 ## Definition

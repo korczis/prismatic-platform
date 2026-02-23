@@ -27,6 +27,12 @@ testing_scenarios = ["process spawn throughput", "scheduler utilization balance"
 keywords = ["virtual machine", "BEAM", "Erlang VM", "JVM", "process scheduling", "preemptive scheduling", "hot code loading", "garbage collection", "fault tolerance", "bytecode"]
 related_terms = ["beam-vm", "beam", "supervision-tree", "supervisor", "actor-model", "concurrency", "fault-tolerance", "process-isolation", "otp", "erlang", "elixir", "backpressure"]
 learning_outcomes = ["Understand how the BEAM VM achieves soft real-time guarantees through preemptive scheduling", "Compare process-level and thread-level concurrency models", "Analyze BEAM scheduler utilization and process memory with observer tools", "Explain how per-process garbage collection eliminates stop-the-world pauses", "Evaluate trade-offs between BEAM, JVM, and V8 for different workload types"]
+word_count = 1719
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Virtual Machine - Prismatic Platform"
 +++
 
 ## Definition

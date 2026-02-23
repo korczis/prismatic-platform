@@ -9,6 +9,17 @@ authority = "L3"
 agent = "performance-specialist"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1056
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["optimize", "Performance", "commands", "Development", "Prismatic Platform", "Phase", "PrismaticPerformance", "Profiler"]
+tags = ["commands", "development", "optimize", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/optimize - Prismatic Platform"
 +++
 
 ## Overview

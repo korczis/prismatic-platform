@@ -26,6 +26,16 @@ scalability = "high"
 graphql_features = ["queries", "mutations", "subscriptions", "schema-introspection", "type-system"]
 performance_considerations = ["n-plus-one", "dataloader", "query-complexity", "caching"]
 security_aspects = ["query-depth-limiting", "rate-limiting", "field-level-auth", "introspection-control"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1188
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+tags = ["glossary", "api", "graphql", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "GraphQL - Prismatic Platform"
 +++
 
 ## Definition

@@ -28,6 +28,11 @@ keywords = ["bias detection", "cognitive bias", "algorithmic bias", "epistemic b
 tags = ["quality", "epistemic-security", "bias", "fairness", "nabla", "adversarial-testing", "intelligence-analysis", "advanced"]
 related_terms = ["nabla-infinity", "signal-plurality", "contradiction-preservation", "epistemic-reasoning", "adversarial-testing", "evidence", "confidence-scoring", "cherry-picking", "quality-assurance", "red-team"]
 date_created = "2026-02-22"
+word_count = 1596
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Bias Detection - Prismatic Platform"
 +++
 
 ## Definition

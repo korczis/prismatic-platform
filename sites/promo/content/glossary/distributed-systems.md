@@ -26,6 +26,12 @@ testing_scenarios = ["node-partitioning", "split-brain-recovery", "state-converg
 keywords = ["distributed systems", "BEAM distribution", "Horde", "distributed registry", "cluster", "node", "partition tolerance", "message passing", "fault tolerance", "CAP theorem", "consensus", "CRDTs"]
 tags = ["glossary", "architecture", "distributed", "beam", "cluster", "fault-tolerance", "scalability", "OTP"]
 related_terms = ["distributed-system", "beam-vm", "beam", "cluster", "eventual-consistency", "cap-theorem", "consensus-algorithm", "process-isolation", "supervision-tree", "circuit-breaker"]
+word_count = 1746
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Distributed Systems - Prismatic Platform"
 +++
 
 ## Definition

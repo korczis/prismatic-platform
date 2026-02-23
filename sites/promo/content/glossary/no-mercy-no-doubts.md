@@ -12,6 +12,13 @@ reading_time = "8 min"
 word_count = 2200
 difficulty = "intermediate"
 related_terms = ["no-mercy", "no-doubts", "nm-nd", "violation-protocol", "clean-run", "regression-test", "aiad", "archer-supreme", "confidence-threshold", "pre-commit-hooks", "session-discipline", "nabla-infinity", "trinity-gate", "quality-gates", "qdp", "zero-warning-policy"]
+date_modified = "2026-02-23"
+keywords = ["Mercy", "Doubts", "Prismatic", "Platform", "glossary", "doctrine", "Prismatic Platform", "Every"]
+tags = ["glossary", "doctrine", "no-mercy-no-doubts", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "No Mercy, No Doubts - Prismatic Platform"
 +++
 
 ## Definition

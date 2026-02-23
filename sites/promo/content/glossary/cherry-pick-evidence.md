@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["signal-plurality-violation-detection", "contradiction-burial-detection", "evidence-completeness-validation"]
 keywords = ["cherry pick evidence", "confirmation bias", "evidence selection", "NABLA violation", "anti-pattern", "epistemic integrity", "signal plurality", "contradiction preservation"]
 related_terms = ["cherry-picking", "contradiction-preservation", "signal-plurality", "nabla-infinity", "rationalize-evidence", "evidence-over-opinion", "addiction-recovery", "trinity-gate", "belief-graph", "epistemic-reasoning"]
+word_count = 1710
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Cherry Pick Evidence - Prismatic Platform"
 +++
 
 ## Definition

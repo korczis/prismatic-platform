@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-16"
 word_count = 2100
 quality_score = 82
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Mycelial", "Healer", "Specialist", "Network", "agents", "agent", "Prismatic Platform", "Strategic Command", "MERCY"]
+tags = ["agents", "agent", "mycelial-healer-specialist", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "Mycelial Healer Specialist - Prismatic Platform"
 +++
 
 ## Overview

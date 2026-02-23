@@ -35,6 +35,10 @@ code_examples = true
 version_introduced = "0.1.0"
 stability_level = "stable"
 keywords = ["architecture", "system design", "umbrella", "OTP", "supervision", "modular", "scalable", "fault-tolerant", "Elixir", "Phoenix"]
+word_count = 3296
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Architecture - Prismatic Platform"
 +++
 
 ## Overview

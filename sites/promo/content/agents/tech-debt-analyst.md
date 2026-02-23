@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 2100
 quality_score = 83
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["tech-debt-analyst", "Specialized", "agents", "agent", "Prismatic Platform", "The Tech", "Debt Analyst", "High"]
+tags = ["agents", "agent", "tech-debt-analyst", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "tech-debt-analyst - Prismatic Platform"
 +++
 
 ## Overview

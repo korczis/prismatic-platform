@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "trinity-specialist"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1054
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["trinity", "commands", "Formal Verification", "Prismatic Platform", "Gate", "Show", "Steel", "Diamond"]
+tags = ["commands", "formal-verification", "trinity", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/trinity - Prismatic Platform"
 +++
 
 ## Overview

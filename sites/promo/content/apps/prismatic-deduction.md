@@ -8,6 +8,17 @@ description = "Logical deduction engine for automated reasoning and inference"
 category = "Intelligence"
 files = "140"
 status = "Development"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1059
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Deduction", "Logical", "apps", "Intelligence", "Prismatic Platform", "PrismaticDeduction", "Prolog", "Backward"]
+tags = ["apps", "intelligence", "prismatic-deduction", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Deduction - Prismatic Platform"
 +++
 
 ## Overview

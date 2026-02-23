@@ -10,6 +10,17 @@ has_api = true
 url = "https://emailrep.io"
 rate_limit = "No published limit (free), custom (enterprise)"
 capabilities = ["Email Reputation Scoring", "Breach Detection", "Social Profile Discovery", "Domain Analysis", "Disposable Email Detection", "Email Age Estimation", "Fraud Risk Assessment", "Dark Web Presence"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1056
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["EmailRep", "Email", "osint", "global", "Prismatic Platform", "Compliant"]
+tags = ["osint", "global", "emailrep", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "EmailRep - Prismatic Platform"
 +++
 
 ## Overview

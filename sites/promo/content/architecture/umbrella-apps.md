@@ -13,6 +13,14 @@ reading_time = "14 min"
 difficulty = "intermediate"
 tags = ["umbrella", "monorepo", "modularity", "elixir", "otp-applications", "dependency-management"]
 related_articles = ["supervision-trees", "telemetry", "event-sourcing", "storage-adapters", "pubsub"]
+author = "Tomas Korcak (korczis)"
+word_count = 1207
+date_modified = "2026-02-23"
+keywords = ["Umbrella", "Architecture", "modular", "applications", "single", "coordinated", "monorepo", "Prismatic Platform"]
+quality_score = 80
+see_also = ["capabilities", "technologies", "glossary"]
+image = "/images/sections/architecture.png"
+image_alt = "Umbrella Architecture - Prismatic Platform"
 +++
 
 ## Overview

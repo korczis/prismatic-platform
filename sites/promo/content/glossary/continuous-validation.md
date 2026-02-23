@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["pre-commit quality gate enforcement", "compilation warning detection", "typespec coverage verification", "runtime property validation", "production telemetry monitoring"]
 keywords = ["continuous validation", "quality gates", "pre-commit hooks", "static analysis", "property-based testing", "regression testing", "dialyzer", "credo", "CI/CD", "shift-left"]
 related_terms = ["quality-gate", "quality-gates", "testing", "ci-cd", "static-analysis", "credo", "dialyzer", "pre-commit-hooks", "regression-testing", "code-quality"]
+word_count = 1359
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Continuous Validation - Prismatic Platform"
 +++
 
 ## Definition

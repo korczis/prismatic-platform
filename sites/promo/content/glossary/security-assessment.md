@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["asset discovery validation", "rating calculation accuracy", "compliance mapping completeness", "false positive rate measurement"]
 keywords = ["security assessment", "vulnerability scanning", "compliance audit", "risk evaluation", "attack surface", "security posture", "EASM", "security rating"]
 related_terms = ["security-rating", "vulnerability-assessment", "attack-surface", "easm", "penetration-testing", "compliance-framework", "security-audit", "audit-trail", "security-operations", "no-mercy-no-doubts"]
+word_count = 1886
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Security Assessment - Prismatic Platform"
 +++
 
 ## Definition

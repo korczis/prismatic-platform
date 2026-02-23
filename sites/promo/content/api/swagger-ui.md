@@ -10,6 +10,17 @@ status = "stable"
 auth_required = false
 glossary_terms = ["aiad", "quality-dna", "easm"]
 technologies = ["elixir", "phoenix", "openapi"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 812
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Interactive", "API", "Explorer", "Swagger", "Prismatic", "infrastructure", "Prismatic Platform", "OpenAPI"]
+tags = ["api", "infrastructure", "interactive-api-explorer", "prismatic"]
+quality_score = 80
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/api.png"
+image_alt = "Interactive API Explorer - Prismatic Platform"
 +++
 
 ## Overview

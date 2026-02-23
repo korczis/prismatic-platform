@@ -27,6 +27,12 @@ testing_scenarios = ["inference-latency-benchmark", "model-accuracy-validation",
 keywords = ["AI inference", "model inference", "prediction", "forward pass", "model serving", "inference optimization", "real-time inference", "batch inference"]
 tags = ["ai", "inference", "machine-learning", "llm", "ollama", "model-serving", "prediction"]
 related_terms = ["llm", "ollama", "embedding", "fine-tuning", "ai-model", "ai-agent", "artificial-intelligence", "genserver", "telemetry", "circuit-breaker"]
+word_count = 1512
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "AI Inference - Prismatic Platform"
 +++
 
 ## Definition

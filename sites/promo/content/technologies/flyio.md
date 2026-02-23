@@ -10,6 +10,16 @@ icon = "flyio"
 color = "purple"
 status = "active"
 reading_time = "8 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1011
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Flyio", "Global", "Elixir-native", "technologies", "infrastructure", "Prismatic Platform", "BEAM", "Pass"]
+tags = ["technologies", "infrastructure", "flyio", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "Fly.io - Prismatic Platform"
 +++
 
 ## Overview

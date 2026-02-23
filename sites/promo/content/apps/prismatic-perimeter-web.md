@@ -8,6 +8,17 @@ description = "LiveView dashboard for EASM - security ratings, asset inventory, 
 category = "Security"
 files = "280"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1181
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Perimeter", "Web", "LiveView", "EASM", "apps", "Security", "Prismatic Platform", "PrismaticPerimeterWeb", "Compliance"]
+tags = ["apps", "security", "prismatic-perimeter-web", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Perimeter Web - Prismatic Platform"
 +++
 
 ## Overview

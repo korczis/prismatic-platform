@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["degradation detection", "false positive filtering", "cascading failure diagnosis", "recovery verification"]
 keywords = ["diagnostics", "health", "monitoring", "anomaly", "root-cause", "autoheal", "observability", "telemetry", "degradation"]
 related_terms = ["autoheal", "health-monitoring", "system-monitoring", "observability", "telemetry", "quality-floor-guardian", "circuit-breaker", "self-healing", "quality-gate", "distributed-tracing"]
+word_count = 1720
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Automated Diagnostics - Prismatic Platform"
 +++
 
 ## Definition

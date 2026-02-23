@@ -5,6 +5,17 @@ weight = 12
 category = "technology"
 description = "Language feature matching data structures against patterns for destructuring and control flow"
 related_terms = ["pipe-operator", "pure-function", "immutability", "behaviour", "ecto", "pattern-matching"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 803
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Pattern", "Matching", "Language", "glossary", "technology", "Prismatic Platform", "Elixir", "Ecto", "Multi"]
+tags = ["glossary", "technology", "pattern-matching", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Pattern Matching - Prismatic Platform"
 +++
 
 ## Definition

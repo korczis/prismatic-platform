@@ -35,6 +35,10 @@ code_examples = true
 version_introduced = "0.1.0"
 stability_level = "stable"
 keywords = ["ACID", "transactions", "atomicity", "consistency", "isolation", "durability", "database", "PostgreSQL", "Ecto", "data integrity"]
+word_count = 1453
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "ACID Transactions - Prismatic Platform"
 +++
 
 ## Overview

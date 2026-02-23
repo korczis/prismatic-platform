@@ -10,6 +10,17 @@ has_api = true
 url = "https://www.spamhaus.org"
 rate_limit = "DNSBL: 300k queries/day (free); Data Query Service: plan-dependent"
 capabilities = ["IP Blocklists (SBL/XBL/PBL)", "Domain Blocklists (DBL)", "Botnet C2 Detection", "Malware Distribution Tracking", "Exploited IP Detection", "Policy Blocklists", "Hash Blocklist (HBL)", "DROP/EDROP Lists"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1070
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Spamhaus", "Worlds", "osint", "global", "Prismatic Platform", "DROP", "List"]
+tags = ["osint", "global", "spamhaus", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Spamhaus - Prismatic Platform"
 +++
 
 ## Overview

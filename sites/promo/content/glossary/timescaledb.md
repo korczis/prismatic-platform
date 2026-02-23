@@ -5,6 +5,17 @@ weight = 12
 category = "infrastructure"
 description = "PostgreSQL extension optimized for time-series data with automatic partitioning, compression, and continuous aggregates."
 related_terms = ["postgresql", "metrics", "observability", "easm", "ecto", "timescaledb"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1234
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["TimescaleDB", "PostgreSQL", "glossary", "infrastructure", "Prismatic Platform", "Continuous"]
+tags = ["glossary", "infrastructure", "timescaledb", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "TimescaleDB - Prismatic Platform"
 +++
 
 ## Definition

@@ -9,6 +9,17 @@ duration = "65 min"
 prerequisites = ["agent-orchestration", "storage-patterns", "liveview-dashboards"]
 glossary_terms = ["easm", "aiad", "no-mercy", "nabla-infinity", "trinity-gate", "quality-dna"]
 technologies = ["elixir", "phoenix-liveview", "postgresql", "ecto"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 803
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Building", "EASM", "Features", "External", "Attack", "Surface", "Management", "academy", "advanced", "Prismatic Platform"]
+tags = ["academy", "advanced", "building-easm-features", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "capabilities", "technologies"]
+image = "/images/sections/academy.png"
+image_alt = "Building EASM Features - Prismatic Platform"
 +++
 
 ## Overview

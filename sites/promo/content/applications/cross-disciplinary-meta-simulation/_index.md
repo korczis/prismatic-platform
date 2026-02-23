@@ -15,6 +15,16 @@ featured_pages = []
 toc = true
 github_edit = true
 page_template = "applications/detail.html"
+author = "Tomas Korcak (korczis)"
+reading_time = "1 min"
+word_count = 139
+date_modified = "2026-02-23"
+keywords = ["Cross-disciplinary", "Meta-Simulation", "Prismatic", "applications", "Prismatic Platform", "Cross", "Meta", "Scenario", "Simulation"]
+tags = ["applications", "cross-disciplinary-meta-simulation", "prismatic"]
+quality_score = 15
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/applications.png"
+image_alt = "Cross-disciplinary Meta-Simulation - Prismatic Platform"
 +++
 
 # Cross-disciplinary Meta-Simulation

@@ -6,6 +6,17 @@ weight = 204
 category = "epistemic"
 description = "Formal logical system distinguishing necessity from possibility, used in Trinity Gate's third verification layer."
 related_terms = ["trinity-gate", "formal-verification", "lean4", "qeve", "nabla-infinity", "belief-graph", "confidence-scoring", "epistemic-robustness", "white-team"]
+author = "Tomas Korcak (korczis)"
+reading_time = "11 min"
+word_count = 2181
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Modal", "Logic", "Formal", "Trinity", "Gates", "glossary", "epistemic", "Prismatic Platform", "Trinity Gate"]
+tags = ["glossary", "epistemic", "modal-logic", "prismatic"]
+quality_score = 87
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Modal Logic - Prismatic Platform"
 +++
 
 ## Definition

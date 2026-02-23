@@ -26,6 +26,12 @@ testing_scenarios = ["insight validation against metrics", "pattern detection ac
 keywords = ["architectural insight", "system analysis", "pattern recognition", "trade-off analysis", "quality attributes", "emergent behavior", "technical debt", "architecture evolution"]
 tags = ["glossary", "architecture", "analysis", "advanced"]
 related_terms = ["architectural-pattern", "software-architecture", "system-analysis", "architectural-thinking", "architectural-decision", "domain-driven-design", "system-design-principle", "bounded-context"]
+word_count = 1709
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Architectural Insights - Prismatic Platform"
 +++
 
 ## Definition

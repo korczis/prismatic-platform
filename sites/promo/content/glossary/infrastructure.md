@@ -18,6 +18,11 @@ related_terms = ["docker", "fly-io", "ci-cd", "monitoring", "observability", "co
 aliases = ["infra", "platform-infrastructure", "system-infrastructure"]
 prerequisites = ["architecture", "deployment", "docker"]
 see_also = ["containerization", "ci-cd", "monitoring", "observability"]
+word_count = 1789
+date_modified = "2026-02-23"
+keywords = ["Infrastructure", "Comprehensive", "Prismatic", "Platform", "glossary", "architecture", "Prismatic Platform", "BEAM", "Elixir"]
+image = "/images/sections/glossary.png"
+image_alt = "Infrastructure - Prismatic Platform"
 +++
 
 ## Definition

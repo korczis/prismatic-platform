@@ -17,6 +17,13 @@ word_count = 1850
 quality_score = 92
 keywords = ["financial forensics", "forensic accounting", "Benford's law", "ratio analysis", "anomaly detection", "czech accounting standards"]
 tags = ["prismatic", "agent", "intelligence", "czech-domain", "financial-forensics"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "czech-financial-forensics-expert - Prismatic Platform"
 +++
 
 ## Overview

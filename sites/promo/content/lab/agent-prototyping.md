@@ -9,6 +9,17 @@ difficulty = "intermediate"
 glossary_terms = ["aiad", "quality-dna", "no-mercy", "no-doubts", "genserver", "agent", "agent-registry", "supervision-tree", "ets-table", "fitness-score", "quality-gates", "typespec", "dialyzer"]
 related_lab = ["multi-agent-coordination", "quality-evolution", "session-lifecycle"]
 technologies = ["elixir", "otp", "ets", "genserver"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 973
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Autonomous", "Agent", "Prototyping", "Framework", "Testing", "AIAD", "lab", "agent systems", "Prismatic Platform", "GenServer"]
+tags = ["lab", "agent-systems", "autonomous-agent-prototyping-framework", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "capabilities", "agents"]
+image = "/images/sections/lab.png"
+image_alt = "Autonomous Agent Prototyping Framework - Prismatic Platform"
 +++
 
 ## Hypothesis

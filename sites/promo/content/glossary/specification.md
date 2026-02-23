@@ -17,6 +17,11 @@ see_also = ["typespec", "behaviour", "openapi-spec", "property-based-testing"]
 key_takeaway = "Specifications transform software from a collection of code into a verifiable system with mechanical guarantees -- typespecs, behaviours, OpenAPI schemas, and formal properties collectively ensure that implementations match intentions"
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
+word_count = 1535
+date_modified = "2026-02-23"
+keywords = ["Specification", "Prismatic", "Platforms", "glossary", "architecture", "Prismatic Platform", "Specifications", "Elixir", "OpenAPI"]
+image = "/images/sections/glossary.png"
+image_alt = "Specification - Prismatic Platform"
 +++
 
 ## Definition

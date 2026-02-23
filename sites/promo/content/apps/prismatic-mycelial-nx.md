@@ -8,6 +8,17 @@ description = "Nx-powered numerical computing for ML inference and tensor operat
 category = "AI"
 files = "95"
 status = "Development"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 851
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Mycelial", "Nx-powered", "apps", "Prismatic Platform", "PrismaticMycelialNx", "Pipeline", "GenStage", "Contract"]
+tags = ["apps", "ai", "prismatic-mycelial-nx", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Mycelial Nx - Prismatic Platform"
 +++
 
 ## Overview

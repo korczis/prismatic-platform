@@ -13,6 +13,17 @@ has_api = true
 url = "https://smlouvy.gov.cz"
 rate_limit = "No official limit, recommended 1 req/sec"
 capabilities = ["Contract Search", "Counterparty Lookup", "Contract Value Analysis", "Public Spending Tracking", "ICO Cross-Reference", "Full-Text Search"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1349
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Registr", "smluv", "Czech", "Contract", "Registry", "50000", "osint", "Prismatic Platform", "Complete", "Description"]
+tags = ["osint", "czech", "registr-smluv", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Registr smluv - Prismatic Platform"
 +++
 
 ## Overview

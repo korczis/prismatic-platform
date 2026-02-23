@@ -27,6 +27,12 @@ testing_scenarios = ["sandbox-isolation-verification", "challenge-difficulty-cal
 keywords = ["CTF", "capture the flag", "cybersecurity", "security challenges", "penetration testing", "red team", "blue team", "adversarial testing", "exploitation", "forensics"]
 tags = ["glossary", "security", "ctf", "adversarial-testing", "red-team", "color-teams"]
 related_terms = ["red-team", "blue-team", "purple-team", "penetration-testing", "adversarial-testing", "adversarial-simulation", "sandbox", "vulnerability-assessment", "security-verification", "color-teams"]
+word_count = 1658
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Capture The Flag (CTF) - Prismatic Platform"
 +++
 
 ## Definition

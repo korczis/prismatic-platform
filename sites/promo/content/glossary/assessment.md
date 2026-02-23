@@ -26,6 +26,12 @@ testing_scenarios = ["assessment-scoring-accuracy", "compliance-gap-detection", 
 keywords = ["assessment", "evaluation", "quality assessment", "security assessment", "compliance assessment", "risk assessment", "scoring", "audit"]
 tags = ["glossary", "core", "quality", "security", "compliance", "assessment", "risk"]
 related_terms = ["compliance-framework", "quality-gates", "risk-score", "due-diligence", "vulnerability-assessment", "easm", "security-rating", "audit-trail"]
+word_count = 1865
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Assessment - Prismatic Platform"
 +++
 
 ## Definition

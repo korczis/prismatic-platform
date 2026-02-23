@@ -26,6 +26,12 @@ testing_scenarios = ["doc-code-sync-verification", "spec-implementation-alignmen
 keywords = ["code-as-truth", "single-source-of-truth", "documentation-drift", "specification", "codebase", "source-of-truth", "living-documentation"]
 tags = ["glossary", "philosophy", "documentation", "quality"]
 related_terms = ["code-quality", "documentation", "specification", "code-as-hypothesis", "credo", "typespec", "clean-run", "static-analysis", "formal-verification", "no-mercy-no-doubts", "refactoring", "technical-debt"]
+word_count = 1826
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Code as Truth - Prismatic Platform"
 +++
 
 ## Definition

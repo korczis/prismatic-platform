@@ -23,6 +23,16 @@ anti_pattern_risk = "magic-macros"
 enforcement = "no-magic-macros-policy"
 related_apps = ["prismatic_storage_core", "prismatic_telemetry", "prismatic_safety"]
 see_also = ["protocol", "behaviour", "genserver", "beam", "mix", "elixir", "pattern-matching", "pipe-operator"]
+author = "Tomas Korcak (korczis)"
+reading_time = "10 min"
+word_count = 2074
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Macro", "Elixir", "glossary", "technology", "Prismatic Platform"]
+tags = ["glossary", "technology", "macro", "prismatic"]
+quality_score = 90
+image = "/images/sections/glossary.png"
+image_alt = "Macro - Prismatic Platform"
 +++
 
 ## Definition

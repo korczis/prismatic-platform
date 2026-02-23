@@ -5,6 +5,17 @@ weight = 67
 category = "architecture"
 description = "Optimized codebase exploration using git ls-tree (~100x faster than find)"
 related_terms = ["mix-task", "quality-gates", "session-discipline", "aiad", "gitlab-ci", "agent-registry"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 937
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Git", "Trees", "Optimized", "100x", "glossary", "architecture", "Prismatic Platform", "Git Trees", "Elixir"]
+tags = ["glossary", "architecture", "git-trees", "prismatic"]
+quality_score = 72
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Git Trees - Prismatic Platform"
 +++
 
 ## Definition and Overview

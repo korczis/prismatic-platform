@@ -21,6 +21,16 @@ hex_package = "plug"
 first_introduced = "Gen 1"
 last_updated = "2026-02-22"
 tags = ["plug", "middleware", "pipeline", "phoenix", "http", "conn", "request-processing", "composable"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1289
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Plug", "Composable", "Phoenix", "glossary", "architecture", "Prismatic Platform", "HTTP", "Module"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Plug - Prismatic Platform"
 +++
 
 ## Definition

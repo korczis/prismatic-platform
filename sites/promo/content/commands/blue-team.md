@@ -9,6 +9,17 @@ authority = "L3"
 agent = "blue-commander"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1215
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["blue-team", "Blue", "commands", "Color Teams", "Prismatic Platform", "The Blue", "Team", "Red Team"]
+tags = ["commands", "color-teams", "blue-team", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/blue-team - Prismatic Platform"
 +++
 
 ## Overview

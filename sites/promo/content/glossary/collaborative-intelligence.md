@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["multi-agent synthesis validation", "color team closure verification", "signal aggregation accuracy", "contradiction preservation testing"]
 keywords = ["collaborative intelligence", "multi-agent intelligence", "color teams", "purple team", "synthesis", "orchestration", "emergent intelligence", "coordinated action"]
 related_terms = ["collective-intelligence", "multi-agent-system", "purple-team", "orchestration", "intelligence-fusion", "color-teams", "agent-orchestration", "signal-plurality"]
+word_count = 1564
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Collaborative Intelligence - Prismatic Platform"
 +++
 
 ## Definition

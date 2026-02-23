@@ -9,6 +9,17 @@ authority = "L3"
 agent = "focus-coordinator"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1218
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["focus", "Strategic", "commands", "Architecture", "Prismatic Platform", "GitLab"]
+tags = ["commands", "architecture", "focus", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/focus - Prismatic Platform"
 +++
 
 ## Overview

@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 2000
 quality_score = 85
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Biometric", "Verification", "Specialist", "Domain", "agents", "agent", "Prismatic Platform", "Privacy", "Biometric Verification"]
+tags = ["agents", "agent", "biometric-verification-specialist", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "Biometric Verification Specialist - Prismatic Platform"
 +++
 
 ## Overview

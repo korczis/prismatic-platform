@@ -10,6 +10,17 @@ has_api = true
 url = "https://www.ctu.cz"
 rate_limit = "Public databases available"
 capabilities = ["Operator Registry", "Spectrum License Search", "Numbering Plan Lookup", "Authorization Verification", "Penalty Records", "Market Analysis Data"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1372
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["CTU", "Czech", "Telecommunication", "Office", "osint", "Prismatic Platform", "Czech Republic"]
+tags = ["osint", "czech", "ctu", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "CTU - Prismatic Platform"
 +++
 
 ## Overview

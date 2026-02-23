@@ -15,6 +15,15 @@ content_version = "1.0.0"
 last_enhanced = "2026-02-01"
 word_count = 138
 quality_score = 31
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["societies-quality-feedback-coordinator", "quality", "connects", "domains", "agents", "agent", "Prismatic Platform", "High", "Medium", "Critical"]
+tags = ["agents", "agent", "societies-quality-feedback-coordinator", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "societies-quality-feedback-coordinator - Prismatic Platform"
 +++
 
 ## Overview

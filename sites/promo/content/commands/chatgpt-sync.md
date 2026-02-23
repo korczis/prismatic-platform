@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "chatgpt-bridge"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 954
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["chatgpt-sync", "Synchronize", "Claude", "ChatGPT", "commands", "Development", "Prismatic Platform", "GitLab", "Sync", "Mode"]
+tags = ["commands", "development", "chatgpt-sync", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/chatgpt-sync - Prismatic Platform"
 +++
 
 ## Overview

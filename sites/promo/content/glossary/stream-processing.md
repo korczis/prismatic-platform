@@ -20,6 +20,15 @@ paradigm = "event-driven"
 key_libraries = ["Broadway", "GenStage", "Flow"]
 delivery_guarantees = ["at-most-once", "at-least-once", "exactly-once"]
 estimated_reading_time = "14 minutes"
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1737
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Stream Processing - Prismatic Platform"
 +++
 
 ## Definition and Overview

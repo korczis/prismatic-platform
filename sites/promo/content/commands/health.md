@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "health-check-agent"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1244
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["health", "System", "commands", "Operations", "Prismatic Platform", "Check", "Performance"]
+tags = ["commands", "operations", "health", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/health - Prismatic Platform"
 +++
 
 ## Overview

@@ -17,6 +17,13 @@ word_count = 1650
 quality_score = 92
 keywords = ["test coverage", "baseline tracking", "trend analysis", "merge gating", "statistical analysis", "coverage enforcement"]
 tags = ["prismatic", "agent", "testing", "general-domain", "coverage-enforcement"]
+author = "Tomas Korcak (korczis)"
+reading_time = "3 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "Coverage Enforcement Supreme Agent - Prismatic Platform"
 +++
 
 ## Overview

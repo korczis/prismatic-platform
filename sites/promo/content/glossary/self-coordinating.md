@@ -26,6 +26,12 @@ testing_scenarios = ["multi-agent task allocation", "consensus convergence under
 keywords = ["self-coordinating", "decentralized", "multi-agent", "coordination", "consensus", "PubSub", "emergent behavior", "swarm", "autonomous"]
 tags = ["glossary", "agents", "distributed-systems", "coordination", "multi-agent", "autonomy"]
 related_terms = ["autonomous-agent", "multi-agent-system", "orchestration", "distributed-system", "cooperative-systems", "pubsub", "color-teams", "agent-orchestration", "consensus-algorithm", "collective-intelligence"]
+word_count = 2018
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Self-Coordinating - Prismatic Platform"
 +++
 
 ## Definition

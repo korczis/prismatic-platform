@@ -16,6 +16,11 @@ date_created = "2026-02-22"
 acronym = ""
 difficulty_level = "intermediate"
 importance = "high"
+word_count = 1519
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Platform Enhancements - Prismatic Platform"
 +++
 
 ## Definition

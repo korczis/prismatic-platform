@@ -13,6 +13,17 @@ has_api = true
 url = "https://threatfox.abuse.ch"
 rate_limit = "Free, rate limits apply per endpoint"
 capabilities = ["IOC Submission", "IOC Search", "Malware Family Lookup", "Tag-Based Search", "Bulk Export", "STIX/TAXII Feed"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1605
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ThreatFox", "sharing", "platform", "abusech", "crowd-sourced", "indicators", "compromise", "osint", "global", "Prismatic Platform"]
+tags = ["osint", "global", "threatfox", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "ThreatFox - Prismatic Platform"
 +++
 
 ## Overview

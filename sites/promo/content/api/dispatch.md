@@ -10,6 +10,17 @@ status = "stable"
 auth_required = true
 glossary_terms = ["aiad", "trinity-gate", "no-mercy"]
 technologies = ["elixir", "phoenix", "openapi"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 857
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Generic", "Dispatch", "Architecture", "action", "tuples", "resolve", "module", "function", "calls", "api"]
+tags = ["api", "core", "generic-dispatch-architecture", "prismatic"]
+quality_score = 80
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/api.png"
+image_alt = "Generic Dispatch Architecture - Prismatic Platform"
 +++
 
 ## Overview

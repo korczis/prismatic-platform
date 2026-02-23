@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "verification-integrity-commander"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 914
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["check", "Verification", "commands", "Quality", "Prismatic Platform", "Full", "AIAD", "Commit"]
+tags = ["commands", "quality", "check", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/check - Prismatic Platform"
 +++
 
 ## Overview

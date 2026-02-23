@@ -20,6 +20,12 @@ version = "2.0.0"
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 elixir_modules = ["PrismaticSafety.AutoHeal", "PrismaticSupervisor", "PrismaticSupervisor.DomainSupervisor", "PrismaticSupervisor.HealthMonitor"]
+word_count = 1346
+date_modified = "2026-02-23"
+keywords = ["Repair", "Mechanisms", "Prismatic", "Platform", "AutoHeal", "glossary", "core", "Prismatic Platform", "BEAM"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Repair Mechanisms - Prismatic Platform"
 +++
 
 ## Definition

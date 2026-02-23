@@ -9,6 +9,17 @@ difficulty = "intermediate"
 glossary_terms = ["sparkline", "quality-dna", "cascade", "no-mercy"]
 related_lab = ["pipeline-experimentation", "osint-pipeline", "session-lifecycle"]
 technologies = ["elixir", "otp", "ets", "postgresql", "meilisearch", "kuzudb"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 863
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Multi-Backend", "Storage", "Performance", "Benchmarking", "PostgreSQL", "Meilisearch", "KuzuDB", "lab", "data infrastructure", "Prismatic Platform"]
+tags = ["lab", "data-infrastructure", "multi-backend-storage-performance", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "capabilities", "agents"]
+image = "/images/sections/lab.png"
+image_alt = "Multi-Backend Storage Performance - Prismatic Platform"
 +++
 
 ## Hypothesis

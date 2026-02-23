@@ -5,6 +5,17 @@ weight = 16
 category = "architecture"
 description = "OTP philosophy where processes are allowed to fail and supervisors handle recovery"
 related_terms = ["fault-tolerance", "supervisor", "process-isolation", "otp", "beam", "self-healing", "circuit-breaker", "dynamic-supervisor", "agent", "genserver"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1525
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Let", "Crash", "philosophy", "processes", "allowed", "supervisors", "handle", "recovery", "glossary", "architecture"]
+tags = ["glossary", "architecture", "let-it-crash", "prismatic"]
+quality_score = 87
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Let It Crash - Prismatic Platform"
 +++
 
 ## Definition

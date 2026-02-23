@@ -27,6 +27,12 @@ testing_scenarios = ["boundary-value-injection", "privilege-escalation-simulatio
 keywords = ["adversarial testing", "security testing", "penetration testing", "red teaming", "vulnerability assessment", "offensive security", "attack simulation", "threat modeling"]
 tags = ["security", "testing", "adversarial", "red-team", "vulnerability", "offensive-security"]
 related_terms = ["penetration-testing", "red-team", "vulnerability", "owasp", "attack-surface", "threat-assessment", "security-modeling", "defensive-security", "blue-team", "security-audit"]
+word_count = 1744
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Adversarial Testing - Prismatic Platform"
 +++
 
 ## Definition

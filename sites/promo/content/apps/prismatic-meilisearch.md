@@ -9,6 +9,17 @@ category = "Storage"
 files = "210"
 status = "Production"
 port = "7700"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 994
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Meilisearch", "Full-text", "apps", "Storage", "Prismatic Platform", "PrismaticStorageMeilisearch", "Prismatic Storage", "Search"]
+tags = ["apps", "storage", "prismatic-meilisearch", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Meilisearch - Prismatic Platform"
 +++
 
 ## Overview

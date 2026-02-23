@@ -10,6 +10,17 @@ has_api = true
 url = "https://urlscan.io"
 rate_limit = "100 scans/day (free), 5000/day (paid), 100 results/search (free)"
 capabilities = ["URL Scanning", "Screenshot Capture", "DOM Analysis", "Resource Tracking", "Phishing Detection", "Certificate Analysis", "Technology Detection"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1094
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["URLScan", "scanning", "service", "visual", "screenshots", "analysis", "threat", "osint", "global", "Prismatic Platform"]
+tags = ["osint", "global", "urlscan", "prismatic"]
+quality_score = 75
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "URLScan - Prismatic Platform"
 +++
 
 ## Overview

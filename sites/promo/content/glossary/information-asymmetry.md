@@ -16,6 +16,12 @@ platform_relevance = "critical"
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 aliases = ["asymmetric information", "information imbalance", "knowledge gap"]
+word_count = 2031
+date_modified = "2026-02-23"
+keywords = ["Information", "Asymmetry", "glossary", "epistemic", "Prismatic Platform", "The Prismatic", "OSINT"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Information Asymmetry - Prismatic Platform"
 +++
 
 ## Definition

@@ -9,6 +9,17 @@ authority = "DESTRUCTIVE"
 agent = "stack-conversation-manager"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1331
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["pop", "Remove", "DESTRUCTIVE", "commands", "Stack Mode", "Prismatic Platform", "Phase", "Error"]
+tags = ["commands", "stack-mode", "pop", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/pop - Prismatic Platform"
 +++
 
 ## Overview

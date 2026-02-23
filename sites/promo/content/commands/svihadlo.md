@@ -9,6 +9,17 @@ authority = "L3"
 agent = "liveview-specialist"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1096
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["svihadlo", "Ultra-fast", "5-15", "commands", "Development", "Prismatic Platform", "TailwindCSS", "Flowbite", "LiveView", "Feature"]
+tags = ["commands", "development", "svihadlo", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/svihadlo - Prismatic Platform"
 +++
 
 ## Overview

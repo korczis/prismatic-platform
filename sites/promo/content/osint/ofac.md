@@ -10,6 +10,17 @@ has_api = true
 url = "https://sanctionssearch.ofac.treas.gov"
 rate_limit = "No official limit"
 capabilities = ["SDN Search", "Entity Screening", "Fuzzy Name Matching", "Program Lookup", "Consolidated Screening", "Vessel Search", "Address Search"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1285
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["OFAC", "SDN", "List", "Treasury", "Specially", "Designated", "Nationals", "Blocked", "osint", "sanctions"]
+tags = ["osint", "sanctions", "ofac-sdn-list", "prismatic"]
+quality_score = 77
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "OFAC SDN List - Prismatic Platform"
 +++
 
 ## Overview

@@ -15,6 +15,15 @@ content_version = "3.0.0"
 last_enhanced = "2026-02-15"
 word_count = 1980
 quality_score = 85
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["GitLab", "Security", "Specialist", "Agent", "Expert", "DevSecOps", "agents", "Prismatic Platform", "SAST"]
+tags = ["agents", "agent", "gitlab-security-specialist-agent", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "GitLab Security Specialist Agent - Prismatic Platform"
 +++
 
 ## Overview

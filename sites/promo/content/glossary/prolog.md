@@ -16,6 +16,12 @@ key_takeaways = ["Prolog expresses computation as logical inference over facts a
 use_cases = ["Expert systems and diagnostic reasoning", "Natural language processing and grammar parsing", "Formal verification and theorem proving", "Knowledge graph querying and inference", "Constraint satisfaction problems"]
 prerequisites = ["formal-verification", "logical-reasoning", "pattern-matching"]
 further_reading = ["The Art of Prolog by Leon Sterling and Ehud Shapiro", "Programming in Prolog by William Clocksin and Christopher Mellish", "ISO/IEC 13211-1 Prolog Standard"]
+word_count = 2161
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Prolog - Prismatic Platform"
 +++
 
 ## Definition

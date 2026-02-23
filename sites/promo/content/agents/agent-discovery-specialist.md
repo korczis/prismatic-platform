@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 2100
 quality_score = 95
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["agent-discovery-specialist", "Specialized", "AIAD", "agents", "agent", "Prismatic Platform", "Registry", "Time"]
+tags = ["agents", "agent", "agent-discovery-specialist", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "agent-discovery-specialist - Prismatic Platform"
 +++
 
 ## Overview

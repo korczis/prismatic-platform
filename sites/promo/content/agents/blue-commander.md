@@ -15,6 +15,15 @@ content_version = "2.1.0"
 last_enhanced = "2026-02-15"
 word_count = 2200
 quality_score = 88
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["blue-commander", "Strategic", "Blue", "Team", "agents", "agent", "Prismatic Platform", "Red Team", "Commander", "The Blue"]
+tags = ["agents", "agent", "blue-commander", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "blue-commander - Prismatic Platform"
 +++
 
 ## Overview

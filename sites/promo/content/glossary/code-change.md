@@ -26,6 +26,12 @@ testing_scenarios = ["pre-commit-validation", "quality-gate-passage", "regressio
 keywords = ["code-change", "commit", "pull-request", "pre-commit", "quality-gate", "atomic-commit", "change-validation", "regression"]
 tags = ["glossary", "development", "git", "quality"]
 related_terms = ["continuous-integration", "pre-commit-hooks", "quality-gate", "regression-testing", "code-reviews", "refactoring", "technical-debt", "code-quality", "clean-run", "git-trees", "autoevolve", "no-mercy-no-doubts"]
+word_count = 1587
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Code Change - Prismatic Platform"
 +++
 
 ## Definition

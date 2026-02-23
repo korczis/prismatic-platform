@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["contribution-validation", "quality-gate-enforcement", "regression-prevention", "integration-testing", "contributor-onboarding"]
 keywords = ["community contributions", "open source contributions", "pull requests", "code review", "contributor pipeline", "quality enforcement", "contribution taxonomy"]
 related_terms = ["collective-progress", "community-engagement", "community-impact", "community-interaction", "collaborative-development", "open-source", "code-quality", "code-reviews", "quality-gates", "continuous-integration"]
+word_count = 1740
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Community Contributions - Prismatic Platform"
 +++
 
 ## Definition

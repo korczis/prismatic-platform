@@ -21,6 +21,11 @@ enforcement_level = "mandatory"
 version = "2.0.0"
 date_created = "2025-05-01"
 date_updated = "2026-02-22"
+word_count = 1723
+date_modified = "2026-02-23"
+keywords = ["Triple-Check", "Validation", "Cross-validation", "NABLA", "Infinity", "Trinity", "Gate", "glossary", "intelligence", "Prismatic Platform"]
+image = "/images/sections/glossary.png"
+image_alt = "Triple-Check Validation - Prismatic Platform"
 +++
 
 ## Definition

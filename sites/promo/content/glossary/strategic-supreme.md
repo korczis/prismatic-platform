@@ -23,6 +23,11 @@ prerequisites = ["aiad", "trinity-gate", "nm-nd"]
 implementation_status = "production"
 stability_level = "stable"
 authority_level = "L1-strategic-supreme"
+word_count = 1491
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Strategic Supreme - Prismatic Platform"
 +++
 
 ## Definition and Overview

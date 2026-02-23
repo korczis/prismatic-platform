@@ -7,6 +7,15 @@ category = "elixir"
 related_terms = ["genserver", "otp", "umbrella-application", "3nl", "agent", "beam", "cascade-pattern", "circuit-breaker", "dynamic-supervisor", "process-isolation", "self-healing", "supervisor"]
 keywords = ["OTP supervision tree pattern", "fault-tolerant process hierarchy", "Elixir supervisor strategies", "let it crash philosophy", "process restart strategies", "one-for-one supervisor", "self-healing systems OTP", "Erlang supervision design"]
 tags = ["supervision-tree", "otp", "fault-tolerance", "elixir"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 844
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+quality_score = 72
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Supervision Tree - Prismatic Platform"
 +++
 
 ## Definition and Overview

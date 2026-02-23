@@ -7,6 +7,17 @@ description = "Three Nested Levels: a hierarchical epistemic integration framewo
 category = "epistemic"
 abbreviation = "3NL"
 related_terms = ["nabla-infinity", "aiad", "epistemic-pipeline", "trinity-gate", "consciousness-traits", "signal-plurality", "contradiction-preservation", "provenance-mandatory", "time-decay", "confidence-threshold", "belief-graph", "quality-dna", "quality-gates", "color-teams", "nm-nd", "seadf", "qeve", "formal-verification", "fitness-score", "generation", "agent"]
+author = "Tomas Korcak (korczis)"
+reading_time = "17 min"
+word_count = 3391
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["3NL", "Framework", "Three", "Nested", "Levels", "NABLA", "Infinity", "AIAD", "glossary", "epistemic"]
+tags = ["glossary", "epistemic", "3nl-framework", "prismatic"]
+quality_score = 97
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "3NL Framework - Prismatic Platform"
 +++
 
 ## Definition

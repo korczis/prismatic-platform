@@ -8,6 +8,16 @@ description = "Full investigation before action, decisive execution with absolut
 category = "doctrine"
 status = "active"
 reading_time = "8 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1318
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["DOUBTS", "Full", "capabilities", "doctrine", "Prismatic Platform", "Trinity Gate", "MERCY", "Evidence"]
+tags = ["capabilities", "doctrine", "no-doubts", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "agents", "architecture"]
+image = "/images/sections/capabilities.png"
+image_alt = "NO DOUBTS - Prismatic Platform"
 +++
 
 ## Overview

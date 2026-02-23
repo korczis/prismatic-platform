@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 2250
 quality_score = 83
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["zero-downtime-deployment-specialist", "Blue-green", "agents", "agent", "Prismatic Platform", "LiveView", "Downtime Deployment", "Specialist", "WebSocket"]
+tags = ["agents", "agent", "zero-downtime-deployment-specialist", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "zero-downtime-deployment-specialist - Prismatic Platform"
 +++
 
 ## Overview

@@ -21,6 +21,11 @@ version = "2.0.0"
 platform_relevance = "critical"
 elixir_version = "1.19+"
 otp_version = "27+"
+word_count = 1798
+date_modified = "2026-02-23"
+keywords = ["Conflicting", "Signals", "NABLA", "Infinitys", "glossary", "epistemology", "Prismatic Platform", "Axiom", "NABLA Infinity", "Contradiction Preservation"]
+image = "/images/sections/glossary.png"
+image_alt = "Conflicting Signals - Prismatic Platform"
 +++
 
 ## Definition

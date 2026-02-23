@@ -8,6 +8,17 @@ description = "Foundation module providing core abstractions, protocols, and sha
 category = "Foundation"
 files = "180"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 846
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Core", "Foundation", "apps", "Prismatic Platform", "PrismaticCore", "Protocol", "Czech"]
+tags = ["apps", "foundation", "prismatic-core", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Core - Prismatic Platform"
 +++
 
 ## Overview

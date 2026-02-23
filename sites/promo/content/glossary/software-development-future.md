@@ -17,6 +17,11 @@ see_also = ["autonomous-platforms", "autonomous-evolution", "quality-innovation"
 key_takeaway = "The future of software development converges on autonomous, self-healing, AI-augmented platforms where code evolves continuously, quality is enforced by machines, and human developers shift from writing code to directing intelligent systems"
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
+word_count = 1557
+date_modified = "2026-02-23"
+keywords = ["Software", "Development", "Future", "AI-driven", "Prismatic", "Platform", "glossary", "strategy", "Prismatic Platform", "The Prismatic"]
+image = "/images/sections/glossary.png"
+image_alt = "Software Development Future - Prismatic Platform"
 +++
 
 ## Definition

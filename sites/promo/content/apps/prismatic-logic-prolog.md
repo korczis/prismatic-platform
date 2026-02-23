@@ -8,6 +8,17 @@ description = "Prolog logic programming engine for rule-based reasoning and expe
 category = "Intelligence"
 files = "110"
 status = "Development"
+author = "Tomas Korcak (korczis)"
+reading_time = "3 min"
+word_count = 684
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Logic", "Prolog", "apps", "Intelligence", "Prismatic Platform", "Elixir", "PrismaticLogicProlog", "Rule"]
+tags = ["apps", "intelligence", "prismatic-logic-prolog", "prismatic"]
+quality_score = 70
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Logic Prolog - Prismatic Platform"
 +++
 
 ## Overview

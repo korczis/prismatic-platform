@@ -10,6 +10,17 @@ has_api = false
 url = "https://www.podnikatel.cz"
 rate_limit = "Web scraping, no public API"
 capabilities = ["Company Profile Aggregation", "ICO Lookup", "Business Activity Verification", "Address Validation", "Cross-Register Data", "Financial Overview"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1161
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Podnikatelcz", "Czech", "osint", "Prismatic Platform", "Podnikatel", "ARES", "Justice"]
+tags = ["osint", "czech", "podnikatelcz", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Podnikatel.cz - Prismatic Platform"
 +++
 
 ## Overview

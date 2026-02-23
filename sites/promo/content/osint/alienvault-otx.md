@@ -13,6 +13,17 @@ has_api = true
 url = "https://otx.alienvault.com"
 rate_limit = "Free, 10,000 req/hr with API key"
 capabilities = ["IOC Lookup", "Pulse Subscriptions", "IP Reputation", "Domain Analysis", "File Hash Analysis", "Threat Correlation"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1647
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["AlienVault", "OTX", "Open", "Threat", "Exchange", "osint", "global", "Prismatic Platform"]
+tags = ["osint", "global", "alienvault-otx", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "AlienVault OTX - Prismatic Platform"
 +++
 
 ## Overview

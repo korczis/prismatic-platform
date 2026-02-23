@@ -5,6 +5,17 @@ weight = 51
 category = "architecture"
 description = "Distributed transaction coordination through compensating actions"
 related_terms = ["event-sourcing", "cqrs", "eventual-consistency", "circuit-breaker", "genserver", "supervision-tree"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1279
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Saga", "Pattern", "Distributed", "glossary", "architecture", "Prismatic Platform", "High", "Eventual", "Consistency"]
+tags = ["glossary", "architecture", "saga-pattern", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Saga Pattern - Prismatic Platform"
 +++
 
 ## Definition

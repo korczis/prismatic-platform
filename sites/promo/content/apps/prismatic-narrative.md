@@ -8,6 +8,17 @@ description = "Narrative intelligence - story extraction, timeline construction,
 category = "Intelligence"
 files = "165"
 status = "Development"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1168
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Narrative", "apps", "Intelligence", "Prismatic Platform", "PrismaticNarrative", "HTML", "Report"]
+tags = ["apps", "intelligence", "prismatic-narrative", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Narrative - Prismatic Platform"
 +++
 
 ## Overview

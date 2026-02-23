@@ -26,6 +26,12 @@ testing_scenarios = ["codebase-metrics-collection", "file-tree-traversal", "depe
 keywords = ["codebase", "source code", "repository", "umbrella project", "monorepo", "lines of code", "file structure", "project organization"]
 tags = ["glossary", "core", "architecture", "project-management"]
 related_terms = ["lines-of-code", "umbrella-application", "project-structure", "git-trees", "compilation", "mix", "elixir", "architecture", "application", "mix-task", "code-quality", "quality-dna"]
+word_count = 1675
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Codebase - Prismatic Platform"
 +++
 
 ## Definition

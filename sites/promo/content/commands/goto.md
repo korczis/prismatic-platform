@@ -9,6 +9,17 @@ authority = "State Control"
 agent = "stack-conversation-manager"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1242
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["goto", "Restore", "commands", "Stack Mode", "Prismatic Platform", "Confirmation", "StackConversation GenServer"]
+tags = ["commands", "stack-mode", "goto", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/goto - Prismatic Platform"
 +++
 
 ## Overview

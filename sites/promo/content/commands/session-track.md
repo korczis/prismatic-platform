@@ -9,6 +9,17 @@ authority = "MANDATORY"
 agent = "session-gitlab-enforcer"
 status = "Production"
 usage = "high"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1209
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["session-track", "Session", "GitLab", "commands", "Prismatic Platform", "PrismaticClaude"]
+tags = ["commands", "session", "session-track", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/session-track - Prismatic Platform"
 +++
 
 ## Overview

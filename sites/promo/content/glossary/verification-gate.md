@@ -19,6 +19,10 @@ version = "1.0.0"
 learning_outcomes = ["Understand the multi-phase verification gate architecture", "Configure and extend pre-commit hooks for Elixir projects", "Implement quality gates that enforce compilation, testing, and analysis standards", "Design CI/CD pipelines with quality gate enforcement", "Integrate verification gates with the Quality DNA system", "Troubleshoot verification gate failures and understand enforcement levels"]
 prerequisites = ["quality-gates", "credo", "dialyzer", "testing", "pre-commit-hooks"]
 see_also = ["quality-floor-guardian", "quality-dna", "ci-cd", "compilation", "regression-testing"]
+word_count = 1451
+date_modified = "2026-02-23"
+image = "/images/sections/glossary.png"
+image_alt = "Verification Gate - Prismatic Platform"
 +++
 
 ## Definition and Overview

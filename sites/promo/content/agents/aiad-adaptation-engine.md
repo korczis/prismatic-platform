@@ -15,6 +15,15 @@ content_version = "1.0.0"
 last_enhanced = "2026-02-19"
 word_count = 1500
 quality_score = 75
+author = "Tomas Korcak (korczis)"
+reading_time = "2 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["aiad-adaptation-engine", "Autonomous", "AIAD", "Prismatic", "Platform", "agents", "agent", "Prismatic Platform", "MERCY", "AIAD Adaptation"]
+tags = ["agents", "agent", "aiad-adaptation-engine", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "aiad-adaptation-engine - Prismatic Platform"
 +++
 
 ## Overview

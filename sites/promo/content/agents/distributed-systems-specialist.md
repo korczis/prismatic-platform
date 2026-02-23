@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 1900
 quality_score = 82
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["distributed-systems-specialist", "Distributed", "agents", "agent", "Prismatic Platform", "Distributed Systems", "Specialist", "The Distributed"]
+tags = ["agents", "agent", "distributed-systems-specialist", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "distributed-systems-specialist - Prismatic Platform"
 +++
 
 ## Overview

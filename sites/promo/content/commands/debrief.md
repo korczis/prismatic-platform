@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "session-debrief-specialist"
 status = "Production"
 usage = "high"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 843
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["debrief", "Comprehensive", "commands", "Session", "Prismatic Platform", "AskUserQuestion", "Platform"]
+tags = ["commands", "session", "debrief", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/debrief - Prismatic Platform"
 +++
 
 ## Overview

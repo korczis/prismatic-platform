@@ -14,6 +14,11 @@ difficulty = "intermediate"
 quality_score = 95
 date_created = "2026-02-22"
 version = "2.0.0"
+word_count = 1031
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Slash Command - Prismatic Platform"
 +++
 
 ## Definition and Overview

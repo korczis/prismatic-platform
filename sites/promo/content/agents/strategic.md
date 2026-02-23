@@ -7,6 +7,17 @@ color = "purple"
 agent_count = 47
 commands = ["/orchestrate", "/archer-supreme", "/coordinate"]
 description = "Supreme orchestration and multi-domain coordination"
+author = "Tomas Korcak (korczis)"
+reading_time = "1 min"
+word_count = 181
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Strategic", "Command", "Agents", "Supreme", "Prismatic Platform", "Cross", "Multi", "Real", "Domain", "Overview"]
+tags = ["agents", "strategic-command-agents", "prismatic"]
+quality_score = 37
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "Strategic Command Agents - Prismatic Platform"
 +++
 
 ## Overview

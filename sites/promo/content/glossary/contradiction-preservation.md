@@ -27,6 +27,12 @@ stability_level = "stable"
 testing_scenarios = ["contradiction-detection-accuracy", "preservation-integrity-verification", "propagation-rule-validation", "burial-detection-test"]
 keywords = ["contradiction preservation", "paraconsistent logic", "epistemic honesty", "signal preservation", "NABLA axiom", "belief graph", "evidence integrity", "contradiction index"]
 related_terms = ["nabla-infinity", "signal-plurality", "belief-graph", "epistemic-robustness", "cherry-picking", "confidence-scoring", "qeve", "trinity-gate", "time-decay", "provenance-mandatory"]
+word_count = 2555
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Contradiction Preservation - Prismatic Platform"
 +++
 
 ## Definition

@@ -18,6 +18,12 @@ key_takeaway = "Swagger UI transforms static OpenAPI specifications into interac
 platforms = ["elixir", "phoenix", "prismatic"]
 use_cases = ["api-documentation", "api-testing", "developer-onboarding", "contract-validation", "integration-testing"]
 prerequisites = ["rest-api", "openapi", "json-schema"]
+word_count = 2053
+date_modified = "2026-02-23"
+keywords = ["Swagger", "Comprehensive", "OpenAPI", "ElixirPhoenix", "Prismatic", "glossary", "api", "Prismatic Platform", "OpenAPI Specification"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Swagger UI - Prismatic Platform"
 +++
 
 ## Definition

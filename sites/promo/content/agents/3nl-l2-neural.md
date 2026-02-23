@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 1800
 quality_score = 92
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["3nl-l2-neural", "Pattern", "agents", "agent", "Prismatic Platform", "Neural", "Linguistic", "Embedding"]
+tags = ["agents", "agent", "3nl-l2-neural", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "3nl-l2-neural - Prismatic Platform"
 +++
 
 ## Overview

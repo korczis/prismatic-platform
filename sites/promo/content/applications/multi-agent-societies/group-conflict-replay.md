@@ -16,6 +16,16 @@ toc = true
 github_edit = true
 featured_application = false
 demo_available = false
+author = "Tomas Korcak (korczis)"
+reading_time = "2 min"
+word_count = 468
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Group", "conflict", "replay", "Prismatic-native", "Multi-Agent", "Societies", "applications", "Prismatic Platform", "Prismatic", "Blackboard"]
+quality_score = 55
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/applications.png"
+image_alt = "Group conflict replay - Prismatic Platform"
 +++
 
 # Group conflict replay

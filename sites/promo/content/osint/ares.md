@@ -10,6 +10,17 @@ has_api = true
 url = "https://ares.gov.cz"
 rate_limit = "No official limit, recommended 1 req/sec"
 capabilities = ["Company Search", "ICO Lookup", "DIC Validation", "Company Details", "Statutory Bodies", "Address Verification"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1516
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ARES", "Access", "Register", "Economic", "Subjects", "Czech", "osint", "Prismatic Platform"]
+tags = ["osint", "czech", "ares", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "ARES - Prismatic Platform"
 +++
 
 ## Overview

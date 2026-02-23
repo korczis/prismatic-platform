@@ -10,6 +10,17 @@ status = "stable"
 auth_required = true
 glossary_terms = ["aiad", "color-teams", "quality-dna", "nabla-infinity"]
 technologies = ["elixir", "phoenix", "openapi"]
+author = "Tomas Korcak (korczis)"
+reading_time = "3 min"
+word_count = 584
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Agent", "Registry", "Browse", "AIAD", "api", "agents", "Prismatic Platform", "Filter", "Type", "Description"]
+tags = ["api", "agents", "agent-registry", "prismatic"]
+quality_score = 67
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/api.png"
+image_alt = "Agent Registry - Prismatic Platform"
 +++
 
 ## Overview

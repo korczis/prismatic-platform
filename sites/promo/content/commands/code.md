@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "elixir-core-specialist"
 status = "Production"
 usage = "high"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 848
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["code", "Core", "commands", "Development", "Prismatic Platform", "Review", "Zero"]
+tags = ["commands", "development", "code", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/code - Prismatic Platform"
 +++
 
 ## Overview

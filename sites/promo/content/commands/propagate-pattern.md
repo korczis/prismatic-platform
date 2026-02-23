@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "pattern-propagator"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1103
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["propagate-pattern", "Propagate", "commands", "Documentation", "Prismatic Platform", "PrismaticMycelium", "Pattern", "GARDEN", "File"]
+tags = ["commands", "documentation", "propagate-pattern", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/propagate-pattern - Prismatic Platform"
 +++
 
 ## Overview

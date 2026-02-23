@@ -26,6 +26,12 @@ testing_scenarios = ["competency-assessment", "skill-validation", "certification
 keywords = ["certification", "professional development", "OSCP", "CEH", "ISO 27001", "SOC 2", "Elixir training", "competency validation", "continuing education"]
 tags = ["glossary", "professional-development", "certification", "training", "security", "compliance"]
 related_terms = ["elixir-otp-training", "learning-path", "learning-resource", "compliance-framework", "code-quality", "audit-trail", "risk-assessment", "authentication", "authorization", "performance-testing"]
+word_count = 1554
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Certification Programs - Prismatic Platform"
 +++
 
 ## Definition

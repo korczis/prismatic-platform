@@ -18,6 +18,11 @@ related_terms = ["osint", "threat-intelligence", "intelligence-tools", "intellig
 aliases = ["intel", "intelligence-operations", "intelligence-process"]
 prerequisites = ["security", "osint"]
 see_also = ["intelligence-tools", "intelligence-analysis", "intelligence-fusion", "intelligence-platform"]
+word_count = 1996
+date_modified = "2026-02-23"
+keywords = ["Intelligence", "Comprehensive", "glossary", "security", "Prismatic Platform", "Analysis", "OSINT"]
+image = "/images/sections/glossary.png"
+image_alt = "Intelligence - Prismatic Platform"
 +++
 
 ## Definition

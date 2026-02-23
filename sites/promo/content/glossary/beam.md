@@ -19,6 +19,14 @@ difficulty = "advanced"
 audience = ["platform-architects", "systems-engineers", "backend-engineers"]
 prerequisites = ["operating-systems", "concurrency-fundamentals"]
 date_created = "2026-02-22"
+author = "Tomas Korcak (korczis)"
+reading_time = "10 min"
+word_count = 1960
+date_modified = "2026-02-23"
+keywords = ["BEAM", "BogdanBjorns", "Erlang", "Abstract", "Machine", "Elixir", "glossary", "otp", "Prismatic Platform"]
+quality_score = 90
+image = "/images/sections/glossary.png"
+image_alt = "BEAM - Prismatic Platform"
 +++
 
 ## Definition

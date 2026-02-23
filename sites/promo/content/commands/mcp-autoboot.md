@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "mcp-evolution-coordinator"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1352
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["mcp-autoboot", "Start", "commands", "Infrastructure", "Prismatic Platform", "Flag", "Server", "Boot"]
+tags = ["commands", "infrastructure", "mcp-autoboot", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/mcp-autoboot - Prismatic Platform"
 +++
 
 ## Overview

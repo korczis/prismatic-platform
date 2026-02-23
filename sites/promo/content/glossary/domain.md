@@ -19,6 +19,15 @@ complexity = "medium"
 stability = "stable"
 domain_count = "14"
 total_agents = "530+"
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1675
+date_modified = "2026-02-23"
+keywords = ["Domain", "Organizational", "Prismatic", "Platform", "glossary", "architecture", "Prismatic Platform"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Domain - Prismatic Platform"
 +++
 
 ## Definition and Overview

@@ -21,6 +21,11 @@ enforcement_level = "cultural"
 version = "2.0.0"
 date_created = "2025-04-10"
 date_updated = "2026-02-22"
+word_count = 1989
+date_modified = "2026-02-23"
+keywords = ["Transparency", "Builds", "Trust", "Core", "AI-assisted", "glossary", "philosophy", "Prismatic Platform", "Quality", "Every"]
+image = "/images/sections/glossary.png"
+image_alt = "Transparency Builds Trust - Prismatic Platform"
 +++
 
 ## Definition

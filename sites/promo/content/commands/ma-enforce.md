@@ -9,6 +9,17 @@ authority = "L3"
 agent = "ma-enforcement-commander"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1268
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ma-enforce", "enforcement", "actions", "compliance", "deadline", "tracking", "commands", "M&A Operations", "Prismatic Platform", "BLOCK"]
+tags = ["commands", "m&a-operations", "ma-enforce", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/ma-enforce - Prismatic Platform"
 +++
 
 ## Overview

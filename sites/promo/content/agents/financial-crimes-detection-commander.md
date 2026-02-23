@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 2150
 quality_score = 82
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["financial-crimes-detection-commander", "Strategic", "agents", "agent", "Prismatic Platform", "Financial", "Financial Crimes", "Detection Commander"]
+tags = ["agents", "agent", "financial-crimes-detection-commander", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "financial-crimes-detection-commander - Prismatic Platform"
 +++
 
 ## Overview

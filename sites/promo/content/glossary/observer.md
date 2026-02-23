@@ -39,6 +39,16 @@ testing_approach = ["observability-testing", "monitoring-validation"]
 monitoring = ["process-health", "memory-usage", "scheduler-utilization"]
 scalability = "development-focused"
 related_terms = ["observability", "metrics", "beam", "supervisor", "distributed-tracing", "structured-logging", "process-isolation", "dynamic-supervisor"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1125
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+tags = ["glossary", "otp", "observer", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Observer - Prismatic Platform"
 +++
 
 ## Definition

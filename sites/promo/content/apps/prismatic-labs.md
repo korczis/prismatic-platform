@@ -8,6 +8,17 @@ description = "Experimental features, prototypes, and research implementations"
 category = "R&D"
 files = "210"
 status = "Development"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 700
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Labs", "Experimental", "apps", "R&D", "Prismatic Platform", "PrismaticLabs", "HARD", "Experiment"]
+tags = ["apps", "r&d", "prismatic-labs", "prismatic"]
+quality_score = 70
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Labs - Prismatic Platform"
 +++
 
 ## Overview

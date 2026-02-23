@@ -10,6 +10,17 @@ has_api = true
 url = "https://e-justice.europa.eu/489/EN/business_registers__search_for_a_company_in_the_eu.html"
 rate_limit = "Public access through e-Justice portal"
 capabilities = ["Cross-Border Company Search", "EU-Wide Entity Verification", "Interconnected Register Access", "Branch Registration Data", "Cross-Border Merger Tracking", "Disqualified Director Sharing"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1187
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Business", "Registry", "European", "BRIS", "osint", "Prismatic Platform", "High", "Compliant"]
+tags = ["osint", "eu", "eu-business-registry", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "EU Business Registry - Prismatic Platform"
 +++
 
 ## Overview

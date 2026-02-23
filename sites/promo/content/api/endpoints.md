@@ -10,6 +10,17 @@ status = "stable"
 auth_required = true
 glossary_terms = ["aiad", "quality-dna", "trinity-gate"]
 technologies = ["elixir", "phoenix", "openapi"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 702
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Endpoint", "Discovery", "Auto-discovered", "api", "core", "Prismatic Platform", "Elixir", "Description", "Type"]
+tags = ["api", "core", "endpoint-discovery", "prismatic"]
+quality_score = 70
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/api.png"
+image_alt = "Endpoint Discovery - Prismatic Platform"
 +++
 
 ## Overview

@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "nmnd-status-checker"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1118
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["nmnd-status", "MERCY", "DOUBTS", "commands", "Documentation", "Prismatic Platform", "Boolean"]
+tags = ["commands", "documentation", "nmnd-status", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/nmnd-status - Prismatic Platform"
 +++
 
 ## Overview

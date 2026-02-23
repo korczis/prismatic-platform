@@ -9,6 +9,17 @@ authority = "COSMIC"
 agent = "evolution-orchestrator"
 status = "Experimental"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 898
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["neuroevolve", "Neuroevolution", "commands", "Evolution", "Prismatic Platform", "PrismaticEvolution", "Neuro", "Phase", "Float"]
+tags = ["commands", "evolution", "neuroevolve", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/neuroevolve - Prismatic Platform"
 +++
 
 ## Overview

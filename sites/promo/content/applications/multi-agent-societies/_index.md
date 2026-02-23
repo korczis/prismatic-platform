@@ -15,6 +15,16 @@ featured_pages = []
 toc = true
 github_edit = true
 page_template = "applications/detail.html"
+author = "Tomas Korcak (korczis)"
+reading_time = "1 min"
+word_count = 139
+date_modified = "2026-02-23"
+keywords = ["Multi-Agent", "Societies", "Prismatic", "applications", "Prismatic Platform", "Multi", "Agent", "Agent Societies", "Distributed"]
+tags = ["applications", "multi-agent-societies", "prismatic"]
+quality_score = 15
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/applications.png"
+image_alt = "Multi-Agent Societies - Prismatic Platform"
 +++
 
 # Multi-Agent Societies

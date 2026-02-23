@@ -10,6 +10,17 @@ has_api = true
 url = "https://spiderfoot.net"
 rate_limit = "Self-hosted (unlimited), HX cloud (plan-dependent)"
 capabilities = ["Automated Recon", "200+ Data Sources", "Attack Surface Mapping", "Dark Web Scanning", "Data Breach Detection", "Correlation Engine"]
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1741
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["SpiderFoot", "Automated", "OSINT", "global", "Prismatic Platform"]
+tags = ["osint", "global", "spiderfoot", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "SpiderFoot - Prismatic Platform"
 +++
 
 ## Overview

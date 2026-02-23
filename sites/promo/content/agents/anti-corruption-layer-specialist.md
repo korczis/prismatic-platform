@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 2000
 quality_score = 95
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["anti-corruption-layer-specialist", "Legacy", "agents", "agent", "Prismatic Platform", "Translation", "Corruption Layer", "Specialist"]
+tags = ["agents", "agent", "anti-corruption-layer-specialist", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "anti-corruption-layer-specialist - Prismatic Platform"
 +++
 
 ## Overview

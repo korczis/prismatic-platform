@@ -24,6 +24,9 @@ use_cases = ["Enforcing minimum coverage thresholds in CI", "Measuring coverage 
 complexity = "intermediate"
 acronyms = ["LOC = Lines of Code", "SUT = System Under Test", "CI = Continuous Integration", "CD = Continuous Deployment"]
 word_count = 2900
+date_modified = "2026-02-23"
+image = "/images/sections/glossary.png"
+image_alt = "Test Coverage - Prismatic Platform"
 +++
 
 ## Definition and Overview

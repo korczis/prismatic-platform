@@ -26,6 +26,12 @@ testing_scenarios = ["compilation-zero-warnings", "credo-strict", "dialyzer-clea
 keywords = ["software engineering", "OTP", "quality-first", "supervision trees", "umbrella applications", "continuous integration", "test-driven development"]
 tags = ["glossary", "engineering", "elixir", "otp", "quality", "architecture"]
 related_terms = ["software-architecture", "development-workflow", "continuous-integration", "code-quality", "elixir", "architectural-pattern", "performance", "code-reviews", "continuous-deployment", "autonomous-quality"]
+word_count = 1572
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Building Software - Prismatic Platform"
 +++
 
 ## Definition

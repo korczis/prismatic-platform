@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-16"
 word_count = 2300
 quality_score = 82
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["presales-intelligence-commander", "Supreme", "agents", "agent", "Prismatic Platform", "OSINT", "Market", "Competitive"]
+tags = ["agents", "agent", "presales-intelligence-commander", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "presales-intelligence-commander - Prismatic Platform"
 +++
 
 ## Overview

@@ -27,6 +27,12 @@ testing_scenarios = ["participant skill assessment accuracy", "learning outcome 
 keywords = ["workshop facilitation", "technical workshops", "knowledge sharing", "training programs", "skill transfer", "collaborative learning", "mentoring", "pair programming", "OTP workshops", "Elixir training"]
 related_terms = ["architecture-consulting", "technical-vocabulary", "technical-perfection", "knowledge-graph", "agent-orchestration", "supervision-tree", "testing", "verification", "quality-floor", "documentation"]
 learning_outcomes = ["Design effective technical workshop curricula with measurable learning objectives", "Apply adult learning theory principles to engineering knowledge transfer", "Facilitate hands-on coding workshops using progressive complexity scaffolding", "Build assessment rubrics that measure practical skill acquisition", "Create reusable workshop materials that scale across teams and time zones"]
+word_count = 1647
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Workshop Facilitation - Prismatic Platform"
 +++
 
 ## Definition

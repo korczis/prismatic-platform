@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["field_redaction_enforcement", "purpose_limitation_check", "retention_policy_expiration", "osint_data_filtering", "unnecessary_field_rejection", "consent_scope_validation"]
 keywords = ["data minimization", "GDPR Article 5", "purpose limitation", "storage limitation", "personal data", "privacy by design", "proportionality", "data collection", "field redaction", "retention policy"]
 related_terms = ["gdpr", "data-protection", "compliance-framework", "encryption", "encryption-at-rest", "audit-trail", "osint", "due-diligence", "nis2", "zkb"]
+word_count = 1836
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Data Minimization - Prismatic Platform"
 +++
 
 ## Definition

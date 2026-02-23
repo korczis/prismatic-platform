@@ -10,6 +10,17 @@ has_api = true
 url = "https://clearbit.com"
 rate_limit = "600 req/min (standard), higher for enterprise"
 capabilities = ["Company Enrichment", "Person Enrichment", "Email Lookup", "Domain Intelligence", "Company Discovery", "Reveal (IP-to-Company)", "Prospector"]
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1759
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Clearbit", "Real-time", "osint", "global", "Prismatic Platform", "Company"]
+tags = ["osint", "global", "clearbit", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Clearbit - Prismatic Platform"
 +++
 
 ## Overview

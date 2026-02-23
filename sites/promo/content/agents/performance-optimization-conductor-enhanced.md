@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-16"
 word_count = 2150
 quality_score = 82
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["performance-optimization-conductor-enhanced", "Autonomous", "AIAD", "agents", "agent", "Prismatic Platform", "Never", "Performance Optimization"]
+tags = ["agents", "agent", "performance-optimization-conductor-enhanced", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "performance-optimization-conductor-enhanced - Prismatic Platform"
 +++
 
 ## Overview

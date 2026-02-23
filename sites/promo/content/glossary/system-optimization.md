@@ -29,6 +29,11 @@ platform_relevance = "critical"
 elixir_version = "1.19+"
 otp_version = "27+"
 tldr = "System optimization is the disciplined practice of profiling, identifying bottlenecks, and applying targeted improvements to achieve measurable performance gains, with the Prismatic Platform achieving 90-250x speedups through O(1) pattern detection and ETS-based constant-time lookups."
+word_count = 1869
+date_modified = "2026-02-23"
+keywords = ["System", "Optimization", "Comprehensive", "BEAM", "ElixirOTP", "glossary", "architecture", "Prismatic Platform", "The Prismatic", "Platform"]
+image = "/images/sections/glossary.png"
+image_alt = "System Optimization - Prismatic Platform"
 +++
 
 ## Definition

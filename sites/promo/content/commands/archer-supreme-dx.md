@@ -9,6 +9,17 @@ authority = "SUPREME"
 agent = "archer-supreme-dx-commander"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1159
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["archer-supreme-dx", "ARCHER", "SUPREME", "Developer", "Experience", "commands", "Framework", "Prismatic Platform"]
+tags = ["commands", "framework", "archer-supreme-dx", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/archer-supreme-dx - Prismatic Platform"
 +++
 
 ## Overview

@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["ownership transfer validation", "governance voting integrity", "contributor rights enforcement", "license compliance audit"]
 keywords = ["community ownership", "collective governance", "shared stewardship", "commons management", "distributed ownership", "cooperative software"]
 related_terms = ["community-over-corporation", "community-owned-innovation", "complete-transparency", "collaborative-development", "share-openly", "developer-community", "community-building", "community-contributions", "sustainable-funding-models", "community-engagement"]
+word_count = 1643
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Community Ownership - Prismatic Platform"
 +++
 
 ## Definition

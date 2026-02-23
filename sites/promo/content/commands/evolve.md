@@ -9,6 +9,17 @@ authority = "SUPREME + SELF-RECURSIVE"
 agent = "evolution-orchestrator"
 status = "Production"
 usage = "high"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1381
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["evolve", "Living", "AIAD", "5-phase", "GitLab", "commands", "Evolution", "Prismatic Platform", "Phase"]
+tags = ["commands", "evolution", "evolve", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/evolve - Prismatic Platform"
 +++
 
 ## Overview

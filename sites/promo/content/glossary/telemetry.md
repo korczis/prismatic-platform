@@ -22,6 +22,17 @@ dispatch_overhead_us = "1-2"
 zero_overhead_when_unhandled = true
 prismatic_event_count = "50+"
 integration_points = ["pre-commit", "ci-pipeline", "live-dashboard", "quality-guardian"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1531
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Telemetry", "Lightweight", "BEAM", "Prismatic", "Platform", "glossary", "elixir", "Prismatic Platform"]
+tags = ["glossary", "elixir", "telemetry", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Telemetry - Prismatic Platform"
 +++
 
 ## Definition and Overview

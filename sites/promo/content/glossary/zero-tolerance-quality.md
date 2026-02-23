@@ -27,6 +27,12 @@ testing_scenarios = ["pre-commit hook enforcement reliability", "violation escal
 keywords = ["zero tolerance quality", "quality enforcement", "pre-commit hooks", "quality gates", "violation protocol", "blocking gates", "quality floor", "CI/CD gates", "bypass prevention", "quality automation"]
 related_terms = ["zero-compromise-quality", "zero-warning-policy", "zero-tolerance", "quality-floor", "violation-protocol", "test-coverage", "verification", "regression-testing", "autoheal", "autoevolve", "autonomous-quality", "technical-debt"]
 learning_outcomes = ["Design multi-phase pre-commit hook pipelines that enforce quality standards", "Implement violation escalation protocols with appropriate severity levels", "Build bypass detection systems that prevent quality gate circumvention", "Configure CI/CD gates that block non-compliant code from merging", "Create quality enforcement dashboards for real-time compliance monitoring"]
+word_count = 1522
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Zero Tolerance Quality - Prismatic Platform"
 +++
 
 ## Definition

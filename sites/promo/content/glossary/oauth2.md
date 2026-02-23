@@ -28,6 +28,17 @@ limited_scope = true
 time_bounded = true
 revocation_support = true
 introspection_support = true
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1180
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["OAuth2", "Authorization", "glossary", "security", "Prismatic Platform", "Token", "PKCE"]
+tags = ["glossary", "security", "oauth2", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "OAuth2 - Prismatic Platform"
 +++
 
 ## Definition

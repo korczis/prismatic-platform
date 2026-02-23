@@ -6,6 +6,17 @@ weight = 208
 category = "epistemic"
 description = "Immutable, append-only record of all epistemic events, belief graph mutations, confidence score computations, and enforcement actions across the platform."
 related_terms = ["qeve", "belief-graph", "confidence-scoring", "provenance-mandatory", "nabla-infinity", "trinity-gate", "contradiction-preservation", "signal-plurality", "epistemic-pipeline", "cherry-picking", "epistemic-robustness", "time-decay", "entity-resolution"]
+author = "Tomas Korcak (korczis)"
+reading_time = "15 min"
+word_count = 3094
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Audit", "Trail", "Immutable", "glossary", "epistemic", "Prismatic Platform", "Trinity Gate", "PostgreSQL", "Field"]
+tags = ["glossary", "epistemic", "audit-trail", "prismatic"]
+quality_score = 97
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Audit Trail - Prismatic Platform"
 +++
 
 ## Definition

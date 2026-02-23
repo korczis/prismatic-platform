@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 2100
 quality_score = 82
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["formal-reasoning-specialist", "Integrates", "Lean4", "Prolog", "agents", "agent", "Prismatic Platform", "Formal Reasoning", "Specialist", "Trinity Gate"]
+tags = ["agents", "agent", "formal-reasoning-specialist", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "formal-reasoning-specialist - Prismatic Platform"
 +++
 
 ## Overview

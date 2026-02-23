@@ -5,6 +5,17 @@ weight = 50
 description = "Automated enforcement pipeline: compile, lint, test, analyze, verify"
 category = "quality"
 related_terms = ["quality-floor-guardian", "credo", "dialyzer", "zero-warning-policy", "regression-test", "sparkline", "autoheal", "cascade-pattern", "clean-run", "code-coverage", "fitness-score", "git-trees", "gitlab-ci", "mix", "mix-task", "pre-commit-hooks", "quality-debt", "quality-dna", "session-discipline", "typespec", "violation-protocol"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 886
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Quality", "Gates", "Automated", "glossary", "Prismatic Platform", "Custom Checks", "Credo", "Dialyzer"]
+tags = ["glossary", "quality", "quality-gates", "prismatic"]
+quality_score = 72
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Quality Gates - Prismatic Platform"
 +++
 
 ## Definition and Overview

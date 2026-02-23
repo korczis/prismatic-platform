@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["authority boundary enforcement", "cross-tier escalation validation", "decision audit completeness", "unauthorized action prevention"]
 keywords = ["decision hierarchy", "authority levels", "agent governance", "escalation protocol", "L1-L5 tiers", "AIAD authority", "chain of command", "decision gates"]
 related_terms = ["authority-level", "authority-structure", "chain-of-command", "agent-tier", "aiad", "archer-supreme", "no-mercy-no-doubts", "trinity-gate", "l5-supreme-authority", "color-teams"]
+word_count = 1836
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Decision Making Hierarchy - Prismatic Platform"
 +++
 
 ## Definition

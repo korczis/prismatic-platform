@@ -15,6 +15,12 @@ date_updated = "2026-02-22"
 related_terms = ["adapter-pattern", "api-gateway", "modularity", "composability", "bounded-context", "dependency-injection", "protocol", "behaviour", "introspection", "openapi"]
 key_takeaway = "Facade modules provide a stable, simplified public API that decouples consumers from internal implementation complexity, enabling independent evolution of subsystems while maintaining backward compatibility."
 version = "2.0.0"
+word_count = 1966
+date_modified = "2026-02-23"
+keywords = ["Facade", "Modules", "glossary", "architecture", "Prismatic Platform", "Step"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Facade Modules - Prismatic Platform"
 +++
 
 ## Definition

@@ -28,6 +28,11 @@ keywords = ["audit logging", "audit trail", "security logging", "compliance", "f
 tags = ["security", "compliance", "logging", "audit-trail", "forensics", "observability", "gdpr", "nis2"]
 related_terms = ["audit-trail", "structured-logging", "security", "compliance-framework", "gdpr", "nis2", "soc2", "event-sourcing", "observability", "telemetry"]
 date_created = "2026-02-22"
+word_count = 1709
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Audit Logging - Prismatic Platform"
 +++
 
 ## Definition

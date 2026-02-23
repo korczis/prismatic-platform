@@ -8,6 +8,17 @@ description = "Incident Response with Patch and Vulnerability Management"
 category = "Security"
 files = "170"
 status = "Development"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1009
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "PVM", "Incident", "Response", "Patch", "Vulnerability", "Management", "apps", "Security", "Prismatic Platform"]
+tags = ["apps", "security", "prismatic-ir-pvm", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic IR PVM - Prismatic Platform"
 +++
 
 ## Overview

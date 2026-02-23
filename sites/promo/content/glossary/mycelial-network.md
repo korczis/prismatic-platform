@@ -17,6 +17,11 @@ date_created = "2026-02-22"
 date_updated = "2026-02-22"
 related_concepts = ["pattern propagation", "cross-domain optimization", "biological networks", "quality evolution", "cascade transformations"]
 see_also = ["seadf", "autoevolve", "cascade-pattern", "quality-dna", "umbrella-application"]
+word_count = 1610
+date_modified = "2026-02-23"
+keywords = ["Mycelial", "Network", "Cross-domain", "glossary", "evolution", "Prismatic Platform", "Mycelial Network", "Generation", "The Mycelial"]
+image = "/images/sections/glossary.png"
+image_alt = "Mycelial Network - Prismatic Platform"
 +++
 
 ## Definition and Overview

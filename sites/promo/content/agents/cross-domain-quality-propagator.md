@@ -17,6 +17,13 @@ word_count = 1850
 quality_score = 92
 keywords = ["quality propagation", "cross-domain", "chain of custody", "cognitive accuracy", "retrieval precision", "mycelial network"]
 tags = ["prismatic", "agent", "quality-assurance", "general-domain", "cross-domain"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "cross-domain-quality-propagator - Prismatic Platform"
 +++
 
 ## Overview

@@ -11,6 +11,15 @@ status = "Production"
 port = "4000"
 keywords = ["Phoenix LiveView dashboards", "real-time web application", "TailwindCSS Flowbite components", "server-rendered reactivity", "security monitoring dashboard", "WebSocket DOM diffing", "HAWKEYE visitor intelligence", "Perimeter EASM dashboard"]
 tags = ["web", "liveview", "dashboard", "frontend"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1432
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Web - Prismatic Platform"
 +++
 
 ## Abstract

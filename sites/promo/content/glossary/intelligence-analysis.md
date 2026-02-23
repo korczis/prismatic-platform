@@ -26,6 +26,12 @@ testing_scenarios = ["multi-source correlation accuracy", "confidence threshold 
 keywords = ["intelligence analysis definition", "structured analytic techniques", "intelligence cycle analysis phase", "OSINT analysis methodology", "threat assessment framework", "confidence calibration intelligence", "multi-source intelligence fusion", "analytic tradecraft"]
 tags = ["intelligence", "osint", "analysis", "security", "risk-assessment", "threat-intelligence"]
 related_terms = ["osint", "intelligence-fusion", "entity-resolution", "risk-score", "due-diligence", "cyber-threat-intelligence", "threat-assessment", "intelligence-platform", "knowledge-graph", "triple-check"]
+word_count = 1514
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Intelligence Analysis - Prismatic Platform"
 +++
 
 ## Definition

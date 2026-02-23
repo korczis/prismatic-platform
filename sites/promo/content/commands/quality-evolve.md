@@ -9,6 +9,17 @@ authority = "L3"
 agent = "evolution-orchestrator"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1218
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["quality-evolve", "Quality-focused", "commands", "Evolution", "Prismatic Platform", "Phase", "Domain", "Every"]
+tags = ["commands", "evolution", "quality-evolve", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/quality-evolve - Prismatic Platform"
 +++
 
 ## Overview

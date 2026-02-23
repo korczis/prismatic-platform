@@ -8,6 +8,17 @@ description = "Storage abstraction layer - traits, protocols, and adapter contra
 category = "Storage"
 files = "180"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1507
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Storage", "Core", "apps", "Prismatic Platform", "PrismaticStorageCore", "Prismatic Storage", "Traits"]
+tags = ["apps", "storage", "prismatic-storage-core", "prismatic"]
+quality_score = 90
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Storage Core - Prismatic Platform"
 +++
 
 ## Overview

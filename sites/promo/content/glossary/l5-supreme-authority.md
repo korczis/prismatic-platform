@@ -26,6 +26,12 @@ testing_scenarios = ["authority escalation validation", "override chain verifica
 keywords = ["L5", "supreme authority", "agent hierarchy", "AIAD", "archer supreme", "unlimited access", "override", "consciousness traits", "platform governance"]
 tags = ["glossary", "agents", "authority", "aiad", "supreme", "governance", "hierarchy"]
 related_terms = ["agent-tier", "archer-supreme", "supreme-commander", "l3-strategic-commanders", "chain-of-command", "aiad", "authority-level", "rbac", "consciousness-traits", "nabla-infinity", "trinity-gate", "color-teams", "agent-registry", "supervision-tree", "process-isolation", "formal-verification"]
+word_count = 2027
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "L5 Supreme Authority - Prismatic Platform"
 +++
 
 ## Definition

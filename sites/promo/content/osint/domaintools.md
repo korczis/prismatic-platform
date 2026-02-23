@@ -10,6 +10,17 @@ has_api = true
 url = "https://domaintools.com"
 rate_limit = "API key required, enterprise plans"
 capabilities = ["WHOIS History", "Reverse WHOIS", "Domain Risk Score", "Hosting History", "Domain Monitor", "Iris Investigation"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1144
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["DomainTools", "Premium", "WHOIS", "osint", "global", "Prismatic Platform", "Compliant", "GDPR"]
+tags = ["osint", "global", "domaintools", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "DomainTools - Prismatic Platform"
 +++
 
 ## Overview

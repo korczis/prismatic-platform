@@ -21,6 +21,15 @@ storage_path = ".claude/quality-dna/current-state.json"
 apps_with_dna = 99
 date_created = "2025-09-20"
 date_updated = "2026-02-22"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1457
+date_modified = "2026-02-23"
+keywords = ["Quality", "DNA", "Cross-session", "glossary", "Prismatic Platform", "Quality DNA", "Custom", "CASCADE"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Quality DNA - Prismatic Platform"
 +++
 
 ## Definition and Overview

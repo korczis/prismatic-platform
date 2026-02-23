@@ -10,6 +10,17 @@ has_api = true
 url = "https://crt.sh"
 rate_limit = "No official limit, recommended 1 req/sec"
 capabilities = ["Certificate Search", "Domain Discovery", "Subdomain Enumeration", "Certificate Monitoring", "CA Analysis", "Wildcard Detection"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1590
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["crtsh", "Certificate", "Transparency", "osint", "global", "Prismatic Platform", "Certificate Transparency", "PostgreSQL"]
+tags = ["osint", "global", "crtsh", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "crt.sh - Prismatic Platform"
 +++
 
 ## Overview

@@ -25,6 +25,17 @@ integration_points = ["pre_commit_hooks", "ci_pipeline", "quality_gates", "stati
 related_disciplines = ["software_quality", "technical_debt_management", "static_analysis", "process_improvement"]
 measurement_precision = "single_point_granularity"
 related_terms = ["quality-gates", "quality-floor-guardian", "quality-dna", "cascade-pattern", "zero-warning-policy", "static-analysis", "automated-prevention", "technical-debt", "code-quality"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 934
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Quality", "Debt", "Points", "glossary", "Prismatic Platform", "Custom", "Dialyzer", "CASCADE"]
+tags = ["glossary", "quality", "quality-debt", "prismatic"]
+quality_score = 75
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Quality Debt - Prismatic Platform"
 +++
 
 ## Definition and Overview

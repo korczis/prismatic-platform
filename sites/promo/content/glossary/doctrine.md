@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["doctrine compliance validation", "violation escalation", "cross-doctrine consistency", "enforcement gate integration"]
 keywords = ["doctrine", "governance", "enforcement", "no-mercy-no-doubts", "nabla-infinity", "platform principles", "compliance"]
 related_terms = ["policy", "enforcement-policy", "violation-protocol", "quality-gate", "trinity-gate", "nabla-infinity", "session-discipline", "aiad", "fitness-score", "clean-run"]
+word_count = 1694
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Doctrine - Prismatic Platform"
 +++
 
 ## Definition

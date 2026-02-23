@@ -26,6 +26,12 @@ testing_scenarios = ["deterministic output verification", "idempotent operation 
 keywords = ["precision", "determinism", "repeatable", "error-free", "mechanical", "zero-tolerance", "exact", "invariant", "NM/ND", "enforcement"]
 tags = ["glossary", "core", "philosophy", "quality", "doctrine", "enforcement"]
 related_terms = ["no-mercy", "no-mercy-no-doubts", "zero-tolerance", "quality-standard", "clean-run", "decisive-action", "zero-tolerance-quality", "zero-compromise-quality", "technical-perfection", "determinism"]
+word_count = 1948
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Machine-Like Precision - Prismatic Platform"
 +++
 
 ## Definition

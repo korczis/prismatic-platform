@@ -13,6 +13,17 @@ has_api = true
 url = "https://ipinfo.io"
 rate_limit = "Free: 50,000 req/mo, Basic: $99/mo, Standard: $249/mo"
 capabilities = ["IP Geolocation", "ASN Lookup", "Company Detection", "Hosted Domains", "Privacy Detection", "Abuse Contacts"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 759
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["IPinfo", "address", "geolocation", "comprehensive", "intelligence", "abuse", "contact", "osint", "global", "Prismatic Platform"]
+tags = ["osint", "global", "ipinfo", "prismatic"]
+quality_score = 65
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "IPinfo - Prismatic Platform"
 +++
 
 ## Overview

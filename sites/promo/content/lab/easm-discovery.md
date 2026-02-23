@@ -9,6 +9,17 @@ difficulty = "intermediate"
 glossary_terms = ["easm", "nabla-infinity", "quality-dna", "no-mercy", "color-teams"]
 related_lab = ["osint-pipeline", "color-team-simulation", "drift-detection"]
 technologies = ["elixir", "otp", "postgresql", "meilisearch", "redis"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 997
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["External", "Attack", "Surface", "Mapping", "Testing", "EASM", "lab", "security research", "Prismatic Platform", "Best"]
+tags = ["lab", "security-research", "external-attack-surface-mapping", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "capabilities", "agents"]
+image = "/images/sections/lab.png"
+image_alt = "External Attack Surface Mapping - Prismatic Platform"
 +++
 
 ## Hypothesis

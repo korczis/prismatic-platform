@@ -11,6 +11,13 @@ author = "Tomas Korcak (korczis)"
 description = "Engineering insights, platform updates, intelligence methodology, and community news from the Prismatic Platform team."
 keywords = ["prismatic platform blog", "OSINT engineering", "Elixir OTP", "intelligence automation", "security ratings", "autonomous agents", "AI orchestration"]
 image = "/images/blog-og.png"
+reading_time = "1 min"
+word_count = 45
+date_modified = "2026-02-23"
+tags = ["blog", "prismatic"]
+quality_score = 12
+see_also = ["capabilities", "architecture", "about"]
+image_alt = "Blog - Prismatic Platform"
 +++
 
 # Prismatic Platform Blog

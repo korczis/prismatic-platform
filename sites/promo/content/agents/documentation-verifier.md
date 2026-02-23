@@ -15,6 +15,15 @@ content_version = "1.0.0"
 last_enhanced = "2026-02-01"
 word_count = 216
 quality_score = 42
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["documentation-verifier", "Code-comment", "agents", "agent", "Prismatic Platform", "Pass", "Documentation", "Verification"]
+tags = ["agents", "agent", "documentation-verifier", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "documentation-verifier - Prismatic Platform"
 +++
 
 ## Overview

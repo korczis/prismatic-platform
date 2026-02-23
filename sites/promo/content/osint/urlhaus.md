@@ -10,6 +10,17 @@ has_api = true
 url = "https://urlhaus.abuse.ch"
 rate_limit = "No official limit, recommended 1 req/sec"
 capabilities = ["Malicious URL Lookup", "Payload Download Tracking", "Malware Family Tagging", "Bulk Export", "URL Submission", "Host Intelligence", "Tag-Based Search"]
+author = "Tomas Korcak (korczis)"
+reading_time = "3 min"
+word_count = 633
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["URLhaus", "Community-driven", "osint", "global", "Prismatic Platform", "URLs", "Emotet", "QakBot"]
+tags = ["osint", "global", "urlhaus", "prismatic"]
+quality_score = 65
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "URLhaus - Prismatic Platform"
 +++
 
 ## Overview

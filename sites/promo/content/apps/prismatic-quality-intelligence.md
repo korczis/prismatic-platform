@@ -8,6 +8,17 @@ description = "Code quality monitoring, technical debt tracking, and quality evo
 category = "DevOps"
 files = "190"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 780
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Quality", "Intelligence", "Code", "apps", "DevOps", "Prismatic Platform", "PrismaticQualityIntelligence", "Quality Intelligence", "Every"]
+tags = ["apps", "devops", "prismatic-quality-intelligence", "prismatic"]
+quality_score = 70
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Quality Intelligence - Prismatic Platform"
 +++
 
 ## Overview

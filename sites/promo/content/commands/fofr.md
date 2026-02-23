@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "code-quality-commander"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1237
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["fofr", "Code", "commands", "Quality", "Prismatic Platform", "REFACTOR", "Credo"]
+tags = ["commands", "quality", "fofr", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/fofr - Prismatic Platform"
 +++
 
 ## Overview

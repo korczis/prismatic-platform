@@ -9,6 +9,17 @@ authority = "L3"
 agent = "trinity-specialist"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1157
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["trinity-3nl-fusion", "Validate", "Trinity-3NL", "commands", "Formal Verification", "Prismatic Platform", "Gate", "Trinity Gate", "Trinity", "Claim"]
+tags = ["commands", "formal-verification", "trinity-3nl-fusion", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/trinity-3nl-fusion - Prismatic Platform"
 +++
 
 ## Overview

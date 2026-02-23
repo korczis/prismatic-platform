@@ -16,31 +16,43 @@ toc = true
 github_edit = true
 featured_application = false
 demo_available = false
+author = "Tomas Korcak (korczis)"
+reading_time = "2 min"
+word_count = 472
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Trolley", "problem", "simulation", "Prismatic-native", "Academic", "Research", "Epistemology", "applications", "Prismatic Platform", "Prismatic"]
+quality_score = 55
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/applications.png"
+image_alt = "Trolley problem simulation - Prismatic Platform"
 +++
 
 # Trolley problem simulation
 
-> **Category:** Academic Research & Epistemology  
-> **Purpose:** Deliver a production-grade trolley problem simulation capability using Prismatic’s blackboard, agent ensemble, and replay to achieve safety, transparency, and measurable outcomes in academic research & epistemology.
+> **Category:** Academic Research & Epistemology
+> **Purpose:** Theoretical framework for trolley problem simulation capabilities that could be implemented using Prismatic’s blackboard, agent ensemble, and replay architecture to enable safety, transparency, and measurable outcomes in academic research & epistemology.
 
 ---
 
 ## 🎯 Overview
 
-This academic research & epistemology application packages best practices of the Prismatic stack to realize **Trolley problem simulation**. It emphasizes interpretable decision-making, rigorous replayability, and integration with existing workflows. Agents collaborate via the blackboard, maintain trait/modality state, and surface actionable insights with uncertainty disclosures.
+This conceptual academic research & epistemology application outlines how Prismatic stack principles could be applied to realize **Trolley problem simulation** research. When implemented, it would emphasize interpretable decision-making, rigorous replayability, and integration with existing research workflows. The proposed system would enable agents to collaborate via the blackboard pattern, maintain trait/modality state, and surface actionable insights with uncertainty disclosures.
 
-### Key Capabilities
+> **Research Status:** This document describes a theoretical research framework. Implementation would require additional development and validation.
+
+### Proposed Capabilities
 - Real-time signal extraction from text/voice and event streams
-- Multi-agent scoring with transparent rationales and replay
+- Multi-agent scoring with transparent rationales and replay functionality
 - Blackboard-based coordination with safe fallbacks
-- Human-in-the-loop escalation and auditability
+- Human-in-the-loop escalation and auditability features
 
 ---
 
 ## 📜 Context
 
 ### Problem Statement
-Organizations need reliable, explainable trolley problem simulation at scale. Current approaches are often brittle or opaque, lack auditability, and fail to integrate with multi-agent reasoning. We require a transparent, resilient solution that aligns with Prismatic’s epistemic standards and safety rails for the academic research & epistemology context.
+Research organizations could benefit from reliable, explainable trolley problem simulation capabilities at scale. Current approaches in the field are often brittle or opaque, lack auditability, and fail to integrate with multi-agent reasoning frameworks. A transparent, resilient solution aligned with epistemic standards and safety principles would advance academic research & epistemology contexts.
 
 ### Forces & Constraints
 **Technical:** low-latency pipelines, fault tolerance, explainability, reproducibility.  
@@ -49,15 +61,15 @@ Organizations need reliable, explainable trolley problem simulation at scale. Cu
 
 ---
 
-## 🗝️ Decision
+## 🗝️ Proposed Design
 
-We implement a **Prismatic-native application** using:
-1. **Blackboard** for shared state and pub/sub of cognitive events.
+A **Prismatic-native application** could be implemented using:
+1. **Blackboard pattern** for shared state and pub/sub of cognitive events.
 2. **Trait/Modality Engine** to maintain agent state vectors.
 3. **LLM + formal checks** for interpretable decisions.
 4. **Replay Framework** for total observability of sessions.
 
-### Architectural Components
+### Conceptual Architectural Components
 - **Input Adapters:** channel connectors and normalizers.
 - **Feature Extractors:** linguistic, acoustic, temporal, and graph features.
 - **Risk/Value Scorers:** agent ensemble producing normalized indices.
@@ -84,16 +96,16 @@ We implement a **Prismatic-native application** using:
 
 ---
 
-## 🚀 Implementation Plan
+## 🚀 Theoretical Implementation Plan
 
-**Phase 1 — Prototype**
-- Minimal feature set, baseline scoring, LiveView debug panels.
+**Phase 1 — Research Prototype**
+- Minimal feature set, baseline scoring algorithms, debugging interfaces.
 
-**Phase 2 — Agent Society**
-- Ensemble of scorers, policy supervisor, replay export & visualization.
+**Phase 2 — Agent Society Framework**
+- Ensemble of scoring agents, policy supervisor, replay export & visualization tools.
 
-**Phase 3 — Production**
-- Performance tuning, compliance audit, monitoring/telemetry dashboards.
+**Phase 3 — Research Platform**
+- Performance optimization, compliance validation, monitoring/telemetry dashboards.
 
 ---
 
@@ -131,7 +143,7 @@ We implement a **Prismatic-native application** using:
 
 ---
 
-*Status: Draft. This application follows Prismatic documentation standards and ADR-style structure.*
+*Status: Conceptual Research Framework. This document outlines a theoretical application design following ADR-style structure for academic research purposes. Implementation would require additional development and validation.*
 
 ---
 

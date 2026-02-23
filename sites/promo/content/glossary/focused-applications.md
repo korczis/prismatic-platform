@@ -15,6 +15,12 @@ date_updated = "2026-02-22"
 related_terms = ["umbrella-application", "bounded-context", "modularity", "composability", "domain-driven-design", "otp-application", "supervision-tree", "facade-modules", "project-structure", "microservices"]
 key_takeaway = "Focused applications enforce single-responsibility at the application level, enabling 115 umbrella apps to evolve independently while maintaining clear boundaries, explicit dependencies, and composable interfaces."
 version = "2.0.0"
+word_count = 1974
+date_modified = "2026-02-23"
+keywords = ["Focused", "Applications", "glossary", "architecture", "Prismatic Platform", "Step"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Focused Applications - Prismatic Platform"
 +++
 
 ## Definition

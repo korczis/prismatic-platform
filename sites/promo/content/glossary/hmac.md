@@ -16,6 +16,12 @@ platform_relevance = "critical"
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 aliases = ["HMAC authentication", "keyed-hash message authentication code", "HMAC-SHA256"]
+word_count = 1715
+date_modified = "2026-02-23"
+keywords = ["HMAC", "Hash-Based", "Message", "Authentication", "Code", "glossary", "security", "Prismatic Platform"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "HMAC (Hash-Based Message Authentication Code) - Prismatic Platform"
 +++
 
 ## Definition

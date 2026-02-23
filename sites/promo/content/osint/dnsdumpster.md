@@ -13,6 +13,17 @@ has_api = false
 url = "https://dnsdumpster.com"
 rate_limit = "Web-based, no official API, rate limited"
 capabilities = ["Subdomain Discovery", "DNS Record Lookup", "MX Record Analysis", "Host Mapping", "Network Visualization", "Banner Grabbing"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1599
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["DNSdumpster", "reconnaissance", "domain", "research", "subdomain", "discovery", "visual", "osint", "global", "Prismatic Platform"]
+tags = ["osint", "global", "dnsdumpster", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "DNSdumpster - Prismatic Platform"
 +++
 
 ## Overview

@@ -15,6 +15,15 @@ content_version = "2.1.0"
 last_enhanced = "2026-02-15"
 word_count = 2200
 quality_score = 82
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["consolidation-architect-v2", "Elite", "agents", "agent", "Prismatic Platform", "Consolidation", "Phase"]
+tags = ["agents", "agent", "consolidation-architect-v2", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "consolidation-architect-v2 - Prismatic Platform"
 +++
 
 ## Overview

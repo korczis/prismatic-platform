@@ -15,6 +15,15 @@ content_version = "1.0.0"
 last_enhanced = "2026-02-01"
 word_count = 143
 quality_score = 31
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["strategic-command", "Strategic", "Command", "Multi-domain", "Large", "agents", "agent", "Prismatic Platform", "Strategic Command", "Trinity Gate"]
+tags = ["agents", "agent", "strategic-command", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "strategic-command - Prismatic Platform"
 +++
 
 ## Overview

@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "proposal-writer"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1238
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["presales-propose", "Proposal", "commands", "Presales", "Prismatic Platform", "Phase", "Technical"]
+tags = ["commands", "presales", "presales-propose", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/presales-propose - Prismatic Platform"
 +++
 
 ## Overview

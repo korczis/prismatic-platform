@@ -6,6 +6,17 @@ category = "Core"
 files = 18
 description = "Platform Runtime Instruction Set Computer for agent execution"
 status = "Active"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 896
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "PRISC", "Platform", "Runtime", "Instruction", "Computer", "apps", "Core", "Prismatic Platform", "PrismaticPrisc"]
+tags = ["apps", "core", "prismatic-prisc", "prismatic"]
+quality_score = 77
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic PRISC - Prismatic Platform"
 +++
 
 ## Overview

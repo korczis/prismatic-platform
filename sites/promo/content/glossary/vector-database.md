@@ -21,6 +21,15 @@ use_cases = ["OSINT semantic search", "agent similarity matching", "semantic ded
 compliance_frameworks = ["GDPR"]
 performance_impact = "medium"
 dependencies = ["ollama", "meilisearch", "postgresql"]
+author = "Tomas Korcak (korczis)"
+reading_time = "10 min"
+word_count = 2027
+date_modified = "2026-02-23"
+keywords = ["Vector", "Database", "glossary", "storage", "Prismatic Platform", "Meilisearch", "OSINT"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Vector Database - Prismatic Platform"
 +++
 
 ## Definition

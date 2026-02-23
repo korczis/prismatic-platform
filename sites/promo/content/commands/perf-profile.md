@@ -9,6 +9,17 @@ authority = "L3"
 agent = "performance-specialist"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 834
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["perf-profile", "Application", "commands", "Development", "Prismatic Platform", "Profiling", "Performance", "Benchee"]
+tags = ["commands", "development", "perf-profile", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/perf-profile - Prismatic Platform"
 +++
 
 ## Overview

@@ -15,6 +15,12 @@ date_created = "2026-02-22"
 version = "2.0.0"
 platform_relevance = "critical"
 use_cases = ["API documentation", "module reference", "developer onboarding", "code navigation", "compliance auditing"]
+word_count = 1172
+date_modified = "2026-02-23"
+keywords = ["Reference", "Documentation", "Authoritative", "APIs", "Prismatic", "Platform", "glossary", "Prismatic Platform", "Code", "Architecture"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Reference Documentation - Prismatic Platform"
 +++
 
 ## Definition

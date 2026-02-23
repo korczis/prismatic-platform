@@ -18,6 +18,12 @@ key_takeaway = "Complex software systems exhibit emergent behaviors that cannot 
 platforms = ["elixir", "phoenix", "prismatic"]
 use_cases = ["resilience-engineering", "fault-tolerance-design", "chaos-testing", "complexity-management", "system-evolution"]
 prerequisites = ["distributed-systems", "supervision-tree", "chaos-engineering"]
+word_count = 1444
+date_modified = "2026-02-23"
+keywords = ["System", "Complexity", "Chaos", "Comprehensive", "ElixirOTP", "Prismatic", "Platform", "glossary", "architecture", "Prismatic Platform"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "System Complexity and Chaos - Prismatic Platform"
 +++
 
 ## Definition

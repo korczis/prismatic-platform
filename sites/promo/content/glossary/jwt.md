@@ -5,6 +5,17 @@ weight = 42
 category = "security"
 description = "JSON Web Token standard for compact, self-contained authentication and authorization claims"
 related_terms = ["oauth2", "rest-api", "api-gateway", "rbac", "encryption-at-rest", "tls", "plug"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1256
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["JWT", "JSON", "Token", "glossary", "security", "Prismatic Platform", "JWTs", "HMAC"]
+tags = ["glossary", "security", "jwt", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "JWT - Prismatic Platform"
 +++
 
 ## Definition

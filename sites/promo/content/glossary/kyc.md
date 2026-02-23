@@ -27,6 +27,12 @@ testing_scenarios = ["identity verification accuracy", "sanctions list matching 
 keywords = ["know your customer definition", "KYC compliance automation", "customer due diligence process", "enhanced due diligence requirements", "KYC identity verification", "beneficial ownership KYC", "PEP screening methodology", "anti-money laundering KYC"]
 tags = ["compliance", "kyc", "aml", "regulation", "identity-verification", "risk-management"]
 related_terms = ["aml", "due-diligence", "beneficial-ownership", "sanctions-screening", "compliance-framework", "entity-resolution", "risk-score", "triple-check", "intelligence-analysis", "osint"]
+word_count = 1424
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "KYC (Know Your Customer) - Prismatic Platform"
 +++
 
 ## Definition

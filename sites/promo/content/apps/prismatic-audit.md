@@ -8,6 +8,17 @@ description = "Comprehensive audit trail system with tamper-proof event logging"
 category = "Compliance"
 files = "120"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1129
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Audit", "Comprehensive", "apps", "Compliance", "Prismatic Platform", "PrismaticAudit", "PostgreSQL"]
+tags = ["apps", "compliance", "prismatic-audit", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Audit - Prismatic Platform"
 +++
 
 ## Abstract

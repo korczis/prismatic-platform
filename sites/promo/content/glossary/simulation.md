@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["adversarial scenario execution", "chaos fault injection", "synthetic data integrity", "simulation determinism", "scenario replay"]
 keywords = ["simulation", "adversarial simulation", "chaos engineering", "synthetic data", "red team", "fault injection", "epistemic attack", "scenario modeling", "Monte Carlo"]
 related_terms = ["red-team", "chaos-engineering", "synthetic-data", "fault-tolerance", "proof-of-concept", "black-team", "color-teams", "event-sourcing", "circuit-breaker", "formal-verification"]
+word_count = 1709
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Simulation - Prismatic Platform"
 +++
 
 ## Definition

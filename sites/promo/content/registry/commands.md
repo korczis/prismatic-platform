@@ -17,6 +17,15 @@ last_updated = "2026-02-15"
 total_commands = 216
 total_categories = 16
 parameter_types = 6
+author = "Tomas Korcak (korczis)"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Command", "Registry", "Complete", "Prismatic", "Platform", "AIAD", "Prismatic Platform", "Development", "Commands", "Operations"]
+tags = ["registry", "command-registry", "prismatic"]
+quality_score = 90
+see_also = ["agents", "commands", "glossary"]
+image = "/images/sections/registry.png"
+image_alt = "Command Registry - Prismatic Platform"
 
 +++
 

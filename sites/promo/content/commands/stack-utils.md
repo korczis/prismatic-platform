@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "stack-conversation-manager"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 959
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["stack-utils", "Advanced", "Stack", "Mode", "commands", "Stack Mode", "Prismatic Platform", "GenServer", "Conversation", "Phase"]
+tags = ["commands", "stack-mode", "stack-utils", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/stack-utils - Prismatic Platform"
 +++
 
 ## Overview

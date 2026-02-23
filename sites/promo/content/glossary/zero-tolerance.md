@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["gate enforcement completeness", "bypass attempt detection", "regression prevention validation", "violation escalation accuracy"]
 keywords = ["zero tolerance", "quality enforcement", "zero defect", "zero warnings", "clean build", "blocking gates", "doctrine enforcement", "absolute standards"]
 related_terms = ["no-mercy", "no-mercy-no-doubts", "clean-run", "zero-warning-policy", "zero-compromise-quality", "quality-gate", "pre-commit-hooks", "quality-debt", "technical-debt", "quality-dna"]
+word_count = 1930
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Zero Tolerance - Prismatic Platform"
 +++
 
 ## Definition

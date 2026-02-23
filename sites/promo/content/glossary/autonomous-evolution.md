@@ -26,6 +26,12 @@ testing_scenarios = ["generation advancement validation", "fitness score regress
 keywords = ["autonomous evolution", "self-evolving systems", "generation tracking", "fitness scoring", "platform advancement", "continuous improvement", "self-optimization"]
 tags = ["glossary", "evolution", "autonomy", "self-improvement", "platform-architecture"]
 related_terms = ["autoevolve", "generation", "fitness-score", "self-healing", "automated-self-improvement", "quality-dna", "cascade-pattern", "autoheal", "quality-floor-guardian", "consciousness-traits"]
+word_count = 1823
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Autonomous Evolution - Prismatic Platform"
 +++
 
 ## Definition

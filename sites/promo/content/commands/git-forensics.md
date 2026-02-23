@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "git-forensics-specialist"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1146
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["git-forensics", "Cynical", "commands", "Intelligence", "Prismatic Platform", "NABLA", "During", "Analysis", "Focus"]
+tags = ["commands", "intelligence", "git-forensics", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/git-forensics - Prismatic Platform"
 +++
 
 ## Overview

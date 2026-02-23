@@ -16,6 +16,12 @@ platform_relevance = "critical"
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 aliases = ["impossible mission protocol", "IME", "mission impossible execution"]
+word_count = 1985
+date_modified = "2026-02-23"
+keywords = ["Impossible", "Mission", "Execution", "MERCY", "DOUBTS", "glossary", "doctrine", "Prismatic Platform", "Phase"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Impossible Mission Execution - Prismatic Platform"
 +++
 
 ## Definition

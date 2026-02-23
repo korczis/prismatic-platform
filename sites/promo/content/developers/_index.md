@@ -38,6 +38,8 @@ community_links_gitlab = "https://gitlab.com/korczis/prismatic-platform"
 community_links_docs = "/api/"
 community_links_npm = "https://www.npmjs.com/org/prismatic-platform"
 tags = ["developer-portal", "sdk", "open-source", "elixir", "typescript", "plugin-development", "ui-components"]
+date_modified = "2026-02-23"
+keywords = ["Developer", "Portal", "Build", "Prismatic", "Platform", "Join", "AI-orchestrated", "developers", "Prismatic Platform", "Elixir"]
 +++
 
 ## Perex

@@ -16,6 +16,11 @@ testing_scenarios = ["JSON schema validation against OpenAPI spec", "round-trip 
 prerequisites = ["api", "schema"]
 learning_path = ["schema", "json-schema", "machine-readable", "openapi", "rest-api", "api-gateway"]
 date_created = "2026-02-22"
+word_count = 1875
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Machine-Readable - Prismatic Platform"
 +++
 
 ## Definition

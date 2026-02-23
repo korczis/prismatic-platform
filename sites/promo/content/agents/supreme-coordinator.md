@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 2100
 quality_score = 84
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["supreme-coordinator", "Strategic", "Command", "Multi-domain", "Operates", "agents", "agent", "Prismatic Platform", "The Supreme", "Coordinator"]
+tags = ["agents", "agent", "supreme-coordinator", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "supreme-coordinator - Prismatic Platform"
 +++
 
 ## Overview

@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["api-integration", "response-validation", "fallback-to-ollama", "agent-delegation"]
 keywords = ["Claude AI", "Anthropic", "LLM", "large language model", "Claude Code", "AI integration", "Claude Opus", "agent system", "AI-powered development"]
 related_terms = ["claude-code", "llm", "ai-model", "ai-inference", "prompt-engineering", "ollama", "ai-agent", "agent-orchestration", "aiad", "no-mercy-no-doubts"]
+word_count = 1589
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Claude AI - Prismatic Platform"
 +++
 
 ## Definition

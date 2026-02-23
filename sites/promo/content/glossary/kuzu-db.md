@@ -18,6 +18,12 @@ domain = "storage"
 platform_relevance = "critical"
 elixir_specific = true
 website = "https://kuzudb.com"
+word_count = 1499
+date_modified = "2026-02-23"
+keywords = ["KuzuDB", "Prismatic", "Platform", "OSINT", "glossary", "database", "Prismatic Platform", "Cypher"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "KuzuDB - Prismatic Platform"
 +++
 
 ## Definition

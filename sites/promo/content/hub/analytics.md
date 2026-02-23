@@ -9,6 +9,16 @@ category = "platform-redirect"
 tags = ["analytics", "dashboard", "bi", "metrics", "chartjs"]
 platform_path = "/dashboard"
 static_equivalent = "/technologies/"
+author = "Tomas Korcak (korczis)"
+reading_time = "1 min"
+word_count = 250
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Analytics", "Dashboard", "Hub", "Real-time", "Chartjs", "platform redirect", "Prismatic Platform", "Analytics Dashboard", "Chart", "Real"]
+quality_score = 27
+see_also = ["agents", "capabilities", "technologies"]
+image = "/images/sections/hub.png"
+image_alt = "Analytics Dashboard Hub - Prismatic Platform"
 +++
 
 # Analytics Dashboard Hub

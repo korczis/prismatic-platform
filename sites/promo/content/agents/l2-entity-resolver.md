@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 2150
 quality_score = 82
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["l2-entity-resolver", "Second-level", "agents", "agent", "Prismatic Platform", "Relationship", "KuzuDB", "Strategic Command"]
+tags = ["agents", "agent", "l2-entity-resolver", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "l2-entity-resolver - Prismatic Platform"
 +++
 
 ## Overview

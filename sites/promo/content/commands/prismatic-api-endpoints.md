@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "elixir-core-specialist"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1129
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["prismatic-api-endpoints", "List", "commands", "API", "Prismatic Platform", "OpenAPI", "HTTP"]
+tags = ["commands", "api", "prismatic-api-endpoints", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/prismatic-api-endpoints - Prismatic Platform"
 +++
 
 ## Overview

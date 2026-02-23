@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "shell-setup-specialist"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1142
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["setup-shell", "Shell", "commands", "Infrastructure", "Prismatic Platform", "Elixir", "Erlang"]
+tags = ["commands", "infrastructure", "setup-shell", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/setup-shell - Prismatic Platform"
 +++
 
 ## Overview

@@ -10,6 +10,17 @@ has_api = true
 url = "https://misp-project.org"
 rate_limit = "Instance-dependent"
 capabilities = ["IOC Sharing", "Event Correlation", "Taxonomy Tagging", "Galaxy Clustering", "Feed Integration", "STIX Export"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1478
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["MISP", "Malware", "Information", "Sharing", "Platform", "osint", "global", "Prismatic Platform", "POST", "IOCs"]
+tags = ["osint", "global", "misp", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "MISP - Prismatic Platform"
 +++
 
 ## Overview

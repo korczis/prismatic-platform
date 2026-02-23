@@ -10,6 +10,17 @@ has_api = true
 url = "https://www.isvs.cz"
 rate_limit = "Public access, no official rate limit"
 capabilities = ["IS Registry Search", "Operator Lookup", "System Classification", "Data Category Mapping", "Compliance Status", "Integration Points"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1522
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ISVS", "Information", "System", "Registry", "Public", "Administration", "osint", "czech", "Prismatic Platform", "Coll"]
+tags = ["osint", "czech", "isvs", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "ISVS - Prismatic Platform"
 +++
 
 ## Overview

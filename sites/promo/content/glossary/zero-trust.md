@@ -27,6 +27,12 @@ keywords = ["zero trust", "never trust always verify", "continuous verification"
 tags = ["glossary", "security", "architecture", "zero-trust", "authentication", "authorization"]
 related_terms = ["rbac", "tls", "oauth2", "penetration-testing", "easm", "attack-surface", "authentication", "authorization", "encryption", "security-operations", "zero-tolerance", "nis2"]
 abbreviation = "ZTA"
+word_count = 1979
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Zero Trust - Prismatic Platform"
 +++
 
 ## Definition

@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "openrouter-llm-specialist"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1058
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["openrouter", "commands", "LLM Operations", "Prismatic Platform", "Subcommand", "PrismaticLLM"]
+tags = ["commands", "llm-operations", "openrouter", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/openrouter - Prismatic Platform"
 +++
 
 ## Overview

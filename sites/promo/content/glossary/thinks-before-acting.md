@@ -29,6 +29,11 @@ acronyms = ["NABLA = Non-Arbitrary Belief Logic Architecture", "NM/ND = No Mercy
 standards = ["NABLA-7-axioms", "trinity-gate-3-conditions", "confidence-calibration"]
 tools = ["mix quality.gates", "mix autoevolve.scan", "mix autoheal.cycle"]
 platforms = ["prismatic-platform", "elixir-otp", "phoenix-liveview"]
+word_count = 2134
+date_modified = "2026-02-23"
+keywords = ["Thinks", "Acting", "Comprehensive", "Prismatic", "Platform", "NABLA", "Trinity", "Gate", "glossary", "core"]
+image = "/images/sections/glossary.png"
+image_alt = "Thinks Before Acting - Prismatic Platform"
 +++
 
 ## Definition

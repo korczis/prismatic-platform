@@ -12,6 +12,14 @@ difficulty = "advanced"
 tags = ["graphql", "absinthe", "api", "type-safety", "subscriptions", "dataloader", "elixir"]
 related_articles = ["pubsub", "phoenix-liveview", "storage-adapters", "telemetry"]
 authors = ["Tomáš Korcak (korczis)"]
+author = "Tomas Korcak (korczis)"
+word_count = 1373
+date_modified = "2026-02-23"
+keywords = ["GraphQL", "API", "Type-safe", "Absinthe", "DataLoader", "architecture", "Prismatic Platform", "REST"]
+quality_score = 80
+see_also = ["capabilities", "technologies", "glossary"]
+image = "/images/sections/architecture.png"
+image_alt = "GraphQL API - Prismatic Platform"
 +++
 
 ## Overview

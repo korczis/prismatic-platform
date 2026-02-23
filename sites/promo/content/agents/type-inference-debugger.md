@@ -15,6 +15,15 @@ content_version = "1.0.0"
 last_enhanced = "2026-02-01"
 word_count = 150
 quality_score = 31
+author = "Tomas Korcak (korczis)"
+reading_time = "3 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["type-inference-debugger", "Diagnose", "Dialyzer", "GENETICALLY", "ENHANCED", "agents", "agent", "Prismatic Platform", "Type Inference", "Debugger"]
+tags = ["agents", "agent", "type-inference-debugger", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "type-inference-debugger - Prismatic Platform"
 +++
 
 ## Overview

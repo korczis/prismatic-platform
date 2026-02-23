@@ -9,6 +9,17 @@ authority = "L3"
 agent = "mendelian-genetics-coordinator"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1328
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["mendelize", "Genetic", "Mendelian", "commands", "Evolution", "Prismatic Platform", "Subcommand", "String", "Fitness"]
+tags = ["commands", "evolution", "mendelize", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/mendelize - Prismatic Platform"
 +++
 
 ## Overview

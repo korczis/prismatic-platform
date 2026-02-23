@@ -23,6 +23,9 @@ content_version = "1.0.0"
 last_enhanced = "2026-02-17"
 quality_score = 90
 see_also = ["risk-assessment", "case-management", "graph-analysis", "compliance"]
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Due", "Diligence", "Workflow", "End-to-end", "Prismatic Platform", "Phase", "Activities", "Risk", "Platform Capabilities"]
 +++
 
 ## Abstract

@@ -7,6 +7,17 @@ agent_count = 3
 commander = "gray-explorer-commander"
 role = "Boundary Exploration"
 description = "Boundary exploration, edge case discovery, affordance drift detection"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1337
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Gray", "Team", "Boundary", "teams", "Prismatic Platform", "Gray Team", "FULL"]
+tags = ["teams", "gray-team", "prismatic"]
+quality_score = 80
+see_also = ["agents", "capabilities", "architecture"]
+image = "/images/sections/teams.png"
+image_alt = "Gray Team - Prismatic Platform"
 +++
 
 ## Overview

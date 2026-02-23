@@ -8,6 +8,16 @@ description = "Zero tolerance for incomplete implementations, quality violations
 category = "doctrine"
 status = "active"
 reading_time = "9 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1206
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["MERCY", "Zero", "capabilities", "doctrine", "Prismatic Platform", "BLOCKED", "HARD", "TODO"]
+tags = ["capabilities", "doctrine", "no-mercy", "prismatic"]
+quality_score = 75
+see_also = ["glossary", "agents", "architecture"]
+image = "/images/sections/capabilities.png"
+image_alt = "NO MERCY - Prismatic Platform"
 +++
 
 ## Overview

@@ -48,6 +48,7 @@ glossary_terms = [
   "fitness-score",
   "belief-graph"
 ]
+date_modified = "2026-02-23"
 +++
 
 # Tomáš Korcak (korczis): Architect of the Impossible

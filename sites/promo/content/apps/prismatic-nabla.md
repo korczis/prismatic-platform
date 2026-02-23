@@ -8,6 +8,17 @@ description = "NABLA Infinity epistemic framework - 7 axioms, Trinity Gate, and 
 category = "Epistemic"
 files = "410"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 766
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Nabla", "Infinity", "Trinity", "Gate", "apps", "Epistemic", "Prismatic Platform", "PrismaticNabla", "Layer"]
+tags = ["apps", "epistemic", "prismatic-nabla", "prismatic"]
+quality_score = 70
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Nabla - Prismatic Platform"
 +++
 
 ## Overview

@@ -24,6 +24,13 @@ section_count = 14
 has_code_examples = true
 has_diagrams = false
 review_status = "comprehensive"
+author = "Tomas Korcak (korczis)"
+reading_time = "14 min"
+word_count = 2706
+keywords = ["Pipeline", "CICD", "glossary", "Prismatic Platform", "Elixir", "GenStage"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Pipeline - Prismatic Platform"
 +++
 
 ## Overview

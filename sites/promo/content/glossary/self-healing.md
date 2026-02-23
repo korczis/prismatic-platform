@@ -21,6 +21,17 @@ autoevolve_command = "mix autoevolve.mega"
 supervision_strategies = ["one_for_one", "rest_for_one", "one_for_all"]
 max_restarts_default = 5
 max_seconds_default = 30
+author = "Tomas Korcak (korczis)"
+reading_time = "10 min"
+word_count = 2093
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Self-Healing", "Autonomous", "glossary", "architecture", "Prismatic Platform", "Self", "CASCADE"]
+tags = ["glossary", "architecture", "self-healing", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Self-Healing - Prismatic Platform"
 +++
 
 ## Definition and Overview

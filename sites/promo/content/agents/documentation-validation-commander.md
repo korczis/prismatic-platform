@@ -15,6 +15,15 @@ content_version = "1.1.0"
 last_enhanced = "2026-02-14"
 word_count = 400
 quality_score = 62
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["documentation-validation-commander", "Core", "Lean4", "agents", "agent", "Prismatic Platform", "Validation", "AIAD", "Phase"]
+tags = ["agents", "agent", "documentation-validation-commander", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "documentation-validation-commander - Prismatic Platform"
 +++
 
 ## Overview

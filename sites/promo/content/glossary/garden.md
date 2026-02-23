@@ -6,6 +6,17 @@ description = "22-repo legacy knowledge base with 3,050+ files and 55+ reusable 
 category = "evolution"
 abbreviation = "GARDEN"
 related_terms = ["osint", "kuzudb", "mycelial-network", "seadf", "blackboard"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1090
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["GARDEN", "22-repo", "3050", "glossary", "evolution", "Prismatic Platform", "OSINT", "Architecture", "The GARDEN"]
+tags = ["glossary", "evolution", "garden", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "GARDEN - Prismatic Platform"
 +++
 
 ## Definition & Overview

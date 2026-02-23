@@ -6,6 +6,17 @@ weight = 209
 category = "epistemic"
 description = "NABLA axiom enforcing mandatory timestamps on beliefs with configurable decay functions reducing signal weight over time."
 related_terms = ["nabla-infinity", "belief-graph", "signal-plurality", "confidence-threshold", "provenance-mandatory", "qeve", "epistemic-robustness", "monte-carlo-verification", "confidence-scoring", "contradiction-preservation"]
+author = "Tomas Korcak (korczis)"
+reading_time = "10 min"
+word_count = 1998
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Time", "Decay", "NABLA", "glossary", "epistemic", "Prismatic Platform", "Signal", "Time Decay", "Temporal"]
+tags = ["glossary", "epistemic", "time-decay", "prismatic"]
+quality_score = 87
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Time Decay - Prismatic Platform"
 +++
 
 ## Definition

@@ -20,6 +20,14 @@ matching_algorithms = ["exact", "soundex", "levenshtein", "jaro-winkler", "n-gra
 screening_threshold = 0.85
 enforcement_level = "P1"
 compliance_frameworks = ["NIS2", "AML5D", "OFAC", "EU Sanctions Regulation"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1356
+date_modified = "2026-02-23"
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Sanctions Screening - Prismatic Platform"
 +++
 
 ## Definition and Overview

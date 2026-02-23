@@ -9,6 +9,17 @@ authority = "COSMIC"
 agent = "mycelial-network-coordinator"
 status = "Experimental"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1356
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["mycelialize-formal", "Lean4", "Prolog", "commands", "Evolution", "Prismatic Platform", "Phase", "Patterns", "Trinity Gate"]
+tags = ["commands", "evolution", "mycelialize-formal", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/mycelialize-formal - Prismatic Platform"
 +++
 
 ## Overview

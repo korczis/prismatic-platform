@@ -17,6 +17,15 @@ last_updated = "2026-02-15"
 total_agents = 494
 total_domains = 14
 hierarchy_levels = 4
+author = "Tomas Korcak (korczis)"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Agent", "Registry", "Comprehensive", "AIAD", "Quality", "Assurance", "OSINT", "Intelligence", "Prismatic Platform", "Every"]
+tags = ["registry", "agent-registry", "prismatic"]
+quality_score = 90
+see_also = ["agents", "commands", "glossary"]
+image = "/images/sections/registry.png"
+image_alt = "Agent Registry - Prismatic Platform"
 
 +++
 

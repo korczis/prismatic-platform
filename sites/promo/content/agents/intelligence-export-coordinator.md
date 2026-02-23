@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 1650
 quality_score = 92
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["intelligence-export-coordinator", "Specialized", "agents", "agent", "Prismatic Platform", "JSON", "STIX", "The Intelligence"]
+tags = ["agents", "agent", "intelligence-export-coordinator", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "intelligence-export-coordinator - Prismatic Platform"
 +++
 
 ## Overview

@@ -10,6 +10,12 @@ tags = ["elixir", "osint", "adapters", "plugin-kit", "otp", "tutorial"]
 reading_time = "10 min"
 keywords = ["Elixir OSINT adapter", "build OSINT tool", "Elixir OTP adapter pattern", "intelligence adapter tutorial", "Prismatic Plugin Kit guide", "OSINT data collection Elixir"]
 image = "/images/blog/osint-adapter-guide.png"
+word_count = 298
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+quality_score = 32
+see_also = ["capabilities", "architecture", "about"]
+image_alt = "Building OSINT Adapters with Elixir: A Practical Guide - Prismatic Platform"
 +++
 
 Intelligence gathering at scale requires adapters that are reliable, rate-limited, and recoverable. In this guide, we walk through building a production-grade OSINT adapter using Elixir and the Prismatic Plugin Kit.

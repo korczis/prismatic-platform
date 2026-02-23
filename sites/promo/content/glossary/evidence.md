@@ -26,6 +26,12 @@ testing_scenarios = ["evidence provenance chain validation", "time-decay accurac
 keywords = ["evidence", "epistemic evidence", "data provenance", "signal plurality", "evidence quality", "time decay", "evidence chain", "observation", "measurement"]
 tags = ["glossary", "epistemic", "evidence", "nabla", "provenance", "data-quality"]
 related_terms = ["nabla-infinity", "signal-plurality", "provenance-mandatory", "time-decay", "contradiction-preservation", "evidence-over-opinion", "epistemic-pipeline", "epistemic-reasoning", "epistemic-coordination", "confidence-threshold", "trinity-gate", "bayesian-reasoning"]
+word_count = 2091
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Evidence - Prismatic Platform"
 +++
 
 ## Definition

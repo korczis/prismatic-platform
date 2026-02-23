@@ -10,6 +10,17 @@ has_api = true
 url = "https://www.un.org/securitycouncil/sanctions"
 rate_limit = "No strict limit (public XML dataset)"
 capabilities = ["Sanctions Screening", "Entity Search", "Individual Search", "Narrative Summaries", "Regime Filtering", "XML Data Feed", "Alias Search", "Identifier Search"]
+author = "Tomas Korcak (korczis)"
+reading_time = "3 min"
+word_count = 698
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Sanctions", "List", "United", "Nations", "Security", "Council", "osint", "Prismatic Platform", "OFAC", "Name"]
+tags = ["osint", "sanctions", "un-sanctions-list", "prismatic"]
+quality_score = 65
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "UN Sanctions List - Prismatic Platform"
 +++
 
 ## Overview

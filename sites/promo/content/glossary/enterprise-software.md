@@ -27,6 +27,11 @@ keywords = ["enterprise software", "enterprise architecture", "business software
 tags = ["enterprise", "architecture", "software-engineering", "scalability", "compliance", "platform", "core"]
 related_terms = ["enterprise-architecture", "scalability", "security", "compliance-framework", "api-integration", "reliability", "monitoring", "audit-logging", "microservices", "database"]
 date_created = "2026-02-22"
+word_count = 1675
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Enterprise Software - Prismatic Platform"
 +++
 
 ## Definition

@@ -22,6 +22,16 @@ swagger_path = "/api/swaggerui"
 openapi_path = "/api/openapi"
 date_created = "2025-06-15"
 date_updated = "2026-02-22"
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1771
+date_modified = "2026-02-23"
+keywords = ["API", "Gateway", "Single", "glossary", "architecture", "Prismatic Platform", "OpenAPI", "Plug"]
+tags = ["glossary", "architecture", "api-gateway", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "API Gateway - Prismatic Platform"
 +++
 
 ## Definition

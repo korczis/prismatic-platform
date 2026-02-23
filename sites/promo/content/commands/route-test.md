@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "route-test-specialist"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "3 min"
+word_count = 670
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["route-test", "Route", "HTTP", "commands", "Development", "Prismatic Platform", "LiveView", "Phase"]
+tags = ["commands", "development", "route-test", "prismatic"]
+quality_score = 70
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/route-test - Prismatic Platform"
 +++
 
 ## Overview

@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["api-endpoint-discovery-validation", "sdk-installation-flow-testing", "authentication-credential-lifecycle", "documentation-accuracy-verification"]
 keywords = ["developer portal", "API documentation", "SDK", "developer experience", "DX", "API gateway", "swagger", "openapi", "interactive docs", "code examples"]
 related_terms = ["api", "rest-api", "openapi", "swagger-ui", "sdk", "documentation", "authentication", "api-gateway", "developer-experience", "prismatic-api"]
+word_count = 1649
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Developer Portal - Prismatic Platform"
 +++
 
 ## Definition

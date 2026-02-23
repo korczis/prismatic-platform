@@ -27,6 +27,12 @@ testing_scenarios = ["multi-agent-coordination-test", "model-fallback-routing", 
 keywords = ["AI orchestration", "agent coordination", "multi-agent", "workflow", "AIAD", "model routing", "pipeline", "autonomous", "LLM", "inference"]
 tags = ["glossary", "ai", "orchestration", "agents", "aiad", "multi-agent", "coordination", "workflow", "llm"]
 related_terms = ["agent-orchestration", "ai-agent", "multi-agent-system", "orchestration", "pipeline", "workflow", "llm", "ollama", "agent-registry", "command"]
+word_count = 1350
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "AI Orchestration - Prismatic Platform"
 +++
 
 ## Definition

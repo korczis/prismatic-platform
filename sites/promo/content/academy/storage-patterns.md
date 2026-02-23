@@ -9,6 +9,17 @@ duration = "55 min"
 prerequisites = ["getting-started", "otp-fundamentals"]
 glossary_terms = ["aiad", "adapter-pattern", "cascade", "no-mercy", "quality-dna"]
 technologies = ["elixir", "postgresql", "ets", "kuzudb", "meilisearch", "ecto"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 958
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Storage", "Architecture", "Adapters", "Working", "PostgreSQL", "KuzuDB", "Meilisearch", "academy", "intermediate", "Prismatic Platform"]
+tags = ["academy", "intermediate", "storage-architecture--adapters", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "capabilities", "technologies"]
+image = "/images/sections/academy.png"
+image_alt = "Storage Architecture & Adapters - Prismatic Platform"
 +++
 
 ## Overview

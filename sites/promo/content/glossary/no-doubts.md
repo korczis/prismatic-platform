@@ -24,6 +24,16 @@ violation_levels = ["L1-warning", "L2-block", "L3-rejection", "L4-supreme-review
 phase_model = "investigate-then-execute"
 evidence_model = "multi-signal-convergence"
 keywords = ["doctrine", "investigation", "decisive action", "confidence", "evidence-based", "epistemic", "verification", "execution"]
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1740
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+tags = ["glossary", "doctrine", "no-doubts", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "NO DOUBTS - Prismatic Platform"
 +++
 
 ## Definition

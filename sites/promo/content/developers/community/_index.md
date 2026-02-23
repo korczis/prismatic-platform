@@ -29,6 +29,9 @@ discord_server = "https://discord.gg/prismatic-platform"
 target_audience = ["open_source_contributors", "security_researchers", "intelligence_analysts"]
 learning_objectives = ["community_participation", "contribution_workflows", "recognition_programs", "collaboration_tools"]
 see_also = ["sdk", "plugins", "ui-components"]
+date_modified = "2026-02-23"
+keywords = ["Developer", "Community", "Join", "AI-orchestrated", "Contribute", "developers", "Prismatic Platform", "Performance", "Documentation", "OSINT"]
+tags = ["developers", "developer-community", "prismatic"]
 +++
 
 # Prismatic Platform Developer Community

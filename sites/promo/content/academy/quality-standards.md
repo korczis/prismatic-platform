@@ -9,6 +9,17 @@ duration = "40 min"
 prerequisites = ["getting-started"]
 glossary_terms = ["no-mercy", "no-doubts", "quality-dna", "cascade", "clean-run", "aiad"]
 technologies = ["elixir", "credo", "dialyzer", "exunit"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1279
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Understanding", "MERCY", "DOUBTS", "Deep", "academy", "beginner", "Prismatic Platform", "CASCADE", "Every"]
+tags = ["academy", "beginner", "understanding-no-mercy-no-doubts", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "capabilities", "technologies"]
+image = "/images/sections/academy.png"
+image_alt = "Understanding NO MERCY, NO DOUBTS - Prismatic Platform"
 +++
 
 ## Overview

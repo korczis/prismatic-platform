@@ -8,6 +8,17 @@ description = "Automated technical debt elimination and codebase quality enforce
 category = "DevOps"
 files = "100"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1133
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Annihilation", "Automated", "apps", "DevOps", "Prismatic Platform", "PrismaticAnnihilation", "Cascade"]
+tags = ["apps", "devops", "prismatic-annihilation", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Annihilation - Prismatic Platform"
 +++
 
 ## Abstract

@@ -26,6 +26,17 @@ erlang_module = ":ssl"
 platforms = ["BEAM", "Erlang/OTP", "Phoenix"]
 key_exchange = ["ECDHE", "DHE"]
 forward_secrecy = "Mandatory in TLS 1.3"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1485
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["TLS", "Transport", "Layer", "Security", "glossary", "Prismatic Platform", "Certificate", "ECDHE"]
+tags = ["glossary", "security", "tls", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "TLS - Prismatic Platform"
 +++
 
 ## Definition

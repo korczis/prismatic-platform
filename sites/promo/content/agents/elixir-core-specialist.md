@@ -17,6 +17,13 @@ word_count = 1900
 quality_score = 92
 keywords = ["elixir", "otp", "genserver", "supervision-tree", "biological-architecture", "process-isolation", "beam", "ecosystem-engineering"]
 tags = ["prismatic", "agent", "ecosystem", "elixir", "otp", "core-specialist"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "elixir-core-specialist - Prismatic Platform"
 +++
 
 ## Overview

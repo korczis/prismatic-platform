@@ -17,6 +17,12 @@ aliases = ["necessity-driven-evolution", "evolution-by-need"]
 version = "2.0.0"
 date_created = "2025-04-10"
 date_updated = "2026-02-22"
+word_count = 1930
+date_modified = "2026-02-23"
+keywords = ["Evolves", "Necessity", "Prismatic", "Platform", "glossary", "core", "Prismatic Platform", "Necessity Test"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Evolves By Necessity - Prismatic Platform"
 +++
 
 ## Definition

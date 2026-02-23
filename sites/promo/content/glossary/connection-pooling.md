@@ -20,6 +20,14 @@ difficulty = "intermediate"
 audience = ["backend-engineers", "database-administrators", "platform-architects"]
 prerequisites = ["genserver", "supervision-tree", "otp"]
 date_created = "2026-02-22"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 972
+date_modified = "2026-02-23"
+keywords = ["Connection", "Pooling", "Managed", "glossary", "storage", "Prismatic Platform", "DBConnection", "PostgreSQL"]
+quality_score = 80
+image = "/images/sections/glossary.png"
+image_alt = "Connection Pooling - Prismatic Platform"
 +++
 
 ## Definition

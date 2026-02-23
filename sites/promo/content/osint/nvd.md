@@ -13,6 +13,17 @@ has_api = true
 url = "https://nvd.nist.gov"
 rate_limit = "Free: 5 req/30sec (no key), 50 req/30sec (with key)"
 capabilities = ["CVE Search", "CVSS Scoring", "CPE Matching", "Vulnerability Timeline", "Impact Analysis", "Bulk Data Feeds"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1317
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["NVD", "NIST", "National", "Vulnerability", "Database", "CVSS", "osint", "global", "Prismatic Platform", "CVEs"]
+tags = ["osint", "global", "nvd", "prismatic"]
+quality_score = 77
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "NVD - Prismatic Platform"
 +++
 
 ## Overview

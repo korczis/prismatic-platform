@@ -8,6 +8,17 @@ description = "Continuous OSINT monitoring with change detection and alerting"
 category = "OSINT"
 files = "170"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 815
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "OSINT", "Monitoring", "Continuous", "apps", "Prismatic Platform", "PrismaticOsintMonitoring", "Prometheus", "Telemetry", "Supervisor"]
+tags = ["apps", "osint", "prismatic-osint-monitoring", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic OSINT Monitoring - Prismatic Platform"
 +++
 
 ## Overview

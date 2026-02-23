@@ -8,6 +8,17 @@ description = "Compliance and Evidence Repository for regulatory audit trail man
 category = "Compliance"
 files = "105"
 status = "Development"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1174
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "CER", "Compliance", "Evidence", "Repository", "apps", "Prismatic Platform", "PrismaticCer", "GDPR"]
+tags = ["apps", "compliance", "prismatic-cer", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic CER - Prismatic Platform"
 +++
 
 ## Abstract

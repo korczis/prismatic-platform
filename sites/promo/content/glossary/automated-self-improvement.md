@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["improvement safety validation", "fitness regression prevention", "rollback on degradation", "generational boundary verification"]
 keywords = ["self-improvement", "evolution", "fitness", "optimization", "autonomous", "quality-debt", "generation", "autoevolve", "platform-evolution"]
 related_terms = ["autoevolve", "autonomous-evolution", "fitness-score", "generation", "self-healing", "quality-debt", "quality-dna", "quality-floor-guardian", "autoheal", "seadf"]
+word_count = 1916
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Automated Self-Improvement - Prismatic Platform"
 +++
 
 ## Definition

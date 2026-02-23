@@ -22,6 +22,14 @@ acronyms = ["APT", "IOC", "TTP", "MITRE ATT&CK", "OSINT", "EASM"]
 standards = ["MITRE ATT&CK", "OWASP Top 10", "NIS2 Directive", "ZKB 264/2025"]
 tools = ["prismatic-perimeter", "osint-toolbox", "color-teams"]
 platforms = ["prismatic-platform"]
+author = "Tomas Korcak (korczis)"
+reading_time = "12 min"
+word_count = 2358
+date_modified = "2026-02-23"
+keywords = ["Malicious", "Actors", "Comprehensive", "Prismatic", "Platform", "OTP-based", "glossary", "security", "Prismatic Platform", "Red Team"]
+quality_score = 90
+image = "/images/sections/glossary.png"
+image_alt = "Malicious Actors - Prismatic Platform"
 +++
 
 ## Malicious Actors

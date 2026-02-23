@@ -10,6 +10,17 @@ has_api = true
 url = "https://viewdns.info"
 rate_limit = "250 req/day (free), higher tiers available"
 capabilities = ["Reverse IP Lookup", "DNS Record Lookup", "IP History", "Reverse Whois", "Port Scanner", "DNS Propagation Check", "Abuse Contact Lookup", "MAC Address Lookup"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 702
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ViewDNS", "Comprehensive", "osint", "global", "Prismatic Platform", "Reverse", "Find"]
+tags = ["osint", "global", "viewdns", "prismatic"]
+quality_score = 65
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "ViewDNS - Prismatic Platform"
 +++
 
 ## Overview

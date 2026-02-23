@@ -13,6 +13,17 @@ has_api = true
 url = "https://www.zoomeye.org"
 rate_limit = "Free: 10,000 results/mo, VIP plans available"
 capabilities = ["Host Search", "Web App Search", "Banner Analysis", "Component Detection", "Vulnerability Matching", "Historical Data"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1529
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ZoomEye", "Cyberspace", "Chinese", "osint", "global", "Prismatic Platform", "Good", "Shodan", "Censys"]
+tags = ["osint", "global", "zoomeye", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "ZoomEye - Prismatic Platform"
 +++
 
 ## Overview

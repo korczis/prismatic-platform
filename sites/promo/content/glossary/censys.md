@@ -22,6 +22,17 @@ authentication = "API ID + Secret (HTTP Basic)"
 prismatic_module = "PrismaticPerimeter.Sources.Censys"
 query_language = "Censys Search Language"
 refresh_rate = "Regular full-internet scans"
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1769
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Censys", "Internet-wide", "glossary", "security", "Prismatic Platform", "ZMap"]
+tags = ["glossary", "security", "censys", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Censys - Prismatic Platform"
 +++
 
 ## Definition

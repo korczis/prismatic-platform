@@ -8,6 +8,17 @@ description = "Network intelligence OSINT adapters - IP, DNS, port scanning, and
 category = "OSINT"
 files = "280"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 978
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "OSINT", "Network", "apps", "Prismatic Platform", "Source", "PrismaticOsintNetwork"]
+tags = ["apps", "osint", "prismatic-osint-network", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic OSINT Network - Prismatic Platform"
 +++
 
 ## Overview

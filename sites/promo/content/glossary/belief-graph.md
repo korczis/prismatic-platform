@@ -6,6 +6,17 @@ weight = 202
 category = "epistemic"
 description = "Directed acyclic graph representing the platform's knowledge structure with weighted signals, provenance chains, and contradiction mappings."
 related_terms = ["nabla-infinity", "signal-plurality", "provenance-mandatory", "trinity-gate", "qeve", "epistemic-pipeline", "entity-resolution", "time-decay", "contradiction-preservation", "confidence-scoring", "monte-carlo-verification"]
+author = "Tomas Korcak (korczis)"
+reading_time = "11 min"
+word_count = 2273
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Belief", "Graph", "Directed", "glossary", "epistemic", "Prismatic Platform", "QEVE", "Entity", "Bayesian"]
+tags = ["glossary", "epistemic", "belief-graph", "prismatic"]
+quality_score = 87
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Belief Graph - Prismatic Platform"
 +++
 
 ## Definition

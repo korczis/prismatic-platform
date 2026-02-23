@@ -22,6 +22,13 @@ output_format = ["PDF Report", "Excel Model", "PowerPoint Slides"]
 # Cross-references
 glossary_terms = ["ROI", "NPV", "TCO", "Payback Period"]
 see_also = ["executive", "capabilities", "perimeter"]
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["ROI", "Calculator", "Business", "Case", "Builder", "Interactive", "Prismatic", "Platform", "executive", "Prismatic Platform"]
+tags = ["executive", "roi-calculator--business-case-builder", "prismatic"]
+quality_score = 60
+image = "/images/sections/executive.png"
+image_alt = "ROI Calculator & Business Case Builder - Prismatic Platform"
 +++
 
 # ROI Calculator & Business Case Builder

@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["impact-metric-calculation", "ecosystem-health-assessment", "adoption-tracking", "sustainability-scoring", "knowledge-diffusion-measurement"]
 keywords = ["community impact", "open source impact", "ecosystem health", "adoption metrics", "knowledge diffusion", "downstream dependencies", "sustainability", "social return"]
 related_terms = ["community-contributions", "community-engagement", "collective-progress", "community-interaction", "ecosystem-expansion", "open-source", "developer-community", "community-building", "sustainable-funding-models", "community-ownership"]
+word_count = 1818
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Community Impact - Prismatic Platform"
 +++
 
 ## Definition

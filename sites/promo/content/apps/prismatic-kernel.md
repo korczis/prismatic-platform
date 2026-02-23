@@ -8,6 +8,17 @@ description = "Platform kernel managing process supervision, lifecycle, and syst
 category = "Foundation"
 files = "200"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 961
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Kernel", "Platform", "apps", "Foundation", "Prismatic Platform", "PrismaticKernel", "PubSub", "Alert"]
+tags = ["apps", "foundation", "prismatic-kernel", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Kernel - Prismatic Platform"
 +++
 
 ## Overview

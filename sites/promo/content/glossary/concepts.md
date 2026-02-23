@@ -31,6 +31,11 @@ date_updated = "2026-02-22"
 version = "1.0.0"
 acronym = ""
 importance = "critical"
+word_count = 1568
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Concepts - Prismatic Platform"
 +++
 
 ## Definition

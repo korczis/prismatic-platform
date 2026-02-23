@@ -5,6 +5,17 @@ weight = 8
 category = "architecture"
 description = "Utility-first CSS framework, mandatory for all platform UI components"
 related_terms = ["flowbite", "phoenix-liveview", "liveview", "phoenix", "clean-run", "docker"]
+author = "Tomas Korcak (korczis)"
+reading_time = "2 min"
+word_count = 425
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["TailwindCSS", "Utility-first", "glossary", "architecture", "Prismatic Platform", "HTML"]
+tags = ["glossary", "architecture", "tailwindcss", "prismatic"]
+quality_score = 67
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "TailwindCSS - Prismatic Platform"
 +++
 
 ## Definition

@@ -6,6 +6,17 @@ category = "Core"
 files = 1640
 description = "Main platform application with OSINT, investigations, agents, and coordination"
 status = "Active"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1144
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Main", "OSINT", "apps", "Core", "Prismatic Platform", "Quality", "Cross"]
+tags = ["apps", "core", "prismatic"]
+quality_score = 77
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic - Prismatic Platform"
 +++
 
 ## Overview

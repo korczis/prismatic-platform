@@ -9,6 +9,17 @@ authority = "L3"
 agent = "siege-master-operator"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1161
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["siege-master", "Comprehensive", "commands", "Intelligence", "Prismatic Platform", "PrismaticOsint", "Collection Vector"]
+tags = ["commands", "intelligence", "siege-master", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/siege-master - Prismatic Platform"
 +++
 
 ## Overview

@@ -10,6 +10,12 @@ tags = ["easm", "security-ratings", "perimeter", "nis2", "compliance", "attack-s
 reading_time = "8 min"
 keywords = ["external attack surface management", "security ratings methodology", "EASM tool", "NIS2 compliance tool", "security scorecard alternative", "BitSight alternative", "attack surface discovery"]
 image = "/images/blog/easm-security-ratings.png"
+word_count = 408
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+quality_score = 42
+see_also = ["capabilities", "architecture", "about"]
+image_alt = "Security Ratings and EASM: How Prismatic Perimeter Scores Your Attack Surface - Prismatic Platform"
 +++
 
 External Attack Surface Management (EASM) is the practice of continuously discovering, monitoring, and assessing an organization's internet-facing assets. [Prismatic Perimeter](/capabilities/easm/) is our EASM capability, designed to provide transparent, evidence-based security ratings that compete with established vendors like BitSight, Black Kite, and SecurityScorecard.

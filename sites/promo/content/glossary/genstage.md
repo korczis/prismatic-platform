@@ -23,6 +23,17 @@ pipeline_roles = ["Producer", "Consumer", "ProducerConsumer"]
 dispatchers = ["DemandDispatcher", "BroadcastDispatcher", "PartitionDispatcher"]
 performance_impact = "Critical for throughput"
 fault_tolerance_impact = "High"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1343
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["GenStage", "Elixir", "glossary", "otp", "Prismatic Platform", "Broadway", "Manual"]
+tags = ["glossary", "otp", "genstage", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "GenStage - Prismatic Platform"
 +++
 
 ## Definition

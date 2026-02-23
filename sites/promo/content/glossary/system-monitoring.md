@@ -29,6 +29,11 @@ platform_relevance = "critical"
 elixir_version = "1.19+"
 otp_version = "27+"
 tldr = "System monitoring encompasses the continuous collection, aggregation, visualization, and alerting on metrics, logs, and traces across distributed Elixir/OTP systems, leveraging BEAM-native introspection and modern observability tooling."
+word_count = 1683
+date_modified = "2026-02-23"
+keywords = ["System", "Monitoring", "Comprehensive", "PrometheusGrafana", "BEAM", "ElixirOTP", "glossary", "architecture", "Prismatic Platform", "Prometheus"]
+image = "/images/sections/glossary.png"
+image_alt = "System Monitoring - Prismatic Platform"
 +++
 
 ## Definition

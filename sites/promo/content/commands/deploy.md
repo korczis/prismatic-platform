@@ -9,6 +9,17 @@ authority = "L3"
 agent = "deploy-specialist"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1094
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["deploy", "Deployment", "GitLab", "CICD", "commands", "Operations", "Prismatic Platform", "Post"]
+tags = ["commands", "operations", "deploy", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/deploy - Prismatic Platform"
 +++
 
 ## Overview

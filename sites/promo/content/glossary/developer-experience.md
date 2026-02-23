@@ -26,6 +26,12 @@ testing_scenarios = ["mix-task-ergonomics", "documentation-accuracy", "error-mes
 keywords = ["developer experience", "DX", "developer productivity", "API ergonomics", "documentation", "tooling", "onboarding", "cognitive load", "IDE integration", "Mix tasks"]
 tags = ["glossary", "developer", "core", "tooling", "documentation", "productivity", "ergonomics"]
 related_terms = ["developer-portal", "development-workflow", "developer-community", "documentation", "code-quality", "claude-code", "ci-cd", "testing", "static-analysis", "credo"]
+word_count = 1876
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Developer Experience - Prismatic Platform"
 +++
 
 ## Definition

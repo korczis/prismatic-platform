@@ -15,6 +15,12 @@ date_updated = "2026-02-22"
 related_terms = ["circuit-breaker", "retry-pattern", "fault-tolerance", "backpressure", "rate-limiting", "distributed-systems", "reliability", "error-handling", "self-healing", "resilience"]
 key_takeaway = "Exponential backoff prevents cascading failures in distributed systems by progressively increasing delay between retries, giving overloaded services time to recover while adding jitter to prevent synchronized retry storms."
 version = "2.0.0"
+word_count = 1822
+date_modified = "2026-02-23"
+keywords = ["Exponential", "Backoff", "glossary", "resilience", "Prismatic Platform"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Exponential Backoff - Prismatic Platform"
 +++
 
 ## Definition

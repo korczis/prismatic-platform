@@ -9,6 +9,17 @@ authority = "COSMIC"
 agent = "evolution-orchestrator"
 status = "Experimental"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1162
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["aiad-auto-evolution", "Self-evolving", "commands", "Evolution", "Prismatic Platform", "Enable", "Meta"]
+tags = ["commands", "evolution", "aiad-auto-evolution", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/aiad-auto-evolution - Prismatic Platform"
 +++
 
 ## Overview

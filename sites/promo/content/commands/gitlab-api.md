@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "gitlab-api-specialist"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1041
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["gitlab-api", "GitLab", "commands", "Prismatic Platform", "Create", "GitLab API"]
+tags = ["commands", "gitlab", "gitlab-api", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/gitlab-api - Prismatic Platform"
 +++
 
 ## Overview

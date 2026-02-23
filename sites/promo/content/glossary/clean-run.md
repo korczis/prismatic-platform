@@ -25,6 +25,15 @@ credo_violations = "0"
 dialyzer_violations = "0"
 related_apps = ["prismatic_safety", "prismatic_claude", "prismatic"]
 see_also = ["cascade", "qdp", "dialyzer", "credo", "autoheal", "autoevolve"]
+author = "Tomas Korcak (korczis)"
+reading_time = "10 min"
+word_count = 1934
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Clean", "Run", "Zero", "--warnings-as-errors", "glossary", "doctrine", "Prismatic Platform", "Clean Run", "Credo", "Dialyzer"]
+tags = ["glossary", "doctrine", "clean-run", "prismatic"]
+image = "/images/sections/glossary.png"
+image_alt = "Clean Run - Prismatic Platform"
 +++
 
 ## Definition

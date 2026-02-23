@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["confidence threshold validation before execution", "Trinity Gate passage verification", "rollback on post-execution failure detection", "parallel execution commitment tracking"]
 keywords = ["decisive action", "NO DOUBTS", "execution commitment", "analysis paralysis", "confidence threshold", "Trinity Gate", "transition protocol", "OODA loop", "decision velocity"]
 related_terms = ["no-doubts", "no-mercy-no-doubts", "trinity-gate", "transition-protocol", "confidence-threshold", "proves-before-claiming", "nabla-infinity", "no-mercy", "formal-verification", "epistemic-robustness"]
+word_count = 1955
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Decisive Action - Prismatic Platform"
 +++
 
 ## Definition

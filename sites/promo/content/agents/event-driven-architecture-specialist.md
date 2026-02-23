@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 1950
 quality_score = 82
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["event-driven-architecture-specialist", "Event", "CQRS", "agents", "agent", "Prismatic Platform", "Driven Architecture", "Specialist", "Events"]
+tags = ["agents", "agent", "event-driven-architecture-specialist", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "event-driven-architecture-specialist - Prismatic Platform"
 +++
 
 ## Overview

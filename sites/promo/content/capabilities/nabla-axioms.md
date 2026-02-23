@@ -8,6 +8,16 @@ description = "Seven non-negotiable epistemic axioms governing all belief format
 category = "epistemic"
 status = "active"
 reading_time = "14 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1326
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["NABLA", "Axioms", "Seven", "Trinity", "Gate", "capabilities", "epistemic", "Prismatic Platform", "Axiom", "HARD"]
+tags = ["capabilities", "epistemic", "nabla-axioms", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "agents", "architecture"]
+image = "/images/sections/capabilities.png"
+image_alt = "NABLA Axioms - Prismatic Platform"
 +++
 
 ## Overview

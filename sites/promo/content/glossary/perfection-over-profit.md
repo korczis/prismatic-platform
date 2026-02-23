@@ -17,6 +17,12 @@ prerequisites = ["doctrine", "quality", "open-source"]
 see_also = ["perfect-software", "perfect-systems", "perfection-unacceptable", "ghl-license"]
 glossary_letter = "P"
 weight_category = "philosophy"
+word_count = 2023
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Perfection", "Profit", "Prismatic", "Platform", "glossary", "philosophy", "Prismatic Platform", "Quality"]
+image = "/images/sections/glossary.png"
+image_alt = "Perfection Over Profit - Prismatic Platform"
 +++
 
 ## Definition

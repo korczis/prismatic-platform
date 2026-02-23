@@ -18,6 +18,12 @@ key_takeaway = "System architecture defines the fundamental structural decisions
 platforms = ["elixir", "phoenix", "prismatic"]
 use_cases = ["system-design", "architecture-review", "technology-selection", "quality-attribute-optimization", "team-organization"]
 prerequisites = ["software-architecture", "distributed-systems", "otp"]
+word_count = 934
+date_modified = "2026-02-23"
+keywords = ["System", "Architecture", "Comprehensive", "ElixirOTP", "Prismatic", "Platform", "glossary", "Prismatic Platform", "Tactics", "Enforcement"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "System Architecture - Prismatic Platform"
 +++
 
 ## Definition

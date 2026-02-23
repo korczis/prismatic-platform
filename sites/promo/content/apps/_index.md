@@ -28,6 +28,7 @@ see_also = ["architecture", "agents", "technologies"]
 total_apps = 93
 total_elixir_files = 6652
 total_loc_millions = "2.8"
+date_modified = "2026-02-23"
 +++
 
 93 [OTP](@/glossary/otp.md) [umbrella](@/glossary/umbrella-application.md) applications forming the Prismatic Platform -- from core infrastructure and storage adapters through intelligence modules and autonomous evolution systems to production web interfaces. Each application is a self-contained OTP application with its own [supervision tree](@/glossary/supervision-tree.md), configuration, and test suite, communicating through well-defined public APIs following the [3NL](@/glossary/three-nl.md) architectural framework.

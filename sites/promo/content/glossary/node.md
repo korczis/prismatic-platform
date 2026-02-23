@@ -5,6 +5,17 @@ weight = 44
 category = "technology"
 description = "A running instance of the BEAM virtual machine in a distributed system"
 related_terms = ["beam", "cluster", "distributed-system", "otp", "process-isolation", "message-passing"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 966
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Node", "BEAM", "glossary", "technology", "Prismatic Platform", "Nodes", "Production"]
+tags = ["glossary", "technology", "node", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Node - Prismatic Platform"
 +++
 
 ## Definition & Overview

@@ -24,6 +24,17 @@ enforcement_level = "recommended"
 documentation_quality = "academic"
 last_updated = "2026-02-22"
 version = "2.0.0"
+author = "Tomas Korcak (korczis)"
+reading_time = "10 min"
+word_count = 1994
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Redis", "In-memory", "PubSub", "Prismatic", "Platform", "glossary", "infrastructure", "Prismatic Platform"]
+tags = ["glossary", "infrastructure", "redis", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Redis - Prismatic Platform"
 +++
 
 ## Definition and Overview

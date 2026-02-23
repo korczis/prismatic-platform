@@ -23,6 +23,9 @@ content_version = "1.0.0"
 last_enhanced = "2026-02-17"
 quality_score = 92
 see_also = ["methodology", "czech-registries", "entity-management", "risk-assessment"]
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["OSINT", "Source", "Integration", "Framework", "data sources", "Prismatic Platform", "Email", "Identity"]
 +++
 
 ## Abstract

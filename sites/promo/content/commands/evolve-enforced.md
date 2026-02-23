@@ -9,6 +9,17 @@ authority = "P0 ABSOLUTE"
 agent = "evolution-orchestrator"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1289
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["evolve-enforced", "Evolution", "commands", "Prismatic Platform", "Quality DNA", "Quality"]
+tags = ["commands", "evolution", "evolve-enforced", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/evolve-enforced - Prismatic Platform"
 +++
 
 ## Overview

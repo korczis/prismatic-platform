@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "mcp-server-coordinator"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 821
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["connect", "server", "connection", "management", "across", "servers", "commands", "Operations", "Prismatic Platform", "Model Context"]
+tags = ["commands", "operations", "connect", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/connect - Prismatic Platform"
 +++
 
 ## Overview

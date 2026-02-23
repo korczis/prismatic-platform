@@ -17,6 +17,13 @@ word_count = 1650
 quality_score = 92
 keywords = ["quality feedback", "multi-domain assessment", "compilation compliance", "remediation guidance", "quality scoring", "13 quality domains"]
 tags = ["prismatic", "agent", "quality-assurance", "general-domain", "feedback-loop"]
+author = "Tomas Korcak (korczis)"
+reading_time = "3 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "core-quality-feedback-coordinator - Prismatic Platform"
 +++
 
 ## Overview

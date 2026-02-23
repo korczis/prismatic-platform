@@ -19,6 +19,10 @@ version = "1.0.0"
 learning_outcomes = ["Write isolated unit tests using ExUnit", "Understand the difference between unit, integration, and property-based tests", "Apply mocking at boundaries using behaviours instead of mock libraries", "Implement property-based testing with StreamData", "Organize test suites for a large umbrella application", "Enforce coverage requirements through quality gates"]
 prerequisites = ["exunit", "pattern-matching", "behaviour", "typespec", "quality-gates"]
 see_also = ["test-coverage", "regression-testing", "property-based-testing", "credo", "dialyzer"]
+word_count = 1126
+date_modified = "2026-02-23"
+image = "/images/sections/glossary.png"
+image_alt = "Unit Testing - Prismatic Platform"
 +++
 
 ## Definition and Overview

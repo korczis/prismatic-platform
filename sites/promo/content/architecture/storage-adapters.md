@@ -12,6 +12,14 @@ difficulty = "advanced"
 tags = ["storage", "adapters", "protocol", "ets", "postgresql", "redis", "kuzudb", "elixir", "otp"]
 related_articles = ["phoenix-liveview", "pubsub", "supervision-trees", "postgresql-kuzudb"]
 authors = ["Tomáš Korcak (korczis)"]
+author = "Tomas Korcak (korczis)"
+word_count = 1263
+date_modified = "2026-02-23"
+keywords = ["Storage", "Adapters", "Unified", "PostgreSQL", "Redis", "KuzuDB", "architecture", "Prismatic Platform"]
+quality_score = 75
+see_also = ["capabilities", "technologies", "glossary"]
+image = "/images/sections/architecture.png"
+image_alt = "Storage Adapters - Prismatic Platform"
 +++
 
 ## Overview

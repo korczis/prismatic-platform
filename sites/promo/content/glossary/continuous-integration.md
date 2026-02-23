@@ -5,6 +5,17 @@ weight = 17
 category = "quality"
 description = "Practice of automatically building and testing code on every commit to detect issues early"
 related_terms = ["continuous-deployment", "gitlab-ci", "quality-gates", "pre-commit-hooks", "zero-warning-policy"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1360
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Continuous", "Integration", "Practice", "glossary", "quality", "Prismatic Platform", "GitLab", "Architecture", "Dialyzer"]
+tags = ["glossary", "quality", "continuous-integration", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Continuous Integration - Prismatic Platform"
 +++
 
 ## Definition and Overview

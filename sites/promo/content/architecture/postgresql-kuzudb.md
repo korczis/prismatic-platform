@@ -12,6 +12,14 @@ difficulty = "advanced"
 tags = ["postgresql", "kuzudb", "graph-database", "hybrid-storage", "ecto", "cypher", "entity-resolution"]
 related_articles = ["storage-adapters", "meilisearch", "telemetry", "supervision-trees"]
 maturity = "production"
+author = "Tomas Korcak (korczis)"
+word_count = 1325
+date_modified = "2026-02-23"
+keywords = ["PostgreSQL", "KuzuDB", "Hybrid", "architecture", "Prismatic Platform", "ACID"]
+quality_score = 80
+see_also = ["capabilities", "technologies", "glossary"]
+image = "/images/sections/architecture.png"
+image_alt = "PostgreSQL + KuzuDB - Prismatic Platform"
 +++
 
 ## Overview

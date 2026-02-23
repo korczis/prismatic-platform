@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "testing-specialist"
 status = "Production"
 usage = "high"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1143
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["test", "Comprehensive", "commands", "Development", "Prismatic Platform", "Phase"]
+tags = ["commands", "development", "test", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/test - Prismatic Platform"
 +++
 
 ## Overview

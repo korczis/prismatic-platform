@@ -29,6 +29,11 @@ platform_relevance = "critical"
 elixir_version = "1.19+"
 otp_version = "27+"
 tldr = "System weaknesses are inherent flaws in design, implementation, or configuration that could be exploited to compromise confidentiality, integrity, or availability. The Prismatic Platform employs 20 color-team security agents, 13-layer Trinity Gate, and automated weakness detection to identify and remediate weaknesses before they become exploitable vulnerabilities."
+word_count = 1710
+date_modified = "2026-02-23"
+keywords = ["System", "Weaknesses", "Comprehensive", "ElixirOTP", "glossary", "security", "Prismatic Platform", "BEAM", "Elixir", "Mitigation"]
+image = "/images/sections/glossary.png"
+image_alt = "System Weaknesses - Prismatic Platform"
 +++
 
 ## Definition

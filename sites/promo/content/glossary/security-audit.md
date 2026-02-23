@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["control verification coverage", "evidence collection completeness", "compliance mapping accuracy", "audit trail integrity"]
 keywords = ["security audit", "compliance audit", "control verification", "audit evidence", "ISO 27001", "SOC 2", "audit trail", "governance", "security controls"]
 related_terms = ["audit-trail", "audit-logging", "compliance-framework", "security-assessment", "iso-27001", "soc2", "quality-gate", "pre-commit-hooks", "no-mercy-no-doubts", "zero-tolerance"]
+word_count = 1893
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Security Audit - Prismatic Platform"
 +++
 
 ## Definition

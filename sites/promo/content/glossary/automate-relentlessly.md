@@ -28,6 +28,11 @@ keywords = ["automate relentlessly", "automation", "CI/CD", "pre-commit hooks", 
 tags = ["doctrine", "automation", "ci-cd", "quality", "devops", "engineering-culture", "pre-commit", "self-healing"]
 related_terms = ["ci-cd", "pre-commit-hooks", "quality-gate", "self-healing", "autoheal", "autoevolve", "continuous-integration", "continuous-deployment", "mix-task", "testing"]
 date_created = "2026-02-22"
+word_count = 1503
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Automate Relentlessly - Prismatic Platform"
 +++
 
 ## Definition

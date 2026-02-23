@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["admin_access_all_resources", "viewer_read_only", "scope_boundary_enforcement", "cross_domain_denied", "privilege_escalation_blocked", "policy_evaluation_caching"]
 keywords = ["authorization", "access control", "permissions", "RBAC", "ABAC", "policy enforcement", "scope resolution", "privilege check", "resource access", "action permission"]
 related_terms = ["authentication", "rbac", "authority-level", "privilege-escalation", "policy", "security-operations", "plug", "aiad", "agent-tier", "credential-management"]
+word_count = 1111
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Authorization - Prismatic Platform"
 +++
 
 ## Definition

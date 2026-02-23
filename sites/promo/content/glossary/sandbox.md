@@ -19,6 +19,12 @@ version = "2.0.0"
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 acronyms = ["BEAM = Bogdan/Bjorn Erlang Abstract Machine", "OTP = Open Telecom Platform", "VM = Virtual Machine", "RBAC = Role-Based Access Control"]
+word_count = 1503
+date_modified = "2026-02-23"
+keywords = ["Sandbox", "Prismatic", "Platform", "Team", "Black", "glossary", "security", "Prismatic Platform", "Red Team", "Black Team"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Sandbox - Prismatic Platform"
 +++
 
 ## Definition

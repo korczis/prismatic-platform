@@ -10,6 +10,17 @@ has_api = true
 url = "https://developer.company-information.service.gov.uk"
 rate_limit = "600 requests per 5 minutes (authenticated)"
 capabilities = ["Company Search", "Director Lookup", "Filing History", "Annual Accounts", "PSC Register", "Insolvency Status", "Disqualified Directors"]
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1752
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Companies", "House", "England", "Wales", "Scotland", "Northern", "osint", "Prismatic Platform", "Companies House"]
+tags = ["osint", "uk", "companies-house", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Companies House - Prismatic Platform"
 +++
 
 ## Overview

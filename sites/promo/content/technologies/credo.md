@@ -10,6 +10,16 @@ icon = "credo"
 color = "green"
 status = "active"
 reading_time = "9 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1123
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Credo", "Static", "Elixir", "technologies", "testing", "Prismatic Platform", "Hard", "Dialyzer"]
+tags = ["technologies", "testing", "credo", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "Credo - Prismatic Platform"
 +++
 
 ## Overview

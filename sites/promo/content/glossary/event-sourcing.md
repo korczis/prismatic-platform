@@ -5,6 +5,17 @@ weight = 25
 category = "architecture"
 description = "Persistence pattern storing state changes as an immutable sequence of domain events"
 related_terms = ["cqrs", "eventual-consistency", "immutability", "stream-processing", "broadway", "data-pipeline", "etl", "domain-driven-design", "ecto", "structured-logging"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1161
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Event", "Sourcing", "Persistence", "glossary", "architecture", "Prismatic Platform", "Events", "Every"]
+tags = ["glossary", "architecture", "event-sourcing", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Event Sourcing - Prismatic Platform"
 +++
 
 ## Definition

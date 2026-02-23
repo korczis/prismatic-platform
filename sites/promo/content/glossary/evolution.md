@@ -17,6 +17,12 @@ aliases = ["platform-evolution", "generational-evolution"]
 version = "2.0.0"
 date_created = "2025-03-01"
 date_updated = "2026-02-22"
+word_count = 1747
+date_modified = "2026-02-23"
+keywords = ["Evolution", "Prismatic", "Platform", "Trinity", "Gate", "glossary", "core", "Prismatic Platform", "Generations", "Phase"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Evolution - Prismatic Platform"
 +++
 
 ## Definition

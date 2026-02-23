@@ -10,6 +10,17 @@ has_api = false
 url = "https://ctu.cz"
 rate_limit = "Public website, no official API"
 capabilities = ["Operator Registry", "Spectrum Allocation", "Number Portability", "Coverage Maps", "Market Analysis", "Regulatory Data"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1473
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["CTU", "Czech", "Telecom", "Office", "Telecommunication", "osint", "Prismatic Platform", "Mobile", "Vodafone"]
+tags = ["osint", "czech", "ctu---czech-telecom-office", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "CTU / Czech Telecom Office - Prismatic Platform"
 +++
 
 ## Overview

@@ -10,6 +10,16 @@ icon = "mix"
 color = "purple"
 status = "active"
 reading_time = "9 min"
+author = "Tomas Korcak (korczis)"
+word_count = 895
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Mix", "Build", "Elixir", "technologies", "testing", "Prismatic Platform", "Built"]
+tags = ["technologies", "testing", "mix", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "Mix - Prismatic Platform"
 +++
 
 ## Overview

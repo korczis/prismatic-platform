@@ -25,6 +25,7 @@ see_also = ["agents", "commands", "capabilities"]
 total_agents = 434
 total_commands = 216
 total_domains = 14
+date_modified = "2026-02-23"
 +++
 
 Unified searchable catalog of every [autonomous agent](@/glossary/autonomous-agent.md) and [slash command](@/glossary/slash-command.md) in the Prismatic Platform. 434 [agents](@/glossary/agent.md) and 216 [commands](@/glossary/command.md) span 14 operational [domains](@/glossary/domain.md) -- from [Quality Assurance](@/glossary/quality-assurance.md) and [OSINT Intelligence](@/glossary/osint.md) to [Security Operations](@/glossary/security-operations.md) and Strategic Command -- each registered with [machine-readable](@/glossary/machine-readable.md) [metadata](@/glossary/metadata-management.md) that enables auto-discovery, capability matching, and runtime skill selection.

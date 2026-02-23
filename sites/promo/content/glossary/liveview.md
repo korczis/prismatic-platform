@@ -26,6 +26,16 @@ scalability = "high"
 server_features = ["server-side-rendering", "dom-diffing", "state-management", "event-handling"]
 client_features = ["dom-patching", "form-handling", "navigation", "hooks"]
 real_time_patterns = ["pubsub-subscriptions", "periodic-updates", "event-streaming"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1016
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+tags = ["glossary", "framework", "liveview", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "LiveView - Prismatic Platform"
 +++
 
 ## Definition

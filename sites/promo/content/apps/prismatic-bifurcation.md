@@ -8,6 +8,17 @@ description = "Decision branching and scenario analysis for strategic intelligen
 category = "Analytics"
 files = "120"
 status = "Development"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1012
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Bifurcation", "Decision", "apps", "Analytics", "Prismatic Platform", "Monte Carlo", "Scenario", "PrismaticBifurcation", "Carlo"]
+tags = ["apps", "analytics", "prismatic-bifurcation", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Bifurcation - Prismatic Platform"
 +++
 
 ## Overview

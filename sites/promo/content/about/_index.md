@@ -33,6 +33,9 @@ technology_stack = ["Elixir", "OTP", "Phoenix", "AI", "Formal Verification"]
 keywords = ["epistemic development platform", "AI orchestration operating system", "autonomous code verification", "formal quality enforcement", "Elixir OTP intelligence platform", "multi-agent development system", "zero-defect software platform", "Trinity Gate verification"]
 tags = ["about", "platform", "overview", "epistemic", "ai-orchestration", "creator", "philosophy"]
 see_also = ["agents", "capabilities", "architecture", "developers", "applications"]
+date_modified = "2026-02-23"
+image = "/images/sections/about.png"
+image_alt = "About Prismatic - Prismatic Platform"
 +++
 
 ## Perex

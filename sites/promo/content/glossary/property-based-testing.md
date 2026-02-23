@@ -22,6 +22,17 @@ related_disciplines = ["formal_methods", "chaos_engineering", "fuzz_testing", "t
 historical_context = "quickcheck_haskell"
 description = "Testing methodology that verifies properties hold for randomly generated inputs rather than hand-written examples, discovering edge cases that example-based tests miss."
 related_terms = ["trinity-gate", "exunit", "chaos-engineering", "formal-verification", "theorem-proving", "typespec", "code-coverage", "qdp", "streamdata", "quickcheck", "generators", "shrinking", "invariants", "statistical-verification"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1190
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Property-Based", "Testing", "glossary", "Prismatic Platform", "Properties", "Property", "StreamData", "Platform"]
+tags = ["glossary", "testing", "property-based-testing", "prismatic"]
+quality_score = 80
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Property-Based Testing - Prismatic Platform"
 +++
 
 ## Definition

@@ -9,6 +9,17 @@ difficulty = "intermediate"
 glossary_terms = ["aiad", "quality-dna", "no-mercy", "no-doubts", "ollama", "inference", "fine-tuning", "agent", "quality-gates", "credo", "dialyzer", "typespec", "telemetry"]
 related_lab = ["agent-prototyping", "multi-agent-coordination", "session-lifecycle"]
 technologies = ["elixir", "otp", "ollama", "claude"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 958
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Local", "Cloud", "LLM", "Quality", "Assessment", "Comparing", "Claude", "Opus", "lab", "ai evaluation"]
+tags = ["lab", "ai-evaluation", "local-vs-cloud-llm-quality-assessment", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "capabilities", "agents"]
+image = "/images/sections/lab.png"
+image_alt = "Local vs Cloud LLM Quality Assessment - Prismatic Platform"
 +++
 
 ## Hypothesis

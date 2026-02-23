@@ -17,6 +17,12 @@ related_terms = ["autoevolve", "autoheal", "fitness-score", "quality-dna", "sead
 platforms = ["prismatic-platform"]
 audience = ["engineers", "architects", "platform-leads"]
 prerequisite_knowledge = ["elixir", "otp", "software-architecture"]
+word_count = 1727
+date_modified = "2026-02-23"
+keywords = ["Generation", "Evolution", "Prismatic", "Platforms", "Ecosystem", "Expansion", "09995", "glossary", "Prismatic Platform"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Generation Evolution - Prismatic Platform"
 +++
 
 ## Definition

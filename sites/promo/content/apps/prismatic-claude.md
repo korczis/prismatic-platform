@@ -9,6 +9,17 @@ category = "AI"
 files = "680"
 status = "Production"
 port = "N/A"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 869
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Claude", "apps", "Prismatic Platform", "PrismaticClaude", "GenServer"]
+tags = ["apps", "ai", "prismatic-claude", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Claude - Prismatic Platform"
 +++
 
 ## Overview

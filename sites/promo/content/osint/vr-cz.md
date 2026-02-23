@@ -10,6 +10,17 @@ has_api = true
 url = "https://vr.justice.cz"
 rate_limit = "No official limit, recommended 1 req/sec"
 capabilities = ["Company Search", "All Register Types", "Statutory Bodies", "Beneficial Owners", "Document Collection", "Historical Extracts"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 709
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["VRcz", "Czech", "Business", "Registry", "Verejny", "osint", "Prismatic Platform", "Register", "Commercial Register", "Sbirka"]
+tags = ["osint", "czech", "vrcz", "prismatic"]
+quality_score = 65
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "VR.cz - Prismatic Platform"
 +++
 
 ## Overview

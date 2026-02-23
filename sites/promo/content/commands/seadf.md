@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "seadf-ecosystem-commander"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 918
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["seadf", "Self-Evolving", "Autonomous", "Development", "Framework", "commands", "Prismatic Platform", "Active", "Knowledge Sync", "Scanner"]
+tags = ["commands", "framework", "seadf", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/seadf - Prismatic Platform"
 +++
 
 ## Overview

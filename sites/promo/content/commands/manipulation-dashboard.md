@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "manipulation-detector"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1218
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["manipulation-dashboard", "Manipulation", "commands", "Defensive Security", "Prismatic Platform", "Score", "Detection", "Real"]
+tags = ["commands", "defensive-security", "manipulation-dashboard", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/manipulation-dashboard - Prismatic Platform"
 +++
 
 ## Overview

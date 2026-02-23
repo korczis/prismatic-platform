@@ -26,6 +26,12 @@ testing_scenarios = ["cache-hit-ratio", "ttl-expiration", "cache-invalidation", 
 keywords = ["cache", "ETS", "Redis", "memoization", "TTL", "cache invalidation", "write-through", "write-behind", "cache-aside"]
 tags = ["glossary", "infrastructure", "performance", "ets", "redis", "caching"]
 related_terms = ["ets", "ets-table", "redis", "connection-pooling", "latency", "performance", "key-value-store", "beam-vm", "backpressure", "acid-transactions"]
+word_count = 1681
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Caching - Prismatic Platform"
 +++
 
 ## Definition

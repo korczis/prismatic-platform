@@ -17,6 +17,12 @@ prerequisites = ["architecture", "supervision-tree", "otp", "fault-tolerance"]
 see_also = ["perfect-software", "perfection-over-profit", "supervisor", "beam-vm"]
 glossary_letter = "P"
 weight_category = "architecture"
+word_count = 1662
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Perfect", "Systems", "Prismatic", "Platforms", "115-app", "glossary", "architecture", "Prismatic Platform", "Platform", "Perfect Systems"]
+image = "/images/sections/glossary.png"
+image_alt = "Perfect Systems - Prismatic Platform"
 +++
 
 ## Definition

@@ -27,6 +27,12 @@ testing_scenarios = ["decision-reproducibility", "bias-detection", "audit-trail-
 keywords = ["algorithmic decision", "automated decision", "explainability", "fairness", "audit trail", "transparency", "AI governance"]
 tags = ["epistemic", "decision-making", "transparency", "audit", "compliance", "fairness", "explainability", "governance"]
 related_terms = ["automated-decision-making", "epistemic-pipeline", "nabla-infinity", "audit-trail", "explainability", "bias-detection", "trinity-gate", "compliance-framework"]
+word_count = 1769
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Algorithmic Decision-Making - Prismatic Platform"
 +++
 
 ## Definition

@@ -15,6 +15,16 @@ featured_pages = []
 toc = true
 github_edit = true
 page_template = "applications/detail.html"
+author = "Tomas Korcak (korczis)"
+reading_time = "1 min"
+word_count = 151
+date_modified = "2026-02-23"
+keywords = ["Education", "Adaptive", "Tutoring", "Prismatic", "applications", "Prismatic Platform", "Adaptive Tutoring", "Multi"]
+tags = ["applications", "education--adaptive-tutoring", "prismatic"]
+quality_score = 15
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/applications.png"
+image_alt = "Education & Adaptive Tutoring - Prismatic Platform"
 +++
 
 # Education & Adaptive Tutoring

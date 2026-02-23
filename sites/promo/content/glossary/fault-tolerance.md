@@ -23,6 +23,15 @@ performance_impact = "low"
 dependencies = ["beam", "otp", "supervisor"]
 erlang_origin = "1986"
 uptime_target = "99.9999999%"
+author = "Tomas Korcak (korczis)"
+reading_time = "10 min"
+word_count = 1953
+date_modified = "2026-02-23"
+keywords = ["Fault", "Tolerance", "System", "glossary", "architecture", "Prismatic Platform", "BEAM", "Platform", "Erlang"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Fault Tolerance - Prismatic Platform"
 +++
 
 ## Definition

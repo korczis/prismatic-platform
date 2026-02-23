@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["Domain boundary verification", "Dependency cycle detection", "Application topology validation", "Cross-domain communication patterns", "Performance budget compliance"]
 keywords = ["enterprise architecture", "domain-driven design", "TOGAF", "bounded context", "architecture governance", "technology landscape", "strategic alignment", "platform design"]
 related_terms = ["software-architecture", "domain-driven-design", "3nl", "architectural-pattern", "layered-architecture", "microservices", "umbrella-application", "supervision-tree", "otp-application", "ecosystem"]
+word_count = 1742
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Enterprise Architecture - Prismatic Platform"
 +++
 
 ## Definition

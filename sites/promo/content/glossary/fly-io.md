@@ -5,6 +5,17 @@ weight = 12
 category = "infrastructure"
 description = "Edge deployment platform hosting Prismatic production and staging environments with global distribution and automatic scaling."
 related_terms = ["docker", "cluster", "release", "gitlab-ci"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 997
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Flyio", "Edge", "Prismatic", "glossary", "infrastructure", "Prismatic Platform", "BEAM", "Erlang", "WireGuard"]
+tags = ["glossary", "infrastructure", "flyio", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Fly.io - Prismatic Platform"
 +++
 
 ## Definition

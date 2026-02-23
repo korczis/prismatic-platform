@@ -10,6 +10,17 @@ has_api = true
 url = "https://or.justice.cz"
 rate_limit = "No official limit, recommended 1 req/sec"
 capabilities = ["Company Search", "Filing History", "Statutory Bodies", "Financial Statements", "Insolvency Cross-Reference", "Court Documents"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1432
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Justicecz", "Czech", "Commercial", "Register", "Obchodni", "osint", "Prismatic Platform", "Justice", "Coll", "Commercial Register"]
+tags = ["osint", "czech", "justicecz", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Justice.cz - Prismatic Platform"
 +++
 
 ## Overview

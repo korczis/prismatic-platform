@@ -5,6 +5,17 @@ weight = 48
 category = "storage"
 description = "Pluggable storage layer with adapter pattern for multiple backends"
 related_terms = ["ets", "ecto", "postgresql", "meilisearch", "kuzudb", "redis"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1433
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Storage", "Pluggable", "glossary", "Prismatic Platform", "PostgreSQL", "Ecto", "README"]
+tags = ["glossary", "storage", "prismatic-storage", "prismatic"]
+quality_score = 72
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Prismatic Storage - Prismatic Platform"
 +++
 
 ## Definition and Overview

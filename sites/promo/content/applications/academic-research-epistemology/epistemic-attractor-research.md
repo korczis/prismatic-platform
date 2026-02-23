@@ -16,18 +16,30 @@ toc = true
 github_edit = true
 featured_application = false
 demo_available = false
+author = "Tomas Korcak (korczis)"
+reading_time = "2 min"
+word_count = 472
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Epistemic", "attractor", "research", "Prismatic-native", "Academic", "Epistemology", "applications", "Prismatic Platform", "Prismatic", "Blackboard"]
+quality_score = 55
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/applications.png"
+image_alt = "Epistemic attractor research - Prismatic Platform"
 +++
 
 # Epistemic attractor research
 
-> **Category:** Academic Research & Epistemology  
-> **Purpose:** Deliver a production-grade epistemic attractor research capability using Prismatic’s blackboard, agent ensemble, and replay to achieve safety, transparency, and measurable outcomes in academic research & epistemology.
+> **Category:** Academic Research & Epistemology
+> **Purpose:** Theoretical framework for epistemic attractor research capabilities that could be implemented using Prismatic’s blackboard, agent ensemble, and replay architecture to enable safety, transparency, and measurable outcomes in academic research & epistemology.
 
 ---
 
 ## 🎯 Overview
 
-This academic research & epistemology application packages best practices of the Prismatic stack to realize **Epistemic attractor research**. It emphasizes interpretable decision-making, rigorous replayability, and integration with existing workflows. Agents collaborate via the blackboard, maintain trait/modality state, and surface actionable insights with uncertainty disclosures.
+This conceptual academic research & epistemology application outlines how Prismatic stack principles could be applied to realize **Epistemic attractor research**. When implemented, it would emphasize interpretable decision-making, rigorous replayability, and integration with existing research workflows. The proposed system would enable agents to collaborate via the blackboard pattern, maintain trait/modality state, and surface actionable insights with uncertainty disclosures.
+
+> **Research Status:** This document describes a theoretical research framework. Implementation would require additional development and validation.
 
 ### Key Capabilities
 - Real-time signal extraction from text/voice and event streams

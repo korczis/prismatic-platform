@@ -12,6 +12,14 @@ difficulty = "intermediate"
 tags = ["ollama", "local-ai", "llm", "air-gapped", "inference", "privacy", "model-routing"]
 related_articles = ["supervision-trees", "telemetry", "nabla-framework", "storage-adapters"]
 maturity = "production"
+author = "Tomas Korcak (korczis)"
+word_count = 1322
+date_modified = "2026-02-23"
+keywords = ["Local", "Ollama", "Air-gapped", "architecture", "Prismatic Platform", "The Ollama"]
+quality_score = 80
+see_also = ["capabilities", "technologies", "glossary"]
+image = "/images/sections/architecture.png"
+image_alt = "Local AI (Ollama) - Prismatic Platform"
 +++
 
 ## Overview

@@ -8,6 +8,17 @@ description = "Headless browser automation for web scraping, screenshots, and Ja
 category = "Collection"
 files = "170"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 834
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Browser", "Headless", "JavaScript", "apps", "Collection", "Prismatic Platform", "PrismaticBrowser", "OSINT"]
+tags = ["apps", "collection", "prismatic-browser", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Browser - Prismatic Platform"
 +++
 
 ## Overview

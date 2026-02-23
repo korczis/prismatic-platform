@@ -5,6 +5,17 @@ weight = 45
 category = "security"
 description = "The sum of all points where an attacker can attempt to enter or extract data from a system, including exposed services, APIs, domains, certificates, and cloud resources."
 related_terms = ["easm", "shodan", "censys", "greynoise", "risk-score", "color-teams", "tls", "rest-api", "rate-limiting", "encryption-at-rest"]
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1221
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Attack", "Surface", "APIs", "glossary", "security", "Prismatic Platform", "EASM"]
+tags = ["glossary", "security", "attack-surface", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Attack Surface - Prismatic Platform"
 +++
 
 ## Definition

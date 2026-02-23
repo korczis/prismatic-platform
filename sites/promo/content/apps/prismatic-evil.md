@@ -6,6 +6,17 @@ category = "Security"
 files = 30
 description = "Adversarial red-team simulation and malicious pattern analysis"
 status = "Active"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1071
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Evil", "Adversarial", "apps", "Security", "Prismatic Platform", "PrismaticEvil", "MITRE ATT"]
+tags = ["apps", "security", "prismatic-evil", "prismatic"]
+quality_score = 77
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Evil - Prismatic Platform"
 +++
 
 ## Overview

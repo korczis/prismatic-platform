@@ -10,6 +10,17 @@ has_api = true
 url = "https://www.mojedatovaschranka.cz"
 rate_limit = "Public search available, ISDS API for authorized access"
 capabilities = ["Data Box Search", "Entity Verification", "Box Status Check", "Organization Type Lookup", "Activity Verification", "Address Correlation"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1525
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Datove", "Schranky", "Czech", "Data", "Register", "ISDS", "osint", "Prismatic Platform", "ARES", "Data Box"]
+tags = ["osint", "czech", "datove-schranky", "prismatic"]
+quality_score = 90
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Datove Schranky - Prismatic Platform"
 +++
 
 ## Overview

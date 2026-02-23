@@ -9,6 +9,17 @@ category = "Infrastructure"
 files = "180"
 status = "Production"
 port = "N/A"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1031
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Telemetry", "Observability", "apps", "Infrastructure", "Prismatic Platform", "Quality", "Event"]
+tags = ["apps", "infrastructure", "prismatic-telemetry", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Telemetry - Prismatic Platform"
 +++
 
 ## Overview

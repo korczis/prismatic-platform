@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "cer-screening-specialist"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1233
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["cer-screen", "Employee", "commands", "Compliance", "Prismatic Platform", "Czech", "OSINT"]
+tags = ["commands", "compliance", "cer-screen", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/cer-screen - Prismatic Platform"
 +++
 
 ## Overview

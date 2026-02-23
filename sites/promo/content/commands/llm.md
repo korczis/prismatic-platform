@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "llm-unified-orchestrator"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1068
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["llm", "Primary", "commands", "LLM Operations", "Prismatic Platform", "Ollama", "Provider", "Local"]
+tags = ["commands", "llm-operations", "llm", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/llm - Prismatic Platform"
 +++
 
 ## Overview

@@ -16,6 +16,11 @@ use_cases = ["developer onboarding", "platform adoption", "team skill developmen
 see_also = ["competency matrix", "skills taxonomy", "training program", "knowledge transfer"]
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
+word_count = 1779
+date_modified = "2026-02-23"
+keywords = ["Learning", "Path", "glossary", "education", "Prismatic Platform", "Learning Path", "Phase", "GenServer"]
+image = "/images/sections/glossary.png"
+image_alt = "Learning Path - Prismatic Platform"
 +++
 
 ## Definition

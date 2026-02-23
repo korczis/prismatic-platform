@@ -19,6 +19,14 @@ prismatic_max_restarts = 5
 prismatic_max_seconds = 30
 see_also = ["architecture", "technologies", "capabilities"]
 prerequisites = ["elixir", "otp", "genserver", "beam"]
+author = "Tomas Korcak (korczis)"
+reading_time = "10 min"
+word_count = 1932
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+quality_score = 90
+image = "/images/sections/glossary.png"
+image_alt = "Supervisor - Prismatic Platform"
 +++
 
 ## Definition and Overview

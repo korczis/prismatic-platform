@@ -26,6 +26,12 @@ testing_scenarios = ["pattern compliance verification", "resilience testing", "f
 keywords = ["architectural pattern", "design pattern", "adapter", "circuit breaker", "CQRS", "event sourcing", "saga", "bulkhead", "supervisor", "OTP"]
 tags = ["glossary", "architecture", "patterns", "design"]
 related_terms = ["adapter-pattern", "circuit-breaker", "saga-pattern", "cqrs", "event-sourcing", "bulkhead-pattern", "software-architecture", "domain-driven-design"]
+word_count = 1648
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Architectural Pattern - Prismatic Platform"
 +++
 
 ## Definition

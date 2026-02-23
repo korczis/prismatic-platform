@@ -5,6 +5,17 @@ weight = 75
 category = "quality"
 description = "Systematic quality fix patterns: Type Mismatch, Dead Code, Empty Check, Timer, Cache"
 related_terms = ["cascade", "qdp", "autoevolve", "autoheal", "clean-run", "dialyzer", "typespec", "property-based-testing", "pattern-matching", "pure-function", "supervisor", "code-coverage"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1415
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["CASCADE", "Pattern", "Systematic", "Type", "Mismatch", "Dead", "Code", "Empty", "glossary", "quality"]
+tags = ["glossary", "quality", "cascade-pattern", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "CASCADE Pattern - Prismatic Platform"
 +++
 
 ## Definition

@@ -22,6 +22,16 @@ prerequisites = ["REST APIs", "JSON", "HTTP methods"]
 learning_resources = ["Swagger Documentation", "OpenApiSpex Guide", "JSON Schema Tutorial"]
 related_concepts = ["REST", "HTTP", "JSON", "API Gateway", "Microservices"]
 business_value = "Eliminates documentation drift and enables automated API lifecycle management"
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1754
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+tags = ["glossary", "architecture", "openapi-specification", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "OpenAPI Specification - Prismatic Platform"
 +++
 
 ## Definition & Overview

@@ -16,6 +16,12 @@ key_takeaways = ["Quality in the Prismatic Platform is a measurable quantity com
 use_cases = ["Automated quality gate enforcement in CI/CD pipelines", "Continuous quality monitoring with autonomous alerting", "Quality debt tracking and elimination", "Cross-session quality state persistence", "Pre-commit quality verification"]
 prerequisites = ["testing", "static-analysis", "continuous-integration"]
 further_reading = ["Quality Without a Name by Christopher Alexander", "Software Engineering at Google by Titus Winters, Tom Manshreck, and Hyrum Wright", "A Philosophy of Software Design by John Ousterhout"]
+word_count = 2022
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Quality - Prismatic Platform"
 +++
 
 ## Definition

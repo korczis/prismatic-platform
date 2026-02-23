@@ -20,6 +20,17 @@ beam_primitives = [":global", ":pg", "Horde.Registry", "Horde.DynamicSupervisor"
 node_formula = "2f+1 for crash faults, 3f+1 for Byzantine faults"
 latency_range = "1-200ms depending on algorithm"
 platforms = ["BEAM", "Elixir/OTP", "PostgreSQL", "etcd"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1564
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Consensus", "Algorithm", "Protocol", "glossary", "architecture", "Prismatic Platform", "Raft", "Paxos", "Horde", "PBFT"]
+tags = ["glossary", "architecture", "consensus-algorithm", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Consensus Algorithm - Prismatic Platform"
 +++
 
 ## Definition

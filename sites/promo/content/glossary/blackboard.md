@@ -5,6 +5,17 @@ weight = 73
 category = "architecture"
 description = "Shared knowledge store enabling multi-agent coordination and reasoning"
 related_terms = ["kuzudb", "ets", "garden", "agent-registry", "mycelial-network", "intelligence-fusion", "knowledge-graph", "agent", "data-pipeline"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1491
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Blackboard", "Shared", "glossary", "architecture", "Prismatic Platform", "PubSub", "KuzuDB"]
+tags = ["glossary", "architecture", "blackboard", "prismatic"]
+quality_score = 77
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Blackboard - Prismatic Platform"
 +++
 
 ## Definition

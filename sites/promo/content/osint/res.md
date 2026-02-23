@@ -10,6 +10,17 @@ has_api = true
 url = "https://apl.czso.cz/irsw/"
 rate_limit = "Public web access, no official API rate limit"
 capabilities = ["Entity Search", "NACE Classification", "Statistical Data", "Organizational Structure", "Employee Count", "Legal Form Lookup"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1395
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["RES", "Register", "Economic", "Subjects", "Registr", "Czech", "Statistical", "osint", "Prismatic Platform", "NACE"]
+tags = ["osint", "czech", "res", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "RES - Prismatic Platform"
 +++
 
 ## Overview

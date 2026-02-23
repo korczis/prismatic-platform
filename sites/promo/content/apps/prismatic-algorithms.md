@@ -8,6 +8,17 @@ description = "Algorithm library with graph analysis, scoring engines, and compu
 category = "Foundation"
 files = "150"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1178
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Algorithms", "Algorithm", "apps", "Foundation", "Prismatic Platform", "PrismaticAlgorithms", "Graph", "Anomaly"]
+tags = ["apps", "foundation", "prismatic-algorithms", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Algorithms - Prismatic Platform"
 +++
 
 ## Abstract

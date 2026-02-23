@@ -22,6 +22,13 @@ tools = ["sobelow", "burp-suite", "metasploit", "nmap", "nuclei", "zap", "sqlmap
 platforms = ["beam", "kali-linux", "parrot-os", "docker"]
 keywords = ["penetration testing methodology", "ethical hacking", "security assessment", "red team operations", "vulnerability exploitation", "security audit", "application security testing", "OWASP Top 10 testing"]
 tags = ["security", "penetration-testing", "red-team", "offensive-security", "compliance"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1488
+date_modified = "2026-02-23"
+quality_score = 80
+image = "/images/sections/glossary.png"
+image_alt = "Penetration Testing - Prismatic Platform"
 +++
 
 ## Definition

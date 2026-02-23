@@ -10,6 +10,17 @@ has_api = true
 url = "https://github.com"
 rate_limit = "5,000 req/hour (authenticated)"
 capabilities = ["Secret Detection", "Code Search", "Developer Profiling", "Repository Analysis", "Commit History", "Organization Mapping"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1364
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["GitHub", "OSINT", "Source", "global", "Prismatic Platform", "GitHub OSINT", "Medium"]
+tags = ["osint", "global", "github-osint", "prismatic"]
+quality_score = 74
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "GitHub OSINT - Prismatic Platform"
 +++
 
 ## Overview

@@ -8,6 +8,17 @@ description = "PostgreSQL storage adapter via Ecto for persistent relational dat
 category = "Storage"
 files = "140"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1283
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Storage", "Ecto", "PostgreSQL", "apps", "Prismatic Platform", "Prismatic Storage", "Multi", "JSONB"]
+tags = ["apps", "storage", "prismatic-storage-ecto", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Storage Ecto - Prismatic Platform"
 +++
 
 ## Overview

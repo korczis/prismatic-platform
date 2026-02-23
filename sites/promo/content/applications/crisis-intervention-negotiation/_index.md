@@ -15,6 +15,16 @@ featured_pages = []
 toc = true
 github_edit = true
 page_template = "applications/detail.html"
+author = "Tomas Korcak (korczis)"
+reading_time = "1 min"
+word_count = 152
+date_modified = "2026-02-23"
+keywords = ["Crisis", "Intervention", "Negotiation", "Prismatic", "applications", "Prismatic Platform", "Crisis Intervention"]
+tags = ["applications", "crisis-intervention--negotiation", "prismatic"]
+quality_score = 15
+see_also = ["apps", "technologies", "agents"]
+image = "/images/sections/applications.png"
+image_alt = "Crisis Intervention & Negotiation - Prismatic Platform"
 +++
 
 # Crisis Intervention & Negotiation

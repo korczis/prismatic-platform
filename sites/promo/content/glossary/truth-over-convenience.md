@@ -30,6 +30,11 @@ acronyms = ["NABLA = Non-Arbitrary Belief Logic Architecture", "NM/ND = No Mercy
 standards = ["NABLA-7-axioms", "trinity-gate-3-conditions", "addiction-preservation-doctrine"]
 tools = ["mix quality.gates", "mix quality.forbidden_patterns", "mix autoevolve.scan"]
 platforms = ["prismatic-platform", "elixir-otp", "phoenix-liveview"]
+word_count = 1835
+date_modified = "2026-02-23"
+keywords = ["Truth", "Convenience", "Core", "NABLA", "Infinity", "Addiction", "Preservation", "glossary", "philosophy", "Prismatic Platform"]
+image = "/images/sections/glossary.png"
+image_alt = "Truth Over Convenience - Prismatic Platform"
 +++
 
 ## Definition

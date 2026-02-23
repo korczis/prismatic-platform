@@ -24,6 +24,11 @@ difficulty_level = "intermediate"
 importance = "critical"
 prerequisites = ["beam", "process-isolation", "genserver"]
 learning_path = ["beam", "process-isolation", "message-passing", "genserver", "pubsub", "distributed-system"]
+word_count = 2093
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Message Passing - Prismatic Platform"
 +++
 
 ## Definition

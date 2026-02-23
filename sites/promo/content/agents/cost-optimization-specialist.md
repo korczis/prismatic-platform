@@ -17,6 +17,13 @@ word_count = 1700
 quality_score = 92
 keywords = ["cost optimization", "infrastructure costs", "LLM token budget", "CI/CD efficiency", "resource utilization", "right-sizing"]
 tags = ["prismatic", "agent", "optimization", "infrastructure", "cost-reduction"]
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "cost-optimization-specialist - Prismatic Platform"
 +++
 
 ## Overview

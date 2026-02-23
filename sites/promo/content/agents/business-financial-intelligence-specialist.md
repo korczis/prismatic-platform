@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 2050
 quality_score = 85
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Business", "Financial", "Intelligence", "Specialist", "Comprehensive", "agents", "agent", "Prismatic Platform", "NABLA", "Cross"]
+tags = ["agents", "agent", "business-financial-intelligence-specialist", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "Business Financial Intelligence Specialist - Prismatic Platform"
 +++
 
 ## Overview

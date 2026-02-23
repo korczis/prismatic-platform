@@ -10,6 +10,16 @@ icon = "beam"
 color = "red"
 status = "active"
 reading_time = "9 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1200
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["BEAM", "BogdanBjorns", "Erlang", "Abstract", "Machine", "Elixir", "technologies", "language", "Prismatic Platform", "The BEAM"]
+tags = ["technologies", "language", "beam-vm", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "BEAM VM - Prismatic Platform"
 +++
 
 ## Overview

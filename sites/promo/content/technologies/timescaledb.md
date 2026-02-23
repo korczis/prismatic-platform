@@ -10,6 +10,16 @@ icon = "timescale"
 color = "yellow"
 status = "active"
 reading_time = "8 min"
+author = "Tomas Korcak (korczis)"
+word_count = 901
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["TimescaleDB", "Time-series", "PostgreSQL", "technologies", "database", "Prismatic Platform", "Ecto", "Compression"]
+tags = ["technologies", "database", "timescaledb", "prismatic"]
+quality_score = 80
+see_also = ["apps", "glossary", "architecture"]
+image = "/images/sections/technologies.png"
+image_alt = "TimescaleDB - Prismatic Platform"
 +++
 
 ## Overview

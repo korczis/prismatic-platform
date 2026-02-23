@@ -26,6 +26,12 @@ testing_scenarios = ["belief revision under contradictory evidence", "confidence
 keywords = ["epistemic reasoning", "belief formation", "evidence evaluation", "logical inference", "bayesian updating", "formal verification", "knowledge justification"]
 tags = ["glossary", "epistemic", "reasoning", "nabla", "trinity-gate", "bayesian", "formal-verification"]
 related_terms = ["nabla-infinity", "bayesian-reasoning", "logical-reasoning", "formal-verification", "trinity-gate", "confidence-threshold", "signal-plurality", "contradiction-preservation", "epistemic-pipeline", "epistemic-coordination", "evidence", "provenance-mandatory"]
+word_count = 1869
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Epistemic Reasoning - Prismatic Platform"
 +++
 
 ## Definition

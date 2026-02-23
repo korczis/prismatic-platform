@@ -24,6 +24,11 @@ authority_level = "platform-wide"
 keywords = ["functional correctness", "Hoare logic", "property-based testing", "formal verification", "correctness by construction", "invariants", "specifications"]
 learning_path = ["testing", "typespec", "property-based-testing", "formal-verification", "functionally-correct"]
 stability_level = "stable"
+word_count = 1641
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Functionally Correct - Prismatic Platform"
 +++
 
 ## Definition

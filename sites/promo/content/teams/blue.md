@@ -7,6 +7,17 @@ agent_count = 4
 commander = "blue-commander"
 role = "Epistemic Defense"
 description = "Defensive posture, signal aggregation, drift detection"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1206
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Blue", "Team", "Defensive", "teams", "Prismatic Platform", "Blue Team", "HARD", "Purple", "Red Team"]
+tags = ["teams", "blue-team", "prismatic"]
+quality_score = 80
+see_also = ["agents", "capabilities", "architecture"]
+image = "/images/sections/teams.png"
+image_alt = "Blue Team - Prismatic Platform"
 +++
 
 ## Overview

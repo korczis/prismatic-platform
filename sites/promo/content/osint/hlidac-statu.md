@@ -13,6 +13,17 @@ has_api = true
 url = "https://www.hlidacstatu.cz"
 rate_limit = "API key required, 100 req/min"
 capabilities = ["Contract Analytics", "Company Ratings", "Political Connection Mapping", "Subsidy Tracking", "Public Procurement Analysis", "Media Monitoring"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1405
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Hlidac", "statu", "Czech", "Government", "Watchdog", "osint", "Prismatic Platform", "Political"]
+tags = ["osint", "czech", "hlidac-statu", "prismatic"]
+quality_score = 77
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "Hlidac statu - Prismatic Platform"
 +++
 
 ## Overview

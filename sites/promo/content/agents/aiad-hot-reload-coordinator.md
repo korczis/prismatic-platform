@@ -15,6 +15,15 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-15"
 word_count = 2000
 quality_score = 95
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["aiad-hot-reload-coordinator", "AIAD", "agents", "agent", "Prismatic Platform", "GenServer", "BEAM"]
+tags = ["agents", "agent", "aiad-hot-reload-coordinator", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "aiad-hot-reload-coordinator - Prismatic Platform"
 +++
 
 ## Overview

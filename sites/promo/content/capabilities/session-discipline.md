@@ -8,6 +8,16 @@ description = "Mandatory GitLab tracking, continuous atomic commits, push enforc
 category = "workflow"
 status = "active"
 reading_time = "8 min"
+author = "Tomas Korcak (korczis)"
+word_count = 983
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Session", "Discipline", "Mandatory", "GitLab", "capabilities", "workflow", "Prismatic Platform", "BLOCK", "Universal"]
+tags = ["capabilities", "workflow", "session-discipline", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "agents", "architecture"]
+image = "/images/sections/capabilities.png"
+image_alt = "Session Discipline - Prismatic Platform"
 +++
 
 ## Overview

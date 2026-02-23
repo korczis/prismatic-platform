@@ -23,6 +23,15 @@ industry_comparison = "SonarQube, Code Climate, Coveralls"
 first_introduced = "Gen 3"
 last_updated = "2026-02-22"
 tags = ["qdp", "quality", "debt", "metrics", "enforcement", "cascade", "zero-tolerance", "code-quality"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1494
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["QDP", "Quality", "Debt", "Points", "Current", "glossary", "Prismatic Platform", "Missing", "High", "Medium"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "QDP - Prismatic Platform"
 +++
 
 ## Definition

@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "cicd-tooling-specialist"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1075
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["cicd-unified", "Unified", "CICD", "commands", "DevOps", "Prismatic Platform", "GitLab", "Pipeline", "HARD BLOCK"]
+tags = ["commands", "devops", "cicd-unified", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/cicd-unified - Prismatic Platform"
 +++
 
 ## Overview

@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "planner"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1292
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["plan", "Strategic", "AIAD", "commands", "Operations", "Prismatic Platform", "GitLab", "Phase"]
+tags = ["commands", "operations", "plan", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/plan - Prismatic Platform"
 +++
 
 ## Overview

@@ -27,6 +27,12 @@ testing_scenarios = ["pool-exhaustion-handling", "agent-crash-recovery", "concur
 keywords = ["agent pool", "process pool", "worker pool", "concurrency", "OTP", "supervision", "backpressure", "resource management", "AIAD", "agent management"]
 tags = ["glossary", "agents", "pool", "concurrency", "otp", "beam", "supervision", "resource-management"]
 related_terms = ["agent", "genserver", "supervisor", "dynamic-supervisor", "backpressure", "concurrency", "process-isolation", "fault-tolerance", "agent-registry", "multi-agent-system"]
+word_count = 1351
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Agent Pool - Prismatic Platform"
 +++
 
 ## Definition

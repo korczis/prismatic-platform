@@ -21,6 +21,14 @@ compose_services = ["PostgreSQL/TimescaleDB", "Redis", "Meilisearch", "KuzuDB"]
 deployment_targets = ["prismatic-staging.fly.dev", "prismatic-prod.fly.dev"]
 enforcement_level = "P0"
 security_practices = ["non-root-execution", "minimal-base-image", "no-secrets-in-image", "read-only-filesystem"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1609
+date_modified = "2026-02-23"
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Docker - Prismatic Platform"
 +++
 
 ## Definition and Overview

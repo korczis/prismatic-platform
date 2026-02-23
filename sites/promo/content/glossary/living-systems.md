@@ -16,6 +16,11 @@ testing_scenarios = ["self-healing recovery after component failure", "adaptatio
 prerequisites = ["supervision-tree", "fault-tolerance", "genserver", "otp"]
 learning_path = ["fault-tolerance", "supervision-tree", "self-healing", "living-systems", "autonomous-evolution", "continuous-evolution"]
 date_created = "2026-02-22"
+word_count = 1916
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Living Systems - Prismatic Platform"
 +++
 
 ## Definition

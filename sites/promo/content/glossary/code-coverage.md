@@ -22,6 +22,15 @@ threshold_warning = 95
 instrumentation_level = "beam-bytecode"
 date_created = "2025-04-10"
 date_updated = "2026-02-22"
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1595
+date_modified = "2026-02-23"
+keywords = ["Code", "Coverage", "Measurement", "MERCY", "glossary", "quality", "Prismatic Platform", "Quality DNA", "Every"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Code Coverage - Prismatic Platform"
 +++
 
 ## Definition and Overview

@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["engagement-metric-tracking", "contributor-funnel-analysis", "feedback-loop-validation", "governance-process-testing", "onboarding-flow-testing"]
 keywords = ["community engagement", "developer engagement", "open source community", "contributor funnel", "participation metrics", "governance", "developer relations", "feedback loops"]
 related_terms = ["community-contributions", "collective-progress", "community-impact", "community-interaction", "developer-community", "open-source", "collaborative-development", "developer-experience", "community-building", "community-ownership"]
+word_count = 1759
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Community Engagement - Prismatic Platform"
 +++
 
 ## Definition

@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["process crash recovery", "network partition handling", "cascading failure prevention", "graceful degradation under load", "hot code upgrade continuity"]
 keywords = ["continued operation", "fault tolerance", "high availability", "resilience", "graceful degradation", "service continuity", "uptime", "recovery", "supervision", "let it crash"]
 related_terms = ["fault-tolerance", "supervision-tree", "let-it-crash", "circuit-breaker", "disaster-recovery", "self-healing", "process-restart", "health-monitoring", "backpressure", "reliability"]
+word_count = 1421
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Continued Operation - Prismatic Platform"
 +++
 
 ## Definition

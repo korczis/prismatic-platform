@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "session-context-synthesizer"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1173
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["rebrief", "Retrospective", "commands", "Session", "Prismatic Platform", "Step", "Trend", "Analysis"]
+tags = ["commands", "session", "rebrief", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/rebrief - Prismatic Platform"
 +++
 
 ## Overview

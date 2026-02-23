@@ -26,6 +26,12 @@ testing_scenarios = ["opacity-detection", "provenance-chain-validation", "explai
 keywords = ["black box", "opacity", "explainability", "XAI", "interpretability", "model transparency", "AI audit", "epistemic provenance"]
 tags = ["glossary", "intelligence", "epistemic", "ai", "transparency", "nabla"]
 related_terms = ["ai-inference", "llm", "provenance-mandatory", "epistemic-pipeline", "transparency-builds-trust", "nabla-infinity", "belief-graph", "epistemic-validation", "audit-trail", "epistemic-reasoning"]
+word_count = 1668
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Black Box Intelligence - Prismatic Platform"
 +++
 
 ## Definition

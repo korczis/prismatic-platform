@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "pvm-executor"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1074
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["pvm-trace", "Real-time", "commands", "PVM", "Prismatic Platform", "Trace", "Path"]
+tags = ["commands", "pvm", "pvm-trace", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/pvm-trace - Prismatic Platform"
 +++
 
 ## Overview

@@ -16,6 +16,12 @@ related_terms = ["openapi", "rest-api", "validation", "schema", "api-gateway", "
 aliases = ["json-schema-validation", "json-schema-spec", "jsonschema"]
 prerequisites = ["api", "rest-api", "schema"]
 use_cases = ["api-validation", "configuration-validation", "data-modeling", "code-generation"]
+word_count = 1697
+date_modified = "2026-02-23"
+keywords = ["JSON", "Schema", "glossary", "data", "Prismatic Platform", "JSON Schema", "Elixir", "OpenAPI"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "JSON Schema - Prismatic Platform"
 +++
 
 ## Definition

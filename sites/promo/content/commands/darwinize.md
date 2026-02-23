@@ -9,6 +9,17 @@ authority = "L3"
 agent = "darwinian-evolution-coordinator"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 905
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["darwinize", "Natural", "commands", "Evolution", "Prismatic Platform", "Mycelial", "Population", "Darwinian"]
+tags = ["commands", "evolution", "darwinize", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/darwinize - Prismatic Platform"
 +++
 
 ## Overview

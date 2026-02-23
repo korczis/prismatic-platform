@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "nabla-specialist"
 status = "Production"
 usage = "low"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1124
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["nabla-status", "NABLA", "Infinity", "commands", "Formal Verification", "Prismatic Platform", "GREEN", "HARD", "Trinity Gate"]
+tags = ["commands", "formal-verification", "nabla-status", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/nabla-status - Prismatic Platform"
 +++
 
 ## Overview

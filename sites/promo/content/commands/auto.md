@@ -9,6 +9,17 @@ authority = "COSMIC - ARCHER SUPREME"
 agent = "auto-intelligence-engine"
 status = "Production"
 usage = "high"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1097
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["auto", "Intelligent", "commands", "Orchestration", "Prismatic Platform", "Credo", "COSMIC", "ARCHER SUPREME"]
+tags = ["commands", "orchestration", "auto", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/auto - Prismatic Platform"
 +++
 
 ## Overview

@@ -20,6 +20,17 @@ integration_systems = ["Blackboard", "Epistemic Pipeline", "AutoEvolve", "Superv
 key_agents = ["archer-supreme", "supreme-coordinator", "red-commander", "blue-commander", "purple-coordinator"]
 safety_critical_agents = ["gray-escalation-guard", "purple-regression-guard", "black-abstraction-enforcer"]
 audit_capabilities = ["Population Audit", "Authority Audit", "Domain Coverage", "Duplicate Detection", "Deprecation Tracking"]
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1614
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Agent", "Registry", "Central", "AIAD", "glossary", "agents", "Prismatic Platform", "Agent Tier", "Domain"]
+tags = ["glossary", "agents", "agent-registry", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Agent Registry - Prismatic Platform"
 +++
 
 ## Definition

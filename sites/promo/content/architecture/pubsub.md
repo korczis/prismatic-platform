@@ -12,6 +12,14 @@ difficulty = "intermediate"
 tags = ["pubsub", "phoenix", "distributed", "events", "real-time", "beam", "otp"]
 related_articles = ["phoenix-liveview", "graphql", "telemetry", "supervision-trees"]
 authors = ["Tomáš Korcak (korczis)"]
+author = "Tomas Korcak (korczis)"
+word_count = 1520
+date_modified = "2026-02-23"
+keywords = ["Phoenix", "PubSub", "Real-time", "architecture", "Prismatic Platform", "Erlang"]
+quality_score = 90
+see_also = ["capabilities", "technologies", "glossary"]
+image = "/images/sections/architecture.png"
+image_alt = "Phoenix PubSub - Prismatic Platform"
 +++
 
 ## Overview

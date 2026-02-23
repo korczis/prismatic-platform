@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["process-isolation-test", "message-ordering-test", "scheduler-fairness-test", "backpressure-test", "deadlock-detection-test"]
 keywords = ["concurrency", "parallelism", "BEAM", "processes", "message passing", "GenServer", "Task", "Agent", "scheduling", "preemptive"]
 related_terms = ["beam-vm", "genserver", "supervision-tree", "message-passing", "fault-tolerance", "process-isolation", "backpressure", "distributed-system", "actor-model", "erlang"]
+word_count = 1709
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Concurrency - Prismatic Platform"
 +++
 
 ## Definition

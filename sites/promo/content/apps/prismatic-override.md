@@ -8,6 +8,17 @@ description = "Emergency override system for critical interventions and kill swi
 category = "Operations"
 files = "80"
 status = "Production"
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1322
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Override", "Emergency", "apps", "Operations", "Prismatic Platform", "PrismaticOverride", "Disengagement Detector", "HARD"]
+tags = ["apps", "operations", "prismatic-override", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Override - Prismatic Platform"
 +++
 
 ## Overview

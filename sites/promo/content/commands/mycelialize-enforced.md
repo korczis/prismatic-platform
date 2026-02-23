@@ -9,6 +9,17 @@ authority = "P0 ABSOLUTE"
 agent = "mycelial-network-coordinator"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+word_count = 1519
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["mycelialize-enforced", "Mycelial", "commands", "Evolution", "Prismatic Platform", "Quality", "Pattern"]
+tags = ["commands", "evolution", "mycelialize-enforced", "prismatic"]
+quality_score = 90
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/mycelialize-enforced - Prismatic Platform"
 +++
 
 ## Overview

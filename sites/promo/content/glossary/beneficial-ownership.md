@@ -27,6 +27,12 @@ keywords = ["UBO", "ultimate beneficial owner", "corporate transparency", "owner
 tags = ["glossary", "compliance", "due-diligence", "aml", "kyc", "ubo"]
 abbreviation = "UBO"
 related_terms = ["due-diligence", "kyc", "aml", "entity-resolution", "sanctions-screening", "knowledge-graph", "risk-score", "compliance-framework", "provenance-mandatory", "audit-trail"]
+word_count = 1514
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Beneficial Ownership - Prismatic Platform"
 +++
 
 ## Definition

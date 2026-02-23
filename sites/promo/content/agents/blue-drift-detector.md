@@ -15,6 +15,15 @@ content_version = "2.1.0"
 last_enhanced = "2026-02-16"
 word_count = 2100
 quality_score = 92
+author = "Tomas Korcak (korczis)"
+reading_time = "8 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["blue-drift-detector", "Blue", "Drift", "Detector", "Prismatic", "Platform", "agents", "agent", "Prismatic Platform", "Blue Team"]
+tags = ["agents", "agent", "blue-drift-detector", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "blue-drift-detector - Prismatic Platform"
 +++
 
 ## Overview

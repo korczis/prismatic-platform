@@ -9,6 +9,17 @@ authority = "BLOCKING"
 agent = "quality-gate-enforcer"
 status = "Production"
 usage = "high"
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+word_count = 784
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["quality-gates", "Enforce", "commands", "Quality", "Prismatic Platform", "Stage", "Credo", "Zero", "Type"]
+tags = ["commands", "quality", "quality-gates", "prismatic"]
+quality_score = 70
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/quality-gates - Prismatic Platform"
 +++
 
 ## Overview

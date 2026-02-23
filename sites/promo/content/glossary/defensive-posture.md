@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["posture degradation detection", "multi-domain signal correlation accuracy", "drift-induced posture change alerting", "Red-Blue loop closure verification"]
 keywords = ["defensive posture", "security posture", "Blue Team", "threat readiness", "security assessment", "evidence synthesis", "drift detection", "posture scoring", "NIST framework", "attack surface"]
 related_terms = ["blue-team", "defensive-security", "security-assessment", "color-teams", "threat-assessment", "security-rating", "easm", "attack-surface", "compliance-framework", "epistemic-robustness"]
+word_count = 2050
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Defensive Posture - Prismatic Platform"
 +++
 
 ## Definition

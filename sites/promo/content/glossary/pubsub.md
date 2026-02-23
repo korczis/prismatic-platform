@@ -23,6 +23,17 @@ related_disciplines = ["event_driven_architecture", "real_time_systems", "distri
 phoenix_integration = "native"
 description = "Publish-subscribe messaging system enabling decoupled communication between processes and distributed nodes."
 related_terms = ["phoenix", "liveview", "telemetry", "message-passing", "channel", "cluster", "graphql", "redis", "topic-subscription", "event-broadcasting", "real-time-messaging", "distributed-pubsub"]
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1748
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["PubSub", "Publish-subscribe", "glossary", "architecture", "Prismatic Platform", "Phoenix", "GenServer", "PrismaticWeb"]
+tags = ["glossary", "architecture", "pubsub", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "PubSub - Prismatic Platform"
 +++
 
 ## Definition

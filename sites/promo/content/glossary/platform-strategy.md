@@ -16,6 +16,11 @@ date_created = "2026-02-22"
 acronym = ""
 difficulty_level = "advanced"
 importance = "critical"
+word_count = 1804
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Platform Strategy - Prismatic Platform"
 +++
 
 ## Definition

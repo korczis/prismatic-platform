@@ -15,6 +15,15 @@ content_version = "1.0.0"
 last_enhanced = "2026-02-01"
 word_count = 143
 quality_score = 31
+author = "Tomas Korcak (korczis)"
+reading_time = "4 min"
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["six-sigma-psycho-coordinator", "Sigma", "PSYCHO", "MODE", "Coordinator", "agents", "agent", "Prismatic Platform", "PERFECT", "Six Sigma"]
+tags = ["agents", "agent", "six-sigma-psycho-coordinator", "prismatic"]
+see_also = ["commands", "apps", "glossary", "capabilities"]
+image = "/images/sections/agents.png"
+image_alt = "six-sigma-psycho-coordinator - Prismatic Platform"
 +++
 
 ## Overview

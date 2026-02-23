@@ -26,6 +26,12 @@ testing_scenarios = ["modus ponens validation", "contradiction detection", "circ
 keywords = ["logical reasoning", "deduction", "inference", "modus ponens", "syllogism", "proof", "soundness", "validity", "consistency", "Trinity Gate", "epistemic"]
 tags = ["glossary", "epistemic", "logic", "reasoning", "trinity-gate", "formal-methods", "verification"]
 related_terms = ["logical-consistency", "epistemic-reasoning", "bayesian-reasoning", "formal-verification", "trinity-gate", "rule-based-reasoning", "modal-logic", "lean4", "nabla-infinity", "theorem-proving", "knowledge-graph", "ontology", "agent", "consciousness-traits", "agent-tier", "aiad"]
+word_count = 2031
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Logical Reasoning - Prismatic Platform"
 +++
 
 ## Definition

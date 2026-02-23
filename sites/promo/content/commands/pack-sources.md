@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "source-archive-specialist"
 status = "Production"
 usage = "medium"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1128
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["pack-sources", "Create", "AILLM", "commands", "Framework", "Prismatic Platform", "Files", "Phase", "Description"]
+tags = ["commands", "framework", "pack-sources", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/pack-sources - Prismatic Platform"
 +++
 
 ## Overview

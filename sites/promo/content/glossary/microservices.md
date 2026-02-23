@@ -21,6 +21,16 @@ date_created = "2025-04-20"
 date_updated = "2026-02-22"
 meta_rule = "If the same solution could be written identically in Node.js, it is WRONG"
 trade_off = "organizational scalability vs distributed systems complexity"
+author = "Tomas Korcak (korczis)"
+reading_time = "9 min"
+word_count = 1888
+date_modified = "2026-02-23"
+keywords = ["Microservices", "Architectural", "glossary", "architecture", "Prismatic Platform", "BEAM", "Service"]
+tags = ["glossary", "architecture", "microservices", "prismatic"]
+quality_score = 90
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Microservices - Prismatic Platform"
 +++
 
 ## Definition

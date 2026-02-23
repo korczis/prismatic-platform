@@ -8,6 +8,16 @@ description = "Adversarial-defensive synthesis through six specialized security 
 category = "security"
 status = "active"
 reading_time = "14 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1533
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Color", "Teams", "Adversarial-defensive", "Gray", "Blue", "Purple", "White", "Black", "capabilities", "security"]
+tags = ["capabilities", "security", "color-teams", "prismatic"]
+quality_score = 90
+see_also = ["glossary", "agents", "architecture"]
+image = "/images/sections/capabilities.png"
+image_alt = "Color Teams - Prismatic Platform"
 +++
 
 ## Overview

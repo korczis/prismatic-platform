@@ -26,6 +26,12 @@ testing_scenarios = ["behaviour callback compliance", "generic vs specific logic
 keywords = ["OTP behaviour", "Elixir behaviour", "GenServer behaviour", "Supervisor behaviour", "callback module", "behaviour pattern", "process abstraction", "use GenServer"]
 tags = ["otp", "behaviour", "elixir", "erlang", "beam", "genserver", "pattern", "callback", "process"]
 related_terms = ["otp-application", "genserver", "supervision-tree", "beam-vm", "behaviour-pattern", "supervisor", "process-isolation", "elixir", "erlang", "protocol"]
+word_count = 1718
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "OTP Behaviour - Prismatic Platform"
 +++
 
 ## Definition

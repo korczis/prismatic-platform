@@ -9,6 +9,17 @@ authority = "L2+"
 agent = "elixir-core-specialist"
 status = "Production"
 usage = "high"
+author = "Tomas Korcak (korczis)"
+reading_time = "6 min"
+word_count = 1268
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["fix", "implementation", "mandatory", "regression", "tests", "commands", "Development", "Prismatic Platform", "Analysis", "Credo"]
+tags = ["commands", "development", "fix", "prismatic"]
+quality_score = 80
+see_also = ["agents", "glossary", "capabilities"]
+image = "/images/sections/commands.png"
+image_alt = "/fix - Prismatic Platform"
 +++
 
 ## Overview

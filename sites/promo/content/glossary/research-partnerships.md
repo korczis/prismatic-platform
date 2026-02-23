@@ -20,6 +20,12 @@ version = "2.0.0"
 date_created = "2026-02-22"
 date_updated = "2026-02-22"
 elixir_modules = ["Prismatic.Research.PartnershipRegistry", "Prismatic.Research.KnowledgeTransfer", "Prismatic.Research.ReproducibilityGuard"]
+word_count = 1373
+date_modified = "2026-02-23"
+keywords = ["Research", "Partnerships", "Prismatic", "Platform", "glossary", "core", "Prismatic Platform", "The Prismatic"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Research Partnerships - Prismatic Platform"
 +++
 
 ## Definition

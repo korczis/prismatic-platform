@@ -9,6 +9,17 @@ category = "Intelligence"
 files = "423"
 status = "Production"
 port = "4000"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 926
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "Visitor", "Intelligence", "HAWKEYE", "Advanced", "apps", "Prismatic Platform", "AbuseIPDB", "GreyNoise", "Shodan"]
+tags = ["apps", "intelligence", "prismatic-visitor-intelligence", "prismatic"]
+quality_score = 80
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic Visitor Intelligence - Prismatic Platform"
 +++
 
 ## Overview

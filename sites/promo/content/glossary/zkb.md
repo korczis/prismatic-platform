@@ -27,6 +27,12 @@ keywords = ["ZKB", "zakon o kyberneticke bezpecnosti", "264/2025 Sb", "NUKIB", "
 tags = ["glossary", "security", "compliance", "czech", "regulation", "nis2", "zkb"]
 related_terms = ["nis2", "easm", "security-rating", "compliance-framework", "sanctions-screening", "security-assessment", "vulnerability-assessment", "penetration-testing", "attack-surface", "security-operations", "audit-logging", "encryption"]
 abbreviation = "ZKB"
+word_count = 1605
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "ZKB - Prismatic Platform"
 +++
 
 ## Definition

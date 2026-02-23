@@ -27,6 +27,12 @@ testing_scenarios = ["metric-aggregation-accuracy", "telemetry-event-completenes
 keywords = ["analytics", "data analysis", "telemetry", "metrics", "observability", "dashboards", "insights"]
 tags = ["analytics", "telemetry", "monitoring", "metrics", "data", "observability", "dashboards", "quality"]
 related_terms = ["telemetry", "monitoring", "metrics", "data-pipeline", "observability", "dashboard", "quality-gates", "performance-tracking"]
+word_count = 1725
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Analytics - Prismatic Platform"
 +++
 
 ## Definition

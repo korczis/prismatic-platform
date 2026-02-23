@@ -10,6 +10,17 @@ has_api = true
 url = "https://www.sec.gov/edgar"
 rate_limit = "10 requests per second"
 capabilities = ["Filing Search", "Company Lookup", "Insider Trading Data", "Financial Statement Extraction", "Form Type Filtering", "Full-Text Search", "XBRL Data"]
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1027
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["SEC", "EDGAR", "Securities", "Exchange", "Commission", "osint", "Prismatic Platform", "Cross", "Annual", "XBRL"]
+tags = ["osint", "us", "sec-edgar", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "SEC EDGAR - Prismatic Platform"
 +++
 
 ## Overview

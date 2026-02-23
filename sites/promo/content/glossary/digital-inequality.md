@@ -26,6 +26,12 @@ testing_scenarios = ["accessibility-audit", "documentation-readability", "free-t
 keywords = ["digital inequality", "digital divide", "technology access", "digital literacy", "open source", "democratization", "inclusive technology", "vendor lock-in", "technology access gap"]
 tags = ["glossary", "philosophy", "social-impact", "open-source", "community", "accessibility", "democratization"]
 related_terms = ["open-source", "community-building", "community-over-corporation", "community-ownership", "share-openly", "collaborative-development", "complete-transparency", "sustainable-funding-models", "developer-community", "collective-progress"]
+word_count = 1836
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Digital Inequality - Prismatic Platform"
 +++
 
 ## Definition

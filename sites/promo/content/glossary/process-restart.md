@@ -17,6 +17,12 @@ prerequisites = ["genserver", "supervisor", "otp"]
 version = "1.0.0"
 schema_type = "DefinedTerm"
 date_created = "2026-02-22"
+word_count = 1942
+date_modified = "2026-02-23"
+keywords = ["Process", "Restart", "glossary", "otp", "Prismatic Platform"]
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Process Restart - Prismatic Platform"
 +++
 
 ## Definition

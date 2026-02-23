@@ -10,6 +10,17 @@ has_api = true
 url = "https://passivedns.mnemonic.no"
 rate_limit = "API key required"
 capabilities = ["DNS History", "Domain Tracking", "IP Resolution History", "Infrastructure Mapping", "Fast-Flux Detection", "Domain Clustering"]
+author = "Tomas Korcak (korczis)"
+reading_time = "7 min"
+word_count = 1459
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["PassiveDNS", "Passive", "osint", "global", "Prismatic Platform", "CIRCL", "Passive DNS", "Farsight DNSDB"]
+tags = ["osint", "global", "passivedns", "prismatic"]
+quality_score = 80
+see_also = ["agents", "apps", "capabilities"]
+image = "/images/sections/osint.png"
+image_alt = "PassiveDNS - Prismatic Platform"
 +++
 
 ## Overview

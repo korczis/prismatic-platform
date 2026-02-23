@@ -18,6 +18,11 @@ related_terms = ["osint", "threat-intelligence", "security", "shodan", "censys",
 aliases = ["intel-tools", "osint-tools", "reconnaissance-tools", "intelligence-software"]
 prerequisites = ["osint", "security", "intelligence"]
 see_also = ["osint", "threat-intelligence", "cyber-threat-intelligence", "intelligence"]
+word_count = 1887
+date_modified = "2026-02-23"
+keywords = ["Intelligence", "Tools", "Comprehensive", "glossary", "security", "Prismatic Platform", "The Prismatic", "Platform"]
+image = "/images/sections/glossary.png"
+image_alt = "Intelligence Tools - Prismatic Platform"
 +++
 
 ## Definition

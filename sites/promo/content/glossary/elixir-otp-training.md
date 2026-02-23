@@ -27,6 +27,11 @@ keywords = ["Elixir training", "OTP training", "GenServer", "Supervisor", "BEAM"
 tags = ["elixir", "otp", "training", "education", "beam", "genserver", "supervisor", "platform", "core"]
 related_terms = ["elixir", "otp", "genserver", "supervision-tree", "beam-vm", "fault-tolerance", "concurrency", "erlang", "phoenix", "distributed-system"]
 date_created = "2026-02-22"
+word_count = 1761
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Elixir OTP Training - Prismatic Platform"
 +++
 
 ## Definition

@@ -15,6 +15,11 @@ tags = ["community", "collaboration", "knowledge-sharing", "mentorship", "develo
 date_created = "2026-02-22"
 use_cases = ["contributor onboarding", "architectural design review", "community Q&A", "bug triage", "roadmap discussion", "pair programming", "code review workshops"]
 technologies = ["Elixir", "Phoenix LiveView", "OTP", "WebSocket"]
+word_count = 1785
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Office Hours - Prismatic Platform"
 +++
 
 ## Definition

@@ -8,6 +8,16 @@ description = "Platform capability for automatic detection, diagnosis, and resol
 category = "resilience"
 status = "active"
 reading_time = "14 min"
+author = "Tomas Korcak (korczis)"
+word_count = 1191
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Autonomous", "Self-Healing", "Platform", "capabilities", "resilience", "Prismatic Platform", "Quality DNA", "Cross"]
+tags = ["capabilities", "resilience", "autonomous-self-healing", "prismatic"]
+quality_score = 80
+see_also = ["glossary", "agents", "architecture"]
+image = "/images/sections/capabilities.png"
+image_alt = "Autonomous Self-Healing - Prismatic Platform"
 +++
 
 ## Overview

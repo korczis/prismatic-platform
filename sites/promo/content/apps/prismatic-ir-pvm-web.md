@@ -6,6 +6,17 @@ category = "Web"
 files = 17
 description = "LiveView interface for IR/PVM investigation dashboards"
 status = "Active"
+author = "Tomas Korcak (korczis)"
+reading_time = "5 min"
+word_count = 1009
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+keywords = ["Prismatic", "PVM", "Web", "LiveView", "IRPVM", "apps", "Prismatic Platform", "PrismaticIrPvmWeb", "Evidence", "Risk"]
+tags = ["apps", "web", "prismatic-ir-pvm-web", "prismatic"]
+quality_score = 77
+see_also = ["technologies", "agents", "glossary"]
+image = "/images/sections/apps.png"
+image_alt = "Prismatic IR PVM Web - Prismatic Platform"
 +++
 
 ## Overview

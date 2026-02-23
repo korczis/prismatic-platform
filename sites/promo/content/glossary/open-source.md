@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["license-compliance", "contribution-acceptance", "package-publication", "dependency-audit"]
 keywords = ["open source", "OSS", "free software", "GHL license", "community", "transparency", "collaboration", "source code", "software freedom", "public repository"]
 related_terms = ["ghl-license", "open-source-strategy", "open-source-superiority", "community-building", "community-over-corporation", "collaborative-development", "developer-portal", "transparency", "sdk", "community-engagement"]
+word_count = 1819
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Open Source - Prismatic Platform"
 +++
 
 ## Definition

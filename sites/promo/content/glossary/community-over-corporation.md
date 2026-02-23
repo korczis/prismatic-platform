@@ -26,6 +26,12 @@ stability_level = "stable"
 testing_scenarios = ["governance model validation", "contributor onboarding flow", "community feedback integration", "transparency audit"]
 keywords = ["community governance", "open source", "community-driven", "corporate alternatives", "collective ownership", "transparent development"]
 related_terms = ["community-ownership", "community-owned-innovation", "complete-transparency", "collaborative-development", "share-openly", "developer-community", "community-building", "community-engagement", "community-contributions", "sustainable-funding-models"]
+word_count = 2004
+date_created = "2026-02-23"
+date_modified = "2026-02-23"
+see_also = ["capabilities", "architecture", "agents"]
+image = "/images/sections/glossary.png"
+image_alt = "Community Over Corporation - Prismatic Platform"
 +++
 
 ## Definition
