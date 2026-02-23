@@ -500,10 +500,10 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
       query = "store integration test"
       {:ok, run} = ToolExecutor.execute("mock-success-source", query, %{}, user_id: "store_user")
 
-      # Verify run exists in store
+      # Verify run exists in store (may already be :running due to async task)
       {:ok, stored_run} = ToolRunStore.get_run(run.id)
       assert stored_run.id == run.id
-      assert stored_run.status == :pending
+      assert stored_run.status in [:pending, :running]
 
       # Wait for completion
       assert_receive {:run_status, :completed, _}, 3000

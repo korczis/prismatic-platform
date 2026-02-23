@@ -1,11 +1,11 @@
-<%!-- Executive Command Center Template --%>
+<%!-- Executive Command Center Template - 4x4 Categorized Layout --%>
 <div class="min-h-screen bg-gradient-to-br from-slate-900 via-gray-900 to-slate-800">
   <!-- Hero Header -->
   <div class="relative overflow-hidden">
     <!-- Animated Background -->
     <div class="absolute inset-0 bg-gradient-to-r from-blue-600/10 via-purple-600/10 to-emerald-600/10 animate-pulse">
     </div>
-    
+
 <!-- Grid Pattern Overlay -->
     <div class="absolute inset-0 bg-grid-pattern opacity-5"></div>
 
@@ -16,12 +16,12 @@
         <h1 class="text-5xl md:text-6xl font-bold bg-gradient-to-r from-white via-blue-200 to-emerald-200 bg-clip-text text-transparent mb-6">
           Executive Command Center
         </h1>
-        
+
 <!-- Subtitle -->
         <p class="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto">
           Strategic oversight dashboard providing C-level visibility across AI governance, security, intelligence, and enterprise operations.
         </p>
-        
+
 <!-- Key Metrics Bar -->
         <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4 max-w-6xl mx-auto mb-12">
           <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-4 hover:bg-white/10 transition-all duration-300">
@@ -83,32 +83,49 @@
       </div>
     </div>
   </div>
-  
-<!-- Executive Cards Grid -->
+
+<!-- Executive Categories -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
     <!-- Section Title -->
-    <div class="text-center mb-12">
+    <div class="text-center mb-16">
       <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">
         Strategic Command Modules
       </h2>
       <p class="text-lg text-gray-400 max-w-2xl mx-auto">
-        Comprehensive executive oversight across all critical business domains with real-time intelligence and actionable insights.
+        16 integrated command modules across 4 strategic domains with real-time intelligence and actionable insights.
       </p>
     </div>
-    
-<!-- Cards Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-      <%= for {card, index} <- Enum.with_index(@executive_cards) do %>
-        <.live_component
-          module={PrismaticWeb.Components.ExecutiveCommandCard}
-          id={"executive-card-#{card.id}"}
-          card={card}
-          animated={@animated}
-          delay={index * 100}
-        />
-      <% end %>
-    </div>
-    
+
+    <!-- Category Sections -->
+    <%= for {category, cat_idx} <- Enum.with_index(@executive_categories) do %>
+      <div class="mb-16">
+        <!-- Category Header -->
+        <div class="flex items-center gap-4 mb-8">
+          <div class={"w-12 h-12 rounded-xl bg-gradient-to-br #{category.gradient} flex items-center justify-center shadow-lg"}>
+            <.icon name={category.icon} class="w-6 h-6 text-white" />
+          </div>
+          <div>
+            <h3 class="text-2xl font-bold text-white">{category.title}</h3>
+            <p class="text-sm text-gray-400">{category.subtitle}</p>
+          </div>
+          <div class="flex-1 h-px bg-gradient-to-r from-white/20 to-transparent ml-4"></div>
+        </div>
+
+        <!-- 2x2 Card Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <%= for {card, card_idx} <- Enum.with_index(category.cards) do %>
+            <.live_component
+              module={PrismaticWeb.Components.ExecutiveCommandCard}
+              id={"executive-card-#{card.id}"}
+              card={card}
+              animated={@animated}
+              delay={cat_idx * 200 + card_idx * 100}
+            />
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
 <!-- Call to Action Section -->
     <div class="mt-20 text-center">
       <div class="bg-gradient-to-r from-blue-900/20 via-purple-900/20 to-emerald-900/20 backdrop-blur-sm border border-white/10 rounded-3xl p-12">
@@ -149,7 +166,7 @@
         const target = counter.textContent;
         const isPercentage = target.includes('%');
         const isMultiplier = target.includes('x');
-        const isCurrency = target.includes('€');
+        const isCurrency = target.includes('\u20AC');
 
         if (isPercentage || isMultiplier || isCurrency) {
           // Skip complex animations for these

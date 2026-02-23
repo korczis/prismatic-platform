@@ -116,10 +116,8 @@ defmodule PrismaticOsintCore.ToolExecutor do
     {:ok, running_run} = ToolRunStore.get_run(run.id)
     broadcast(run.id, run.tool_slug, {:run_status, :started, running_run})
 
-    opts = if is_map(params), do: Map.to_list(params), else: []
-
     try do
-      case module.execute_tool(query, opts) do
+      case PrismaticOsintCore.Tool.default_execute(module, query, params, []) do
         {:ok, result} ->
           ToolRunStore.update_run(run.id, %{status: :completed, result: result})
           {:ok, updated_run} = ToolRunStore.get_run(run.id)
