@@ -93,7 +93,7 @@ defmodule Prismatic.Umbrella.MixProject do
   defp deps do
     [
       # Required to run "mix format" on ~H/.heex files from the umbrella root
-      {:phoenix_live_view, ">= 0.0.0"},
+      {:phoenix_live_view, "~> 1.1.0"},
 
       # HTTP client for LLM provider integrations
       {:req, "~> 0.5"},
