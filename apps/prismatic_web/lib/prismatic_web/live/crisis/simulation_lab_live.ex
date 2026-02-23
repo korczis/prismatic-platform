@@ -26,11 +26,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
 
   alias PrismaticCrisis.BadgeSystem
   alias PrismaticCrisis.ProgressTracker
-  alias PrismaticCrisis.ReplaySystem
   alias PrismaticCrisis.ScenarioEngine
-  alias PrismaticCrisis.Scenarios.EmergencyResponse
-  alias PrismaticCrisis.Scenarios.HostageNegotiation
-  alias PrismaticCrisis.Scenarios.SuicideIntervention
 
   require Logger
 
@@ -234,7 +230,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
         socket =
           socket
           |> assign(:current_simulation, updated_simulation)
-          |> assign(:scenario_data, updated_simulation.scenario_data)
+          |> assign(:scenario_data, Map.get(updated_simulation, :scenario_data, socket.assigns.scenario_data))
           |> assign(:decision_options, updated_simulation.current_options)
           |> assign(:decisions_made, new_decisions)
           |> assign(:performance_score, new_score)
@@ -1446,7 +1442,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
   # -- Rendering Helper Components --
 
   defp scenario_icon(assigns) do
-    %{icon: icon, color: color} = assigns
+    %{color: color} = assigns
     size = assigns[:size] || "normal"
 
     icon_class =
@@ -1663,13 +1659,16 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
     """
   end
 
-  defp render_scenario_briefing_content(%{scenario: scenario} = assigns) do
+  defp render_scenario_briefing_content(assigns) do
+    assigns =
+      assign(assigns, :computed_scenario_label, String.upcase(String.replace(to_string(assigns.scenario), "_", " ")))
+
     ~H"""
     <div class="prose prose-invert max-w-none">
       <h3 class="text-lg font-semibold text-white mb-3">Situation Briefing</h3>
       <div class="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4 mb-4">
         <p class="text-blue-300 text-sm mb-2">
-          <strong>{String.upcase(String.replace(to_string(scenario), "_", " "))}</strong>
+          <strong>{@computed_scenario_label}</strong>
         </p>
         <p class="text-gray-300">
           Detailed scenario briefing will be provided here based on the selected crisis type.
@@ -1873,6 +1872,13 @@ defmodule PrismaticCrisis.ScenarioEngine do
   Crisis scenario execution engine with branching narratives and real-time state management.
   """
 
+  @valid_scenario_types ~w(hostage_negotiation suicide_intervention active_shooter emergency_response chemical_incident natural_disaster)a
+
+  @spec start_scenario(atom(), term()) :: {:ok, map()} | {:error, String.t()}
+  def start_scenario(scenario_type, _user_id) when scenario_type not in @valid_scenario_types do
+    {:error, "Unknown scenario type: #{scenario_type}"}
+  end
+
   def start_scenario(scenario_type, user_id) do
     scenario_data = build_scenario_data(scenario_type)
 
@@ -1891,6 +1897,10 @@ defmodule PrismaticCrisis.ScenarioEngine do
 
     {:ok, simulation}
   end
+
+  @spec make_decision(String.t(), String.t()) :: {:ok, map()} | {:error, String.t()}
+  def make_decision(nil, _option_id), do: {:error, "No active simulation"}
+  def make_decision(_simulation_id, nil), do: {:error, "No option selected"}
 
   def make_decision(simulation_id, option_id) do
     # Simulate decision processing and consequence generation
@@ -1913,7 +1923,7 @@ defmodule PrismaticCrisis.ScenarioEngine do
     {:ok, updated_simulation}
   end
 
-  def cleanup_scenario(simulation_id) do
+  def cleanup_scenario(_simulation_id) do
     # Clean up simulation resources
     :ok
   end
@@ -2046,7 +2056,7 @@ defmodule PrismaticCrisis.ProgressTracker do
   User progress tracking for crisis simulation training.
   """
 
-  def get_user_progress(user_id) do
+  def get_user_progress(_user_id) do
     # User progress tracking system
     %{
       total_points: Enum.random(0..2500),
@@ -2065,7 +2075,7 @@ defmodule PrismaticCrisis.ProgressTracker do
     }
   end
 
-  def record_completion(user_id, scenario_type, score) do
+  def record_completion(_user_id, _scenario_type, _score) do
     # Record scenario completion
     :ok
   end
@@ -2076,7 +2086,7 @@ defmodule PrismaticCrisis.BadgeSystem do
   Achievement and badge system for crisis simulation training.
   """
 
-  def get_user_badges(user_id) do
+  def get_user_badges(_user_id) do
     # User achievement badge system
     [
       %{badge_id: :first_responder, earned_at: DateTime.utc_now()},
@@ -2084,7 +2094,7 @@ defmodule PrismaticCrisis.BadgeSystem do
     ]
   end
 
-  def check_achievements(user_id, scenario_type, score, decisions) do
+  def check_achievements(_user_id, _scenario_type, score, _decisions) do
     # Achievement evaluation system
     newly_earned = []
 
@@ -2107,7 +2117,7 @@ defmodule PrismaticCrisis.BadgeSystem do
     newly_earned
   end
 
-  def auto_award(user_id, progress) do
+  def auto_award(_user_id, _progress) do
     # Auto-award badges based on progress
     []
   end
@@ -2178,7 +2188,7 @@ defmodule PrismaticCrisis.ReplaySystem do
     end
   end
 
-  defp suggest_improvements(decisions) do
+  defp suggest_improvements(_decisions) do
     [
       "Consider gathering more information before acting",
       "Focus on de-escalation techniques early in the process",

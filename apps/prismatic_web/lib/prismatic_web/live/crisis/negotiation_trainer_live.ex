@@ -1219,7 +1219,8 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
 
     ~H"""
     <div class="w-full bg-gray-800 rounded-full h-2">
-      <div class={[@computed_color, "h-2 rounded-full transition-all duration-500"]} style={"width: #{@computed_width}%"}></div>
+      <div class={[@computed_color, "h-2 rounded-full transition-all duration-500"]} style={"width: #{@computed_width}%"}>
+      </div>
     </div>
     """
   end
@@ -1277,39 +1278,49 @@ defmodule PrismaticCrisis.NegotiationEngine do
   Negotiation simulation engine with AI opponent behavior modeling.
   """
 
+  @spec start_session(atom(), term()) :: {:ok, map()} | {:error, term()}
   def start_session(negotiation_type, user_id) do
-    session = %{
-      id: generate_session_id(),
-      negotiation_type: negotiation_type,
-      user_id: user_id,
-      status: :active,
-      total_rounds: get_total_rounds(negotiation_type),
-      time_limit: get_time_limit(negotiation_type) * 60,
-      opponent_profile: generate_opponent_profile(negotiation_type),
-      available_techniques: get_available_techniques(negotiation_type),
-      cultural_factors: get_cultural_factors(negotiation_type),
-      created_at: DateTime.utc_now()
-    }
+    if is_nil(negotiation_type) or is_nil(user_id) do
+      {:error, :invalid_parameters}
+    else
+      session = %{
+        id: generate_session_id(),
+        negotiation_type: negotiation_type,
+        user_id: user_id,
+        status: :active,
+        total_rounds: get_total_rounds(negotiation_type),
+        time_limit: get_time_limit(negotiation_type) * 60,
+        opponent_profile: generate_opponent_profile(negotiation_type),
+        available_techniques: get_available_techniques(negotiation_type),
+        cultural_factors: get_cultural_factors(negotiation_type),
+        created_at: DateTime.utc_now()
+      }
 
-    {:ok, session}
+      {:ok, session}
+    end
   end
 
+  @spec process_offer(term(), map()) :: {:ok, map()} | {:error, term()}
   def process_offer(_session_id, offer_params) do
-    # Simulate AI opponent response
-    response = %{
-      status: if(Enum.random([true, false]), do: :active, else: :concluded),
-      counter_offer: generate_counter_offer(offer_params),
-      mood_change: Enum.random([:positive, :neutral, :negative, :frustrated]),
-      relationship_impact: Enum.random(40..70),
-      outcome_probability: %{
-        success: Enum.random(20..80),
-        partial: Enum.random(10..40),
-        failure: Enum.random(5..30)
-      },
-      final_outcome: Enum.random([:success, :partial_success, :failure])
-    }
+    if is_nil(offer_params) or offer_params == %{} do
+      {:error, :empty_offer}
+    else
+      # Simulate AI opponent response
+      response = %{
+        status: if(Enum.random([true, false]), do: :active, else: :concluded),
+        counter_offer: generate_counter_offer(offer_params),
+        mood_change: Enum.random([:positive, :neutral, :negative, :frustrated]),
+        relationship_impact: Enum.random(40..70),
+        outcome_probability: %{
+          success: Enum.random(20..80),
+          partial: Enum.random(10..40),
+          failure: Enum.random(5..30)
+        },
+        final_outcome: Enum.random([:success, :partial_success, :failure])
+      }
 
-    {:ok, response}
+      {:ok, response}
+    end
   end
 
   def cleanup_session(_session_id), do: :ok

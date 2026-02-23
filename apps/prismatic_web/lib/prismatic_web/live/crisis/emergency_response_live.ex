@@ -1475,7 +1475,8 @@ defmodule PrismaticCrisis.EmergencyEngine do
   Emergency response exercise engine with multi-agency coordination simulation.
   """
 
-  def start_exercise(emergency_type, user_id) do
+  @spec start_exercise(atom(), String.t()) :: {:ok, map()} | {:error, String.t()}
+  def start_exercise(emergency_type, user_id) when is_atom(emergency_type) and is_binary(user_id) do
     exercise = %{
       id: generate_exercise_id(),
       emergency_type: emergency_type,
@@ -1491,6 +1492,10 @@ defmodule PrismaticCrisis.EmergencyEngine do
     }
 
     {:ok, exercise}
+  end
+
+  def start_exercise(_emergency_type, _user_id) do
+    {:error, "invalid emergency type or user ID"}
   end
 
   def cleanup_exercise(_exercise_id), do: :ok
@@ -1613,22 +1618,38 @@ defmodule PrismaticCrisis.ResourceManager do
   Resource allocation and deployment management for emergency response.
   """
 
-  def deploy_resource(exercise_id, resource_params) do
-    deployment = %{
-      id: generate_deployment_id(),
-      exercise_id: exercise_id,
-      resource_type: resource_params["resource_type"],
-      quantity: String.to_integer(resource_params["quantity"] || "1"),
-      location: resource_params["location"],
-      deployed_at: DateTime.utc_now(),
-      impact: %{
-        response_time: Enum.random(5..30),
-        effectiveness: Enum.random(60..95)
-      },
-      confidence_impact: Enum.random(1..8)
-    }
+  @spec deploy_resource(String.t(), map()) :: {:ok, map()} | {:error, String.t()}
+  def deploy_resource(exercise_id, resource_params) when is_binary(exercise_id) and is_map(resource_params) do
+    with {:ok, resource_type} <- validate_param(resource_params, "resource_type"),
+         {:ok, location} <- validate_param(resource_params, "location") do
+      deployment = %{
+        id: generate_deployment_id(),
+        exercise_id: exercise_id,
+        resource_type: resource_type,
+        quantity: String.to_integer(resource_params["quantity"] || "1"),
+        location: location,
+        deployed_at: DateTime.utc_now(),
+        impact: %{
+          response_time: Enum.random(5..30),
+          effectiveness: Enum.random(60..95)
+        },
+        confidence_impact: Enum.random(1..8)
+      }
 
-    {:ok, deployment}
+      {:ok, deployment}
+    end
+  end
+
+  def deploy_resource(_exercise_id, _resource_params) do
+    {:error, "invalid exercise ID or resource parameters"}
+  end
+
+  defp validate_param(params, key) do
+    case Map.get(params, key) do
+      nil -> {:error, "missing required parameter: #{key}"}
+      "" -> {:error, "empty parameter: #{key}"}
+      value -> {:ok, value}
+    end
   end
 
   defp generate_deployment_id do
@@ -1641,19 +1662,33 @@ defmodule PrismaticCrisis.CommunicationHub do
   Inter-agency communication management and coordination.
   """
 
-  def send_message(exercise_id, message_params) do
-    message = %{
-      id: generate_message_id(),
-      exercise_id: exercise_id,
-      from_agency: message_params["from"],
-      to_agency: message_params["to"],
-      content: message_params["content"],
-      priority: message_params["priority"] || "normal",
-      sent_at: DateTime.utc_now(),
-      delivery_status: :delivered
-    }
+  @spec send_message(String.t(), map()) :: {:ok, map()} | {:error, String.t()}
+  def send_message(exercise_id, message_params) when is_binary(exercise_id) and is_map(message_params) do
+    case Map.get(message_params, "content") do
+      nil ->
+        {:error, "message content is required"}
 
-    {:ok, message}
+      "" ->
+        {:error, "message content cannot be empty"}
+
+      content ->
+        message = %{
+          id: generate_message_id(),
+          exercise_id: exercise_id,
+          from_agency: message_params["from"],
+          to_agency: message_params["to"],
+          content: content,
+          priority: message_params["priority"] || "normal",
+          sent_at: DateTime.utc_now(),
+          delivery_status: :delivered
+        }
+
+        {:ok, message}
+    end
+  end
+
+  def send_message(_exercise_id, _message_params) do
+    {:error, "invalid exercise ID or message parameters"}
   end
 
   defp generate_message_id do
