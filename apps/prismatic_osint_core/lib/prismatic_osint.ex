@@ -110,7 +110,8 @@ defmodule PrismaticOSINT do
 
   `{:ok, run}` with complete results, or `{:error, reason}` on failure.
   """
-  @spec execute_tool_sync(String.t(), String.t(), map(), keyword()) :: {:ok, map()} | {:error, term()}
+  @spec execute_tool_sync(String.t(), String.t(), map(), keyword()) ::
+          {:ok, map()} | {:error, term()}
   def execute_tool_sync(tool_slug, query, params \\ %{}, opts \\ [])
       when is_binary(tool_slug) and is_binary(query) do
     ToolExecutor.execute_sync(tool_slug, query, params, opts)

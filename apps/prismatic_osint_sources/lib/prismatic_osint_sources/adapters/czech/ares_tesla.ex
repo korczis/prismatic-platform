@@ -44,7 +44,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTesla do
   register_tool(%{
     slug: "czech-ares-tesla",
     name: "Czech ARES Business Registry (Tesla)",
-    description: "Official Czech government business registry with Tesla HTTP client and distributed execution",
+    description:
+      "Official Czech government business registry with Tesla HTTP client and distributed execution",
     category: :czech,
     api_style: :search,
     input_fields: [
@@ -90,7 +91,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTesla do
 
   @source_name "czech_ares_tesla"
   @cache_table :ares_tesla_cache
-  @cache_ttl 21_600  # 6 hours
+  # 6 hours
+  @cache_ttl 21_600
 
   ## Tool Behaviour Implementation (for register_tool)
 
@@ -100,16 +102,17 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTesla do
 
     with :ok <- RateLimiter.check_rate_limit(@source_name),
          {:ok, results} <- search(query, limit: limit) do
-      {:ok, %{
-        query: query,
-        limit: limit,
-        results: results,
-        total_count: length(results),
-        source: @source_name,
-        cached: false,
-        execution_time_ms: 0,
-        api_version: "v1"
-      }}
+      {:ok,
+       %{
+         query: query,
+         limit: limit,
+         results: results,
+         total_count: length(results),
+         source: @source_name,
+         cached: false,
+         execution_time_ms: 0,
+         api_version: "v1"
+       }}
     end
   end
 

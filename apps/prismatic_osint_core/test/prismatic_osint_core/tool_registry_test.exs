@@ -111,7 +111,9 @@ defmodule PrismaticOsintCore.ToolRegistryTest do
       config2 = %{slug: "same-slug", name: "Tool 2", category: :global, api_style: :provider}
 
       assert :ok = ToolRegistry.register_tool(TestCzechSource, config1)
-      assert {:error, :slug_already_exists} = ToolRegistry.register_tool(TestGlobalProvider, config2)
+
+      assert {:error, :slug_already_exists} =
+               ToolRegistry.register_tool(TestGlobalProvider, config2)
     end
   end
 
@@ -143,6 +145,7 @@ defmodule PrismaticOsintCore.ToolRegistryTest do
         category: :czech,
         api_style: :search
       }
+
       :ok = ToolRegistry.register_tool(TestCzechSource, config)
       %{config: config}
     end
@@ -163,9 +166,30 @@ defmodule PrismaticOsintCore.ToolRegistryTest do
   describe "search_tools/1" do
     setup do
       configs = [
-        %{slug: "ares-search", name: "ARES Business Registry", description: "Czech business registry", category: :czech, api_style: :search, tags: ["business", "czech"]},
-        %{slug: "shodan-scan", name: "Shodan Scanner", description: "Network device scanner", category: :global, api_style: :provider, tags: ["network", "scanning"]},
-        %{slug: "eu-registry", name: "EU Business Registry", description: "European business data", category: :eu, api_style: :search, tags: ["business", "european"]}
+        %{
+          slug: "ares-search",
+          name: "ARES Business Registry",
+          description: "Czech business registry",
+          category: :czech,
+          api_style: :search,
+          tags: ["business", "czech"]
+        },
+        %{
+          slug: "shodan-scan",
+          name: "Shodan Scanner",
+          description: "Network device scanner",
+          category: :global,
+          api_style: :provider,
+          tags: ["network", "scanning"]
+        },
+        %{
+          slug: "eu-registry",
+          name: "EU Business Registry",
+          description: "European business data",
+          category: :eu,
+          api_style: :search,
+          tags: ["business", "european"]
+        }
       ]
 
       for {config, idx} <- Enum.with_index(configs) do
@@ -210,17 +234,42 @@ defmodule PrismaticOsintCore.ToolRegistryTest do
 
     test "handles empty query" do
       {:ok, results} = ToolRegistry.search_tools("")
-      assert length(results) == 3 # Returns all tools
+      # Returns all tools
+      assert length(results) == 3
     end
   end
 
   describe "filter_tools/2" do
     setup do
       configs = [
-        %{slug: "czech-1", name: "Czech Tool 1", category: :czech, api_style: :search, requires_auth: false},
-        %{slug: "czech-2", name: "Czech Tool 2", category: :czech, api_style: :search, requires_auth: true},
-        %{slug: "global-1", name: "Global Tool 1", category: :global, api_style: :provider, requires_auth: false},
-        %{slug: "global-2", name: "Global Tool 2", category: :global, api_style: :provider, requires_auth: true}
+        %{
+          slug: "czech-1",
+          name: "Czech Tool 1",
+          category: :czech,
+          api_style: :search,
+          requires_auth: false
+        },
+        %{
+          slug: "czech-2",
+          name: "Czech Tool 2",
+          category: :czech,
+          api_style: :search,
+          requires_auth: true
+        },
+        %{
+          slug: "global-1",
+          name: "Global Tool 1",
+          category: :global,
+          api_style: :provider,
+          requires_auth: false
+        },
+        %{
+          slug: "global-2",
+          name: "Global Tool 2",
+          category: :global,
+          api_style: :provider,
+          requires_auth: true
+        }
       ]
 
       for {config, idx} <- Enum.with_index(configs) do
@@ -306,11 +355,41 @@ defmodule PrismaticOsintCore.ToolRegistryTest do
 
     test "returns comprehensive statistics for registered tools" do
       configs = [
-        %{slug: "czech-1", name: "Czech 1", category: :czech, api_style: :search, requires_auth: false},
-        %{slug: "czech-2", name: "Czech 2", category: :czech, api_style: :search, requires_auth: true},
-        %{slug: "global-1", name: "Global 1", category: :global, api_style: :provider, requires_auth: false},
-        %{slug: "global-2", name: "Global 2", category: :global, api_style: :provider, requires_auth: true},
-        %{slug: "global-3", name: "Global 3", category: :global, api_style: :provider, requires_auth: true}
+        %{
+          slug: "czech-1",
+          name: "Czech 1",
+          category: :czech,
+          api_style: :search,
+          requires_auth: false
+        },
+        %{
+          slug: "czech-2",
+          name: "Czech 2",
+          category: :czech,
+          api_style: :search,
+          requires_auth: true
+        },
+        %{
+          slug: "global-1",
+          name: "Global 1",
+          category: :global,
+          api_style: :provider,
+          requires_auth: false
+        },
+        %{
+          slug: "global-2",
+          name: "Global 2",
+          category: :global,
+          api_style: :provider,
+          requires_auth: true
+        },
+        %{
+          slug: "global-3",
+          name: "Global 3",
+          category: :global,
+          api_style: :provider,
+          requires_auth: true
+        }
       ]
 
       for {config, idx} <- Enum.with_index(configs) do
@@ -389,18 +468,20 @@ defmodule PrismaticOsintCore.ToolRegistryTest do
 
   describe "concurrent access" do
     test "handles concurrent registrations safely" do
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          config = %{
-            slug: "concurrent-#{i}",
-            name: "Concurrent #{i}",
-            category: :test,
-            api_style: :search
-          }
-          module = Module.concat([ConcurrentTestModule, to_string(i)])
-          ToolRegistry.register_tool(module, config)
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            config = %{
+              slug: "concurrent-#{i}",
+              name: "Concurrent #{i}",
+              category: :test,
+              api_style: :search
+            }
+
+            module = Module.concat([ConcurrentTestModule, to_string(i)])
+            ToolRegistry.register_tool(module, config)
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
       assert Enum.all?(results, fn result -> result == :ok end)
@@ -410,14 +491,21 @@ defmodule PrismaticOsintCore.ToolRegistryTest do
     end
 
     test "handles concurrent searches safely" do
-      config = %{slug: "search-concurrent", name: "Search Test", category: :test, api_style: :search}
+      config = %{
+        slug: "search-concurrent",
+        name: "Search Test",
+        category: :test,
+        api_style: :search
+      }
+
       :ok = ToolRegistry.register_tool(TestCzechSource, config)
 
-      tasks = for _i <- 1..20 do
-        Task.async(fn ->
-          ToolRegistry.search_tools("Search")
-        end)
-      end
+      tasks =
+        for _i <- 1..20 do
+          Task.async(fn ->
+            ToolRegistry.search_tools("Search")
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
       assert Enum.all?(results, fn {:ok, tools} -> length(tools) == 1 end)

@@ -219,7 +219,9 @@ defmodule PrismaticOSINTTest do
   describe "get_run/1" do
     setup do
       # Create a test run
-      {:ok, run} = PrismaticOSINT.execute_tool("test-facade-tool", "get run test", %{}, [user_id: "get_user"])
+      {:ok, run} =
+        PrismaticOSINT.execute_tool("test-facade-tool", "get run test", %{}, user_id: "get_user")
+
       %{run: run}
     end
 
@@ -249,13 +251,16 @@ defmodule PrismaticOSINTTest do
   describe "list_runs/2" do
     setup do
       # Create multiple test runs
-      runs = for i <- 1..5 do
-        tool_slug = if rem(i, 2) == 0, do: "test-facade-tool", else: "test-facade-provider"
-        user_id = if i <= 3, do: "list_user_1", else: "list_user_2"
+      runs =
+        for i <- 1..5 do
+          tool_slug = if rem(i, 2) == 0, do: "test-facade-tool", else: "test-facade-provider"
+          user_id = if i <= 3, do: "list_user_1", else: "list_user_2"
 
-        {:ok, run} = PrismaticOSINT.execute_tool(tool_slug, "list query #{i}", %{}, [user_id: user_id])
-        run
-      end
+          {:ok, run} =
+            PrismaticOSINT.execute_tool(tool_slug, "list query #{i}", %{}, user_id: user_id)
+
+          run
+        end
 
       %{runs: runs}
     end
@@ -292,10 +297,11 @@ defmodule PrismaticOSINTTest do
     end
 
     test "combines multiple filters", %{runs: _runs} do
-      {:ok, filtered_runs} = PrismaticOSINT.list_runs(
-        tool_slug: "test-facade-tool",
-        user_id: "list_user_1"
-      )
+      {:ok, filtered_runs} =
+        PrismaticOSINT.list_runs(
+          tool_slug: "test-facade-tool",
+          user_id: "list_user_1"
+        )
 
       # Only index 2 matches: even (facade-tool) AND <= 3 (user_1)
       assert length(filtered_runs) == 1
@@ -314,7 +320,8 @@ defmodule PrismaticOSINTTest do
     test "searches tools by query" do
       {:ok, results} = PrismaticOSINT.search_tools("facade")
 
-      assert length(results) == 2  # Both tools have "facade" in tags or name
+      # Both tools have "facade" in tags or name
+      assert length(results) == 2
       slugs = Enum.map(results, & &1.slug)
       assert "test-facade-tool" in slugs
       assert "test-facade-provider" in slugs
@@ -376,11 +383,12 @@ defmodule PrismaticOSINTTest do
     end
 
     test "combines multiple filters" do
-      {:ok, results} = PrismaticOSINT.filter_tools(%{
-        category: :test,
-        api_style: :provider,
-        requires_auth: true
-      })
+      {:ok, results} =
+        PrismaticOSINT.filter_tools(%{
+          category: :test,
+          api_style: :provider,
+          requires_auth: true
+        })
 
       assert length(results) == 1
       tool = hd(results)
@@ -445,15 +453,17 @@ defmodule PrismaticOSINTTest do
 
       # Create multiple runs
       for i <- 1..3 do
-        {:ok, _run} = PrismaticOSINT.execute_tool(tool_slug, "history #{i}", %{}, [user_id: user_id])
+        {:ok, _run} =
+          PrismaticOSINT.execute_tool(tool_slug, "history #{i}", %{}, user_id: user_id)
       end
 
       {:ok, history} = PrismaticOSINT.get_tool_history(tool_slug, user_id)
 
       assert length(history) == 3
+
       assert Enum.all?(history, fn run ->
-        run.tool_slug == tool_slug and run.user_id == user_id
-      end)
+               run.tool_slug == tool_slug and run.user_id == user_id
+             end)
     end
 
     test "limits history results" do
@@ -462,7 +472,8 @@ defmodule PrismaticOSINTTest do
 
       # Create 5 runs
       for i <- 1..5 do
-        {:ok, _run} = PrismaticOSINT.execute_tool(tool_slug, "limited #{i}", %{}, [user_id: user_id])
+        {:ok, _run} =
+          PrismaticOSINT.execute_tool(tool_slug, "limited #{i}", %{}, user_id: user_id)
       end
 
       {:ok, history} = PrismaticOSINT.get_tool_history(tool_slug, user_id, limit: 3)
@@ -518,7 +529,9 @@ defmodule PrismaticOSINTTest do
         "nested" => %{"deep" => %{"structure" => "test"}}
       }
 
-      {:ok, run} = PrismaticOSINT.execute_tool("test-facade-tool", "large params", large_params, [])
+      {:ok, run} =
+        PrismaticOSINT.execute_tool("test-facade-tool", "large params", large_params, [])
+
       assert run.params == large_params
     end
 
@@ -539,16 +552,19 @@ defmodule PrismaticOSINTTest do
       functions = PrismaticOSINT.__info__(:functions)
 
       expected_functions = [
-        {:list_tools, 0}, {:list_tools, 1},
+        {:list_tools, 0},
+        {:list_tools, 1},
         {:get_tool, 1},
         {:execute_tool, 4},
         {:get_run, 1},
-        {:list_runs, 0}, {:list_runs, 1},
+        {:list_runs, 0},
+        {:list_runs, 1},
         {:search_tools, 1},
         {:filter_tools, 1},
         {:get_categories, 0},
         {:get_statistics, 0},
-        {:get_tool_history, 2}, {:get_tool_history, 3}
+        {:get_tool_history, 2},
+        {:get_tool_history, 3}
       ]
 
       for expected_function <- expected_functions do

@@ -84,7 +84,8 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
     end
 
     test "creates run with minimal parameters" do
-      {:ok, run} = ToolRunStore.create_run("minimal-tool", MinimalModule, "minimal query", %{}, [])
+      {:ok, run} =
+        ToolRunStore.create_run("minimal-tool", MinimalModule, "minimal query", %{}, [])
 
       assert run.tool_slug == "minimal-tool"
       assert run.tool_module == "Elixir.MinimalModule"
@@ -109,10 +110,11 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
     end
 
     test "generates unique UUIDs for runs" do
-      runs = for i <- 1..10 do
-        {:ok, run} = ToolRunStore.create_run("tool-#{i}", TestModule, "query #{i}", %{}, [])
-        run
-      end
+      runs =
+        for i <- 1..10 do
+          {:ok, run} = ToolRunStore.create_run("tool-#{i}", TestModule, "query #{i}", %{}, [])
+          run
+        end
 
       # All IDs should be unique
       ids = Enum.map(runs, & &1.id)
@@ -126,7 +128,11 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
 
   describe "update_run/2" do
     setup do
-      {:ok, run} = ToolRunStore.create_run("test-tool", TestModule, "test query", %{"param" => "value"}, [user_id: "test-user"])
+      {:ok, run} =
+        ToolRunStore.create_run("test-tool", TestModule, "test query", %{"param" => "value"},
+          user_id: "test-user"
+        )
+
       %{run: run}
     end
 
@@ -136,7 +142,8 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
 
       assert updated_run.id == run.id
       assert updated_run.status == :running
-      assert updated_run.tool_slug == run.tool_slug # Other fields unchanged
+      # Other fields unchanged
+      assert updated_run.tool_slug == run.tool_slug
 
       # Verify in ETS
       run_id = run.id
@@ -197,7 +204,8 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
 
     test "handles invalid updates gracefully", %{run: run} do
       # Invalid status
-      assert {:error, :invalid_update} = ToolRunStore.update_run(run.id, %{status: :invalid_status})
+      assert {:error, :invalid_update} =
+               ToolRunStore.update_run(run.id, %{status: :invalid_status})
 
       # Try to update immutable fields
       _result = ToolRunStore.update_run(run.id, %{tool_slug: "changed-slug"})
@@ -209,7 +217,9 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
 
   describe "get_run/1" do
     setup do
-      {:ok, run} = ToolRunStore.create_run("get-test-tool", GetTestModule, "get test query", %{}, [])
+      {:ok, run} =
+        ToolRunStore.create_run("get-test-tool", GetTestModule, "get test query", %{}, [])
+
       %{run: run}
     end
 
@@ -246,20 +256,23 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
   describe "list_runs/2" do
     setup do
       # Create multiple test runs
-      runs = for i <- 1..5 do
-        tool_slug = if rem(i, 2) == 0, do: "even-tool", else: "odd-tool"
-        user_id = if i <= 3, do: "user1", else: "user2"
-        {:ok, run} = ToolRunStore.create_run(tool_slug, TestModule, "query #{i}", %{}, [user_id: user_id])
+      runs =
+        for i <- 1..5 do
+          tool_slug = if rem(i, 2) == 0, do: "even-tool", else: "odd-tool"
+          user_id = if i <= 3, do: "user1", else: "user2"
 
-        # Update some runs to different statuses
-        case i do
-          1 -> ToolRunStore.update_run(run.id, %{status: :completed})
-          2 -> ToolRunStore.update_run(run.id, %{status: :failed})
-          _ -> :ok
+          {:ok, run} =
+            ToolRunStore.create_run(tool_slug, TestModule, "query #{i}", %{}, user_id: user_id)
+
+          # Update some runs to different statuses
+          case i do
+            1 -> ToolRunStore.update_run(run.id, %{status: :completed})
+            2 -> ToolRunStore.update_run(run.id, %{status: :failed})
+            _ -> :ok
+          end
+
+          run
         end
-
-        run
-      end
 
       %{runs: runs}
     end
@@ -308,9 +321,10 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
     test "combines multiple filters", %{runs: _runs} do
       {:ok, filtered_runs} = ToolRunStore.list_runs(tool_slug: "odd-tool", user_id: "user1")
       assert length(filtered_runs) == 2
+
       assert Enum.all?(filtered_runs, fn run ->
-        run.tool_slug == "odd-tool" and run.user_id == "user1"
-      end)
+               run.tool_slug == "odd-tool" and run.user_id == "user1"
+             end)
     end
 
     test "returns empty list when no matches" do
@@ -322,7 +336,8 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
       {:ok, runs} = ToolRunStore.list_runs()
 
       # Verify runs are ordered by started_at descending
-      sorted_started_ats = runs
+      sorted_started_ats =
+        runs
         |> Enum.map(& &1.started_at)
         |> Enum.sort({:desc, DateTime})
 
@@ -334,29 +349,36 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
   describe "get_history/2" do
     setup do
       # Create runs for specific tool and user
-      runs = for i <- 1..7 do
-        {:ok, run} = ToolRunStore.create_run("history-tool", HistoryModule, "query #{i}", %{}, [user_id: "history-user"])
+      runs =
+        for i <- 1..7 do
+          {:ok, run} =
+            ToolRunStore.create_run("history-tool", HistoryModule, "query #{i}", %{},
+              user_id: "history-user"
+            )
 
-        # Add some variety in statuses and completion times
-        case rem(i, 3) do
-          0 ->
-            ToolRunStore.update_run(run.id, %{
-              status: :completed,
-              result: %{"result" => i},
-              completed_at: DateTime.utc_now()
-            })
-          1 ->
-            ToolRunStore.update_run(run.id, %{
-              status: :failed,
-              error: "Error #{i}",
-              completed_at: DateTime.utc_now()
-            })
-          2 ->
-            :ok # Keep as pending
+          # Add some variety in statuses and completion times
+          case rem(i, 3) do
+            0 ->
+              ToolRunStore.update_run(run.id, %{
+                status: :completed,
+                result: %{"result" => i},
+                completed_at: DateTime.utc_now()
+              })
+
+            1 ->
+              ToolRunStore.update_run(run.id, %{
+                status: :failed,
+                error: "Error #{i}",
+                completed_at: DateTime.utc_now()
+              })
+
+            2 ->
+              # Keep as pending
+              :ok
+          end
+
+          run
         end
-
-        run
-      end
 
       %{runs: runs}
     end
@@ -396,11 +418,18 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
 
   describe "concurrent operations" do
     test "handles concurrent creates safely" do
-      tasks = for i <- 1..20 do
-        Task.async(fn ->
-          ToolRunStore.create_run("concurrent-tool", ConcurrentModule, "query #{i}", %{i: i}, [])
-        end)
-      end
+      tasks =
+        for i <- 1..20 do
+          Task.async(fn ->
+            ToolRunStore.create_run(
+              "concurrent-tool",
+              ConcurrentModule,
+              "query #{i}",
+              %{i: i},
+              []
+            )
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
@@ -421,11 +450,12 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
       {:ok, run} = ToolRunStore.create_run("update-test", UpdateModule, "test", %{}, [])
 
       # Multiple processes try to update the same run
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          ToolRunStore.update_run(run.id, %{result: %{"update" => i}})
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            ToolRunStore.update_run(run.id, %{result: %{"update" => i}})
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
@@ -499,7 +529,9 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
       }
 
       {:ok, run} = ToolRunStore.create_run("large-test", LargeModule, "large query", %{}, [])
-      {:ok, updated_run} = ToolRunStore.update_run(run.id, %{result: large_result, status: :completed})
+
+      {:ok, updated_run} =
+        ToolRunStore.update_run(run.id, %{result: large_result, status: :completed})
 
       assert updated_run.result == large_result
 

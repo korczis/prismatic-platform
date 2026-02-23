@@ -201,7 +201,6 @@ defmodule PrismaticOsintCore.ToolRunStore do
     :ok
   end
 
-
   defp fetch_persistent_runs(tool_slug, nil, limit) do
     # TODO: Database queries disabled due to circular dependencies
     # Re-enable when proper storage adapter pattern is implemented
@@ -227,7 +226,6 @@ defmodule PrismaticOsintCore.ToolRunStore do
   end
 
   defp maybe_set_completed_at(run, _updates), do: run
-
 
   defp cleanup_old_ets_runs(tool_slug) do
     runs =

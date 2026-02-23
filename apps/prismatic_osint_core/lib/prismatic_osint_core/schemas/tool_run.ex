@@ -44,16 +44,16 @@ defmodule PrismaticOsintCore.Schemas.ToolRun do
         }
 
   schema "osint_tool_runs" do
-    field :tool_slug, :string
-    field :tool_module, :string
-    field :user_id, :string
-    field :query, :string
-    field :params, :map, default: %{}
-    field :status, :string, default: "pending"
-    field :result, :map
-    field :error, :string
-    field :started_at, :utc_datetime
-    field :completed_at, :utc_datetime
+    field(:tool_slug, :string)
+    field(:tool_module, :string)
+    field(:user_id, :string)
+    field(:query, :string)
+    field(:params, :map, default: %{})
+    field(:status, :string, default: "pending")
+    field(:result, :map)
+    field(:error, :string)
+    field(:started_at, :utc_datetime)
+    field(:completed_at, :utc_datetime)
 
     timestamps()
   end
@@ -77,9 +77,10 @@ defmodule PrismaticOsintCore.Schemas.ToolRun do
   """
   @spec by_tool(String.t()) :: Ecto.Query.t()
   def by_tool(tool_slug) do
-    from r in __MODULE__,
+    from(r in __MODULE__,
       where: r.tool_slug == ^tool_slug,
       order_by: [desc: r.started_at]
+    )
   end
 
   @doc """
@@ -87,9 +88,10 @@ defmodule PrismaticOsintCore.Schemas.ToolRun do
   """
   @spec by_user(String.t()) :: Ecto.Query.t()
   def by_user(user_id) do
-    from r in __MODULE__,
+    from(r in __MODULE__,
       where: r.user_id == ^user_id,
       order_by: [desc: r.started_at]
+    )
   end
 
   @doc """
@@ -97,9 +99,10 @@ defmodule PrismaticOsintCore.Schemas.ToolRun do
   """
   @spec by_status(String.t()) :: Ecto.Query.t()
   def by_status(status) do
-    from r in __MODULE__,
+    from(r in __MODULE__,
       where: r.status == ^status,
       order_by: [desc: r.started_at]
+    )
   end
 
   @doc """
@@ -107,9 +110,10 @@ defmodule PrismaticOsintCore.Schemas.ToolRun do
   """
   @spec recent_for_tool_and_user(String.t(), String.t(), pos_integer()) :: Ecto.Query.t()
   def recent_for_tool_and_user(tool_slug, user_id, limit \\ 20) do
-    from r in __MODULE__,
+    from(r in __MODULE__,
       where: r.tool_slug == ^tool_slug and r.user_id == ^user_id,
       order_by: [desc: r.started_at],
       limit: ^limit
+    )
   end
 end

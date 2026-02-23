@@ -49,18 +49,26 @@ defmodule PrismaticOsintSources.HTTPClient do
       alias Tesla.Middleware
 
       # Optimized middleware stack
-      plug Middleware.BaseUrl, unquote(base_url)
-      plug Middleware.Timeout, timeout: unquote(timeout)
-      plug Middleware.JSON, engine: Jason, decode_content_types: ["application/json", "text/json"]
-      plug Middleware.Logger, debug: false, log_level: :debug
-      plug Middleware.Telemetry, event_name: [:prismatic_osint, :http_request]
-      plug PrismaticOsintSources.HTTPClient.RetryMiddleware,
+      plug(Middleware.BaseUrl, unquote(base_url))
+      plug(Middleware.Timeout, timeout: unquote(timeout))
+
+      plug(Middleware.JSON,
+        engine: Jason,
+        decode_content_types: ["application/json", "text/json"]
+      )
+
+      plug(Middleware.Logger, debug: false, log_level: :debug)
+      plug(Middleware.Telemetry, event_name: [:prismatic_osint, :http_request])
+
+      plug(PrismaticOsintSources.HTTPClient.RetryMiddleware,
         max_retries: unquote(retries),
         should_retry: &PrismaticOsintSources.HTTPClient.should_retry?/1
-      plug Middleware.FollowRedirects, max_redirects: 3
+      )
+
+      plug(Middleware.FollowRedirects, max_redirects: 3)
 
       # Hackney adapter with connection pooling
-      adapter Tesla.Adapter.Hackney,
+      adapter(Tesla.Adapter.Hackney,
         pool: :osint_http_pool,
         recv_timeout: unquote(timeout),
         connect_timeout: 15_000,
@@ -72,6 +80,7 @@ defmodule PrismaticOsintSources.HTTPClient do
             match_fun: :public_key.pkix_verify_hostname_match_fun(:https)
           ]
         ]
+      )
 
       @doc """
       HTTP GET with automatic error handling.
@@ -132,7 +141,9 @@ defmodule PrismaticOsintSources.HTTPClient do
   Retry logic for failed requests.
   """
   @spec should_retry?({:ok, Tesla.Env.t()} | {:error, term()}) :: boolean()
-  def should_retry?({:ok, %Tesla.Env{status: status}}) when status in [429, 502, 503, 504], do: true
+  def should_retry?({:ok, %Tesla.Env{status: status}}) when status in [429, 502, 503, 504],
+    do: true
+
   def should_retry?({:error, :timeout}), do: true
   def should_retry?({:error, :econnrefused}), do: true
   def should_retry?({:error, :closed}), do: true
@@ -148,7 +159,9 @@ defmodule PrismaticOsintSources.HTTPClient do
 
     def call(env, next, opts) do
       max_retries = Keyword.get(opts, :max_retries, 3)
-      should_retry = Keyword.get(opts, :should_retry, &PrismaticOsintSources.HTTPClient.should_retry?/1)
+
+      should_retry =
+        Keyword.get(opts, :should_retry, &PrismaticOsintSources.HTTPClient.should_retry?/1)
 
       do_retry(env, next, should_retry, max_retries, 1)
     end
@@ -157,7 +170,7 @@ defmodule PrismaticOsintSources.HTTPClient do
       result = Tesla.run(env, next)
 
       if attempt <= max_retries and should_retry.(result) do
-        backoff_ms = :math.pow(2, attempt - 1) * 1000 |> trunc()
+        backoff_ms = (:math.pow(2, attempt - 1) * 1000) |> trunc()
         :timer.sleep(backoff_ms)
         do_retry(env, next, should_retry, max_retries, attempt + 1)
       else

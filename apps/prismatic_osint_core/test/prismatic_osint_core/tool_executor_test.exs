@@ -44,7 +44,8 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
     Process.sleep(50)
 
     # Clean test database (if available)
-    if Code.ensure_loaded?(PrismaticStorageEcto.Repo) and Process.whereis(PrismaticStorageEcto.Repo) do
+    if Code.ensure_loaded?(PrismaticStorageEcto.Repo) and
+         Process.whereis(PrismaticStorageEcto.Repo) do
       Ecto.Adapters.SQL.Sandbox.checkout(PrismaticStorageEcto.Repo)
       Ecto.Adapters.SQL.Sandbox.mode(PrismaticStorageEcto.Repo, {:shared, self()})
       PrismaticStorageEcto.Repo.delete_all(PrismaticOsintCore.Schemas.ToolRun)
@@ -265,11 +266,14 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
     end
 
     test "handles multiple concurrent executions" do
-      tasks = for i <- 1..5 do
-        Task.async(fn ->
-          ToolExecutor.execute("mock-success-source", "concurrent query #{i}", %{}, [user_id: "concurrent_#{i}"])
-        end)
-      end
+      tasks =
+        for i <- 1..5 do
+          Task.async(fn ->
+            ToolExecutor.execute("mock-success-source", "concurrent query #{i}", %{},
+              user_id: "concurrent_#{i}"
+            )
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
@@ -281,7 +285,9 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
       # Wait for all to complete
       for run <- runs do
         assert_receive {:run_status, :started, started_run} when started_run.id == run.id, 1000
-        assert_receive {:run_status, :completed, completed_run} when completed_run.id == run.id, 3000
+
+        assert_receive {:run_status, :completed, completed_run} when completed_run.id == run.id,
+                       3000
       end
     end
   end
@@ -333,7 +339,8 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
     test "handles sync execution timeout" do
       # Use slow source with short timeout
       query = "timeout test"
-      opts = [timeout: 100] # 100ms timeout, but source takes 200ms
+      # 100ms timeout, but source takes 200ms
+      opts = [timeout: 100]
 
       result = ToolExecutor.execute_sync("mock-slow-source", query, %{}, opts)
 
@@ -459,7 +466,8 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
 
       assert_receive {:run_status, :completed, completed_run}, 2000
       assert completed_run.status == :completed
-      assert completed_run.params == %{} # Should be normalized to empty map
+      # Should be normalized to empty map
+      assert completed_run.params == %{}
     end
 
     test "handles malformed tool slugs" do
@@ -498,7 +506,7 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
   describe "integration with ToolRunStore" do
     test "creates and updates runs correctly in store" do
       query = "store integration test"
-      {:ok, run} = ToolExecutor.execute("mock-success-source", query, %{}, [user_id: "store_user"])
+      {:ok, run} = ToolExecutor.execute("mock-success-source", query, %{}, user_id: "store_user")
 
       # Verify run exists in store
       {:ok, stored_run} = ToolRunStore.get_run(run.id)
@@ -520,7 +528,7 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
 
       # Execute multiple runs
       for i <- 1..3 do
-        {:ok, _run} = ToolExecutor.execute(tool_slug, "query #{i}", %{}, [user_id: user_id])
+        {:ok, _run} = ToolExecutor.execute(tool_slug, "query #{i}", %{}, user_id: user_id)
         assert_receive {:run_status, :completed, _}, 2000
       end
 

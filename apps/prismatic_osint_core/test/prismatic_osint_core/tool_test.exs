@@ -61,7 +61,9 @@ defmodule PrismaticOsintCore.ToolTest do
     @impl true
     def run(client, query, params \\ %{}) do
       depth = Map.get(params, "depth", 1)
-      {:ok, %{client: client, query: query, depth: depth, provider_results: ["result-a", "result-b"]}}
+
+      {:ok,
+       %{client: client, query: query, depth: depth, provider_results: ["result-a", "result-b"]}}
     end
   end
 
@@ -227,6 +229,7 @@ defmodule PrismaticOsintCore.ToolTest do
       assert_raise ArgumentError, ~r/input_fields must be a list/, fn ->
         defmodule BadInputFieldsAdapter do
           use PrismaticOsintCore.Tool
+
           register_tool(%{
             slug: "bad-inputs",
             name: "Bad Inputs",
@@ -240,10 +243,12 @@ defmodule PrismaticOsintCore.ToolTest do
       assert_raise ArgumentError, ~r/Each input field must have :name, :type, :label/, fn ->
         defmodule BadFieldAdapter do
           use PrismaticOsintCore.Tool
+
           register_tool(%{
             slug: "bad-field",
             name: "Bad Field",
-            input_fields: [%{name: :query}] # Missing type and label
+            # Missing type and label
+            input_fields: [%{name: :query}]
           })
         end
       end
@@ -252,22 +257,26 @@ defmodule PrismaticOsintCore.ToolTest do
 
   describe "authentication configuration" do
     test "requires_auth true requires auth_env_var" do
-      assert_raise ArgumentError, ~r/Tools with requires_auth: true must specify auth_env_var/, fn ->
-        defmodule NoEnvVarAdapter do
-          use PrismaticOsintCore.Tool
-          register_tool(%{
-            slug: "no-env-var",
-            name: "No Env Var",
-            requires_auth: true
-          })
-        end
-      end
+      assert_raise ArgumentError,
+                   ~r/Tools with requires_auth: true must specify auth_env_var/,
+                   fn ->
+                     defmodule NoEnvVarAdapter do
+                       use PrismaticOsintCore.Tool
+
+                       register_tool(%{
+                         slug: "no-env-var",
+                         name: "No Env Var",
+                         requires_auth: true
+                       })
+                     end
+                   end
     end
 
     test "requires_auth false allows missing auth_env_var" do
       # Should not raise
       defmodule NoAuthAdapter do
         use PrismaticOsintCore.Tool
+
         register_tool(%{
           slug: "no-auth",
           name: "No Auth Required",
@@ -288,6 +297,7 @@ defmodule PrismaticOsintCore.ToolTest do
       for category <- valid_categories do
         defmodule Module.concat([TestCategoryAdapter, String.capitalize(to_string(category))]) do
           use PrismaticOsintCore.Tool
+
           register_tool(%{
             slug: "test-#{category}",
             name: "Test #{category}",
@@ -301,6 +311,7 @@ defmodule PrismaticOsintCore.ToolTest do
       assert_raise ArgumentError, ~r/Tool category must be one of/, fn ->
         defmodule BadCategoryAdapter do
           use PrismaticOsintCore.Tool
+
           register_tool(%{
             slug: "bad-category",
             name: "Bad Category",
