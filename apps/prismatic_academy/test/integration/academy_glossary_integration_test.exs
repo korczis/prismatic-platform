@@ -46,21 +46,23 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
       {:ok, connections} = InterconnectionEngine.get_connections(:topic, osint_topic)
 
       # Should have connections to relevant glossary terms
-      glossary_connections = Enum.filter(connections, fn conn ->
-        elem(conn.to, 0) == :glossary
-      end)
+      glossary_connections =
+        Enum.filter(connections, fn conn ->
+          elem(conn.to, 0) == :glossary
+        end)
 
       assert length(glossary_connections) > 0
 
       # Verify specific expected connections
       expected_terms = ["osint", "intelligence", "synthesis", "signals"]
 
-      connected_terms = Enum.map(glossary_connections, fn conn ->
-        elem(conn.to, 1)
-      end)
+      connected_terms =
+        Enum.map(glossary_connections, fn conn ->
+          elem(conn.to, 1)
+        end)
 
       for expected_term <- expected_terms do
-        if Enum.any?(terms, & &1.slug == expected_term) do
+        if Enum.any?(terms, &(&1.slug == expected_term)) do
           # Only assert if the term exists in our test data
           assert expected_term in connected_terms,
                  "Expected connection to #{expected_term} not found. Connected terms: #{inspect(connected_terms)}"
@@ -70,19 +72,21 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
 
     test "bidirectional linking works correctly", %{glossary_terms: terms} do
       # Test that glossary terms link back to relevant topics
-      osint_term = Enum.find(terms, & &1.slug == "osint")
+      osint_term = Enum.find(terms, &(&1.slug == "osint"))
 
       if osint_term do
         {:ok, connections} = InterconnectionEngine.get_connections(:glossary, "osint")
 
-        topic_connections = Enum.filter(connections, fn conn ->
-          elem(conn.to, 0) == :topic
-        end)
+        topic_connections =
+          Enum.filter(connections, fn conn ->
+            elem(conn.to, 0) == :topic
+          end)
 
         # Should connect back to OSINT-related topics
-        connected_topics = Enum.map(topic_connections, fn conn ->
-          elem(conn.to, 1)
-        end)
+        connected_topics =
+          Enum.map(topic_connections, fn conn ->
+            elem(conn.to, 1)
+          end)
 
         expected_topics = ["osint-signal-synthesis", "advanced-threat-hunting"]
 
@@ -99,9 +103,10 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
       {:ok, connections} = InterconnectionEngine.get_connections(:topic, "osint-signal-synthesis")
 
       # Filter to only glossary connections
-      glossary_connections = Enum.filter(connections, fn conn ->
-        elem(conn.to, 0) == :glossary
-      end)
+      glossary_connections =
+        Enum.filter(connections, fn conn ->
+          elem(conn.to, 0) == :glossary
+        end)
 
       if length(glossary_connections) >= 2 do
         # Connections should have different strengths
@@ -122,16 +127,21 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
 
     test "semantic similarity affects connection discovery" do
       # Test topics with overlapping semantic fields
-      {:ok, security_connections} = InterconnectionEngine.get_connections(:topic, "security-assessment-partial-data")
-      {:ok, osint_connections} = InterconnectionEngine.get_connections(:topic, "osint-signal-synthesis")
+      {:ok, security_connections} =
+        InterconnectionEngine.get_connections(:topic, "security-assessment-partial-data")
 
-      security_glossary = Enum.filter(security_connections, fn conn ->
-        elem(conn.to, 0) == :glossary
-      end)
+      {:ok, osint_connections} =
+        InterconnectionEngine.get_connections(:topic, "osint-signal-synthesis")
 
-      osint_glossary = Enum.filter(osint_connections, fn conn ->
-        elem(conn.to, 0) == :glossary
-      end)
+      security_glossary =
+        Enum.filter(security_connections, fn conn ->
+          elem(conn.to, 0) == :glossary
+        end)
+
+      osint_glossary =
+        Enum.filter(osint_connections, fn conn ->
+          elem(conn.to, 0) == :glossary
+        end)
 
       # Should have some overlapping terms (e.g., "intelligence", "analysis")
       security_terms = MapSet.new(Enum.map(security_glossary, fn conn -> elem(conn.to, 1) end))
@@ -140,7 +150,8 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
       overlap = MapSet.intersection(security_terms, osint_terms)
 
       # There should be some semantic overlap between security and OSINT
-      assert MapSet.size(overlap) >= 0  # At minimum, no error should occur
+      # At minimum, no error should occur
+      assert MapSet.size(overlap) >= 0
     end
   end
 
@@ -149,7 +160,10 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
   # ================================================================================================
 
   describe "content recommendation engine" do
-    test "recommends relevant glossary terms for current topic", %{users: users, glossary_terms: _terms} do
+    test "recommends relevant glossary terms for current topic", %{
+      users: users,
+      glossary_terms: _terms
+    } do
       user = List.first(users)
 
       # Simulate user currently studying OSINT topic
@@ -168,7 +182,7 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
       assert length(recommendations) > 0
 
       # Should include glossary recommendations
-      glossary_recs = Enum.filter(recommendations, & &1.content_type == :glossary)
+      glossary_recs = Enum.filter(recommendations, &(&1.content_type == :glossary))
       assert length(glossary_recs) > 0
 
       # Recommendations should have required fields
@@ -183,8 +197,8 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
     end
 
     test "personalizes recommendations based on user history", %{users: users} do
-      beginner_user = Enum.find(users, & &1.skill_level == :beginner)
-      advanced_user = Enum.find(users, & &1.skill_level == :advanced)
+      beginner_user = Enum.find(users, &(&1.skill_level == :beginner))
+      advanced_user = Enum.find(users, &(&1.skill_level == :advanced))
 
       base_context = %{current_content: {:topic, "osint-signal-synthesis"}}
 
@@ -204,8 +218,11 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
       })
 
       # Get recommendations for both users
-      {:ok, beginner_recs} = InterconnectionEngine.get_recommendations(beginner_user.id, base_context)
-      {:ok, advanced_recs} = InterconnectionEngine.get_recommendations(advanced_user.id, base_context)
+      {:ok, beginner_recs} =
+        InterconnectionEngine.get_recommendations(beginner_user.id, base_context)
+
+      {:ok, advanced_recs} =
+        InterconnectionEngine.get_recommendations(advanced_user.id, base_context)
 
       # Recommendations should be different
       beginner_terms = Enum.map(beginner_recs, & &1.content_id) |> MapSet.new()
@@ -247,7 +264,7 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
         {:ok, updated_recs} = InterconnectionEngine.get_recommendations(user_id, initial_context)
 
         # The positively rated recommendation should have higher relevance
-        updated_rec = Enum.find(updated_recs, & &1.content_id == rec.content_id)
+        updated_rec = Enum.find(updated_recs, &(&1.content_id == rec.content_id))
 
         if updated_rec do
           # Note: In a real implementation, this would show increased relevance
@@ -277,9 +294,10 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
           # Verify the connection exists in the interconnection engine
           {:ok, connections} = InterconnectionEngine.get_connections(:topic, topic_slug)
 
-          glossary_connection = Enum.find(connections, fn conn ->
-            elem(conn.to, 0) == :glossary and elem(conn.to, 1) == glossary_slug
-          end)
+          glossary_connection =
+            Enum.find(connections, fn conn ->
+              elem(conn.to, 0) == :glossary and elem(conn.to, 1) == glossary_slug
+            end)
 
           # Connection should exist (might be automatically discovered if not explicit)
           # In test environment, we just verify no errors occur during connection lookup
@@ -297,7 +315,8 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
       }
 
       # Check connections for this hypothetical topic
-      {:ok, connections} = InterconnectionEngine.get_connections(:topic, "test-topic-invalid-refs")
+      {:ok, connections} =
+        InterconnectionEngine.get_connections(:topic, "test-topic-invalid-refs")
 
       # Should not crash, even with invalid references
       assert is_list(connections)
@@ -316,19 +335,22 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
       # Check that if A references B, then B should reference A (or at least be aware of it)
       {:ok, connections} = InterconnectionEngine.get_connections(:topic, "osint-signal-synthesis")
 
-      glossary_connections = Enum.filter(connections, fn conn ->
-        elem(conn.to, 0) == :glossary
-      end)
+      glossary_connections =
+        Enum.filter(connections, fn conn ->
+          elem(conn.to, 0) == :glossary
+        end)
 
       for conn <- glossary_connections do
         glossary_slug = elem(conn.to, 1)
 
-        {:ok, reverse_connections} = InterconnectionEngine.get_connections(:glossary, glossary_slug)
+        {:ok, reverse_connections} =
+          InterconnectionEngine.get_connections(:glossary, glossary_slug)
 
         # Should have some connections back to topics (not necessarily the original topic)
-        topic_connections = Enum.filter(reverse_connections, fn rev_conn ->
-          elem(rev_conn.to, 0) == :topic
-        end)
+        topic_connections =
+          Enum.filter(reverse_connections, fn rev_conn ->
+            elem(rev_conn.to, 0) == :topic
+          end)
 
         # At minimum, should not error during reverse lookup
         assert is_list(topic_connections)
@@ -360,21 +382,24 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
 
     test "glossary-driven topic discovery", %{glossary_terms: terms} do
       # Starting from a glossary term, find related topics
-      osint_term = Enum.find(terms, & &1.slug == "osint")
+      osint_term = Enum.find(terms, &(&1.slug == "osint"))
 
       if osint_term do
         {:ok, connections} = InterconnectionEngine.get_connections(:glossary, "osint")
 
-        topic_connections = Enum.filter(connections, fn conn ->
-          elem(conn.to, 0) == :topic
-        end)
+        topic_connections =
+          Enum.filter(connections, fn conn ->
+            elem(conn.to, 0) == :topic
+          end)
 
-        connected_topics = Enum.map(topic_connections, fn conn ->
-          elem(conn.to, 1)
-        end)
+        connected_topics =
+          Enum.map(topic_connections, fn conn ->
+            elem(conn.to, 1)
+          end)
 
         # Should discover relevant Academy topics
-        assert length(connected_topics) >= 0  # At minimum, no errors
+        # At minimum, no errors
+        assert length(connected_topics) >= 0
 
         # Verify discovered topics actually exist
         for topic_slug <- connected_topics do
@@ -384,7 +409,7 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
     end
 
     test "contextual search considers user's current Academy progress", %{users: users} do
-      user = Enum.find(users, & &1.skill_level == :intermediate)
+      user = Enum.find(users, &(&1.skill_level == :intermediate))
 
       # Simulate user progress in Academy
       context = %{
@@ -468,7 +493,9 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
       })
 
       # Verify system handles the update
-      {:ok, updated_connections} = InterconnectionEngine.get_connections(:topic, "osint-signal-synthesis")
+      {:ok, updated_connections} =
+        InterconnectionEngine.get_connections(:topic, "osint-signal-synthesis")
+
       assert is_list(updated_connections)
 
       cleanup_telemetry_listener(handler_id)
@@ -500,9 +527,10 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
       end
 
       # Verify interactions are recorded
-      {:ok, recommendations} = InterconnectionEngine.get_recommendations(user_id, %{
-        current_content: {:topic, "osint-signal-synthesis"}
-      })
+      {:ok, recommendations} =
+        InterconnectionEngine.get_recommendations(user_id, %{
+          current_content: {:topic, "osint-signal-synthesis"}
+        })
 
       # User's previous interactions should influence recommendations
       assert is_list(recommendations)
@@ -517,28 +545,36 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
   describe "interconnection performance" do
     test "connection lookup performance under load" do
       # Test concurrent connection lookups
-      operations = for i <- 1..50 do
-        fn ->
-          topics = ["osint-signal-synthesis", "security-assessment-partial-data", "advanced-threat-hunting"]
-          topic = Enum.at(topics, rem(i, length(topics)))
-          InterconnectionEngine.get_connections(:topic, topic)
+      operations =
+        for i <- 1..50 do
+          fn ->
+            topics = [
+              "osint-signal-synthesis",
+              "security-assessment-partial-data",
+              "advanced-threat-hunting"
+            ]
+
+            topic = Enum.at(topics, rem(i, length(topics)))
+            InterconnectionEngine.get_connections(:topic, topic)
+          end
         end
-      end
 
       results = concurrent_operations(operations, timeout: 5000)
 
       # All operations should complete successfully
-      successful_results = Enum.filter(results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+      successful_results =
+        Enum.filter(results, fn
+          {:ok, _} -> true
+          _ -> false
+        end)
 
       assert length(successful_results) == 50
 
       # Verify performance is acceptable
-      {_result, duration_ms} = measure_time(fn ->
-        InterconnectionEngine.get_connections(:topic, "osint-signal-synthesis")
-      end)
+      {_result, duration_ms} =
+        measure_time(fn ->
+          InterconnectionEngine.get_connections(:topic, "osint-signal-synthesis")
+        end)
 
       # Connection lookup should be fast (under 100ms for ETS-based lookup)
       assert duration_ms < 100, "Connection lookup took #{duration_ms}ms, should be under 100ms"
@@ -549,15 +585,17 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
       context = %{current_content: {:topic, "osint-signal-synthesis"}}
 
       # Test recommendation generation performance
-      {result, duration_ms} = measure_time(fn ->
-        InterconnectionEngine.get_recommendations(user_id, context)
-      end)
+      {result, duration_ms} =
+        measure_time(fn ->
+          InterconnectionEngine.get_recommendations(user_id, context)
+        end)
 
       assert {:ok, recommendations} = result
       assert is_list(recommendations)
 
       # Recommendation generation should complete quickly
-      assert duration_ms < 500, "Recommendation generation took #{duration_ms}ms, should be under 500ms"
+      assert duration_ms < 500,
+             "Recommendation generation took #{duration_ms}ms, should be under 500ms"
     end
   end
 
@@ -567,22 +605,42 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
 
   defp create_test_glossary_terms do
     [
-      mock_glossary_term("osint", "Open Source Intelligence",
-        "Intelligence collected from publicly available sources"),
-      mock_glossary_term("intelligence", "Intelligence",
-        "Information that has been collected, processed, and analyzed"),
-      mock_glossary_term("synthesis", "Synthesis",
-        "The combination of ideas to form a theory or system"),
-      mock_glossary_term("signals", "Signals",
-        "Observable indicators or pieces of evidence"),
-      mock_glossary_term("easm", "External Attack Surface Management",
-        "Continuous discovery and assessment of external-facing assets"),
-      mock_glossary_term("threat-hunting", "Threat Hunting",
-        "Proactive searching for threats within an organization"),
-      mock_glossary_term("correlation", "Correlation",
-        "Statistical relationship between two or more variables"),
-      mock_glossary_term("confidence-assessment", "Confidence Assessment",
-        "Evaluation of certainty or reliability of information")
+      mock_glossary_term(
+        "osint",
+        "Open Source Intelligence",
+        "Intelligence collected from publicly available sources"
+      ),
+      mock_glossary_term(
+        "intelligence",
+        "Intelligence",
+        "Information that has been collected, processed, and analyzed"
+      ),
+      mock_glossary_term(
+        "synthesis",
+        "Synthesis",
+        "The combination of ideas to form a theory or system"
+      ),
+      mock_glossary_term("signals", "Signals", "Observable indicators or pieces of evidence"),
+      mock_glossary_term(
+        "easm",
+        "External Attack Surface Management",
+        "Continuous discovery and assessment of external-facing assets"
+      ),
+      mock_glossary_term(
+        "threat-hunting",
+        "Threat Hunting",
+        "Proactive searching for threats within an organization"
+      ),
+      mock_glossary_term(
+        "correlation",
+        "Correlation",
+        "Statistical relationship between two or more variables"
+      ),
+      mock_glossary_term(
+        "confidence-assessment",
+        "Confidence Assessment",
+        "Evaluation of certainty or reliability of information"
+      )
     ]
   end
 

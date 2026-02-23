@@ -42,9 +42,10 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
       user = List.first(users)
 
       # Create multiple sessions for the same user
-      session_results = for i <- 1..5 do
-        create_test_session("#{user.id}_multi_#{i}", "osint-signal-synthesis")
-      end
+      session_results =
+        for i <- 1..5 do
+          create_test_session("#{user.id}_multi_#{i}", "osint-signal-synthesis")
+        end
 
       # All sessions should be created successfully
       Enum.each(session_results, fn result ->
@@ -55,9 +56,10 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
       # Verify SessionManager state
       {:ok, active_sessions} = SessionManager.list_active_sessions()
 
-      test_sessions = Enum.filter(active_sessions, fn session ->
-        String.contains?(session.user_id, "#{user.id}_multi_")
-      end)
+      test_sessions =
+        Enum.filter(active_sessions, fn session ->
+          String.contains?(session.user_id, "#{user.id}_multi_")
+        end)
 
       assert length(test_sessions) == 5
 
@@ -76,10 +78,11 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
       evidence_results = concurrent_evidence_recording(session.session_id, 20)
 
       # All evidence should be recorded successfully
-      successful_records = Enum.count(evidence_results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+      successful_records =
+        Enum.count(evidence_results, fn
+          {:ok, _} -> true
+          _ -> false
+        end)
 
       assert successful_records == 20
 
@@ -92,34 +95,42 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
 
     test "GenServer state remains consistent under load" do
       # Create many sessions rapidly to test state consistency
-      load_operations = for i <- 1..50 do
-        fn ->
-          user_id = "load_test_user_#{i}"
-          case_slug = if rem(i, 2) == 0, do: "osint-signal-synthesis", else: "security-assessment-partial-data"
+      load_operations =
+        for i <- 1..50 do
+          fn ->
+            user_id = "load_test_user_#{i}"
 
-          {:ok, session} = create_test_session(user_id, case_slug)
+            case_slug =
+              if rem(i, 2) == 0,
+                do: "osint-signal-synthesis",
+                else: "security-assessment-partial-data"
 
-          # Immediately record some evidence
-          record_test_evidence(session.session_id, "load_test_evidence", 0.7)
+            {:ok, session} = create_test_session(user_id, case_slug)
+
+            # Immediately record some evidence
+            record_test_evidence(session.session_id, "load_test_evidence", 0.7)
+          end
         end
-      end
 
       results = concurrent_operations(load_operations, timeout: 15000)
 
       # Most operations should succeed
-      successful_operations = Enum.count(results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+      successful_operations =
+        Enum.count(results, fn
+          {:ok, _} -> true
+          _ -> false
+        end)
 
-      assert successful_operations >= 40  # Allow for some failures under extreme load
+      # Allow for some failures under extreme load
+      assert successful_operations >= 40
 
       # Verify GenServer states are still consistent
       {:ok, all_sessions} = SessionManager.list_active_sessions()
 
-      load_test_sessions = Enum.filter(all_sessions, fn session ->
-        String.contains?(session.user_id, "load_test_user_")
-      end)
+      load_test_sessions =
+        Enum.filter(all_sessions, fn session ->
+          String.contains?(session.user_id, "load_test_user_")
+        end)
 
       # Should have created sessions for successful operations
       assert length(load_test_sessions) == successful_operations
@@ -163,33 +174,44 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
       {:ok, session} = create_test_session(user.id, "quality-velocity-tradeoffs")
 
       # Should receive session creation event
-      assert_telemetry_received([
-        [:prismatic_academy, :session, :created]
-      ], 2000)
-
-      # Record evidence and expect telemetry event
-      {:ok, _evidence} = record_test_evidence(
-        session.session_id,
-        "telemetry_test_evidence",
-        0.8,
-        %{"test" => "telemetry_flow"}
+      assert_telemetry_received(
+        [
+          [:prismatic_academy, :session, :created]
+        ],
+        2000
       )
 
+      # Record evidence and expect telemetry event
+      {:ok, _evidence} =
+        record_test_evidence(
+          session.session_id,
+          "telemetry_test_evidence",
+          0.8,
+          %{"test" => "telemetry_flow"}
+        )
+
       # Should receive evidence recording event
-      assert_telemetry_received([
-        [:prismatic_academy, :evidence, :recorded]
-      ], 2000)
+      assert_telemetry_received(
+        [
+          [:prismatic_academy, :evidence, :recorded]
+        ],
+        2000
+      )
 
       # Complete session and expect telemetry event
-      {:ok, _completion} = complete_test_session(session.session_id, %{
-        final_confidence: 0.9,
-        evidence_count: 1
-      })
+      {:ok, _completion} =
+        complete_test_session(session.session_id, %{
+          final_confidence: 0.9,
+          evidence_count: 1
+        })
 
       # Should receive session completion event
-      assert_telemetry_received([
-        [:prismatic_academy, :session, :completed]
-      ], 2000)
+      assert_telemetry_received(
+        [
+          [:prismatic_academy, :session, :completed]
+        ],
+        2000
+      )
     end
 
     test "telemetry events contain correct metadata", %{users: users} do
@@ -205,21 +227,27 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
         "source_count" => 3
       }
 
-      {:ok, _evidence} = record_test_evidence(
-        session.session_id,
-        "metadata_test_evidence",
-        0.85,
-        evidence_metadata
-      )
+      {:ok, _evidence} =
+        record_test_evidence(
+          session.session_id,
+          "metadata_test_evidence",
+          0.85,
+          evidence_metadata
+        )
 
       # Capture and verify telemetry event metadata
-      received_events = assert_telemetry_received([
-        [:prismatic_academy, :evidence, :recorded]
-      ], 2000)
+      received_events =
+        assert_telemetry_received(
+          [
+            [:prismatic_academy, :evidence, :recorded]
+          ],
+          2000
+        )
 
-      evidence_event = Enum.find(received_events, fn {event, _measurements, _metadata} ->
-        event == [:prismatic_academy, :evidence, :recorded]
-      end)
+      evidence_event =
+        Enum.find(received_events, fn {event, _measurements, _metadata} ->
+          event == [:prismatic_academy, :evidence, :recorded]
+        end)
 
       if evidence_event do
         {_event, measurements, metadata} = evidence_event
@@ -242,16 +270,18 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
       # Record many pieces of evidence rapidly
       start_time = System.monotonic_time(:microsecond)
 
-      evidence_operations = for i <- 1..30 do
-        fn ->
-          record_test_evidence(
-            session.session_id,
-            "concurrent_telemetry_#{i}",
-            0.6 + (i / 50),  # Varying confidence
-            %{"sequence" => i}
-          )
+      evidence_operations =
+        for i <- 1..30 do
+          fn ->
+            record_test_evidence(
+              session.session_id,
+              "concurrent_telemetry_#{i}",
+              # Varying confidence
+              0.6 + i / 50,
+              %{"sequence" => i}
+            )
+          end
         end
-      end
 
       _results = concurrent_operations(evidence_operations, timeout: 10000)
 
@@ -264,9 +294,10 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
       # Should receive multiple evidence events
       evidence_events = collect_telemetry_events([], 3000)
 
-      evidence_event_count = Enum.count(evidence_events, fn {event, _measurements, _metadata} ->
-        event == [:prismatic_academy, :evidence, :recorded]
-      end)
+      evidence_event_count =
+        Enum.count(evidence_events, fn {event, _measurements, _metadata} ->
+          event == [:prismatic_academy, :evidence, :recorded]
+        end)
 
       # Should have received events for most evidence records
       assert evidence_event_count >= 25
@@ -286,12 +317,13 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
       ]
 
       for {evidence_type, confidence} <- evidence_sequence do
-        {:ok, _evidence} = record_test_evidence(
-          session.session_id,
-          evidence_type,
-          confidence,
-          %{"evidence_order_test" => true}
-        )
+        {:ok, _evidence} =
+          record_test_evidence(
+            session.session_id,
+            evidence_type,
+            confidence,
+            %{"evidence_order_test" => true}
+          )
 
         # Small delay to ensure event ordering
         Process.sleep(50)
@@ -300,9 +332,10 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
       # Collect all events
       all_events = collect_telemetry_events([], 2000)
 
-      evidence_events = Enum.filter(all_events, fn {event, _measurements, _metadata} ->
-        event == [:prismatic_academy, :evidence, :recorded]
-      end)
+      evidence_events =
+        Enum.filter(all_events, fn {event, _measurements, _metadata} ->
+          event == [:prismatic_academy, :evidence, :recorded]
+        end)
 
       # Should have received events in order (based on timestamps)
       assert length(evidence_events) >= 3
@@ -331,12 +364,13 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
       chart_data_points = []
 
       for {confidence, index} <- Enum.with_index(confidence_sequence, 1) do
-        {:ok, evidence} = record_test_evidence(
-          session.session_id,
-          "chart_data_#{index}",
-          confidence,
-          %{"step" => index, "chart_test" => true}
-        )
+        {:ok, evidence} =
+          record_test_evidence(
+            session.session_id,
+            "chart_data_#{index}",
+            confidence,
+            %{"step" => index, "chart_test" => true}
+          )
 
         # Simulate Chart.js data point structure
         chart_point = %{
@@ -351,7 +385,8 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
 
         chart_data_points = [chart_point | chart_data_points]
 
-        Process.sleep(100)  # Simulate real-time updates
+        # Simulate real-time updates
+        Process.sleep(100)
       end
 
       # Reverse to get chronological order
@@ -370,6 +405,7 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
         # Confidence should generally increase
         if index > 1 do
           previous_point = Enum.at(chart_data_points, index - 2)
+
           assert point.y >= previous_point.y,
                  "Confidence decreased from #{previous_point.y} to #{point.y}"
         end
@@ -382,37 +418,42 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
       {:ok, session} = create_test_session(user.id, "osint-signal-synthesis")
 
       # Simulate rapid real-time updates
-      rapid_updates = for i <- 1..25 do
-        confidence = 0.4 + (i / 50)  # Gradual increase from 0.4 to 0.9
-        evidence_type = "rapid_update_#{i}"
+      rapid_updates =
+        for i <- 1..25 do
+          # Gradual increase from 0.4 to 0.9
+          confidence = 0.4 + i / 50
+          evidence_type = "rapid_update_#{i}"
 
-        fn ->
-          {:ok, evidence} = record_test_evidence(
-            session.session_id,
-            evidence_type,
-            confidence,
-            %{"rapid_update" => i}
-          )
+          fn ->
+            {:ok, evidence} =
+              record_test_evidence(
+                session.session_id,
+                evidence_type,
+                confidence,
+                %{"rapid_update" => i}
+              )
 
-          # Return Chart.js compatible format
-          %{
-            timestamp: evidence.recorded_at || DateTime.utc_now(),
-            confidence: confidence,
-            evidence_type: evidence_type,
-            sequence: i
-          }
+            # Return Chart.js compatible format
+            %{
+              timestamp: evidence.recorded_at || DateTime.utc_now(),
+              confidence: confidence,
+              evidence_type: evidence_type,
+              sequence: i
+            }
+          end
         end
-      end
 
       update_results = concurrent_operations(rapid_updates, timeout: 10000)
 
       # Filter successful updates
-      successful_updates = Enum.filter(update_results, fn
-        %{confidence: confidence} when is_float(confidence) -> true
-        _ -> false
-      end)
+      successful_updates =
+        Enum.filter(update_results, fn
+          %{confidence: confidence} when is_float(confidence) -> true
+          _ -> false
+        end)
 
-      assert length(successful_updates) >= 20  # Most should succeed
+      # Most should succeed
+      assert length(successful_updates) >= 20
 
       # Verify data quality for Chart.js consumption
       for update <- successful_updates do
@@ -456,12 +497,13 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
       }
 
       for {evidence_type, confidence, metadata} <- evidence_types do
-        {:ok, evidence} = record_test_evidence(
-          session.session_id,
-          evidence_type,
-          confidence,
-          metadata
-        )
+        {:ok, evidence} =
+          record_test_evidence(
+            session.session_id,
+            evidence_type,
+            confidence,
+            metadata
+          )
 
         timestamp = evidence.recorded_at || DateTime.utc_now()
         category = metadata["category"]
@@ -473,25 +515,32 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
           label: evidence_type
         }
 
-        chart_data = update_in(chart_data, [:confidence_timeline], fn timeline ->
-          [timeline_point | timeline]
-        end)
+        chart_data =
+          update_in(chart_data, [:confidence_timeline], fn timeline ->
+            [timeline_point | timeline]
+          end)
 
         # Add to category breakdown (pie/bar chart)
-        chart_data = update_in(chart_data, [:category_breakdown, category], fn
-          nil -> %{count: 1, avg_confidence: confidence, total_confidence: confidence}
-          existing -> %{
-            count: existing.count + 1,
-            total_confidence: existing.total_confidence + confidence,
-            avg_confidence: (existing.total_confidence + confidence) / (existing.count + 1)
-          }
-        end)
+        chart_data =
+          update_in(chart_data, [:category_breakdown, category], fn
+            nil ->
+              %{count: 1, avg_confidence: confidence, total_confidence: confidence}
 
-        Process.sleep(50)  # Simulate real-time progression
+            existing ->
+              %{
+                count: existing.count + 1,
+                total_confidence: existing.total_confidence + confidence,
+                avg_confidence: (existing.total_confidence + confidence) / (existing.count + 1)
+              }
+          end)
+
+        # Simulate real-time progression
+        Process.sleep(50)
       end
 
       # Get current progress for progress chart
-      {:ok, current_progress} = PrismaticAcademy.get_case_progress(user.id, "security-assessment-partial-data")
+      {:ok, current_progress} =
+        PrismaticAcademy.get_case_progress(user.id, "security-assessment-partial-data")
 
       progress_point = %{
         timestamp: DateTime.utc_now(),
@@ -499,9 +548,10 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
         evidence_count: current_progress.evidence_count
       }
 
-      chart_data = update_in(chart_data, [:progress_over_time], fn progress ->
-        [progress_point | progress]
-      end)
+      chart_data =
+        update_in(chart_data, [:progress_over_time], fn progress ->
+          [progress_point | progress]
+        end)
 
       # Validate multi-chart data structure
       assert length(chart_data.confidence_timeline) == 5
@@ -538,54 +588,59 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
   describe "concurrent user session handling" do
     test "multiple users can work simultaneously without interference", %{users: users} do
       # Create sessions for multiple users
-      user_sessions = for user <- users do
-        case_slug = case user.skill_level do
-          :beginner -> "osint-signal-synthesis"
-          :intermediate -> "security-assessment-partial-data"
-          :advanced -> "quality-velocity-tradeoffs"
-          _ -> "osint-signal-synthesis"
-        end
+      user_sessions =
+        for user <- users do
+          case_slug =
+            case user.skill_level do
+              :beginner -> "osint-signal-synthesis"
+              :intermediate -> "security-assessment-partial-data"
+              :advanced -> "quality-velocity-tradeoffs"
+              _ -> "osint-signal-synthesis"
+            end
 
-        {:ok, session} = create_test_session(user.id, case_slug)
-
-        %{
-          user: user,
-          session: session,
-          case_slug: case_slug
-        }
-      end
-
-      # Each user records different evidence concurrently
-      concurrent_user_operations = for {user_session, index} <- Enum.with_index(user_sessions) do
-        fn ->
-          user = user_session.user
-          session = user_session.session
-
-          evidence_results = []
-
-          # Each user records multiple pieces of evidence
-          for i <- 1..5 do
-            evidence_type = "user_#{user.skill_level}_evidence_#{i}"
-            confidence = 0.5 + (i / 10) + (index / 20)  # Vary by user and step
-
-            {:ok, evidence} = record_test_evidence(
-              session.session_id,
-              evidence_type,
-              confidence,
-              %{"user_skill" => user.skill_level, "step" => i}
-            )
-
-            evidence_results = [evidence | evidence_results]
-          end
+          {:ok, session} = create_test_session(user.id, case_slug)
 
           %{
-            user_id: user.id,
-            session_id: session.session_id,
-            evidence_count: length(evidence_results),
-            final_confidence: List.first(evidence_results).confidence
+            user: user,
+            session: session,
+            case_slug: case_slug
           }
         end
-      end
+
+      # Each user records different evidence concurrently
+      concurrent_user_operations =
+        for {user_session, index} <- Enum.with_index(user_sessions) do
+          fn ->
+            user = user_session.user
+            session = user_session.session
+
+            evidence_results = []
+
+            # Each user records multiple pieces of evidence
+            for i <- 1..5 do
+              evidence_type = "user_#{user.skill_level}_evidence_#{i}"
+              # Vary by user and step
+              confidence = 0.5 + i / 10 + index / 20
+
+              {:ok, evidence} =
+                record_test_evidence(
+                  session.session_id,
+                  evidence_type,
+                  confidence,
+                  %{"user_skill" => user.skill_level, "step" => i}
+                )
+
+              evidence_results = [evidence | evidence_results]
+            end
+
+            %{
+              user_id: user.id,
+              session_id: session.session_id,
+              evidence_count: length(evidence_results),
+              final_confidence: List.first(evidence_results).confidence
+            }
+          end
+        end
 
       user_results = concurrent_operations(concurrent_user_operations, timeout: 15000)
 
@@ -600,10 +655,11 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
         assert is_float(result.final_confidence)
 
         # Verify progress was recorded for each user
-        {:ok, user_progress} = PrismaticAcademy.get_case_progress(
-          result.user_id,
-          original_session.case_slug
-        )
+        {:ok, user_progress} =
+          PrismaticAcademy.get_case_progress(
+            result.user_id,
+            original_session.case_slug
+          )
 
         assert user_progress.evidence_count >= 5
       end
@@ -618,24 +674,29 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
       {:ok, session2} = create_test_session(user2_id, "osint-signal-synthesis")
 
       # User 1 records sensitive evidence
-      {:ok, _evidence1} = record_test_evidence(
-        session1.session_id,
-        "sensitive_user1_evidence",
-        0.9,
-        %{"secret_data" => "user1_secret", "classification" => "confidential"}
-      )
+      {:ok, _evidence1} =
+        record_test_evidence(
+          session1.session_id,
+          "sensitive_user1_evidence",
+          0.9,
+          %{"secret_data" => "user1_secret", "classification" => "confidential"}
+        )
 
       # User 2 records different evidence
-      {:ok, _evidence2} = record_test_evidence(
-        session2.session_id,
-        "public_user2_evidence",
-        0.7,
-        %{"public_data" => "user2_public", "classification" => "public"}
-      )
+      {:ok, _evidence2} =
+        record_test_evidence(
+          session2.session_id,
+          "public_user2_evidence",
+          0.7,
+          %{"public_data" => "user2_public", "classification" => "public"}
+        )
 
       # Verify user 1's progress doesn't include user 2's data
-      {:ok, user1_progress} = PrismaticAcademy.get_case_progress(user1_id, "osint-signal-synthesis")
-      {:ok, user2_progress} = PrismaticAcademy.get_case_progress(user2_id, "osint-signal-synthesis")
+      {:ok, user1_progress} =
+        PrismaticAcademy.get_case_progress(user1_id, "osint-signal-synthesis")
+
+      {:ok, user2_progress} =
+        PrismaticAcademy.get_case_progress(user2_id, "osint-signal-synthesis")
 
       # Each user should have their own evidence only
       assert user1_progress.user_id == user1_id
@@ -658,36 +719,47 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
       # Test scaling with many concurrent users
       concurrent_user_count = 25
 
-      scaling_operations = for i <- 1..concurrent_user_count do
-        fn ->
-          user_id = "scaling_test_user_#{i}"
-          case_slug = ["osint-signal-synthesis", "security-assessment-partial-data", "quality-velocity-tradeoffs"]
-                      |> Enum.at(rem(i, 3))
+      scaling_operations =
+        for i <- 1..concurrent_user_count do
+          fn ->
+            user_id = "scaling_test_user_#{i}"
 
-          {:ok, session} = create_test_session(user_id, case_slug)
+            case_slug =
+              [
+                "osint-signal-synthesis",
+                "security-assessment-partial-data",
+                "quality-velocity-tradeoffs"
+              ]
+              |> Enum.at(rem(i, 3))
 
-          # Each user performs a typical workflow
-          evidence_count = 3 + rem(i, 5)  # 3-7 pieces of evidence
+            {:ok, session} = create_test_session(user_id, case_slug)
 
-          for j <- 1..evidence_count do
-            confidence = 0.4 + (j / evidence_count) * 0.5  # Increasing confidence
-            {:ok, _evidence} = record_test_evidence(
-              session.session_id,
-              "scaling_evidence_#{j}",
-              confidence,
-              %{"user_index" => i, "evidence_index" => j}
-            )
+            # Each user performs a typical workflow
+            # 3-7 pieces of evidence
+            evidence_count = 3 + rem(i, 5)
+
+            for j <- 1..evidence_count do
+              # Increasing confidence
+              confidence = 0.4 + j / evidence_count * 0.5
+
+              {:ok, _evidence} =
+                record_test_evidence(
+                  session.session_id,
+                  "scaling_evidence_#{j}",
+                  confidence,
+                  %{"user_index" => i, "evidence_index" => j}
+                )
+            end
+
+            # Return user completion data
+            %{
+              user_id: user_id,
+              session_id: session.session_id,
+              case_slug: case_slug,
+              evidence_count: evidence_count
+            }
           end
-
-          # Return user completion data
-          %{
-            user_id: user_id,
-            session_id: session.session_id,
-            case_slug: case_slug,
-            evidence_count: evidence_count
-          }
         end
-      end
 
       start_time = System.monotonic_time(:microsecond)
       scaling_results = concurrent_operations(scaling_operations, timeout: 20000)
@@ -697,7 +769,8 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
 
       # Most operations should complete successfully
       successful_operations = length(scaling_results)
-      assert successful_operations >= 20  # Allow for some failures under extreme load
+      # Allow for some failures under extreme load
+      assert successful_operations >= 20
 
       # System should remain responsive
       assert total_duration_ms < 15000, "System too slow under load: #{total_duration_ms}ms"
@@ -705,9 +778,10 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
       # Verify final system state is consistent
       {:ok, final_sessions} = SessionManager.list_active_sessions()
 
-      scaling_sessions = Enum.filter(final_sessions, fn session ->
-        String.contains?(session.user_id, "scaling_test_user_")
-      end)
+      scaling_sessions =
+        Enum.filter(final_sessions, fn session ->
+          String.contains?(session.user_id, "scaling_test_user_")
+        end)
 
       # Should have sessions for successful operations
       assert length(scaling_sessions) == successful_operations
@@ -716,7 +790,12 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
       for session <- scaling_sessions do
         assert String.contains?(session.user_id, "scaling_test_user_")
         assert is_binary(session.session_id)
-        assert session.case_slug in ["osint-signal-synthesis", "security-assessment-partial-data", "quality-velocity-tradeoffs"]
+
+        assert session.case_slug in [
+                 "osint-signal-synthesis",
+                 "security-assessment-partial-data",
+                 "quality-velocity-tradeoffs"
+               ]
       end
     end
   end
@@ -734,32 +813,33 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
       {:ok, session} = create_test_session(user_id, "osint-signal-synthesis")
 
       # Perform many concurrent operations that would stress ETS tables
-      concurrent_ets_operations = for i <- 1..50 do
-        fn ->
-          case rem(i, 4) do
-            0 ->
-              # Read operation - get case
-              PrismaticAcademy.get_case("osint-signal-synthesis")
+      concurrent_ets_operations =
+        for i <- 1..50 do
+          fn ->
+            case rem(i, 4) do
+              0 ->
+                # Read operation - get case
+                PrismaticAcademy.get_case("osint-signal-synthesis")
 
-            1 ->
-              # Read operation - search cases
-              PrismaticAcademy.search_cases("osint")
+              1 ->
+                # Read operation - search cases
+                PrismaticAcademy.search_cases("osint")
 
-            2 ->
-              # Write operation - record evidence
-              record_test_evidence(
-                session.session_id,
-                "ets_test_evidence_#{i}",
-                0.5 + (i / 100),
-                %{"ets_test" => true, "iteration" => i}
-              )
+              2 ->
+                # Write operation - record evidence
+                record_test_evidence(
+                  session.session_id,
+                  "ets_test_evidence_#{i}",
+                  0.5 + i / 100,
+                  %{"ets_test" => true, "iteration" => i}
+                )
 
-            3 ->
-              # Read operation - get progress
-              PrismaticAcademy.get_case_progress(user_id, "osint-signal-synthesis")
+              3 ->
+                # Read operation - get progress
+                PrismaticAcademy.get_case_progress(user_id, "osint-signal-synthesis")
+            end
           end
         end
-      end
 
       start_time = System.monotonic_time(:microsecond)
       ets_results = concurrent_operations(concurrent_ets_operations, timeout: 10000)
@@ -768,12 +848,14 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
       duration_ms = (end_time - start_time) / 1000
 
       # Most operations should complete successfully
-      successful_operations = Enum.count(ets_results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+      successful_operations =
+        Enum.count(ets_results, fn
+          {:ok, _} -> true
+          _ -> false
+        end)
 
-      assert successful_operations >= 45  # Allow for some failures under load
+      # Allow for some failures under load
+      assert successful_operations >= 45
 
       # ETS operations should be fast
       assert duration_ms < 5000, "ETS operations too slow: #{duration_ms}ms"
@@ -783,29 +865,33 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
       user_id = "ets_consistency_test"
 
       # Create multiple sessions that will modify various ETS tables
-      consistency_operations = for i <- 1..20 do
-        fn ->
-          session_user_id = "#{user_id}_#{i}"
-          {:ok, session} = create_test_session(session_user_id, "security-assessment-partial-data")
+      consistency_operations =
+        for i <- 1..20 do
+          fn ->
+            session_user_id = "#{user_id}_#{i}"
 
-          # Record multiple pieces of evidence to stress consistency
-          for j <- 1..3 do
-            {:ok, _evidence} = record_test_evidence(
-              session.session_id,
-              "consistency_evidence_#{j}",
-              0.6 + (j / 10),
-              %{"consistency_test" => true, "session" => i, "evidence" => j}
-            )
+            {:ok, session} =
+              create_test_session(session_user_id, "security-assessment-partial-data")
+
+            # Record multiple pieces of evidence to stress consistency
+            for j <- 1..3 do
+              {:ok, _evidence} =
+                record_test_evidence(
+                  session.session_id,
+                  "consistency_evidence_#{j}",
+                  0.6 + j / 10,
+                  %{"consistency_test" => true, "session" => i, "evidence" => j}
+                )
+            end
+
+            # Return session info for verification
+            %{
+              user_id: session_user_id,
+              session_id: session.session_id,
+              evidence_count: 3
+            }
           end
-
-          # Return session info for verification
-          %{
-            user_id: session_user_id,
-            session_id: session.session_id,
-            evidence_count: 3
-          }
         end
-      end
 
       consistency_results = concurrent_operations(consistency_operations, timeout: 15000)
 
@@ -814,10 +900,11 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
 
       # Verify data consistency
       for result <- consistency_results do
-        {:ok, user_progress} = PrismaticAcademy.get_case_progress(
-          result.user_id,
-          "security-assessment-partial-data"
-        )
+        {:ok, user_progress} =
+          PrismaticAcademy.get_case_progress(
+            result.user_id,
+            "security-assessment-partial-data"
+          )
 
         # Each user should have exactly their own evidence
         assert user_progress.evidence_count == 3
@@ -827,9 +914,10 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
       # Verify no data corruption in SessionManager
       {:ok, all_sessions} = SessionManager.list_active_sessions()
 
-      consistency_sessions = Enum.filter(all_sessions, fn session ->
-        String.contains?(session.user_id, user_id)
-      end)
+      consistency_sessions =
+        Enum.filter(all_sessions, fn session ->
+          String.contains?(session.user_id, user_id)
+        end)
 
       # Should have all 20 sessions
       assert length(consistency_sessions) == 20

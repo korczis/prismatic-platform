@@ -14,6 +14,7 @@ defmodule PrismaticWeb.Academy.DashboardLiveTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
+
   import Phoenix.LiveViewTest
 
   alias PrismaticWeb.AcademyFixtures
@@ -86,8 +87,10 @@ defmodule PrismaticWeb.Academy.DashboardLiveTest do
       {:ok, _view, html} = live(conn, ~p"/academy/dashboard")
 
       # Statistics should be displayed with proper formatting
-      assert html =~ ~r/\d+/  # Should contain numeric stats
-      assert html =~ "healthy" || html =~ "operational"  # Health status
+      # Should contain numeric stats
+      assert html =~ ~r/\d+/
+      # Health status
+      assert html =~ "healthy" || html =~ "operational"
     end
   end
 
@@ -118,30 +121,36 @@ defmodule PrismaticWeb.Academy.DashboardLiveTest do
     test "shows estimated duration and tags", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/academy/dashboard")
 
-      assert html =~ ~r/\d+ min/  # Duration format
-      assert html =~ "hero-clock"  # Clock icon
+      # Duration format
+      assert html =~ ~r/\d+ min/
+      # Clock icon
+      assert html =~ "hero-clock"
 
       # Topic tags
-      assert html =~ "px-2 py-0.5 text-xs rounded-full"  # Tag styling
+      # Tag styling
+      assert html =~ "px-2 py-0.5 text-xs rounded-full"
     end
 
     test "renders learning objectives preview", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/academy/dashboard")
 
       assert html =~ "Learning Objectives"
-      assert html =~ "w-1.5 h-1.5 bg-blue-400 rounded-full"  # Bullet points
+      # Bullet points
+      assert html =~ "w-1.5 h-1.5 bg-blue-400 rounded-full"
     end
 
     test "handles topic tag overflow correctly", %{conn: conn} do
       # Create topic with many tags
-      topic_with_many_tags = AcademyFixtures.topic_fixture(%{
-        tags: ["tag1", "tag2", "tag3", "tag4", "tag5", "tag6", "tag7"]
-      })
+      topic_with_many_tags =
+        AcademyFixtures.topic_fixture(%{
+          tags: ["tag1", "tag2", "tag3", "tag4", "tag5", "tag6", "tag7"]
+        })
 
       {:ok, _view, html} = live(conn, ~p"/academy/dashboard")
 
       # Should show limited tags with overflow indicator
-      assert html =~ "+" # Overflow indicator
+      # Overflow indicator
+      assert html =~ "+"
     end
   end
 
@@ -160,9 +169,12 @@ defmodule PrismaticWeb.Academy.DashboardLiveTest do
       assert html =~ "phx-change=\"search\""
 
       # View mode toggles
-      assert html =~ "hero-squares-2x2"  # Grid view
-      assert html =~ "hero-list-bullet"  # List view
-      assert html =~ "hero-table-cells"  # Table view
+      # Grid view
+      assert html =~ "hero-squares-2x2"
+      # List view
+      assert html =~ "hero-list-bullet"
+      # Table view
+      assert html =~ "hero-table-cells"
     end
 
     test "handles search functionality", %{conn: conn} do
@@ -173,7 +185,8 @@ defmodule PrismaticWeb.Academy.DashboardLiveTest do
 
       # Should apply search highlighting
       AcademyHelpers.assert_search_highlighting(html, "OSINT")
-      AcademyHelpers.assert_academy_state(view, {:search_results, 0})  # Depends on test data
+      # Depends on test data
+      AcademyHelpers.assert_academy_state(view, {:search_results, 0})
     end
 
     test "supports category filtering", %{conn: conn} do
@@ -221,6 +234,7 @@ defmodule PrismaticWeb.Academy.DashboardLiveTest do
 
       # Apply filters then clear
       AcademyHelpers.simulate_academy_interaction(view, {:filter_category, "osint"})
+
       view
       |> element("button", "Clear all")
       |> render_click()
@@ -273,7 +287,8 @@ defmodule PrismaticWeb.Academy.DashboardLiveTest do
       html = AcademyHelpers.simulate_academy_interaction(view, {:change_view_mode, "list"})
 
       # List view button should be highlighted
-      assert html =~ "bg-blue-600 text-white"  # Active state styling
+      # Active state styling
+      assert html =~ "bg-blue-600 text-white"
     end
   end
 
@@ -380,9 +395,12 @@ defmodule PrismaticWeb.Academy.DashboardLiveTest do
       send(view.pid, {:stats_update, updated_stats})
 
       html = render(view)
-      assert html =~ "15"  # Updated total cases
-      assert html =~ "12"  # Updated active sessions
-      assert html =~ "85%" # Updated completion rate
+      # Updated total cases
+      assert html =~ "15"
+      # Updated active sessions
+      assert html =~ "12"
+      # Updated completion rate
+      assert html =~ "85%"
     end
 
     test "handles connection interruptions gracefully", %{conn: conn} do

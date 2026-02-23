@@ -14,31 +14,37 @@ defmodule PrismaticAcademy.BenchmarkTest do
   @tag :performance
   describe "API Performance Benchmarks" do
     test "list_cases/0 responds within 100ms", %{} do
-      {result, execution_time} = measure_execution_time(fn ->
-        PrismaticAcademy.list_cases()
-      end)
+      {result, execution_time} =
+        measure_execution_time(fn ->
+          PrismaticAcademy.list_cases()
+        end)
 
       assert match?({:ok, _}, result)
+
       assert execution_time < 100,
              "list_cases took #{execution_time}ms, must be < 100ms"
     end
 
     test "get_case/1 responds within 100ms", %{} do
-      {result, execution_time} = measure_execution_time(fn ->
-        PrismaticAcademy.get_case("osint-signal-synthesis")
-      end)
+      {result, execution_time} =
+        measure_execution_time(fn ->
+          PrismaticAcademy.get_case("osint-signal-synthesis")
+        end)
 
       assert match?({:ok, _}, result)
+
       assert execution_time < 100,
              "get_case took #{execution_time}ms, must be < 100ms"
     end
 
     test "health_check/0 responds within 50ms", %{} do
-      {result, execution_time} = measure_execution_time(fn ->
-        PrismaticAcademy.health_check()
-      end)
+      {result, execution_time} =
+        measure_execution_time(fn ->
+          PrismaticAcademy.health_check()
+        end)
 
       assert match?({:ok, _}, result)
+
       assert execution_time < 50,
              "health_check took #{execution_time}ms, must be < 50ms"
     end
@@ -49,11 +55,13 @@ defmodule PrismaticAcademy.BenchmarkTest do
     test "start_case_session/2 completes within 2 seconds", %{} do
       user_id = "perf_test_user_#{:rand.uniform(1000)}"
 
-      {result, execution_time} = measure_execution_time(fn ->
-        PrismaticAcademy.start_case_session(user_id, "osint-signal-synthesis")
-      end)
+      {result, execution_time} =
+        measure_execution_time(fn ->
+          PrismaticAcademy.start_case_session(user_id, "osint-signal-synthesis")
+        end)
 
       assert match?({:ok, _}, result)
+
       assert execution_time < 2000,
              "start_case_session took #{execution_time}ms, must be < 2000ms"
     end
@@ -61,21 +69,25 @@ defmodule PrismaticAcademy.BenchmarkTest do
     test "record_evidence/2 completes within 500ms", %{session_id: session_id} do
       evidence = build_evidence()
 
-      {result, execution_time} = measure_execution_time(fn ->
-        PrismaticAcademy.record_evidence(session_id, evidence)
-      end)
+      {result, execution_time} =
+        measure_execution_time(fn ->
+          PrismaticAcademy.record_evidence(session_id, evidence)
+        end)
 
       assert match?({:ok, _}, result)
+
       assert execution_time < 500,
              "record_evidence took #{execution_time}ms, must be < 500ms"
     end
 
     test "get_session/1 responds within 100ms", %{session_id: session_id} do
-      {result, execution_time} = measure_execution_time(fn ->
-        PrismaticAcademy.get_session(session_id)
-      end)
+      {result, execution_time} =
+        measure_execution_time(fn ->
+          PrismaticAcademy.get_session(session_id)
+        end)
 
       assert match?({:ok, _}, result)
+
       assert execution_time < 100,
              "get_session took #{execution_time}ms, must be < 100ms"
     end
@@ -84,9 +96,10 @@ defmodule PrismaticAcademy.BenchmarkTest do
   @tag :performance
   describe "Memory Usage Benchmarks" do
     test "list_cases/0 uses reasonable memory", %{} do
-      {result, memory_used} = measure_memory_usage(fn ->
-        PrismaticAcademy.list_cases()
-      end)
+      {result, memory_used} =
+        measure_memory_usage(fn ->
+          PrismaticAcademy.list_cases()
+        end)
 
       assert match?({:ok, _}, result)
       # Should use less than 1MB for listing cases
@@ -97,9 +110,10 @@ defmodule PrismaticAcademy.BenchmarkTest do
     test "session creation uses reasonable memory", %{} do
       user_id = "mem_test_user_#{:rand.uniform(1000)}"
 
-      {result, memory_used} = measure_memory_usage(fn ->
-        PrismaticAcademy.start_case_session(user_id, "osint-signal-synthesis")
-      end)
+      {result, memory_used} =
+        measure_memory_usage(fn ->
+          PrismaticAcademy.start_case_session(user_id, "osint-signal-synthesis")
+        end)
 
       assert match?({:ok, _}, result)
       # Should use less than 5MB for session creation
@@ -110,9 +124,10 @@ defmodule PrismaticAcademy.BenchmarkTest do
     test "evidence recording uses reasonable memory", %{session_id: session_id} do
       evidence = build_evidence()
 
-      {result, memory_used} = measure_memory_usage(fn ->
-        PrismaticAcademy.record_evidence(session_id, evidence)
-      end)
+      {result, memory_used} =
+        measure_memory_usage(fn ->
+          PrismaticAcademy.record_evidence(session_id, evidence)
+        end)
 
       assert match?({:ok, _}, result)
       # Should use less than 2MB for evidence recording
@@ -125,19 +140,20 @@ defmodule PrismaticAcademy.BenchmarkTest do
   describe "Concurrent Load Benchmarks" do
     test "handles multiple simultaneous sessions", %{} do
       # Create 10 concurrent sessions
-      tasks = Enum.map(1..10, fn i ->
-        Task.async(fn ->
-          user_id = "concurrent_user_#{i}"
-          start_time = :os.timestamp()
+      tasks =
+        Enum.map(1..10, fn i ->
+          Task.async(fn ->
+            user_id = "concurrent_user_#{i}"
+            start_time = :os.timestamp()
 
-          result = PrismaticAcademy.start_case_session(user_id, "osint-signal-synthesis")
+            result = PrismaticAcademy.start_case_session(user_id, "osint-signal-synthesis")
 
-          end_time = :os.timestamp()
-          execution_time = :timer.now_diff(end_time, start_time) / 1000
+            end_time = :os.timestamp()
+            execution_time = :timer.now_diff(end_time, start_time) / 1000
 
-          {result, execution_time}
+            {result, execution_time}
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 10_000)
 
@@ -150,10 +166,11 @@ defmodule PrismaticAcademy.BenchmarkTest do
       end)
 
       # Average time should still be reasonable
-      avg_time = results
-                |> Enum.map(fn {_result, time} -> time end)
-                |> Enum.sum()
-                |> Kernel./(length(results))
+      avg_time =
+        results
+        |> Enum.map(fn {_result, time} -> time end)
+        |> Enum.sum()
+        |> Kernel./(length(results))
 
       assert avg_time < 3000,
              "Average concurrent session time #{avg_time}ms should be < 3000ms"
@@ -165,25 +182,27 @@ defmodule PrismaticAcademy.BenchmarkTest do
       {:ok, session_info} = PrismaticAcademy.start_case_session(user_id, "osint-signal-synthesis")
 
       # Record 20 evidence items concurrently
-      tasks = Enum.map(1..20, fn i ->
-        Task.async(fn ->
-          evidence = build_evidence(%{"type" => "load_test_evidence_#{i}"})
-          start_time = :os.timestamp()
+      tasks =
+        Enum.map(1..20, fn i ->
+          Task.async(fn ->
+            evidence = build_evidence(%{"type" => "load_test_evidence_#{i}"})
+            start_time = :os.timestamp()
 
-          result = PrismaticAcademy.record_evidence(session_info.session_id, evidence)
+            result = PrismaticAcademy.record_evidence(session_info.session_id, evidence)
 
-          end_time = :os.timestamp()
-          execution_time = :timer.now_diff(end_time, start_time) / 1000
+            end_time = :os.timestamp()
+            execution_time = :timer.now_diff(end_time, start_time) / 1000
 
-          {result, execution_time}
+            {result, execution_time}
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 15_000)
 
       # All evidence should be recorded successfully
       Enum.each(results, fn {result, execution_time} ->
         assert match?({:ok, _}, result)
+
         assert execution_time < 2000,
                "Concurrent evidence recording took #{execution_time}ms, should be < 2000ms"
       end)
@@ -202,21 +221,25 @@ defmodule PrismaticAcademy.BenchmarkTest do
       {:ok, _} = PrismaticAcademy.record_evidence(session_info.session_id, evidence)
 
       # Now test analytics performance
-      {result, execution_time} = measure_execution_time(fn ->
-        PrismaticAcademy.get_analytics()
-      end)
+      {result, execution_time} =
+        measure_execution_time(fn ->
+          PrismaticAcademy.get_analytics()
+        end)
 
       assert match?({:ok, _}, result)
+
       assert execution_time < 200,
              "get_analytics took #{execution_time}ms, should be < 200ms"
     end
 
     test "get_user_progress/1 responds within 150ms", %{user_id: user_id} do
-      {result, execution_time} = measure_execution_time(fn ->
-        PrismaticAcademy.get_user_progress(user_id)
-      end)
+      {result, execution_time} =
+        measure_execution_time(fn ->
+          PrismaticAcademy.get_user_progress(user_id)
+        end)
 
       assert match?({:ok, _}, result)
+
       assert execution_time < 150,
              "get_user_progress took #{execution_time}ms, should be < 150ms"
     end
@@ -231,16 +254,22 @@ defmodule PrismaticAcademy.BenchmarkTest do
       session_count = 100
       evidence_per_session = 10
 
-      IO.puts("Starting stress test: #{session_count} sessions, #{evidence_per_session} evidence each")
+      IO.puts(
+        "Starting stress test: #{session_count} sessions, #{evidence_per_session} evidence each"
+      )
 
       start_time = :os.timestamp()
 
       # Create sessions
-      sessions = Enum.map(1..session_count, fn i ->
-        user_id = "stress_user_#{i}"
-        {:ok, session_info} = PrismaticAcademy.start_case_session(user_id, "osint-signal-synthesis")
-        session_info.session_id
-      end)
+      sessions =
+        Enum.map(1..session_count, fn i ->
+          user_id = "stress_user_#{i}"
+
+          {:ok, session_info} =
+            PrismaticAcademy.start_case_session(user_id, "osint-signal-synthesis")
+
+          session_info.session_id
+        end)
 
       # Record evidence for each session
       Enum.each(sessions, fn session_id ->
@@ -260,9 +289,10 @@ defmodule PrismaticAcademy.BenchmarkTest do
              "Stress test took #{total_time}ms, should complete within 2 minutes"
 
       # System should still be responsive
-      {_result, health_check_time} = measure_execution_time(fn ->
-        PrismaticAcademy.health_check()
-      end)
+      {_result, health_check_time} =
+        measure_execution_time(fn ->
+          PrismaticAcademy.health_check()
+        end)
 
       assert health_check_time < 1000,
              "Health check after stress test took #{health_check_time}ms, should be < 1000ms"

@@ -6,7 +6,8 @@ defmodule PrismaticAcademy.TopicRegistryComprehensiveTest do
   search functionality, and all callback handlers following NO MERCY doctrine.
   """
 
-  use ExUnit.Case, async: false  # GenServer tests need sequential execution
+  # GenServer tests need sequential execution
+  use ExUnit.Case, async: false
 
   alias PrismaticAcademy.TopicRegistry
   alias PrismaticAcademy.Topic
@@ -94,6 +95,7 @@ defmodule PrismaticAcademy.TopicRegistryComprehensiveTest do
         {:ok, {:test_module, config}} ->
           assert config.slug == "test-registry-topic"
           assert config.title == "Test Registry Topic"
+
         {:error, :not_found} ->
           # Might not be registered yet, acceptable in test
           true
@@ -179,6 +181,7 @@ defmodule PrismaticAcademy.TopicRegistryComprehensiveTest do
           assert is_atom(module)
           assert config.slug == "test-registry-topic"
           assert config.title == "Test Registry Topic"
+
         {:error, :not_found} ->
           # Topic might not be registered in current test context
           true
@@ -202,14 +205,15 @@ defmodule PrismaticAcademy.TopicRegistryComprehensiveTest do
       # Results should contain topics matching the search
       for {_module, config} <- results do
         # Should match search criteria (case insensitive)
-        searchable_text = [
-          config.title,
-          config.description,
-          Atom.to_string(config.category),
-          Atom.to_string(config.difficulty)
-        ]
-        |> Enum.join(" ")
-        |> String.downcase()
+        searchable_text =
+          [
+            config.title,
+            config.description,
+            Atom.to_string(config.category),
+            Atom.to_string(config.difficulty)
+          ]
+          |> Enum.join(" ")
+          |> String.downcase()
 
         assert String.contains?(searchable_text, "test")
       end
@@ -378,6 +382,7 @@ defmodule PrismaticAcademy.TopicRegistryComprehensiveTest do
             assert is_map(config)
             assert Map.has_key?(config, :slug)
           end
+
         {:error, :not_found} ->
           # Topic might not be found in current test context
           true
@@ -386,9 +391,11 @@ defmodule PrismaticAcademy.TopicRegistryComprehensiveTest do
 
     test "respects limit in related topics" do
       limit = 3
+
       case TopicRegistry.get_related_topics("test-registry-topic", limit) do
         {:ok, related} ->
           assert length(related) <= limit
+
         {:error, :not_found} ->
           true
       end
@@ -490,33 +497,36 @@ defmodule PrismaticAcademy.TopicRegistryComprehensiveTest do
 
     test "concurrent reads don't block each other" do
       # Start multiple concurrent read operations
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          start_time = System.monotonic_time(:millisecond)
-          {:ok, _topics} = TopicRegistry.list_topics()
-          end_time = System.monotonic_time(:millisecond)
-          end_time - start_time
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            start_time = System.monotonic_time(:millisecond)
+            {:ok, _topics} = TopicRegistry.list_topics()
+            end_time = System.monotonic_time(:millisecond)
+            end_time - start_time
+          end)
+        end
 
       # Wait for all tasks to complete
       durations = Task.await_many(tasks, 5000)
 
       # All reads should complete quickly (no blocking)
       for duration <- durations do
-        assert duration < 1000  # Should complete in under 1 second
+        # Should complete in under 1 second
+        assert duration < 1000
       end
     end
 
     test "concurrent registrations are handled safely" do
       # Register multiple topics concurrently
-      tasks = for i <- 1..5 do
-        Task.async(fn ->
-          config = Map.put(@test_minimal_config, :slug, "concurrent-topic-#{i}")
-          TopicRegistry.register_topic(:"concurrent_module_#{i}", config)
-          :ok
-        end)
-      end
+      tasks =
+        for i <- 1..5 do
+          Task.async(fn ->
+            config = Map.put(@test_minimal_config, :slug, "concurrent-topic-#{i}")
+            TopicRegistry.register_topic(:"concurrent_module_#{i}", config)
+            :ok
+          end)
+        end
 
       # All should complete successfully
       results = Task.await_many(tasks, 5000)
@@ -531,12 +541,13 @@ defmodule PrismaticAcademy.TopicRegistryComprehensiveTest do
       # Perform concurrent searches
       search_queries = ["test", "osint", "security", "beginner", "intermediate"]
 
-      tasks = for query <- search_queries do
-        Task.async(fn ->
-          {:ok, results} = TopicRegistry.search_topics(query)
-          {query, length(results)}
-        end)
-      end
+      tasks =
+        for query <- search_queries do
+          Task.async(fn ->
+            {:ok, results} = TopicRegistry.search_topics(query)
+            {query, length(results)}
+          end)
+        end
 
       # All searches should complete successfully
       results = Task.await_many(tasks, 5000)
@@ -585,9 +596,10 @@ defmodule PrismaticAcademy.TopicRegistryComprehensiveTest do
 
     test "handles very large result sets" do
       # Register many topics to test large result handling
-      configs = for i <- 1..100 do
-        Map.put(@test_minimal_config, :slug, "large-test-#{i}")
-      end
+      configs =
+        for i <- 1..100 do
+          Map.put(@test_minimal_config, :slug, "large-test-#{i}")
+        end
 
       for {config, i} <- Enum.with_index(configs) do
         TopicRegistry.register_topic(:"large_module_#{i}", config)
@@ -648,7 +660,8 @@ defmodule PrismaticAcademy.TopicRegistryComprehensiveTest do
 
       # Memory growth should be reasonable (less than 10MB for 50 topics)
       memory_growth = final_memory - initial_memory
-      assert memory_growth < 10_000_000  # 10MB limit
+      # 10MB limit
+      assert memory_growth < 10_000_000
     end
   end
 
@@ -660,9 +673,10 @@ defmodule PrismaticAcademy.TopicRegistryComprehensiveTest do
       :timer.sleep(10)
 
       # Measure lookup time
-      {time_microseconds, _result} = :timer.tc(fn ->
-        TopicRegistry.get_topic("test-registry-topic")
-      end)
+      {time_microseconds, _result} =
+        :timer.tc(fn ->
+          TopicRegistry.get_topic("test-registry-topic")
+        end)
 
       # Should complete in under 1ms
       assert time_microseconds < 1_000
@@ -671,23 +685,27 @@ defmodule PrismaticAcademy.TopicRegistryComprehensiveTest do
     @tag :performance
     test "list operation scales well" do
       # Measure time for listing all topics
-      {time_microseconds, {:ok, _topics}} = :timer.tc(fn ->
-        TopicRegistry.list_topics()
-      end)
+      {time_microseconds, {:ok, _topics}} =
+        :timer.tc(fn ->
+          TopicRegistry.list_topics()
+        end)
 
       # Should complete quickly regardless of topic count
-      assert time_microseconds < 10_000  # Under 10ms
+      # Under 10ms
+      assert time_microseconds < 10_000
     end
 
     @tag :performance
     test "search operation is efficient" do
       # Measure search time
-      {time_microseconds, {:ok, _results}} = :timer.tc(fn ->
-        TopicRegistry.search_topics("test")
-      end)
+      {time_microseconds, {:ok, _results}} =
+        :timer.tc(fn ->
+          TopicRegistry.search_topics("test")
+        end)
 
       # Should complete quickly
-      assert time_microseconds < 5_000  # Under 5ms
+      # Under 5ms
+      assert time_microseconds < 5_000
     end
 
     @tag :performance
@@ -696,12 +714,14 @@ defmodule PrismaticAcademy.TopicRegistryComprehensiveTest do
       pagination = %{page: 1, per_page: 10, sort_by: :title, sort_order: :asc}
 
       # Measure filtering time
-      {time_microseconds, {:ok, _result}} = :timer.tc(fn ->
-        TopicRegistry.filter_topics(filters, pagination)
-      end)
+      {time_microseconds, {:ok, _result}} =
+        :timer.tc(fn ->
+          TopicRegistry.filter_topics(filters, pagination)
+        end)
 
       # Should complete quickly even with sorting and pagination
-      assert time_microseconds < 10_000  # Under 10ms
+      # Under 10ms
+      assert time_microseconds < 10_000
     end
   end
 

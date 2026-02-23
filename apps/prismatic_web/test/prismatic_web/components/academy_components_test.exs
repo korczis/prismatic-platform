@@ -12,6 +12,7 @@ defmodule PrismaticWeb.AcademyComponentsTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   alias PrismaticWeb.AcademyComponents
@@ -191,7 +192,8 @@ defmodule PrismaticWeb.AcademyComponentsTest do
         })
 
       # Check defaults
-      assert html =~ "data-view-mode=\"grid\""  # default view_mode
+      # default view_mode
+      assert html =~ "data-view-mode=\"grid\""
       # search_query default is "", selected_filters default is %{}, etc.
     end
   end
@@ -209,13 +211,18 @@ defmodule PrismaticWeb.AcademyComponentsTest do
 
       # Header elements
       assert html =~ "bg-white/[0.03] rounded-lg shadow"
-      assert html =~ "Intermediate"  # difficulty badge
-      assert html =~ "OSINT"         # category badge
-      assert html =~ "45 min"        # estimated duration
+      # difficulty badge
+      assert html =~ "Intermediate"
+      # category badge
+      assert html =~ "OSINT"
+      # estimated duration
+      assert html =~ "45 min"
 
       # Content
-      assert html =~ "Test Topic"    # title
-      assert html =~ "Test description for topic"  # description
+      # title
+      assert html =~ "Test Topic"
+      # description
+      assert html =~ "Test description for topic"
 
       # Learning objectives
       assert html =~ "Learning Objectives"
@@ -234,14 +241,15 @@ defmodule PrismaticWeb.AcademyComponentsTest do
     end
 
     test "displays learning objectives correctly" do
-      topic = topic_fixture(%{
-        learning_objectives: [
-          "First objective",
-          "Second objective",
-          "Third objective",
-          "Fourth objective"
-        ]
-      })
+      topic =
+        topic_fixture(%{
+          learning_objectives: [
+            "First objective",
+            "Second objective",
+            "Third objective",
+            "Fourth objective"
+          ]
+        })
 
       html =
         render_component(&AcademyComponents.topic_grid/1, %{
@@ -269,9 +277,10 @@ defmodule PrismaticWeb.AcademyComponentsTest do
     end
 
     test "displays tags with overflow handling" do
-      topic = topic_fixture(%{
-        tags: ["tag1", "tag2", "tag3", "tag4", "tag5", "tag6"]
-      })
+      topic =
+        topic_fixture(%{
+          tags: ["tag1", "tag2", "tag3", "tag4", "tag5", "tag6"]
+        })
 
       html =
         render_component(&AcademyComponents.topic_grid/1, %{
@@ -288,13 +297,14 @@ defmodule PrismaticWeb.AcademyComponentsTest do
     end
 
     test "renders interconnections preview when enabled" do
-      topic = topic_fixture(%{
-        interconnections: %{
-          labs: ["lab-1", "lab-2"],
-          glossary: ["concept-1"],
-          related_topics: ["topic-1"]
-        }
-      })
+      topic =
+        topic_fixture(%{
+          interconnections: %{
+            labs: ["lab-1", "lab-2"],
+            glossary: ["concept-1"],
+            related_topics: ["topic-1"]
+          }
+        })
 
       html =
         render_component(&AcademyComponents.topic_grid/1, %{
@@ -308,12 +318,13 @@ defmodule PrismaticWeb.AcademyComponentsTest do
     end
 
     test "hides interconnections when disabled" do
-      topic = topic_fixture(%{
-        interconnections: %{
-          labs: ["lab-1"],
-          glossary: ["concept-1"]
-        }
-      })
+      topic =
+        topic_fixture(%{
+          interconnections: %{
+            labs: ["lab-1"],
+            glossary: ["concept-1"]
+          }
+        })
 
       html =
         render_component(&AcademyComponents.topic_grid/1, %{
@@ -335,14 +346,16 @@ defmodule PrismaticWeb.AcademyComponentsTest do
         })
 
       assert html =~ "Progress"
-      assert html =~ "65%"  # progress percentage
+      # progress percentage
+      assert html =~ "65%"
     end
 
     test "applies search highlighting to title and description" do
-      topic = topic_fixture(%{
-        title: "OSINT Analysis Topic",
-        description: "Advanced OSINT techniques"
-      })
+      topic =
+        topic_fixture(%{
+          title: "OSINT Analysis Topic",
+          description: "Advanced OSINT techniques"
+        })
 
       html =
         render_component(&AcademyComponents.topic_grid/1, %{
@@ -392,16 +405,22 @@ defmodule PrismaticWeb.AcademyComponentsTest do
       assert html =~ "bg-white/[0.03] rounded-lg p-4 flex items-center gap-4"
       assert html =~ "Test Topic"
       assert html =~ "Test description for topic"
-      assert html =~ "Intermediate"  # difficulty
-      assert html =~ "OSINT"         # category
-      assert html =~ "45 min"        # duration
-      assert html =~ "Start"         # action button
+      # difficulty
+      assert html =~ "Intermediate"
+      # category
+      assert html =~ "OSINT"
+      # duration
+      assert html =~ "45 min"
+      # action button
+      assert html =~ "Start"
     end
 
     test "truncates long descriptions in list view" do
-      topic = topic_fixture(%{
-        description: "This is a very long description that should be truncated in list view to maintain readability and layout consistency"
-      })
+      topic =
+        topic_fixture(%{
+          description:
+            "This is a very long description that should be truncated in list view to maintain readability and layout consistency"
+        })
 
       html =
         render_component(&AcademyComponents.topic_grid/1, %{
@@ -409,7 +428,8 @@ defmodule PrismaticWeb.AcademyComponentsTest do
           view_mode: "list"
         })
 
-      assert html =~ "line-clamp-1"  # CSS class for truncation
+      # CSS class for truncation
+      assert html =~ "line-clamp-1"
     end
 
     test "applies hover effects in list view" do
@@ -426,10 +446,11 @@ defmodule PrismaticWeb.AcademyComponentsTest do
     end
 
     test "renders search highlighting in list view" do
-      topic = topic_fixture(%{
-        title: "Advanced OSINT Methods",
-        description: "OSINT collection techniques"
-      })
+      topic =
+        topic_fixture(%{
+          title: "Advanced OSINT Methods",
+          description: "OSINT collection techniques"
+        })
 
       html =
         render_component(&AcademyComponents.topic_grid/1, %{
@@ -642,7 +663,8 @@ defmodule PrismaticWeb.AcademyComponentsTest do
         })
 
       assert html =~ "45 min"
-      assert html =~ ~s|<svg|  # clock icon
+      # clock icon
+      assert html =~ ~s|<svg|
     end
 
     test "handles different duration values" do
@@ -665,10 +687,11 @@ defmodule PrismaticWeb.AcademyComponentsTest do
 
   describe "highlight_search helper" do
     test "applies highlighting when query matches" do
-      topic = topic_fixture(%{
-        title: "OSINT Signal Processing",
-        description: "Advanced OSINT techniques for signal analysis"
-      })
+      topic =
+        topic_fixture(%{
+          title: "OSINT Signal Processing",
+          description: "Advanced OSINT techniques for signal analysis"
+        })
 
       html =
         render_component(&AcademyComponents.topic_grid/1, %{
@@ -722,13 +745,14 @@ defmodule PrismaticWeb.AcademyComponentsTest do
 
   describe "interconnections_preview helper" do
     test "renders interconnection groups correctly" do
-      topic = topic_fixture(%{
-        interconnections: %{
-          labs: ["lab-1", "lab-2", "lab-3"],
-          glossary: ["concept-1", "concept-2"],
-          related_topics: ["topic-1"]
-        }
-      })
+      topic =
+        topic_fixture(%{
+          interconnections: %{
+            labs: ["lab-1", "lab-2", "lab-3"],
+            glossary: ["concept-1", "concept-2"],
+            related_topics: ["topic-1"]
+          }
+        })
 
       html =
         render_component(&AcademyComponents.topic_grid/1, %{
@@ -743,12 +767,13 @@ defmodule PrismaticWeb.AcademyComponentsTest do
     end
 
     test "limits displayed items per group" do
-      topic = topic_fixture(%{
-        interconnections: %{
-          labs: ["lab-1", "lab-2", "lab-3", "lab-4"],
-          glossary: ["concept-1", "concept-2", "concept-3"]
-        }
-      })
+      topic =
+        topic_fixture(%{
+          interconnections: %{
+            labs: ["lab-1", "lab-2", "lab-3", "lab-4"],
+            glossary: ["concept-1", "concept-2", "concept-3"]
+          }
+        })
 
       html =
         render_component(&AcademyComponents.topic_grid/1, %{
@@ -761,12 +786,13 @@ defmodule PrismaticWeb.AcademyComponentsTest do
     end
 
     test "handles missing interconnection groups" do
-      topic = topic_fixture(%{
-        interconnections: %{
-          labs: ["lab-1"]
-          # No glossary or related_topics
-        }
-      })
+      topic =
+        topic_fixture(%{
+          interconnections: %{
+            labs: ["lab-1"]
+            # No glossary or related_topics
+          }
+        })
 
       html =
         render_component(&AcademyComponents.topic_grid/1, %{
@@ -779,9 +805,10 @@ defmodule PrismaticWeb.AcademyComponentsTest do
     end
 
     test "renders with proper Alpine.js transitions" do
-      topic = topic_fixture(%{
-        interconnections: %{labs: ["lab-1"]}
-      })
+      topic =
+        topic_fixture(%{
+          interconnections: %{labs: ["lab-1"]}
+        })
 
       html =
         render_component(&AcademyComponents.topic_grid/1, %{
@@ -806,7 +833,8 @@ defmodule PrismaticWeb.AcademyComponentsTest do
         })
 
       assert html =~ "width: 75%"
-      assert html =~ "75%"  # percentage display
+      # percentage display
+      assert html =~ "75%"
     end
 
     test "handles different progress values" do
@@ -844,7 +872,8 @@ defmodule PrismaticWeb.AcademyComponentsTest do
           user_progress: %{"test-topic" => 0.5}
         })
 
-      assert html =~ "h-1.5"  # sm size class
+      # sm size class
+      assert html =~ "h-1.5"
     end
 
     test "applies correct color classes" do
@@ -930,7 +959,8 @@ defmodule PrismaticWeb.AcademyComponentsTest do
         })
 
       # Should show count badge
-      assert html =~ ~r/\d+/  # Should contain a number
+      # Should contain a number
+      assert html =~ ~r/\d+/
     end
 
     test "renders view mode toggle buttons", %{filter_options: filter_options} do
@@ -939,9 +969,12 @@ defmodule PrismaticWeb.AcademyComponentsTest do
           filter_options: filter_options
         })
 
-      assert html =~ "hero-squares-2x2"  # grid icon
-      assert html =~ "hero-list-bullet"  # list icon
-      assert html =~ "hero-table-cells"  # table icon
+      # grid icon
+      assert html =~ "hero-squares-2x2"
+      # list icon
+      assert html =~ "hero-list-bullet"
+      # table icon
+      assert html =~ "hero-table-cells"
       assert html =~ ~s|phx-click="change_view_mode"|
     end
 
@@ -1140,18 +1173,20 @@ defmodule PrismaticWeb.AcademyComponentsTest do
         })
 
       assert html =~ "OSINT"
-      assert html =~ "AI"  # May be "AI & ML" or just "AI"
+      # May be "AI & ML" or just "AI"
+      assert html =~ "AI"
       assert html =~ "Formal Methods"
       assert html =~ "Security"
     end
 
     test "format_item_name transforms underscored names" do
       # Test through interconnections rendering
-      topic = topic_fixture(%{
-        interconnections: %{
-          labs: ["test_lab_name", "another-lab-name"]
-        }
-      })
+      topic =
+        topic_fixture(%{
+          interconnections: %{
+            labs: ["test_lab_name", "another-lab-name"]
+          }
+        })
 
       _html =
         render_component(&AcademyComponents.topic_grid/1, %{
@@ -1202,7 +1237,8 @@ defmodule PrismaticWeb.AcademyComponentsTest do
 
       # Should show count badge with correct number if implemented
       # The exact display depends on the implementation
-      assert html =~ "academy-filters"  # At minimum, the component renders
+      # At minimum, the component renders
+      assert html =~ "academy-filters"
     end
 
     test "get_duration_label formats duration ranges correctly" do

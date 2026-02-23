@@ -14,9 +14,10 @@ defmodule PrismaticAcademy.PropertiesTest do
   describe "Session Management Properties" do
     property "session IDs are always valid format" do
       check all(
-        user_id <- string(:alphanumeric, min_length: 1, max_length: 50),
-        case_slug <- member_of(["osint-signal-synthesis", "security-assessment-partial-data"])
-      ) do
+              user_id <- string(:alphanumeric, min_length: 1, max_length: 50),
+              case_slug <-
+                member_of(["osint-signal-synthesis", "security-assessment-partial-data"])
+            ) do
         case PrismaticAcademy.start_case_session(user_id, case_slug) do
           {:ok, session_info} ->
             assert_session_id_valid(session_info.session_id)
@@ -31,9 +32,7 @@ defmodule PrismaticAcademy.PropertiesTest do
     end
 
     property "sessions can be retrieved after creation" do
-      check all(
-        user_id <- string(:alphanumeric, min_length: 1, max_length: 30)
-      ) do
+      check all(user_id <- string(:alphanumeric, min_length: 1, max_length: 30)) do
         case PrismaticAcademy.start_case_session(user_id, "osint-signal-synthesis") do
           {:ok, session_info} ->
             {:ok, retrieved_session} = PrismaticAcademy.get_session(session_info.session_id)
@@ -53,14 +52,15 @@ defmodule PrismaticAcademy.PropertiesTest do
   describe "Evidence Recording Properties" do
     property "confidence values are always normalized" do
       check all(
-        confidence_input <- one_of([float(), integer()]),
-        evidence_type <- member_of([
-          "signal_correlation",
-          "confidence_assessment",
-          "source_reliability",
-          "decision_justification"
-        ])
-      ) do
+              confidence_input <- one_of([float(), integer()]),
+              evidence_type <-
+                member_of([
+                  "signal_correlation",
+                  "confidence_assessment",
+                  "source_reliability",
+                  "decision_justification"
+                ])
+            ) do
         user_id = "prop_user_#{:rand.uniform(10000)}"
 
         case PrismaticAcademy.start_case_session(user_id, "osint-signal-synthesis") do
@@ -93,14 +93,17 @@ defmodule PrismaticAcademy.PropertiesTest do
 
     property "evidence with invalid data is rejected appropriately" do
       check all(
-        invalid_evidence <- one_of([
-          constant(nil),
-          constant("not_a_map"),
-          constant([]),
-          constant(%{}),  # Empty map
-          constant(%{"invalid" => "structure"})  # Missing required fields
-        ])
-      ) do
+              invalid_evidence <-
+                one_of([
+                  constant(nil),
+                  constant("not_a_map"),
+                  constant([]),
+                  # Empty map
+                  constant(%{}),
+                  # Missing required fields
+                  constant(%{"invalid" => "structure"})
+                ])
+            ) do
         user_id = "invalid_evidence_user_#{:rand.uniform(10000)}"
 
         case PrismaticAcademy.start_case_session(user_id, "osint-signal-synthesis") do
@@ -130,36 +133,38 @@ defmodule PrismaticAcademy.PropertiesTest do
     end
 
     property "evidence sequence maintains temporal ordering" do
-      check all(
-        evidence_count <- integer(1..10)
-      ) do
+      check all(evidence_count <- integer(1..10)) do
         user_id = "temporal_user_#{:rand.uniform(10000)}"
 
         case PrismaticAcademy.start_case_session(user_id, "osint-signal-synthesis") do
           {:ok, session_info} ->
             # Record evidence in sequence
-            evidence_results = 1..evidence_count
-            |> Enum.map(fn i ->
-              evidence = build_evidence(%{
-                "type" => "sequence_evidence_#{i}",
-                "timestamp" => DateTime.utc_now()
-                              |> DateTime.add(i * 1000, :millisecond)
-                              |> DateTime.to_iso8601()
-              })
+            evidence_results =
+              1..evidence_count
+              |> Enum.map(fn i ->
+                evidence =
+                  build_evidence(%{
+                    "type" => "sequence_evidence_#{i}",
+                    "timestamp" =>
+                      DateTime.utc_now()
+                      |> DateTime.add(i * 1000, :millisecond)
+                      |> DateTime.to_iso8601()
+                  })
 
-              # Small delay to ensure temporal ordering
-              Process.sleep(10)
+                # Small delay to ensure temporal ordering
+                Process.sleep(10)
 
-              case PrismaticAcademy.record_evidence(session_info.session_id, evidence) do
-                {:ok, result} -> {i, result}
-                {:error, _} -> {i, nil}
-              end
-            end)
-            |> Enum.filter(fn {_i, result} -> result != nil end)
+                case PrismaticAcademy.record_evidence(session_info.session_id, evidence) do
+                  {:ok, result} -> {i, result}
+                  {:error, _} -> {i, nil}
+                end
+              end)
+              |> Enum.filter(fn {_i, result} -> result != nil end)
 
             # Verify temporal ordering if we have multiple evidence items
             if length(evidence_results) > 1 do
               sequence_numbers = Enum.map(evidence_results, fn {i, _result} -> i end)
+
               assert sequence_numbers == Enum.sort(sequence_numbers),
                      "Evidence sequence should maintain temporal ordering"
             end
@@ -175,16 +180,17 @@ defmodule PrismaticAcademy.PropertiesTest do
   describe "Progress Calculation Properties" do
     property "progress percentage is always between 0 and 100" do
       check all(
-        user_id <- string(:alphanumeric, min_length: 1, max_length: 30),
-        evidence_count <- integer(0..20)
-      ) do
+              user_id <- string(:alphanumeric, min_length: 1, max_length: 30),
+              evidence_count <- integer(0..20)
+            ) do
         case PrismaticAcademy.start_case_session(user_id, "osint-signal-synthesis") do
           {:ok, session_info} ->
             # Record variable number of evidence items
             Enum.each(1..evidence_count, fn i ->
               evidence = build_evidence(%{"type" => "progress_evidence_#{i}"})
               PrismaticAcademy.record_evidence(session_info.session_id, evidence)
-              Process.sleep(1)  # Small delay
+              # Small delay
+              Process.sleep(1)
             end)
 
             # Check progress
@@ -208,9 +214,7 @@ defmodule PrismaticAcademy.PropertiesTest do
     end
 
     property "user progress is consistent across queries" do
-      check all(
-        user_id <- string(:alphanumeric, min_length: 1, max_length: 30)
-      ) do
+      check all(user_id <- string(:alphanumeric, min_length: 1, max_length: 30)) do
         case PrismaticAcademy.start_case_session(user_id, "osint-signal-synthesis") do
           {:ok, session_info} ->
             # Record some evidence
@@ -218,15 +222,17 @@ defmodule PrismaticAcademy.PropertiesTest do
             {:ok, _} = PrismaticAcademy.record_evidence(session_info.session_id, evidence)
 
             # Query progress multiple times
-            progress_queries = Enum.map(1..3, fn _i ->
-              PrismaticAcademy.get_user_progress(user_id)
-            end)
+            progress_queries =
+              Enum.map(1..3, fn _i ->
+                PrismaticAcademy.get_user_progress(user_id)
+              end)
 
             # All successful queries should return consistent data
-            successful_queries = Enum.filter(progress_queries, fn
-              {:ok, _} -> true
-              _ -> false
-            end)
+            successful_queries =
+              Enum.filter(progress_queries, fn
+                {:ok, _} -> true
+                _ -> false
+              end)
 
             if length(successful_queries) > 1 do
               first_progress = elem(hd(successful_queries), 1)
@@ -238,6 +244,7 @@ defmodule PrismaticAcademy.PropertiesTest do
 
                 # Progress percentage might vary slightly due to timing
                 percentage_diff = abs(progress.overall_progress - first_progress.overall_progress)
+
                 assert percentage_diff < 5.0,
                        "Progress percentage inconsistency: #{percentage_diff}%"
               end)
@@ -254,8 +261,9 @@ defmodule PrismaticAcademy.PropertiesTest do
   describe "Analytics Properties" do
     property "analytics data is always well-formed" do
       check all(
-        _trigger <- constant(:analytics)  # Just to trigger the property
-      ) do
+              # Just to trigger the property
+              _trigger <- constant(:analytics)
+            ) do
         case PrismaticAcademy.get_analytics() do
           {:ok, analytics} ->
             assert_metrics_valid(analytics)
@@ -295,37 +303,41 @@ defmodule PrismaticAcademy.PropertiesTest do
   describe "System Robustness Properties" do
     property "system handles rapid session creation/destruction" do
       check all(
-        session_count <- integer(1..5),  # Keep reasonable for test performance
-        user_prefix <- string(:alphanumeric, min_length: 3, max_length: 10)
-      ) do
+              # Keep reasonable for test performance
+              session_count <- integer(1..5),
+              user_prefix <- string(:alphanumeric, min_length: 3, max_length: 10)
+            ) do
         # Create multiple sessions rapidly
-        sessions = Enum.map(1..session_count, fn i ->
-          user_id = "#{user_prefix}_rapid_#{i}"
+        sessions =
+          Enum.map(1..session_count, fn i ->
+            user_id = "#{user_prefix}_rapid_#{i}"
 
-          case PrismaticAcademy.start_case_session(user_id, "osint-signal-synthesis") do
-            {:ok, session_info} -> session_info.session_id
-            {:error, _} -> nil
-          end
-        end)
-        |> Enum.filter(& &1 != nil)
+            case PrismaticAcademy.start_case_session(user_id, "osint-signal-synthesis") do
+              {:ok, session_info} -> session_info.session_id
+              {:error, _} -> nil
+            end
+          end)
+          |> Enum.filter(&(&1 != nil))
 
         # Complete sessions rapidly
-        completed_count = Enum.count(sessions, fn session_id ->
-          completion = build_completion()
+        completed_count =
+          Enum.count(sessions, fn session_id ->
+            completion = build_completion()
 
-          case PrismaticAcademy.complete_session(session_id, completion) do
-            {:ok, _} -> true
-            {:error, _} -> false
-          end
-        end)
+            case PrismaticAcademy.complete_session(session_id, completion) do
+              {:ok, _} -> true
+              {:error, _} -> false
+            end
+          end)
 
         # At least some sessions should complete successfully
         # Allow for some failures under rapid load
-        success_rate = if length(sessions) > 0 do
-          completed_count / length(sessions)
-        else
-          0.0
-        end
+        success_rate =
+          if length(sessions) > 0 do
+            completed_count / length(sessions)
+          else
+            0.0
+          end
 
         assert success_rate >= 0.0,
                "Success rate should be non-negative: #{success_rate}"
@@ -339,28 +351,28 @@ defmodule PrismaticAcademy.PropertiesTest do
     end
 
     property "system maintains data integrity under concurrent access" do
-      check all(
-        concurrent_operations <- integer(2..5)
-      ) do
+      check all(concurrent_operations <- integer(2..5)) do
         user_id = "concurrent_user_#{:rand.uniform(10000)}"
 
         case PrismaticAcademy.start_case_session(user_id, "osint-signal-synthesis") do
           {:ok, session_info} ->
             # Perform concurrent evidence recording
-            tasks = Enum.map(1..concurrent_operations, fn i ->
-              Task.async(fn ->
-                evidence = build_evidence(%{"type" => "concurrent_evidence_#{i}"})
-                PrismaticAcademy.record_evidence(session_info.session_id, evidence)
+            tasks =
+              Enum.map(1..concurrent_operations, fn i ->
+                Task.async(fn ->
+                  evidence = build_evidence(%{"type" => "concurrent_evidence_#{i}"})
+                  PrismaticAcademy.record_evidence(session_info.session_id, evidence)
+                end)
               end)
-            end)
 
             results = Task.await_many(tasks, 10_000)
 
             # Count successful recordings
-            successful_recordings = Enum.count(results, fn
-              {:ok, _} -> true
-              _ -> false
-            end)
+            successful_recordings =
+              Enum.count(results, fn
+                {:ok, _} -> true
+                _ -> false
+              end)
 
             # At least some should succeed
             assert successful_recordings > 0,

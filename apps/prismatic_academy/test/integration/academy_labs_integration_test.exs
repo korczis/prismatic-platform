@@ -61,11 +61,12 @@ defmodule PrismaticAcademy.Integration.AcademyLabsIntegrationTest do
       for exercise <- exercises do
         user_input = generate_test_input_for_exercise(exercise)
 
-        {:ok, result} = execute_test_exercise(
-          session.labs_session_id,
-          exercise.id,
-          user_input
-        )
+        {:ok, result} =
+          execute_test_exercise(
+            session.labs_session_id,
+            exercise.id,
+            user_input
+          )
 
         assert result.exercise_id == exercise.id
         assert is_map(result.validation)
@@ -79,19 +80,24 @@ defmodule PrismaticAcademy.Integration.AcademyLabsIntegrationTest do
       end
 
       # Step 4: Record additional evidence during case execution
-      {:ok, _evidence1} = record_test_evidence(
-        session.session_id,
-        "signal_correlation",
-        0.8,
-        %{"finding" => "domain suspicious", "confidence_reason" => "recent registration"}
-      )
+      {:ok, _evidence1} =
+        record_test_evidence(
+          session.session_id,
+          "signal_correlation",
+          0.8,
+          %{"finding" => "domain suspicious", "confidence_reason" => "recent registration"}
+        )
 
-      {:ok, _evidence2} = record_test_evidence(
-        session.session_id,
-        "confidence_assessment",
-        0.75,
-        %{"assessment" => "moderate confidence", "factors" => ["incomplete data", "conflicting signals"]}
-      )
+      {:ok, _evidence2} =
+        record_test_evidence(
+          session.session_id,
+          "confidence_assessment",
+          0.75,
+          %{
+            "assessment" => "moderate confidence",
+            "factors" => ["incomplete data", "conflicting signals"]
+          }
+        )
 
       # Step 5: Check progress tracking
       {:ok, progress} = PrismaticAcademy.get_case_progress(user.id, case_config.slug)
@@ -107,7 +113,8 @@ defmodule PrismaticAcademy.Integration.AcademyLabsIntegrationTest do
         final_confidence: 0.85,
         decisions_made: length(exercises) + 2,
         evidence_count: length(exercises) + 2,
-        time_spent: 2700  # 45 minutes
+        # 45 minutes
+        time_spent: 2700
       }
 
       {:ok, completion_result} = complete_test_session(session.session_id, completion_data)
@@ -119,7 +126,8 @@ defmodule PrismaticAcademy.Integration.AcademyLabsIntegrationTest do
       {:ok, final_progress} = PrismaticAcademy.get_case_progress(user.id, case_config.slug)
 
       assert final_progress.status in [:completed, :in_progress]
-      assert final_progress.completion_percentage > 50  # Should have made significant progress
+      # Should have made significant progress
+      assert final_progress.completion_percentage > 50
     end
 
     test "handles Labs session failures gracefully", %{users: users, cases: cases} do
@@ -130,7 +138,8 @@ defmodule PrismaticAcademy.Integration.AcademyLabsIntegrationTest do
       {:ok, session} = PrismaticAcademy.start_case_session(user.id, case_config.slug)
 
       # Verify fallback session creation when Labs is unavailable
-      assert session.labs_session_id != nil  # Should have fallback or mock session
+      # Should have fallback or mock session
+      assert session.labs_session_id != nil
       assert session.status == :active
 
       # Exercises should still work with fallback mechanism
@@ -140,11 +149,12 @@ defmodule PrismaticAcademy.Integration.AcademyLabsIntegrationTest do
         exercise = List.first(exercises)
         user_input = generate_test_input_for_exercise(exercise)
 
-        {:ok, result} = execute_test_exercise(
-          session.labs_session_id,
-          exercise,
-          user_input
-        )
+        {:ok, result} =
+          execute_test_exercise(
+            session.labs_session_id,
+            exercise,
+            user_input
+          )
 
         # Should get validation result even without real Labs execution
         assert result.exercise_id == exercise.id
@@ -174,9 +184,11 @@ defmodule PrismaticAcademy.Integration.AcademyLabsIntegrationTest do
 
       # Verify all sessions are registered
       {:ok, active_sessions} = SessionManager.list_active_sessions()
-      test_sessions = Enum.filter(active_sessions, fn session ->
-        String.contains?(session.user_id, "test-concurrent-user")
-      end)
+
+      test_sessions =
+        Enum.filter(active_sessions, fn session ->
+          String.contains?(session.user_id, "test-concurrent-user")
+        end)
 
       assert length(test_sessions) == 5
     end
@@ -274,7 +286,8 @@ defmodule PrismaticAcademy.Integration.AcademyLabsIntegrationTest do
       valid_input = %{
         "risk_score" => 75,
         "confidence" => 0.8,
-        "justification" => "High risk due to multiple vulnerabilities and business critical system"
+        "justification" =>
+          "High risk due to multiple vulnerabilities and business critical system"
       }
 
       {:ok, result} = LabsBridge.execute_exercise(labs_session.id, exercise, valid_input)
@@ -283,9 +296,12 @@ defmodule PrismaticAcademy.Integration.AcademyLabsIntegrationTest do
 
       # Test invalid input
       invalid_input = %{
-        "risk_score" => 150,  # Out of range
-        "confidence" => 1.5,  # Out of range
-        "justification" => "Too short"  # Below minimum length
+        # Out of range
+        "risk_score" => 150,
+        # Out of range
+        "confidence" => 1.5,
+        # Below minimum length
+        "justification" => "Too short"
       }
 
       {:ok, result} = LabsBridge.execute_exercise(labs_session.id, exercise, invalid_input)
@@ -320,7 +336,11 @@ defmodule PrismaticAcademy.Integration.AcademyLabsIntegrationTest do
         {:ok, _evidence} = LabsBridge.record_result(user.id, case_slug, result)
 
         # Check completion percentage
-        completion_pct = LabsBridge.completion_percentage(case_slug, %{exercise.id => result.validation.earned_points})
+        completion_pct =
+          LabsBridge.completion_percentage(case_slug, %{
+            exercise.id => result.validation.earned_points
+          })
+
         assert completion_pct > 0
         assert completion_pct <= 100
       end
@@ -363,8 +383,8 @@ defmodule PrismaticAcademy.Integration.AcademyLabsIntegrationTest do
       assert progress.completion_percentage > 0
 
       # Verify evidence quality affects progress
-      high_confidence_evidence = Enum.filter(recorded_evidence, & &1.confidence >= 0.8)
-      low_confidence_evidence = Enum.filter(recorded_evidence, & &1.confidence < 0.7)
+      high_confidence_evidence = Enum.filter(recorded_evidence, &(&1.confidence >= 0.8))
+      low_confidence_evidence = Enum.filter(recorded_evidence, &(&1.confidence < 0.7))
 
       # Progress should reflect evidence quality
       assert length(high_confidence_evidence) > 0
@@ -381,10 +401,11 @@ defmodule PrismaticAcademy.Integration.AcademyLabsIntegrationTest do
       evidence_results = concurrent_evidence_recording(session.session_id, 15)
 
       # All evidence recording should succeed
-      successful_records = Enum.filter(evidence_results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+      successful_records =
+        Enum.filter(evidence_results, fn
+          {:ok, _} -> true
+          _ -> false
+        end)
 
       assert length(successful_records) == 15
 
@@ -403,12 +424,13 @@ defmodule PrismaticAcademy.Integration.AcademyLabsIntegrationTest do
       confidence_sequence = [0.3, 0.5, 0.7, 0.8, 0.9]
 
       for {confidence, index} <- Enum.with_index(confidence_sequence, 1) do
-        {:ok, _evidence} = record_test_evidence(
-          session.session_id,
-          "formal_proof_step_#{index}",
-          confidence,
-          %{"proof_step" => index, "certainty" => "increasing"}
-        )
+        {:ok, _evidence} =
+          record_test_evidence(
+            session.session_id,
+            "formal_proof_step_#{index}",
+            confidence,
+            %{"proof_step" => index, "certainty" => "increasing"}
+          )
 
         # Check progress after each step
         {:ok, current_progress} = PrismaticAcademy.get_case_progress(user.id, case_slug)
@@ -421,7 +443,8 @@ defmodule PrismaticAcademy.Integration.AcademyLabsIntegrationTest do
       {:ok, final_progress} = PrismaticAcademy.get_case_progress(user.id, case_slug)
 
       assert final_progress.evidence_count == 5
-      assert final_progress.completion_percentage > 50  # Should have made good progress
+      # Should have made good progress
+      assert final_progress.completion_percentage > 50
     end
   end
 
@@ -432,6 +455,7 @@ defmodule PrismaticAcademy.Integration.AcademyLabsIntegrationTest do
   describe "Labs integration error handling" do
     test "handles Labs service unavailable gracefully", %{users: users} do
       user = List.first(users)
+
       case_config = %{
         lab_type: "playbook",
         lab_config: %{classification_level: "public"}
@@ -459,18 +483,20 @@ defmodule PrismaticAcademy.Integration.AcademyLabsIntegrationTest do
         id: "test-failing-exercise",
         case_slug: "test-case",
         title: "Failing Exercise",
-        exercise_type: :formal_proof,  # Complex type that might fail
+        # Complex type that might fail
+        exercise_type: :formal_proof,
         validation_criteria: %{},
         points: 10,
         order: 1
       }
 
       # Even with execution failure, should get validation result
-      {:ok, result} = LabsBridge.execute_exercise(
-        labs_session.id,
-        failing_exercise,
-        %{"invalid" => "input"}
-      )
+      {:ok, result} =
+        LabsBridge.execute_exercise(
+          labs_session.id,
+          failing_exercise,
+          %{"invalid" => "input"}
+        )
 
       assert result.exercise_id == "test-failing-exercise"
       assert is_map(result.validation)
@@ -502,11 +528,12 @@ defmodule PrismaticAcademy.Integration.AcademyLabsIntegrationTest do
 
       for operation <- failure_operations do
         # Operations might fail, but session should remain valid
-        _result = try do
-          operation.()
-        rescue
-          _ -> {:error, :expected_failure}
-        end
+        _result =
+          try do
+            operation.()
+          rescue
+            _ -> {:error, :expected_failure}
+          end
 
         # Session should still be retrievable
         {:ok, current_session} = SessionManager.get_session(session.session_id)

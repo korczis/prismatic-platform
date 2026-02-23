@@ -6,7 +6,8 @@ defmodule PrismaticAcademy.TopicComprehensiveTest do
   and the complete topic registration lifecycle.
   """
 
-  use ExUnit.Case, async: false  # Compile-time tests need sequential execution
+  # Compile-time tests need sequential execution
+  use ExUnit.Case, async: false
   use ExUnitProperties
 
   alias PrismaticAcademy.Topic
@@ -153,9 +154,17 @@ defmodule PrismaticAcademy.TopicComprehensiveTest do
       config = TestValidTopic.get_config()
 
       required_fields = [
-        :slug, :title, :description, :category, :difficulty,
-        :estimated_duration, :lab_type, :interconnections,
-        :content_sections, :learning_objectives, :evidence_types,
+        :slug,
+        :title,
+        :description,
+        :category,
+        :difficulty,
+        :estimated_duration,
+        :lab_type,
+        :interconnections,
+        :content_sections,
+        :learning_objectives,
+        :evidence_types,
         :success_criteria
       ]
 
@@ -170,12 +179,13 @@ defmodule PrismaticAcademy.TopicComprehensiveTest do
       assert config.slug == "test-minimal-topic"
       assert config.category == :security
       assert config.difficulty == :beginner
+
       assert config.interconnections == %{
-        labs: [],
-        glossary: [],
-        related_topics: [],
-        prerequisites: []
-      }
+               labs: [],
+               glossary: [],
+               related_topics: [],
+               prerequisites: []
+             }
     end
 
     test "configuration is immutable" do
@@ -237,15 +247,17 @@ defmodule PrismaticAcademy.TopicComprehensiveTest do
     end
 
     property "validation handles any map structure" do
-      check all config <- map_of(atom(:alphanumeric), term()) do
+      check all(config <- map_of(atom(:alphanumeric), term())) do
         case Topic.validate_config(config) do
           :ok ->
             # Should have all required keys
             required_keys = [:slug, :title, :description, :category, :difficulty]
             assert Enum.all?(required_keys, &Map.has_key?(config, &1))
+
           {:error, {:missing_keys, _missing}} ->
             # Expected for incomplete configs
             true
+
           {:error, :invalid_config} ->
             # Should not happen with map input
             flunk("validate_config returned invalid_config for map: #{inspect(config)}")
@@ -260,7 +272,8 @@ defmodule PrismaticAcademy.TopicComprehensiveTest do
 
       assert Topic.matches_search?(config, "Test Valid")
       assert Topic.matches_search?(config, "valid")
-      assert Topic.matches_search?(config, "VALID")  # Case insensitive
+      # Case insensitive
+      assert Topic.matches_search?(config, "VALID")
       refute Topic.matches_search?(config, "nonexistent")
     end
 
@@ -277,7 +290,8 @@ defmodule PrismaticAcademy.TopicComprehensiveTest do
 
       assert Topic.matches_search?(config, "osint")
       assert Topic.matches_search?(config, "intermediate")
-      assert Topic.matches_search?(config, "OSINT")  # Case insensitive
+      # Case insensitive
+      assert Topic.matches_search?(config, "OSINT")
     end
 
     test "matches_search? handles empty query" do
@@ -290,7 +304,7 @@ defmodule PrismaticAcademy.TopicComprehensiveTest do
     property "search is always case insensitive" do
       config = TestValidTopic.get_config()
 
-      check all query <- string(:alphanumeric, min_length: 1, max_length: 20) do
+      check all(query <- string(:alphanumeric, min_length: 1, max_length: 20)) do
         result_lower = Topic.matches_search?(config, String.downcase(query))
         result_upper = Topic.matches_search?(config, String.upcase(query))
 
@@ -301,8 +315,10 @@ defmodule PrismaticAcademy.TopicComprehensiveTest do
 
   describe "filtering helpers" do
     test "matches_filters? with category filter" do
-      osint_config = TestValidTopic.get_config()  # category: :osint
-      security_config = TestMinimalTopic.get_config()  # category: :security
+      # category: :osint
+      osint_config = TestValidTopic.get_config()
+      # category: :security
+      security_config = TestMinimalTopic.get_config()
 
       assert Topic.matches_filters?(osint_config, category: :osint)
       refute Topic.matches_filters?(osint_config, category: :security)
@@ -311,8 +327,10 @@ defmodule PrismaticAcademy.TopicComprehensiveTest do
     end
 
     test "matches_filters? with difficulty filter" do
-      intermediate_config = TestValidTopic.get_config()  # difficulty: :intermediate
-      beginner_config = TestMinimalTopic.get_config()  # difficulty: :beginner
+      # difficulty: :intermediate
+      intermediate_config = TestValidTopic.get_config()
+      # difficulty: :beginner
+      beginner_config = TestMinimalTopic.get_config()
 
       assert Topic.matches_filters?(intermediate_config, difficulty: :intermediate)
       refute Topic.matches_filters?(intermediate_config, difficulty: :beginner)
@@ -320,8 +338,10 @@ defmodule PrismaticAcademy.TopicComprehensiveTest do
     end
 
     test "matches_filters? with duration range filters" do
-      config_45min = TestValidTopic.get_config()  # 45 minutes
-      config_30min = TestMinimalTopic.get_config()  # 30 minutes
+      # 45 minutes
+      config_45min = TestValidTopic.get_config()
+      # 30 minutes
+      config_30min = TestMinimalTopic.get_config()
 
       # Short: < 60 minutes
       assert Topic.matches_filters?(config_45min, duration_range: :short)
@@ -352,7 +372,8 @@ defmodule PrismaticAcademy.TopicComprehensiveTest do
       assert Topic.matches_filters?(config, filters)
 
       # One non-matching filter
-      filters = [category: :osint, difficulty: :beginner]  # Wrong difficulty
+      # Wrong difficulty
+      filters = [category: :osint, difficulty: :beginner]
       refute Topic.matches_filters?(config, filters)
     end
 
@@ -365,8 +386,10 @@ defmodule PrismaticAcademy.TopicComprehensiveTest do
     property "unknown filters are ignored" do
       config = TestValidTopic.get_config()
 
-      check all unknown_key <- atom(:alphanumeric),
-                unknown_value <- term() do
+      check all(
+              unknown_key <- atom(:alphanumeric),
+              unknown_value <- term()
+            ) do
         # Unknown filters should not cause the function to fail
         result = Topic.matches_filters?(config, [{unknown_key, unknown_value}])
         assert is_boolean(result)
@@ -377,9 +400,27 @@ defmodule PrismaticAcademy.TopicComprehensiveTest do
   describe "sorting helpers" do
     setup do
       topic_configs = [
-        %{slug: "a-topic", title: "Alpha Topic", difficulty: :beginner, estimated_duration: 30, category: :osint},
-        %{slug: "z-topic", title: "Zeta Topic", difficulty: :advanced, estimated_duration: 120, category: :security},
-        %{slug: "m-topic", title: "Middle Topic", difficulty: :intermediate, estimated_duration: 60, category: :ai}
+        %{
+          slug: "a-topic",
+          title: "Alpha Topic",
+          difficulty: :beginner,
+          estimated_duration: 30,
+          category: :osint
+        },
+        %{
+          slug: "z-topic",
+          title: "Zeta Topic",
+          difficulty: :advanced,
+          estimated_duration: 120,
+          category: :security
+        },
+        %{
+          slug: "m-topic",
+          title: "Middle Topic",
+          difficulty: :intermediate,
+          estimated_duration: 60,
+          category: :ai
+        }
       ]
 
       topics = Enum.map(topic_configs, fn config -> {:module_name, config} end)
@@ -511,6 +552,7 @@ defmodule PrismaticAcademy.TopicComprehensiveTest do
       assert is_map(interconnections)
 
       required_keys = [:labs, :glossary, :related_topics, :prerequisites]
+
       for key <- required_keys do
         assert Map.has_key?(interconnections, key)
         assert is_list(interconnections[key])
@@ -634,13 +676,17 @@ defmodule PrismaticAcademy.TopicComprehensiveTest do
       ]
 
       for interconnections <- configs_with_interconnections do
-        config = Map.merge(%{
-          slug: "test",
-          title: "Test",
-          description: "Test",
-          category: :osint,
-          difficulty: :beginner
-        }, interconnections)
+        config =
+          Map.merge(
+            %{
+              slug: "test",
+              title: "Test",
+              description: "Test",
+              category: :osint,
+              difficulty: :beginner
+            },
+            interconnections
+          )
 
         # Should handle gracefully (validation focuses on core required fields)
         result = Topic.validate_config(config)
@@ -691,9 +737,10 @@ defmodule PrismaticAcademy.TopicComprehensiveTest do
       }
 
       # Should complete quickly even with long content
-      {time_microseconds, result} = :timer.tc(fn ->
-        Topic.matches_search?(long_config, "description")
-      end)
+      {time_microseconds, result} =
+        :timer.tc(fn ->
+          Topic.matches_search?(long_config, "description")
+        end)
 
       assert result == true
       # Should complete in under 10ms
@@ -703,21 +750,25 @@ defmodule PrismaticAcademy.TopicComprehensiveTest do
     @tag :performance
     test "sort_topics scales with topic count" do
       # Create many topics for sorting test
-      many_topics = for i <- 1..1000 do
-        config = %{
-          slug: "topic-#{i}",
-          title: "Topic #{:rand.uniform(1000)}",  # Random titles for sorting
-          difficulty: Enum.random([:beginner, :intermediate, :advanced]),
-          estimated_duration: :rand.uniform(180),
-          category: Enum.random([:osint, :security, :ai])
-        }
-        {:module_name, config}
-      end
+      many_topics =
+        for i <- 1..1000 do
+          config = %{
+            slug: "topic-#{i}",
+            # Random titles for sorting
+            title: "Topic #{:rand.uniform(1000)}",
+            difficulty: Enum.random([:beginner, :intermediate, :advanced]),
+            estimated_duration: :rand.uniform(180),
+            category: Enum.random([:osint, :security, :ai])
+          }
+
+          {:module_name, config}
+        end
 
       # Sorting should complete quickly
-      {time_microseconds, _result} = :timer.tc(fn ->
-        Topic.sort_topics(many_topics, :title, :asc)
-      end)
+      {time_microseconds, _result} =
+        :timer.tc(fn ->
+          Topic.sort_topics(many_topics, :title, :asc)
+        end)
 
       # Should complete in under 50ms for 1000 topics
       assert time_microseconds < 50_000

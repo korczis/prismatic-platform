@@ -43,9 +43,17 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
       config = SocialMediaOSINT.get_config()
 
       required_keys = [
-        :slug, :title, :description, :category, :difficulty,
-        :estimated_duration, :lab_type, :interconnections,
-        :content_sections, :learning_objectives, :evidence_types,
+        :slug,
+        :title,
+        :description,
+        :category,
+        :difficulty,
+        :estimated_duration,
+        :lab_type,
+        :interconnections,
+        :content_sections,
+        :learning_objectives,
+        :evidence_types,
         :success_criteria
       ]
 
@@ -62,6 +70,7 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
 
       # Check required interconnection types
       required_types = [:labs, :glossary, :related_topics, :prerequisites]
+
       for type <- required_types do
         assert Map.has_key?(interconnections, type)
         assert is_list(interconnections[type])
@@ -83,7 +92,8 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
       # Each objective should be a meaningful string
       for objective <- objectives do
         assert is_binary(objective)
-        assert String.length(objective) > 10  # Should be descriptive
+        # Should be descriptive
+        assert String.length(objective) > 10
         # Should start with action verb
         assert Regex.match?(~r/^(Master|Learn|Develop|Understand|Practice|Build)/i, objective)
       end
@@ -135,7 +145,8 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
         assert Map.has_key?(section_data, :content)
         assert is_binary(section_data.title)
         assert is_binary(section_data.content)
-        assert String.length(section_data.content) > 100  # Substantial content
+        # Substantial content
+        assert String.length(section_data.content) > 100
       end
     end
 
@@ -184,12 +195,18 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
         assert word_count >= 200, "Section #{section_key} has only #{word_count} words"
 
         # Should have proper markdown structure
-        assert String.contains?(content_text, "##"), "Section #{section_key} lacks proper heading structure"
+        assert String.contains?(content_text, "##"),
+               "Section #{section_key} lacks proper heading structure"
 
         # Should not have placeholder text
-        refute String.contains?(String.downcase(content_text), "todo"), "Section #{section_key} contains TODO"
-        refute String.contains?(String.downcase(content_text), "placeholder"), "Section #{section_key} contains placeholder"
-        refute String.contains?(String.downcase(content_text), "lorem ipsum"), "Section #{section_key} contains lorem ipsum"
+        refute String.contains?(String.downcase(content_text), "todo"),
+               "Section #{section_key} contains TODO"
+
+        refute String.contains?(String.downcase(content_text), "placeholder"),
+               "Section #{section_key} contains placeholder"
+
+        refute String.contains?(String.downcase(content_text), "lorem ipsum"),
+               "Section #{section_key} contains lorem ipsum"
       end
     end
 
@@ -199,27 +216,37 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
 
       # Should contain relevant OSINT terminology
       osint_terms = [
-        "intelligence", "osint", "reconnaissance", "investigation",
-        "correlation", "analysis", "privacy", "ethical"
+        "intelligence",
+        "osint",
+        "reconnaissance",
+        "investigation",
+        "correlation",
+        "analysis",
+        "privacy",
+        "ethical"
       ]
 
-      found_terms = Enum.filter(osint_terms, fn term ->
-        String.contains?(String.downcase(all_content), term)
-      end)
+      found_terms =
+        Enum.filter(osint_terms, fn term ->
+          String.contains?(String.downcase(all_content), term)
+        end)
 
-      assert length(found_terms) >= 5, "Content should demonstrate OSINT expertise with relevant terminology"
+      assert length(found_terms) >= 5,
+             "Content should demonstrate OSINT expertise with relevant terminology"
     end
 
     test "content includes practical examples" do
       content = SocialMediaOSINT.get_content()
 
       # Should have examples or case studies
-      has_examples = Enum.any?(content, fn {_key, section} ->
-        content_lower = String.downcase(section.content)
-        String.contains?(content_lower, "example") or
-        String.contains?(content_lower, "case study") or
-        String.contains?(content_lower, "scenario")
-      end)
+      has_examples =
+        Enum.any?(content, fn {_key, section} ->
+          content_lower = String.downcase(section.content)
+
+          String.contains?(content_lower, "example") or
+            String.contains?(content_lower, "case study") or
+            String.contains?(content_lower, "scenario")
+        end)
 
       assert has_examples, "Content should include practical examples"
     end
@@ -236,7 +263,15 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
         assert is_map(exercise)
 
         # Required fields
-        required_fields = [:id, :title, :description, :type, :estimated_duration, :success_criteria]
+        required_fields = [
+          :id,
+          :title,
+          :description,
+          :type,
+          :estimated_duration,
+          :success_criteria
+        ]
+
         for field <- required_fields do
           assert Map.has_key?(exercise, field), "Exercise missing field: #{field}"
         end
@@ -281,9 +316,12 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
           assert is_atom(key) or is_binary(key)
 
           case value do
-            value when is_boolean(value) -> true  # Boolean criteria are fine
-            value when is_integer(value) and value > 0 -> true  # Count criteria
-            value when is_float(value) and value >= 0.0 and value <= 1.0 -> true  # Percentage criteria
+            # Boolean criteria are fine
+            value when is_boolean(value) -> true
+            # Count criteria
+            value when is_integer(value) and value > 0 -> true
+            # Percentage criteria
+            value when is_float(value) and value >= 0.0 and value <= 1.0 -> true
             _ -> flunk("Invalid success criterion: #{key} = #{inspect(value)}")
           end
         end
@@ -299,7 +337,9 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
       max_duration = Enum.max(durations)
 
       assert min_duration >= 5, "Shortest exercise should be at least 5 minutes"
-      assert max_duration <= 60, "Longest exercise should not exceed 60 minutes for intermediate topic"
+
+      assert max_duration <= 60,
+             "Longest exercise should not exceed 60 minutes for intermediate topic"
 
       # Should have variety in exercise types
       types = Enum.map(exercises, & &1.type) |> Enum.uniq()
@@ -315,18 +355,21 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
 
       # Exercises should address the learning objectives
       # Check for key terms from objectives in exercise descriptions
-      objective_terms = objectives
+      objective_terms =
+        objectives
         |> Enum.join(" ")
         |> String.downcase()
         |> String.split()
-        |> Enum.filter(fn word -> String.length(word) > 5 end)  # Focus on meaningful terms
+        # Focus on meaningful terms
+        |> Enum.filter(fn word -> String.length(word) > 5 end)
         |> Enum.uniq()
 
       exercise_text = String.downcase(exercise_descriptions)
 
-      matching_terms = Enum.filter(objective_terms, fn term ->
-        String.contains?(exercise_text, term)
-      end)
+      matching_terms =
+        Enum.filter(objective_terms, fn term ->
+          String.contains?(exercise_text, term)
+        end)
 
       assert length(matching_terms) >= 3, "Exercises should address key learning objective terms"
     end
@@ -392,7 +435,8 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
       components = SocialMediaOSINT.get_interactive_components()
 
       # Should have diverse component types for different learning modalities
-      component_types = components
+      component_types =
+        components
         |> Map.values()
         |> Enum.map(& &1.type)
         |> Enum.uniq()
@@ -403,12 +447,13 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
       component_names = Map.keys(components) |> Enum.map(&Atom.to_string/1)
 
       # Should have components related to OSINT activities
-      osint_related = Enum.filter(component_names, fn name ->
-        String.contains?(name, "platform") or
-        String.contains?(name, "analysis") or
-        String.contains?(name, "timeline") or
-        String.contains?(name, "ethical")
-      end)
+      osint_related =
+        Enum.filter(component_names, fn name ->
+          String.contains?(name, "platform") or
+            String.contains?(name, "analysis") or
+            String.contains?(name, "timeline") or
+            String.contains?(name, "ethical")
+        end)
 
       assert length(osint_related) >= 2, "Should have OSINT-specific interactive components"
     end
@@ -426,6 +471,7 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
 
         # Required fields
         required_fields = [:id, :title, :type]
+
         for field <- required_fields do
           assert Map.has_key?(assessment, field), "Assessment missing field: #{field}"
         end
@@ -438,7 +484,14 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
 
     test "assessment types are appropriate for topic" do
       assessments = SocialMediaOSINT.get_assessments()
-      valid_types = ["practical_scenario", "case_study_analysis", "portfolio", "peer_review", "presentation"]
+
+      valid_types = [
+        "practical_scenario",
+        "case_study_analysis",
+        "portfolio",
+        "peer_review",
+        "presentation"
+      ]
 
       for assessment <- assessments do
         assert assessment.type in valid_types, "Invalid assessment type: #{assessment.type}"
@@ -474,11 +527,14 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
       assessments = SocialMediaOSINT.get_assessments()
 
       # At least one assessment should evaluate ethical compliance
-      has_ethics_assessment = Enum.any?(assessments, fn assessment ->
-        title_lower = String.downcase(assessment.title)
-        String.contains?(title_lower, "ethical") or
-        (Map.has_key?(assessment, :evaluation) and Map.has_key?(assessment.evaluation, :ethical_compliance))
-      end)
+      has_ethics_assessment =
+        Enum.any?(assessments, fn assessment ->
+          title_lower = String.downcase(assessment.title)
+
+          String.contains?(title_lower, "ethical") or
+            (Map.has_key?(assessment, :evaluation) and
+               Map.has_key?(assessment.evaluation, :ethical_compliance))
+        end)
 
       assert has_ethics_assessment, "Should include assessment of ethical OSINT practices"
     end
@@ -524,7 +580,8 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
       topic_duration = config.estimated_duration
 
       # Exercises should not exceed topic duration significantly
-      assert total_exercise_time <= topic_duration * 2, "Exercise time should be reasonable relative to topic duration"
+      assert total_exercise_time <= topic_duration * 2,
+             "Exercise time should be reasonable relative to topic duration"
     end
 
     test "evidence types are covered by exercises and assessments" do
@@ -535,26 +592,32 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
       evidence_types = config.evidence_types
 
       # Check that exercises and assessments cover the evidence types
-      exercise_success_criteria = exercises
-        |> Enum.flat_map(& Map.keys(&1.success_criteria))
+      exercise_success_criteria =
+        exercises
+        |> Enum.flat_map(&Map.keys(&1.success_criteria))
         |> Enum.map(&Atom.to_string/1)
 
-      assessment_evaluation_criteria = assessments
+      assessment_evaluation_criteria =
+        assessments
         |> Enum.filter(&Map.has_key?(&1, :evaluation))
-        |> Enum.flat_map(& Map.keys(&1.evaluation))
+        |> Enum.flat_map(&Map.keys(&1.evaluation))
         |> Enum.map(&Atom.to_string/1)
 
       all_criteria = (exercise_success_criteria ++ assessment_evaluation_criteria) |> Enum.uniq()
 
       # Most evidence types should be covered by some criterion
-      covered_evidence = Enum.filter(evidence_types, fn evidence_type ->
-        Enum.any?(all_criteria, fn criterion ->
-          String.contains?(criterion, evidence_type) or String.contains?(evidence_type, criterion)
+      covered_evidence =
+        Enum.filter(evidence_types, fn evidence_type ->
+          Enum.any?(all_criteria, fn criterion ->
+            String.contains?(criterion, evidence_type) or
+              String.contains?(evidence_type, criterion)
+          end)
         end)
-      end)
 
       coverage_ratio = length(covered_evidence) / length(evidence_types)
-      assert coverage_ratio >= 0.5, "At least half of evidence types should be covered by exercises/assessments"
+
+      assert coverage_ratio >= 0.5,
+             "At least half of evidence types should be covered by exercises/assessments"
     end
 
     test "learning progression is coherent" do
@@ -576,7 +639,9 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
       # Exercise types should progress from simple to complex
       exercise_types = Enum.map(exercises, & &1.type)
       assert "hands_on" in exercise_types, "Should include hands-on exercises"
-      assert "synthesis" in exercise_types or "analytical" in exercise_types, "Should include higher-order thinking exercises"
+
+      assert "synthesis" in exercise_types or "analytical" in exercise_types,
+             "Should include higher-order thinking exercises"
     end
 
     test "topic satisfies intermediate difficulty requirements" do
@@ -585,21 +650,24 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
       exercises = SocialMediaOSINT.get_exercises()
 
       # Intermediate topics should have substantial content
-      total_content_length = content
+      total_content_length =
+        content
         |> Map.values()
-        |> Enum.map(& String.length(&1.content))
+        |> Enum.map(&String.length(&1.content))
         |> Enum.sum()
 
       assert total_content_length >= 5000, "Intermediate topic should have substantial content"
 
       # Should have multiple learning objectives
-      assert length(config.learning_objectives) >= 4, "Intermediate topic should have multiple learning objectives"
+      assert length(config.learning_objectives) >= 4,
+             "Intermediate topic should have multiple learning objectives"
 
       # Should have variety in exercises
       assert length(exercises) >= 3, "Intermediate topic should have multiple exercises"
 
       # Should have prerequisites
-      assert length(config.interconnections.prerequisites) > 0, "Intermediate topic should have prerequisites"
+      assert length(config.interconnections.prerequisites) > 0,
+             "Intermediate topic should have prerequisites"
     end
   end
 
@@ -611,6 +679,7 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
 
       # Configuration string fields
       string_fields = [:slug, :title, :description, :lab_type]
+
       for field <- string_fields do
         value = Map.get(config, field)
         assert is_binary(value)
@@ -654,6 +723,7 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
 
       # Check list fields in configuration
       list_fields = [:content_sections, :learning_objectives, :evidence_types]
+
       for field <- list_fields do
         list_value = Map.get(config, field, [])
         assert is_list(list_value)
@@ -667,6 +737,7 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
       # Check interconnection lists
       for {_type, items} <- config.interconnections do
         assert is_list(items)
+
         for item <- items do
           assert is_binary(item)
           assert String.length(item) > 0
@@ -703,18 +774,26 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
         ethical_content = content.ethical_framework.content
 
         # Should mention key RESPECT principles
-        respect_principles = ["responsibility", "ethical", "source protection", "proportionality", "compliance", "transparency"]
+        respect_principles = [
+          "responsibility",
+          "ethical",
+          "source protection",
+          "proportionality",
+          "compliance",
+          "transparency"
+        ]
 
-        mentioned_principles = Enum.filter(respect_principles, fn principle ->
-          String.contains?(String.downcase(ethical_content), String.downcase(principle))
-        end)
+        mentioned_principles =
+          Enum.filter(respect_principles, fn principle ->
+            String.contains?(String.downcase(ethical_content), String.downcase(principle))
+          end)
 
         assert length(mentioned_principles) >= 4, "Should cover most RESPECT framework principles"
 
         # Should include red lines/boundaries
         assert String.contains?(String.downcase(ethical_content), "never") or
-               String.contains?(String.downcase(ethical_content), "red line") or
-               String.contains?(String.downcase(ethical_content), "boundary"),
+                 String.contains?(String.downcase(ethical_content), "red line") or
+                 String.contains?(String.downcase(ethical_content), "boundary"),
                "Should include clear ethical boundaries"
       end
     end

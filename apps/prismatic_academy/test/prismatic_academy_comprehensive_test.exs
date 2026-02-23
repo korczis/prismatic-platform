@@ -130,8 +130,10 @@ defmodule PrismaticAcademyComprehensiveTest do
     end
 
     property "pagination parameters are validated" do
-      check all page <- positive_integer(),
-                per_page <- integer(1..50) do
+      check all(
+              page <- positive_integer(),
+              per_page <- integer(1..50)
+            ) do
         pagination = %{page: page, per_page: per_page}
         assert {:ok, result} = PrismaticAcademy.list_cases_filtered(%{}, pagination)
 
@@ -171,7 +173,7 @@ defmodule PrismaticAcademyComprehensiveTest do
     end
 
     property "search always returns valid topic list" do
-      check all query <- string(:alphanumeric, min_length: 0, max_length: 50) do
+      check all(query <- string(:alphanumeric, min_length: 0, max_length: 50)) do
         assert {:ok, topics} = PrismaticAcademy.search_cases(query)
         assert is_list(topics)
       end
@@ -261,7 +263,8 @@ defmodule PrismaticAcademyComprehensiveTest do
     test "returns related topics with default limit" do
       assert {:ok, related} = PrismaticAcademy.get_related_topics("osint-signal-synthesis")
       assert is_list(related)
-      assert length(related) <= 5  # Default limit
+      # Default limit
+      assert length(related) <= 5
     end
 
     test "respects custom limit" do
@@ -275,10 +278,11 @@ defmodule PrismaticAcademyComprehensiveTest do
     end
 
     property "limit parameter is respected" do
-      check all limit <- integer(1..10) do
+      check all(limit <- integer(1..10)) do
         case PrismaticAcademy.get_related_topics("osint-signal-synthesis", limit) do
           {:ok, related} -> assert length(related) <= limit
-          {:error, _} -> true  # Topic might not exist in test environment
+          # Topic might not exist in test environment
+          {:error, _} -> true
         end
       end
     end
@@ -299,6 +303,7 @@ defmodule PrismaticAcademyComprehensiveTest do
       {:ok, case_data} = PrismaticAcademy.get_case(@valid_case_slug)
 
       required_fields = [:slug, :title, :description, :difficulty, :estimated_duration, :lab_type]
+
       for field <- required_fields do
         assert Map.has_key?(case_data, field)
       end
@@ -309,10 +314,12 @@ defmodule PrismaticAcademyComprehensiveTest do
     end
 
     property "invalid slugs return not_found" do
-      check all slug <- string(:alphanumeric, min_length: 1, max_length: 100) do
+      check all(slug <- string(:alphanumeric, min_length: 1, max_length: 100)) do
         case PrismaticAcademy.get_case(slug) do
-          {:ok, _} -> true  # Valid case found
-          {:error, :not_found} -> true  # Expected for most random strings
+          # Valid case found
+          {:ok, _} -> true
+          # Expected for most random strings
+          {:error, :not_found} -> true
           other -> flunk("Unexpected response: #{inspect(other)}")
         end
       end
@@ -342,6 +349,7 @@ defmodule PrismaticAcademyComprehensiveTest do
       case PrismaticAcademy.get_case_progress(@valid_user_id, @valid_case_slug) do
         {:ok, progress} ->
           assert is_map(progress)
+
         {:error, :not_found} ->
           # User hasn't started this case yet - valid response
           true
@@ -349,7 +357,8 @@ defmodule PrismaticAcademyComprehensiveTest do
     end
 
     test "returns error for invalid case" do
-      assert {:error, :not_found} = PrismaticAcademy.get_case_progress(@valid_user_id, @invalid_case_slug)
+      assert {:error, :not_found} =
+               PrismaticAcademy.get_case_progress(@valid_user_id, @invalid_case_slug)
     end
 
     test "handles empty parameters" do
@@ -359,7 +368,8 @@ defmodule PrismaticAcademyComprehensiveTest do
 
   describe "start_case_session/2" do
     test "creates session for valid user and case" do
-      assert {:ok, session} = PrismaticAcademy.start_case_session(@valid_user_id, @valid_case_slug)
+      assert {:ok, session} =
+               PrismaticAcademy.start_case_session(@valid_user_id, @valid_case_slug)
 
       assert Map.has_key?(session, :session_id)
       assert Map.has_key?(session, :labs_session_id)
@@ -373,7 +383,8 @@ defmodule PrismaticAcademyComprehensiveTest do
     end
 
     test "returns error for invalid case" do
-      assert {:error, _reason} = PrismaticAcademy.start_case_session(@valid_user_id, @invalid_case_slug)
+      assert {:error, _reason} =
+               PrismaticAcademy.start_case_session(@valid_user_id, @invalid_case_slug)
     end
 
     test "handles empty parameters" do
@@ -383,14 +394,18 @@ defmodule PrismaticAcademyComprehensiveTest do
     end
 
     property "valid inputs always create sessions or return errors" do
-      check all user_id <- string(:alphanumeric, min_length: 1, max_length: 50),
-                case_slug <- string(:alphanumeric, min_length: 1, max_length: 50) do
+      check all(
+              user_id <- string(:alphanumeric, min_length: 1, max_length: 50),
+              case_slug <- string(:alphanumeric, min_length: 1, max_length: 50)
+            ) do
         case PrismaticAcademy.start_case_session(user_id, case_slug) do
           {:ok, session} ->
             assert is_map(session)
             assert Map.has_key?(session, :session_id)
+
           {:error, _reason} ->
-            true  # Expected for invalid cases
+            # Expected for invalid cases
+            true
         end
       end
     end
@@ -408,7 +423,8 @@ defmodule PrismaticAcademyComprehensiveTest do
 
   describe "record_evidence/2" do
     test "returns error for nonexistent session" do
-      assert {:error, :not_found} = PrismaticAcademy.record_evidence("nonexistent", @valid_evidence)
+      assert {:error, :not_found} =
+               PrismaticAcademy.record_evidence("nonexistent", @valid_evidence)
     end
 
     test "validates evidence data structure" do
@@ -424,13 +440,14 @@ defmodule PrismaticAcademyComprehensiveTest do
     end
 
     property "evidence data must be a map" do
-      check all evidence <- term() do
+      check all(evidence <- term()) do
         result = PrismaticAcademy.record_evidence("session-id", evidence)
 
         case evidence do
           evidence when is_map(evidence) ->
             # Should return not_found (session doesn't exist) or ok
             assert match?({:error, :not_found}, result) or match?({:ok, _}, result)
+
           _ ->
             # Non-map evidence should be rejected
             assert match?({:error, _}, result)
@@ -441,7 +458,8 @@ defmodule PrismaticAcademyComprehensiveTest do
 
   describe "complete_session/2" do
     test "returns error for nonexistent session" do
-      assert {:error, :not_found} = PrismaticAcademy.complete_session("nonexistent", @valid_completion)
+      assert {:error, :not_found} =
+               PrismaticAcademy.complete_session("nonexistent", @valid_completion)
     end
 
     test "validates completion data structure" do
@@ -451,12 +469,13 @@ defmodule PrismaticAcademyComprehensiveTest do
     end
 
     property "completion data must be a map" do
-      check all completion <- term() do
+      check all(completion <- term()) do
         result = PrismaticAcademy.complete_session("session-id", completion)
 
         case completion do
           completion when is_map(completion) ->
             assert match?({:error, :not_found}, result) or match?({:ok, _}, result)
+
           _ ->
             assert match?({:error, _}, result)
         end
@@ -477,8 +496,10 @@ defmodule PrismaticAcademyComprehensiveTest do
       for {_key, value} <- analytics do
         case value do
           value when is_number(value) -> assert value >= 0
-          value when is_map(value) -> true  # Nested analytics are okay
-          _ -> true  # Other types are acceptable
+          # Nested analytics are okay
+          value when is_map(value) -> true
+          # Other types are acceptable
+          _ -> true
         end
       end
     end
@@ -553,6 +574,7 @@ defmodule PrismaticAcademyComprehensiveTest do
         {:ok, exercise} ->
           assert is_map(exercise)
           assert Map.has_key?(exercise, :title)
+
         {:error, :not_found} ->
           # Exercise might not exist in current test environment
           true
@@ -577,7 +599,7 @@ defmodule PrismaticAcademyComprehensiveTest do
     end
 
     property "points are always non-negative integers" do
-      check all case_slug <- string(:alphanumeric, min_length: 1, max_length: 50) do
+      check all(case_slug <- string(:alphanumeric, min_length: 1, max_length: 50)) do
         {:ok, points} = PrismaticAcademy.total_points(case_slug)
         assert is_integer(points)
         assert points >= 0
@@ -640,12 +662,13 @@ defmodule PrismaticAcademyComprehensiveTest do
     end
 
     property "progress must be a map" do
-      check all progress <- term() do
+      check all(progress <- term()) do
         result = PrismaticAcademy.check_badge_eligibility(@valid_user_id, progress)
 
         case progress do
           progress when is_map(progress) ->
             assert match?({:ok, _}, result)
+
           _ ->
             assert match?({:error, _} | {:ok, []}, result)
         end
@@ -671,7 +694,12 @@ defmodule PrismaticAcademyComprehensiveTest do
             {:ok, _result} ->
               # 3. Complete session
               completion = %{final_confidence: 0.85}
-              assert match?({:ok, _} | {:error, _}, PrismaticAcademy.complete_session(session.session_id, completion))
+
+              assert match?(
+                       {:ok, _} | {:error, _},
+                       PrismaticAcademy.complete_session(session.session_id, completion)
+                     )
+
             {:error, _} ->
               # Session system might not be fully running in test
               true

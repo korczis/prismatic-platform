@@ -15,7 +15,8 @@ defmodule PrismaticAcademy.MixProject do
       # Test configuration following NO MERCY doctrine
       test_coverage: [
         tool: ExCoveralls,
-        minimum_coverage: 95,  # NO MERCY: 95% minimum coverage
+        # NO MERCY: 95% minimum coverage
+        minimum_coverage: 95,
         output: "cover",
         html_output: "cover",
         export: "none"
@@ -33,7 +34,8 @@ defmodule PrismaticAcademy.MixProject do
       ],
       # Property-based testing configuration
       stream_data: [
-        max_runs: 1000,  # Comprehensive property testing
+        # Comprehensive property testing
+        max_runs: 1000,
         max_shrinking_steps: 2000
       ]
     ]
@@ -93,8 +95,10 @@ defmodule PrismaticAcademy.MixProject do
       {:benchee, "~> 1.3", only: [:dev, :test]},
 
       # Test utilities
-      {:mox, "~> 1.1", only: :test},  # Only for external service mocking when absolutely necessary
-      {:bypass, "~> 2.1", only: :test}  # Only for HTTP service mocking when testing integrations
+      # Only for external service mocking when absolutely necessary
+      {:mox, "~> 1.1", only: :test},
+      # Only for HTTP service mocking when testing integrations
+      {:bypass, "~> 2.1", only: :test}
     ]
   end
 
@@ -108,7 +112,9 @@ defmodule PrismaticAcademy.MixProject do
 
       # Comprehensive test suites
       "test.comprehensive": ["test --warnings-as-errors --cover --include comprehensive"],
-      "test.property": ["test --warnings-as-errors --include property --exclude integration --exclude performance"],
+      "test.property": [
+        "test --warnings-as-errors --include property --exclude integration --exclude performance"
+      ],
       "test.performance": ["test --warnings-as-errors --include performance"],
       "test.integration": ["test --warnings-as-errors --include integration"],
 

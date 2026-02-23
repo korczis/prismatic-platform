@@ -46,20 +46,21 @@ defmodule PrismaticAcademy.LabsIntegrationTest do
 
     test "Academy evidence recording integrates with Labs execution", %{session_id: session_id} do
       # Create test evidence that would come from Labs execution
-      labs_evidence = build_evidence(%{
-        "type" => "whois_analysis",
-        "findings" => %{
-          "domain" => "test-domain.example",
-          "registrar" => "Test Registrar",
-          "creation_date" => "2023-01-15",
-          "labs_execution_id" => "labs_exec_#{:rand.uniform(1000)}"
-        },
-        "metadata" => %{
-          "source" => "labs_execution",
-          "execution_type" => "whois_query",
-          "automated" => true
-        }
-      })
+      labs_evidence =
+        build_evidence(%{
+          "type" => "whois_analysis",
+          "findings" => %{
+            "domain" => "test-domain.example",
+            "registrar" => "Test Registrar",
+            "creation_date" => "2023-01-15",
+            "labs_execution_id" => "labs_exec_#{:rand.uniform(1000)}"
+          },
+          "metadata" => %{
+            "source" => "labs_execution",
+            "execution_type" => "whois_query",
+            "automated" => true
+          }
+        })
 
       # Record evidence in Academy
       {:ok, evidence_result} = PrismaticAcademy.record_evidence(session_id, labs_evidence)
@@ -80,10 +81,11 @@ defmodule PrismaticAcademy.LabsIntegrationTest do
       {:ok, _} = PrismaticAcademy.record_evidence(session_id, evidence)
 
       # Complete the Academy session
-      completion_data = build_completion(%{
-        evidence_count: 1,
-        final_confidence: 0.85
-      })
+      completion_data =
+        build_completion(%{
+          evidence_count: 1,
+          final_confidence: 0.85
+        })
 
       {:ok, completion_result} = PrismaticAcademy.complete_session(session_id, completion_data)
 
@@ -123,15 +125,17 @@ defmodule PrismaticAcademy.LabsIntegrationTest do
       user_id = "blackboard_user"
 
       # Create a test case configuration for blackboard
-      test_case = build_case_config(%{
-        slug: "test-blackboard-case",
-        lab_type: "blackboard",
-        category: :security
-      })
+      test_case =
+        build_case_config(%{
+          slug: "test-blackboard-case",
+          lab_type: "blackboard",
+          category: :security
+        })
 
       # Would normally register this case, but for testing we simulate it
       # Start session with blackboard case
-      {:ok, session_info} = PrismaticAcademy.start_case_session(user_id, "security-assessment-partial-data")
+      {:ok, session_info} =
+        PrismaticAcademy.start_case_session(user_id, "security-assessment-partial-data")
 
       {:ok, case_config} = PrismaticAcademy.get_case("security-assessment-partial-data")
 
@@ -160,19 +164,20 @@ defmodule PrismaticAcademy.LabsIntegrationTest do
             assert session_data.execution_context.lab_type == "lean4"
 
             # Test formal proof evidence
-            proof_evidence = build_evidence(%{
-              "type" => "formal_proof",
-              "findings" => %{
-                "theorem" => "quality_velocity_tradeoff",
-                "proof_status" => "verified",
-                "proof_steps" => 15,
-                "verification_time_ms" => 250
-              },
-              "metadata" => %{
-                "proof_system" => "lean4",
-                "automated" => false
-              }
-            })
+            proof_evidence =
+              build_evidence(%{
+                "type" => "formal_proof",
+                "findings" => %{
+                  "theorem" => "quality_velocity_tradeoff",
+                  "proof_status" => "verified",
+                  "proof_steps" => 15,
+                  "verification_time_ms" => 250
+                },
+                "metadata" => %{
+                  "proof_system" => "lean4",
+                  "automated" => false
+                }
+              })
 
             {:ok, _} = PrismaticAcademy.record_evidence(session_info.session_id, proof_evidence)
           end
@@ -210,19 +215,21 @@ defmodule PrismaticAcademy.LabsIntegrationTest do
 
     test "handles Labs timeout gracefully", %{session_id: session_id} do
       # Create evidence that simulates Labs execution timeout
-      timeout_evidence = build_evidence(%{
-        "type" => "timeout_simulation",
-        "confidence" => 0.0,  # Low confidence due to timeout
-        "findings" => %{
-          "error" => "execution_timeout",
-          "timeout_duration_ms" => 30000,
-          "partial_results" => %{"status" => "incomplete"}
-        },
-        "metadata" => %{
-          "error_type" => "timeout",
-          "recovery_attempted" => true
-        }
-      })
+      timeout_evidence =
+        build_evidence(%{
+          "type" => "timeout_simulation",
+          # Low confidence due to timeout
+          "confidence" => 0.0,
+          "findings" => %{
+            "error" => "execution_timeout",
+            "timeout_duration_ms" => 30000,
+            "partial_results" => %{"status" => "incomplete"}
+          },
+          "metadata" => %{
+            "error_type" => "timeout",
+            "recovery_attempted" => true
+          }
+        })
 
       # Academy should handle timeout evidence gracefully
       {:ok, result} = PrismaticAcademy.record_evidence(session_id, timeout_evidence)
@@ -237,9 +244,10 @@ defmodule PrismaticAcademy.LabsIntegrationTest do
       user_id = "performance_integration_user"
 
       # Measure session creation time with Labs integration
-      {result, execution_time} = measure_execution_time(fn ->
-        PrismaticAcademy.start_case_session(user_id, "osint-signal-synthesis")
-      end)
+      {result, execution_time} =
+        measure_execution_time(fn ->
+          PrismaticAcademy.start_case_session(user_id, "osint-signal-synthesis")
+        end)
 
       assert match?({:ok, _}, result)
 
@@ -251,28 +259,31 @@ defmodule PrismaticAcademy.LabsIntegrationTest do
 
     test "Evidence recording with Labs context remains performant", %{session_id: session_id} do
       # Create Labs-style evidence
-      labs_evidence = build_evidence(%{
-        "type" => "labs_execution_result",
-        "findings" => %{
-          "execution_id" => "labs_exec_#{:rand.uniform(10000)}",
-          "execution_time_ms" => 1500,
-          "output_size_bytes" => 2048,
-          "success" => true
-        },
-        "metadata" => %{
-          "labs_context" => %{
-            "session_id" => "labs_session_123",
-            "execution_type" => "command_execution",
-            "environment" => "isolated_container"
+      labs_evidence =
+        build_evidence(%{
+          "type" => "labs_execution_result",
+          "findings" => %{
+            "execution_id" => "labs_exec_#{:rand.uniform(10000)}",
+            "execution_time_ms" => 1500,
+            "output_size_bytes" => 2048,
+            "success" => true
+          },
+          "metadata" => %{
+            "labs_context" => %{
+              "session_id" => "labs_session_123",
+              "execution_type" => "command_execution",
+              "environment" => "isolated_container"
+            }
           }
-        }
-      })
+        })
 
-      {result, execution_time} = measure_execution_time(fn ->
-        PrismaticAcademy.record_evidence(session_id, labs_evidence)
-      end)
+      {result, execution_time} =
+        measure_execution_time(fn ->
+          PrismaticAcademy.record_evidence(session_id, labs_evidence)
+        end)
 
       assert match?({:ok, _}, result)
+
       assert execution_time < 1000,
              "Labs evidence recording took #{execution_time}ms, should be < 1000ms"
     end

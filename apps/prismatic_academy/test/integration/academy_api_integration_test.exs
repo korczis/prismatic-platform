@@ -42,9 +42,10 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
       endpoints = assert_api_response(response, 200)
 
       # Should have discovered Academy endpoints
-      academy_endpoints = Enum.filter(endpoints["data"] || [], fn endpoint ->
-        endpoint["app"] == "academy" or endpoint["app"] == "prismatic_academy"
-      end)
+      academy_endpoints =
+        Enum.filter(endpoints["data"] || [], fn endpoint ->
+          endpoint["app"] == "academy" or endpoint["app"] == "prismatic_academy"
+        end)
 
       assert length(academy_endpoints) > 0, "No Academy endpoints discovered"
 
@@ -74,9 +75,10 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
       response = api_request(:get, "endpoints")
       endpoints = assert_api_response(response, 200)
 
-      academy_endpoints = Enum.filter(endpoints["data"] || [], fn endpoint ->
-        endpoint["app"] in ["academy", "prismatic_academy"]
-      end)
+      academy_endpoints =
+        Enum.filter(endpoints["data"] || [], fn endpoint ->
+          endpoint["app"] in ["academy", "prismatic_academy"]
+        end)
 
       # Verify HTTP method inference
       expected_methods = %{
@@ -113,9 +115,11 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
 
       # Check for Academy paths
       paths = Map.keys(spec["paths"])
-      academy_paths = Enum.filter(paths, fn path ->
-        String.contains?(path, "academy") or String.contains?(path, "prismatic_academy")
-      end)
+
+      academy_paths =
+        Enum.filter(paths, fn path ->
+          String.contains?(path, "academy") or String.contains?(path, "prismatic_academy")
+        end)
 
       assert length(academy_paths) > 0, "No Academy paths in OpenAPI spec"
 
@@ -126,9 +130,11 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
 
         # Should have at least one HTTP method
         methods = Map.keys(path_spec)
-        http_methods = Enum.filter(methods, fn method ->
-          method in ["get", "post", "put", "delete", "patch"]
-        end)
+
+        http_methods =
+          Enum.filter(methods, fn method ->
+            method in ["get", "post", "put", "delete", "patch"]
+          end)
 
         assert length(http_methods) > 0, "No HTTP methods defined for #{path}"
       end
@@ -227,8 +233,9 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
       for result <- results do
         title_or_description = "#{result["title"]} #{result["description"] || ""}"
         # Search should return relevant results (case-insensitive)
-        search_match = String.contains?(String.downcase(title_or_description), "osint") or
-                       String.contains?(String.downcase(title_or_description), "intelligence")
+        search_match =
+          String.contains?(String.downcase(title_or_description), "osint") or
+            String.contains?(String.downcase(title_or_description), "intelligence")
 
         # Not all results must match (depends on search algorithm)
         # Just verify structure is correct
@@ -424,10 +431,11 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
       _evidence_response = api_request(:post, "record_evidence", evidence_params)
 
       # Get detailed progress
-      progress_response = api_request(:get, "get_case_progress", %{
-        "user_id" => user.id,
-        "case_slug" => "osint-signal-synthesis"
-      })
+      progress_response =
+        api_request(:get, "get_case_progress", %{
+          "user_id" => user.id,
+          "case_slug" => "osint-signal-synthesis"
+        })
 
       if progress_response.status_code == 200 do
         progress_data = assert_api_response(progress_response, 200)
@@ -442,7 +450,9 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
       end
     end
 
-    test "GET /api/v1/academy/get_recommendations returns personalized suggestions", %{users: users} do
+    test "GET /api/v1/academy/get_recommendations returns personalized suggestions", %{
+      users: users
+    } do
       user = List.first(users)
 
       response = api_request(:get, "get_recommendations", %{"user_id" => user.id})
@@ -535,11 +545,12 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
     test "invalid JSON in request body returns 400" do
       invalid_json = "{ invalid json structure"
 
-      response = HTTPoison.post(
-        "http://localhost:4004/api/v1/academy/start_case_session",
-        invalid_json,
-        [{"Content-Type", "application/json"}, {"Authorization", "Bearer test_token"}]
-      )
+      response =
+        HTTPoison.post(
+          "http://localhost:4004/api/v1/academy/start_case_session",
+          invalid_json,
+          [{"Content-Type", "application/json"}, {"Authorization", "Bearer test_token"}]
+        )
 
       case response do
         {:ok, resp} ->
@@ -553,7 +564,8 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
 
     test "missing required parameters returns 422" do
       # Try to start session without required parameters
-      incomplete_params = %{"user_id" => "test-user"}  # Missing case_slug
+      # Missing case_slug
+      incomplete_params = %{"user_id" => "test-user"}
 
       response = api_request(:post, "start_case_session", incomplete_params)
 
@@ -567,10 +579,12 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
 
     test "unauthorized requests are rejected" do
       # Request without auth token
-      response = HTTPoison.get(
-        "http://localhost:4004/api/v1/academy/list_cases",
-        [{"Accept", "application/json"}]  # No Authorization header
-      )
+      response =
+        HTTPoison.get(
+          "http://localhost:4004/api/v1/academy/list_cases",
+          # No Authorization header
+          [{"Accept", "application/json"}]
+        )
 
       case response do
         {:ok, resp} ->
@@ -578,30 +592,34 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
           assert resp.status_code in [200, 401, 403]
 
         {:error, _} ->
-          :ok  # Connection error acceptable
+          # Connection error acceptable
+          :ok
       end
     end
 
     test "rate limiting works correctly" do
       # Make many rapid requests to test rate limiting
-      rapid_requests = for _i <- 1..20 do
-        Task.async(fn ->
-          api_request(:get, "health_check")
-        end)
-      end
+      rapid_requests =
+        for _i <- 1..20 do
+          Task.async(fn ->
+            api_request(:get, "health_check")
+          end)
+        end
 
       responses = Task.await_many(rapid_requests, 10000)
 
       # Most should succeed, but rate limiting might kick in
-      successful_responses = Enum.count(responses, fn
-        %HTTPoison.Response{status_code: 200} -> true
-        _ -> false
-      end)
+      successful_responses =
+        Enum.count(responses, fn
+          %HTTPoison.Response{status_code: 200} -> true
+          _ -> false
+        end)
 
-      rate_limited_responses = Enum.count(responses, fn
-        %HTTPoison.Response{status_code: 429} -> true
-        _ -> false
-      end)
+      rate_limited_responses =
+        Enum.count(responses, fn
+          %HTTPoison.Response{status_code: 429} -> true
+          _ -> false
+        end)
 
       # Either all succeed (no rate limiting) or some are rate limited
       assert successful_responses > 0
@@ -626,9 +644,10 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
       assert is_map(spec["paths"])
 
       # Verify Academy paths have proper schemas
-      academy_paths = Enum.filter(Map.keys(spec["paths"]), fn path ->
-        String.contains?(path, "academy")
-      end)
+      academy_paths =
+        Enum.filter(Map.keys(spec["paths"]), fn path ->
+          String.contains?(path, "academy")
+        end)
 
       for path <- academy_paths do
         path_spec = spec["paths"][path]
@@ -656,15 +675,18 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
 
       case response do
         {:ok, resp} ->
-          assert resp.status_code in [200, 404]  # 404 if Swagger UI disabled
+          # 404 if Swagger UI disabled
+          assert resp.status_code in [200, 404]
 
           if resp.status_code == 200 do
             # Should return HTML page
-            assert String.contains?(resp.body, "swagger") or String.contains?(resp.body, "OpenAPI")
+            assert String.contains?(resp.body, "swagger") or
+                     String.contains?(resp.body, "OpenAPI")
           end
 
         {:error, _} ->
-          :ok  # Connection error acceptable
+          # Connection error acceptable
+          :ok
       end
     end
   end
@@ -678,27 +700,30 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
       user = List.first(users)
 
       # Create multiple sessions concurrently
-      concurrent_session_tasks = for i <- 1..10 do
-        Task.async(fn ->
-          params = %{
-            "user_id" => "#{user.id}_concurrent_#{i}",
-            "case_slug" => "osint-signal-synthesis"
-          }
+      concurrent_session_tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            params = %{
+              "user_id" => "#{user.id}_concurrent_#{i}",
+              "case_slug" => "osint-signal-synthesis"
+            }
 
-          api_request(:post, "start_case_session", params)
-        end)
-      end
+            api_request(:post, "start_case_session", params)
+          end)
+        end
 
       responses = Task.await_many(concurrent_session_tasks, 10000)
 
       # Count successful responses
-      successful_sessions = Enum.count(responses, fn
-        %HTTPoison.Response{status_code: 200} -> true
-        _ -> false
-      end)
+      successful_sessions =
+        Enum.count(responses, fn
+          %HTTPoison.Response{status_code: 200} -> true
+          _ -> false
+        end)
 
       # Most should succeed
-      assert successful_sessions >= 7  # Allow for some failures under load
+      # Allow for some failures under load
+      assert successful_sessions >= 7
     end
 
     test "handles concurrent evidence recording", %{users: users} do
@@ -717,27 +742,30 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
         session_id = session_data["session_id"]
 
         # Record evidence concurrently
-        concurrent_evidence_tasks = for i <- 1..15 do
-          Task.async(fn ->
-            params = %{
-              "session_id" => session_id,
-              "evidence_data" => %{
-                "type" => "concurrent_api_evidence_#{i}",
-                "confidence" => 0.5 + (i / 30),  # Varying confidence
-                "metadata" => %{"sequence" => i}
+        concurrent_evidence_tasks =
+          for i <- 1..15 do
+            Task.async(fn ->
+              params = %{
+                "session_id" => session_id,
+                "evidence_data" => %{
+                  "type" => "concurrent_api_evidence_#{i}",
+                  # Varying confidence
+                  "confidence" => 0.5 + i / 30,
+                  "metadata" => %{"sequence" => i}
+                }
               }
-            }
 
-            api_request(:post, "record_evidence", params)
-          end)
-        end
+              api_request(:post, "record_evidence", params)
+            end)
+          end
 
         responses = Task.await_many(concurrent_evidence_tasks, 10000)
 
-        successful_evidence = Enum.count(responses, fn
-          %HTTPoison.Response{status_code: 200} -> true
-          _ -> false
-        end)
+        successful_evidence =
+          Enum.count(responses, fn
+            %HTTPoison.Response{status_code: 200} -> true
+            _ -> false
+          end)
 
         # Most evidence recordings should succeed
         assert successful_evidence >= 10
@@ -746,17 +774,18 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
 
     test "API performance under load" do
       # Test API response time under concurrent load
-      load_tasks = for _i <- 1..30 do
-        Task.async(fn ->
-          start_time = System.monotonic_time(:microsecond)
-          response = api_request(:get, "list_cases")
-          end_time = System.monotonic_time(:microsecond)
+      load_tasks =
+        for _i <- 1..30 do
+          Task.async(fn ->
+            start_time = System.monotonic_time(:microsecond)
+            response = api_request(:get, "list_cases")
+            end_time = System.monotonic_time(:microsecond)
 
-          duration_ms = (end_time - start_time) / 1000
+            duration_ms = (end_time - start_time) / 1000
 
-          {response.status_code, duration_ms}
-        end)
-      end
+            {response.status_code, duration_ms}
+          end)
+        end
 
       results = Task.await_many(load_tasks, 15000)
 
@@ -780,7 +809,11 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
 
   defp api_server_running? do
     try do
-      response = HTTPoison.get("http://localhost:4004/api/v1/health", [], timeout: 1000, recv_timeout: 1000)
+      response =
+        HTTPoison.get("http://localhost:4004/api/v1/health", [],
+          timeout: 1000,
+          recv_timeout: 1000
+        )
 
       case response do
         {:ok, %HTTPoison.Response{status_code: 200}} -> true
