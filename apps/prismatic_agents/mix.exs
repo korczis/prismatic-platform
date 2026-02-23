@@ -55,7 +55,7 @@ defmodule PrismaticAgents.MixProject do
       {:phoenix_pubsub, "~> 2.1"},
       {:nimble_options, "~> 1.0"},
       # Horde for distributed ecosystem
-      {:horde, "~> 0.9.0"},
+      {:horde, "~> 0.10"},
       {:libcluster, "~> 3.3"},
       {:ex_doc, "~> 0.31", only: :dev, runtime: false},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
