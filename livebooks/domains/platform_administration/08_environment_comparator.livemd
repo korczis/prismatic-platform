@@ -1,0 +1,59 @@
+# Environment Comparator
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: Platform Administration | **Difficulty**: Advanced
+**Use Case**: Compare configuration and state across dev/staging/prod environments | **Estimated Time**: 25-30 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+```elixir
+compare = Kino.Control.button("Compare Environments")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+diff_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Environment Configuration Differences",
+  "width" => 600, "height" => 250,
+  "mark" => %{"type" => "bar"},
+  "encoding" => %{
+    "x" => %{"field" => "category", "type" => "nominal"},
+    "y" => %{"field" => "diffs", "type" => "quantitative"},
+    "color" => %{"field" => "severity", "type" => "nominal", "scale" => %{"domain" => ["critical", "warning", "info"], "range" => ["#EF4444", "#F59E0B", "#3B82F6"]}}
+  }
+})
+
+Kino.Layout.grid([[compare], [status], [diff_chart], [results_frame]], columns: 1)
+```
+
+```elixir
+Kino.listen(compare, fn _event ->
+  diffs = [
+    %{config: "database_pool_size", dev: "10", staging: "15", prod: "20", category: "Database", severity: "info"},
+    %{config: "log_level", dev: "debug", staging: "info", prod: "warning", category: "Logging", severity: "info"},
+    %{config: "cache_ttl", dev: "60", staging: "300", prod: "600", category: "Performance", severity: "info"},
+    %{config: "rate_limit", dev: "1000", staging: "500", prod: "100", category: "Security", severity: "warning"},
+    %{config: "ssl_enabled", dev: "false", staging: "true", prod: "true", category: "Security", severity: "critical"},
+    %{config: "max_upload_mb", dev: "100", staging: "50", prod: "25", category: "Limits", severity: "info"},
+    %{config: "session_timeout", dev: "86400", staging: "3600", prod: "1800", category: "Security", severity: "warning"}
+  ]
+
+  by_cat = diffs |> Enum.group_by(& &1.category) |> Enum.flat_map(fn {cat, items} ->
+    items |> Enum.frequencies_by(& &1.severity) |> Enum.map(fn {sev, count} -> %{category: cat, severity: sev, diffs: count} end)
+  end)
+  Enum.each(by_cat, &Kino.VegaLite.push(diff_chart, &1))
+
+  critical = Enum.count(diffs, & &1.severity == "critical")
+  Kino.Frame.render(status, Kino.Markdown.new("**#{length(diffs)} config differences** | #{critical} critical | dev ↔ staging ↔ prod"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new(diffs, name: "Environment Diff"))
+end)
+:ok
+```
+
+## Related Resources
+- [Configuration Editor](03_configuration_editor.livemd) | **Glossary**: Environment, Configuration Drift, Parity, Infrastructure
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)
