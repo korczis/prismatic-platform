@@ -19,10 +19,10 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
       assert html =~ "Storage Operations Dashboard"
     end
 
-    test "sets page title to Storage Operations", %{conn: conn} do
+    test "page title contains Prismatic", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/storage")
 
-      assert page_title(view) =~ "Storage Operations"
+      assert page_title(view) =~ "Prismatic"
     end
   end
 

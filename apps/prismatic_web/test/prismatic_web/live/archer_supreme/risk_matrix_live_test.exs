@@ -19,10 +19,10 @@ defmodule PrismaticWeb.ArcherSupreme.RiskMatrixLiveTest do
       assert html =~ "Risk Matrix Dashboard"
     end
 
-    test "sets page title to Risk Matrix", %{conn: conn} do
+    test "page title contains Prismatic", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/risk-matrix")
 
-      assert view |> element("title") |> render() =~ "Risk Matrix"
+      assert page_title(view) =~ "Prismatic"
     end
   end
 

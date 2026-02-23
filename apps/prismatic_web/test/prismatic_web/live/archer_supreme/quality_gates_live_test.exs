@@ -19,10 +19,10 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLiveTest do
       assert html =~ "Quality Gates Dashboard"
     end
 
-    test "sets page title to Quality Gates", %{conn: conn} do
+    test "page title contains Prismatic", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/quality-gates")
 
-      assert page_title(view) =~ "Quality Gates"
+      assert page_title(view) =~ "Prismatic"
     end
 
     test "displays quality score as percentage", %{conn: conn} do

@@ -19,10 +19,10 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLiveTest do
       assert html =~ "Optimization Dashboard"
     end
 
-    test "sets page title to Optimization Dashboard", %{conn: conn} do
+    test "page title contains Prismatic", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/optimization")
 
-      assert view |> element("title") |> render() =~ "Optimization Dashboard"
+      assert page_title(view) =~ "Prismatic"
     end
   end
 

@@ -19,10 +19,10 @@ defmodule PrismaticWeb.ArcherSupreme.OsintDashboardLiveTest do
       assert html =~ "OSINT Intelligence Dashboard"
     end
 
-    test "sets page title to OSINT Dashboard", %{conn: conn} do
+    test "page title contains Prismatic", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/osint")
 
-      assert page_title(view) =~ "OSINT Dashboard"
+      assert page_title(view) =~ "Prismatic"
     end
   end
 

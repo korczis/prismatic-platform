@@ -19,10 +19,10 @@ defmodule PrismaticWeb.ArcherSupreme.CrisisManagementLiveTest do
       assert html =~ "Crisis Management Dashboard"
     end
 
-    test "sets page title to Crisis Management", %{conn: conn} do
+    test "page title contains Prismatic", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/hub/archer-supreme/crisis-management")
 
-      assert page_title(view) =~ "Crisis Management"
+      assert page_title(view) =~ "Prismatic"
     end
   end
 

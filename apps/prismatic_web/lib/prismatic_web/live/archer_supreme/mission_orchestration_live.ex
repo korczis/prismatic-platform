@@ -693,6 +693,8 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
       :in_progress -> "bg-blue-50 border-blue-200"
       :pending -> "bg-white/[0.03] border-white/5"
       :failed -> "bg-red-50 border-red-200"
+      :initializing -> "bg-yellow-50 border-yellow-200"
+      _ -> "bg-white/[0.03] border-white/5"
     end
   end
 
@@ -702,6 +704,8 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
       :in_progress -> "bg-blue-100 text-blue-800"
       :pending -> "bg-gray-100 text-gray-200"
       :failed -> "bg-red-100 text-red-800"
+      :initializing -> "bg-yellow-100 text-yellow-800"
+      _ -> "bg-gray-100 text-gray-200"
     end
   end
 

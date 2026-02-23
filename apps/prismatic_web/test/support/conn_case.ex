@@ -40,6 +40,11 @@ defmodule PrismaticWeb.ConnCase do
       end
     end
 
+    # Clear rate limit ETS table to prevent 429 responses in tests
+    if :ets.whereis(:rate_limit_table) != :undefined do
+      :ets.delete_all_objects(:rate_limit_table)
+    end
+
     {:ok, conn: Phoenix.ConnTest.build_conn()}
   end
 
