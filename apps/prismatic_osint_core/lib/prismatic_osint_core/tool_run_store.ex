@@ -85,11 +85,22 @@ defmodule PrismaticOsintCore.ToolRunStore do
   end
 
   @doc """
-  Get run history for a tool (alias for list_runs).
+  Get run history for a tool, optionally filtered by user_id.
+
+  When called with a string user_id, filters runs for that user.
+  When called with an integer, uses it as a limit (alias for list_runs).
   """
-  @spec get_history(String.t(), pos_integer()) :: {:ok, [tool_run()]}
-  def get_history(tool_slug, limit \\ 20) do
+  @spec get_history(String.t(), String.t() | pos_integer()) :: {:ok, [tool_run()]}
+  def get_history(tool_slug, user_id) when is_binary(user_id) do
+    GenServer.call(__MODULE__, {:get_history, tool_slug, user_id})
+  end
+
+  def get_history(tool_slug, limit) when is_integer(limit) do
     list_runs(tool_slug, limit)
+  end
+
+  def get_history(tool_slug, _) do
+    list_runs(tool_slug)
   end
 
   @doc """
@@ -174,6 +185,18 @@ defmodule PrismaticOsintCore.ToolRunStore do
       |> Enum.filter(fn run -> run.tool_slug == tool_slug end)
       |> Enum.sort_by(fn run -> run.started_at end, {:desc, DateTime})
       |> Enum.take(limit)
+
+    {:reply, {:ok, runs}, state}
+  end
+
+  @impl true
+  def handle_call({:get_history, tool_slug, user_id}, _from, state) do
+    runs =
+      @runs_table
+      |> :ets.tab2list()
+      |> Enum.map(fn {_id, run} -> run end)
+      |> Enum.filter(fn run -> run.tool_slug == tool_slug and run.user_id == user_id end)
+      |> Enum.sort_by(fn run -> run.started_at end, {:desc, DateTime})
 
     {:reply, {:ok, runs}, state}
   end

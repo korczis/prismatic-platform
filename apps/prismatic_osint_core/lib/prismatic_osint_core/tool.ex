@@ -82,7 +82,7 @@ defmodule PrismaticOsintCore.Tool do
 
       @doc false
       def execute_tool(query, opts \\ []) do
-        PrismaticOsintCore.Tool.default_execute(__MODULE__, query, opts)
+        PrismaticOsintCore.Tool.default_execute(__MODULE__, query, %{}, opts)
       end
 
       defoverridable execute_tool: 2
@@ -141,10 +141,10 @@ defmodule PrismaticOsintCore.Tool do
   @doc """
   Default execution dispatcher.
 
-  Routes to `search/2` for Source-style adapters or `init/1` + `run/2` for Provider-style.
+  Routes to `search/2` for Source-style adapters or `init/1` + `run/3` for Provider-style.
   """
-  @spec default_execute(module(), String.t(), keyword()) :: {:ok, term()} | {:error, term()}
-  def default_execute(module, query, opts) do
+  @spec default_execute(module(), String.t(), map(), keyword()) :: {:ok, term()} | {:error, term()}
+  def default_execute(module, query, params, opts) do
     config = module.get_tool_config()
 
     case Map.get(config, :api_style, :search) do
@@ -156,10 +156,13 @@ defmodule PrismaticOsintCore.Tool do
         end
 
       :provider ->
-        with {:ok, state} <- module.init(opts),
-             {:ok, findings} <- module.run(query, state) do
+        with {:ok, client} <- module.init(opts),
+             {:ok, findings} <- module.run(client, query, params) do
           {:ok, findings}
         end
+
+      unknown ->
+        raise RuntimeError, "Unknown api_style: #{inspect(unknown)} for module #{inspect(module)}"
     end
   end
 

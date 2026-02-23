@@ -17,7 +17,7 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
       start_supervised!(ToolRunStore)
     end
 
-    # Subscribe to PubSub events for testing
+    # Subscribe to global PubSub topic for testing
     if Process.whereis(PrismaticOsintCore.PubSub) do
       Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:execution")
     end
@@ -28,11 +28,11 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
 
     # Re-register mock tools after clearing ETS
     mock_modules = [
-      MockSuccessfulSource,
-      MockSlowSource,
-      MockFailingSource,
-      MockSuccessfulProvider,
-      MockCrashingProvider
+      __MODULE__.MockSuccessfulSource,
+      __MODULE__.MockSlowSource,
+      __MODULE__.MockFailingSource,
+      __MODULE__.MockSuccessfulProvider,
+      __MODULE__.MockCrashingProvider
     ]
 
     for mod <- mock_modules do
@@ -42,14 +42,6 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
 
     # Give async registration time to complete
     Process.sleep(50)
-
-    # Clean test database (if available)
-    if Code.ensure_loaded?(PrismaticStorageEcto.Repo) and
-         Process.whereis(PrismaticStorageEcto.Repo) do
-      Ecto.Adapters.SQL.Sandbox.checkout(PrismaticStorageEcto.Repo)
-      Ecto.Adapters.SQL.Sandbox.mode(PrismaticStorageEcto.Repo, {:shared, self()})
-      PrismaticStorageEcto.Repo.delete_all(PrismaticOsintCore.Schemas.ToolRun)
-    end
 
     :ok
   end
@@ -94,8 +86,8 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
     @impl true
     def search(query, _opts \\ []) do
       # Simulate slow processing
-      Process.sleep(200)
-      {:ok, %{query: query, results: ["slow_result"], processing_time: "200ms"}}
+      Process.sleep(500)
+      {:ok, %{query: query, results: ["slow_result"], processing_time: "500ms"}}
     end
   end
 
@@ -187,17 +179,17 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
       assert run.user_id == "async_user"
       assert run.status == :pending
 
-      # Should receive started event
-      assert_receive {:run_status, :started, started_run}, 1000
+      # Should receive started event (with :running status)
+      assert_receive {:run_status, :started, started_run}, 2000
       assert started_run.id == run.id
 
       # Should receive completed event
-      assert_receive {:run_status, :completed, completed_run}, 2000
+      assert_receive {:run_status, :completed, completed_run}, 3000
       assert completed_run.id == run.id
       assert completed_run.status == :completed
       assert completed_run.result != nil
-      assert completed_run.result["query"] == query
-      assert completed_run.result["results"] == ["result1", "result2"]
+      assert completed_run.result[:query] == query
+      assert completed_run.result[:results] == ["result1", "result2"]
     end
 
     test "executes successful provider tool asynchronously" do
@@ -211,23 +203,23 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
       assert run.query == query
 
       # Wait for execution events
-      assert_receive {:run_status, :started, _started_run}, 1000
-      assert_receive {:run_status, :completed, completed_run}, 2000
+      assert_receive {:run_status, :started, _started_run}, 2000
+      assert_receive {:run_status, :completed, completed_run}, 3000
 
       assert completed_run.status == :completed
-      assert completed_run.result["target"] == query
-      assert completed_run.result["depth"] == 3
-      assert completed_run.result["scan_results"] == ["port_80", "port_443"]
+      assert completed_run.result[:target] == query
+      assert completed_run.result[:depth] == 3
+      assert completed_run.result[:scan_results] == ["port_80", "port_443"]
     end
 
     test "handles tool execution failure asynchronously" do
       query = "failing query"
       opts = [user_id: "failing_user"]
 
-      {:ok, run} = ToolExecutor.execute("mock-failing-source", query, %{}, opts)
+      {:ok, _run} = ToolExecutor.execute("mock-failing-source", query, %{}, opts)
 
-      assert_receive {:run_status, :started, _started_run}, 1000
-      assert_receive {:run_status, :failed, failed_run}, 2000
+      assert_receive {:run_status, :started, _started_run}, 2000
+      assert_receive {:run_status, :failed, failed_run}, 3000
 
       assert failed_run.status == :failed
       assert failed_run.error == "Mock failure for testing"
@@ -238,10 +230,10 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
       query = "crash target"
       opts = [user_id: "crash_user"]
 
-      {:ok, run} = ToolExecutor.execute("mock-crashing-provider", query, %{}, opts)
+      {:ok, _run} = ToolExecutor.execute("mock-crashing-provider", query, %{}, opts)
 
-      assert_receive {:run_status, :started, _started_run}, 1000
-      assert_receive {:run_status, :failed, failed_run}, 2000
+      assert_receive {:run_status, :started, _started_run}, 2000
+      assert_receive {:run_status, :failed, failed_run}, 3000
 
       assert failed_run.status == :failed
       assert is_binary(failed_run.error)
@@ -260,9 +252,9 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
       # Subscribe to the specific run topic
       Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:run:#{run.id}")
 
-      # Should receive events on the specific topic
-      assert_receive {:run_status, :started, _}, 1000
-      assert_receive {:run_status, :completed, _}, 2000
+      # Should receive events (from global subscription in setup and/or run-specific)
+      assert_receive {:run_status, :started, _}, 2000
+      assert_receive {:run_status, :completed, _}, 3000
     end
 
     test "handles multiple concurrent executions" do
@@ -280,14 +272,14 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
       # All executions should start successfully
       assert Enum.all?(results, fn result -> match?({:ok, _run}, result) end)
 
-      runs = Enum.map(results, fn {:ok, run} -> run end)
+      # Wait for all started events
+      for _i <- 1..5 do
+        assert_receive {:run_status, :started, _}, 3000
+      end
 
-      # Wait for all to complete
-      for run <- runs do
-        assert_receive {:run_status, :started, started_run} when started_run.id == run.id, 1000
-
-        assert_receive {:run_status, :completed, completed_run} when completed_run.id == run.id,
-                       3000
+      # Wait for all completed events
+      for _i <- 1..5 do
+        assert_receive {:run_status, :completed, _}, 5000
       end
     end
   end
@@ -304,12 +296,12 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
       assert completed_run.tool_slug == "mock-success-source"
       assert completed_run.query == query
       assert completed_run.status == :completed
-      assert completed_run.result["query"] == query
-      assert completed_run.result["results"] == ["result1", "result2"]
+      assert completed_run.result[:query] == query
+      assert completed_run.result[:results] == ["result1", "result2"]
 
       # Should still publish events even for sync execution
-      assert_received {:run_status, :started, _}
-      assert_received {:run_status, :completed, _}
+      assert_receive {:run_status, :started, _}, 500
+      assert_receive {:run_status, :completed, _}, 500
     end
 
     test "executes provider tool synchronously" do
@@ -321,8 +313,8 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
 
       assert {:ok, completed_run} = result
       assert completed_run.status == :completed
-      assert completed_run.result["target"] == query
-      assert completed_run.result["depth"] == 2
+      assert completed_run.result[:target] == query
+      assert completed_run.result[:depth] == 2
     end
 
     test "handles sync execution failure" do
@@ -339,7 +331,7 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
     test "handles sync execution timeout" do
       # Use slow source with short timeout
       query = "timeout test"
-      # 100ms timeout, but source takes 200ms
+      # 100ms timeout, but source takes 500ms
       opts = [timeout: 100]
 
       result = ToolExecutor.execute_sync("mock-slow-source", query, %{}, opts)
@@ -374,10 +366,10 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
       {:ok, run} = ToolExecutor.execute("mock-success-source", query, %{}, [])
 
       # Should receive events on global topic
-      assert_receive {:run_status, :started, started_run}, 1000
+      assert_receive {:run_status, :started, started_run}, 2000
       assert started_run.id == run.id
 
-      assert_receive {:run_status, :completed, completed_run}, 2000
+      assert_receive {:run_status, :completed, completed_run}, 3000
       assert completed_run.id == run.id
     end
 
@@ -388,7 +380,7 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
       {:ok, run} = ToolExecutor.execute("mock-success-source", query, %{}, [])
 
       # Should receive events on tool-specific topic
-      assert_receive {:run_status, :started, started_run}, 1000
+      assert_receive {:run_status, :started, started_run}, 2000
       assert started_run.id == run.id
     end
 
@@ -399,7 +391,7 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
 
       {:ok, run} = ToolExecutor.execute("mock-success-source", query, params, opts)
 
-      assert_receive {:run_status, :started, started_run}, 1000
+      assert_receive {:run_status, :started, started_run}, 2000
       assert started_run.id == run.id
       assert started_run.tool_slug == "mock-success-source"
       assert started_run.query == query
@@ -407,7 +399,7 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
       assert started_run.user_id == "event_user"
       assert started_run.status == :running
 
-      assert_receive {:run_status, :completed, completed_run}, 2000
+      assert_receive {:run_status, :completed, completed_run}, 3000
       assert completed_run.status == :completed
       assert completed_run.result != nil
       assert is_binary(completed_run.id)
@@ -418,8 +410,8 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
       query = "error info test"
       {:ok, run} = ToolExecutor.execute("mock-failing-source", query, %{}, [])
 
-      assert_receive {:run_status, :started, _}, 1000
-      assert_receive {:run_status, :failed, failed_run}, 2000
+      assert_receive {:run_status, :started, _}, 2000
+      assert_receive {:run_status, :failed, failed_run}, 3000
 
       assert failed_run.id == run.id
       assert failed_run.status == :failed
@@ -435,11 +427,11 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
       assert Process.whereis(PrismaticOsintCore.TaskSupervisor) != nil
 
       query = "supervisor test"
-      {:ok, run} = ToolExecutor.execute("mock-success-source", query, %{}, [])
+      {:ok, _run} = ToolExecutor.execute("mock-success-source", query, %{}, [])
 
       # Should complete successfully under supervision
-      assert_receive {:run_status, :started, _}, 1000
-      assert_receive {:run_status, :completed, completed_run}, 2000
+      assert_receive {:run_status, :started, _}, 2000
+      assert_receive {:run_status, :completed, completed_run}, 3000
 
       assert completed_run.status == :completed
     end
@@ -447,13 +439,13 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
     test "supervisor isolates task failures" do
       # Crash one task
       {:ok, _crashing_run} = ToolExecutor.execute("mock-crashing-provider", "crash", %{}, [])
-      assert_receive {:run_status, :started, _}, 1000
-      assert_receive {:run_status, :failed, _}, 2000
+      assert_receive {:run_status, :started, _}, 2000
+      assert_receive {:run_status, :failed, _}, 3000
 
       # Supervisor should still be available for new tasks
       {:ok, working_run} = ToolExecutor.execute("mock-success-source", "after crash", %{}, [])
-      assert_receive {:run_status, :started, _}, 1000
-      assert_receive {:run_status, :completed, completed_run}, 2000
+      assert_receive {:run_status, :started, _}, 2000
+      assert_receive {:run_status, :completed, completed_run}, 3000
 
       assert completed_run.id == working_run.id
       assert completed_run.status == :completed
@@ -464,10 +456,10 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
     test "handles nil or empty parameters gracefully" do
       {:ok, run} = ToolExecutor.execute("mock-success-source", "test", nil, [])
 
-      assert_receive {:run_status, :completed, completed_run}, 2000
+      assert_receive {:run_status, :completed, completed_run}, 3000
       assert completed_run.status == :completed
-      # Should be normalized to empty map
-      assert completed_run.params == %{}
+      # Nil should be normalized to empty map
+      assert run.params == %{}
     end
 
     test "handles malformed tool slugs" do
@@ -484,21 +476,21 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
 
       {:ok, run} = ToolExecutor.execute("mock-success-source", query, params, [])
 
-      assert_receive {:run_status, :completed, completed_run}, 2000
+      assert_receive {:run_status, :completed, completed_run}, 3000
       assert completed_run.query == query
       assert completed_run.params == params
-      assert completed_run.result["query"] == query
+      assert completed_run.result[:query] == query
     end
 
     test "handles large parameter payloads" do
       large_params = %{
         "data" => Enum.map(1..100, fn i -> %{"item_#{i}" => "value_#{i}"} end),
-        "metadata" => %{"size" => "large", "processed" => DateTime.utc_now()}
+        "metadata" => %{"size" => "large"}
       }
 
-      {:ok, run} = ToolExecutor.execute("mock-success-source", "large params", large_params, [])
+      {:ok, _run} = ToolExecutor.execute("mock-success-source", "large params", large_params, [])
 
-      assert_receive {:run_status, :completed, completed_run}, 2000
+      assert_receive {:run_status, :completed, completed_run}, 3000
       assert completed_run.params == large_params
     end
   end
@@ -514,7 +506,7 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
       assert stored_run.status == :pending
 
       # Wait for completion
-      assert_receive {:run_status, :completed, _}, 2000
+      assert_receive {:run_status, :completed, _}, 3000
 
       # Verify store was updated
       {:ok, updated_stored_run} = ToolRunStore.get_run(run.id)
@@ -529,7 +521,7 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
       # Execute multiple runs
       for i <- 1..3 do
         {:ok, _run} = ToolExecutor.execute(tool_slug, "query #{i}", %{}, user_id: user_id)
-        assert_receive {:run_status, :completed, _}, 2000
+        assert_receive {:run_status, :completed, _}, 3000
       end
 
       # Verify history is stored

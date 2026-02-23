@@ -8,15 +8,22 @@ defmodule PrismaticOsintCore.ToolExecutor do
   ## Features
 
   - **Async Execution**: Non-blocking tool runs via Task.Supervisor
-  - **PubSub Streaming**: Real-time progress events to subscribers
+  - **Sync Execution**: Blocking execution with timeout support for API calls
+  - **PubSub Streaming**: Real-time progress events to multiple topics
   - **Run Tracking**: Automatic ToolRunStore integration
   - **Error Handling**: Graceful failure with structured error reporting
 
   ## PubSub Topics
 
-  Subscribe to `"osint:run:{run_id}"` for execution events:
+  Events are broadcast to three topics simultaneously:
 
-  - `{:run_status, :started, run}` - Execution started
+  - `"osint:run:{run_id}"` - Run-specific topic for tracking individual executions
+  - `"osint:execution"` - Global topic for monitoring all executions
+  - `"osint:tool:{tool_slug}"` - Tool-specific topic for per-tool monitoring
+
+  Event formats:
+
+  - `{:run_status, :started, run}` - Execution started (status: :running)
   - `{:run_status, :completed, run}` - Execution completed with results
   - `{:run_status, :failed, run}` - Execution failed with error
 
@@ -39,14 +46,14 @@ defmodule PrismaticOsintCore.ToolExecutor do
   Execute a tool asynchronously.
 
   Creates a run record, starts async execution, and streams
-  progress via PubSub.
+  progress via PubSub. Returns immediately with the pending run.
   """
   @spec execute(String.t(), String.t(), map(), keyword()) :: {:ok, map()} | {:error, term()}
   def execute(tool_slug, query, params \\ %{}, opts \\ []) do
-    with {:ok, {module, _config}} <- ToolRegistry.get_tool(tool_slug),
-         {:ok, run} <- ToolRunStore.create_run(tool_slug, module, query, params, opts) do
-      broadcast(run.id, {:run_status, :started, run})
+    params = normalize_params(params)
 
+    with {:ok, {module, _config}} <- resolve_tool(tool_slug),
+         {:ok, run} <- ToolRunStore.create_run(tool_slug, module, query, params, opts) do
       Task.Supervisor.start_child(@task_supervisor, fn ->
         execute_and_track(module, run, query, params)
       end)
@@ -56,14 +63,49 @@ defmodule PrismaticOsintCore.ToolExecutor do
   end
 
   @doc """
-  Execute a tool synchronously (for API calls).
+  Execute a tool synchronously with timeout support (for API calls).
+
+  Blocks until execution completes or timeout is reached.
+  Timeout defaults to 30 seconds, configurable via `timeout` opt.
   """
   @spec execute_sync(String.t(), String.t(), map(), keyword()) :: {:ok, map()} | {:error, term()}
   def execute_sync(tool_slug, query, params \\ %{}, opts \\ []) do
-    with {:ok, {module, _config}} <- ToolRegistry.get_tool(tool_slug),
+    timeout = Keyword.get(opts, :timeout, 30_000)
+    params = normalize_params(params)
+
+    with {:ok, {module, _config}} <- resolve_tool(tool_slug),
          {:ok, run} <- ToolRunStore.create_run(tool_slug, module, query, params, opts) do
-      execute_and_track(module, run, query, params)
-      ToolRunStore.get_run(run.id)
+      task =
+        Task.Supervisor.async_nolink(@task_supervisor, fn ->
+          execute_and_track(module, run, query, params)
+        end)
+
+      case Task.yield(task, timeout) || Task.shutdown(task) do
+        {:ok, _result} ->
+          ToolRunStore.get_run(run.id)
+
+        {:exit, _reason} ->
+          case ToolRunStore.get_run(run.id) do
+            {:ok, %{status: :failed}} = result ->
+              result
+
+            _ ->
+              ToolRunStore.update_run(run.id, %{
+                status: :failed,
+                error: "Task crashed unexpectedly"
+              })
+
+              ToolRunStore.get_run(run.id)
+          end
+
+        nil ->
+          ToolRunStore.update_run(run.id, %{
+            status: :failed,
+            error: "Execution timeout after #{timeout}ms"
+          })
+
+          ToolRunStore.get_run(run.id)
+      end
     end
   end
 
@@ -71,22 +113,24 @@ defmodule PrismaticOsintCore.ToolExecutor do
 
   defp execute_and_track(module, run, query, params) do
     ToolRunStore.update_run(run.id, %{status: :running})
-    broadcast(run.id, {:run_status, :running, run})
+    {:ok, running_run} = ToolRunStore.get_run(run.id)
+    broadcast(run.id, run.tool_slug, {:run_status, :started, running_run})
 
-    opts = Map.to_list(params)
+    opts = if is_map(params), do: Map.to_list(params), else: []
 
     try do
       case module.execute_tool(query, opts) do
         {:ok, result} ->
           ToolRunStore.update_run(run.id, %{status: :completed, result: result})
           {:ok, updated_run} = ToolRunStore.get_run(run.id)
-          broadcast(run.id, {:run_status, :completed, updated_run})
+          broadcast(run.id, run.tool_slug, {:run_status, :completed, updated_run})
           {:ok, updated_run}
 
         {:error, reason} ->
-          ToolRunStore.update_run(run.id, %{status: :failed, error: reason})
+          error_str = if is_binary(reason), do: reason, else: inspect(reason)
+          ToolRunStore.update_run(run.id, %{status: :failed, error: error_str})
           {:ok, updated_run} = ToolRunStore.get_run(run.id)
-          broadcast(run.id, {:run_status, :failed, updated_run})
+          broadcast(run.id, run.tool_slug, {:run_status, :failed, updated_run})
           {:error, reason}
       end
     rescue
@@ -94,15 +138,34 @@ defmodule PrismaticOsintCore.ToolExecutor do
         error_msg = Exception.message(e)
         ToolRunStore.update_run(run.id, %{status: :failed, error: error_msg})
         {:ok, updated_run} = ToolRunStore.get_run(run.id)
-        broadcast(run.id, {:run_status, :failed, updated_run})
+        broadcast(run.id, run.tool_slug, {:run_status, :failed, updated_run})
         Logger.error("Tool execution failed for #{run.tool_slug}: #{error_msg}")
         {:error, {:execution_error, error_msg}}
     end
   end
 
-  defp broadcast(run_id, message) do
+  defp broadcast(run_id, tool_slug, message) do
     Phoenix.PubSub.broadcast(@pubsub, "osint:run:#{run_id}", message)
+    Phoenix.PubSub.broadcast(@pubsub, "osint:execution", message)
+    Phoenix.PubSub.broadcast(@pubsub, "osint:tool:#{tool_slug}", message)
   rescue
     _ -> :ok
   end
+
+  defp resolve_tool(nil), do: {:error, :tool_not_found}
+  defp resolve_tool(""), do: {:error, :tool_not_found}
+
+  defp resolve_tool(slug) when is_binary(slug) do
+    case ToolRegistry.get_tool(slug) do
+      {:ok, result} -> {:ok, result}
+      {:error, :not_found} -> {:error, :tool_not_found}
+      error -> error
+    end
+  end
+
+  defp resolve_tool(_), do: {:error, :tool_not_found}
+
+  defp normalize_params(nil), do: %{}
+  defp normalize_params(params) when is_map(params), do: params
+  defp normalize_params(_), do: %{}
 end
