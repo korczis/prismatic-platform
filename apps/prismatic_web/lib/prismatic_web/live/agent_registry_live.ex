@@ -8,7 +8,6 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Flowbite.ChartContainer
   import PrismaticWeb.Components.Flowbite.ToastNotification
   import PrismaticWeb.CoreComponents
 
@@ -623,7 +622,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
         <%!-- Sort Controls --%>
         <div class="flex rounded-lg border border-white/10 overflow-hidden">
           <select
-            name="sort_field"
+            name="field"
             phx-change="sort"
             class="px-3 py-2.5 text-sm text-white bg-white/[0.03] border-0 focus:ring-indigo-500 focus:ring-0"
           >
@@ -1481,103 +1480,73 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   defp pagination_controls(assigns) do
     total_pages = get_total_pages(assigns.filtered_agents, assigns.per_page)
+    pages = get_page_numbers(assigns.page, total_pages)
 
-    assigns = assign(assigns, :total_pages, total_pages)
+    assigns =
+      assigns
+      |> assign(:total_pages, total_pages)
+      |> assign(:pages, pages)
 
     ~H"""
-    <div
-      class="bg-white/[0.03] px-4 py-3 flex items-center justify-between border-t border-white/5 sm:px-6 rounded-b-lg mt-6"
-      data-testid="pagination-controls"
-    >
-      <%= if @total_pages > 1 do %>
-        <div class="flex-1 flex justify-between sm:hidden">
-          <%= if @page > 1 do %>
+    <%= if @total_pages > 1 do %>
+      <nav class="mt-6 flex items-center justify-center gap-1" data-testid="pagination-controls">
+        <%!-- Previous --%>
+        <button
+          phx-click="paginate"
+          phx-value-page={@page - 1}
+          disabled={@page <= 1}
+          data-testid="prev-page"
+          class={[
+            "px-3 py-2 text-sm rounded-lg transition-colors",
+            if(@page <= 1,
+              do: "text-gray-700 cursor-not-allowed",
+              else: "text-gray-400 hover:text-white hover:bg-white/[0.05]"
+            )
+          ]}
+        >
+          Previous
+        </button>
+
+        <%!-- Page Numbers --%>
+        <%= for page_item <- @pages do %>
+          <%= if page_item == "..." do %>
+            <span class="px-2 py-2 text-gray-600 text-sm">...</span>
+          <% else %>
             <button
               phx-click="paginate"
-              phx-value-page={@page - 1}
-              class="relative inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5"
+              phx-value-page={page_item}
+              class={[
+                "px-3 py-2 text-sm rounded-lg transition-colors",
+                if(page_item == @page,
+                  do: "bg-indigo-500/20 text-indigo-300 font-medium",
+                  else: "text-gray-400 hover:text-white hover:bg-white/[0.05]"
+                )
+              ]}
+              {if page_item == @page, do: [{"data-current-page", page_item}], else: []}
             >
-              Previous
+              {page_item}
             </button>
           <% end %>
-          <%= if @page < @total_pages do %>
-            <button
-              phx-click="paginate"
-              phx-value-page={@page + 1}
-              class="ml-3 relative inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5"
-            >
-              Next
-            </button>
-          <% end %>
-        </div>
-        <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
-          <div>
-            <p class="text-sm text-gray-300" data-current-page={@page}>
-              Showing page <span class="font-medium">{@page}</span> of <span class="font-medium">{@total_pages}</span>
-            </p>
-          </div>
-          <div>
-            <nav
-              class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px"
-              aria-label="Pagination"
-            >
-              <%= if @page > 1 do %>
-                <button
-                  phx-click="paginate"
-                  phx-value-page={@page - 1}
-                  class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-white/10 bg-white/[0.03] text-sm font-medium text-gray-400 hover:bg-white/5"
-                  data-testid="prev-page"
-                >
-                  <.icon name="hero-chevron-left" class="h-5 w-5" />
-                </button>
-              <% end %>
+        <% end %>
 
-              <%= for page_num <- get_page_numbers(@page, @total_pages) do %>
-                <%= if page_num == "..." do %>
-                  <span class="relative inline-flex items-center px-4 py-2 border border-white/10 bg-white/[0.03] text-sm font-medium text-gray-300">
-                    ...
-                  </span>
-                <% else %>
-                  <button
-                    phx-click="paginate"
-                    phx-value-page={page_num}
-                    class={[
-                      "relative inline-flex items-center px-4 py-2 border text-sm font-medium",
-                      if(page_num == @page,
-                        do: "z-10 bg-blue-50 bg-blue-500/10 border-blue-500 text-blue-600 text-blue-300",
-                        else: "bg-white/[0.03] border-white/10 text-gray-400 hover:bg-white/5"
-                      )
-                    ]}
-                    {if page_num == @page, do: [{"data-current-page", page_num}], else: []}
-                  >
-                    {page_num}
-                  </button>
-                <% end %>
-              <% end %>
-
-              <%= if @page < @total_pages do %>
-                <button
-                  phx-click="paginate"
-                  phx-value-page={@page + 1}
-                  class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-white/10 bg-white/[0.03] text-sm font-medium text-gray-400 hover:bg-white/5"
-                  data-testid="next-page"
-                >
-                  <.icon name="hero-chevron-right" class="h-5 w-5" />
-                </button>
-              <% end %>
-            </nav>
-          </div>
-        </div>
-      <% end %>
-      <!-- Show current page info even when only 1 page -->
-      <%= if @total_pages == 1 do %>
-        <div class="flex items-center justify-center">
-          <p class="text-sm text-gray-400" data-current-page="1">
-            Showing page <span class="font-medium">1</span> of <span class="font-medium">1</span>
-          </p>
-        </div>
-      <% end %>
-    </div>
+        <%!-- Next --%>
+        <button
+          phx-click="paginate"
+          phx-value-page={@page + 1}
+          disabled={@page >= @total_pages}
+          data-testid="next-page"
+          class={[
+            "px-3 py-2 text-sm rounded-lg transition-colors",
+            if(@page >= @total_pages,
+              do: "text-gray-700 cursor-not-allowed",
+              else: "text-gray-400 hover:text-white hover:bg-white/[0.05]"
+            )
+          ]}
+        >
+          Next
+        </button>
+      </nav>
+    <% end %>
     """
   end
 
