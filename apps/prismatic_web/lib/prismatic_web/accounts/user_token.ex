@@ -17,7 +17,7 @@ defmodule PrismaticWeb.Accounts.UserToken do
   @session_validity_in_days 60
 
   @primary_key {:id, :binary_id, autogenerate: true}
-  schema "user_tokens" do
+  schema "users_tokens" do
     field(:token, :binary)
     field(:context, :string)
     field(:sent_to, :string)

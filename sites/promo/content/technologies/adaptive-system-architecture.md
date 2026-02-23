@@ -468,7 +468,7 @@ AdaptiveArchitecture.set_resource_constraints(%{
 - [Zero-Downtime Evolution System](@/technologies/zero-downtime-evolution.md) - Complementary hot-swapping capabilities
 - [Quantum-Inspired Optimization](@/technologies/quantum-inspired-optimization.md) - Core optimization algorithms
 - [OTP GenServer](@/technologies/genserver.md) - Foundation OTP primitives
-- [PrismaticSupervisor](@/technologies/prismatic-supervisor.md) - Enhanced supervision framework
+- [PrismaticSupervisor](@/technologies/supervisor.md) - Enhanced supervision framework
 
 ## Conclusion
 

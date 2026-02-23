@@ -699,7 +699,7 @@ end
 
 - [Evolution Architecture](@/architecture/evolution-architecture.md) - Complementary system evolution patterns
 - [Quantum Architecture](@/architecture/quantum-architecture.md) - Quantum-inspired optimization integration
-- [OTP Architecture](@/architecture/otp.md) - Foundation OTP supervision patterns
+- [Umbrella Apps](@/architecture/umbrella-apps.md) - Foundation OTP application patterns
 - [Supervision Tree Patterns](@/architecture/supervision-trees.md) - Core supervision design patterns
 
 ## Conclusion

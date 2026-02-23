@@ -32,8 +32,6 @@ defmodule PrismaticWeb.Plugs.Auth do
             |> assign(:guest?, true)
 
           user ->
-            user = PrismaticWeb.Repo.preload(user, role_bindings: :role)
-
             conn
             |> assign(:current_user, user)
             |> assign(:guest?, false)

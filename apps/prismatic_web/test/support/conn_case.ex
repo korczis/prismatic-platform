@@ -83,13 +83,13 @@ defmodule PrismaticWeb.ConnCase do
         password: "SecureTestPassword123!"
       })
 
-    # Create session for the user
-    {:ok, session} = PrismaticWeb.Accounts.Sessions.create_session(user)
+    # Generate session token using standard Phoenix users_tokens table
+    token = PrismaticWeb.Accounts.generate_user_session_token(user)
 
     # Set up authenticated connection with session token
     conn =
       conn
-      |> Plug.Test.init_test_session(%{user_token: session.token})
+      |> Plug.Test.init_test_session(%{user_token: token})
       |> Plug.Conn.assign(:current_user, user)
 
     %{conn: conn, user: user}

@@ -34,7 +34,6 @@ defmodule PrismaticSystem.MixProject do
 
       # Umbrella dependencies
       {:prismatic, in_umbrella: true},
-      {:prismatic_web, in_umbrella: true},
 
       # Test dependencies
       {:stream_data, "~> 1.1", only: [:test, :dev]}

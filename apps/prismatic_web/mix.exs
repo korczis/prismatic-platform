@@ -56,6 +56,7 @@ defmodule PrismaticWeb.MixProject do
       {:telemetry_ui, "~> 4.0"},
       {:gettext, "~> 0.26"},
       {:prismatic_core, in_umbrella: true},
+      {:prismatic_system, in_umbrella: true},
       {:prismatic, in_umbrella: true},
       {:prismatic_dd, in_umbrella: true},
       {:prismatic_perimeter_web, in_umbrella: true},

@@ -32,6 +32,7 @@ defmodule PrismaticWeb.Accounts.User do
           id: binary(),
           email: String.t(),
           hashed_password: String.t() | nil,
+          name: String.t() | nil,
           username: String.t() | nil,
           role: String.t(),
           tenant_id: binary() | nil,
@@ -52,7 +53,12 @@ defmodule PrismaticWeb.Accounts.User do
     field(:email, :string)
     field(:password, :string, virtual: true, redact: true)
     field(:hashed_password, :string)
+    field(:name, :string)
+    field(:role, :string, default: "user")
     field(:confirmed_at, :naive_datetime)
+    field(:confirmation_token, :string)
+    field(:reset_password_token, :string)
+    field(:reset_password_sent_at, :naive_datetime)
 
     # MFA fields from migration
     field(:mfa_enabled, :boolean, default: false)
@@ -63,7 +69,6 @@ defmodule PrismaticWeb.Accounts.User do
 
     # Virtual fields for additional data not in DB
     field(:username, :string, virtual: true)
-    field(:role, :string, virtual: true, default: "user")
     field(:tenant_id, :binary_id, virtual: true)
     field(:clearance, :string, virtual: true)
     field(:role_bindings, {:array, :map}, virtual: true, default: [])
@@ -92,7 +97,8 @@ defmodule PrismaticWeb.Accounts.User do
   @spec registration_changeset(%__MODULE__{}, map(), keyword()) :: Ecto.Changeset.t()
   def registration_changeset(user, attrs, opts \\ []) do
     user
-    |> cast(attrs, [:email, :password, :username])
+    |> cast(attrs, [:email, :password, :name, :username])
+    |> validate_required([:name])
     |> validate_email(opts)
     |> validate_password(opts)
     |> put_default_role()
@@ -147,7 +153,7 @@ defmodule PrismaticWeb.Accounts.User do
   @spec changeset(%__MODULE__{} | Ecto.Changeset.t(), map()) :: Ecto.Changeset.t()
   def changeset(user_or_changeset, attrs) do
     user_or_changeset
-    |> cast(attrs, [:email, :username, :role, :confirmed_at, :avatar_url])
+    |> cast(attrs, [:email, :name, :username, :role, :confirmed_at, :avatar_url])
     |> validate_required([:email])
     |> validate_format(:email, ~r/^[^\s]+@[^\s]+$/, message: "must have the @ sign and no spaces")
     |> validate_length(:email, max: 160)
