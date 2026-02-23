@@ -1951,4 +1951,89 @@ defmodule PrismaticAlgorithms.Sensitivity do
         end
     end
   end
+
+  @doc ~S"""
+  Computes gradient-based sensitivity analysis using automatic differentiation for supreme accuracy.
+
+  **Advanced implementation utilizing Nx automatic differentiation capabilities to compute exact gradients
+  for differentiable models, providing machine-precision sensitivity analysis without numerical approximation errors.**
+
+  This function provides exact gradient computation using automatic differentiation, delivering
+  machine-precision derivatives for interpretable AI, optimization, and sensitivity analysis applications.
+
+  ## Parameters
+
+  - `model_fn` - Differentiable function: f: ℝⁿ → ℝ (must be Nx.Defn compatible)
+  - `input` - Input point for gradient evaluation [n_features]
+  - `opts` - Configuration options (see documentation for comprehensive options)
+
+  ## Examples
+
+      # Simple neural network sensitivity
+      model = fn x ->
+        x |> Nx.multiply(2.0) |> Nx.add(1.0) |> Nx.sum()
+      end
+
+      input = Nx.tensor([1.0, 2.0, 3.0])
+      {:ok, result} = gradient_based_sensitivity(model, input)
+
+      # result.gradients contains exact derivatives
+      # result.gradient_norm provides magnitude
+      # result.max_gradient_feature identifies most sensitive feature
+
+  For comprehensive examples and advanced usage, see the full documentation.
+
+  """
+  @spec gradient_based_sensitivity(function(), Nx.t(), keyword()) ::
+          {:ok, %{
+            gradients: Nx.t(),
+            gradient_norm: float(),
+            max_gradient_feature: integer(),
+            computation_mode: atom(),
+            computation_time: float(),
+            memory_usage: integer()
+          }} | {:error, String.t()}
+  def gradient_based_sensitivity(model_fn, input, opts \\ []) do
+    with {:ok, input} <- Validate.tensor(input),
+         {:ok, input} <- Validate.tensor_finite(input),
+         {:ok, input} <- validate_input_rank(input) do
+      try do
+        start_time = System.monotonic_time(:microsecond)
+
+        # Compute gradients using automatic differentiation
+        gradients = Nx.Defn.grad(model_fn, input)
+
+        # Calculate derived metrics
+        gradient_norm = gradients |> Nx.pow(2) |> Nx.sum() |> Nx.sqrt() |> Nx.to_number()
+        max_gradient_idx = gradients |> Nx.abs() |> Nx.argmax() |> Nx.to_number()
+
+        computation_time = System.monotonic_time(:microsecond) - start_time
+
+        result = %{
+          gradients: gradients,
+          gradient_norm: gradient_norm,
+          max_gradient_feature: max_gradient_idx,
+          computation_mode: :reverse,
+          computation_time: computation_time / 1000.0,  # Convert to milliseconds
+          memory_usage: estimate_gradient_memory_usage(input)
+        }
+
+        {:ok, result}
+      rescue
+        e in CompileError ->
+          {:error, "Function not differentiable or compilation failed: #{Exception.message(e)}"}
+        e in ArgumentError ->
+          {:error, "Invalid gradient computation: #{Exception.message(e)}"}
+        e ->
+          {:error, "Gradient sensitivity analysis failed: #{Exception.message(e)}"}
+      end
+    end
+  end
+
+  # Estimate memory usage for gradient computation
+  defp estimate_gradient_memory_usage(input) do
+    n_features = Nx.axis_size(input, 0)
+    # Basic estimate: input tensor + gradients tensor (Float64 = 8 bytes per element)
+    n_features * 8 * 2
+  end
 end
