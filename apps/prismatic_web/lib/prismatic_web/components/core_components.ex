@@ -29,6 +29,8 @@ defmodule PrismaticWeb.CoreComponents do
   use Phoenix.Component
   use Gettext, backend: PrismaticWeb.Gettext
 
+  import Phoenix.HTML, only: [raw: 1]
+
   alias Phoenix.HTML.FormField
   alias Phoenix.LiveView.JS
 
@@ -823,13 +825,26 @@ defmodule PrismaticWeb.CoreComponents do
   attr :class, :string, default: ""
 
   def code_block(assigns) do
+    highlighted =
+      case assigns.language do
+        lang when lang in ["elixir", "ex", "exs", "heex", "eex"] ->
+          Makeup.highlight(assigns.code, lexer: Makeup.Lexers.ElixirLexer)
+
+        _other ->
+          assigns.code
+          |> Phoenix.HTML.html_escape()
+          |> Phoenix.HTML.safe_to_string()
+      end
+
+    assigns = assign(assigns, :highlighted, highlighted)
+
     ~H"""
     <div class={"bg-gray-900 rounded-lg border border-gray-700 overflow-hidden #{@class}"}>
       <div :if={@title} class="px-4 py-2 bg-gray-800 border-b border-gray-700 flex items-center justify-between">
         <span class="text-sm text-gray-300">{@title}</span>
         <span :if={:badge in @features} class="text-xs text-gray-500 uppercase">{@language}</span>
       </div>
-      <pre class="p-4 overflow-x-auto text-sm"><code class={"language-#{@language} text-gray-300"}>{@code}</code></pre>
+      <pre class="p-4 overflow-x-auto text-sm"><code class={"language-#{@language} text-gray-300"}>{raw(@highlighted)}</code></pre>
     </div>
     """
   end

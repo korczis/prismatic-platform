@@ -241,7 +241,7 @@ defmodule AiComplianceAudit do
         format: :pdf, language: :czech)
   """
   @spec generate_deliverables(map(), keyword()) :: {:ok, map()} | {:error, term()}
-  def generate_deliverables(audit_result, opts \\ []) do
+  def generate_deliverables(audit_result, _opts \\ []) do
     # Use the integrated reporting pipeline from Week 3
     executive_report = Map.get(audit_result, :executive_summary, "")
 

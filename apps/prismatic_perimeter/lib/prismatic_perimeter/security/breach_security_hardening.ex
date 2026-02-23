@@ -235,8 +235,8 @@ defmodule PrismaticPerimeter.Security.BreachSecurityHardening do
     bucket_key = "breach_detection:#{client_ip}"
 
     case RateLimiter.check(bucket_key, 100, 3600) do  # 100 requests per hour
-      {:ok, _} -> {:ok, :rate_limit_passed}
-      {:error, :rate_limit_exceeded} -> {:error, :rate_limit_exceeded}
+      :ok -> {:ok, :rate_limit_passed}
+      {:error, reason} -> {:error, reason}
     end
   end
 

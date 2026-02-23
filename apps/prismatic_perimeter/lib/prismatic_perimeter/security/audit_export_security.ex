@@ -143,7 +143,7 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurity do
   # GenServer Callbacks
 
   @impl true
-  def init(opts) do
+  def init(_opts) do
     state = %{
       exports: %{},
       custody_chains: %{},

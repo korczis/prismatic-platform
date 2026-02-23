@@ -22,8 +22,6 @@ defmodule AiComplianceAudit.StabilityScorer do
   - Mathematical rigor for audit defense
   """
 
-  alias PrismaticCore.Bifurcation
-  alias PrismaticAlgorithms.{Drift, Uncertainty}
   require Logger
 
   @type stability_score :: %{
@@ -429,7 +427,7 @@ defmodule AiComplianceAudit.StabilityScorer do
     }
   end
 
-  defp perform_hopf_analysis(system_params, _opts) do
+  defp perform_hopf_analysis(_system_params, _opts) do
     # Hopf bifurcation analysis for periodic behavior detection
     {:ok,
      %{
@@ -440,7 +438,7 @@ defmodule AiComplianceAudit.StabilityScorer do
      }}
   end
 
-  defp perform_saddle_node_analysis(system_params, _opts) do
+  defp perform_saddle_node_analysis(_system_params, _opts) do
     # Saddle-node bifurcation analysis for critical transitions
     {:ok,
      %{
@@ -451,7 +449,7 @@ defmodule AiComplianceAudit.StabilityScorer do
      }}
   end
 
-  defp perform_lyapunov_analysis(system_params, _opts) do
+  defp perform_lyapunov_analysis(_system_params, _opts) do
     # Lyapunov stability analysis
     {:ok,
      %{
@@ -462,7 +460,7 @@ defmodule AiComplianceAudit.StabilityScorer do
      }}
   end
 
-  defp perform_phase_space_analysis(system_params, _opts) do
+  defp perform_phase_space_analysis(_system_params, _opts) do
     # Phase space topology analysis
     {:ok,
      %{
@@ -532,7 +530,7 @@ defmodule AiComplianceAudit.StabilityScorer do
     base_recommendations ++ component_recommendations
   end
 
-  defp generate_component_specific_recommendations(component, analysis, overall_score) do
+  defp generate_component_specific_recommendations(component, _analysis, overall_score) do
     case {component, overall_score} do
       {:mathematical, score} when score < 0.7 ->
         [

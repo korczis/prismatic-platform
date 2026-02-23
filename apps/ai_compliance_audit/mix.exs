@@ -50,7 +50,7 @@ defmodule AiComplianceAudit.MixProject do
 
       # Testing
       {:ex_machina, "~> 2.8", only: [:test]},
-      {:stream_data, "~> 1.1", only: [:test]}
+      {:stream_data, "~> 1.1", only: [:test, :dev]}
     ]
   end
 end

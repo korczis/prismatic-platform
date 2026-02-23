@@ -12,7 +12,6 @@ defmodule AiComplianceAudit.ComplianceAssessors do
   and detailed compliance recommendations for enterprise clients.
   """
 
-  alias AiComplianceAudit.StabilityScorer
   require Logger
 
   @type compliance_assessment :: %{
@@ -354,7 +353,7 @@ defmodule AiComplianceAudit.ComplianceAssessors do
      }}
   end
 
-  defp classify_single_system_risk(system, analysis_results) do
+  defp classify_single_system_risk(system, _analysis_results) do
     domain = Map.get(system, :domain, :general)
     use_case = Map.get(system, :type, :general)
 

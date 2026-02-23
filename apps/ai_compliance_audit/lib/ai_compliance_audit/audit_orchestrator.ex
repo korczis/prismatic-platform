@@ -29,7 +29,6 @@ defmodule AiComplianceAudit.AuditOrchestrator do
   """
 
   alias PrismaticCore.{MonteCarlo, Schema}
-  alias PrismaticCore.Bifurcation
   alias PrismaticAlgorithms.{Calibration, Drift, Uncertainty}
 
   alias AiComplianceAudit.{
@@ -106,7 +105,7 @@ defmodule AiComplianceAudit.AuditOrchestrator do
       systems_count: length(audit_config.ai_systems)
     })
 
-    with {:ok, validation_chain} <- setup_validation_chain(audit_config, opts),
+    with {:ok, _validation_chain} <- setup_validation_chain(audit_config, opts),
          {:ok, signal_analysis} <- analyze_ai_signals(ai_data, opts),
          {:ok, calibration_assessment} <- assess_model_calibration(signal_analysis, opts),
          {:ok, drift_analysis} <- detect_model_drift(signal_analysis, opts),
@@ -170,7 +169,7 @@ defmodule AiComplianceAudit.AuditOrchestrator do
   with dependency tracking and multi-step validation coordination.
   """
   @spec setup_validation_chain(audit_config(), keyword()) :: {:ok, map()} | {:error, term()}
-  def setup_validation_chain(audit_config, opts) do
+  def setup_validation_chain(audit_config, _opts) do
     chain_config = %{
       chain_name: "AI Compliance Assessment - #{audit_config.client}",
       # Enterprise-grade consciousness
@@ -220,7 +219,7 @@ defmodule AiComplianceAudit.AuditOrchestrator do
   isotonic regression, and Expected Calibration Error analysis.
   """
   @spec assess_model_calibration(map(), keyword()) :: {:ok, map()} | {:error, term()}
-  def assess_model_calibration(signal_analysis, opts) do
+  def assess_model_calibration(signal_analysis, _opts) do
     predictions = extract_predictions(signal_analysis)
     ground_truth = extract_ground_truth(signal_analysis)
 
@@ -260,7 +259,7 @@ defmodule AiComplianceAudit.AuditOrchestrator do
   Comprehensive drift detection including PSI, KL divergence, and temporal analysis.
   """
   @spec detect_model_drift(map(), keyword()) :: {:ok, map()} | {:error, term()}
-  def detect_model_drift(signal_analysis, opts) do
+  def detect_model_drift(signal_analysis, _opts) do
     baseline_distribution = extract_baseline_distribution(signal_analysis)
     current_distribution = extract_current_distribution(signal_analysis)
 
@@ -339,7 +338,7 @@ defmodule AiComplianceAudit.AuditOrchestrator do
   with multiple distributions and advanced risk metrics.
   """
   @spec perform_risk_assessment(map(), keyword()) :: {:ok, map()} | {:error, term()}
-  def perform_risk_assessment(signal_analysis, opts) do
+  def perform_risk_assessment(signal_analysis, _opts) do
     # Define risk simulation function
     risk_simulation = fn _iteration, params ->
       # Model regulatory risk as beta distribution (regulatory compliance typically follows beta patterns)

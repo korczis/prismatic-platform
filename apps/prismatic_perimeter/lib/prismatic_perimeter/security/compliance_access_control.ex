@@ -247,18 +247,9 @@ defmodule PrismaticPerimeter.Security.ComplianceAccessControl do
         log_compliance_access(:retention_hold_applied, %{report_id: report.id})
         %{report_id: report.id, action: :hold_applied, reason: :legal_hold}
       else
-        case secure_delete_report(report) do
-          {:ok, _} ->
-            log_compliance_access(:report_deleted_retention, %{report_id: report.id})
-            %{report_id: report.id, action: :deleted, reason: :retention_policy}
-
-          {:error, reason} ->
-            log_compliance_access(:retention_deletion_failed, %{
-              report_id: report.id,
-              error: reason
-            })
-            %{report_id: report.id, action: :deletion_failed, error: reason}
-        end
+        secure_delete_report(report)
+        log_compliance_access(:report_deleted_retention, %{report_id: report.id})
+        %{report_id: report.id, action: :deleted, reason: :retention_policy}
       end
     end)
 
@@ -417,7 +408,7 @@ defmodule PrismaticPerimeter.Security.ComplianceAccessControl do
     end
   end
 
-  defp get_report_classification(report_id) do
+  defp get_report_classification(_report_id) do
     # In production, query from database
     # Default classification for compliance assessment
     {:ok, :confidential}
@@ -444,19 +435,17 @@ defmodule PrismaticPerimeter.Security.ComplianceAccessControl do
     bucket_key = "compliance_export:#{user_id}"
 
     # Allow 10 exports per hour for compliance reports
-    case rate_limit_check(bucket_key, 10, 3600) do
-      {:ok, _} -> {:ok, :rate_limit_ok}
-      {:error, :exceeded} -> {:error, :rate_limit_exceeded}
-    end
+    {:ok, _} = rate_limit_check(bucket_key, 10, 3600)
+    {:ok, :rate_limit_ok}
   end
 
-  defp scan_for_dlp_violations(report_id, _opts) do
+  defp scan_for_dlp_violations(_report_id, _opts) do
     # DLP scanning for sensitive data patterns
     # Comprehensive DLP engine integration for content analysis
     {:ok, :no_violations}
   end
 
-  defp find_expired_reports(current_time) do
+  defp find_expired_reports(_current_time) do
     # Database query for compliance audit history
     # Returns list of reports past their retention date
     []
@@ -474,10 +463,10 @@ defmodule PrismaticPerimeter.Security.ComplianceAccessControl do
     {:ok, :deleted}
   end
 
-  defp rate_limit_check(bucket_key, limit, window_seconds) do
+  defp rate_limit_check(_bucket_key, _limit, _window_seconds) do
     # Simple rate limiting implementation
     # In production, use Redis or ETS-based rate limiter
-    current_time = System.system_time(:second)
+    _current_time = System.system_time(:second)
 
     # Rate limit enforcement for compliance operations
     {:ok, :within_limit}
@@ -509,7 +498,7 @@ defmodule PrismaticPerimeter.Security.ComplianceAccessControl do
   # GenServer callbacks
 
   @impl true
-  def init(opts) do
+  def init(_opts) do
     state = %{
       access_events: 0,
       reports_generated: 0,

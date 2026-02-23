@@ -198,7 +198,7 @@ defmodule PrismaticPerimeter.Breach.Detector do
 
     with {:ok, breaches} <- lookup_breaches_secure(domain, opts),
          {:ok, dark_web} <- check_dark_web_secure(domain, opts),
-         {:ok, encrypted_data} <- encrypt_sensitive_results(breaches, dark_web) do
+         {:ok, _encrypted_data} <- encrypt_sensitive_results(breaches, dark_web) do
 
       breach_summary = summarize_breaches(breaches)
       risk_assessment = assess_risk(breaches, dark_web)
