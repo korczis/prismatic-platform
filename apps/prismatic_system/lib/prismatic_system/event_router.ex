@@ -170,6 +170,7 @@ defmodule PrismaticSystem.EventRouter do
       errors: 0,
       last_reset: System.system_time(:millisecond)
     }
+
     {:reply, :ok, %{state | stats: new_stats}}
   end
 
@@ -196,26 +197,29 @@ defmodule PrismaticSystem.EventRouter do
     stats = increment_stat(state.stats, :events_routed)
 
     # Dispatch to handlers based on event flags
-    stats = if system_event.should_stream do
-      StreamBroadcaster.broadcast(system_event)
-      increment_stat(stats, :events_streamed)
-    else
-      stats
-    end
+    stats =
+      if system_event.should_stream do
+        StreamBroadcaster.broadcast(system_event)
+        increment_stat(stats, :events_streamed)
+      else
+        stats
+      end
 
-    stats = if system_event.should_persist do
-      PersistentStore.store(system_event)
-      increment_stat(stats, :events_persisted)
-    else
-      stats
-    end
+    stats =
+      if system_event.should_persist do
+        PersistentStore.store(system_event)
+        increment_stat(stats, :events_persisted)
+      else
+        stats
+      end
 
-    stats = if system_event.should_classify do
-      CrashIntelligence.classify(system_event)
-      increment_stat(stats, :events_classified)
-    else
-      stats
-    end
+    stats =
+      if system_event.should_classify do
+        CrashIntelligence.classify(system_event)
+        increment_stat(stats, :events_classified)
+      else
+        stats
+      end
 
     %{state | stats: stats}
   end
@@ -257,13 +261,19 @@ defmodule PrismaticSystem.EventRouter do
       filters: []
     }
 
-    case :logger.add_handler(:prismatic_system_router, PrismaticSystem.LoggerHandler, handler_config) do
+    case :logger.add_handler(
+           :prismatic_system_router,
+           PrismaticSystem.LoggerHandler,
+           handler_config
+         ) do
       :ok ->
         Logger.debug("PrismaticSystem Logger handler installed")
         :ok
+
       {:error, {:already_exist, _}} ->
         Logger.debug("PrismaticSystem Logger handler already exists")
         :ok
+
       error ->
         Logger.warning("Failed to install PrismaticSystem Logger handler: #{inspect(error)}")
         error
@@ -275,8 +285,10 @@ defmodule PrismaticSystem.EventRouter do
       :ok ->
         Logger.debug("PrismaticSystem Logger handler removed")
         :ok
+
       {:error, {:not_found, _}} ->
         :ok
+
       error ->
         Logger.warning("Failed to remove PrismaticSystem Logger handler: #{inspect(error)}")
         error
@@ -316,7 +328,9 @@ defmodule PrismaticSystem.EventRouter do
       )
     end)
 
-    Logger.debug("PrismaticSystem telemetry handlers installed for #{length(telemetry_events)} events")
+    Logger.debug(
+      "PrismaticSystem telemetry handlers installed for #{length(telemetry_events)} events"
+    )
   end
 
   defp uninstall_telemetry_handlers do

@@ -9,34 +9,35 @@ defmodule PrismaticSystem.Events.SystemEvent do
 
   @type level :: :debug | :info | :warn | :error | :critical
   @type kind :: :log | :crash | :supervisor | :sasl | :telemetry | :custom
-  @type classification :: :child_start_failure | :logic_error | :network_error | :resource_exhaustion | :unknown
+  @type classification ::
+          :child_start_failure | :logic_error | :network_error | :resource_exhaustion | :unknown
 
   @type t :: %__MODULE__{
-    # Core identification
-    id: String.t(),
-    ts: integer(),
-    node: node(),
+          # Core identification
+          id: String.t(),
+          ts: integer(),
+          node: node(),
 
-    # Event categorization
-    level: level(),
-    kind: kind(),
-    classification: classification(),
+          # Event categorization
+          level: level(),
+          kind: kind(),
+          classification: classification(),
 
-    # Source information
-    source: module(),
-    pid: pid() | nil,
-    function: {atom(), integer()} | nil,
+          # Source information
+          source: module(),
+          pid: pid() | nil,
+          function: {atom(), integer()} | nil,
 
-    # Event content
-    message: String.t(),
-    reason: term(),
-    metadata: map(),
+          # Event content
+          message: String.t(),
+          reason: term(),
+          metadata: map(),
 
-    # Processing flags
-    should_stream: boolean(),
-    should_persist: boolean(),
-    should_classify: boolean()
-  }
+          # Processing flags
+          should_stream: boolean(),
+          should_persist: boolean(),
+          should_classify: boolean()
+        }
 
   @enforce_keys [:id, :ts, :level, :kind, :message]
   defstruct [
@@ -167,11 +168,12 @@ defmodule PrismaticSystem.Events.SystemEvent do
       kind: :telemetry,
       source: metadata[:module],
       message: format_telemetry_message(event_name, measurements),
-      metadata: Map.merge(metadata, %{
-        event_name: event_name,
-        measurements: measurements,
-        config: config
-      }),
+      metadata:
+        Map.merge(metadata, %{
+          event_name: event_name,
+          measurements: measurements,
+          config: config
+        }),
       should_stream: should_stream_telemetry?(event_name),
       should_persist: should_persist_telemetry?(event_name),
       should_classify: false
@@ -183,34 +185,35 @@ defmodule PrismaticSystem.Events.SystemEvent do
   """
   @spec classify(t()) :: t()
   def classify(%__MODULE__{} = event) do
-    classification = case {event.kind, event.reason, event.source} do
-      {:crash, {:shutdown, {:failed_to_start_child, _mod, _reason}}, _} ->
-        :child_start_failure
+    classification =
+      case {event.kind, event.reason, event.source} do
+        {:crash, {:shutdown, {:failed_to_start_child, _mod, _reason}}, _} ->
+          :child_start_failure
 
-      {:crash, {:badmatch, _}, _} ->
-        :logic_error
+        {:crash, {:badmatch, _}, _} ->
+          :logic_error
 
-      {:crash, {:badarg, _}, _} ->
-        :logic_error
+        {:crash, {:badarg, _}, _} ->
+          :logic_error
 
-      {:crash, {:noproc, _}, _} ->
-        :process_not_found
+        {:crash, {:noproc, _}, _} ->
+          :process_not_found
 
-      {:crash, {:timeout, _}, _} ->
-        :timeout_error
+        {:crash, {:timeout, _}, _} ->
+          :timeout_error
 
-      {:crash, {:badrpc, _}, _} ->
-        :network_error
+        {:crash, {:badrpc, _}, _} ->
+          :network_error
 
-      {:crash, {:system_limit, _}, _} ->
-        :resource_exhaustion
+        {:crash, {:system_limit, _}, _} ->
+          :resource_exhaustion
 
-      {:supervisor, reason, _} when is_tuple(reason) ->
-        :supervisor_failure
+        {:supervisor, reason, _} when is_tuple(reason) ->
+          :supervisor_failure
 
-      {_, _, _} ->
-        :unknown
-    end
+        {_, _, _} ->
+          :unknown
+      end
 
     %{event | classification: classification}
   end
@@ -250,6 +253,7 @@ defmodule PrismaticSystem.Events.SystemEvent do
   defp system_time_to_milliseconds({mega, sec, micro}) do
     (mega * 1_000_000 + sec) * 1_000 + div(micro, 1_000)
   end
+
   defp system_time_to_milliseconds(ts) when is_integer(ts), do: ts
   defp system_time_to_milliseconds(_), do: System.system_time(:millisecond)
 
@@ -272,6 +276,7 @@ defmodule PrismaticSystem.Events.SystemEvent do
   defp format_crash_message(%{initial_call: {mod, fun, arity}, reason: reason}) do
     "Process crash in #{mod}.#{fun}/#{arity}: #{inspect(reason)}"
   end
+
   defp format_crash_message(report), do: "Process crash: #{inspect(report)}"
 
   defp extract_reason_from_report(%{reason: reason}), do: reason
@@ -286,6 +291,7 @@ defmodule PrismaticSystem.Events.SystemEvent do
   defp format_supervisor_message(%{context: context, reason: reason}) do
     "Supervisor #{context}: #{inspect(reason)}"
   end
+
   defp format_supervisor_message(report), do: "Supervisor report: #{inspect(report)}"
 
   defp extract_supervisor_reason(%{reason: reason}), do: reason
@@ -293,7 +299,9 @@ defmodule PrismaticSystem.Events.SystemEvent do
 
   defp format_sasl_message(report), do: "SASL report: #{inspect(report)}"
 
-  defp determine_telemetry_level([:phoenix, :endpoint, :stop], %{duration: d}) when d > 1000, do: :warn
+  defp determine_telemetry_level([:phoenix, :endpoint, :stop], %{duration: d}) when d > 1000,
+    do: :warn
+
   defp determine_telemetry_level([:vm, :memory], %{total: t}) when t > 1_000_000_000, do: :warn
   defp determine_telemetry_level(_, _), do: :info
 
@@ -317,6 +325,7 @@ defmodule PrismaticSystem.Events.SystemEvent do
     |> DateTime.from_unix!(:millisecond)
     |> DateTime.to_string()
   end
+
   defp format_timestamp(_), do: DateTime.utc_now() |> DateTime.to_string()
 
   defp format_source(nil), do: "unknown"

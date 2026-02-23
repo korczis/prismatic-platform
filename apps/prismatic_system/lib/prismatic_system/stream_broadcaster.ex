@@ -26,28 +26,30 @@ defmodule PrismaticSystem.StreamBroadcaster do
   alias PrismaticSystem.Events.SystemEvent
 
   @default_buffer_size 500
-  @default_rate_limit 10 # events per second
-  @default_grouping_window 1000 # milliseconds
+  # events per second
+  @default_rate_limit 10
+  # milliseconds
+  @default_grouping_window 1000
   @pubsub_topic "system_events"
 
   @type buffer_event :: %{
-    event: SystemEvent.t(),
-    count: integer(),
-    first_seen: integer(),
-    last_seen: integer()
-  }
+          event: SystemEvent.t(),
+          count: integer(),
+          first_seen: integer(),
+          last_seen: integer()
+        }
 
   @type state :: %{
-    buffer: :queue.queue(buffer_event()),
-    buffer_size: integer(),
-    max_buffer_size: integer(),
-    rate_limit: integer(),
-    rate_counter: integer(),
-    rate_window_start: integer(),
-    grouping_window: integer(),
-    grouped_events: map(),
-    stats: map()
-  }
+          buffer: :queue.queue(buffer_event()),
+          buffer_size: integer(),
+          max_buffer_size: integer(),
+          rate_limit: integer(),
+          rate_counter: integer(),
+          rate_window_start: integer(),
+          grouping_window: integer(),
+          grouped_events: map(),
+          stats: map()
+        }
 
   # Public API
 
@@ -156,38 +158,44 @@ defmodule PrismaticSystem.StreamBroadcaster do
       }
     }
 
-    Logger.info("StreamBroadcaster started with buffer_size=#{max_buffer_size}, rate_limit=#{rate_limit}/s")
+    Logger.info(
+      "StreamBroadcaster started with buffer_size=#{max_buffer_size}, rate_limit=#{rate_limit}/s"
+    )
+
     {:ok, state}
   end
 
   @impl GenServer
   def handle_cast({:broadcast_event, event}, state) do
-    new_state = state
-    |> increment_stat(:events_received)
-    |> process_event(event)
+    new_state =
+      state
+      |> increment_stat(:events_received)
+      |> process_event(event)
 
     {:noreply, new_state}
   end
 
   @impl GenServer
   def handle_call({:get_recent_events, limit}, _from, state) do
-    events = state.buffer
-    |> :queue.to_list()
-    |> Enum.take(limit)
-    |> Enum.map(&format_buffer_event_for_ui/1)
+    events =
+      state.buffer
+      |> :queue.to_list()
+      |> Enum.take(limit)
+      |> Enum.map(&format_buffer_event_for_ui/1)
 
     {:reply, events, state}
   end
 
   @impl GenServer
   def handle_call(:get_stats, _from, state) do
-    enhanced_stats = Map.merge(state.stats, %{
-      buffer_size: state.buffer_size,
-      max_buffer_size: state.max_buffer_size,
-      rate_limit: state.rate_limit,
-      rate_counter: state.rate_counter,
-      grouped_events_count: map_size(state.grouped_events)
-    })
+    enhanced_stats =
+      Map.merge(state.stats, %{
+        buffer_size: state.buffer_size,
+        max_buffer_size: state.max_buffer_size,
+        rate_limit: state.rate_limit,
+        rate_counter: state.rate_counter,
+        grouped_events_count: map_size(state.grouped_events)
+      })
 
     {:reply, enhanced_stats, state}
   end
@@ -209,16 +217,20 @@ defmodule PrismaticSystem.StreamBroadcaster do
 
   @impl GenServer
   def handle_call({:update_config, opts}, _from, state) do
-    new_state = Enum.reduce(opts, state, fn
-      {:buffer_size, size}, acc when is_integer(size) and size > 0 ->
-        %{acc | max_buffer_size: size}
-      {:rate_limit, limit}, acc when is_integer(limit) and limit > 0 ->
-        %{acc | rate_limit: limit}
-      {:grouping_window, window}, acc when is_integer(window) and window > 0 ->
-        %{acc | grouping_window: window}
-      {_key, _value}, acc ->
-        acc
-    end)
+    new_state =
+      Enum.reduce(opts, state, fn
+        {:buffer_size, size}, acc when is_integer(size) and size > 0 ->
+          %{acc | max_buffer_size: size}
+
+        {:rate_limit, limit}, acc when is_integer(limit) and limit > 0 ->
+          %{acc | rate_limit: limit}
+
+        {:grouping_window, window}, acc when is_integer(window) and window > 0 ->
+          %{acc | grouping_window: window}
+
+        {_key, _value}, acc ->
+          acc
+      end)
 
     {:reply, :ok, new_state}
   end
@@ -265,22 +277,20 @@ defmodule PrismaticSystem.StreamBroadcaster do
     grouping_key = generate_grouping_key(event)
     now = System.system_time(:millisecond)
 
-    updated_grouped = Map.update(
-      state.grouped_events,
-      grouping_key,
-      %{
-        event: event,
-        count: 1,
-        first_seen: now,
-        last_seen: now
-      },
-      fn existing ->
-        %{existing |
-          count: existing.count + 1,
+    updated_grouped =
+      Map.update(
+        state.grouped_events,
+        grouping_key,
+        %{
+          event: event,
+          count: 1,
+          first_seen: now,
           last_seen: now
-        }
-      end
-    )
+        },
+        fn existing ->
+          %{existing | count: existing.count + 1, last_seen: now}
+        end
+      )
 
     increment_stat(%{state | grouped_events: updated_grouped}, :events_grouped)
   end
@@ -289,11 +299,10 @@ defmodule PrismaticSystem.StreamBroadcaster do
     if state.buffer_size >= state.max_buffer_size do
       # Buffer is full, drop oldest event
       {_dropped, new_buffer} = :queue.out(state.buffer)
-      new_state = %{state |
-        buffer: new_buffer,
-        buffer_size: state.buffer_size - 1
-      }
-      |> increment_stat(:buffer_overflows)
+
+      new_state =
+        %{state | buffer: new_buffer, buffer_size: state.buffer_size - 1}
+        |> increment_stat(:buffer_overflows)
 
       add_to_buffer_and_broadcast(new_state, event)
     else
@@ -311,10 +320,12 @@ defmodule PrismaticSystem.StreamBroadcaster do
     }
 
     new_buffer = :queue.in(buffer_event, state.buffer)
-    new_state = %{state |
-      buffer: new_buffer,
-      buffer_size: state.buffer_size + 1,
-      rate_counter: state.rate_counter + 1
+
+    new_state = %{
+      state
+      | buffer: new_buffer,
+        buffer_size: state.buffer_size + 1,
+        rate_counter: state.rate_counter + 1
     }
 
     # Broadcast to subscribers
@@ -328,21 +339,23 @@ defmodule PrismaticSystem.StreamBroadcaster do
     now = System.system_time(:millisecond)
 
     # Convert grouped events to broadcast events
-    {to_broadcast, remaining} = Enum.split_with(
-      state.grouped_events,
-      fn {_key, group} ->
-        (now - group.last_seen) >= state.grouping_window
-      end
-    )
+    {to_broadcast, remaining} =
+      Enum.split_with(
+        state.grouped_events,
+        fn {_key, group} ->
+          now - group.last_seen >= state.grouping_window
+        end
+      )
 
     # Broadcast grouped events
-    new_state = Enum.reduce(to_broadcast, state, fn {_key, group}, acc ->
-      if acc.rate_counter < acc.rate_limit do
-        add_to_buffer_and_broadcast(acc, group.event)
-      else
-        increment_stat(acc, :events_dropped_rate_limit)
-      end
-    end)
+    new_state =
+      Enum.reduce(to_broadcast, state, fn {_key, group}, acc ->
+        if acc.rate_counter < acc.rate_limit do
+          add_to_buffer_and_broadcast(acc, group.event)
+        else
+          increment_stat(acc, :events_dropped_rate_limit)
+        end
+      end)
 
     %{new_state | grouped_events: Map.new(remaining)}
   end
@@ -367,6 +380,7 @@ defmodule PrismaticSystem.StreamBroadcaster do
     |> DateTime.from_unix!(:millisecond)
     |> DateTime.to_string()
   end
+
   defp format_timestamp(_), do: DateTime.utc_now() |> DateTime.to_string()
 
   defp increment_stat(state, key) do

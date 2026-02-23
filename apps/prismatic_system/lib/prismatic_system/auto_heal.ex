@@ -32,37 +32,43 @@ defmodule PrismaticSystem.AutoHeal do
 
   @recovery_history_table :prismatic_autoheal_history
   @circuit_breaker_threshold 5
-  @circuit_breaker_timeout 300_000 # 5 minutes
+  # 5 minutes
+  @circuit_breaker_timeout 300_000
 
   @type recovery_action ::
-    :restart_process | :restart_supervisor | :kill_and_restart |
-    :reset_circuit | :clear_ets_table | :free_resources | :reload_config
+          :restart_process
+          | :restart_supervisor
+          | :kill_and_restart
+          | :reset_circuit
+          | :clear_ets_table
+          | :free_resources
+          | :reload_config
 
   @type recovery_request :: %{
-    event_id: String.t(),
-    action: recovery_action(),
-    target: term(),
-    requester: String.t(),
-    reason: String.t()
-  }
+          event_id: String.t(),
+          action: recovery_action(),
+          target: term(),
+          requester: String.t(),
+          reason: String.t()
+        }
 
   @type recovery_result :: %{
-    request_id: String.t(),
-    status: :success | :failure | :skipped,
-    action: recovery_action(),
-    target: term(),
-    message: String.t(),
-    executed_at: integer(),
-    duration_ms: integer(),
-    side_effects: list(String.t())
-  }
+          request_id: String.t(),
+          status: :success | :failure | :skipped,
+          action: recovery_action(),
+          target: term(),
+          message: String.t(),
+          executed_at: integer(),
+          duration_ms: integer(),
+          side_effects: list(String.t())
+        }
 
   @type state :: %{
-    history_table: atom(),
-    circuit_breaker: map(),
-    stats: map(),
-    safety_checks_enabled: boolean()
-  }
+          history_table: atom(),
+          circuit_breaker: map(),
+          stats: map(),
+          safety_checks_enabled: boolean()
+        }
 
   # Public API
 
@@ -89,7 +95,7 @@ defmodule PrismaticSystem.AutoHeal do
       {:ok, %{status: :success, message: "Supervisor subtree restarted"}}
   """
   @spec recover(String.t(), recovery_action(), term(), String.t(), String.t()) ::
-    {:ok, recovery_result()} | {:error, String.t()}
+          {:ok, recovery_result()} | {:error, String.t()}
   def recover(event_id, action, target, requester, reason) do
     request = %{
       event_id: event_id,
@@ -165,12 +171,13 @@ defmodule PrismaticSystem.AutoHeal do
     safety_checks = Keyword.get(opts, :safety_checks_enabled, true)
 
     # Initialize recovery history table
-    history_table = :ets.new(@recovery_history_table, [
-      :ordered_set,
-      :public,
-      :named_table,
-      {:read_concurrency, true}
-    ])
+    history_table =
+      :ets.new(@recovery_history_table, [
+        :ordered_set,
+        :public,
+        :named_table,
+        {:read_concurrency, true}
+      ])
 
     # Initialize circuit breaker state
     circuit_breaker = %{
@@ -241,7 +248,9 @@ defmodule PrismaticSystem.AutoHeal do
 
       :closed ->
         # Execute recovery action
-        {result_status, result, new_state} = execute_recovery_action(request, request_id, start_time, state)
+        {result_status, result, new_state} =
+          execute_recovery_action(request, request_id, start_time, state)
+
         {:reply, {result_status, result}, new_state}
     end
   end
@@ -272,7 +281,9 @@ defmodule PrismaticSystem.AutoHeal do
 
   @impl GenServer
   def handle_call({:reset_circuit_breaker, action}, _from, state) do
-    new_circuit_breaker = Map.put(state.circuit_breaker, action, %{failures: 0, last_failure: nil, open: false})
+    new_circuit_breaker =
+      Map.put(state.circuit_breaker, action, %{failures: 0, last_failure: nil, open: false})
+
     new_state = %{state | circuit_breaker: new_circuit_breaker}
 
     Logger.info("Circuit breaker reset for action: #{action}")
@@ -301,7 +312,8 @@ defmodule PrismaticSystem.AutoHeal do
 
       breaker ->
         cond do
-          breaker.open and (System.system_time(:millisecond) - breaker.last_failure) < @circuit_breaker_timeout ->
+          breaker.open and
+              System.system_time(:millisecond) - breaker.last_failure < @circuit_breaker_timeout ->
             :open
 
           breaker.failures >= @circuit_breaker_threshold ->
@@ -335,7 +347,6 @@ defmodule PrismaticSystem.AutoHeal do
 
           new_state = record_recovery(result, request, state)
           {:ok, result, new_state}
-
         rescue
           error ->
             end_time = System.system_time(:millisecond)
@@ -351,8 +362,9 @@ defmodule PrismaticSystem.AutoHeal do
               side_effects: []
             }
 
-            new_state = record_recovery(result, request, state)
-            |> increment_circuit_breaker_failure(request.action)
+            new_state =
+              record_recovery(result, request, state)
+              |> increment_circuit_breaker_failure(request.action)
 
             {:error, result, new_state}
         end
@@ -533,26 +545,30 @@ defmodule PrismaticSystem.AutoHeal do
   defp record_recovery(result, request, state) do
     # Store in history
     history_key = {result.executed_at, result.request_id}
-    history_entry = Map.merge(result, %{
-      event_id: request.event_id,
-      requester: request.requester,
-      reason: request.reason
-    })
+
+    history_entry =
+      Map.merge(result, %{
+        event_id: request.event_id,
+        requester: request.requester,
+        reason: request.reason
+      })
 
     :ets.insert(state.history_table, {history_key, history_entry})
 
     # Update statistics
-    status_key = case result.status do
-      :success -> :successful_recoveries
-      :failure -> :failed_recoveries
-      :skipped -> :skipped_recoveries
-    end
+    status_key =
+      case result.status do
+        :success -> :successful_recoveries
+        :failure -> :failed_recoveries
+        :skipped -> :skipped_recoveries
+      end
 
-    new_stats = state.stats
-    |> increment_stat(:total_recoveries)
-    |> increment_stat(status_key)
-    |> update_action_breakdown(result.action, result.status)
-    |> Map.put(:last_recovery, result.executed_at)
+    new_stats =
+      state.stats
+      |> increment_stat(:total_recoveries)
+      |> increment_stat(status_key)
+      |> update_action_breakdown(result.action, result.status)
+      |> Map.put(:last_recovery, result.executed_at)
 
     %{state | stats: new_stats}
   end
@@ -568,7 +584,11 @@ defmodule PrismaticSystem.AutoHeal do
     }
 
     new_circuit_breaker = Map.put(state.circuit_breaker, action, new_breaker)
-    new_stats = if new_breaker.open, do: increment_stat(state.stats, :circuit_breaker_trips), else: state.stats
+
+    new_stats =
+      if new_breaker.open,
+        do: increment_stat(state.stats, :circuit_breaker_trips),
+        else: state.stats
 
     %{state | circuit_breaker: new_circuit_breaker, stats: new_stats}
   end
@@ -582,7 +602,8 @@ defmodule PrismaticSystem.AutoHeal do
       %{
         description: suggestion,
         actions: suggest_actions_for_description(suggestion),
-        confidence: 0.8 # Default confidence
+        # Default confidence
+        confidence: 0.8
       }
     end)
   end
@@ -610,7 +631,11 @@ defmodule PrismaticSystem.AutoHeal do
     case classification do
       :child_start_failure ->
         [
-          %{action: :restart_supervisor, description: "Restart supervisor subtree", safety: :medium},
+          %{
+            action: :restart_supervisor,
+            description: "Restart supervisor subtree",
+            safety: :medium
+          },
           %{action: :kill_and_restart, description: "Force restart child process", safety: :high},
           %{action: :reload_config, description: "Reload application configuration", safety: :low}
         ]
@@ -618,13 +643,21 @@ defmodule PrismaticSystem.AutoHeal do
       :logic_error ->
         [
           %{action: :restart_process, description: "Restart failing process", safety: :medium},
-          %{action: :kill_and_restart, description: "Force kill and restart process", safety: :high}
+          %{
+            action: :kill_and_restart,
+            description: "Force kill and restart process",
+            safety: :high
+          }
         ]
 
       :resource_exhaustion ->
         [
           %{action: :free_resources, description: "Force garbage collection", safety: :low},
-          %{action: :restart_supervisor, description: "Restart resource-heavy processes", safety: :high}
+          %{
+            action: :restart_supervisor,
+            description: "Restart resource-heavy processes",
+            safety: :high
+          }
         ]
 
       :supervisor_failure ->
@@ -642,15 +675,17 @@ defmodule PrismaticSystem.AutoHeal do
   end
 
   defp do_get_recovery_history(event_id, limit, state) do
-    all_history = :ets.tab2list(state.history_table)
-    |> Enum.map(fn {_key, entry} -> entry end)
-    |> Enum.sort_by(& &1.executed_at, :desc)
+    all_history =
+      :ets.tab2list(state.history_table)
+      |> Enum.map(fn {_key, entry} -> entry end)
+      |> Enum.sort_by(& &1.executed_at, :desc)
 
-    filtered = if event_id do
-      Enum.filter(all_history, &(&1.event_id == event_id))
-    else
-      all_history
-    end
+    filtered =
+      if event_id do
+        Enum.filter(all_history, &(&1.event_id == event_id))
+      else
+        all_history
+      end
 
     Enum.take(filtered, limit)
   end
@@ -659,11 +694,16 @@ defmodule PrismaticSystem.AutoHeal do
     now = System.system_time(:millisecond)
 
     Enum.into(state.circuit_breaker, %{}, fn {action, breaker} ->
-      enhanced_breaker = Map.merge(breaker, %{
-        time_until_reset: if(breaker.open and breaker.last_failure, do: max(0, @circuit_breaker_timeout - (now - breaker.last_failure)), else: 0),
-        threshold: @circuit_breaker_threshold,
-        timeout_ms: @circuit_breaker_timeout
-      })
+      enhanced_breaker =
+        Map.merge(breaker, %{
+          time_until_reset:
+            if(breaker.open and breaker.last_failure,
+              do: max(0, @circuit_breaker_timeout - (now - breaker.last_failure)),
+              else: 0
+            ),
+          threshold: @circuit_breaker_threshold,
+          timeout_ms: @circuit_breaker_timeout
+        })
 
       {action, enhanced_breaker}
     end)
@@ -672,7 +712,8 @@ defmodule PrismaticSystem.AutoHeal do
   defp enhance_stats(state) do
     Map.merge(state.stats, %{
       history_size: :ets.info(state.history_table, :size),
-      circuit_breakers_open: Enum.count(state.circuit_breaker, fn {_action, breaker} -> breaker.open end),
+      circuit_breakers_open:
+        Enum.count(state.circuit_breaker, fn {_action, breaker} -> breaker.open end),
       safety_checks_enabled: state.safety_checks_enabled
     })
   end

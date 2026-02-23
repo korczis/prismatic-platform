@@ -31,27 +31,28 @@ defmodule PrismaticSystem.PersistentStore do
 
   @ets_table :prismatic_system_events
   @default_max_events 10_000
-  @default_cleanup_interval 300_000 # 5 minutes
+  # 5 minutes
+  @default_cleanup_interval 300_000
 
   @type storage_backend :: :ets | :mnesia | :external
   @type query_opts :: [
-    limit: integer(),
-    offset: integer(),
-    level: SystemEvent.level(),
-    kind: SystemEvent.kind(),
-    classification: SystemEvent.classification(),
-    source: module(),
-    since: integer(),
-    until: integer()
-  ]
+          limit: integer(),
+          offset: integer(),
+          level: SystemEvent.level(),
+          kind: SystemEvent.kind(),
+          classification: SystemEvent.classification(),
+          source: module(),
+          since: integer(),
+          until: integer()
+        ]
 
   @type state :: %{
-    backend: storage_backend(),
-    max_events: integer(),
-    cleanup_interval: integer(),
-    ets_table: atom(),
-    stats: map()
-  }
+          backend: storage_backend(),
+          max_events: integer(),
+          cleanup_interval: integer(),
+          ets_table: atom(),
+          stats: map()
+        }
 
   # Public API
 
@@ -235,11 +236,12 @@ defmodule PrismaticSystem.PersistentStore do
 
   @impl GenServer
   def handle_call(:get_stats, _from, state) do
-    enhanced_stats = Map.merge(state.stats, %{
-      backend: state.backend,
-      max_events: state.max_events,
-      storage_size: get_storage_size(state)
-    })
+    enhanced_stats =
+      Map.merge(state.stats, %{
+        backend: state.backend,
+        max_events: state.max_events,
+        storage_size: get_storage_size(state)
+      })
 
     {:reply, enhanced_stats, state}
   end
@@ -254,19 +256,27 @@ defmodule PrismaticSystem.PersistentStore do
 
   defp should_persist?(%SystemEvent{should_persist: true}), do: true
   defp should_persist?(%SystemEvent{level: level}) when level in [:error, :critical], do: true
-  defp should_persist?(%SystemEvent{kind: kind}) when kind in [:crash, :supervisor, :sasl], do: true
+
+  defp should_persist?(%SystemEvent{kind: kind}) when kind in [:crash, :supervisor, :sasl],
+    do: true
+
   defp should_persist?(%SystemEvent{classification: :unknown}), do: false
-  defp should_persist?(%SystemEvent{classification: classification}) when classification != :unknown, do: true
+
+  defp should_persist?(%SystemEvent{classification: classification})
+       when classification != :unknown, do: true
+
   defp should_persist?(_), do: false
 
   defp initialize_backend(:ets) do
-    table = :ets.new(@ets_table, [
-      :ordered_set,
-      :public,
-      :named_table,
-      {:read_concurrency, true},
-      {:write_concurrency, false}
-    ])
+    table =
+      :ets.new(@ets_table, [
+        :ordered_set,
+        :public,
+        :named_table,
+        {:read_concurrency, true},
+        {:write_concurrency, false}
+      ])
+
     {:ok, table}
   end
 
@@ -305,9 +315,10 @@ defmodule PrismaticSystem.PersistentStore do
     :ets.insert(state.ets_table, {storage_key, stored_event})
 
     # Update statistics
-    new_stats = state.stats
-    |> increment_stat(:events_stored)
-    |> Map.put(:storage_size, get_storage_size(state) + 1)
+    new_stats =
+      state.stats
+      |> increment_stat(:events_stored)
+      |> Map.put(:storage_size, get_storage_size(state) + 1)
 
     %{state | stats: new_stats}
   end
@@ -317,9 +328,11 @@ defmodule PrismaticSystem.PersistentStore do
     offset = Keyword.get(opts, :offset, 0)
 
     # Get all events and apply filters
-    all_events = :ets.tab2list(state.ets_table)
-    |> Enum.map(fn {_key, event} -> event end)
-    |> Enum.sort_by(& &1.timestamp, :desc) # Most recent first
+    all_events =
+      :ets.tab2list(state.ets_table)
+      |> Enum.map(fn {_key, event} -> event end)
+      # Most recent first
+      |> Enum.sort_by(& &1.timestamp, :desc)
 
     # Apply filters
     filtered = apply_filters(all_events, opts)
@@ -370,20 +383,22 @@ defmodule PrismaticSystem.PersistentStore do
       events_to_remove = current_size - state.max_events
 
       # Get oldest events
-      oldest_keys = :ets.tab2list(state.ets_table)
-      |> Enum.sort_by(fn {{ts, _id}, _event} -> ts end)
-      |> Enum.take(events_to_remove)
-      |> Enum.map(fn {key, _event} -> key end)
+      oldest_keys =
+        :ets.tab2list(state.ets_table)
+        |> Enum.sort_by(fn {{ts, _id}, _event} -> ts end)
+        |> Enum.take(events_to_remove)
+        |> Enum.map(fn {key, _event} -> key end)
 
       # Delete oldest events
       Enum.each(oldest_keys, fn key ->
         :ets.delete(state.ets_table, key)
       end)
 
-      new_stats = state.stats
-      |> increment_stat(:events_cleaned, events_to_remove)
-      |> Map.put(:storage_size, current_size - events_to_remove)
-      |> Map.put(:last_cleanup, System.system_time(:millisecond))
+      new_stats =
+        state.stats
+        |> increment_stat(:events_cleaned, events_to_remove)
+        |> Map.put(:storage_size, current_size - events_to_remove)
+        |> Map.put(:last_cleanup, System.system_time(:millisecond))
 
       Logger.debug("PersistentStore cleanup: removed #{events_to_remove} old events")
       %{state | stats: new_stats}

@@ -61,33 +61,38 @@ defmodule PrismaticSystem.Application do
     # Define child processes in dependency order
     children = [
       # 1. PersistentStore - Foundation for event storage
-      {PrismaticSystem.PersistentStore, [
-        backend: get_config(config, :persistent_backend, :ets),
-        max_events: get_config(config, :persistent_max_events, 10_000),
-        cleanup_interval: get_config(config, :persistent_cleanup_interval, 300_000)
-      ]},
+      {PrismaticSystem.PersistentStore,
+       [
+         backend: get_config(config, :persistent_backend, :ets),
+         max_events: get_config(config, :persistent_max_events, 10_000),
+         cleanup_interval: get_config(config, :persistent_cleanup_interval, 300_000)
+       ]},
 
       # 2. CrashIntelligence - Pattern recognition and classification
-      {PrismaticSystem.CrashIntelligence, [
-        learning_window: get_config(config, :intelligence_learning_window, 86_400_000)
-      ]},
+      {PrismaticSystem.CrashIntelligence,
+       [
+         learning_window: get_config(config, :intelligence_learning_window, 86_400_000)
+       ]},
 
       # 3. StreamBroadcaster - Real-time event streaming
-      {PrismaticSystem.StreamBroadcaster, [
-        buffer_size: get_config(config, :stream_buffer_size, 500),
-        rate_limit: get_config(config, :stream_rate_limit, 10),
-        grouping_window: get_config(config, :stream_grouping_window, 1000)
-      ]},
+      {PrismaticSystem.StreamBroadcaster,
+       [
+         buffer_size: get_config(config, :stream_buffer_size, 500),
+         rate_limit: get_config(config, :stream_rate_limit, 10),
+         grouping_window: get_config(config, :stream_grouping_window, 1000)
+       ]},
 
       # 4. EventRouter - Central event dispatcher
-      {PrismaticSystem.EventRouter, [
-        telemetry_enabled: get_config(config, :router_telemetry_enabled, true)
-      ]},
+      {PrismaticSystem.EventRouter,
+       [
+         telemetry_enabled: get_config(config, :router_telemetry_enabled, true)
+       ]},
 
       # 5. AutoHeal - Manual recovery system
-      {PrismaticSystem.AutoHeal, [
-        safety_checks_enabled: get_config(config, :autoheal_safety_checks, true)
-      ]}
+      {PrismaticSystem.AutoHeal,
+       [
+         safety_checks_enabled: get_config(config, :autoheal_safety_checks, true)
+       ]}
     ]
 
     # Use rest_for_one strategy for proper dependency management
