@@ -560,7 +560,7 @@ defmodule PrismaticAcademy.GlossaryIntegration do
     end)
   end
 
-  defp determine_user_complexity_level(user_id, topic_slug, progress_data) do
+  defp determine_user_complexity_level(_user_id, _topic_slug, progress_data) do
     # Analyze user's previous performance and progress to determine appropriate complexity level
     completion_rate = progress_data[:completion_rate] || 0
     evidence_quality = progress_data[:evidence_quality] || 0.5
@@ -639,7 +639,7 @@ defmodule PrismaticAcademy.GlossaryIntegration do
     {:ok, disclosed}
   end
 
-  defp calculate_next_unlock_criteria(term_hierarchy, disclosed_terms) do
+  defp calculate_next_unlock_criteria(_term_hierarchy, disclosed_terms) do
     criteria = []
 
     criteria = if length(disclosed_terms.core) == 0 do
@@ -694,7 +694,7 @@ defmodule PrismaticAcademy.GlossaryIntegration do
     key = "#{user_id}_#{topic_slug}"
 
     case :ets.lookup(:academy_term_progress, key) do
-      [{^key, progress}] -> {:ok, progress}
+      [{_key, progress}] -> {:ok, progress}
       [] -> {:ok, %{terms: %{}, updated_at: DateTime.utc_now()}}
     end
   end
@@ -726,7 +726,7 @@ defmodule PrismaticAcademy.GlossaryIntegration do
     {:ok, insights}
   end
 
-  defp generate_learning_recommendations(progress) do
+  defp generate_learning_recommendations(_progress) do
     # Generate personalized learning recommendations based on progress
     [
       "Focus on reviewing terms with low comprehension scores",
@@ -834,7 +834,7 @@ defmodule PrismaticAcademy.GlossaryIntegration do
     {:ok, topic_config.interconnections.glossary || []}
   end
 
-  defp analyze_term_relationships(terms) do
+  defp analyze_term_relationships(_terms) do
     # Analyze semantic relationships between terms
     relationships = []
 
@@ -856,7 +856,7 @@ defmodule PrismaticAcademy.GlossaryIntegration do
   defp build_term_node(term) do
     %{
       id: term,
-      label: String.replace(term, "-", " ") |> String.title_case(),
+      label: String.replace(term, "-", " ") |> title_case(),
       type: :term,
       properties: %{
         complexity: determine_node_complexity(term),
@@ -893,7 +893,7 @@ defmodule PrismaticAcademy.GlossaryIntegration do
     }
   end
 
-  defp generate_interactive_features(concept_map, options) do
+  defp generate_interactive_features(_concept_map, options) do
     %{
       hover_details: Map.get(options, :enable_hover, true),
       clickable_nodes: Map.get(options, :enable_click, true),
@@ -904,6 +904,13 @@ defmodule PrismaticAcademy.GlossaryIntegration do
   end
 
   # Utility functions
+
+  defp title_case(string) do
+    string
+    |> String.split(" ")
+    |> Enum.map(&String.capitalize/1)
+    |> Enum.join(" ")
+  end
 
   defp determine_node_complexity(term) do
     cond do

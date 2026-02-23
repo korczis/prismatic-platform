@@ -25,7 +25,7 @@ defmodule PrismaticAcademy.LabsIntegration do
 
   require Logger
 
-  alias PrismaticAcademy.{TopicRegistry, ProgressTracker}
+  alias PrismaticAcademy.TopicRegistry
   alias PrismaticLabs
 
   @doc """

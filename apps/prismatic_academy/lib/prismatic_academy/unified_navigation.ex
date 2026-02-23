@@ -26,8 +26,7 @@ defmodule PrismaticAcademy.UnifiedNavigation do
 
   require Logger
 
-  alias PrismaticAcademy.{TopicRegistry, LabsIntegration, GlossaryIntegration}
-  alias PrismaticLabs
+  alias PrismaticAcademy.TopicRegistry
 
   @doc """
   Creates a unified learning session that spans Academy, Labs, and Glossary.
@@ -248,7 +247,7 @@ defmodule PrismaticAcademy.UnifiedNavigation do
 
   # Private functions
 
-  defp initialize_navigation_state(user_id, session_id, options) do
+  defp initialize_navigation_state(_user_id, _session_id, options) do
     navigation_state = %{
       current_system: nil,
       current_resource: nil,
@@ -334,7 +333,7 @@ defmodule PrismaticAcademy.UnifiedNavigation do
     }
   end
 
-  defp load_user_learning_history(user_id) do
+  defp load_user_learning_history(_user_id) do
     # Load user's historical learning data
     # This would integrate with persistent storage in production
     %{
@@ -475,7 +474,7 @@ defmodule PrismaticAcademy.UnifiedNavigation do
 
   defp execute_navigation_plan(session, navigation_plan) do
     # Execute preparation steps
-    executed_steps =
+    _executed_steps =
       Enum.map(navigation_plan.preparation_steps, fn step ->
         execute_preparation_step(session, step)
       end)
@@ -562,7 +561,7 @@ defmodule PrismaticAcademy.UnifiedNavigation do
     {:ok, recommendations}
   end
 
-  defp generate_academy_recommendations(session, topic_slug) do
+  defp generate_academy_recommendations(_session, _topic_slug) do
     [
       %{
         type: :related_labs,
@@ -581,7 +580,7 @@ defmodule PrismaticAcademy.UnifiedNavigation do
     ]
   end
 
-  defp generate_labs_recommendations(session, _lab_resource) do
+  defp generate_labs_recommendations(_session, _lab_resource) do
     [
       %{
         type: :theory_review,
@@ -600,7 +599,7 @@ defmodule PrismaticAcademy.UnifiedNavigation do
     ]
   end
 
-  defp generate_glossary_recommendations(session, _term) do
+  defp generate_glossary_recommendations(_session, _term) do
     [
       %{
         type: :practical_application,
@@ -680,7 +679,7 @@ defmodule PrismaticAcademy.UnifiedNavigation do
     |> Enum.reject(&is_nil/1)
   end
 
-  defp suggest_next_academy_topic(progress, context) do
+  defp suggest_next_academy_topic(progress, _context) do
     completed_topics = progress.academy_progress.topics_completed
 
     if length(completed_topics) > 0 do
@@ -710,7 +709,7 @@ defmodule PrismaticAcademy.UnifiedNavigation do
     end
   end
 
-  defp suggest_related_glossary_terms(session) do
+  defp suggest_related_glossary_terms(_session) do
     %{
       type: :related_terms,
       title: "Explore Related Concepts",
@@ -759,7 +758,6 @@ defmodule PrismaticAcademy.UnifiedNavigation do
 
   defp construct_optimal_path(user_profile, available_content, preferences) do
     # Construct learning path using multiple optimization criteria
-    path_segments = []
 
     # Start with foundational content based on user level
     foundational_segment = build_foundational_segment(user_profile, available_content)
@@ -842,7 +840,7 @@ defmodule PrismaticAcademy.UnifiedNavigation do
     completion_b = Map.get(progress_b, :completion, 0.0)
 
     case {completion_a, completion_b} do
-      {0.0, 0.0} -> 0.0
+      {+0.0, +0.0} -> +0.0
       {a, b} -> 1.0 - abs(a - b)
     end
   end
@@ -1004,8 +1002,6 @@ defmodule PrismaticAcademy.UnifiedNavigation do
   defp measure_system_synergy(_progress), do: 0.85
   defp analyze_retention_patterns(_progress), do: %{}
   defp identify_improvement_opportunities(_progress), do: []
-
-  defp analyze_system_correlations(_progress), do: %{}
 
   defp calculate_difficulty_adjustment(_progress), do: 0.0
   defp calculate_pacing_adjustment(_progress), do: 0.0
