@@ -3,6 +3,9 @@
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
 @import 'flowbite/dist/flowbite.min.css';
+
+/* Alpine.js x-cloak: prevent dropdown flash on page load */
+[x-cloak] { display: none !important; }
 @import './link-analysis.css';
 @import './landing-animations.css';
 @import './prismatic-code-themes.css';

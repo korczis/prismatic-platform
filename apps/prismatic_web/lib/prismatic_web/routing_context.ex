@@ -211,7 +211,7 @@ defmodule PrismaticWeb.RoutingContext do
       iex> RoutingContext.match_section(%{current_uri: "/hub/osint/analyze"}, prefixes)
       :osint
 
-      iex> RoutingContext.match_section(%{current_uri: "/settings"}, prefixes)
+      iex> RoutingContext.match_section(%{current_uri: "/settings"}, [{"/hub/osint", :osint}])
       nil
 
   """

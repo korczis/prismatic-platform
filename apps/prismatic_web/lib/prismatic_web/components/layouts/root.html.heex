@@ -45,6 +45,8 @@
   </head>
   <body class="bg-gray-950 text-white antialiased">
     <.main_navbar current_page={Map.get(assigns, :current_page)} current_user={Map.get(assigns, :current_user)} />
+    <%!-- Spacer for fixed navbar (h-16 matches nav height) --%>
+    <div class="h-16"></div>
     <.degraded_mode_banner />
     <main>
       <.flash_group flash={@flash} />
