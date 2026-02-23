@@ -14,7 +14,10 @@ defmodule PrismaticWeb.DD.PipelineLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticDd.{Client, Loader, Scheduler, SourceRegistry}
+  alias PrismaticDd.Client
+  alias PrismaticDd.Loader
+  alias PrismaticDd.Scheduler
+  alias PrismaticDd.SourceRegistry
 
   @refresh_interval_ms 5_000
 
@@ -175,36 +178,39 @@ defmodule PrismaticWeb.DD.PipelineLive do
     registry_stats = safe_call(fn -> SourceRegistry.get_statistics() end, {:ok, %{}})
     scheduler_status = safe_call(fn -> Scheduler.status() end, {:ok, %{}})
 
-    stats = case registry_stats do
-      {:ok, s} -> s
-      _ -> %{}
-    end
+    stats =
+      case registry_stats do
+        {:ok, s} -> s
+        _ -> %{}
+      end
 
-    sched = case scheduler_status do
-      {:ok, s} -> s
-      _ -> %{enabled: false, paused: true, intervals: %{}, next_runs: %{}, active_runs: [], last_runs: %{}}
-    end
+    sched =
+      case scheduler_status do
+        {:ok, s} -> s
+        _ -> %{enabled: false, paused: true, intervals: %{}, next_runs: %{}, active_runs: [], last_runs: %{}}
+      end
 
     total_entities = entity_counts |> Map.values() |> Enum.sum()
     total_sources = Map.get(stats, :total_sources, 0)
 
-    group_data = Enum.map(@source_groups, fn sg ->
-      count = Map.get(entity_counts, Atom.to_string(sg.key), 0)
-      next_run = Map.get(sched.next_runs || %{}, sg.key)
-      last_run = Map.get(sched.last_runs || %{}, sg.key)
-      is_active = sg.key in (sched.active_runs || []) or sg.key in socket.assigns.active_operations
-      interval_hours = Map.get(sched.intervals || %{}, sg.key, 24)
-      sources_count = get_in(stats, [:group_distribution, sg.key]) || 0
+    group_data =
+      Enum.map(@source_groups, fn sg ->
+        count = Map.get(entity_counts, Atom.to_string(sg.key), 0)
+        next_run = Map.get(sched.next_runs || %{}, sg.key)
+        last_run = Map.get(sched.last_runs || %{}, sg.key)
+        is_active = sg.key in (sched.active_runs || []) or sg.key in socket.assigns.active_operations
+        interval_hours = Map.get(sched.intervals || %{}, sg.key, 24)
+        sources_count = get_in(stats, [:group_distribution, sg.key]) || 0
 
-      Map.merge(sg, %{
-        count: count,
-        next_run: next_run,
-        last_run: last_run,
-        is_active: is_active,
-        interval_hours: interval_hours,
-        sources_count: sources_count
-      })
-    end)
+        Map.merge(sg, %{
+          count: count,
+          next_run: next_run,
+          last_run: last_run,
+          is_active: is_active,
+          interval_hours: interval_hours,
+          sources_count: sources_count
+        })
+      end)
 
     active_from_scheduler = MapSet.new(sched.active_runs || [])
     merged_active = MapSet.union(socket.assigns.active_operations, active_from_scheduler)
@@ -307,26 +313,42 @@ defmodule PrismaticWeb.DD.PipelineLive do
       <div class="flex items-center justify-between mb-4">
         <div>
           <h1 class="text-2xl font-bold text-white flex items-center gap-2">
-            <.icon name="hero-bolt-solid" class="w-6 h-6 text-blue-400" />
-            Pipeline Dashboard
+            <.icon name="hero-bolt-solid" class="w-6 h-6 text-blue-400" /> Pipeline Dashboard
           </h1>
           <p class="mt-0.5 text-xs text-gray-500">
             Client/Loader pipeline — {@total_sources} sources — Updated {format_time(@last_refreshed)}
           </p>
         </div>
         <div class="flex items-center gap-2">
-          <button phx-click="toggle_view" class="p-1.5 rounded text-gray-400 hover:text-white hover:bg-white/5" title="Toggle view">
-            <.icon name={if @view_mode == :grid, do: "hero-table-cells-solid", else: "hero-squares-2x2-solid"} class="w-4 h-4" />
+          <button
+            phx-click="toggle_view"
+            class="p-1.5 rounded text-gray-400 hover:text-white hover:bg-white/5"
+            title="Toggle view"
+          >
+            <.icon
+              name={if @view_mode == :grid, do: "hero-table-cells-solid", else: "hero-squares-2x2-solid"}
+              class="w-4 h-4"
+            />
           </button>
-          <button phx-click="run_all" disabled={not Enum.empty?(@active_operations)} class="px-3 py-1.5 text-xs font-medium text-white bg-blue-600 rounded hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5">
+          <button
+            phx-click="run_all"
+            disabled={not Enum.empty?(@active_operations)}
+            class="px-3 py-1.5 text-xs font-medium text-white bg-blue-600 rounded hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5"
+          >
             <.icon name="hero-play-solid" class="w-3.5 h-3.5" /> Run All
           </button>
           <%= if @scheduler_paused do %>
-            <button phx-click="resume_scheduler" class="px-3 py-1.5 text-xs font-medium text-emerald-400 border border-emerald-500/30 rounded hover:bg-emerald-500/10 flex items-center gap-1.5">
+            <button
+              phx-click="resume_scheduler"
+              class="px-3 py-1.5 text-xs font-medium text-emerald-400 border border-emerald-500/30 rounded hover:bg-emerald-500/10 flex items-center gap-1.5"
+            >
               <.icon name="hero-play-solid" class="w-3.5 h-3.5" /> Resume
             </button>
           <% else %>
-            <button phx-click="pause_scheduler" class="px-3 py-1.5 text-xs font-medium text-amber-400 border border-amber-500/30 rounded hover:bg-amber-500/10 flex items-center gap-1.5">
+            <button
+              phx-click="pause_scheduler"
+              class="px-3 py-1.5 text-xs font-medium text-amber-400 border border-amber-500/30 rounded hover:bg-amber-500/10 flex items-center gap-1.5"
+            >
               <.icon name="hero-pause-solid" class="w-3.5 h-3.5" /> Pause
             </button>
           <% end %>
@@ -390,7 +412,8 @@ defmodule PrismaticWeb.DD.PipelineLive do
               <%= if group.is_active do %>
                 <div class="absolute top-1.5 right-1.5">
                   <span class="relative flex h-2 w-2">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75">
+                    </span>
                     <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
                   </span>
                 </div>
@@ -444,7 +467,9 @@ defmodule PrismaticWeb.DD.PipelineLive do
             <thead>
               <tr class="border-b border-white/5">
                 <th class="px-3 py-2 text-[10px] uppercase tracking-wider text-gray-500 font-medium">Group</th>
-                <th class="px-3 py-2 text-[10px] uppercase tracking-wider text-gray-500 font-medium text-right">Entities</th>
+                <th class="px-3 py-2 text-[10px] uppercase tracking-wider text-gray-500 font-medium text-right">
+                  Entities
+                </th>
                 <th class="px-3 py-2 text-[10px] uppercase tracking-wider text-gray-500 font-medium text-right">Sources</th>
                 <th class="px-3 py-2 text-[10px] uppercase tracking-wider text-gray-500 font-medium">Interval</th>
                 <th class="px-3 py-2 text-[10px] uppercase tracking-wider text-gray-500 font-medium">Next Run</th>
@@ -459,7 +484,10 @@ defmodule PrismaticWeb.DD.PipelineLive do
                   <td class="px-3 py-2">
                     <div class="flex items-center gap-2">
                       <div class={"w-6 h-6 rounded flex items-center justify-center #{icon_bg(group.color)}"}>
-                        <.icon name={group.icon} class={"w-3.5 h-3.5 #{String.split(color_class(group.color), " ") |> List.first()}"} />
+                        <.icon
+                          name={group.icon}
+                          class={"w-3.5 h-3.5 #{String.split(color_class(group.color), " ") |> List.first()}"}
+                        />
                       </div>
                       <span class="text-xs font-medium text-white">{group.label}</span>
                     </div>
@@ -482,9 +510,13 @@ defmodule PrismaticWeb.DD.PipelineLive do
                       </span>
                     <% else %>
                       <%= if group.count > 0 do %>
-                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-medium bg-emerald-500/10 text-emerald-400 rounded">Ready</span>
+                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-medium bg-emerald-500/10 text-emerald-400 rounded">
+                          Ready
+                        </span>
                       <% else %>
-                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-medium bg-gray-500/10 text-gray-500 rounded">Pending</span>
+                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-medium bg-gray-500/10 text-gray-500 rounded">
+                          Pending
+                        </span>
                       <% end %>
                     <% end %>
                   </td>
@@ -538,7 +570,9 @@ defmodule PrismaticWeb.DD.PipelineLive do
                 </div>
                 <div>
                   <h2 class="text-lg font-bold text-white">{group.label}</h2>
-                  <p class="text-xs text-gray-400">{group.sources_count} registered sources | {group.interval_hours}h refresh interval</p>
+                  <p class="text-xs text-gray-400">
+                    {group.sources_count} registered sources | {group.interval_hours}h refresh interval
+                  </p>
                 </div>
               </div>
               <div class="flex items-center gap-2">
@@ -582,7 +616,9 @@ defmodule PrismaticWeb.DD.PipelineLive do
               <div class="bg-black/20 rounded-lg p-3">
                 <div class="text-[10px] uppercase tracking-wider text-gray-500 mb-1">Last Run</div>
                 <%= if group.last_run do %>
-                  <div class="text-sm font-medium text-white">{format_relative(Map.get(group.last_run, :completed_at))}</div>
+                  <div class="text-sm font-medium text-white">
+                    {format_relative(Map.get(group.last_run, :completed_at))}
+                  </div>
                   <% result = Map.get(group.last_run, :result) %>
                   <%= case result do %>
                     <% {:ok, stats} -> %>
@@ -625,19 +661,34 @@ defmodule PrismaticWeb.DD.PipelineLive do
       <%!-- DD Navigation Tabs --%>
       <div class="border-t border-white/5 pt-4 mt-4">
         <div class="flex items-center gap-3 flex-wrap">
-          <.link navigate={~p"/hub/dd"} class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 border border-white/5 rounded hover:bg-white/5 hover:text-white transition-colors">
+          <.link
+            navigate={~p"/hub/dd"}
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 border border-white/5 rounded hover:bg-white/5 hover:text-white transition-colors"
+          >
             <.icon name="hero-home-mini" class="w-3.5 h-3.5" /> Dashboard
           </.link>
-          <.link navigate={~p"/hub/dd/entities"} class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 border border-white/5 rounded hover:bg-white/5 hover:text-white transition-colors">
+          <.link
+            navigate={~p"/hub/dd/entities"}
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 border border-white/5 rounded hover:bg-white/5 hover:text-white transition-colors"
+          >
             <.icon name="hero-users-mini" class="w-3.5 h-3.5" /> Entities
           </.link>
-          <.link navigate={~p"/hub/dd/cases"} class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 border border-white/5 rounded hover:bg-white/5 hover:text-white transition-colors">
+          <.link
+            navigate={~p"/hub/dd/cases"}
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 border border-white/5 rounded hover:bg-white/5 hover:text-white transition-colors"
+          >
             <.icon name="hero-document-text-mini" class="w-3.5 h-3.5" /> Cases
           </.link>
-          <.link navigate={~p"/hub/dd/graph"} class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 border border-white/5 rounded hover:bg-white/5 hover:text-white transition-colors">
+          <.link
+            navigate={~p"/hub/dd/graph"}
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 border border-white/5 rounded hover:bg-white/5 hover:text-white transition-colors"
+          >
             <.icon name="hero-share-mini" class="w-3.5 h-3.5" /> Graph
           </.link>
-          <.link navigate={~p"/hub/dd/bulk"} class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 border border-white/5 rounded hover:bg-white/5 hover:text-white transition-colors">
+          <.link
+            navigate={~p"/hub/dd/bulk"}
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 border border-white/5 rounded hover:bg-white/5 hover:text-white transition-colors"
+          >
             <.icon name="hero-circle-stack-mini" class="w-3.5 h-3.5" /> Legacy Bulk
           </.link>
           <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-400 bg-blue-500/10 border border-blue-500/30 rounded">

@@ -1,11 +1,16 @@
 defmodule PrismaticWebWeb.Osint.ToolDetailLiveTest do
   use PrismaticWebWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
-  alias PrismaticOsintCore.{ToolRegistry, ToolRunStore, ToolExecutor}
+  alias Ecto.Adapters.SQL.Sandbox
+  alias PrismaticOsintCore.ToolExecutor
+  alias PrismaticOsintCore.ToolRegistry
+  alias PrismaticOsintCore.ToolRunStore
 
   # Test tool for detailed testing
   defmodule TestDetailTool do
+    @moduledoc false
     use PrismaticOsintCore.Tool
 
     register_tool(%{
@@ -25,17 +30,21 @@ defmodule PrismaticWebWeb.Osint.ToolDetailLiveTest do
 
     @impl true
     def search(query, _opts \\ []) do
-      Process.sleep(50) # Simulate processing time
-      {:ok, %{
-        query: query,
-        results: ["detail_result_1", "detail_result_2", "detail_result_3"],
-        timestamp: DateTime.utc_now(),
-        metadata: %{processed: true, count: 3}
-      }}
+      # Simulate processing time
+      Process.sleep(50)
+
+      {:ok,
+       %{
+         query: query,
+         results: ["detail_result_1", "detail_result_2", "detail_result_3"],
+         timestamp: DateTime.utc_now(),
+         metadata: %{processed: true, count: 3}
+       }}
     end
   end
 
   defmodule TestProviderTool do
+    @moduledoc false
     use PrismaticOsintCore.Tool
 
     register_tool(%{
@@ -48,7 +57,14 @@ defmodule PrismaticWebWeb.Osint.ToolDetailLiveTest do
       auth_env_var: "TEST_PROVIDER_KEY",
       input_fields: [
         %{name: :target, type: :ip, label: "Target IP", placeholder: "192.168.1.1", required: true},
-        %{name: :scan_type, type: :select, label: "Scan Type", options: ["quick", "full"], required: false, default: "quick"}
+        %{
+          name: :scan_type,
+          type: :select,
+          label: "Scan Type",
+          options: ["quick", "full"],
+          required: false,
+          default: "quick"
+        }
       ],
       tags: ["provider", "auth", "network"]
     })
@@ -64,17 +80,20 @@ defmodule PrismaticWebWeb.Osint.ToolDetailLiveTest do
     @impl true
     def run(client, target, params \\ %{}) do
       scan_type = Map.get(params, "scan_type", "quick")
-      {:ok, %{
-        client: client,
-        target: target,
-        scan_type: scan_type,
-        results: ["port_22", "port_80", "port_443"],
-        status: "completed"
-      }}
+
+      {:ok,
+       %{
+         client: client,
+         target: target,
+         scan_type: scan_type,
+         results: ["port_22", "port_80", "port_443"],
+         status: "completed"
+       }}
     end
   end
 
   defmodule TestFailingTool do
+    @moduledoc false
     use PrismaticOsintCore.Tool
 
     register_tool(%{
@@ -107,8 +126,8 @@ defmodule PrismaticWebWeb.Osint.ToolDetailLiveTest do
     if :ets.info(:osint_runs) != :undefined, do: :ets.delete_all_objects(:osint_runs)
 
     # Clean database
-    Ecto.Adapters.SQL.Sandbox.checkout(PrismaticStorageEcto.Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(PrismaticStorageEcto.Repo, {:shared, self()})
+    Sandbox.checkout(PrismaticStorageEcto.Repo)
+    Sandbox.mode(PrismaticStorageEcto.Repo, {:shared, self()})
     PrismaticStorageEcto.Repo.delete_all(PrismaticOsintCore.Schemas.ToolRun)
 
     # Register test tools
@@ -131,10 +150,14 @@ defmodule PrismaticWebWeb.Osint.ToolDetailLiveTest do
     test "displays tool metadata badges", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/osint/tools/test-detail-tool")
 
-      assert html =~ "TEST"  # category badge
-      assert html =~ "SEARCH"  # api_style badge
-      assert html =~ "NO AUTH"  # auth badge
-      assert html =~ "COMPREHENSIVE"  # first tag
+      # category badge
+      assert html =~ "TEST"
+      # api_style badge
+      assert html =~ "SEARCH"
+      # auth badge
+      assert html =~ "NO AUTH"
+      # first tag
+      assert html =~ "COMPREHENSIVE"
     end
 
     test "renders breadcrumb navigation", %{conn: conn} do
@@ -147,7 +170,8 @@ defmodule PrismaticWebWeb.Osint.ToolDetailLiveTest do
     test "displays execution status badge", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/osint/tools/test-detail-tool")
 
-      assert html =~ "Idle"  # Initial status
+      # Initial status
+      assert html =~ "Idle"
     end
   end
 
@@ -209,7 +233,8 @@ defmodule PrismaticWebWeb.Osint.ToolDetailLiveTest do
 
       # Try to submit without required field
       view
-      |> form("form", %{"form" => %{"limit" => "5"}})  # Missing required query
+      # Missing required query
+      |> form("form", %{"form" => %{"limit" => "5"}})
       |> render_change()
 
       html = render(view)
@@ -364,7 +389,8 @@ defmodule PrismaticWebWeb.Osint.ToolDetailLiveTest do
       |> render_click()
 
       html = render(view)
-      assert html =~ "Idle"  # Should be back to idle state
+      # Should be back to idle state
+      assert html =~ "Idle"
     end
   end
 
@@ -394,8 +420,10 @@ defmodule PrismaticWebWeb.Osint.ToolDetailLiveTest do
       Process.sleep(200)
 
       html = render(view)
-      assert html =~ "2 runs"  # Should show run count
-      assert html =~ "history test"  # Should show query
+      # Should show run count
+      assert html =~ "2 runs"
+      # Should show query
+      assert html =~ "history test"
     end
 
     test "shows run status in history", %{conn: conn} do
@@ -420,6 +448,7 @@ defmodule PrismaticWebWeb.Osint.ToolDetailLiveTest do
         view
         |> form("form", %{"form" => %{"query" => "batch #{i}"}})
         |> render_submit()
+
         Process.sleep(50)
       end
 
@@ -433,7 +462,8 @@ defmodule PrismaticWebWeb.Osint.ToolDetailLiveTest do
 
       # Should load more history entries
       html = render(view)
-      assert html =~ "batch"  # Should show more entries
+      # Should show more entries
+      assert html =~ "batch"
     end
   end
 
@@ -443,14 +473,17 @@ defmodule PrismaticWebWeb.Osint.ToolDetailLiveTest do
 
       assert html =~ "Rate Limit Status"
       assert html =~ "Remaining:"
-      assert html =~ "/60"  # Shows limit
+      # Shows limit
+      assert html =~ "/60"
     end
 
     test "shows rate limit progress bar", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/osint/tools/test-detail-tool")
 
-      assert html =~ "bg-blue-600"  # Progress bar styling
-      assert html =~ "width:"  # Progress bar width
+      # Progress bar styling
+      assert html =~ "bg-blue-600"
+      # Progress bar width
+      assert html =~ "width:"
     end
   end
 
@@ -477,7 +510,8 @@ defmodule PrismaticWebWeb.Osint.ToolDetailLiveTest do
 
       html = render(view)
       assert html =~ "Completed" or html =~ "completed successfully"
-      assert html =~ "port_22"  # Should show scan results
+      # Should show scan results
+      assert html =~ "port_22"
 
       System.delete_env("TEST_PROVIDER_KEY")
     end

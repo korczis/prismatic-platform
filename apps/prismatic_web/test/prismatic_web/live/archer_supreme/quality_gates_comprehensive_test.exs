@@ -6,9 +6,9 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
 
   use PrismaticWeb.ConnCase, async: false
 
-  setup :register_and_log_in_user
-
   import Phoenix.LiveViewTest
+
+  setup :register_and_log_in_user
 
   @archer_supreme_routes [
     {"/hub/archer-supreme", "Index"},

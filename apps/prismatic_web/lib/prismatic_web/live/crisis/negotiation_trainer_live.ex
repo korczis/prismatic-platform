@@ -23,7 +23,9 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticCrisis.{NegotiationEngine, CommunicationAnalyzer, PsychProfiler}
+  alias PrismaticCrisis.CommunicationAnalyzer
+  alias PrismaticCrisis.NegotiationEngine
+  alias PrismaticCrisis.PsychProfiler
 
   @negotiation_types %{
     business_contract: %{
@@ -353,18 +355,27 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
             </.link>
             <h1 class="text-2xl font-bold text-white flex items-center gap-3">
               <svg class="w-8 h-8 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"
+                />
               </svg>
               Negotiation Training Simulator
             </h1>
           </div>
-
-          <!-- Session Stats -->
+          
+    <!-- Session Stats -->
           <%= if @session_state != :selection do %>
             <div class="flex items-center gap-6 text-sm">
               <div class="flex items-center gap-2">
                 <svg class="w-4 h-4 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L10 9.586V6z" clip-rule="evenodd" />
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L10 9.586V6z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
                 <span class="text-gray-300">{format_time(@time_remaining)}</span>
               </div>
@@ -406,8 +417,8 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
             <.render_negotiation_results assigns />
         <% end %>
       </div>
-
-      <!-- Loading Overlay -->
+      
+    <!-- Loading Overlay -->
       <%= if @loading do %>
         <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div class="bg-gray-900 rounded-lg p-6 flex items-center gap-4">
@@ -453,15 +464,15 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
 
             <div class="p-6">
               <p class="text-gray-400 mb-4">{negotiation.description}</p>
-
-              <!-- Context Badge -->
+              
+    <!-- Context Badge -->
               <div class="mb-4">
                 <span class={context_badge_class(negotiation.context)}>
                   {String.capitalize(to_string(negotiation.context))} Context
                 </span>
               </div>
-
-              <!-- Key Skills -->
+              
+    <!-- Key Skills -->
               <div class="mb-4">
                 <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Key Skills</h4>
                 <div class="flex flex-wrap gap-1">
@@ -479,7 +490,12 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
                 class={negotiation_button_class(negotiation.color)}
               >
                 Start Negotiation
-                <svg class="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg
+                  class="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
               </button>
@@ -487,12 +503,16 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Negotiation Techniques Overview -->
+      
+    <!-- Negotiation Techniques Overview -->
       <div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
         <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2">
           <svg class="w-6 h-6 text-purple-500" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" />
+            <path
+              fill-rule="evenodd"
+              d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
+              clip-rule="evenodd"
+            />
           </svg>
           Negotiation Techniques You'll Master
         </h3>
@@ -501,7 +521,10 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
           <%= for {technique, description} <- @negotiation_techniques do %>
             <div class="bg-gray-950 rounded-lg p-4">
               <h4 class="font-medium text-purple-300 mb-2">
-                {String.replace(to_string(technique), "_", " ") |> String.split(" ") |> Enum.map(&String.capitalize/1) |> Enum.join(" ")}
+                {String.replace(to_string(technique), "_", " ")
+                |> String.split(" ")
+                |> Enum.map(&String.capitalize/1)
+                |> Enum.join(" ")}
               </h4>
               <p class="text-sm text-gray-400">{description}</p>
             </div>
@@ -547,16 +570,20 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
             <p class="text-gray-300">{@negotiation_data.description}</p>
           </div>
         </div>
-
-        <!-- Briefing Content -->
+        
+    <!-- Briefing Content -->
         <div class="p-6">
           <.render_negotiation_briefing_content negotiation={@selected_negotiation} />
-
-          <!-- Communication Styles -->
+          
+    <!-- Communication Styles -->
           <div class="bg-gray-950 rounded-lg p-4 mb-6">
             <h3 class="text-lg font-semibold text-white mb-3 flex items-center gap-2">
               <svg class="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M18 13V5a2 2 0 00-2-2H4a2 2 0 00-2 2v8a2 2 0 002 2h3l3 3 3-3h3a2 2 0 002-2zM5 7a1 1 0 011-1h8a1 1 0 110 2H6a1 1 0 01-1-1zm1 3a1 1 0 100 2h3a1 1 0 100-2H6z" clip-rule="evenodd" />
+                <path
+                  fill-rule="evenodd"
+                  d="M18 13V5a2 2 0 00-2-2H4a2 2 0 00-2 2v8a2 2 0 002 2h3l3 3 3-3h3a2 2 0 002-2zM5 7a1 1 0 011-1h8a1 1 0 110 2H6a1 1 0 01-1-1zm1 3a1 1 0 100 2h3a1 1 0 100-2H6z"
+                  clip-rule="evenodd"
+                />
               </svg>
               Communication Styles Available
             </h3>
@@ -569,15 +596,20 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
               <% end %>
             </div>
           </div>
-
-          <!-- Action Buttons -->
+          
+    <!-- Action Buttons -->
           <div class="flex items-center gap-4">
             <button
               phx-click="start_negotiation"
               class="px-6 py-3 bg-gradient-to-r from-purple-600 to-purple-700 text-white font-semibold rounded-lg hover:from-purple-700 hover:to-purple-800 transition-all duration-200 flex items-center gap-2"
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"
+                />
               </svg>
               Begin Negotiation
             </button>
@@ -626,12 +658,17 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
               </div>
             </div>
           </div>
-
-          <!-- Timer and Controls -->
+          
+    <!-- Timer and Controls -->
           <div class="flex items-center gap-4">
             <div class="flex items-center gap-2">
               <svg class={timer_icon_class(@time_remaining)} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
               <span class={timer_text_class(@time_remaining)}>
                 {format_time(@time_remaining)}
@@ -673,21 +710,29 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
           <div class="bg-gray-900 rounded-lg border border-gray-800 p-6">
             <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
               <svg class="w-5 h-5 text-purple-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" />
+                <path
+                  fill-rule="evenodd"
+                  d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
+                  clip-rule="evenodd"
+                />
               </svg>
               Current Negotiation Position
             </h3>
-
-            <!-- Offer Form -->
+            
+    <!-- Offer Form -->
             <.render_offer_form assigns />
           </div>
-
-          <!-- Negotiation History -->
+          
+    <!-- Negotiation History -->
           <%= if @negotiation_history != [] do %>
             <div class="bg-gray-900 rounded-lg border border-gray-800 p-6">
               <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                 <svg class="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11.707 4.707a1 1 0 00-1.414-1.414L10 9.586 8.707 8.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                  <path
+                    fill-rule="evenodd"
+                    d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11.707 4.707a1 1 0 00-1.414-1.414L10 9.586 8.707 8.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
                 Negotiation History
               </h3>
@@ -719,8 +764,8 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
             </div>
           <% end %>
         </div>
-
-        <!-- Sidebar -->
+        
+    <!-- Sidebar -->
         <div class="space-y-6">
           <!-- Opponent Profile -->
           <%= if @opponent_profile do %>
@@ -756,8 +801,8 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
               </div>
             </div>
           <% end %>
-
-          <!-- Available Techniques -->
+          
+    <!-- Available Techniques -->
           <%= if @available_techniques != [] do %>
             <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
               <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
@@ -771,7 +816,10 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
                     class="w-full text-left p-2 bg-gray-800 hover:bg-gray-700 rounded text-sm transition-colors"
                   >
                     <div class="font-medium text-purple-300">
-                      {String.replace(to_string(technique), "_", " ") |> String.split(" ") |> Enum.map(&String.capitalize/1) |> Enum.join(" ")}
+                      {String.replace(to_string(technique), "_", " ")
+                      |> String.split(" ")
+                      |> Enum.map(&String.capitalize/1)
+                      |> Enum.join(" ")}
                     </div>
                     <div class="text-xs text-gray-500 mt-1">
                       {@negotiation_techniques[technique]}
@@ -781,8 +829,8 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
               </div>
             </div>
           <% end %>
-
-          <!-- Used Techniques -->
+          
+    <!-- Used Techniques -->
           <%= if @used_techniques != [] do %>
             <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
               <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
@@ -792,15 +840,18 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
                 <%= for technique <- @used_techniques do %>
                   <div class="p-2 bg-gray-950 rounded text-sm">
                     <div class="font-medium text-gray-400">
-                      {String.replace(to_string(technique), "_", " ") |> String.split(" ") |> Enum.map(&String.capitalize/1) |> Enum.join(" ")}
+                      {String.replace(to_string(technique), "_", " ")
+                      |> String.split(" ")
+                      |> Enum.map(&String.capitalize/1)
+                      |> Enum.join(" ")}
                     </div>
                   </div>
                 <% end %>
               </div>
             </div>
           <% end %>
-
-          <!-- Outcome Probability -->
+          
+    <!-- Outcome Probability -->
           <%= if @outcome_probability != %{} do %>
             <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
               <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
@@ -816,7 +867,8 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
                     <div
                       class={probability_bar_class(outcome)}
                       style={"width: #{probability}%"}
-                    ></div>
+                    >
+                    </div>
                   </div>
                 <% end %>
               </div>
@@ -835,7 +887,11 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
       <div class="bg-gray-900 rounded-xl border border-gray-800 p-8">
         <div class="mb-6">
           <svg class="w-16 h-16 text-yellow-500 mx-auto mb-4" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zM13 8a1 1 0 012 0v4a1 1 0 11-2 0V8z" clip-rule="evenodd" />
+            <path
+              fill-rule="evenodd"
+              d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zM13 8a1 1 0 012 0v4a1 1 0 11-2 0V8z"
+              clip-rule="evenodd"
+            />
           </svg>
           <h2 class="text-2xl font-bold text-white mb-2">Negotiation Paused</h2>
           <p class="text-gray-400">Take time to analyze the situation and plan your next move</p>
@@ -847,7 +903,11 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
             class="px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-lg transition-colors flex items-center gap-2"
           >
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+              <path
+                fill-rule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
+                clip-rule="evenodd"
+              />
             </svg>
             Resume Negotiation
           </button>
@@ -871,8 +931,8 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
         <h2 class="text-3xl font-bold text-white mb-2">Negotiation Complete</h2>
         <p class="text-gray-400">Review your performance and communication analysis</p>
       </div>
-
-      <!-- Results Summary -->
+      
+    <!-- Results Summary -->
       <div class="bg-gray-900 rounded-lg border border-gray-800 p-6 mb-6">
         <h3 class="text-xl font-semibold text-white mb-4">Final Results</h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -894,15 +954,20 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
           </div>
         </div>
       </div>
-
-      <!-- Action Buttons -->
+      
+    <!-- Action Buttons -->
       <div class="flex items-center justify-center gap-4">
         <button
           phx-click="restart_negotiation"
           class="px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-lg transition-colors flex items-center gap-2"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            />
           </svg>
           Try Another Scenario
         </button>
@@ -962,17 +1027,32 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
     # Implementation similar to scenario_icon but for negotiation contexts
     ~H"""
     <svg class="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"
+      />
     </svg>
     """
   end
 
   # More CSS and formatting helpers would be implemented here...
-  defp negotiation_header_class(color), do: "bg-gradient-to-r from-#{color}-900/20 to-#{color}-800/10 border-b border-#{color}-800/30"
-  defp negotiation_button_class(color), do: "w-full px-4 py-2 bg-#{color}-600 hover:bg-#{color}-700 text-white font-medium rounded-lg transition-all duration-200 flex items-center justify-center group"
-  defp difficulty_badge_class(:intermediate), do: "px-2 py-1 text-xs font-medium bg-yellow-500/20 text-yellow-300 rounded-full"
+  defp negotiation_header_class(color),
+    do: "bg-gradient-to-r from-#{color}-900/20 to-#{color}-800/10 border-b border-#{color}-800/30"
+
+  defp negotiation_button_class(color),
+    do:
+      "w-full px-4 py-2 bg-#{color}-600 hover:bg-#{color}-700 text-white font-medium rounded-lg transition-all duration-200 flex items-center justify-center group"
+
+  defp difficulty_badge_class(:intermediate),
+    do: "px-2 py-1 text-xs font-medium bg-yellow-500/20 text-yellow-300 rounded-full"
+
   defp difficulty_badge_class(:expert), do: "px-2 py-1 text-xs font-medium bg-red-500/20 text-red-300 rounded-full"
-  defp difficulty_badge_class(:advanced), do: "px-2 py-1 text-xs font-medium bg-orange-500/20 text-orange-300 rounded-full"
+
+  defp difficulty_badge_class(:advanced),
+    do: "px-2 py-1 text-xs font-medium bg-orange-500/20 text-orange-300 rounded-full"
+
   defp context_badge_class(:business), do: "px-2 py-1 text-xs font-medium bg-blue-500/20 text-blue-300 rounded"
   defp context_badge_class(:crisis), do: "px-2 py-1 text-xs font-medium bg-red-500/20 text-red-300 rounded"
   defp context_badge_class(_), do: "px-2 py-1 text-xs font-medium bg-gray-500/20 text-gray-300 rounded"
@@ -1067,13 +1147,14 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
   defp mood_indicator(assigns) do
     %{mood: mood} = assigns
 
-    {color, text} = case mood do
-      :positive -> {"text-green-400", "Positive"}
-      :neutral -> {"text-gray-400", "Neutral"}
-      :negative -> {"text-red-400", "Negative"}
-      :frustrated -> {"text-orange-400", "Frustrated"}
-      _ -> {"text-gray-400", "Unknown"}
-    end
+    {color, text} =
+      case mood do
+        :positive -> {"text-green-400", "Positive"}
+        :neutral -> {"text-gray-400", "Neutral"}
+        :negative -> {"text-red-400", "Negative"}
+        :frustrated -> {"text-orange-400", "Frustrated"}
+        _ -> {"text-gray-400", "Unknown"}
+      end
 
     ~H"""
     <span class={color}>{text}</span>
@@ -1096,9 +1177,14 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
   defp exchange_card_class(:counter_offer), do: "p-3 bg-purple-500/10 border border-purple-500/30 rounded-lg"
   defp exchange_card_class(_), do: "p-3 bg-gray-500/10 border border-gray-500/30 rounded-lg"
 
-  defp exchange_icon_class(:offer), do: "w-6 h-6 bg-blue-600 text-white text-xs font-bold rounded-full flex items-center justify-center"
-  defp exchange_icon_class(:counter_offer), do: "w-6 h-6 bg-purple-600 text-white text-xs font-bold rounded-full flex items-center justify-center"
-  defp exchange_icon_class(_), do: "w-6 h-6 bg-gray-600 text-white text-xs font-bold rounded-full flex items-center justify-center"
+  defp exchange_icon_class(:offer),
+    do: "w-6 h-6 bg-blue-600 text-white text-xs font-bold rounded-full flex items-center justify-center"
+
+  defp exchange_icon_class(:counter_offer),
+    do: "w-6 h-6 bg-purple-600 text-white text-xs font-bold rounded-full flex items-center justify-center"
+
+  defp exchange_icon_class(_),
+    do: "w-6 h-6 bg-gray-600 text-white text-xs font-bold rounded-full flex items-center justify-center"
 
   defp communication_style_class(:assertive), do: "px-2 py-1 text-xs bg-blue-500/20 text-blue-300 rounded"
   defp communication_style_class(:collaborative), do: "px-2 py-1 text-xs bg-green-500/20 text-green-300 rounded"
@@ -1107,21 +1193,23 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
   defp risk_tolerance_bar(assigns) do
     %{level: level} = assigns
 
-    width = case level do
-      :low -> 25
-      :medium -> 50
-      :high -> 75
-      :very_high -> 100
-      _ -> 0
-    end
+    width =
+      case level do
+        :low -> 25
+        :medium -> 50
+        :high -> 75
+        :very_high -> 100
+        _ -> 0
+      end
 
-    color = case level do
-      :low -> "bg-green-500"
-      :medium -> "bg-yellow-500"
-      :high -> "bg-orange-500"
-      :very_high -> "bg-red-500"
-      _ -> "bg-gray-500"
-    end
+    color =
+      case level do
+        :low -> "bg-green-500"
+        :medium -> "bg-yellow-500"
+        :high -> "bg-orange-500"
+        :very_high -> "bg-red-500"
+        _ -> "bg-gray-500"
+      end
 
     ~H"""
     <div class="w-full bg-gray-800 rounded-full h-2">
@@ -1221,7 +1309,7 @@ defmodule PrismaticCrisis.NegotiationEngine do
   def cleanup_session(session_id), do: :ok
 
   defp generate_session_id do
-    "neg_#{:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)}"
+    "neg_#{8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
   end
 
   defp get_total_rounds(:business_contract), do: 8

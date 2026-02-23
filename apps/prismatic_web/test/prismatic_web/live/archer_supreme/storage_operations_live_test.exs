@@ -8,9 +8,9 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
 
   use PrismaticWeb.ConnCase, async: false
 
-  setup :register_and_log_in_user
-
   import Phoenix.LiveViewTest
+
+  setup :register_and_log_in_user
 
   describe "mount/3" do
     test "renders storage operations dashboard title", %{conn: conn} do

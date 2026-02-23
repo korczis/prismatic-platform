@@ -24,8 +24,13 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticCrisis.{ScenarioEngine, ProgressTracker, BadgeSystem, ReplaySystem}
-  alias PrismaticCrisis.Scenarios.{HostageNegotiation, SuicideIntervention, EmergencyResponse}
+  alias PrismaticCrisis.BadgeSystem
+  alias PrismaticCrisis.ProgressTracker
+  alias PrismaticCrisis.ReplaySystem
+  alias PrismaticCrisis.ScenarioEngine
+  alias PrismaticCrisis.Scenarios.EmergencyResponse
+  alias PrismaticCrisis.Scenarios.HostageNegotiation
+  alias PrismaticCrisis.Scenarios.SuicideIntervention
 
   require Logger
 
@@ -351,13 +356,18 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
             </.link>
             <h1 class="text-2xl font-bold text-white flex items-center gap-3">
               <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
+                />
               </svg>
               Crisis Simulation Lab
             </h1>
           </div>
-
-          <!-- User Stats -->
+          
+    <!-- User Stats -->
           <div class="flex items-center gap-6 text-sm">
             <div class="flex items-center gap-2">
               <svg class="w-4 h-4 text-yellow-500" fill="currentColor" viewBox="0 0 20 20">
@@ -370,7 +380,11 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
 
             <div class="flex items-center gap-2">
               <svg class="w-4 h-4 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                <path
+                  fill-rule="evenodd"
+                  d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                  clip-rule="evenodd"
+                />
               </svg>
               <span class="text-gray-300">
                 {length(@user_badges)} badges
@@ -379,7 +393,11 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
 
             <div class="flex items-center gap-2">
               <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                <path
+                  fill-rule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                  clip-rule="evenodd"
+                />
               </svg>
               <span class="text-gray-300">
                 {@user_progress.completed_scenarios || 0} completed
@@ -388,8 +406,8 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
           </div>
         </div>
       </nav>
-
-      <!-- New Badge Notification -->
+      
+    <!-- New Badge Notification -->
       <%= if @newly_earned_badges != [] do %>
         <div class="mx-6 mt-6 p-4 bg-gradient-to-r from-yellow-500/10 to-orange-500/10 border border-yellow-500/30 rounded-lg">
           <div class="flex items-center justify-between">
@@ -404,8 +422,8 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
                 <div class="space-y-1">
                   <%= for badge <- @newly_earned_badges do %>
                     <p class="text-sm text-yellow-400/90">
-                      <span class="font-medium">{@achievements[badge.badge_id][:name]}</span> -
-                      <span class="text-yellow-300">+{@achievements[badge.badge_id][:points]} pts</span>
+                      <span class="font-medium">{@achievements[badge.badge_id][:name]}</span>
+                      - <span class="text-yellow-300">+{@achievements[badge.badge_id][:points]} pts</span>
                     </p>
                   <% end %>
                 </div>
@@ -435,13 +453,13 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
             <.render_simulation_results assigns />
         <% end %>
       </div>
-
-      <!-- Replay Modal -->
+      
+    <!-- Replay Modal -->
       <%= if @show_replay do %>
         <.render_replay_modal assigns />
       <% end %>
-
-      <!-- Loading Overlay -->
+      
+    <!-- Loading Overlay -->
       <%= if @loading do %>
         <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div class="bg-gray-900 rounded-lg p-6 flex items-center gap-4">
@@ -487,8 +505,8 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
 
             <div class="p-6">
               <p class="text-gray-400 mb-4">{scenario.description}</p>
-
-              <!-- Scenario Stats -->
+              
+    <!-- Scenario Stats -->
               <div class="space-y-2 mb-4">
                 <div class="flex items-center justify-between text-sm">
                   <span class="text-gray-500">Your Best Score:</span>
@@ -514,7 +532,12 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
                 class={scenario_button_class(scenario.color)}
               >
                 Start Scenario
-                <svg class="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg
+                  class="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
               </button>
@@ -522,12 +545,16 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
           </div>
         <% end %>
       </div>
-
-      <!-- User Progress Overview -->
+      
+    <!-- User Progress Overview -->
       <div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
         <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2">
           <svg class="w-6 h-6 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11.707 4.707a1 1 0 00-1.414-1.414L10 9.586 8.707 8.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+            <path
+              fill-rule="evenodd"
+              d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11.707 4.707a1 1 0 00-1.414-1.414L10 9.586 8.707 8.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+              clip-rule="evenodd"
+            />
           </svg>
           Your Progress
         </h3>
@@ -550,8 +577,8 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
             <div class="text-sm text-gray-500">Average Score</div>
           </div>
         </div>
-
-        <!-- Recent Badges -->
+        
+    <!-- Recent Badges -->
         <%= if length(@user_badges) > 0 do %>
           <div class="mt-6 pt-6 border-t border-gray-800">
             <h4 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">Recent Badges</h4>
@@ -606,27 +633,35 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
             <p class="text-gray-300">{@scenario_data.description}</p>
           </div>
         </div>
-
-        <!-- Briefing Content -->
+        
+    <!-- Briefing Content -->
         <div class="p-6">
           <.render_scenario_briefing_content scenario={@selected_scenario} />
-
-          <!-- Learning Objectives -->
+          
+    <!-- Learning Objectives -->
           <div class="bg-gray-950 rounded-lg p-4 mb-6">
             <h3 class="text-lg font-semibold text-white mb-3 flex items-center gap-2">
               <svg class="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" />
+                <path
+                  fill-rule="evenodd"
+                  d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
+                  clip-rule="evenodd"
+                />
               </svg>
               Learning Objectives
             </h3>
             <.render_learning_objectives scenario={@selected_scenario} />
           </div>
-
-          <!-- Performance Metrics -->
+          
+    <!-- Performance Metrics -->
           <div class="bg-gray-950 rounded-lg p-4 mb-6">
             <h3 class="text-lg font-semibold text-white mb-3 flex items-center gap-2">
               <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11.707 4.707a1 1 0 00-1.414-1.414L10 9.586 8.707 8.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                <path
+                  fill-rule="evenodd"
+                  d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11.707 4.707a1 1 0 00-1.414-1.414L10 9.586 8.707 8.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                  clip-rule="evenodd"
+                />
               </svg>
               Performance Scoring
             </h3>
@@ -648,15 +683,20 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
               </div>
             </div>
           </div>
-
-          <!-- Action Buttons -->
+          
+    <!-- Action Buttons -->
           <div class="flex items-center gap-4">
             <button
               phx-click="start_simulation"
               class="px-6 py-3 bg-gradient-to-r from-green-600 to-green-700 text-white font-semibold rounded-lg hover:from-green-700 hover:to-green-800 transition-all duration-200 flex items-center gap-2"
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.5a2.5 2.5 0 100-5H9v5zm0 0v3a2 2 0 002 2h1a2 2 0 002-2v-3M9 10h3" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.5a2.5 2.5 0 100-5H9v5zm0 0v3a2 2 0 002 2h1a2 2 0 002-2v-3M9 10h3"
+                />
               </svg>
               Begin Simulation
             </button>
@@ -700,12 +740,17 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
               </div>
             </div>
           </div>
-
-          <!-- Timer and Controls -->
+          
+    <!-- Timer and Controls -->
           <div class="flex items-center gap-4">
             <div class="flex items-center gap-2">
               <svg class={timer_icon_class(@time_remaining)} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
               <span class={timer_text_class(@time_remaining)}>
                 {format_time(@time_remaining)}
@@ -738,8 +783,8 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
             </div>
           </div>
         </div>
-
-        <!-- Progress Bar -->
+        
+    <!-- Progress Bar -->
         <div class="mt-3">
           <div class="w-full bg-gray-800 rounded-full h-2">
             <div
@@ -758,7 +803,11 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
           <div class="bg-gray-900 rounded-lg border border-gray-800 p-6">
             <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
               <svg class="w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                <path
+                  fill-rule="evenodd"
+                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                  clip-rule="evenodd"
+                />
               </svg>
               Current Situation
             </h3>
@@ -768,16 +817,19 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
               </p>
             </div>
           </div>
-
-          <!-- Decision Options -->
+          
+    <!-- Decision Options -->
           <%= if @decision_options != [] do %>
             <div class="bg-gray-900 rounded-lg border border-gray-800 p-6">
               <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                 <svg class="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" />
+                  <path
+                    fill-rule="evenodd"
+                    d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
-                Your Options
-                <span class="text-sm text-gray-500 font-normal">Choose carefully</span>
+                Your Options <span class="text-sm text-gray-500 font-normal">Choose carefully</span>
               </h3>
 
               <div class="space-y-3">
@@ -804,7 +856,12 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
                           </div>
                         <% end %>
                       </div>
-                      <svg class="w-5 h-5 text-gray-500 group-hover:text-gray-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg
+                        class="w-5 h-5 text-gray-500 group-hover:text-gray-400 transition-colors"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                       </svg>
                     </div>
@@ -814,8 +871,8 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
             </div>
           <% end %>
         </div>
-
-        <!-- Sidebar -->
+        
+    <!-- Sidebar -->
         <div class="space-y-6">
           <!-- Decision History -->
           <%= if @decisions_made != [] do %>
@@ -844,8 +901,8 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
               </div>
             </div>
           <% end %>
-
-          <!-- Performance Metrics -->
+          
+    <!-- Performance Metrics -->
           <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
             <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
               Performance
@@ -866,11 +923,11 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
               <div class="flex items-center justify-between">
                 <span class="text-gray-400 text-sm">Time Elapsed</span>
                 <span class="text-white">
-                  {format_time((@scenario_data.duration * 60) - @time_remaining)}
+                  {format_time(@scenario_data.duration * 60 - @time_remaining)}
                 </span>
               </div>
-
-              <!-- Score Breakdown -->
+              
+    <!-- Score Breakdown -->
               <div class="pt-3 border-t border-gray-800">
                 <div class="space-y-2 text-xs">
                   <div class="flex items-center justify-between">
@@ -889,8 +946,8 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
               </div>
             </div>
           </div>
-
-          <!-- Help & Tips -->
+          
+    <!-- Help & Tips -->
           <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
             <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
               Quick Tips
@@ -916,7 +973,11 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
       <div class="bg-gray-900 rounded-xl border border-gray-800 p-8">
         <div class="mb-6">
           <svg class="w-16 h-16 text-yellow-500 mx-auto mb-4" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zM13 8a1 1 0 012 0v4a1 1 0 11-2 0V8z" clip-rule="evenodd" />
+            <path
+              fill-rule="evenodd"
+              d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zM13 8a1 1 0 012 0v4a1 1 0 11-2 0V8z"
+              clip-rule="evenodd"
+            />
           </svg>
           <h2 class="text-2xl font-bold text-white mb-2">Simulation Paused</h2>
           <p class="text-gray-400">Take a moment to review the situation and your next move</p>
@@ -966,7 +1027,11 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
             class="px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition-colors flex items-center gap-2"
           >
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+              <path
+                fill-rule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
+                clip-rule="evenodd"
+              />
             </svg>
             Resume Simulation
           </button>
@@ -991,7 +1056,11 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
         <%= if @performance_score >= 80 do %>
           <div class="inline-flex items-center justify-center w-20 h-20 bg-green-500/20 rounded-full mb-4">
             <svg class="w-10 h-10 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+              <path
+                fill-rule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                clip-rule="evenodd"
+              />
             </svg>
           </div>
           <h2 class="text-3xl font-bold text-green-400 mb-2">Excellent Performance</h2>
@@ -1000,7 +1069,11 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
         <%= if @performance_score >= 60 and @performance_score < 80 do %>
           <div class="inline-flex items-center justify-center w-20 h-20 bg-yellow-500/20 rounded-full mb-4">
             <svg class="w-10 h-10 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5v2.25a.75.75 0 001.5 0V10a.75.75 0 00-.75-.75H9z" clip-rule="evenodd" />
+              <path
+                fill-rule="evenodd"
+                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5v2.25a.75.75 0 001.5 0V10a.75.75 0 00-.75-.75H9z"
+                clip-rule="evenodd"
+              />
             </svg>
           </div>
           <h2 class="text-3xl font-bold text-yellow-400 mb-2">Good Performance</h2>
@@ -1008,15 +1081,19 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
         <% else %>
           <div class="inline-flex items-center justify-center w-20 h-20 bg-red-500/20 rounded-full mb-4">
             <svg class="w-10 h-10 text-red-400" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+              <path
+                fill-rule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                clip-rule="evenodd"
+              />
             </svg>
           </div>
           <h2 class="text-3xl font-bold text-red-400 mb-2">Needs Improvement</h2>
           <p class="text-gray-400">Consider reviewing crisis management techniques</p>
         <% end %>
       </div>
-
-      <!-- Performance Metrics -->
+      
+    <!-- Performance Metrics -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <div class="bg-gray-900 rounded-lg border border-gray-800 p-6 text-center">
           <div class="text-4xl font-bold text-white mb-2">{@performance_score}%</div>
@@ -1034,13 +1111,15 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
           <div class="text-4xl font-bold text-blue-400 mb-2">{length(@decisions_made)}</div>
           <div class="text-gray-400 text-sm">Decisions Made</div>
           <div class="text-xs text-gray-500 mt-1">
-            Avg: {if length(@decisions_made) > 0, do: round((@scenario_data.duration * 60 - @time_remaining) / length(@decisions_made)), else: 0}s per decision
+            Avg: {if length(@decisions_made) > 0,
+              do: round((@scenario_data.duration * 60 - @time_remaining) / length(@decisions_made)),
+              else: 0}s per decision
           </div>
         </div>
 
         <div class="bg-gray-900 rounded-lg border border-gray-800 p-6 text-center">
           <div class="text-4xl font-bold text-green-400 mb-2">
-            {format_time((@scenario_data.duration * 60) - @time_remaining)}
+            {format_time(@scenario_data.duration * 60 - @time_remaining)}
           </div>
           <div class="text-gray-400 text-sm">Time Elapsed</div>
           <div class="text-xs text-gray-500 mt-1">
@@ -1048,8 +1127,8 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
           </div>
         </div>
       </div>
-
-      <!-- Detailed Breakdown -->
+      
+    <!-- Detailed Breakdown -->
       <div class="bg-gray-900 rounded-lg border border-gray-800 p-6 mb-6">
         <h3 class="text-xl font-semibold text-white mb-4">Performance Breakdown</h3>
 
@@ -1084,14 +1163,15 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
               </span>
             </div>
             <div class="w-full bg-gray-800 rounded-full h-2 mb-2">
-              <div class={outcome_bar_class(@simulation_result)} style={"width: #{outcome_percentage(@simulation_result)}%"}></div>
+              <div class={outcome_bar_class(@simulation_result)} style={"width: #{outcome_percentage(@simulation_result)}%"}>
+              </div>
             </div>
             <p class="text-xs text-gray-500">Crisis resolution success</p>
           </div>
         </div>
       </div>
-
-      <!-- Decision Timeline -->
+      
+    <!-- Decision Timeline -->
       <%= if @decisions_made != [] do %>
         <div class="bg-gray-900 rounded-lg border border-gray-800 p-6 mb-6">
           <h3 class="text-xl font-semibold text-white mb-4">Decision Timeline</h3>
@@ -1130,15 +1210,20 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Action Buttons -->
+      
+    <!-- Action Buttons -->
       <div class="flex items-center justify-center gap-4">
         <button
           phx-click="restart_simulation"
           class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors flex items-center gap-2"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            />
           </svg>
           Try Another Scenario
         </button>
@@ -1148,17 +1233,25 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
           class="px-6 py-3 bg-gray-700 hover:bg-gray-600 text-gray-300 hover:text-white font-semibold rounded-lg transition-colors flex items-center gap-2"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.5a2.5 2.5 0 100-5H9v5zm0 0v3a2 2 0 002 2h1a2 2 0 002-2v-3M9 10h3" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.5a2.5 2.5 0 100-5H9v5zm0 0v3a2 2 0 002 2h1a2 2 0 002-2v-3M9 10h3"
+            />
           </svg>
           View Replay
         </button>
 
         <%= if @simulation_result && @simulation_result.shareable do %>
-          <button
-            class="px-6 py-3 bg-green-700 hover:bg-green-600 text-white font-semibold rounded-lg transition-colors flex items-center gap-2"
-          >
+          <button class="px-6 py-3 bg-green-700 hover:bg-green-600 text-white font-semibold rounded-lg transition-colors flex items-center gap-2">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"
+              />
             </svg>
             Share Results
           </button>
@@ -1177,7 +1270,12 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
         <div class="flex items-center justify-between p-6 border-b border-gray-800">
           <h2 class="text-xl font-bold text-white flex items-center gap-2">
             <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.5a2.5 2.5 0 100-5H9v5zm0 0v3a2 2 0 002 2h1a2 2 0 002-2v-3M9 10h3" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.5a2.5 2.5 0 100-5H9v5zm0 0v3a2 2 0 002 2h1a2 2 0 002-2v-3M9 10h3"
+              />
             </svg>
             Simulation Replay
           </h2>
@@ -1190,19 +1288,19 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
             </svg>
           </button>
         </div>
-
-        <!-- Modal Content -->
+        
+    <!-- Modal Content -->
         <div class="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
           <div class="mb-6">
             <h3 class="text-lg font-semibold text-white mb-2">Scenario: {@scenario_data.name}</h3>
             <div class="flex items-center gap-4 text-sm text-gray-400">
               <span>Final Score: <span class={score_color_class(@performance_score)}>{@performance_score}%</span></span>
-              <span>Duration: {format_time((@scenario_data.duration * 60) - @time_remaining)}</span>
+              <span>Duration: {format_time(@scenario_data.duration * 60 - @time_remaining)}</span>
               <span>Decisions: {length(@decisions_made)}</span>
             </div>
           </div>
-
-          <!-- Replay Timeline -->
+          
+    <!-- Replay Timeline -->
           <div class="space-y-4">
             <%= for {decision, idx} <- Enum.with_index(Enum.reverse(@decisions_made)) do %>
               <div class="bg-gray-950 rounded-lg p-4">
@@ -1237,8 +1335,8 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
               </div>
             <% end %>
           </div>
-
-          <!-- Replay Controls -->
+          
+    <!-- Replay Controls -->
           <div class="mt-6 p-4 bg-gray-950 rounded-lg">
             <div class="flex items-center justify-between">
               <div class="text-sm text-gray-400">
@@ -1291,7 +1389,8 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
     # Handle timeout scenario
     result = %{
       scenario_type: socket.assigns.selected_scenario,
-      final_score: max(0, socket.assigns.performance_score - 20), # Penalty for timeout
+      # Penalty for timeout
+      final_score: max(0, socket.assigns.performance_score - 20),
       decisions_count: length(socket.assigns.decisions_made),
       outcome: :timeout,
       shareable: false
@@ -1350,11 +1449,12 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
     %{icon: icon, color: color} = assigns
     size = assigns[:size] || "normal"
 
-    icon_class = case size do
-      "small" -> "w-5 h-5"
-      "large" -> "w-10 h-10"
-      _ -> "w-6 h-6"
-    end
+    icon_class =
+      case size do
+        "small" -> "w-5 h-5"
+        "large" -> "w-10 h-10"
+        _ -> "w-6 h-6"
+      end
 
     color_class = "text-#{color}-500"
 
@@ -1362,19 +1462,54 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
     <svg class={[icon_class, color_class]} fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <%= case @icon do %>
         <% "shield-check" -> %>
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.031 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.031 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+          />
         <% "heart" -> %>
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+          />
         <% "exclamation-triangle" -> %>
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
+          />
         <% "truck" -> %>
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"
+          />
         <% "exclamation-circle" -> %>
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
         <% "cloud-rain" -> %>
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 18V6a2 2 0 012-2h10a2 2 0 012 2v12M5 18l14-7M5 18l7-3.5" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M5 18V6a2 2 0 012-2h10a2 2 0 012 2v12M5 18l14-7M5 18l7-3.5"
+          />
         <% _ -> %>
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
+          />
       <% end %>
     </svg>
     """
@@ -1385,15 +1520,31 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
     <svg class="w-6 h-6 text-yellow-500 mx-auto" fill="currentColor" viewBox="0 0 20 20">
       <%= case @icon do %>
         <% "badge-check" -> %>
-          <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+          <path
+            fill-rule="evenodd"
+            d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+            clip-rule="evenodd"
+          />
         <% "chat-bubble-left-right" -> %>
-          <path fill-rule="evenodd" d="M2 5a2 2 0 012-2h8a2 2 0 012 2v5a2 2 0 01-2 2H5.414l-2.707 2.707A1 1 0 012 14V5zm14 7a2 2 0 002-2V5a2 2 0 00-2-2H9a2 2 0 00-2 2v1a2 2 0 002 2h5a2 2 0 012 2v1z" clip-rule="evenodd" />
+          <path
+            fill-rule="evenodd"
+            d="M2 5a2 2 0 012-2h8a2 2 0 012 2v5a2 2 0 01-2 2H5.414l-2.707 2.707A1 1 0 012 14V5zm14 7a2 2 0 002-2V5a2 2 0 00-2-2H9a2 2 0 00-2 2v1a2 2 0 002 2h5a2 2 0 012 2v1z"
+            clip-rule="evenodd"
+          />
         <% "heart" -> %>
-          <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" />
+          <path
+            fill-rule="evenodd"
+            d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z"
+            clip-rule="evenodd"
+          />
         <% "star" -> %>
           <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
         <% "lightning-bolt" -> %>
-          <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd" />
+          <path
+            fill-rule="evenodd"
+            d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"
+            clip-rule="evenodd"
+          />
         <% "academic-cap" -> %>
           <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z" />
         <% _ -> %>
@@ -1802,19 +1953,54 @@ defmodule PrismaticCrisis.ScenarioEngine do
 
   defp generate_initial_options(:hostage_negotiation) do
     [
-      %{id: "establish_rapport", text: "Focus on establishing personal connection and rapport", risk_level: :low, time_cost: 180},
-      %{id: "gather_intel", text: "Request more information about suspect's background and motives", risk_level: :low, time_cost: 120},
-      %{id: "address_demands", text: "Directly address the suspect's demands for safe passage", risk_level: :medium, time_cost: 300},
-      %{id: "tactical_assess", text: "Coordinate with SWAT for tactical assessment of entry points", risk_level: :high, time_cost: 240}
+      %{
+        id: "establish_rapport",
+        text: "Focus on establishing personal connection and rapport",
+        risk_level: :low,
+        time_cost: 180
+      },
+      %{
+        id: "gather_intel",
+        text: "Request more information about suspect's background and motives",
+        risk_level: :low,
+        time_cost: 120
+      },
+      %{
+        id: "address_demands",
+        text: "Directly address the suspect's demands for safe passage",
+        risk_level: :medium,
+        time_cost: 300
+      },
+      %{
+        id: "tactical_assess",
+        text: "Coordinate with SWAT for tactical assessment of entry points",
+        risk_level: :high,
+        time_cost: 240
+      }
     ]
   end
 
   defp generate_initial_options(:suicide_intervention) do
     [
-      %{id: "active_listen", text: "Use active listening to understand their emotional state", risk_level: :low, time_cost: 120},
-      %{id: "validate_pain", text: "Acknowledge and validate their pain without judgment", risk_level: :low, time_cost: 90},
+      %{
+        id: "active_listen",
+        text: "Use active listening to understand their emotional state",
+        risk_level: :low,
+        time_cost: 120
+      },
+      %{
+        id: "validate_pain",
+        text: "Acknowledge and validate their pain without judgment",
+        risk_level: :low,
+        time_cost: 90
+      },
       %{id: "explore_ambiv", text: "Explore any ambivalence about their decision", risk_level: :medium, time_cost: 180},
-      %{id: "safety_first", text: "Focus immediately on physical safety and moving away from edge", risk_level: :high, time_cost: 60}
+      %{
+        id: "safety_first",
+        text: "Focus immediately on physical safety and moving away from edge",
+        risk_level: :high,
+        time_cost: 60
+      }
     ]
   end
 
@@ -1848,7 +2034,7 @@ defmodule PrismaticCrisis.ScenarioEngine do
   end
 
   defp generate_simulation_id do
-    "sim_#{:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)}"
+    "sim_#{8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
   end
 end
 
@@ -1891,7 +2077,7 @@ defmodule PrismaticCrisis.BadgeSystem do
     # User achievement badge system
     [
       %{badge_id: :first_responder, earned_at: DateTime.utc_now()},
-      %{badge_id: :life_saver, earned_at: DateTime.add(DateTime.utc_now(), -86400)},
+      %{badge_id: :life_saver, earned_at: DateTime.add(DateTime.utc_now(), -86_400)}
     ]
   end
 
@@ -1900,18 +2086,20 @@ defmodule PrismaticCrisis.BadgeSystem do
     newly_earned = []
 
     # Check for first completion
-    newly_earned = if Enum.random([true, false]) do
-      [%{badge_id: :first_responder, earned_at: DateTime.utc_now()} | newly_earned]
-    else
-      newly_earned
-    end
+    newly_earned =
+      if Enum.random([true, false]) do
+        [%{badge_id: :first_responder, earned_at: DateTime.utc_now()} | newly_earned]
+      else
+        newly_earned
+      end
 
     # Check for high performance
-    newly_earned = if score >= 90 and Enum.random([true, false]) do
-      [%{badge_id: :perfectionist, earned_at: DateTime.utc_now()} | newly_earned]
-    else
-      newly_earned
-    end
+    newly_earned =
+      if score >= 90 and Enum.random([true, false]) do
+        [%{badge_id: :perfectionist, earned_at: DateTime.utc_now()} | newly_earned]
+      else
+        newly_earned
+      end
 
     newly_earned
   end
@@ -1975,9 +2163,10 @@ defmodule PrismaticCrisis.ReplaySystem do
   end
 
   defp analyze_decision_quality(decisions) do
-    positive_outcomes = Enum.count(decisions, fn d ->
-      d.consequence && d.consequence.impact in [:positive, :neutral]
-    end)
+    positive_outcomes =
+      Enum.count(decisions, fn d ->
+        d.consequence && d.consequence.impact in [:positive, :neutral]
+      end)
 
     if length(decisions) > 0 do
       round(positive_outcomes / length(decisions) * 100)

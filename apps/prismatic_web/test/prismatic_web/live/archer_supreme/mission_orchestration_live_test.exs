@@ -6,9 +6,9 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
 
   use PrismaticWeb.ConnCase, async: false
 
-  setup :register_and_log_in_user
-
   import Phoenix.LiveViewTest
+
+  setup :register_and_log_in_user
 
   describe "mount/3" do
     test "renders mission orchestration dashboard", %{conn: conn} do

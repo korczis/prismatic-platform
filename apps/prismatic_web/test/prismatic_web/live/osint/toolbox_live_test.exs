@@ -1,11 +1,14 @@
 defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
   use PrismaticWebWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
-  alias PrismaticOsintCore.{ToolRegistry, ToolRunStore}
+  alias PrismaticOsintCore.ToolRegistry
+  alias PrismaticOsintCore.ToolRunStore
 
   # Test tool modules
   defmodule TestCzechTool do
+    @moduledoc false
     use PrismaticOsintCore.Tool
 
     register_tool(%{
@@ -28,6 +31,7 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
   end
 
   defmodule TestGlobalTool do
+    @moduledoc false
     use PrismaticOsintCore.Tool
 
     register_tool(%{
@@ -287,7 +291,9 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
     test "combines search and category filter", %{conn: conn} do
       # Add another Czech tool to test filtering
       defmodule AnotherCzechTool do
+        @moduledoc false
         use PrismaticOsintCore.Tool
+
         register_tool(%{
           slug: "another-czech-tool",
           name: "Another Czech Tool",
@@ -295,6 +301,7 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
           category: :czech,
           api_style: :search
         })
+
         @impl true
         def search(query, _opts), do: {:ok, %{query: query}}
       end

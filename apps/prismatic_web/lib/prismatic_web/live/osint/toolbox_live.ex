@@ -154,7 +154,8 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
         auth_env_var: Map.get(config, :auth_env_var),
         tags: Map.get(config, :tags, []),
         input_fields: Map.get(config, :input_fields, []),
-        available: true  # TODO: Add health check
+        # TODO: Add health check
+        available: true
       }
     end)
   end
@@ -178,14 +179,15 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
     query_lower = String.downcase(query)
 
     Enum.filter(tools, fn tool ->
-      searchable_text = [
-        tool.name,
-        tool.description,
-        Atom.to_string(tool.category),
-        Enum.join(tool.tags, " ")
-      ]
-      |> Enum.join(" ")
-      |> String.downcase()
+      searchable_text =
+        [
+          tool.name,
+          tool.description,
+          Atom.to_string(tool.category),
+          Enum.join(tool.tags, " ")
+        ]
+        |> Enum.join(" ")
+        |> String.downcase()
 
       String.contains?(searchable_text, query_lower)
     end)

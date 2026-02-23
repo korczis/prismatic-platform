@@ -8,9 +8,9 @@ defmodule PrismaticWeb.ArcherSupreme.OsintDashboardLiveTest do
 
   use PrismaticWeb.ConnCase, async: false
 
-  setup :register_and_log_in_user
-
   import Phoenix.LiveViewTest
+
+  setup :register_and_log_in_user
 
   describe "mount/3" do
     test "renders OSINT Intelligence Dashboard title", %{conn: conn} do

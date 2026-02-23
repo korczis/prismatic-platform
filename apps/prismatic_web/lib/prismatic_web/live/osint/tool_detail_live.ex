@@ -26,8 +26,8 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticOsintCore.{ToolRegistry, ToolExecutor}
-  alias PrismaticOSINT
+  alias PrismaticOsintCore.ToolExecutor
+  alias PrismaticOsintCore.ToolRegistry
 
   require Logger
 
@@ -82,7 +82,7 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
     if Enum.empty?(errors) do
       # Extract query and params
       query = Map.get(form_data, "query", "")
-      params = Map.drop(form_data, ["query"])
+      params = Map.delete(form_data, "query")
 
       # Execute tool with user context
       case ToolExecutor.execute(socket.assigns.slug, query, params, user_id: "web_user") do
@@ -142,7 +142,8 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
      socket
      |> assign(:execution_state, :completed)
      |> assign(:current_run, run)
-     |> load_run_history()  # Refresh history
+     # Refresh history
+     |> load_run_history()
      |> put_flash(:info, "Execution completed successfully")}
   end
 
@@ -152,7 +153,8 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
      socket
      |> assign(:execution_state, :failed)
      |> assign(:current_run, run)
-     |> load_run_history()  # Refresh history
+     # Refresh history
+     |> load_run_history()
      |> put_flash(:error, "Execution failed: #{run.error || "Unknown error"}")}
   end
 
@@ -162,8 +164,7 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
     form_data = Map.new(form_params, fn {k, v} -> {k, String.trim(v || "")} end)
 
     errors =
-      input_fields
-      |> Enum.reduce(%{}, fn field, acc ->
+      Enum.reduce(input_fields, %{}, fn field, acc ->
         field_name = Atom.to_string(field.name)
         value = Map.get(form_data, field_name, "")
 
@@ -262,7 +263,7 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
     ~H"""
     <div class="mb-6">
       <label for={@field_name} class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
-        <%= @field.label %>
+        {@field.label}
         <%= if @field.required do %>
           <span class="text-red-500">*</span>
         <% end %>
@@ -278,13 +279,13 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
         phx-change="validate_form"
         class={[
           "bg-gray-50 border text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500",
-          @field_error && "border-red-500" || "border-gray-300"
+          (@field_error && "border-red-500") || "border-gray-300"
         ]}
       />
 
       <%= if @field_error do %>
         <p class="mt-1 text-sm text-red-600 dark:text-red-400">
-          <%= @field_error %>
+          {@field_error}
         </p>
       <% end %>
     </div>
@@ -296,38 +297,46 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
     <%= case @execution_state do %>
       <% :running -> %>
         <div class="flex items-center space-x-2 p-4 mb-4 text-blue-800 border border-blue-300 rounded-lg bg-blue-50 dark:bg-gray-800 dark:text-blue-400 dark:border-blue-800">
-          <div class="inline-block w-4 h-4 mr-2 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-          <span class="font-medium">Executing <%= @config.name %>...</span>
+          <div class="inline-block w-4 h-4 mr-2 border-2 border-blue-600 border-t-transparent rounded-full animate-spin">
+          </div>
+          <span class="font-medium">Executing {@config.name}...</span>
           <%= if @current_run do %>
             <span class="text-sm text-gray-600 dark:text-gray-400">
-              Run ID: <%= @current_run.id %>
+              Run ID: {@current_run.id}
             </span>
           <% end %>
         </div>
-
       <% :completed -> %>
         <div class="p-4 mb-4 text-green-800 border border-green-300 rounded-lg bg-green-50 dark:bg-gray-800 dark:text-green-400 dark:border-green-800">
           <div class="flex items-center">
             <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+              <path
+                fill-rule="evenodd"
+                d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                clip-rule="evenodd"
+              >
+              </path>
             </svg>
             <span class="font-medium">Execution completed successfully</span>
           </div>
         </div>
-
       <% :failed -> %>
         <div class="p-4 mb-4 text-red-800 border border-red-300 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400 dark:border-red-800">
           <div class="flex items-center">
             <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+              <path
+                fill-rule="evenodd"
+                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                clip-rule="evenodd"
+              >
+              </path>
             </svg>
             <span class="font-medium">Execution failed</span>
             <%= if @current_run && @current_run.error do %>
-              <span class="block mt-1 text-sm"><%= @current_run.error %></span>
+              <span class="block mt-1 text-sm">{@current_run.error}</span>
             <% end %>
           </div>
         </div>
-
       <% _ -> %>
         <!-- No progress indicator for idle state -->
     <% end %>

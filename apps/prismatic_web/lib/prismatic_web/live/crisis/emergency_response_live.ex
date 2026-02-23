@@ -24,7 +24,10 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticCrisis.{EmergencyEngine, ResourceManager, CommunicationHub, ICSManager}
+  alias PrismaticCrisis.CommunicationHub
+  alias PrismaticCrisis.EmergencyEngine
+  alias PrismaticCrisis.ICSManager
+  alias PrismaticCrisis.ResourceManager
 
   @emergency_types %{
     natural_earthquake: %{
@@ -91,21 +94,76 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
 
   @agency_roles %{
     fire: %{name: "Fire Department", color: "red", icon: "fire", primary_role: "Fire suppression, rescue operations"},
-    police: %{name: "Police Department", color: "blue", icon: "shield-check", primary_role: "Law enforcement, crowd control, security"},
-    ems: %{name: "Emergency Medical Services", color: "green", icon: "heart", primary_role: "Medical care, patient transport"},
-    emergency_mgmt: %{name: "Emergency Management", color: "yellow", icon: "exclamation-triangle", primary_role: "Coordination, resource allocation"},
-    public_works: %{name: "Public Works", color: "gray", icon: "wrench-screwdriver", primary_role: "Infrastructure, utilities, debris"},
-    hazmat: %{name: "HAZMAT Team", color: "orange", icon: "exclamation-circle", primary_role: "Hazardous materials response"},
-    usar: %{name: "Urban Search & Rescue", color: "brown", icon: "magnifying-glass", primary_role: "Technical rescue, collapsed structures"},
+    police: %{
+      name: "Police Department",
+      color: "blue",
+      icon: "shield-check",
+      primary_role: "Law enforcement, crowd control, security"
+    },
+    ems: %{
+      name: "Emergency Medical Services",
+      color: "green",
+      icon: "heart",
+      primary_role: "Medical care, patient transport"
+    },
+    emergency_mgmt: %{
+      name: "Emergency Management",
+      color: "yellow",
+      icon: "exclamation-triangle",
+      primary_role: "Coordination, resource allocation"
+    },
+    public_works: %{
+      name: "Public Works",
+      color: "gray",
+      icon: "wrench-screwdriver",
+      primary_role: "Infrastructure, utilities, debris"
+    },
+    hazmat: %{
+      name: "HAZMAT Team",
+      color: "orange",
+      icon: "exclamation-circle",
+      primary_role: "Hazardous materials response"
+    },
+    usar: %{
+      name: "Urban Search & Rescue",
+      color: "brown",
+      icon: "magnifying-glass",
+      primary_role: "Technical rescue, collapsed structures"
+    },
     coast_guard: %{name: "Coast Guard", color: "navy", icon: "anchor", primary_role: "Water rescue, marine security"},
-    public_health: %{name: "Public Health", color: "teal", icon: "beaker", primary_role: "Disease control, health monitoring"},
-    hospitals: %{name: "Hospital System", color: "pink", icon: "hospital", primary_role: "Medical treatment, surge capacity"},
-    utilities: %{name: "Utilities", color: "purple", icon: "bolt", primary_role: "Power, water, communications restoration"},
+    public_health: %{
+      name: "Public Health",
+      color: "teal",
+      icon: "beaker",
+      primary_role: "Disease control, health monitoring"
+    },
+    hospitals: %{
+      name: "Hospital System",
+      color: "pink",
+      icon: "hospital",
+      primary_role: "Medical treatment, surge capacity"
+    },
+    utilities: %{
+      name: "Utilities",
+      color: "purple",
+      icon: "bolt",
+      primary_role: "Power, water, communications restoration"
+    },
     red_cross: %{name: "Red Cross", color: "red", icon: "heart", primary_role: "Shelter, relief services"},
-    national_guard: %{name: "National Guard", color: "olive", icon: "shield", primary_role: "Security, logistics, support"},
+    national_guard: %{
+      name: "National Guard",
+      color: "olive",
+      icon: "shield",
+      primary_role: "Security, logistics, support"
+    },
     epa: %{name: "EPA", color: "green", icon: "leaf", primary_role: "Environmental monitoring, cleanup"},
     fbi: %{name: "FBI", color: "navy", icon: "identification", primary_role: "Investigation, counter-terrorism"},
-    dhs: %{name: "Department of Homeland Security", color: "blue", icon: "shield-exclamation", primary_role: "National security, coordination"}
+    dhs: %{
+      name: "Department of Homeland Security",
+      color: "blue",
+      icon: "shield-exclamation",
+      primary_role: "National security, coordination"
+    }
   }
 
   @ics_positions %{
@@ -489,13 +547,17 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
               Emergency Response Laboratory
             </h1>
           </div>
-
-          <!-- Exercise Status -->
+          
+    <!-- Exercise Status -->
           <%= if @exercise_state != :selection do %>
             <div class="flex items-center gap-6 text-sm">
               <div class="flex items-center gap-2">
                 <svg class="w-4 h-4 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L10 9.586V6z" clip-rule="evenodd" />
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L10 9.586V6z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
                 <span class="text-gray-300">{format_exercise_time(@exercise_time)}</span>
                 <%= if @time_acceleration > 1 do %>
@@ -514,7 +576,11 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
 
               <div class="flex items-center gap-2">
                 <svg class="w-4 h-4 text-purple-500" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" />
+                  <path
+                    fill-rule="evenodd"
+                    d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
                 <span class="text-gray-300">
                   {length(@current_objectives)} objectives remaining
@@ -549,8 +615,8 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
             <.render_exercise_results assigns />
         <% end %>
       </div>
-
-      <!-- Loading Overlay -->
+      
+    <!-- Loading Overlay -->
       <%= if @loading do %>
         <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div class="bg-gray-900 rounded-lg p-6 flex items-center gap-4">
@@ -599,8 +665,8 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
 
             <div class="p-6">
               <p class="text-gray-400 mb-4">{emergency.description}</p>
-
-              <!-- Participating Agencies -->
+              
+    <!-- Participating Agencies -->
               <div class="mb-4">
                 <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
                   Participating Agencies ({length(emergency.agencies)})
@@ -619,8 +685,8 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
                   <% end %>
                 </div>
               </div>
-
-              <!-- Key Challenges -->
+              
+    <!-- Key Challenges -->
               <div class="mb-4">
                 <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Key Challenges</h4>
                 <div class="flex flex-wrap gap-1">
@@ -638,7 +704,12 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
                 class={emergency_button_class(emergency.color)}
               >
                 Start Exercise
-                <svg class="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg
+                  class="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
               </button>
@@ -646,12 +717,16 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Emergency Management Framework Overview -->
+      
+    <!-- Emergency Management Framework Overview -->
       <div class="bg-gray-900 rounded-xl border border-gray-800 p-6 mb-6">
         <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2">
           <svg class="w-6 h-6 text-orange-500" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" />
+            <path
+              fill-rule="evenodd"
+              d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
+              clip-rule="evenodd"
+            />
           </svg>
           Incident Command System (ICS) Structure
         </h3>
@@ -665,8 +740,8 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Resource Types Overview -->
+      
+    <!-- Resource Types Overview -->
       <div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
         <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2">
           <svg class="w-6 h-6 text-green-500" fill="currentColor" viewBox="0 0 20 20">
@@ -728,12 +803,12 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
             <p class="text-gray-300">{@emergency_data.description}</p>
           </div>
         </div>
-
-        <!-- Briefing Content -->
+        
+    <!-- Briefing Content -->
         <div class="p-6">
           <.render_emergency_briefing_content emergency={@selected_emergency} />
-
-          <!-- Action Buttons -->
+          
+    <!-- Action Buttons -->
           <div class="flex items-center gap-4 mt-6">
             <button
               phx-click="start_exercise"
@@ -790,8 +865,8 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
               </div>
             </div>
           </div>
-
-          <!-- Exercise Controls -->
+          
+    <!-- Exercise Controls -->
           <div class="flex items-center gap-4">
             <!-- Time Speed Control -->
             <div class="flex items-center gap-2">
@@ -835,8 +910,8 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Dashboard Grid -->
+      
+    <!-- Main Dashboard Grid -->
       <div class="grid grid-cols-12 gap-6">
         <!-- Main Operations Panel -->
         <div class="col-span-8 space-y-6">
@@ -845,7 +920,11 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
             <div class="bg-gray-900 rounded-lg border border-gray-800 p-6">
               <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                 <svg class="w-5 h-5 text-orange-500" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" />
+                  <path
+                    fill-rule="evenodd"
+                    d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
                 Current Objectives
               </h3>
@@ -877,8 +956,8 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
               </div>
             </div>
           <% end %>
-
-          <!-- Resource Deployment Interface -->
+          
+    <!-- Resource Deployment Interface -->
           <div class="bg-gray-900 rounded-lg border border-gray-800 p-6">
             <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
               <svg class="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
@@ -890,12 +969,16 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
 
             <.render_resource_deployment_form assigns />
           </div>
-
-          <!-- Communications Center -->
+          
+    <!-- Communications Center -->
           <div class="bg-gray-900 rounded-lg border border-gray-800 p-6">
             <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
               <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 01-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM7 9H5v2h2V9zm8 0h-2v2h2V9zM9 9h2v2H9V9z" clip-rule="evenodd" />
+                <path
+                  fill-rule="evenodd"
+                  d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 01-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM7 9H5v2h2V9zm8 0h-2v2h2V9zM9 9h2v2H9V9z"
+                  clip-rule="evenodd"
+                />
               </svg>
               Communications Center
             </h3>
@@ -903,8 +986,8 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
             <.render_communications_interface assigns />
           </div>
         </div>
-
-        <!-- Sidebar -->
+        
+    <!-- Sidebar -->
         <div class="col-span-4 space-y-6">
           <!-- ICS Structure -->
           <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
@@ -913,8 +996,8 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
             </h3>
             <.render_ics_assignments assigns />
           </div>
-
-          <!-- Active Agencies -->
+          
+    <!-- Active Agencies -->
           <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
             <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
               Active Agencies ({length(@active_agencies)})
@@ -936,8 +1019,8 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
               <% end %>
             </div>
           </div>
-
-          <!-- Resource Status -->
+          
+    <!-- Resource Status -->
           <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
             <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
               Resource Status
@@ -957,14 +1040,15 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
                     <div
                       class={resource_availability_bar_class(status.available, status.total)}
                       style={"width: #{calculate_percentage(status.available, status.total)}%"}
-                    ></div>
+                    >
+                    </div>
                   </div>
                 </div>
               <% end %>
             </div>
           </div>
-
-          <!-- Evacuation Zones -->
+          
+    <!-- Evacuation Zones -->
           <%= if @evacuation_zones != [] do %>
             <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
               <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
@@ -985,8 +1069,8 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
               </div>
             </div>
           <% end %>
-
-          <!-- Recent Events -->
+          
+    <!-- Recent Events -->
           <%= if @incident_timeline != [] do %>
             <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
               <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
@@ -1021,7 +1105,11 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
       <div class="bg-gray-900 rounded-xl border border-gray-800 p-8">
         <div class="mb-6">
           <svg class="w-16 h-16 text-yellow-500 mx-auto mb-4" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zM13 8a1 1 0 012 0v4a1 1 0 11-2 0V8z" clip-rule="evenodd" />
+            <path
+              fill-rule="evenodd"
+              d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zM13 8a1 1 0 012 0v4a1 1 0 11-2 0V8z"
+              clip-rule="evenodd"
+            />
           </svg>
           <h2 class="text-2xl font-bold text-white mb-2">Exercise Paused</h2>
           <p class="text-gray-400">Review current status and plan your next actions</p>
@@ -1033,7 +1121,11 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
             class="px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white font-semibold rounded-lg transition-colors flex items-center gap-2"
           >
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+              <path
+                fill-rule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
+                clip-rule="evenodd"
+              />
             </svg>
             Resume Exercise
           </button>
@@ -1057,15 +1149,20 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
         <h2 class="text-3xl font-bold text-white mb-2">Exercise Complete</h2>
         <p class="text-gray-400">Review your emergency response performance and coordination effectiveness</p>
       </div>
-
-      <!-- Action Buttons -->
+      
+    <!-- Action Buttons -->
       <div class="flex items-center justify-center gap-4">
         <button
           phx-click="restart_exercise"
           class="px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white font-semibold rounded-lg transition-colors flex items-center gap-2"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            />
           </svg>
           Try Another Exercise
         </button>
@@ -1084,18 +1181,29 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
   end
 
   # Helper functions for the complex emergency response system
-  defp get_emergency_challenges(:natural_earthquake), do: ["Structural collapse", "Mass casualties", "Infrastructure failure"]
+  defp get_emergency_challenges(:natural_earthquake),
+    do: ["Structural collapse", "Mass casualties", "Infrastructure failure"]
+
   defp get_emergency_challenges(:flood_response), do: ["Swift water rescue", "Evacuation", "Infrastructure damage"]
   defp get_emergency_challenges(:chemical_incident), do: ["Toxic exposure", "Containment", "Decontamination"]
   defp get_emergency_challenges(_), do: ["Multi-agency coordination", "Resource allocation", "Public communication"]
 
-  defp emergency_header_class(color), do: "bg-gradient-to-r from-#{color}-900/20 to-#{color}-800/10 border-b border-#{color}-800/30"
-  defp emergency_button_class(color), do: "w-full px-4 py-2 bg-#{color}-600 hover:bg-#{color}-700 text-white font-medium rounded-lg transition-all duration-200 flex items-center justify-center group"
+  defp emergency_header_class(color),
+    do: "bg-gradient-to-r from-#{color}-900/20 to-#{color}-800/10 border-b border-#{color}-800/30"
+
+  defp emergency_button_class(color),
+    do:
+      "w-full px-4 py-2 bg-#{color}-600 hover:bg-#{color}-700 text-white font-medium rounded-lg transition-all duration-200 flex items-center justify-center group"
 
   defp emergency_icon(assigns) do
     ~H"""
     <svg class="w-6 h-6 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
+      />
     </svg>
     """
   end
@@ -1139,8 +1247,12 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
   end
 
   # More helper functions for formatting and CSS classes
-  defp difficulty_badge_class(:intermediate), do: "px-2 py-1 text-xs font-medium bg-yellow-500/20 text-yellow-300 rounded-full"
-  defp difficulty_badge_class(:advanced), do: "px-2 py-1 text-xs font-medium bg-orange-500/20 text-orange-300 rounded-full"
+  defp difficulty_badge_class(:intermediate),
+    do: "px-2 py-1 text-xs font-medium bg-yellow-500/20 text-yellow-300 rounded-full"
+
+  defp difficulty_badge_class(:advanced),
+    do: "px-2 py-1 text-xs font-medium bg-orange-500/20 text-orange-300 rounded-full"
+
   defp difficulty_badge_class(:expert), do: "px-2 py-1 text-xs font-medium bg-red-500/20 text-red-300 rounded-full"
 
   defp category_badge_class(:natural_disaster), do: "px-2 py-1 text-xs font-medium bg-blue-500/20 text-blue-300 rounded"
@@ -1162,6 +1274,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
 
   defp resource_availability_bar_class(available, total) do
     percentage = calculate_percentage(available, total)
+
     cond do
       percentage >= 70 -> "bg-green-500 h-2 rounded-full transition-all duration-500"
       percentage >= 40 -> "bg-yellow-500 h-2 rounded-full transition-all duration-500"
@@ -1337,7 +1450,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
   end
 
   defp generate_zone_id do
-    "zone_#{:crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)}"
+    "zone_#{4 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
   end
 
   defp check_emerging_issues(socket, time) do
@@ -1384,7 +1497,7 @@ defmodule PrismaticCrisis.EmergencyEngine do
   def cleanup_exercise(exercise_id), do: :ok
 
   defp generate_exercise_id do
-    "emr_#{:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)}"
+    "emr_#{8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
   end
 
   defp generate_initial_events(emergency_type) do
@@ -1400,15 +1513,16 @@ defmodule PrismaticCrisis.EmergencyEngine do
 
     case emergency_type do
       :natural_earthquake ->
-        base_events ++ [
-          %{
-            time: 2,
-            type: :structural_damage,
-            description: "Multiple building collapses reported in downtown area",
-            impact: %{severity: :critical, casualties: :high},
-            timestamp: DateTime.utc_now()
-          }
-        ]
+        base_events ++
+          [
+            %{
+              time: 2,
+              type: :structural_damage,
+              description: "Multiple building collapses reported in downtown area",
+              impact: %{severity: :critical, casualties: :high},
+              timestamp: DateTime.utc_now()
+            }
+          ]
 
       _ ->
         base_events
@@ -1463,15 +1577,16 @@ defmodule PrismaticCrisis.EmergencyEngine do
 
     case emergency_type do
       :natural_earthquake ->
-        base_objectives ++ [
-          %{
-            id: "obj_2",
-            description: "Deploy urban search and rescue teams",
-            priority: :critical,
-            details: "Dispatch USAR teams to collapsed building sites",
-            deadline: 900
-          }
-        ]
+        base_objectives ++
+          [
+            %{
+              id: "obj_2",
+              description: "Deploy urban search and rescue teams",
+              priority: :critical,
+              details: "Dispatch USAR teams to collapsed building sites",
+              deadline: 900
+            }
+          ]
 
       _ ->
         base_objectives
@@ -1484,7 +1599,7 @@ defmodule PrismaticCrisis.EmergencyEngine do
         id: "zone_1",
         name: "Downtown Core",
         radius: 2,
-        population: 15000,
+        population: 15_000,
         status: :active,
         created_at: 0
       }
@@ -1518,7 +1633,7 @@ defmodule PrismaticCrisis.ResourceManager do
   end
 
   defp generate_deployment_id do
-    "dep_#{:crypto.strong_rand_bytes(6) |> Base.encode16(case: :lower)}"
+    "dep_#{6 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
   end
 end
 
@@ -1543,7 +1658,7 @@ defmodule PrismaticCrisis.CommunicationHub do
   end
 
   defp generate_message_id do
-    "msg_#{:crypto.strong_rand_bytes(6) |> Base.encode16(case: :lower)}"
+    "msg_#{6 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
   end
 end
 
@@ -1567,6 +1682,6 @@ defmodule PrismaticCrisis.ICSManager do
   end
 
   defp generate_assignment_id do
-    "asg_#{:crypto.strong_rand_bytes(6) |> Base.encode16(case: :lower)}"
+    "asg_#{6 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
   end
 end

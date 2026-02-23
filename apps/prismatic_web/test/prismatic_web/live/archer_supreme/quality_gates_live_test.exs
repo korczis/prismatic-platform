@@ -8,9 +8,9 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLiveTest do
 
   use PrismaticWeb.ConnCase, async: false
 
-  setup :register_and_log_in_user
-
   import Phoenix.LiveViewTest
+
+  setup :register_and_log_in_user
 
   describe "mount/3" do
     test "renders quality gates dashboard with title", %{conn: conn} do

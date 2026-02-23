@@ -71,6 +71,8 @@ defmodule PrismaticWeb.Components.UnifiedTable do
   # Page Header
   # ---------------------------------------------------------------------------
 
+  alias Phoenix.LiveView.Rendered
+
   @doc """
   Renders a unified page header with title, count badge, description, and stats pills.
 
@@ -82,7 +84,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
   attr :count_label, :string, default: "items"
   attr :stats, :list, default: []
 
-  @spec unified_page_header(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec unified_page_header(map()) :: Rendered.t()
   def unified_page_header(assigns) do
     ~H"""
     <div class="mb-8">
@@ -144,7 +146,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
   attr :total_count, :integer, default: 0
   attr :page, :integer, default: 1
 
-  @spec unified_toolbar(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec unified_toolbar(map()) :: Rendered.t()
   def unified_toolbar(assigns) do
     ~H"""
     <div class="mb-6 space-y-4">
@@ -311,7 +313,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
 
   slot :inner_block, required: true
 
-  @spec unified_table_wrapper(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec unified_table_wrapper(map()) :: Rendered.t()
   def unified_table_wrapper(assigns) do
     ~H"""
     <div class="overflow-x-auto rounded-lg border border-white/5">
@@ -367,7 +369,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
   attr :total_pages, :integer, required: true
   attr :page_event, :string, default: "change_page"
 
-  @spec unified_pagination(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec unified_pagination(map()) :: Rendered.t()
   def unified_pagination(assigns) do
     pages = build_page_list(assigns.page, assigns.total_pages)
     assigns = Map.put(assigns, :pages, pages)
@@ -441,7 +443,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
   attr :show_clear, :boolean, default: false
   attr :clear_event, :string, default: "clear_filters"
 
-  @spec unified_empty_state(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec unified_empty_state(map()) :: Rendered.t()
   def unified_empty_state(assigns) do
     ~H"""
     <div class="text-center py-16">
@@ -472,7 +474,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
   slot :main, required: true
   slot :sidebar
 
-  @spec unified_sidebar_layout(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec unified_sidebar_layout(map()) :: Rendered.t()
   def unified_sidebar_layout(assigns) do
     ~H"""
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -500,7 +502,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
 
   slot :inner_block, required: true
 
-  @spec sidebar_card(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec sidebar_card(map()) :: Rendered.t()
   def sidebar_card(assigns) do
     ~H"""
     <div class="bg-white/[0.03] rounded-lg p-4 border border-white/5">
@@ -526,7 +528,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
   attr :icon, :string, default: nil
   attr :label, :string, required: true
 
-  @spec sidebar_link(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec sidebar_link(map()) :: Rendered.t()
   def sidebar_link(assigns) do
     ~H"""
     <.link
@@ -552,7 +554,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
   attr :sort_field, :any, required: true
   attr :sort_direction, :any, required: true
 
-  @spec sort_indicator(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec sort_indicator(map()) :: Rendered.t()
   def sort_indicator(assigns) do
     ~H"""
     <%= if to_string(@field) == to_string(@sort_field) do %>
@@ -577,7 +579,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
   attr :status, :string, required: true
   attr :class, :string, default: ""
 
-  @spec status_badge(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec status_badge(map()) :: Rendered.t()
   def status_badge(assigns) do
     ~H"""
     <span class={[
@@ -600,7 +602,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
   attr :tags, :list, default: []
   attr :max, :integer, default: 3
 
-  @spec tag_pills(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec tag_pills(map()) :: Rendered.t()
   def tag_pills(assigns) do
     visible = Enum.take(assigns.tags, assigns.max)
     remaining = length(assigns.tags) - assigns.max
@@ -632,7 +634,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
   attr :clear_event, :string, default: "clear_filters"
   attr :remove_filter_event, :string, default: "remove_filter"
 
-  @spec active_filter_chips(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec active_filter_chips(map()) :: Rendered.t()
   def active_filter_chips(assigns) do
     active = Enum.filter(assigns.filters, fn f -> f.value != nil and f.value != "" and f.value != "all" end)
     assigns = Map.put(assigns, :active_filters, active)
@@ -676,7 +678,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
   """
   slot :inner_block, required: true
 
-  @spec unified_page_wrapper(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec unified_page_wrapper(map()) :: Rendered.t()
   def unified_page_wrapper(assigns) do
     ~H"""
     <div class="p-6 bg-gray-950 min-h-screen">
@@ -698,7 +700,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
   attr :has_active_filters, :boolean, default: false
   attr :clear_event, :string, default: "clear_filters"
 
-  @spec results_info_bar(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec results_info_bar(map()) :: Rendered.t()
   def results_info_bar(assigns) do
     ~H"""
     <div class="mb-4 flex items-center justify-between">
@@ -730,7 +732,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
   """
   attr :shortcuts, :list, default: []
 
-  @spec keyboard_hints(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec keyboard_hints(map()) :: Rendered.t()
   def keyboard_hints(assigns) do
     ~H"""
     <%= if @shortcuts != [] do %>
@@ -760,7 +762,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
   attr :per_page_event, :string, default: "change_per_page"
   attr :options, :list, default: [10, 20, 50, 100]
 
-  @spec per_page_selector(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec per_page_selector(map()) :: Rendered.t()
   def per_page_selector(assigns) do
     ~H"""
     <div class="flex items-center gap-2">

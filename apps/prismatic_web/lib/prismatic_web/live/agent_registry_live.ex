@@ -727,22 +727,34 @@ defmodule PrismaticWeb.AgentRegistryLive do
             <h3 class="text-sm font-semibold text-white mb-3">Quick Links</h3>
             <ul class="space-y-2">
               <li>
-                <a href="/glossary" class="flex items-center gap-2 text-sm text-gray-400 hover:text-indigo-300 transition-colors">
+                <a
+                  href="/glossary"
+                  class="flex items-center gap-2 text-sm text-gray-400 hover:text-indigo-300 transition-colors"
+                >
                   <.icon name="hero-book-open" class="w-4 h-4" /> Glossary
                 </a>
               </li>
               <li>
-                <a href="/labs" class="flex items-center gap-2 text-sm text-gray-400 hover:text-indigo-300 transition-colors">
+                <a
+                  href="/labs"
+                  class="flex items-center gap-2 text-sm text-gray-400 hover:text-indigo-300 transition-colors"
+                >
                   <.icon name="hero-beaker" class="w-4 h-4" /> Labs
                 </a>
               </li>
               <li>
-                <a href="/academy" class="flex items-center gap-2 text-sm text-gray-400 hover:text-indigo-300 transition-colors">
+                <a
+                  href="/academy"
+                  class="flex items-center gap-2 text-sm text-gray-400 hover:text-indigo-300 transition-colors"
+                >
                   <.icon name="hero-academic-cap" class="w-4 h-4" /> Academy
                 </a>
               </li>
               <li>
-                <a href="/osint/toolbox" class="flex items-center gap-2 text-sm text-gray-400 hover:text-indigo-300 transition-colors">
+                <a
+                  href="/osint/toolbox"
+                  class="flex items-center gap-2 text-sm text-gray-400 hover:text-indigo-300 transition-colors"
+                >
                   <.icon name="hero-wrench-screwdriver" class="w-4 h-4" /> OSINT Toolbox
                 </a>
               </li>
@@ -766,19 +778,34 @@ defmodule PrismaticWeb.AgentRegistryLive do
           <div class="p-4 rounded-lg border border-white/10 bg-white/[0.03]">
             <h3 class="text-sm font-semibold text-white mb-3">Related Terms</h3>
             <div class="flex flex-wrap gap-1.5">
-              <a href="/glossary" class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
+              <a
+                href="/glossary"
+                class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
+              >
                 AIAD
               </a>
-              <a href="/glossary" class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
+              <a
+                href="/glossary"
+                class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
+              >
                 OSINT
               </a>
-              <a href="/glossary" class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
+              <a
+                href="/glossary"
+                class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
+              >
                 Orchestration
               </a>
-              <a href="/glossary" class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
+              <a
+                href="/glossary"
+                class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
+              >
                 NM/ND
               </a>
-              <a href="/glossary" class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
+              <a
+                href="/glossary"
+                class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
+              >
                 Trinity Gate
               </a>
             </div>

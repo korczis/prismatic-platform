@@ -114,7 +114,13 @@ defmodule PrismaticWeb.GlossaryLive do
         search_event="search"
         filters={[
           %{name: "domain", label: "All Domains", event: "filter_domain", options: @domains, selected: @domain_filter},
-          %{name: "complexity", label: "All Levels", event: "filter_complexity", options: @complexity_levels, selected: @complexity_filter}
+          %{
+            name: "complexity",
+            label: "All Levels",
+            event: "filter_complexity",
+            options: @complexity_levels,
+            selected: @complexity_filter
+          }
         ]}
         view_mode={@view_mode}
         view_mode_event="set_view_mode"
@@ -256,19 +262,34 @@ defmodule PrismaticWeb.GlossaryLive do
           <%!-- Related Resources --%>
           <.sidebar_card title="Related" icon="hero-squares-2x2">
             <div class="flex flex-wrap gap-1.5">
-              <a href="/glossary" class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
+              <a
+                href="/glossary"
+                class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
+              >
                 AIAD
               </a>
-              <a href="/glossary" class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
+              <a
+                href="/glossary"
+                class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
+              >
                 OSINT
               </a>
-              <a href="/glossary" class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
+              <a
+                href="/glossary"
+                class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
+              >
                 NM/ND
               </a>
-              <a href="/glossary" class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
+              <a
+                href="/glossary"
+                class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
+              >
                 Trinity Gate
               </a>
-              <a href="/glossary" class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
+              <a
+                href="/glossary"
+                class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
+              >
                 Elixir
               </a>
             </div>
@@ -622,7 +643,6 @@ defmodule PrismaticWeb.GlossaryLive do
     </div>
     """
   end
-
 
   # ---------------------------------------------------------------------------
   # Render Helpers

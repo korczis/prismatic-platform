@@ -22,9 +22,14 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
   """
 
   use PrismaticWeb, :live_view
-  require Logger
 
-  alias PrismaticSystem.{EventRouter, StreamBroadcaster, PersistentStore, CrashIntelligence, AutoHeal}
+  alias PrismaticSystem.AutoHeal
+  alias PrismaticSystem.CrashIntelligence
+  alias PrismaticSystem.EventRouter
+  alias PrismaticSystem.PersistentStore
+  alias PrismaticSystem.StreamBroadcaster
+
+  require Logger
 
   @impl Phoenix.LiveView
   def mount(_params, _session, socket) do
@@ -42,35 +47,37 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
     stats = get_comprehensive_stats()
     trends = CrashIntelligence.get_trending_patterns(24)
 
-    socket = assign(socket,
-      # Core data
-      events: recent_events,
-      stats: stats,
-      trends: trends,
+    socket =
+      assign(socket,
+        # Core data
+        events: recent_events,
+        stats: stats,
+        trends: trends,
 
-      # UI state
-      selected_event: nil,
-      filter_level: :all,
-      filter_kind: :all,
-      filter_classification: :all,
-      search_term: "",
-      show_recovery_panel: false,
-      recovery_suggestions: [],
+        # UI state
+        selected_event: nil,
+        filter_level: :all,
+        filter_kind: :all,
+        filter_classification: :all,
+        search_term: "",
+        show_recovery_panel: false,
+        recovery_suggestions: [],
 
-      # Pagination and display
-      page_size: 25,
-      current_page: 1,
-      view_mode: :list, # :list, :cards, :table
+        # Pagination and display
+        page_size: 25,
+        current_page: 1,
+        # :list, :cards, :table
+        view_mode: :list,
 
-      # Auto-refresh settings
-      auto_refresh: true,
-      refresh_interval: 2000,
+        # Auto-refresh settings
+        auto_refresh: true,
+        refresh_interval: 2000,
 
-      # Component state
-      page_title: "System Monitoring",
-      loading_recovery: false,
-      toast_messages: []
-    )
+        # Component state
+        page_title: "System Monitoring",
+        loading_recovery: false,
+        toast_messages: []
+      )
 
     {:ok, socket}
   end
@@ -114,21 +121,23 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
     event = Enum.find(socket.assigns.events, &(&1.id == event_id))
     suggestions = if event, do: AutoHeal.get_recovery_suggestions(event.id), else: []
 
-    socket = assign(socket,
-      selected_event: event,
-      recovery_suggestions: suggestions,
-      show_recovery_panel: event != nil
-    )
+    socket =
+      assign(socket,
+        selected_event: event,
+        recovery_suggestions: suggestions,
+        show_recovery_panel: event != nil
+      )
 
     {:noreply, socket}
   end
 
   def handle_event("close_event_details", _params, socket) do
-    socket = assign(socket,
-      selected_event: nil,
-      show_recovery_panel: false,
-      recovery_suggestions: []
-    )
+    socket =
+      assign(socket,
+        selected_event: nil,
+        show_recovery_panel: false,
+        recovery_suggestions: []
+      )
 
     {:noreply, socket}
   end
@@ -150,12 +159,12 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
 
     # Execute recovery action
     case AutoHeal.recover(
-      event_id,
-      String.to_atom(action),
-      parse_recovery_target(target),
-      "web_ui_user",
-      "Manual recovery from monitoring dashboard"
-    ) do
+           event_id,
+           String.to_atom(action),
+           parse_recovery_target(target),
+           "web_ui_user",
+           "Manual recovery from monitoring dashboard"
+         ) do
       {:ok, result} ->
         toast = %{
           type: :success,
@@ -164,10 +173,11 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
           id: "recovery_#{System.unique_integer()}"
         }
 
-        socket = assign(socket,
-          loading_recovery: false,
-          toast_messages: [toast | socket.assigns.toast_messages]
-        )
+        socket =
+          assign(socket,
+            loading_recovery: false,
+            toast_messages: [toast | socket.assigns.toast_messages]
+          )
 
         # Refresh data after recovery
         send(self(), :refresh_stats)
@@ -181,10 +191,11 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
           id: "recovery_error_#{System.unique_integer()}"
         }
 
-        socket = assign(socket,
-          loading_recovery: false,
-          toast_messages: [toast | socket.assigns.toast_messages]
-        )
+        socket =
+          assign(socket,
+            loading_recovery: false,
+            toast_messages: [toast | socket.assigns.toast_messages]
+          )
 
         {:noreply, socket}
     end
@@ -211,8 +222,9 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
   @impl Phoenix.LiveView
   def handle_info({:system_event, event_data}, socket) do
     # Handle real-time event updates
-    events = [event_data | socket.assigns.events]
-    |> Enum.take(200) # Keep reasonable buffer size
+    events = Enum.take([event_data | socket.assigns.events], 200)
+
+    # Keep reasonable buffer size
 
     socket = assign(socket, events: events)
     {:noreply, apply_filters(socket)}
@@ -250,8 +262,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
                   phx-click="toggle_auto_refresh"
                   class={"#{if @auto_refresh, do: "bg-blue-600 text-white", else: "bg-gray-700 text-gray-300"} px-3 py-1 rounded-md text-sm font-medium transition-colors duration-200"}
                 >
-                  <.icon name="hero-arrow-path" class="w-4 h-4 mr-1" />
-                  Auto Refresh
+                  <.icon name="hero-arrow-path" class="w-4 h-4 mr-1" /> Auto Refresh
                 </button>
               </div>
             </div>
@@ -281,61 +292,60 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
                   <.icon name="hero-table-cells" class="w-4 h-4" />
                 </button>
               </div>
-
-              <!-- Refresh Button -->
+              
+    <!-- Refresh Button -->
               <button
                 phx-click="refresh_data"
                 class="bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition-colors duration-200"
               >
-                <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-                Refresh
+                <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
               </button>
             </div>
           </div>
         </div>
       </header>
-
-      <!-- Stats Bar -->
+      
+    <!-- Stats Bar -->
       <section class="bg-gray-900 border-b border-gray-800">
         <div class="px-4 sm:px-6 lg:px-8 py-4">
           <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
             <div class="bg-gray-800 rounded-lg p-4">
-              <div class="text-2xl font-bold text-white"><%= @stats.events_routed %></div>
+              <div class="text-2xl font-bold text-white">{@stats.events_routed}</div>
               <div class="text-sm text-gray-400">Events Routed</div>
             </div>
             <div class="bg-gray-800 rounded-lg p-4">
-              <div class="text-2xl font-bold text-blue-400"><%= @stats.events_streamed %></div>
+              <div class="text-2xl font-bold text-blue-400">{@stats.events_streamed}</div>
               <div class="text-sm text-gray-400">Streamed</div>
             </div>
             <div class="bg-gray-800 rounded-lg p-4">
-              <div class="text-2xl font-bold text-yellow-400"><%= @stats.events_persisted %></div>
+              <div class="text-2xl font-bold text-yellow-400">{@stats.events_persisted}</div>
               <div class="text-sm text-gray-400">Persisted</div>
             </div>
             <div class="bg-gray-800 rounded-lg p-4">
-              <div class="text-2xl font-bold text-purple-400"><%= @stats.events_classified %></div>
+              <div class="text-2xl font-bold text-purple-400">{@stats.events_classified}</div>
               <div class="text-sm text-gray-400">Classified</div>
             </div>
             <div class="bg-gray-800 rounded-lg p-4">
-              <div class="text-2xl font-bold text-red-400"><%= @stats.errors %></div>
+              <div class="text-2xl font-bold text-red-400">{@stats.errors}</div>
               <div class="text-sm text-gray-400">Errors</div>
             </div>
             <div class="bg-gray-800 rounded-lg p-4">
-              <div class="text-2xl font-bold text-green-400"><%= @stats.circuit_breakers_open || 0 %></div>
+              <div class="text-2xl font-bold text-green-400">{@stats.circuit_breakers_open || 0}</div>
               <div class="text-sm text-gray-400">Circuits Open</div>
             </div>
             <div class="bg-gray-800 rounded-lg p-4">
-              <div class="text-2xl font-bold text-cyan-400"><%= @stats.buffer_size || 0 %></div>
+              <div class="text-2xl font-bold text-cyan-400">{@stats.buffer_size || 0}</div>
               <div class="text-sm text-gray-400">Buffer Size</div>
             </div>
             <div class="bg-gray-800 rounded-lg p-4">
-              <div class="text-2xl font-bold text-indigo-400"><%= length(@trends) %></div>
+              <div class="text-2xl font-bold text-indigo-400">{length(@trends)}</div>
               <div class="text-sm text-gray-400">Active Patterns</div>
             </div>
           </div>
         </div>
       </section>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="flex flex-1">
         <!-- Sidebar -->
         <aside class="hidden lg:block w-80 bg-gray-900 border-r border-gray-800 overflow-y-auto">
@@ -363,8 +373,8 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
                   <% end %>
                 </form>
               </div>
-
-              <!-- Level Filter -->
+              
+    <!-- Level Filter -->
               <div>
                 <label class="text-sm font-medium text-gray-300 mb-3 block">Filter by Level</label>
                 <select
@@ -380,8 +390,8 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
                   <option value="critical" selected={@filter_level == :critical}>Critical</option>
                 </select>
               </div>
-
-              <!-- Kind Filter -->
+              
+    <!-- Kind Filter -->
               <div>
                 <label class="text-sm font-medium text-gray-300 mb-3 block">Filter by Kind</label>
                 <select
@@ -397,8 +407,8 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
                   <option value="telemetry" selected={@filter_kind == :telemetry}>Telemetry</option>
                 </select>
               </div>
-
-              <!-- Classification Filter -->
+              
+    <!-- Classification Filter -->
               <div>
                 <label class="text-sm font-medium text-gray-300 mb-3 block">Filter by Classification</label>
                 <select
@@ -407,18 +417,24 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
                   class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 >
                   <option value="all" selected={@filter_classification == :all}>All Classifications</option>
-                  <option value="child_start_failure" selected={@filter_classification == :child_start_failure}>Child Start Failure</option>
+                  <option value="child_start_failure" selected={@filter_classification == :child_start_failure}>
+                    Child Start Failure
+                  </option>
                   <option value="logic_error" selected={@filter_classification == :logic_error}>Logic Error</option>
                   <option value="network_error" selected={@filter_classification == :network_error}>Network Error</option>
-                  <option value="resource_exhaustion" selected={@filter_classification == :resource_exhaustion}>Resource Exhaustion</option>
+                  <option value="resource_exhaustion" selected={@filter_classification == :resource_exhaustion}>
+                    Resource Exhaustion
+                  </option>
                   <option value="timeout_error" selected={@filter_classification == :timeout_error}>Timeout Error</option>
-                  <option value="supervisor_failure" selected={@filter_classification == :supervisor_failure}>Supervisor Failure</option>
+                  <option value="supervisor_failure" selected={@filter_classification == :supervisor_failure}>
+                    Supervisor Failure
+                  </option>
                   <option value="unknown" selected={@filter_classification == :unknown}>Unknown</option>
                 </select>
               </div>
             </div>
-
-            <!-- Trending Patterns -->
+            
+    <!-- Trending Patterns -->
             <%= if length(@trends) > 0 do %>
               <div class="mt-8">
                 <h3 class="text-sm font-medium text-gray-300 mb-4">Trending Patterns (24h)</h3>
@@ -427,15 +443,15 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
                     <div class="bg-gray-800 rounded-lg p-3">
                       <div class="flex items-center justify-between mb-2">
                         <span class="text-sm font-medium text-white capitalize">
-                          <%= String.replace(to_string(trend.classification), "_", " ") %>
+                          {String.replace(to_string(trend.classification), "_", " ")}
                         </span>
                         <span class="text-xs font-semibold px-2 py-1 rounded bg-red-600 text-white">
-                          <%= trend.count %>
+                          {trend.count}
                         </span>
                       </div>
                       <div class="flex items-center">
                         <div class={"text-xs px-2 py-1 rounded #{trend_color(trend.trend)}"}>
-                          <%= String.capitalize(to_string(trend.trend)) %>
+                          {String.capitalize(to_string(trend.trend))}
                         </div>
                       </div>
                     </div>
@@ -445,21 +461,23 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
             <% end %>
           </div>
         </aside>
-
-        <!-- Main Content Area -->
+        
+    <!-- Main Content Area -->
         <main class="flex-1 overflow-hidden">
           <div class="h-full flex flex-col">
             <!-- Events List -->
             <div class="flex-1 overflow-y-auto p-6">
-              <%= render_events_view(assigns) %>
+              {render_events_view(assigns)}
             </div>
-
-            <!-- Pagination -->
+            
+    <!-- Pagination -->
             <%= if total_pages(@events, @page_size) > 1 do %>
               <footer class="bg-gray-900 border-t border-gray-800 px-6 py-4">
                 <nav class="flex items-center justify-between">
                   <div class="text-sm text-gray-400">
-                    Showing <%= (@current_page - 1) * @page_size + 1 %>-<%= min(@current_page * @page_size, length(@events)) %> of <%= length(@events) %> events
+                    Showing {(@current_page - 1) * @page_size + 1}-{min(@current_page * @page_size, length(@events))} of {length(
+                      @events
+                    )} events
                   </div>
                   <div class="flex space-x-2">
                     <%= for page <- pagination_range(@current_page, total_pages(@events, @page_size)) do %>
@@ -471,7 +489,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
                           phx-value-page={page}
                           class={"#{if page == @current_page, do: "bg-blue-600 text-white", else: "bg-gray-800 text-gray-300 hover:bg-gray-700"} px-3 py-2 rounded transition-colors"}
                         >
-                          <%= page %>
+                          {page}
                         </button>
                       <% end %>
                     <% end %>
@@ -482,8 +500,8 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
           </div>
         </main>
       </div>
-
-      <!-- Event Details Slide-over -->
+      
+    <!-- Event Details Slide-over -->
       <%= if @show_recovery_panel && @selected_event do %>
         <div class="fixed inset-0 overflow-hidden z-50" x-show="true" x-transition>
           <div class="absolute inset-0 bg-black bg-opacity-50" phx-click="close_event_details"></div>
@@ -499,14 +517,14 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
               </header>
 
               <div class="flex-1 overflow-y-auto p-6">
-                <%= render_event_details(assigns) %>
+                {render_event_details(assigns)}
               </div>
             </div>
           </div>
         </div>
       <% end %>
-
-      <!-- Toast Messages -->
+      
+    <!-- Toast Messages -->
       <div class="fixed top-4 right-4 space-y-3 z-50">
         <%= for toast <- @toast_messages do %>
           <div
@@ -530,8 +548,8 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
                 <% end %>
               </div>
               <div class="ml-3 flex-1">
-                <p class="text-sm font-medium text-white"><%= toast.title %></p>
-                <p class="text-sm text-gray-300 mt-1"><%= toast.message %></p>
+                <p class="text-sm font-medium text-white">{toast.title}</p>
+                <p class="text-sm text-gray-300 mt-1">{toast.message}</p>
               </div>
               <button
                 phx-click="dismiss_toast"
@@ -544,8 +562,8 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Alpine.js Component -->
+      
+    <!-- Alpine.js Component -->
       <script>
         document.addEventListener('alpine:init', () => {
           Alpine.data('systemMonitoring', () => ({
@@ -594,23 +612,27 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
 
   defp maybe_assign(socket, _key, nil), do: socket
   defp maybe_assign(socket, _key, ""), do: socket
+
   defp maybe_assign(socket, :current_page, value) do
     assign(socket, :current_page, String.to_integer(value))
   end
+
   defp maybe_assign(socket, key, value) when key in [:filter_level, :filter_kind, :filter_classification] do
     atom_value = if value == "all", do: :all, else: String.to_atom(value)
     assign(socket, key, atom_value)
   end
+
   defp maybe_assign(socket, key, value) do
     assign(socket, key, value)
   end
 
   defp apply_filters(socket) do
-    filtered_events = socket.assigns.events
-    |> filter_by_level(socket.assigns.filter_level)
-    |> filter_by_kind(socket.assigns.filter_kind)
-    |> filter_by_classification(socket.assigns.filter_classification)
-    |> filter_by_search(socket.assigns.search_term)
+    filtered_events =
+      socket.assigns.events
+      |> filter_by_level(socket.assigns.filter_level)
+      |> filter_by_kind(socket.assigns.filter_kind)
+      |> filter_by_classification(socket.assigns.filter_classification)
+      |> filter_by_search(socket.assigns.search_term)
 
     assign(socket, filtered_events: filtered_events)
   end
@@ -625,24 +647,25 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
   defp filter_by_classification(events, classification), do: Enum.filter(events, &(&1.classification == classification))
 
   defp filter_by_search(events, ""), do: events
+
   defp filter_by_search(events, term) do
     term = String.downcase(term)
+
     Enum.filter(events, fn event ->
       String.contains?(String.downcase(event.message || ""), term) ||
-      String.contains?(String.downcase(to_string(event.source || "")), term) ||
-      String.contains?(String.downcase(event.id || ""), term)
+        String.contains?(String.downcase(to_string(event.source || "")), term) ||
+        String.contains?(String.downcase(event.id || ""), term)
     end)
   end
 
   defp get_comprehensive_stats do
-    %{
+    consolidate_stats(%{
       router: EventRouter.get_stats(),
       broadcaster: StreamBroadcaster.get_stats(),
       store: PersistentStore.get_stats(),
       intelligence: CrashIntelligence.get_stats(),
       autoheal: AutoHeal.get_stats()
-    }
-    |> consolidate_stats()
+    })
   end
 
   defp consolidate_stats(stats) do
@@ -670,14 +693,14 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
             <div class="flex-1 min-w-0">
               <div class="flex items-center space-x-3 mb-2">
                 <span class={"px-2 py-1 text-xs font-semibold rounded #{level_color(event.level)}"}>
-                  <%= String.upcase(to_string(event.level)) %>
+                  {String.upcase(to_string(event.level))}
                 </span>
                 <span class={"px-2 py-1 text-xs font-semibold rounded #{kind_color(event.kind)}"}>
-                  <%= String.upcase(to_string(event.kind)) %>
+                  {String.upcase(to_string(event.kind))}
                 </span>
                 <%= if event.classification && event.classification != :unknown do %>
                   <span class="px-2 py-1 text-xs font-semibold rounded bg-purple-600 text-white">
-                    <%= String.replace(to_string(event.classification), "_", " ") |> String.upcase() %>
+                    {String.replace(to_string(event.classification), "_", " ") |> String.upcase()}
                   </span>
                 <% end %>
                 <%= if event.can_autoheal do %>
@@ -686,14 +709,14 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
                   </span>
                 <% end %>
               </div>
-              <p class="text-white font-medium mb-1 truncate"><%= event.message %></p>
+              <p class="text-white font-medium mb-1 truncate">{event.message}</p>
               <div class="flex items-center text-sm text-gray-400 space-x-4">
-                <span><%= event.timestamp %></span>
+                <span>{event.timestamp}</span>
                 <%= if event.source do %>
-                  <span>Source: <%= event.source %></span>
+                  <span>Source: {event.source}</span>
                 <% end %>
                 <%= if event.is_grouped do %>
-                  <span class="text-yellow-400">Grouped (×<%= event.count %>)</span>
+                  <span class="text-yellow-400">Grouped (×{event.count})</span>
                 <% end %>
               </div>
             </div>
@@ -718,14 +741,14 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
         >
           <div class="flex items-center justify-between mb-3">
             <span class={"px-2 py-1 text-xs font-semibold rounded #{level_color(event.level)}"}>
-              <%= String.upcase(to_string(event.level)) %>
+              {String.upcase(to_string(event.level))}
             </span>
-            <span class="text-xs text-gray-400"><%= format_relative_time(event.timestamp) %></span>
+            <span class="text-xs text-gray-400">{format_relative_time(event.timestamp)}</span>
           </div>
-          <p class="text-white font-medium mb-2 line-clamp-3 flex-1"><%= event.message %></p>
+          <p class="text-white font-medium mb-2 line-clamp-3 flex-1">{event.message}</p>
           <div class="flex items-center justify-between">
             <span class={"px-2 py-1 text-xs rounded #{kind_color(event.kind)}"}>
-              <%= to_string(event.kind) %>
+              {to_string(event.kind)}
             </span>
             <%= if event.can_autoheal do %>
               <span class="text-xs text-green-400 font-medium">Recoverable</span>
@@ -756,17 +779,17 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
             <tr class="hover:bg-gray-800 cursor-pointer" phx-click="select_event" phx-value-event_id={event.id}>
               <td class="p-3">
                 <span class={"px-2 py-1 text-xs font-semibold rounded #{level_color(event.level)}"}>
-                  <%= String.upcase(to_string(event.level)) %>
+                  {String.upcase(to_string(event.level))}
                 </span>
               </td>
               <td class="p-3">
                 <span class={"px-2 py-1 text-xs rounded #{kind_color(event.kind)}"}>
-                  <%= to_string(event.kind) %>
+                  {to_string(event.kind)}
                 </span>
               </td>
-              <td class="p-3 text-white max-w-md truncate"><%= event.message %></td>
-              <td class="p-3 text-gray-300 text-sm"><%= event.source || "-" %></td>
-              <td class="p-3 text-gray-400 text-sm"><%= format_relative_time(event.timestamp) %></td>
+              <td class="p-3 text-white max-w-md truncate">{event.message}</td>
+              <td class="p-3 text-gray-300 text-sm">{event.source || "-"}</td>
+              <td class="p-3 text-gray-400 text-sm">{format_relative_time(event.timestamp)}</td>
               <td class="p-3">
                 <%= if event.can_autoheal do %>
                   <span class="text-green-400 text-xs font-medium">Recoverable</span>
@@ -789,35 +812,35 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
           <div>
             <div class="flex items-center space-x-3 mb-2">
               <span class={"px-3 py-1 text-sm font-semibold rounded #{level_color(@selected_event.level)}"}>
-                <%= String.upcase(to_string(@selected_event.level)) %>
+                {String.upcase(to_string(@selected_event.level))}
               </span>
               <span class={"px-3 py-1 text-sm font-semibold rounded #{kind_color(@selected_event.kind)}"}>
-                <%= String.upcase(to_string(@selected_event.kind)) %>
+                {String.upcase(to_string(@selected_event.kind))}
               </span>
             </div>
-            <h3 class="text-lg font-semibold text-white"><%= @selected_event.message %></h3>
+            <h3 class="text-lg font-semibold text-white">{@selected_event.message}</h3>
           </div>
         </div>
 
         <dl class="grid grid-cols-2 gap-4 text-sm">
           <div>
             <dt class="text-gray-400">Event ID</dt>
-            <dd class="text-white font-mono text-xs"><%= @selected_event.id %></dd>
+            <dd class="text-white font-mono text-xs">{@selected_event.id}</dd>
           </div>
           <div>
             <dt class="text-gray-400">Timestamp</dt>
-            <dd class="text-white"><%= @selected_event.timestamp %></dd>
+            <dd class="text-white">{@selected_event.timestamp}</dd>
           </div>
           <div>
             <dt class="text-gray-400">Source</dt>
-            <dd class="text-white"><%= @selected_event.source || "Unknown" %></dd>
+            <dd class="text-white">{@selected_event.source || "Unknown"}</dd>
           </div>
           <div>
             <dt class="text-gray-400">Classification</dt>
             <dd class="text-white">
               <%= if @selected_event.classification && @selected_event.classification != :unknown do %>
                 <span class="px-2 py-1 text-xs bg-purple-600 rounded">
-                  <%= String.replace(to_string(@selected_event.classification), "_", " ") |> String.capitalize() %>
+                  {String.replace(to_string(@selected_event.classification), "_", " ") |> String.capitalize()}
                 </span>
               <% else %>
                 <span class="text-gray-400">Unclassified</span>
@@ -826,18 +849,17 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
           </div>
         </dl>
       </div>
-
-      <!-- Recovery Suggestions -->
+      
+    <!-- Recovery Suggestions -->
       <%= if length(@recovery_suggestions) > 0 do %>
         <div class="bg-gray-800 rounded-lg p-4">
           <h4 class="text-md font-semibold text-white mb-4 flex items-center">
-            <.icon name="hero-wrench-screwdriver" class="w-5 h-5 mr-2 text-blue-400" />
-            Recovery Suggestions
+            <.icon name="hero-wrench-screwdriver" class="w-5 h-5 mr-2 text-blue-400" /> Recovery Suggestions
           </h4>
           <div class="space-y-3">
             <%= for suggestion <- @recovery_suggestions do %>
               <div class="bg-gray-700 rounded-lg p-3">
-                <p class="text-white mb-2"><%= suggestion.description %></p>
+                <p class="text-white mb-2">{suggestion.description}</p>
                 <div class="flex flex-wrap gap-2">
                   <%= for action <- suggestion.actions do %>
                     <button
@@ -851,7 +873,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
                       <%= if @loading_recovery do %>
                         <.icon name="hero-arrow-path" class="w-4 h-4 mr-1 animate-spin" />
                       <% end %>
-                      <%= String.replace(to_string(action), "_", " ") |> String.capitalize() %>
+                      {String.replace(to_string(action), "_", " ") |> String.capitalize()}
                     </button>
                   <% end %>
                 </div>
@@ -860,8 +882,8 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Event Details -->
+      
+    <!-- Event Details -->
       <%= if @selected_event.reason do %>
         <div class="bg-gray-800 rounded-lg p-4">
           <h4 class="text-md font-semibold text-white mb-3">Error Details</h4>
@@ -908,7 +930,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
   defp pagination_range(current_page, total_pages) do
     cond do
       total_pages <= 7 ->
-        1..total_pages |> Enum.to_list()
+        Enum.to_list(1..total_pages)
 
       current_page <= 4 ->
         [1, 2, 3, 4, 5, "...", total_pages]

@@ -67,7 +67,7 @@ defmodule PrismaticWeb.Commands.AiadLoader do
   defp parse_command_file(path, filename) do
     case File.read(path) do
       {:ok, content} ->
-        name = filename |> String.replace_suffix(".cmd.md", "")
+        name = String.replace_suffix(filename, ".cmd.md", "")
         {agent, category, description} = extract_header(content)
         domain = infer_domain(name, description, agent)
         examples = extract_examples(content)
@@ -97,7 +97,7 @@ defmodule PrismaticWeb.Commands.AiadLoader do
   defp parse_command_detail(path, filename) do
     case File.read(path) do
       {:ok, content} ->
-        name = filename |> String.replace_suffix(".cmd.md", "")
+        name = String.replace_suffix(filename, ".cmd.md", "")
         {agent, category, description} = extract_header(content)
         domain = infer_domain(name, description, agent)
         long_description = extract_long_description(content)
@@ -144,12 +144,15 @@ defmodule PrismaticWeb.Commands.AiadLoader do
       end) || ""
 
     agent = extract_between(header_line, "**Agent**: `", "`") || "unknown"
-    category = extract_between(header_line, "**Category**: ", " ") || extract_after(header_line, "**Category**: ") || "general"
+
+    category =
+      extract_between(header_line, "**Category**: ", " ") || extract_after(header_line, "**Category**: ") || "general"
+
     category = String.trim(category)
 
     # Look for ## Description
     description = extract_section_text(content, "## Description") || extract_first_paragraph(content)
-    description = String.trim(description) |> String.slice(0..199)
+    description = description |> String.trim() |> String.slice(0..199)
 
     {agent, category, description}
   end
@@ -192,7 +195,8 @@ defmodule PrismaticWeb.Commands.AiadLoader do
     # Extract code blocks after "## Usage Examples"
     case String.split(content, "## Usage Examples", parts: 2) do
       [_, rest] ->
-        Regex.scan(~r/```(?:bash)?\n(.*?)\n```/s, rest)
+        ~r/```(?:bash)?\n(.*?)\n```/s
+        |> Regex.scan(rest)
         |> Enum.map(fn [_, code] -> String.trim(code) end)
         |> Enum.take(5)
 
@@ -229,7 +233,8 @@ defmodule PrismaticWeb.Commands.AiadLoader do
       [_, rest] ->
         section = rest |> String.split(~r/\n## /, parts: 2) |> List.first()
 
-        Regex.scan(~r/\*\*\$?\d*\s*\(?(\w+)\)?/, section || "")
+        ~r/\*\*\$?\d*\s*\(?(\w+)\)?/
+        |> Regex.scan(section || "")
         |> Enum.map(fn [_, name] -> name end)
         |> Enum.take(10)
 
@@ -243,7 +248,8 @@ defmodule PrismaticWeb.Commands.AiadLoader do
       [_, rest] ->
         section = rest |> String.split(~r/\n## /, parts: 2) |> List.first() || ""
 
-        Regex.scan(~r/- \*\*(.+?)\*\*.*?:\s*(.*)/, section)
+        ~r/- \*\*(.+?)\*\*.*?:\s*(.*)/
+        |> Regex.scan(section)
         |> Enum.map(fn
           [_, name, desc] ->
             clean_name = name |> String.replace(~r/\$\d+\s*\(|\)/, "") |> String.trim()
@@ -253,7 +259,7 @@ defmodule PrismaticWeb.Commands.AiadLoader do
               name: clean_name,
               type: "string",
               required: required,
-              description: String.trim(desc) |> String.slice(0..199),
+              description: desc |> String.trim() |> String.slice(0..199),
               default: nil
             }
         end)
@@ -266,7 +272,8 @@ defmodule PrismaticWeb.Commands.AiadLoader do
 
   defp extract_related_commands(content) do
     # Look for command references like /commandname in the content
-    Regex.scan(~r{/([a-z][a-z0-9-]+)}, content)
+    ~r{/([a-z][a-z0-9-]+)}
+    |> Regex.scan(content)
     |> Enum.map(fn [_, name] -> name end)
     |> Enum.uniq()
     |> Enum.reject(&(&1 in ~w(dev api hub commands)))
