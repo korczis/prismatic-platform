@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Components.McpStatusIndicatorTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   alias PrismaticWeb.Components.Navigation

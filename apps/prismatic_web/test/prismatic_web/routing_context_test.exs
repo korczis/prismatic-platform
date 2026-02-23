@@ -143,6 +143,7 @@ defmodule PrismaticWeb.RoutingContextTest do
         current_route: "/priority2",
         conn: %{request_path: "/priority3"}
       }
+
       assert RoutingContext.current_uri(assigns) == "/priority1"
     end
 
@@ -152,6 +153,7 @@ defmodule PrismaticWeb.RoutingContextTest do
         current_route: "/priority2",
         conn: %{request_path: "/priority3"}
       }
+
       assert RoutingContext.current_uri(assigns) == "/priority2"
     end
 
@@ -161,6 +163,7 @@ defmodule PrismaticWeb.RoutingContextTest do
         current_route: nil,
         conn: %{request_path: "/priority3"}
       }
+
       assert RoutingContext.current_uri(assigns) == "/priority3"
     end
 
@@ -170,6 +173,7 @@ defmodule PrismaticWeb.RoutingContextTest do
         current_route: nil,
         conn: %{request_path: nil}
       }
+
       assert RoutingContext.current_uri(assigns) == ""
     end
 
@@ -419,7 +423,22 @@ defmodule PrismaticWeb.RoutingContextTest do
     test "navbar Platform group active states" do
       # Simulate navbar Platform dropdown group detection
       platform_paths = ["/dd", "/osint", "/labs", "/perimeter", "/dashboard", "/mcp", "/ops", "/health-dashboard"]
-      platform_atoms = [:dd, :due_diligence, :osint, :labs, :perimeter, :perimeter_assets, :perimeter_compliance, :perimeter_easm, :dashboard, :mcp, :ops, :ops_center, :health_dashboard]
+
+      platform_atoms = [
+        :dd,
+        :due_diligence,
+        :osint,
+        :labs,
+        :perimeter,
+        :perimeter_assets,
+        :perimeter_compliance,
+        :perimeter_easm,
+        :dashboard,
+        :mcp,
+        :ops,
+        :ops_center,
+        :health_dashboard
+      ]
 
       assigns = %{current_page: :osint}
       assert RoutingContext.section_active?(assigns, platform_paths, platform_atoms)

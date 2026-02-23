@@ -48,19 +48,19 @@ defmodule PrismaticWeb.Components.NavigationCrossAppConsistencyTest do
 
         # Same navbar structure across all pages
         assert html =~ "fixed top-0",
-          "Navbar should be fixed for page #{page}"
+               "Navbar should be fixed for page #{page}"
 
         assert html =~ "Platform",
-          "Platform dropdown should be present for page #{page}"
+               "Platform dropdown should be present for page #{page}"
 
         assert html =~ "Developers",
-          "Developers dropdown should be present for page #{page}"
+               "Developers dropdown should be present for page #{page}"
 
         assert html =~ "Learn",
-          "Learn dropdown should be present for page #{page}"
+               "Learn dropdown should be present for page #{page}"
 
         assert html =~ "System",
-          "System dropdown should be present for page #{page}"
+               "System dropdown should be present for page #{page}"
       end
     end
 
@@ -77,10 +77,10 @@ defmodule PrismaticWeb.Components.NavigationCrossAppConsistencyTest do
         html = render_component(&Navigation.main_navbar/1, %{current_uri: uri})
 
         assert html =~ "fixed top-0",
-          "Navbar should be fixed for URI #{uri}"
+               "Navbar should be fixed for URI #{uri}"
 
         assert html =~ "Platform",
-          "Platform dropdown should be present for URI #{uri}"
+               "Platform dropdown should be present for URI #{uri}"
       end
     end
   end
@@ -139,11 +139,26 @@ defmodule PrismaticWeb.Components.NavigationCrossAppConsistencyTest do
       ]
 
       platform_prefixes = ["/dd", "/osint", "/labs", "/perimeter", "/dashboard", "/mcp", "/ops", "/health-dashboard"]
-      platform_atoms = [:dd, :due_diligence, :osint, :labs, :perimeter, :perimeter_assets, :perimeter_compliance, :perimeter_easm, :dashboard, :mcp, :ops, :ops_center, :health_dashboard]
+
+      platform_atoms = [
+        :dd,
+        :due_diligence,
+        :osint,
+        :labs,
+        :perimeter,
+        :perimeter_assets,
+        :perimeter_compliance,
+        :perimeter_easm,
+        :dashboard,
+        :mcp,
+        :ops,
+        :ops_center,
+        :health_dashboard
+      ]
 
       for assigns <- platform_assigns do
         assert RoutingContext.section_active?(assigns, platform_prefixes, platform_atoms),
-          "Platform section should be active for assigns: #{inspect(assigns)}"
+               "Platform section should be active for assigns: #{inspect(assigns)}"
       end
     end
 
@@ -160,7 +175,7 @@ defmodule PrismaticWeb.Components.NavigationCrossAppConsistencyTest do
 
       for assigns <- learn_assigns do
         assert RoutingContext.section_active?(assigns, learn_prefixes, learn_atoms),
-          "Learn section should be active for assigns: #{inspect(assigns)}"
+               "Learn section should be active for assigns: #{inspect(assigns)}"
       end
     end
 
@@ -182,9 +197,10 @@ defmodule PrismaticWeb.Components.NavigationCrossAppConsistencyTest do
         section_html = extract_section_with_context(html, expected_section)
 
         # Active state uses text-white and a colored bg (e.g. bg-indigo-500/20)
-        has_active_indicator = section_html =~ "text-white" ||
-                              section_html =~ "500/20" ||
-                              section_html =~ "ring-1"
+        has_active_indicator =
+          section_html =~ "text-white" ||
+            section_html =~ "500/20" ||
+            section_html =~ "ring-1"
 
         assert has_active_indicator, "#{expected_section} should show active state for #{inspect(assigns)}"
       end
@@ -198,11 +214,15 @@ defmodule PrismaticWeb.Components.NavigationCrossAppConsistencyTest do
       learn_section_unauth = extract_section(html_unauth, "Learn")
 
       # Authenticated state
-      html_auth = render_component(&Navigation.main_navbar/1, Map.put(base_assigns, :current_user, %{email: "test@example.com"}))
+      html_auth =
+        render_component(&Navigation.main_navbar/1, Map.put(base_assigns, :current_user, %{email: "test@example.com"}))
+
       learn_section_auth = extract_section(html_auth, "Learn")
 
       # Active state should be consistent regardless of auth
-      auth_consistency = String.contains?(learn_section_unauth, "text-white") == String.contains?(learn_section_auth, "text-white")
+      auth_consistency =
+        String.contains?(learn_section_unauth, "text-white") == String.contains?(learn_section_auth, "text-white")
+
       assert auth_consistency, "Active state should be consistent across authentication states"
     end
   end
@@ -225,22 +245,23 @@ defmodule PrismaticWeb.Components.NavigationCrossAppConsistencyTest do
       test_pages = [:dashboard, :perimeter, :academy]
 
       for page <- test_pages do
-        html = render_component(&Navigation.main_navbar/1, %{
-          current_page: page,
-          current_user: user
-        })
+        html =
+          render_component(&Navigation.main_navbar/1, %{
+            current_page: page,
+            current_user: user
+          })
 
         # Should show Sign out when authenticated
         assert html =~ "Sign out",
-          "Sign out should be visible for page #{page}"
+               "Sign out should be visible for page #{page}"
 
         # Should not show Sign In when authenticated
         refute html =~ "Sign In",
-          "Sign In should not be visible for page #{page}"
+               "Sign In should not be visible for page #{page}"
 
         # Should show user initial
         assert html =~ "T",
-          "User initial T should be visible for page #{page}"
+               "User initial T should be visible for page #{page}"
       end
     end
 
@@ -275,9 +296,9 @@ defmodule PrismaticWeb.Components.NavigationCrossAppConsistencyTest do
         cond do
           # LiveView internal links
           String.starts_with?(link, "/") &&
-          not String.contains?(link, "http") ->
+              not String.contains?(link, "http") ->
             assert String.match?(link, ~r"^/[a-zA-Z0-9/_-]*$"),
-              "Internal link #{link} should be a valid path"
+                   "Internal link #{link} should be a valid path"
 
           # External links (like GitHub)
           String.contains?(link, "github.com") ->
@@ -300,11 +321,12 @@ defmodule PrismaticWeb.Components.NavigationCrossAppConsistencyTest do
       ]
 
       for {page_atom, path, page_title} <- test_paths do
-        html = render_component(&Navigation.auto_breadcrumb/1, %{
-          current_page: page_atom,
-          current_path: path,
-          page_title: page_title
-        })
+        html =
+          render_component(&Navigation.auto_breadcrumb/1, %{
+            current_page: page_atom,
+            current_path: path,
+            page_title: page_title
+          })
 
         # Breadcrumb should always be present with Home and proper ARIA
         assert html =~ "Home"
@@ -312,11 +334,12 @@ defmodule PrismaticWeb.Components.NavigationCrossAppConsistencyTest do
       end
 
       # Verify that pages falling through to the default clause show page_title
-      html = render_component(&Navigation.auto_breadcrumb/1, %{
-        current_page: :settings,
-        current_path: "/settings",
-        page_title: "Settings"
-      })
+      html =
+        render_component(&Navigation.auto_breadcrumb/1, %{
+          current_page: :settings,
+          current_path: "/settings",
+          page_title: "Settings"
+        })
 
       assert html =~ "Settings"
     end
@@ -338,7 +361,11 @@ defmodule PrismaticWeb.Components.NavigationCrossAppConsistencyTest do
     test "navigation rendering time is consistent" do
       base_assigns = %{current_page: :dashboard}
       auth_assigns = %{current_page: :dashboard, current_user: %{email: "test@example.com"}}
-      complex_assigns = %{current_page: :perimeter_easm, current_uri: "/perimeter/easm/compliance?filter=critical#details"}
+
+      complex_assigns = %{
+        current_page: :perimeter_easm,
+        current_uri: "/perimeter/easm/compliance?filter=critical#details"
+      }
 
       # All should render in reasonable time (this is a basic smoke test)
       start_time = System.monotonic_time(:millisecond)
@@ -366,18 +393,19 @@ defmodule PrismaticWeb.Components.NavigationCrossAppConsistencyTest do
         %{current_page: :perimeter, current_user: %{email: "test@example.com"}}
       ]
 
-      html_sizes = for assigns <- assigns_variants do
-        html = render_component(&Navigation.main_navbar/1, assigns)
-        byte_size(html)
-      end
+      html_sizes =
+        for assigns <- assigns_variants do
+          html = render_component(&Navigation.main_navbar/1, assigns)
+          byte_size(html)
+        end
 
       # All sizes should be within reasonable range
       min_size = Enum.min(html_sizes)
       max_size = Enum.max(html_sizes)
 
       assert min_size > 5000, "HTML too small, might be missing content"
-      assert max_size < 50000, "HTML too large, might have bloat"
-      assert (max_size - min_size) < 10000, "HTML size variance too high"
+      assert max_size < 50_000, "HTML too large, might have bloat"
+      assert max_size - min_size < 10_000, "HTML size variance too high"
     end
   end
 

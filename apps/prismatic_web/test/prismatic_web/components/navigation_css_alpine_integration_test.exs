@@ -92,19 +92,19 @@ defmodule PrismaticWeb.Components.NavigationCssAlpineIntegrationTest do
       html = render_component(&Navigation.main_navbar/1, %{})
 
       # Platform section uses indigo color scheme
-      platform_section = html |> extract_dropdown_section_after("Platform")
+      platform_section = extract_dropdown_section_after(html, "Platform")
       assert platform_section =~ "text-indigo-400"
 
       # Developers section uses blue color scheme
-      developers_section = html |> extract_dropdown_section_after("Developers")
+      developers_section = extract_dropdown_section_after(html, "Developers")
       assert developers_section =~ "text-blue-400"
 
       # Learn section uses emerald color scheme
-      learn_section = html |> extract_dropdown_section_after("Learn")
+      learn_section = extract_dropdown_section_after(html, "Learn")
       assert learn_section =~ "text-emerald-400"
 
       # System section uses violet color scheme
-      system_section = html |> extract_dropdown_section_after("System")
+      system_section = extract_dropdown_section_after(html, "System")
       assert system_section =~ "text-violet-400"
     end
 
@@ -177,10 +177,10 @@ defmodule PrismaticWeb.Components.NavigationCssAlpineIntegrationTest do
       # Dropdowns should have x-show="open" (starts as false)
       # and x-cloak to prevent flash during Alpine.js init
       dropdown_sections = [
-        html |> extract_dropdown_section_after("Platform"),
-        html |> extract_dropdown_section_after("Developers"),
-        html |> extract_dropdown_section_after("Learn"),
-        html |> extract_dropdown_section_after("System")
+        extract_dropdown_section_after(html, "Platform"),
+        extract_dropdown_section_after(html, "Developers"),
+        extract_dropdown_section_after(html, "Learn"),
+        extract_dropdown_section_after(html, "System")
       ]
 
       has_hidden_start = Enum.all?(dropdown_sections, &String.contains?(&1, "x-show=\"open\""))
@@ -323,5 +323,4 @@ defmodule PrismaticWeb.Components.NavigationCssAlpineIntegrationTest do
         ""
     end
   end
-
 end
