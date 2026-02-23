@@ -24,6 +24,7 @@ include:
   - template: Security/Secret-Detection.gitlab-ci.yml
   # Platform-specific templates (ARCHER SUPREME v6 Ultra-Optimized)
   - local: '.gitlab-ci/templates.yml'
+  - local: '.gitlab-ci/warmup.yml'            # Warmup jobs for dependency caching and build optimization
   - local: '.gitlab-ci/ultra-quality.yml'     # Replaces quality.yml + quality-gates.yml + six-sigma.yml
   - local: '.gitlab-ci/test.yml'
   - local: '.gitlab-ci/integration.yml'

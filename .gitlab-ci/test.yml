@@ -93,7 +93,7 @@ test:unit:
   variables:
     MIX_TEST_PARTITION: "${CI_NODE_INDEX}"
   needs:
-    - job: "warmup:ultra"
+    - job: "warmup:build"
       artifacts: true
       optional: true
   script:

@@ -21,7 +21,7 @@ docs:validate:
     - .elixir_base
     - .cache_all
   needs:
-    - job: "warmup:ultra"
+    - job: "warmup:build"
       artifacts: true
       optional: true
   before_script:
@@ -57,7 +57,7 @@ docs:links:
     - .elixir_base
     - .cache_all
   needs:
-    - job: "warmup:ultra"
+    - job: "warmup:build"
       artifacts: true
       optional: true
   before_script:

@@ -1,0 +1,141 @@
+# =============================================================================
+# Warmup Jobs - CI/CD Pipeline Infrastructure
+# =============================================================================
+# Provides dependency warmup, caching, and artifact generation for downstream jobs.
+#
+# Jobs:
+# - warmup:build - Basic dependencies and compilation warmup
+# - warmup:ultra - Advanced parallel warmup with full optimization
+# - warmup:plt - Dialyzer PLT cache generation
+#
+# Authority: ARCHER SUPREME Infrastructure
+# Doctrine: NO MERCY, NO DOUBTS
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Basic Build Warmup
+# -----------------------------------------------------------------------------
+# Fast dependency setup for downstream jobs that need compiled dependencies
+warmup:build:
+  extends:
+    - .elixir_base
+    - .cache_all
+    - .rules_mr_and_main
+  stage: warmup
+  script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - mix deps.get
+    - mix compile --warnings-as-errors
+  artifacts:
+    paths:
+      - deps/
+      - _build/dev/lib/
+      - mix.lock
+    expire_in: 1 hour
+    when: on_success
+  cache:
+    - key: "elixir-deps-v6-${CI_COMMIT_REF_SLUG}"
+      paths:
+        - deps/
+        - _build/dev/
+      policy: push
+    - key: "hex-packages-v6"
+      paths:
+        - ~/.hex/
+        - ~/.mix/
+      policy: push
+
+# -----------------------------------------------------------------------------
+# Ultra Warmup - Advanced Parallel Optimization
+# -----------------------------------------------------------------------------
+# Revolutionary warmup using parallel processing and intelligent caching
+warmup:ultra:
+  extends:
+    - .elixir_base
+    - .cache_all
+    - .rules_mr_and_main
+  stage: warmup
+  script:
+    - chmod +x .gitlab-ci/scripts/warmup-ultra.sh
+    - .gitlab-ci/scripts/warmup-ultra.sh
+  artifacts:
+    paths:
+      - deps/
+      - _build/dev/lib/
+      - _build/test/lib/
+      - priv/plts/
+      - mix.lock
+      - warmup_metrics.json
+    expire_in: 2 hours
+    when: on_success
+    reports:
+      junit: warmup_metrics.json
+  cache:
+    - key: "elixir-deps-ultra-v6-${CI_COMMIT_REF_SLUG}"
+      paths:
+        - deps/
+        - _build/dev/
+        - _build/test/
+      policy: push
+    - key: "dialyzer-plt-ultra-v6-${CI_COMMIT_REF_SLUG}"
+      paths:
+        - priv/plts/
+      policy: push
+    - key: "hex-packages-ultra-v6"
+      paths:
+        - ~/.hex/
+        - ~/.mix/
+        - ~/.cache/
+      policy: push
+  timeout: 30m
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+
+# -----------------------------------------------------------------------------
+# PLT Cache Warmup
+# -----------------------------------------------------------------------------
+# Dedicated Dialyzer PLT cache generation for quality jobs
+warmup:plt:
+  extends:
+    - .elixir_base
+    - .cache_deps_readonly
+    - .rules_mr_and_main
+  stage: warmup
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+  script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    # Create PLT directory if it doesn't exist
+    - mkdir -p priv/plts
+    # Generate Dialyzer PLT with all dependencies
+    - mix dialyzer --plt
+  artifacts:
+    paths:
+      - priv/plts/
+    expire_in: 7 days
+    when: on_success
+  cache:
+    key: "dialyzer-plt-v6-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - priv/plts/
+    policy: push
+  timeout: 20m
+  allow_failure: true
+
+# -----------------------------------------------------------------------------
+# Warmup Stage Definition
+# -----------------------------------------------------------------------------
+# Ensure warmup stage exists and runs before other stages
+stages:
+  - warmup
+  - quality
+  - test
+  - integration
+  - deploy
