@@ -461,521 +461,333 @@ defmodule PrismaticWeb.AgentRegistryLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- Breadcrumbs with enhanced accessibility -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <nav aria-label="Breadcrumb navigation">
-          <ol class="inline-flex items-center space-x-1 md:space-x-3" role="list">
-            <li class="inline-flex items-center">
-              <a
-                href="/"
-                class="inline-flex items-center text-sm font-medium text-gray-300 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded-sm text-gray-400 hover:text-white transition-colors"
-                aria-label="Home page"
-              >
-                <svg
-                  class="w-3 h-3 mr-2.5"
-                  aria-hidden="true"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                >
-                  <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z" />
-                </svg>
-                Home
-              </a>
-            </li>
-            <li aria-current="page">
-              <div class="flex items-center">
-                <svg
-                  class="w-3 h-3 mx-1 text-gray-400"
-                  aria-hidden="true"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 6 10"
-                >
-                  <path
-                    stroke="currentColor"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="m1 9 4-4-4-4"
-                  />
-                </svg>
-                <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 text-gray-400">
-                  Agent Registry
-                </span>
-              </div>
-            </li>
-          </ol>
-        </nav>
+    <div class="p-6 bg-gray-950 min-h-screen">
+      <%!-- Header Section --%>
+      <div class="mb-8">
+        <div class="flex items-center gap-3 mb-2">
+          <h1 class="text-3xl font-bold text-white">Agent Registry</h1>
+          <span class="px-2.5 py-0.5 text-sm font-medium bg-indigo-500/20 text-indigo-300 rounded-full">
+            {@stats.total} agents
+          </span>
+        </div>
+        <p class="text-gray-400 max-w-2xl">
+          Comprehensive directory of all Prismatic Platform agents. Browse, search, and explore agents across all classifications, tiers, and operational statuses.
+        </p>
+        <%!-- Stats Row --%>
+        <div class="mt-4 flex flex-wrap gap-3">
+          <div class="px-3 py-1.5 bg-white/[0.03] rounded-lg border border-white/10 flex items-center gap-2">
+            <.icon name="hero-user-group" class="w-4 h-4 text-gray-500" />
+            <span class="text-sm text-gray-400">Total</span>
+            <span class="text-sm font-semibold text-white">{@stats.total}</span>
+          </div>
+          <div class="px-3 py-1.5 bg-white/[0.03] rounded-lg border border-white/10 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-green-400"></span>
+            <span class="text-sm text-gray-400">Active</span>
+            <span class="text-sm font-semibold text-white">{@stats.by_status["ACTIVE"] || 0}</span>
+          </div>
+          <div class="px-3 py-1.5 bg-white/[0.03] rounded-lg border border-white/10 flex items-center gap-2">
+            <.icon name="hero-rectangle-group" class="w-4 h-4 text-gray-500" />
+            <span class="text-sm text-gray-400">Classifications</span>
+            <span class="text-sm font-semibold text-white">{map_size(@stats.by_classification)}</span>
+          </div>
+          <div class="px-3 py-1.5 bg-white/[0.03] rounded-lg border border-white/10 flex items-center gap-2">
+            <.icon name="hero-arrow-trending-up" class="w-4 h-4 text-gray-500" />
+            <span class="text-sm text-gray-400">Tiers</span>
+            <span class="text-sm font-semibold text-white">{length(@tiers)}</span>
+          </div>
+          <div class="px-3 py-1.5 bg-white/[0.03] rounded-lg border border-white/10 flex items-center gap-2">
+            <.icon name="hero-funnel" class="w-4 h-4 text-gray-500" />
+            <span class="text-sm text-gray-400">Filtered</span>
+            <span class="text-sm font-semibold text-white">{length(@filtered_agents)}</span>
+          </div>
+        </div>
       </div>
-      
-    <!-- Page Header with proper ARIA labels -->
-      <header class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="sm:flex sm:items-center sm:justify-between">
-          <div>
-            <h1
-              id="page-title"
-              class="text-2xl sm:text-3xl font-bold text-white"
-              tabindex="-1"
-            >
-              Agent Registry
-            </h1>
-            <p class="mt-2 text-sm text-gray-400">
-              Comprehensive directory of all Prismatic Platform agents
-            </p>
-          </div>
-          <!-- Loading indicator -->
-          <%= if @loading do %>
-            <div role="status" aria-live="polite" class="mt-4 sm:mt-0">
-              <svg
-                class="animate-spin h-8 w-8 text-blue-600"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <circle
-                  class="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  stroke-width="4"
-                >
-                </circle>
-                <path
-                  class="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                >
-                </path>
-              </svg>
-              <span class="sr-only">Loading agent data...</span>
-            </div>
-          <% end %>
-        </div>
-      </header>
-      
-    <!-- Stats Overview with accessibility enhancements -->
-      <section
-        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6"
-        aria-labelledby="stats-heading"
-      >
-        <h2 id="stats-heading" class="sr-only">Agent statistics</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div
-            class="bg-white/[0.03] rounded-lg p-4 sm:p-6 border border-white/5 hover:shadow-md transition-shadow"
-            role="article"
-            aria-label="Total agents count"
-          >
-            <div class="text-2xl sm:text-3xl font-bold text-blue-400">
-              {@stats.total}
-            </div>
-            <div class="text-sm text-gray-400 mt-1">Total Agents</div>
-          </div>
-          <div
-            class="bg-white/[0.03] rounded-lg p-4 sm:p-6 border border-white/5 hover:shadow-md transition-shadow"
-            role="article"
-            aria-label="Active agents count"
-          >
-            <div class="text-2xl sm:text-3xl font-bold text-green-400">
-              {@stats.by_status["ACTIVE"] || 0}
-            </div>
-            <div class="text-sm text-gray-400 mt-1">Active</div>
-          </div>
-          <div
-            class="bg-white/[0.03] rounded-lg p-4 sm:p-6 border border-white/5 hover:shadow-md transition-shadow"
-            role="article"
-            aria-label="Classifications count"
-          >
-            <div class="text-2xl sm:text-3xl font-bold text-indigo-400">
-              {map_size(@stats.by_classification)}
-            </div>
-            <div class="text-sm text-gray-400 mt-1">Classifications</div>
-          </div>
-          <div
-            class="bg-white/[0.03] rounded-lg p-4 sm:p-6 border border-white/5 hover:shadow-md transition-shadow"
-            role="article"
-            aria-label="Filtered results count"
-          >
-            <div class="text-2xl sm:text-3xl font-bold text-purple-400">
-              {length(@filtered_agents)}
-            </div>
-            <div class="text-sm text-gray-400 mt-1">Filtered Results</div>
-          </div>
-        </div>
-        
-    <!-- Agent Distribution Chart with accessibility -->
-        <div
-          class="mt-6 bg-white/[0.03] rounded-lg p-4 sm:p-6 border border-white/5"
-          role="region"
-          aria-labelledby="chart-title"
-        >
-          <h3
-            id="chart-title"
-            class="text-base sm:text-lg font-medium text-white mb-4"
-          >
-            Agent Distribution by Classification
-          </h3>
-          <div
-            class="h-48 sm:h-64"
-            aria-label="Chart showing agent distribution across classifications"
-          >
-            <.chart_container
-              id="agent-classification-chart"
-              type="doughnut"
-              data={@chart_data.datasets}
-              labels={@chart_data.labels}
-              height="h-64"
-              show_legend={true}
-            />
-          </div>
-        </div>
-      </section>
-      
-    <!-- Main Content Area -->
-      <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-        <!-- Advanced Filters and Controls -->
-        <section
-          class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 mb-6"
-          aria-labelledby="filters-heading"
-        >
-          <!-- Filter Header -->
-          <div class="px-4 sm:px-6 py-4 border-b border-white/5">
-            <div class="flex items-center justify-between flex-wrap gap-4">
-              <div class="flex items-center gap-2">
-                <h2
-                  id="filters-heading"
-                  class="text-base sm:text-lg font-medium text-white"
-                >
-                  Filters & Controls
-                </h2>
-                <!-- Mobile collapse toggle -->
-                <button
-                  type="button"
-                  phx-click="toggle_filters"
-                  class="lg:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500"
-                  aria-expanded={to_string(@filters_expanded)}
-                  aria-controls="filter-content"
-                  aria-label="Toggle filters visibility"
-                >
-                  <svg
-                    class={"h-5 w-5 transform transition-transform #{if @filters_expanded, do: "rotate-180", else: "rotate-0"}"}
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M19 9l-7 7-7-7"
-                    />
-                  </svg>
-                </button>
+
+      <%!-- Toolbar --%>
+      <div class="mb-6 flex flex-col lg:flex-row gap-4">
+        <%!-- Search --%>
+        <div class="flex-1 min-w-0">
+          <form id="search-form" phx-submit="search" phx-change="search">
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <.icon name="hero-magnifying-glass" class="w-4 h-4 text-gray-500" />
               </div>
-              <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-                <!-- View Mode Toggle with accessibility -->
-                <div class="flex rounded-md shadow-sm" role="group" aria-label="View mode selection">
-                  <button
-                    type="button"
-                    phx-click="toggle_view"
-                    phx-value-mode="table"
-                    data-testid="view-mode-table"
-                    aria-label="Table view"
-                    aria-pressed={to_string(@view_mode == "table")}
-                    class={[
-                      "px-3 sm:px-4 py-2 text-sm font-medium border rounded-l-lg focus:z-10 focus:ring-2 focus:ring-blue-500 focus:outline-none transition-colors",
-                      if(@view_mode == "table",
-                        do: "bg-blue-600 text-white border-blue-600",
-                        else:
-                          "bg-white text-white border-white/5 hover:bg-white/5 border-white/5 text-white hover:bg-white/5"
-                      )
-                    ]}
-                  >
-                    <.icon name="hero-table-cells" class="w-4 h-4" />
-                    <span class="sr-only">Table view</span>
-                  </button>
-                  <button
-                    type="button"
-                    phx-click="toggle_view"
-                    phx-value-mode="grid"
-                    data-testid="view-mode-grid"
-                    aria-label="Grid view"
-                    aria-pressed={to_string(@view_mode == "grid")}
-                    class={[
-                      "px-3 sm:px-4 py-2 text-sm font-medium border-t border-b border-r rounded-r-lg focus:z-10 focus:ring-2 focus:ring-blue-500 focus:outline-none transition-colors",
-                      if(@view_mode == "grid",
-                        do: "bg-blue-600 text-white border-blue-600",
-                        else:
-                          "bg-white text-white border-white/5 hover:bg-white/5 border-white/5 text-white hover:bg-white/5"
-                      )
-                    ]}
-                  >
-                    <.icon name="hero-squares-2x2" class="w-4 h-4" />
-                    <span class="sr-only">Grid view</span>
-                  </button>
-                </div>
-                
-    <!-- Per Page Selector with accessibility -->
-                <label for="per-page-select" class="sr-only">Items per page</label>
-                <select
-                  id="per-page-select"
-                  phx-change="change_per_page"
-                  name="per_page"
-                  aria-label="Select number of items per page"
-                  class="rounded-md border-white/10 bg-white/5 text-white text-sm focus:border-blue-500 focus:ring-blue-500 focus:ring-2 focus:outline-none"
-                >
-                  <option value="10" selected={@per_page == 10}>10 per page</option>
-                  <option value="20" selected={@per_page == 20}>20 per page</option>
-                  <option value="50" selected={@per_page == 50}>50 per page</option>
-                  <option value="100" selected={@per_page == 100}>100 per page</option>
-                </select>
-              </div>
+              <input
+                type="text"
+                id="agent-search"
+                name="search[query]"
+                value={@search_query}
+                placeholder="Search agents, capabilities, specializations..."
+                aria-label="Search agents"
+                class="block w-full p-2.5 pl-10 text-sm text-white bg-white/[0.03] border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 placeholder-gray-500"
+              />
             </div>
-          </div>
-          
-    <!-- Collapsible Filters Section -->
-          <div
-            id="filter-content"
+          </form>
+        </div>
+
+        <%!-- Classification Filter --%>
+        <div class="w-full lg:w-48">
+          <select
+            name="classification"
+            phx-change="filter_classification"
+            data-testid="classification-filter"
+            class="block w-full p-2.5 text-sm text-white bg-white/[0.03] border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+          >
+            <option value="all" selected={@selected_classification == "all"}>All Classifications</option>
+            <%= for classification <- @classifications do %>
+              <option value={classification} selected={@selected_classification == classification}>
+                {format_classification(classification)}
+              </option>
+            <% end %>
+          </select>
+        </div>
+
+        <%!-- Tier Filter --%>
+        <div class="w-full lg:w-36">
+          <select
+            name="tier"
+            phx-change="filter_tier"
+            data-testid="tier-filter"
+            class="block w-full p-2.5 text-sm text-white bg-white/[0.03] border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+          >
+            <option value="all" selected={@selected_tier == "all"}>All Tiers</option>
+            <%= for tier <- @tiers do %>
+              <option value={tier} selected={@selected_tier == to_string(tier)}>Tier {tier}</option>
+            <% end %>
+          </select>
+        </div>
+
+        <%!-- Status Filter --%>
+        <div class="w-full lg:w-36">
+          <select
+            name="status"
+            phx-change="filter_status"
+            data-testid="status-filter"
+            class="block w-full p-2.5 text-sm text-white bg-white/[0.03] border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+          >
+            <option value="all" selected={@selected_status == "all"}>All Statuses</option>
+            <option value="ACTIVE" selected={@selected_status == "ACTIVE"}>Active</option>
+            <option value="PENDING_CREATION" selected={@selected_status == "PENDING_CREATION"}>Pending</option>
+            <option value="INACTIVE" selected={@selected_status == "INACTIVE"}>Inactive</option>
+          </select>
+        </div>
+
+        <%!-- View Mode Toggle --%>
+        <div class="flex rounded-lg border border-white/10 overflow-hidden">
+          <button
+            phx-click="toggle_view"
+            phx-value-mode="table"
+            data-testid="view-mode-table"
             class={[
-              "transition-all duration-300 ease-in-out overflow-hidden",
-              if(@filters_expanded,
-                do: "max-h-screen opacity-100",
-                else: "max-h-0 opacity-0 lg:max-h-screen lg:opacity-100"
+              "px-3 py-2.5 text-sm flex items-center gap-1.5 transition-colors",
+              if(@view_mode == "table",
+                do: "bg-indigo-500/20 text-indigo-300",
+                else: "bg-white/[0.03] text-gray-400 hover:text-white"
               )
             ]}
           >
-            <div class="p-4 sm:p-6">
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                <!-- Search -->
-                <div class="sm:col-span-2 lg:col-span-2">
-                  <label
-                    for="agent-search"
-                    class="block text-sm font-medium text-gray-300 mb-2"
-                  >
-                    Search Agents
-                  </label>
-                  <form id="search-form" phx-submit="search" phx-change="search">
-                    <div class="relative">
-                      <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <svg
-                          class="h-5 w-5 text-gray-400"
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 20 20"
-                          fill="currentColor"
-                          aria-hidden="true"
-                        >
-                          <path
-                            fill-rule="evenodd"
-                            d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-                            clip-rule="evenodd"
-                          />
-                        </svg>
-                      </div>
-                      <input
-                        type="search"
-                        id="agent-search"
-                        name="search[query]"
-                        value={@search_query}
-                        placeholder="Search by name, specialization, or capabilities..."
-                        aria-label="Search agents"
-                        class="w-full pl-10 pr-3 py-2 rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:ring-2 focus:outline-none"
-                      />
-                    </div>
-                  </form>
-                </div>
-                
-    <!-- Classification Filter -->
-                <div>
-                  <label
-                    for="classification-filter"
-                    class="block text-sm font-medium text-gray-300 mb-2"
-                  >
-                    Classification
-                  </label>
-                  <select
-                    id="classification-filter"
-                    phx-change="filter_classification"
-                    name="classification"
-                    aria-label="Filter by classification"
-                    class="w-full px-3 py-2 border border-white/5 rounded-lg text-sm bg-white/[0.03] text-white focus:border-blue-500 focus:ring-blue-500 focus:ring-2 focus:outline-none"
-                    data-testid="classification-filter"
-                  >
-                    <option value="all" selected={@selected_classification == "all"}>
-                      All Classifications
-                    </option>
-                    <%= for classification <- @classifications do %>
-                      <option
-                        value={classification}
-                        selected={@selected_classification == classification}
-                      >
-                        {classification}
-                      </option>
-                    <% end %>
-                  </select>
-                </div>
-                
-    <!-- Tier Filter -->
-                <div>
-                  <label
-                    for="tier-filter"
-                    class="block text-sm font-medium text-gray-300 mb-2"
-                  >
-                    Tier
-                  </label>
-                  <select
-                    id="tier-filter"
-                    phx-change="filter_tier"
-                    name="tier"
-                    aria-label="Filter by tier"
-                    class="w-full px-3 py-2 border border-white/5 rounded-lg text-sm bg-white/[0.03] text-white focus:border-blue-500 focus:ring-blue-500 focus:ring-2 focus:outline-none"
-                    data-testid="tier-filter"
-                  >
-                    <option value="all" selected={@selected_tier == "all"}>All Tiers</option>
-                    <%= for tier <- @tiers do %>
-                      <option value={tier} selected={@selected_tier == to_string(tier)}>
-                        Tier {tier}
-                      </option>
-                    <% end %>
-                  </select>
-                </div>
-                
-    <!-- Status Filter -->
-                <div>
-                  <label
-                    for="status-filter"
-                    class="block text-sm font-medium text-gray-300 mb-2"
-                  >
-                    Status
-                  </label>
-                  <select
-                    id="status-filter"
-                    phx-change="filter_status"
-                    name="status"
-                    aria-label="Filter by status"
-                    class="w-full px-3 py-2 border border-white/5 rounded-lg text-sm bg-white/[0.03] text-white focus:border-blue-500 focus:ring-blue-500 focus:ring-2 focus:outline-none"
-                    data-testid="status-filter"
-                  >
-                    <option value="all" selected={@selected_status == "all"}>All Statuses</option>
-                    <option value="ACTIVE" selected={@selected_status == "ACTIVE"}>Active</option>
-                    <option value="PENDING_CREATION" selected={@selected_status == "PENDING_CREATION"}>
-                      Pending Creation
-                    </option>
-                    <option value="INACTIVE" selected={@selected_status == "INACTIVE"}>
-                      Inactive
-                    </option>
-                  </select>
-                </div>
+            <.icon name="hero-table-cells" class="w-4 h-4" />
+            <span class="hidden sm:inline">Table</span>
+          </button>
+          <button
+            phx-click="toggle_view"
+            phx-value-mode="grid"
+            data-testid="view-mode-grid"
+            class={[
+              "px-3 py-2.5 text-sm flex items-center gap-1.5 transition-colors border-x border-white/10",
+              if(@view_mode == "grid",
+                do: "bg-indigo-500/20 text-indigo-300",
+                else: "bg-white/[0.03] text-gray-400 hover:text-white"
+              )
+            ]}
+          >
+            <.icon name="hero-squares-2x2" class="w-4 h-4" />
+            <span class="hidden sm:inline">Grid</span>
+          </button>
+          <button
+            phx-click="toggle_view"
+            phx-value-mode="list"
+            class={[
+              "px-3 py-2.5 text-sm flex items-center gap-1.5 transition-colors",
+              if(@view_mode == "list",
+                do: "bg-indigo-500/20 text-indigo-300",
+                else: "bg-white/[0.03] text-gray-400 hover:text-white"
+              )
+            ]}
+          >
+            <.icon name="hero-bars-3" class="w-4 h-4" />
+            <span class="hidden sm:inline">List</span>
+          </button>
+        </div>
+
+        <%!-- Sort Controls --%>
+        <div class="flex rounded-lg border border-white/10 overflow-hidden">
+          <select
+            name="sort_field"
+            phx-change="sort"
+            class="px-3 py-2.5 text-sm text-white bg-white/[0.03] border-0 focus:ring-indigo-500 focus:ring-0"
+          >
+            <option value="name" selected={@sort_by == "name"}>Name</option>
+            <option value="classification" selected={@sort_by == "classification"}>Classification</option>
+            <option value="tier" selected={@sort_by == "tier"}>Tier</option>
+            <option value="status" selected={@sort_by == "status"}>Status</option>
+          </select>
+          <button
+            phx-click="sort"
+            phx-value-field={@sort_by || "name"}
+            class="px-2 py-2.5 text-gray-400 hover:text-white bg-white/[0.03] border-l border-white/10 transition-colors"
+            title={if @sort_order == "asc", do: "Ascending", else: "Descending"}
+          >
+            <%= if @sort_order == "asc" do %>
+              <.icon name="hero-bars-arrow-up" class="w-4 h-4" />
+            <% else %>
+              <.icon name="hero-bars-arrow-down" class="w-4 h-4" />
+            <% end %>
+          </button>
+        </div>
+      </div>
+
+      <%!-- Results Info --%>
+      <div class="mb-4 flex items-center justify-between">
+        <p class="text-sm text-gray-500" role="status" aria-live="polite">
+          <%= if length(@filtered_agents) > 0 do %>
+            Showing {get_pagination_info(@filtered_agents, @page, @per_page)} agents
+          <% else %>
+            No results
+          <% end %>
+        </p>
+        <%= if @search_query != "" || @selected_classification != "all" || @selected_tier != "all" || @selected_status != "all" do %>
+          <button
+            phx-click="clear_filters"
+            class="text-sm text-indigo-400 hover:text-indigo-300 flex items-center gap-1 transition-colors"
+          >
+            <.icon name="hero-x-mark" class="w-3.5 h-3.5" /> Clear filters
+          </button>
+        <% end %>
+      </div>
+
+      <%!-- Main Content with Sidebar --%>
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div class="lg:col-span-3">
+          <%!-- Content Area --%>
+          <%= if @filtered_agents == [] do %>
+            <div class="text-center py-16" role="status" aria-live="polite">
+              <div class="mx-auto w-16 h-16 rounded-full bg-white/[0.03] flex items-center justify-center mb-4">
+                <.icon name="hero-user-group" class="w-8 h-8 text-gray-600" />
               </div>
-              
-    <!-- Filter Actions -->
-              <div class="mt-4 sm:mt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                <div
-                  class="text-sm text-gray-400"
-                  role="status"
-                  aria-live="polite"
-                  aria-atomic="true"
-                >
-                  Showing {get_pagination_info(@filtered_agents, @page, @per_page)} agents
-                </div>
-                <button
-                  type="button"
-                  phx-click="clear_filters"
-                  aria-label="Clear all active filters"
-                  class="inline-flex items-center px-3 py-2 text-sm font-medium text-blue-400 hover:text-blue-800 hover:text-blue-300 hover:bg-blue-50 hover:bg-white/5 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
-                >
-                  <svg
-                    class="w-4 h-4 mr-1.5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M6 18L18 6M6 6l12 12"
-                    />
-                  </svg>
-                  Clear all filters
-                </button>
-              </div>
+              <h3 class="text-lg font-medium text-gray-300 mb-2">No agents found</h3>
+              <p class="text-sm text-gray-500 max-w-md mx-auto">
+                <%= if @search_query != "" do %>
+                  No agents match "<span class="text-gray-400">{@search_query}</span>". Try a different search or adjust your filters.
+                <% else %>
+                  No agents match the current filters. Try broadening your criteria.
+                <% end %>
+              </p>
             </div>
-          </div>
-        </section>
-        
-    <!-- Content Display -->
-        <%= if @view_mode == "table" do %>
-          <.agents_table
-            agents_stream={@streams.agents_stream}
-            search_query={@search_query}
-            sort_by={@sort_by}
-            sort_order={@sort_order}
+          <% else %>
+            <%= case @view_mode do %>
+              <% "table" -> %>
+                <.agents_table
+                  agents_stream={@streams.agents_stream}
+                  search_query={@search_query}
+                  sort_by={@sort_by}
+                  sort_order={@sort_order}
+                  filtered_agents={@filtered_agents}
+                  page={@page}
+                  per_page={@per_page}
+                />
+              <% "grid" -> %>
+                <.agents_grid agents_stream={@streams.agents_stream} />
+              <% "list" -> %>
+                <.agents_list agents_stream={@streams.agents_stream} />
+              <% _ -> %>
+                <.agents_table
+                  agents_stream={@streams.agents_stream}
+                  search_query={@search_query}
+                  sort_by={@sort_by}
+                  sort_order={@sort_order}
+                  filtered_agents={@filtered_agents}
+                  page={@page}
+                  per_page={@per_page}
+                />
+            <% end %>
+          <% end %>
+
+          <%!-- Pagination --%>
+          <.pagination_controls
             filtered_agents={@filtered_agents}
             page={@page}
             per_page={@per_page}
-            data-sort-field={@sort_by}
-            data-sort-order={@sort_order}
           />
-        <% else %>
-          <.agents_grid agents_stream={@streams.agents_stream} />
-        <% end %>
-        
-    <!-- Pagination -->
-        <.pagination_controls
-          filtered_agents={@filtered_agents}
-          page={@page}
-          per_page={@per_page}
-        />
-        
-    <!-- Empty State with accessibility -->
-        <%= if @filtered_agents == [] do %>
-          <div
-            class="text-center py-12 px-4"
-            role="status"
-            aria-live="polite"
-          >
-            <div class="text-gray-500 text-5xl sm:text-6xl mb-4" aria-hidden="true">
-              🤖
-            </div>
-            <h3 class="text-lg font-medium text-white mb-2">
-              No agents found
-            </h3>
-            <p class="text-sm sm:text-base text-gray-400 mb-6">
-              Try adjusting your search criteria or filters to find more agents.
-            </p>
-            <button
-              type="button"
-              phx-click="clear_filters"
-              class="inline-flex items-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30 transition-colors"
-              aria-label="Clear all filters and show all agents"
-            >
-              <svg
-                class="w-4 h-4 mr-2"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                />
-              </svg>
-              Clear all filters
-            </button>
+        </div>
+
+        <%!-- Right Sidebar --%>
+        <div class="hidden lg:block space-y-4">
+          <%!-- Quick Links --%>
+          <div class="p-4 rounded-lg border border-white/10 bg-white/[0.03]">
+            <h3 class="text-sm font-semibold text-white mb-3">Quick Links</h3>
+            <ul class="space-y-2">
+              <li>
+                <a href="/glossary" class="flex items-center gap-2 text-sm text-gray-400 hover:text-indigo-300 transition-colors">
+                  <.icon name="hero-book-open" class="w-4 h-4" /> Glossary
+                </a>
+              </li>
+              <li>
+                <a href="/labs" class="flex items-center gap-2 text-sm text-gray-400 hover:text-indigo-300 transition-colors">
+                  <.icon name="hero-beaker" class="w-4 h-4" /> Labs
+                </a>
+              </li>
+              <li>
+                <a href="/academy" class="flex items-center gap-2 text-sm text-gray-400 hover:text-indigo-300 transition-colors">
+                  <.icon name="hero-academic-cap" class="w-4 h-4" /> Academy
+                </a>
+              </li>
+              <li>
+                <a href="/osint/toolbox" class="flex items-center gap-2 text-sm text-gray-400 hover:text-indigo-300 transition-colors">
+                  <.icon name="hero-wrench-screwdriver" class="w-4 h-4" /> OSINT Toolbox
+                </a>
+              </li>
+            </ul>
           </div>
-        <% end %>
-      </main>
-      
-    <!-- Agent Details Modal with enhanced accessibility -->
+
+          <%!-- Agent Distribution --%>
+          <div class="p-4 rounded-lg border border-white/10 bg-white/[0.03]">
+            <h3 class="text-sm font-semibold text-white mb-3">Agent Distribution</h3>
+            <div class="space-y-2">
+              <%= for {classification, count} <- @stats.by_classification do %>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs text-gray-400">{format_classification(classification)}</span>
+                  <span class="px-2 py-0.5 text-xs font-medium bg-indigo-500/20 text-indigo-300 rounded-full">{count}</span>
+                </div>
+              <% end %>
+            </div>
+          </div>
+
+          <%!-- Related Resources --%>
+          <div class="p-4 rounded-lg border border-white/10 bg-white/[0.03]">
+            <h3 class="text-sm font-semibold text-white mb-3">Related Terms</h3>
+            <div class="flex flex-wrap gap-1.5">
+              <a href="/glossary" class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
+                AIAD
+              </a>
+              <a href="/glossary" class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
+                OSINT
+              </a>
+              <a href="/glossary" class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
+                Orchestration
+              </a>
+              <a href="/glossary" class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
+                NM/ND
+              </a>
+              <a href="/glossary" class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
+                Trinity Gate
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <%!-- Agent Details Modal --%>
       <%= if @show_details && @selected_agent do %>
         <div
           id="agent-modal"
@@ -983,7 +795,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
           aria-labelledby="modal-title"
           aria-modal="true"
           role="dialog"
-          class="fixed inset-0 bg-gray-900 bg-opacity-50 bg-opacity-80 overflow-y-auto h-full w-full z-50 flex items-start justify-center p-4 sm:p-6 md:p-8"
+          class="fixed inset-0 bg-gray-900 bg-opacity-80 overflow-y-auto h-full w-full z-50 flex items-start justify-center p-4 sm:p-6 md:p-8"
           phx-click="close_details"
           phx-window-keydown="close_details"
           phx-key="Escape"
@@ -993,7 +805,6 @@ defmodule PrismaticWeb.AgentRegistryLive do
             phx-click="stop_propagation"
             role="document"
           >
-            <!-- Modal Header - Sticky on scroll -->
             <div class="sticky top-0 z-10 flex items-center justify-between p-4 sm:p-5 border-b border-white/5 bg-white/[0.03]">
               <h3
                 id="modal-title"
@@ -1005,38 +816,20 @@ defmodule PrismaticWeb.AgentRegistryLive do
                 type="button"
                 phx-click="close_details"
                 aria-label="Close modal"
-                class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-white rounded-lg text-sm w-8 h-8 sm:w-10 sm:h-10 inline-flex items-center justify-center hover:bg-white/5 hover:text-white focus:outline-none focus:ring-2 focus:ring-white/10"
+                class="text-gray-400 bg-transparent hover:bg-white/5 hover:text-white rounded-lg text-sm w-8 h-8 sm:w-10 sm:h-10 inline-flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-white/10"
               >
-                <svg
-                  class="w-4 h-4 sm:w-5 sm:h-5"
-                  aria-hidden="true"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 14 14"
-                >
-                  <path
-                    stroke="currentColor"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
-                  />
-                </svg>
+                <.icon name="hero-x-mark" class="w-5 h-5" />
                 <span class="sr-only">Close modal</span>
               </button>
             </div>
-            
-    <!-- Modal Body -->
             <div class="p-4 sm:p-6" data-testid="agent-detail-modal">
               <.agent_detail_view agent={@selected_agent} />
             </div>
-            
-    <!-- Modal Footer -->
             <div class="flex items-center justify-end p-4 sm:p-5 border-t border-white/5 gap-3">
               <button
                 type="button"
                 phx-click="close_details"
-                class="text-white bg-white/[0.03] border border-white/10 focus:outline-none hover:bg-white/5 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg text-sm px-5 py-2.5 bg-white/[0.03] text-white border-white/5 hover:bg-white/5 hover:border-white/10 focus:ring-white/10"
+                class="text-white bg-white/[0.03] border border-white/10 focus:outline-none hover:bg-white/5 font-medium rounded-lg text-sm px-5 py-2.5 transition-colors"
               >
                 Close
               </button>
@@ -1044,8 +837,8 @@ defmodule PrismaticWeb.AgentRegistryLive do
           </div>
         </div>
       <% end %>
-      
-    <!-- Toast Notifications -->
+
+      <%!-- Toast Notifications --%>
       <.toast_container toasts={@toasts} position="top-right" />
     </div>
     """
@@ -1434,301 +1227,134 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   defp agents_table(assigns) do
     ~H"""
-    <!-- Advanced Flowbite Data Table -->
-    <div class="relative overflow-hidden bg-white/[0.03]-md bg-white/[0.03] sm:rounded-lg">
-      <!-- Table Header with Search and Actions -->
-      <div class="flex flex-col items-center justify-between p-4 space-y-3 md:flex-row md:space-y-0 md:space-x-4">
-        <div class="w-full md:w-1/2">
-          <form class="flex items-center" phx-submit="search" phx-change="search">
-            <label for="table-search" class="sr-only">Search</label>
-            <div class="relative w-full">
-              <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                <.icon name="hero-magnifying-glass" class="w-5 h-5 text-gray-400" />
-              </div>
-              <input
-                type="text"
-                id="table-search"
-                name="search[query]"
-                value={@search_query}
-                class="block w-full p-2 pl-10 text-sm text-white border border-white/10 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
-                placeholder="Search agents, capabilities, sources..."
-              />
-            </div>
-          </form>
-        </div>
-        <div class="flex flex-col items-stretch justify-end flex-shrink-0 w-full space-y-2 md:w-auto md:flex-row md:space-y-0 md:items-center md:space-x-3">
-          <!-- Export Button -->
-          <button
-            type="button"
-            class="flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-white/[0.03] border border-white/5 rounded-lg hover:bg-white/5 hover:text-blue-700 focus:z-10 focus:ring-4 focus:ring-gray-200 focus:ring-white/10 bg-white/[0.03] text-gray-400 border-white/5 hover:text-white hover:bg-white/5"
-          >
-            <.icon name="hero-arrow-down-tray" class="w-4 h-4 mr-2" /> Export
-          </button>
-          <!-- Filter Dropdown -->
-          <div class="relative">
-            <button
-              id="filterDropdownButton"
-              data-dropdown-toggle="filterDropdown"
-              class="flex items-center justify-center w-full px-4 py-2 text-sm font-medium text-white bg-white/[0.03] border border-white/5 rounded-lg md:w-auto focus:outline-none hover:bg-white/5 hover:text-blue-700 focus:z-10 focus:ring-4 focus:ring-gray-200 focus:ring-white/10 bg-white/[0.03] text-gray-400 border-white/5 hover:text-white hover:bg-white/5"
-              type="button"
-            >
-              <.icon name="hero-funnel" class="w-4 h-4 mr-2" /> Filter
-              <.icon name="hero-chevron-down" class="w-4 h-4 ml-2" />
-            </button>
-          </div>
-        </div>
-      </div>
-      
-    <!-- Enhanced Table -->
-      <div class="overflow-x-auto">
-        <table
-          class="w-full text-sm text-left text-gray-400"
-          data-sort-field={@sort_by}
-          data-sort-order={@sort_order}
-        >
-          <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
-            <tr>
-              <!-- Agent Info Column -->
-              <th scope="col" class="px-4 py-3">
-                <button
-                  phx-click="sort"
-                  phx-value-field="name"
-                  class="flex items-center space-x-1 hover:text-white"
-                  data-testid="sort-name"
-                >
-                  <span>Agent</span>
-                  <.sort_icon field="name" current_sort={@sort_by} current_order={@sort_order} />
-                </button>
-              </th>
-              <!-- Classification -->
-              <th scope="col" class="px-4 py-3">
-                <button
-                  phx-click="sort"
-                  phx-value-field="classification"
-                  class="flex items-center space-x-1 hover:text-white"
-                >
-                  <span>Classification</span>
-                  <.sort_icon
-                    field="classification"
-                    current_sort={@sort_by}
-                    current_order={@sort_order}
-                  />
-                </button>
-              </th>
-              <!-- Authority & Tier -->
-              <th scope="col" class="px-4 py-3">
-                <button
-                  phx-click="sort"
-                  phx-value-field="authority_level"
-                  class="flex items-center space-x-1 hover:text-white"
-                >
-                  <span>Authority</span>
-                  <.sort_icon
-                    field="authority_level"
-                    current_sort={@sort_by}
-                    current_order={@sort_order}
-                  />
-                </button>
-              </th>
-              <!-- Specialization -->
-              <th scope="col" class="px-4 py-3">
-                <button
-                  phx-click="sort"
-                  phx-value-field="specialization"
-                  class="flex items-center space-x-1 hover:text-white"
-                >
-                  <span>Specialization</span>
-                  <.sort_icon
-                    field="specialization"
-                    current_sort={@sort_by}
-                    current_order={@sort_order}
-                  />
-                </button>
-              </th>
-              <!-- Capabilities -->
-              <th scope="col" class="px-4 py-3">
-                <span>Capabilities</span>
-              </th>
-              <!-- Languages -->
-              <th scope="col" class="px-4 py-3">
-                <span>Languages</span>
-              </th>
-              <!-- Primary Sources -->
-              <th scope="col" class="px-4 py-3">
-                <span>Sources</span>
-              </th>
-              <!-- Status -->
-              <th scope="col" class="px-4 py-3">
-                <button
-                  phx-click="sort"
-                  phx-value-field="status"
-                  class="flex items-center space-x-1 hover:text-white"
-                >
-                  <span>Status</span>
-                  <.sort_icon field="status" current_sort={@sort_by} current_order={@sort_order} />
-                </button>
-              </th>
-              <!-- Actions -->
-              <th scope="col" class="px-4 py-3">
-                <span class="sr-only">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody id="agents-table" phx-update="stream">
-            <tr
-              :for={{id, agent} <- @agents_stream}
-              id={id}
-              class="border-b border-white/5 hover:bg-white/5"
-              data-testid="agent-row"
-              data-agent-name={String.downcase(agent.name)}
-              data-filter-classification={agent.classification}
-              data-filter-tier={agent.tier}
-            >
-              <!-- Agent Info -->
-              <th
-                scope="row"
-                class="flex items-center px-4 py-4 text-white whitespace-nowrap text-white"
+    <div class="overflow-x-auto rounded-lg border border-white/5">
+      <table class="w-full text-sm text-left" data-sort-field={@sort_by} data-sort-order={@sort_order}>
+        <thead class="text-xs text-gray-400 uppercase bg-white/[0.03] border-b border-white/5">
+          <tr>
+            <th class="px-4 py-3">
+              <button
+                phx-click="sort"
+                phx-value-field="name"
+                class="flex items-center gap-1 hover:text-white transition-colors"
+                data-testid="sort-name"
               >
-                <div class="flex-shrink-0 w-10 h-10">
-                  <div class={[
-                    "w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium",
-                    get_agent_avatar_class(agent.classification)
-                  ]}>
-                    {get_agent_avatar_text(agent)}
-                  </div>
-                </div>
-                <div class="pl-3">
-                  <div class="text-base font-semibold">{agent.name}</div>
-                  <div class="font-normal text-gray-400 text-xs">
-                    ID: {agent.id}
-                  </div>
-                  <%= if agent.mission_statement do %>
-                    <div class="font-normal text-gray-400 text-xs italic max-w-xs truncate">
-                      "{String.slice(agent.mission_statement, 0, 60)}..."
-                    </div>
-                  <% end %>
-                </div>
-              </th>
-              <!-- Classification -->
-              <td class="px-4 py-4">
-                <span class={[
-                  "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
-                  get_classification_badge_class(agent.classification)
+                Agent <.sort_icon field="name" current_sort={@sort_by} current_order={@sort_order} />
+              </button>
+            </th>
+            <th class="px-4 py-3">
+              <button
+                phx-click="sort"
+                phx-value-field="classification"
+                class="flex items-center gap-1 hover:text-white transition-colors"
+              >
+                Classification <.sort_icon field="classification" current_sort={@sort_by} current_order={@sort_order} />
+              </button>
+            </th>
+            <th class="px-4 py-3 hidden lg:table-cell">Specialization</th>
+            <th class="px-4 py-3">
+              <button
+                phx-click="sort"
+                phx-value-field="tier"
+                class="flex items-center gap-1 hover:text-white transition-colors"
+              >
+                Tier <.sort_icon field="tier" current_sort={@sort_by} current_order={@sort_order} />
+              </button>
+            </th>
+            <th class="px-4 py-3 hidden xl:table-cell">Capabilities</th>
+            <th class="px-4 py-3">
+              <button
+                phx-click="sort"
+                phx-value-field="status"
+                class="flex items-center gap-1 hover:text-white transition-colors"
+              >
+                Status <.sort_icon field="status" current_sort={@sort_by} current_order={@sort_order} />
+              </button>
+            </th>
+            <th class="px-4 py-3">
+              <span class="sr-only">Actions</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody id="agents-table" phx-update="stream">
+          <tr
+            :for={{id, agent} <- @agents_stream}
+            id={id}
+            class="border-b border-white/5 cursor-pointer transition-colors hover:bg-white/[0.05]"
+            data-testid="agent-row"
+            data-agent-name={String.downcase(agent.name)}
+            data-filter-classification={agent.classification}
+            data-filter-tier={agent.tier}
+          >
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-3">
+                <div class={[
+                  "w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium shrink-0",
+                  get_agent_avatar_class(agent.classification)
                 ]}>
-                  {format_classification(agent.classification)}
+                  {get_agent_avatar_text(agent)}
+                </div>
+                <div>
+                  <span class="font-medium text-white">{agent.name}</span>
+                  <div class="text-xs text-gray-500 truncate max-w-[200px]">ID: {agent.id}</div>
+                </div>
+              </div>
+            </td>
+            <td class="px-4 py-3">
+              <span class={[
+                "px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap",
+                get_classification_badge_class(agent.classification)
+              ]}>
+                {format_classification(agent.classification)}
+              </span>
+            </td>
+            <td class="px-4 py-3 hidden lg:table-cell max-w-xs">
+              <p class="text-gray-400 line-clamp-2 text-sm">{agent.specialization || "General Purpose"}</p>
+            </td>
+            <td class="px-4 py-3">
+              <%= if agent.tier do %>
+                <span class="px-2 py-0.5 text-xs font-medium bg-purple-500/20 text-purple-300 rounded-full">
+                  Tier {agent.tier}
                 </span>
-              </td>
-              <!-- Authority & Tier -->
-              <td class="px-4 py-4">
-                <div class="flex flex-col space-y-1">
-                  <%= if agent.authority_level || agent.clearance_level do %>
-                    <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300">
-                      {agent.authority_level || agent.clearance_level}
+              <% else %>
+                <span class="text-gray-600">--</span>
+              <% end %>
+            </td>
+            <td class="px-4 py-3 hidden xl:table-cell">
+              <%= if agent.capabilities && agent.capabilities != [] do %>
+                <div class="flex flex-wrap gap-1">
+                  <%= for capability <- Enum.take(agent.capabilities, 2) do %>
+                    <span class="px-1.5 py-0.5 text-xs bg-green-500/10 text-green-400 rounded">
+                      {String.slice(capability, 0, 18)}{if String.length(capability) > 18, do: "..."}
                     </span>
                   <% end %>
-                  <%= if agent.tier do %>
-                    <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300">
-                      Tier {agent.tier}
+                  <%= if length(agent.capabilities) > 2 do %>
+                    <span class="px-1.5 py-0.5 text-xs text-gray-600">
+                      +{length(agent.capabilities) - 2}
                     </span>
                   <% end %>
                 </div>
-              </td>
-              <!-- Specialization -->
-              <td class="px-4 py-4 max-w-xs">
-                <div class="text-sm text-white">
-                  {agent.specialization || "General Purpose"}
-                </div>
-              </td>
-              <!-- Capabilities -->
-              <td class="px-4 py-4">
-                <%= if agent.capabilities && agent.capabilities != [] do %>
-                  <div class="flex flex-wrap gap-1 max-w-xs">
-                    <%= for capability <- Enum.take(agent.capabilities, 3) do %>
-                      <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-green-100 text-green-800 bg-green-500/10 text-green-300">
-                        {String.slice(capability, 0, 20)}{if String.length(capability) > 20, do: "..."}
-                      </span>
-                    <% end %>
-                    <%= if length(agent.capabilities) > 3 do %>
-                      <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-200 bg-white/5 text-gray-200">
-                        +{length(agent.capabilities) - 3}
-                      </span>
-                    <% end %>
-                  </div>
-                <% else %>
-                  <span class="text-gray-500 text-xs">No capabilities listed</span>
-                <% end %>
-              </td>
-              <!-- Languages -->
-              <td class="px-4 py-4">
-                <%= if agent.languages && agent.languages != [] do %>
-                  <div class="flex flex-wrap gap-1">
-                    <%= for language <- Enum.take(agent.languages, 2) do %>
-                      <span class="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
-                        {String.capitalize(language)}
-                      </span>
-                    <% end %>
-                    <%= if length(agent.languages) > 2 do %>
-                      <span class="inline-flex items-center px-2 py-1 rounded text-xs bg-gray-100 text-gray-200 bg-white/5 text-gray-200">
-                        +{length(agent.languages) - 2}
-                      </span>
-                    <% end %>
-                  </div>
-                <% else %>
-                  <span class="text-gray-500 text-xs">English</span>
-                <% end %>
-              </td>
-              <!-- Primary Sources -->
-              <td class="px-4 py-4">
-                <%= if agent.primary_sources && agent.primary_sources != [] do %>
-                  <div class="flex flex-wrap gap-1 max-w-xs">
-                    <%= for source <- Enum.take(agent.primary_sources, 2) do %>
-                      <span class="inline-flex items-center px-2 py-1 rounded text-xs bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300">
-                        {String.slice(source, 0, 15)}{if String.length(source) > 15, do: "..."}
-                      </span>
-                    <% end %>
-                    <%= if length(agent.primary_sources) > 2 do %>
-                      <span class="inline-flex items-center px-2 py-1 rounded text-xs bg-gray-100 text-gray-200 bg-white/5 text-gray-200">
-                        +{length(agent.primary_sources) - 2}
-                      </span>
-                    <% end %>
-                  </div>
-                <% else %>
-                  <span class="text-gray-500 text-xs">No sources</span>
-                <% end %>
-              </td>
-              <!-- Status -->
-              <td class="px-4 py-4">
-                <div class="flex items-center">
-                  <div class={[
-                    "h-2.5 w-2.5 rounded-full mr-2",
-                    get_status_dot_class(agent.status)
-                  ]}>
-                  </div>
-                  <span class="text-sm font-medium">{format_status(agent.status)}</span>
-                </div>
-              </td>
-              <!-- Actions -->
-              <td class="px-4 py-4">
-                <div class="flex items-center space-x-2">
-                  <button
-                    phx-click="show_agent"
-                    phx-value-agent_id={agent.id}
-                    class="font-medium text-blue-600 text-blue-400 hover:underline"
-                  >
-                    View
-                  </button>
-                  <button
-                    type="button"
-                    class="font-medium text-gray-400 hover:underline"
-                  >
-                    Execute
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+              <% else %>
+                <span class="text-gray-600">--</span>
+              <% end %>
+            </td>
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-1.5">
+                <div class={["h-2 w-2 rounded-full", get_status_dot_class(agent.status)]}></div>
+                <span class="text-sm">{format_status(agent.status)}</span>
+              </div>
+            </td>
+            <td class="px-4 py-3">
+              <button
+                phx-click="show_agent"
+                phx-value-agent_id={agent.id}
+                class="text-sm font-medium text-indigo-400 hover:text-indigo-300 transition-colors"
+              >
+                View
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
     """
   end
@@ -1738,12 +1364,12 @@ defmodule PrismaticWeb.AgentRegistryLive do
     <div
       id="agents-grid"
       phx-update="stream"
-      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
     >
       <div
         :for={{id, agent} <- @agents_stream}
         id={id}
-        class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 hover:shadow-md transition-shadow cursor-pointer"
+        class="p-4 rounded-lg border transition-all cursor-pointer bg-white/[0.03] border-white/10 hover:border-indigo-500/30"
         phx-click="show_agent"
         phx-value-agent_id={agent.id}
         data-testid="agent-card"
@@ -1751,76 +1377,89 @@ defmodule PrismaticWeb.AgentRegistryLive do
         data-filter-classification={agent.classification}
         data-filter-tier={agent.tier}
       >
-        <div class="p-6">
-          <!-- Agent Header -->
-          <div class="flex items-start justify-between mb-4">
-            <div class="flex-1">
-              <h3 class="text-lg font-semibold text-white">
-                {agent.name}
-              </h3>
-              <p class="text-sm text-gray-400 mt-1">
-                {agent.specialization}
-              </p>
-            </div>
-            
-    <!-- Status Badge -->
-            <span class={[
-              "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
-              status_badge_class(agent.status)
+        <div class="flex items-start justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <div class={[
+              "w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium shrink-0",
+              get_agent_avatar_class(agent.classification)
             ]}>
-              {agent.status}
-            </span>
+              {get_agent_avatar_text(agent)}
+            </div>
+            <h3 class="text-lg font-semibold text-white">{agent.name}</h3>
           </div>
-          
-    <!-- Classification and Tier -->
-          <div class="flex items-center space-x-4 mb-4">
-            <div class="flex items-center">
-              <span class="text-xs font-medium text-gray-400">
-                {agent.classification}
-              </span>
-            </div>
-            <%= if agent.tier do %>
-              <div class="flex items-center">
-                <span class="text-xs font-medium text-blue-400">
-                  Tier {agent.tier}
-                </span>
-              </div>
-            <% end %>
-          </div>
-          
-    <!-- Capabilities Preview -->
-          <%= if agent.capabilities && agent.capabilities != [] do %>
-            <div class="mb-4">
-              <div class="text-xs font-medium text-gray-400 mb-2">
-                Key Capabilities
-              </div>
-              <div class="space-y-1">
-                <%= for capability <- Enum.take(agent.capabilities, 3) do %>
-                  <div class="text-xs text-gray-300">
-                    • {capability}
-                  </div>
-                <% end %>
-                <%= if length(agent.capabilities) > 3 do %>
-                  <div class="text-xs text-blue-400">
-                    +{length(agent.capabilities) - 3} more...
-                  </div>
-                <% end %>
-              </div>
-            </div>
-          <% end %>
-          
-    <!-- Languages and Authority -->
-          <div class="flex items-center justify-between text-xs text-gray-400">
-            <div>
-              <%= if agent.languages && agent.languages != [] do %>
-                Languages: {Enum.join(agent.languages, ", ")}
-              <% end %>
-            </div>
-            <div>
-              {agent.authority_level || agent.clearance_level}
-            </div>
-          </div>
+          <span class={[
+            "px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap ml-2 shrink-0",
+            status_badge_class(agent.status)
+          ]}>
+            {format_status(agent.status)}
+          </span>
         </div>
+        <p class="text-sm text-gray-400 line-clamp-3 mb-3">{agent.specialization || "General Purpose"}</p>
+        <div class="flex flex-wrap gap-2 items-center">
+          <span class={[
+            "px-2 py-0.5 text-xs font-medium rounded-full",
+            get_classification_badge_class(agent.classification)
+          ]}>
+            {format_classification(agent.classification)}
+          </span>
+          <%= if agent.tier do %>
+            <span class="px-2 py-0.5 text-xs font-medium bg-purple-500/20 text-purple-300 rounded-full">
+              Tier {agent.tier}
+            </span>
+          <% end %>
+          <%= if agent.capabilities && agent.capabilities != [] do %>
+            <span class="px-1.5 py-0.5 text-xs bg-gray-500/10 text-gray-500 rounded">
+              {length(agent.capabilities)} capabilities
+            </span>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp agents_list(assigns) do
+    ~H"""
+    <div id="agents-list" phx-update="stream" class="rounded-lg border border-white/5 overflow-hidden">
+      <div
+        :for={{id, agent} <- @agents_stream}
+        id={id}
+        class="px-4 py-3 flex items-center gap-4 cursor-pointer transition-colors border-b border-white/5 last:border-b-0 hover:bg-white/[0.05]"
+        phx-click="show_agent"
+        phx-value-agent_id={agent.id}
+        data-testid="agent-row"
+        data-agent-name={String.downcase(agent.name)}
+        data-filter-classification={agent.classification}
+        data-filter-tier={agent.tier}
+      >
+        <div class={[
+          "w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium shrink-0",
+          get_agent_avatar_class(agent.classification)
+        ]}>
+          {get_agent_avatar_text(agent)}
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-3">
+            <span class="font-medium text-white truncate">{agent.name}</span>
+            <span class={[
+              "px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap shrink-0",
+              get_classification_badge_class(agent.classification)
+            ]}>
+              {format_classification(agent.classification)}
+            </span>
+            <%= if agent.tier do %>
+              <span class="px-2 py-0.5 text-xs font-medium bg-purple-500/20 text-purple-300 rounded-full whitespace-nowrap shrink-0">
+                Tier {agent.tier}
+              </span>
+            <% end %>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <div class={["h-2 w-2 rounded-full", get_status_dot_class(agent.status)]}></div>
+              <span class="text-xs text-gray-500">{format_status(agent.status)}</span>
+            </div>
+          </div>
+          <p class="text-sm text-gray-500 truncate mt-0.5">{agent.specialization || "General Purpose"}</p>
+        </div>
+        <.icon name="hero-chevron-right" class="w-4 h-4 text-gray-500 shrink-0" />
       </div>
     </div>
     """
@@ -1830,12 +1469,12 @@ defmodule PrismaticWeb.AgentRegistryLive do
     ~H"""
     <%= if @current_sort == @field do %>
       <%= if @current_order == "asc" do %>
-        <.icon name="hero-chevron-up" class="w-4 h-4" />
+        <.icon name="hero-chevron-up" class="w-3 h-3 text-indigo-400" />
       <% else %>
-        <.icon name="hero-chevron-down" class="w-4 h-4" />
+        <.icon name="hero-chevron-down" class="w-3 h-3 text-indigo-400" />
       <% end %>
     <% else %>
-      <.icon name="hero-chevron-up-down" class="w-4 h-4 opacity-50" />
+      <.icon name="hero-chevron-up-down" class="w-3 h-3 text-gray-600" />
     <% end %>
     """
   end

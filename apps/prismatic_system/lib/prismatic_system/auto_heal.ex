@@ -522,9 +522,15 @@ defmodule PrismaticSystem.AutoHeal do
     :ets.insert(state.history_table, {history_key, history_entry})
 
     # Update statistics
+    status_key = case result.status do
+      :success -> :successful_recoveries
+      :failure -> :failed_recoveries
+      :skipped -> :skipped_recoveries
+    end
+
     new_stats = state.stats
     |> increment_stat(:total_recoveries)
-    |> increment_stat(:"#{result.status}_recoveries")
+    |> increment_stat(status_key)
     |> update_action_breakdown(result.action, result.status)
     |> Map.put(:last_recovery, result.executed_at)
 
