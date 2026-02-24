@@ -21,6 +21,12 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
 
   require Logger
 
+  @compile {:no_warn_undefined, [
+    PrismaticOsintCore.EntityExtractor,
+    PrismaticOsintCore.InvestigationOrchestrator,
+    PrismaticOsintCore.ToolRegistry
+  ]}
+
   @impl true
   @spec mount(map(), map(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
   def mount(_params, _session, socket) do

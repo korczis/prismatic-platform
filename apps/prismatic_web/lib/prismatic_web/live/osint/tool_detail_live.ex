@@ -31,6 +31,8 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
 
   require Logger
 
+  @compile {:no_warn_undefined, [PrismaticOSINT, PrismaticOsintCore.ToolExecutor, PrismaticOsintCore.ToolRegistry]}
+
   @impl true
   def mount(%{"category" => category_str, "slug" => slug}, _session, socket) do
     case ToolRegistry.get_tool(slug) do

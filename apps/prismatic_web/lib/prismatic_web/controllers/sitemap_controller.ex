@@ -24,6 +24,8 @@ defmodule PrismaticWeb.SitemapController do
 
   require Logger
 
+  @compile {:no_warn_undefined, [PrismaticOsintCore.ToolRegistry]}
+
   @base_url "https://prismatic-platform.com"
   @cache_ttl :timer.minutes(30)  # 30 minutes cache
 

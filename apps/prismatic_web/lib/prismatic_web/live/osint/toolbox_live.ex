@@ -26,6 +26,8 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
 
   require Logger
 
+  @compile {:no_warn_undefined, [PrismaticOsintCore.ToolRegistry]}
+
   @impl true
   def mount(_params, _session, socket) when socket.assigns.live_action == :index_redirect do
     # Legacy redirect from /osint/toolbox to /osint/tools

@@ -30,6 +30,8 @@ defmodule PrismaticWeb.Osint.CategoryLive do
 
   require Logger
 
+  @compile {:no_warn_undefined, [PrismaticOsintCore.ToolRegistry]}
+
   # Valid OSINT categories for SEO routing
   @valid_categories [:czech, :global, :sanctions, :eu, :uk, :us, :universal]
 
