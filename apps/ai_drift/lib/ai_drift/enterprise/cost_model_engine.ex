@@ -265,6 +265,7 @@ defmodule AiDrift.Enterprise.CostModelEngine do
     end
   end
 
+
   @doc """
   Updates cost model with new business impact data.
 
@@ -355,7 +356,8 @@ defmodule AiDrift.Enterprise.CostModelEngine do
     cost_assessment = %{
       expected_cost: expected_cost,
       decision_confidence: if(decision_binary, do: probability, else: 1 - probability),
-      cost_efficiency: calculate_cost_efficiency(expected_cost, engine.business_impact)
+      cost_efficiency: calculate_cost_efficiency(expected_cost, engine.business_impact),
+      risk_type: determine_risk_type(engine.framework, decision_binary, probability)
     }
 
     {:ok, cost_assessment}
@@ -434,6 +436,19 @@ defmodule AiDrift.Enterprise.CostModelEngine do
 
       _ ->
         {:ok, true}  # Other frameworks or custom models
+    end
+  end
+
+  defp determine_risk_type(framework, decision_binary, probability) do
+    case {framework, decision_binary} do
+      {:sox, true} -> if probability > 0.95, do: :high_confidence_positive, else: :medium_confidence_positive
+      {:sox, false} -> if probability < 0.3, do: :high_confidence_negative, else: :medium_confidence_negative
+      {:gdpr, true} -> if probability > 0.99, do: :privacy_compliant_positive, else: :privacy_risk_positive
+      {:gdpr, false} -> :privacy_safe_negative
+      {:basel_iii, true} -> :financial_risk_detected
+      {:basel_iii, false} -> :financial_risk_acceptable
+      {_, true} -> :drift_detected
+      {_, false} -> :no_drift_detected
     end
   end
 
