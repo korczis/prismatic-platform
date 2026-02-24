@@ -62,9 +62,7 @@ The central thesis is that cross-disciplinary insight emerges not from building 
 
 The Prismatic Platform hosts over 20 distinct application categories spanning psychology, finance, security, education, healthcare, ethics, and more. Each category contains 15--25 specialized simulation and analysis applications, yielding a total ecosystem of 500+ applications. These applications were designed with domain-specific assumptions, data models, and epistemic standards. The question that motivates this entire domain is: can insights from one simulation category be composed with insights from another without epistemically invalid conflation?
 
-Consider a concrete scenario. A security [simulation](@/glossary/simulation.md) identifies a threat actor's behavioral pattern. A psychology simulation models the cognitive biases that might make an analyst overlook that pattern. A crisis management simulation models the organizational response once the threat is recognized. Individually, each simulation produces valid domain-specific insights. But composing them into a coherent end-to-end scenario requires resolving ontological mismatches (what does "threat" mean in each domain?), temporal alignment (do the simulations operate on the same timescale?), and epistemic boundary management (how does uncertainty from one domain propagate into the confidence of another?).
-
-This domain provides the infrastructure for precisely this kind of cross-disciplinary composition, treating it as a [formal verification](@/glossary/formal-verification.md) problem rather than an ad hoc integration exercise.
+Consider a concrete scenario: a security [simulation](@/glossary/simulation.md) identifies a threat actor's behavioral pattern, a psychology simulation models the cognitive biases that might cause an analyst to overlook it, and a crisis management simulation models the organizational response. Composing these into a coherent end-to-end scenario requires resolving ontological mismatches, temporal alignment, and epistemic boundary management. This domain provides the infrastructure for precisely this kind of cross-disciplinary composition, treating it as a [formal verification](@/glossary/formal-verification.md) problem rather than an ad hoc integration exercise.
 
 ### Problem Definition
 
@@ -105,7 +103,7 @@ Infrastructure for connecting, aligning, and composing simulations from differen
 | [KuzuDB-Meilisearch bridge](@/applications/cross-disciplinary-meta-simulation/kuzudbmeilisearch-bridge.md) | Graph-search integration | Bidirectional sync between graph topology and search index |
 | [Cross-room reasoning bus](@/applications/cross-disciplinary-meta-simulation/cross-room-reasoning-bus.md) | Inter-simulation communication | Message bus with schema validation and epistemic tagging |
 
-The scenario composer is the primary entry point for cross-disciplinary work. It presents a visual interface where researchers can select simulation components from different domains and connect them through typed interface ports. Each port carries not just data but epistemic metadata -- confidence levels, provenance chains, and temporal context. The trait ontologies merger operates at the conceptual level, identifying when different domains are modeling the same underlying phenomenon with different terminology and proposing formal mappings that preserve each domain's semantic precision.
+The scenario composer is the primary entry point for cross-disciplinary work, presenting a visual interface where researchers select simulation components from different domains and connect them through typed interface ports carrying epistemic metadata -- confidence levels, provenance chains, and temporal context. The trait ontologies merger operates at the conceptual level, identifying when different domains model the same phenomenon with different terminology and proposing formal mappings that preserve semantic precision.
 
 ### Domain 2: Scenario and Replay Infrastructure (5 applications)
 
@@ -119,7 +117,7 @@ Systems for recording, replaying, comparing, and versioning cross-domain simulat
 | [Live experiment controller](@/applications/cross-disciplinary-meta-simulation/live-experiment-controller.md) | Real-time experiment management | Start, pause, inject, and observe running experiments |
 | [Modality heatmap federation](@/applications/cross-disciplinary-meta-simulation/modality-heatmap-federation.md) | Cross-domain activity visualization | Federated heatmaps showing activity intensity across domains |
 
-The replay timeline stitching application solves a particularly challenging problem: given independently recorded timelines from simulations in different domains (each potentially using different time representations), produce a unified timeline that preserves causal ordering. This is not merely timestamp alignment -- it requires understanding which events in domain A could have causally influenced events in domain B, accounting for communication latency and information propagation delays.
+The replay timeline stitching application addresses a key challenge: producing a unified timeline from independently recorded domain simulations that preserves causal ordering across domains, accounting for communication latency and information propagation delays.
 
 ### Domain 3: Interoperability and Standards (5 applications)
 
@@ -159,7 +157,7 @@ High-level orchestration systems that govern how cross-domain simulations are co
 | [Knowledge saver/loader flows](@/applications/cross-disciplinary-meta-simulation/knowledge-saverloader-flows.md) | Cross-session state persistence | Serializable knowledge snapshots with schema migration |
 | [Federated privacy-preserving sims](@/applications/cross-disciplinary-meta-simulation/federated-privacy-preserving-sims.md) | Privacy-compliant federation | Differential privacy with federated learning protocols |
 
-The meta-agent orchestration application sits at the apex of the domain hierarchy. It coordinates [agents](@/glossary/agent.md) from different domain simulations, managing the complex scheduling requirements that arise when simulations with different computational profiles (real-time versus batch, millisecond versus daily timescales) must interact. The inter-domain conflict resolver implements the platform's [contradiction preservation](@/glossary/contradiction-preservation.md) axiom at the cross-domain level, providing structured argumentation frameworks where domain-specific agents can present evidence for conflicting conclusions and a formal adjudication process determines how the contradiction should be represented in the composite output.
+The meta-agent orchestration application coordinates [agents](@/glossary/agent.md) from different domain simulations, managing scheduling requirements when simulations with different computational profiles (real-time versus batch, millisecond versus daily timescales) must interact. The inter-domain conflict resolver implements the platform's [contradiction preservation](@/glossary/contradiction-preservation.md) axiom at the cross-domain level, providing structured argumentation where domain-specific agents present evidence for conflicting conclusions and a formal adjudication process determines how contradictions are represented in composite output.
 
 ## Theoretical Foundations
 
