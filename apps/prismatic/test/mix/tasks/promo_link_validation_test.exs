@@ -274,6 +274,158 @@ defmodule Mix.Tasks.Promo.LinkValidationTest do
     end
   end
 
+  describe "application article cross-reference validation" do
+    test "all application articles have Related Applications section" do
+      missing =
+        list_application_articles()
+        |> Enum.flat_map(fn path ->
+          content = File.read!(path)
+          relative = Path.relative_to(path, @applications_root)
+
+          if String.contains?(content, "## Related Applications") do
+            []
+          else
+            [relative]
+          end
+        end)
+
+      assert missing == [],
+             "Application articles missing '## Related Applications' section:\n" <>
+               Enum.map_join(Enum.take(missing, 10), "\n", &"  - #{&1}") <>
+               if(length(missing) > 10, do: "\n  ... and #{length(missing) - 10} more", else: "")
+    end
+
+    test "all application articles have Further Reading section" do
+      missing =
+        list_application_articles()
+        |> Enum.flat_map(fn path ->
+          content = File.read!(path)
+          relative = Path.relative_to(path, @applications_root)
+
+          if String.contains?(content, "## Further Reading") do
+            []
+          else
+            [relative]
+          end
+        end)
+
+      assert missing == [],
+             "Application articles missing '## Further Reading' section:\n" <>
+               Enum.map_join(Enum.take(missing, 10), "\n", &"  - #{&1}") <>
+               if(length(missing) > 10, do: "\n  ... and #{length(missing) - 10} more", else: "")
+    end
+
+    test "all Related Applications sections link to articles in OTHER categories" do
+      issues =
+        list_application_articles()
+        |> Enum.flat_map(fn path ->
+          content = File.read!(path)
+          relative = Path.relative_to(path, @applications_root)
+          category = relative |> String.split("/") |> List.first()
+
+          # Extract cross-reference links from Related Applications section
+          case Regex.run(~r/## Related Applications.*?(?=## |---|\z)/s, content) do
+            [section] ->
+              links = Regex.scan(~r/@\/applications\/([^\/]+)\//, section)
+                      |> Enum.map(fn [_, cat] -> cat end)
+                      |> Enum.uniq()
+
+              same_category = Enum.filter(links, &(&1 == category))
+
+              if same_category != [] do
+                [{relative, "links to same category: #{Enum.join(same_category, ", ")}"}]
+              else
+                []
+              end
+
+            _ ->
+              []
+          end
+        end)
+
+      assert issues == [],
+             "Related Applications sections with same-category links:\n" <>
+               Enum.map_join(issues, "\n", fn {file, reason} ->
+                 "  - #{file}: #{reason}"
+               end)
+    end
+
+    test "all application articles have at least 3 cross-references (@/ links)" do
+      low_crossref =
+        list_application_articles()
+        |> Enum.flat_map(fn path ->
+          content = File.read!(path)
+          relative = Path.relative_to(path, @applications_root)
+          crossref_count = Regex.scan(~r/@\//, content) |> length()
+
+          if crossref_count >= 3 do
+            []
+          else
+            [{relative, crossref_count}]
+          end
+        end)
+
+      assert low_crossref == [],
+             "Application articles with fewer than 3 cross-references:\n" <>
+               Enum.map_join(Enum.take(low_crossref, 10), "\n", fn {file, count} ->
+                 "  - #{file}: #{count} refs"
+               end) <>
+               if(length(low_crossref) > 10,
+                  do: "\n  ... and #{length(low_crossref) - 10} more",
+                  else: "")
+    end
+
+    test "all application article cross-references resolve to existing files" do
+      broken =
+        list_application_articles()
+        |> Enum.flat_map(fn path ->
+          content = File.read!(path)
+          relative = Path.relative_to(path, @applications_root)
+
+          find_broken_internal_links(content)
+          |> Enum.map(fn {link, reason} -> {relative, link, reason} end)
+        end)
+
+      assert broken == [],
+             "Application articles with broken cross-references:\n" <>
+               Enum.map_join(Enum.take(broken, 10), "\n", fn {file, link, reason} ->
+                 "  - #{file}: #{link} (#{reason})"
+               end) <>
+               if(length(broken) > 10,
+                  do: "\n  ... and #{length(broken) - 10} more",
+                  else: "")
+    end
+
+    test "Further Reading sections link back to category index" do
+      missing_backlinks =
+        list_application_articles()
+        |> Enum.flat_map(fn path ->
+          content = File.read!(path)
+          relative = Path.relative_to(path, @applications_root)
+          category = relative |> String.split("/") |> List.first()
+
+          case Regex.run(~r/## Further Reading.*?(?=## |---|\z)/s, content) do
+            [section] ->
+              if String.contains?(section, "@/applications/#{category}/_index.md") do
+                []
+              else
+                [relative]
+              end
+
+            _ ->
+              [relative]
+          end
+        end)
+
+      assert missing_backlinks == [],
+             "Articles missing category index back-link in Further Reading:\n" <>
+               Enum.map_join(Enum.take(missing_backlinks, 10), "\n", &"  - #{&1}") <>
+               if(length(missing_backlinks) > 10,
+                  do: "\n  ... and #{length(missing_backlinks) - 10} more",
+                  else: "")
+    end
+  end
+
   describe "Zola frontmatter compliance" do
     test "no _index.md files use [taxonomies] block" do
       issues =
@@ -330,6 +482,13 @@ defmodule Mix.Tasks.Promo.LinkValidationTest do
   defp list_application_indexes do
     Path.join(@applications_root, "*/_index.md")
     |> Path.wildcard()
+    |> Enum.sort()
+  end
+
+  defp list_application_articles do
+    Path.join(@applications_root, "*/*.md")
+    |> Path.wildcard()
+    |> Enum.reject(fn path -> Path.basename(path) == "_index.md" end)
     |> Enum.sort()
   end
 
