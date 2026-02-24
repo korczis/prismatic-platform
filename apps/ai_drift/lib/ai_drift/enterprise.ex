@@ -89,8 +89,8 @@ defmodule AiDrift.Enterprise do
       # Audit trail
       audit_params = %{
         policy_id: policy.id,
-        action: :create,
-        user_id: user_id,
+        action: :policy_created,
+        actor: user_id || "system",
         changes: params,
         metadata: %{version: params.version}
       }
@@ -132,8 +132,8 @@ defmodule AiDrift.Enterprise do
         # Audit trail
         audit_params = %{
           policy_id: policy_id,
-          action: :update,
-          user_id: user_id,
+          action: :policy_updated,
+          actor: user_id || "system",
           changes: changes,
           metadata: %{
             old_version: policy.version,
@@ -234,8 +234,8 @@ defmodule AiDrift.Enterprise do
         # Audit trail
         audit_params = %{
           policy_id: policy_id,
-          action: :deploy,
-          user_id: user_id,
+          action: :deployment_started,
+          actor: user_id || "system",
           changes: params,
           metadata: %{
             deployment_id: deployment.id,
@@ -310,8 +310,8 @@ defmodule AiDrift.Enterprise do
         # Audit trail
         audit_params = %{
           policy_id: policy_id,
-          action: :rollback,
-          user_id: user_id,
+          action: :rollback_initiated,
+          actor: user_id || "system",
           changes: %{target_version: target_version},
           metadata: %{
             deployment_id: deployment.id,
@@ -552,20 +552,60 @@ defmodule AiDrift.Enterprise do
     end
   end
 
-  defp check_approval_requirement(_policy) do
-    %{status: :pass, message: "Approval checks passed"}
+  defp check_approval_requirement(policy) do
+    case policy.metadata do
+      %{"approver" => approver} when is_binary(approver) and byte_size(approver) > 0 ->
+        %{status: :pass, message: "Approved by #{approver}"}
+
+      _ ->
+        %{status: :fail, message: "Policy requires an approver in metadata"}
+    end
   end
 
-  defp check_policy_test_coverage(_policy) do
-    %{status: :pass, message: "Test coverage adequate"}
+  defp check_policy_test_coverage(policy) do
+    test_count = length(policy.tests || [])
+
+    cond do
+      test_count >= 2 ->
+        %{status: :pass, message: "#{test_count} statistical tests configured"}
+
+      test_count == 1 ->
+        %{status: :warning, message: "Only 1 test configured; minimum 2 recommended for ensemble"}
+
+      true ->
+        %{status: :fail, message: "No statistical tests configured"}
+    end
   end
 
-  defp check_policy_documentation(_policy) do
-    %{status: :pass, message: "Documentation complete"}
+  defp check_policy_documentation(policy) do
+    metadata = policy.metadata || %{}
+
+    required_docs = ["department", "business_justification"]
+    missing = Enum.reject(required_docs, &Map.has_key?(metadata, &1))
+
+    if Enum.empty?(missing) do
+      %{status: :pass, message: "Required documentation present"}
+    else
+      %{status: :fail, message: "Missing documentation: #{Enum.join(missing, ", ")}"}
+    end
   end
 
-  defp check_deployment_approval(_policy) do
-    %{status: :pass, message: "Deployment approval obtained"}
+  defp check_deployment_approval(policy) do
+    metadata = policy.metadata || %{}
+
+    has_approver = Map.has_key?(metadata, "approver")
+    has_justification = Map.has_key?(metadata, "business_justification")
+
+    cond do
+      has_approver and has_justification ->
+        %{status: :pass, message: "Deployment approved with justification"}
+
+      has_approver ->
+        %{status: :warning, message: "Approved but missing business justification"}
+
+      true ->
+        %{status: :fail, message: "No deployment approval on record"}
+    end
   end
 
   defp generate_compliance_recommendations(checks) do

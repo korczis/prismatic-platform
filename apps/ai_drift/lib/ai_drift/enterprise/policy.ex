@@ -89,7 +89,7 @@ defmodule AiDrift.Enterprise.Policy do
     cost_fp = get_change(changeset, :cost_fp) || get_field(changeset, :cost_fp)
     cost_fn = get_change(changeset, :cost_fn) || get_field(changeset, :cost_fn)
 
-    if cost_fp && cost_fn do
+    if cost_fp && cost_fn && Decimal.gt?(cost_fn, Decimal.new(0)) && Decimal.gt?(cost_fp, Decimal.new(0)) do
       ratio = Decimal.div(cost_fp, cost_fn) |> Decimal.to_float()
 
       cond do
