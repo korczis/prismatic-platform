@@ -97,7 +97,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTesla do
   ## Tool Behaviour Implementation (for register_tool)
 
   @impl PrismaticOsintCore.Tool
-  def execute_tool(query, opts \\ []) do
+  def execute_tool(query, opts) do
     limit = Keyword.get(opts, :limit, 10) |> parse_integer(10)
 
     with :ok <- RateLimiter.check_rate_limit(@source_name),
