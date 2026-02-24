@@ -28,7 +28,8 @@ defmodule AiDrift.Calibrator.IsotonicAdapter do
   def train(scores, labels, opts \\ [])
       when is_list(scores) and is_list(labels) do
     scores_tensor = Nx.tensor(scores, type: :f64)
-    labels_tensor = Nx.tensor(labels, type: :s32)
+    int_labels = Enum.map(labels, fn l -> if is_float(l), do: round(l), else: l end)
+    labels_tensor = Nx.tensor(int_labels, type: :s32)
 
     case Calibration.isotonic_regression(scores_tensor, labels_tensor, opts) do
       {:ok, %{values: values_tensor}} ->

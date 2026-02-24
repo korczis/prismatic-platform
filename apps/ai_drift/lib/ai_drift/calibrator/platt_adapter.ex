@@ -38,7 +38,8 @@ defmodule AiDrift.Calibrator.PlattAdapter do
     {standardized, mean, std} = standardize(scores)
 
     scores_tensor = Nx.tensor(standardized, type: :f64)
-    labels_tensor = Nx.tensor(labels, type: :s32)
+    int_labels = Enum.map(labels, fn l -> if is_float(l), do: round(l), else: l end)
+    labels_tensor = Nx.tensor(int_labels, type: :s32)
 
     case Calibration.platt_scaling(scores_tensor, labels_tensor, opts) do
       {:ok, %{a: a, b: b}} ->
