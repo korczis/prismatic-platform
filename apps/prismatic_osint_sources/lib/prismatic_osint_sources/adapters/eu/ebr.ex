@@ -38,6 +38,44 @@ defmodule PrismaticOsintSources.Adapters.EU.EBR do
   to achieve 98% ownership coverage for CER compliance.
   """
 
+  use PrismaticOsintCore.Tool
+
+  register_tool(%{
+    slug: "eu-ebr",
+    name: "European Business Register",
+    description: "Cross-border ownership verification for EU companies with multi-tier ownership structure extraction",
+    category: :eu,
+    api_style: :search,
+    input_fields: [
+      %{
+        name: :query,
+        type: :text,
+        label: "Company Name or ID",
+        placeholder: "ACME Holdings or 12345678",
+        required: true
+      },
+      %{
+        name: :country,
+        type: :select,
+        label: "Country",
+        options: [
+          %{value: "CZ", label: "Czech Republic"},
+          %{value: "DE", label: "Germany"},
+          %{value: "FR", label: "France"},
+          %{value: "IT", label: "Italy"},
+          %{value: "ES", label: "Spain"},
+          %{value: "NL", label: "Netherlands"},
+          %{value: "", label: "All Countries"}
+        ],
+        required: false
+      },
+      %{name: :limit, type: :number, label: "Result Limit", placeholder: "20", required: false}
+    ],
+    requires_auth: true,
+    auth_env_var: "EBR_API_KEY",
+    tags: ["eu", "business", "register", "ownership", "cross-border"]
+  })
+
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin

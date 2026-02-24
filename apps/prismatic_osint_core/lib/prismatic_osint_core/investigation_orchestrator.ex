@@ -35,6 +35,9 @@ defmodule PrismaticOsintCore.InvestigationOrchestrator do
 
   require Logger
 
+  # Prismatic.Investigations lives in :prismatic app which can't be a compile-time
+  # dependency (circular). Functions are resolved at runtime in the umbrella.
+  @compile {:no_warn_undefined, Prismatic.Investigations}
   alias Prismatic.Investigations
   alias PrismaticOsintCore.ToolExecutor
   alias PrismaticOsintCore.ToolRegistry
