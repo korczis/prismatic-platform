@@ -24,7 +24,7 @@ defmodule AppAiSafety.MixProject do
 
   def application do
     [
-      extra_applications: [:logger],
+      extra_applications: [:logger, :telemetry],
       mod: {AppAiSafety.Application, []}
     ]
   end

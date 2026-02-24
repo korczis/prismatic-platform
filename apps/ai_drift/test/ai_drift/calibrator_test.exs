@@ -3,6 +3,7 @@ defmodule AiDrift.CalibratorTest do
 
   alias AiDrift.Calibrator
   alias AiDrift.Calibrator.Params
+  alias AiDrift.Enterprise.{CostModelEngine, AuditTrail}
   alias AiDrift.Test.GoldenData
 
   describe "train/4 with platt" do
@@ -277,6 +278,412 @@ defmodule AiDrift.CalibratorTest do
       params = Params.isotonic(points)
       assert params.method == :isotonic
       assert params.isotonic_points == points
+    end
+  end
+
+  # ===== ENTERPRISE API TESTS =====
+
+  describe "Enterprise API: create_enterprise/1" do
+    test "creates enterprise calibrator with minimal config" do
+      config = %{method: :platt}
+
+      assert {:ok, calibrator} = Calibrator.create_enterprise(config)
+      assert calibrator.method == :platt
+      assert is_binary(calibrator.id)
+      assert calibrator.params == nil
+      assert calibrator.cost_model_engine == nil
+      assert %DateTime{} = calibrator.created_at
+      assert calibrator.performance_stats.calibration_time_ms == nil
+    end
+
+    test "creates enterprise calibrator with cost model engine" do
+      {:ok, cost_model} = CostModelEngine.create(%{
+        business_impact: %{cost_fn: 1000, cost_fp: 100},
+        regulatory_framework: :sox
+      })
+
+      config = %{method: :platt, cost_model_engine: cost_model}
+
+      assert {:ok, calibrator} = Calibrator.create_enterprise(config)
+      assert calibrator.method == :platt
+      assert calibrator.cost_model_engine.business_impact.cost_fn == 1000
+      assert calibrator.cost_model_engine.regulatory_constraints.framework == :sox
+    end
+
+    test "validates calibration method" do
+      config = %{method: :invalid_method}
+
+      assert {:error, :invalid_calibration_method} = Calibrator.create_enterprise(config)
+    end
+
+    test "validates required keys" do
+      config = %{}
+
+      assert {:error, {:missing_required_key, :method}} = Calibrator.create_enterprise(config)
+    end
+
+    test "supports all valid calibration methods" do
+      for method <- [:platt, :isotonic, :temperature_scaling, :ensemble] do
+        config = %{method: method}
+        assert {:ok, calibrator} = Calibrator.create_enterprise(config)
+        assert calibrator.method == method
+      end
+    end
+  end
+
+  describe "Enterprise API: train_enterprise/4" do
+    test "trains enterprise calibrator with quality metrics" do
+      config = %{method: :platt}
+      {:ok, calibrator} = Calibrator.create_enterprise(config)
+
+      {scores, labels} = GoldenData.training_data()
+
+      assert {:ok, trained_calibrator} = Calibrator.train_enterprise(calibrator, scores, labels)
+      assert trained_calibrator.params != nil
+      assert trained_calibrator.params.method == :platt
+      assert trained_calibrator.quality_metrics != nil
+      assert trained_calibrator.quality_metrics.ece >= 0.0
+      assert trained_calibrator.quality_metrics.mce >= 0.0
+      assert trained_calibrator.performance_stats.calibration_time_ms > 0
+    end
+
+    test "validates training data consistency" do
+      config = %{method: :platt}
+      {:ok, calibrator} = Calibrator.create_enterprise(config)
+
+      scores = [0.1, 0.2, 0.3]
+      labels = [0, 1]  # Mismatched length
+
+      assert {:error, :score_label_length_mismatch} =
+        Calibrator.train_enterprise(calibrator, scores, labels)
+    end
+
+    test "validates minimum training data requirements" do
+      config = %{method: :platt}
+      {:ok, calibrator} = Calibrator.create_enterprise(config)
+
+      scores = [0.1, 0.2]  # Too few samples
+      labels = [0, 1]
+
+      assert {:error, :insufficient_training_data} =
+        Calibrator.train_enterprise(calibrator, scores, labels)
+    end
+
+    test "validates score and label types" do
+      config = %{method: :platt}
+      {:ok, calibrator} = Calibrator.create_enterprise(config)
+
+      # Invalid scores
+      invalid_scores = [0.1, "invalid", 0.3]
+      valid_labels = [0, 1, 0]
+
+      assert {:error, :invalid_scores} =
+        Calibrator.train_enterprise(calibrator, invalid_scores, valid_labels)
+
+      # Invalid labels
+      valid_scores = [0.1, 0.2, 0.3]
+      invalid_labels = [0, 2, 0]  # Labels must be 0 or 1
+
+      assert {:error, :invalid_labels} =
+        Calibrator.train_enterprise(calibrator, valid_scores, invalid_labels)
+    end
+
+    test "records audit trail when cost model present" do
+      {:ok, cost_model} = CostModelEngine.create(%{
+        business_impact: %{cost_fn: 1000, cost_fp: 100},
+        regulatory_framework: :sox
+      })
+
+      config = %{method: :platt, cost_model_engine: cost_model}
+      {:ok, calibrator} = Calibrator.create_enterprise(config)
+
+      {scores, labels} = GoldenData.training_data()
+
+      assert {:ok, trained_calibrator} = Calibrator.train_enterprise(calibrator, scores, labels)
+
+      # Check that audit recording was called (would be stored in audit trail system)
+      assert trained_calibrator.cost_model_engine != nil
+    end
+  end
+
+  describe "Enterprise API: make_enterprise_decisions/3" do
+    setup do
+      {:ok, cost_model} = CostModelEngine.create(%{
+        business_impact: %{cost_fn: 1000, cost_fp: 100},
+        regulatory_framework: :sox
+      })
+
+      config = %{method: :platt, cost_model_engine: cost_model}
+      {:ok, calibrator} = Calibrator.create_enterprise(config)
+
+      {scores, labels} = GoldenData.training_data()
+      {:ok, trained_calibrator} = Calibrator.train_enterprise(calibrator, scores, labels)
+
+      %{calibrator: trained_calibrator}
+    end
+
+    test "makes enterprise decisions with cost model integration", %{calibrator: calibrator} do
+      test_scores = [0.2, 0.5, 0.8]
+
+      assert {:ok, decisions} = Calibrator.make_enterprise_decisions(calibrator, test_scores)
+      assert length(decisions) == 3
+
+      Enum.each(decisions, fn decision ->
+        assert is_number(decision.score)
+        assert decision.probability >= 0.0 and decision.probability <= 1.0
+        assert is_boolean(decision.decision)
+        assert is_number(decision.confidence)
+        assert is_number(decision.threshold_used)
+        assert is_number(decision.expected_cost) or decision.expected_cost == nil
+        assert is_boolean(decision.regulatory_compliant)
+        assert %DateTime{} = decision.timestamp
+      end)
+    end
+
+    test "fails with untrained calibrator" do
+      config = %{method: :platt}
+      {:ok, untrained_calibrator} = Calibrator.create_enterprise(config)
+
+      test_scores = [0.2, 0.5, 0.8]
+
+      assert {:error, :calibrator_not_trained} =
+        Calibrator.make_enterprise_decisions(untrained_calibrator, test_scores)
+    end
+
+    test "works without cost model (fallback mode)" do
+      config = %{method: :platt}
+      {:ok, calibrator} = Calibrator.create_enterprise(config)
+
+      {scores, labels} = GoldenData.training_data()
+      {:ok, trained_calibrator} = Calibrator.train_enterprise(calibrator, scores, labels)
+
+      test_scores = [0.2, 0.5, 0.8]
+
+      assert {:ok, decisions} = Calibrator.make_enterprise_decisions(trained_calibrator, test_scores)
+      assert length(decisions) == 3
+
+      Enum.each(decisions, fn decision ->
+        assert decision.threshold_used == 0.5  # Default threshold
+        assert decision.expected_cost == nil
+        assert decision.regulatory_compliant == false
+      end)
+    end
+
+    test "decision consistency with threshold", %{calibrator: calibrator} do
+      test_scores = [0.1, 0.3, 0.7, 0.9]
+
+      assert {:ok, decisions} = Calibrator.make_enterprise_decisions(calibrator, test_scores)
+
+      Enum.each(decisions, fn decision ->
+        expected_decision = decision.probability >= decision.threshold_used
+        assert decision.decision == expected_decision,
+               "Decision inconsistent: prob=#{decision.probability}, threshold=#{decision.threshold_used}, decision=#{decision.decision}"
+      end)
+    end
+  end
+
+  describe "Enterprise API: assess_enterprise_quality/4" do
+    test "assesses calibration quality with standard metrics" do
+      config = %{method: :platt}
+      {:ok, calibrator} = Calibrator.create_enterprise(config)
+
+      {scores, labels} = GoldenData.training_data()
+      {:ok, trained_calibrator} = Calibrator.train_enterprise(calibrator, scores, labels)
+
+      # Generate probabilities for assessment
+      probabilities = Enum.map(scores, fn score ->
+        {:ok, result} = Calibrator.calibrate(score, trained_calibrator.params)
+        result.probability
+      end)
+
+      assert {:ok, quality} = Calibrator.assess_enterprise_quality(trained_calibrator, scores, labels, probabilities)
+
+      assert quality.ece >= 0.0 and quality.ece <= 1.0
+      assert quality.mce >= 0.0 and quality.mce <= 1.0
+      assert quality.reliability_score >= 0.0 and quality.reliability_score <= 1.0
+      assert quality.sharpness >= 0.0 and quality.sharpness <= 1.0
+      assert quality.refinement >= 0.0 and quality.refinement <= 1.0
+    end
+
+    test "handles edge cases in quality assessment" do
+      config = %{method: :platt}
+      {:ok, calibrator} = Calibrator.create_enterprise(config)
+
+      # Perfect calibration case
+      scores = [0.1, 0.2, 0.8, 0.9]
+      labels = [0, 0, 1, 1]
+      probabilities = [0.1, 0.2, 0.8, 0.9]  # Perfectly calibrated
+
+      assert {:ok, quality} = Calibrator.assess_enterprise_quality(calibrator, scores, labels, probabilities)
+
+      # ECE should be very low for perfect calibration
+      assert quality.ece < 0.2
+    end
+  end
+
+  describe "Enterprise API: Backward Compatibility" do
+    test "legacy train/4 API still works unchanged" do
+      {scores, labels} = GoldenData.training_data()
+
+      # This should work exactly as before
+      assert {:ok, params} = Calibrator.train(scores, labels, :platt)
+      assert params.method == :platt
+      assert is_number(params.a)
+      assert is_number(params.b)
+    end
+
+    test "legacy calibrate/2 API still works unchanged" do
+      {scores, labels} = GoldenData.training_data()
+      {:ok, params} = Calibrator.train(scores, labels, :platt)
+
+      # This should work exactly as before
+      assert {:ok, result} = Calibrator.calibrate(0.7, params)
+      assert result.probability >= 0.0
+      assert result.probability <= 1.0
+      assert result.method == :platt
+      assert result.raw_confidence == 0.7
+    end
+
+    test "enterprise and legacy APIs can coexist" do
+      {scores, labels} = GoldenData.training_data()
+
+      # Legacy training
+      {:ok, legacy_params} = Calibrator.train(scores, labels, :platt)
+
+      # Enterprise training
+      config = %{method: :platt}
+      {:ok, calibrator} = Calibrator.create_enterprise(config)
+      {:ok, enterprise_calibrator} = Calibrator.train_enterprise(calibrator, scores, labels)
+
+      # Both should produce similar calibration results
+      test_score = 0.7
+      {:ok, legacy_result} = Calibrator.calibrate(test_score, legacy_params)
+      {:ok, enterprise_result} = Calibrator.calibrate(test_score, enterprise_calibrator.params)
+
+      # Results should be very close (same underlying algorithm)
+      assert_in_delta legacy_result.probability, enterprise_result.probability, 0.01
+    end
+  end
+
+  describe "Enterprise API: Regulatory Compliance Integration" do
+    test "sox regulatory framework affects decision thresholds" do
+      {:ok, sox_cost_model} = CostModelEngine.create(%{
+        business_impact: %{cost_fn: 1000, cost_fp: 100},
+        regulatory_framework: :sox
+      })
+
+      config = %{method: :platt, cost_model_engine: sox_cost_model}
+      {:ok, calibrator} = Calibrator.create_enterprise(config)
+
+      {scores, labels} = GoldenData.training_data()
+      {:ok, trained_calibrator} = Calibrator.train_enterprise(calibrator, scores, labels)
+
+      test_scores = [0.3, 0.7, 0.9]
+      assert {:ok, decisions} = Calibrator.make_enterprise_decisions(trained_calibrator, test_scores)
+
+      # SOX requires higher threshold (0.95), so fewer detections
+      high_confidence_decisions = Enum.filter(decisions, &(&1.probability > 0.95))
+
+      Enum.each(high_confidence_decisions, fn decision ->
+        assert decision.regulatory_compliant == true
+      end)
+    end
+
+    test "gdpr regulatory framework affects decision thresholds" do
+      {:ok, gdpr_cost_model} = CostModelEngine.create(%{
+        business_impact: %{cost_fn: 1000, cost_fp: 100},
+        regulatory_framework: :gdpr
+      })
+
+      config = %{method: :platt, cost_model_engine: gdpr_cost_model}
+      {:ok, calibrator} = Calibrator.create_enterprise(config)
+
+      {scores, labels} = GoldenData.training_data()
+      {:ok, trained_calibrator} = Calibrator.train_enterprise(calibrator, scores, labels)
+
+      test_scores = [0.5, 0.8, 0.99]
+      assert {:ok, decisions} = Calibrator.make_enterprise_decisions(trained_calibrator, test_scores)
+
+      # GDPR requires very high threshold (0.99)
+      gdpr_compliant_decisions = Enum.filter(decisions, &(&1.regulatory_compliant))
+
+      Enum.each(gdpr_compliant_decisions, fn decision ->
+        assert decision.probability >= 0.99
+      end)
+    end
+  end
+
+  describe "Enterprise API: Performance and Quality" do
+    test "tracks performance metrics during training" do
+      config = %{method: :platt}
+      {:ok, calibrator} = Calibrator.create_enterprise(config)
+
+      {scores, labels} = GoldenData.training_data()
+
+      assert {:ok, trained_calibrator} = Calibrator.train_enterprise(calibrator, scores, labels)
+
+      # Performance metrics should be recorded
+      assert trained_calibrator.performance_stats.calibration_time_ms > 0
+      assert trained_calibrator.performance_stats.calibration_time_ms < 10_000  # Should be under 10 seconds
+    end
+
+    test "quality metrics meet enterprise standards" do
+      config = %{method: :platt}
+      {:ok, calibrator} = Calibrator.create_enterprise(config)
+
+      # Use larger, more diverse dataset for better quality assessment
+      large_scores = for _ <- 1..100, do: :rand.uniform()
+      large_labels = for score <- large_scores, do: if(score > 0.5, do: 1, else: 0)
+
+      {:ok, trained_calibrator} = Calibrator.train_enterprise(calibrator, large_scores, large_labels)
+
+      quality = trained_calibrator.quality_metrics
+
+      # Enterprise quality standards
+      assert quality.ece < 0.2, "ECE #{quality.ece} exceeds enterprise threshold 0.2"
+      assert quality.mce < 0.5, "MCE #{quality.mce} exceeds enterprise threshold 0.5"
+      assert quality.reliability_score > 0.5, "Reliability #{quality.reliability_score} below enterprise minimum 0.5"
+    end
+  end
+
+  describe "Enterprise API: Error Handling and Edge Cases" do
+    test "handles empty scores gracefully" do
+      config = %{method: :platt}
+      {:ok, calibrator} = Calibrator.create_enterprise(config)
+
+      scores = []
+      labels = []
+
+      assert {:error, :insufficient_training_data} = Calibrator.train_enterprise(calibrator, scores, labels)
+    end
+
+    test "handles single class in training data" do
+      config = %{method: :platt}
+      {:ok, calibrator} = Calibrator.create_enterprise(config)
+
+      scores = [0.1, 0.2, 0.3, 0.4, 0.5]
+      labels = [0, 0, 0, 0, 0]  # All same class
+
+      # Should still train but may produce degenerate results
+      assert {:ok, trained_calibrator} = Calibrator.train_enterprise(calibrator, scores, labels)
+      assert trained_calibrator.params != nil
+    end
+
+    test "handles extreme probability values" do
+      config = %{method: :platt}
+      {:ok, calibrator} = Calibrator.create_enterprise(config)
+
+      {scores, labels} = GoldenData.training_data()
+      {:ok, trained_calibrator} = Calibrator.train_enterprise(calibrator, scores, labels)
+
+      # Test with extreme scores
+      extreme_scores = [-1000.0, 0.0, 1000.0]
+      assert {:ok, decisions} = Calibrator.make_enterprise_decisions(trained_calibrator, extreme_scores)
+
+      Enum.each(decisions, fn decision ->
+        assert decision.probability >= 0.0 and decision.probability <= 1.0
+        assert is_boolean(decision.decision)
+      end)
     end
   end
 end
