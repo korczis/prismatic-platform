@@ -324,7 +324,6 @@ defmodule Mix.Tasks.Promo.EnhanceApplications do
         count = Enum.reduce(pages, 0, fn path, page_acc ->
           case enhance_page(path, cat_slug, cat_config, dry_run, verbose) do
             :ok -> page_acc + 1
-            :skip -> page_acc
             :error -> page_acc
           end
         end)

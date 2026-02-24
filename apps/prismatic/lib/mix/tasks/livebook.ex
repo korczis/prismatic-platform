@@ -117,7 +117,7 @@ defmodule Mix.Tasks.Livebook do
   ]
 
   def run(argv) do
-    {opts, args, _invalid} = OptionParser.parse(argv, switches: @switches, aliases: @aliases)
+    {opts, _args, _invalid} = OptionParser.parse(argv, switches: @switches, aliases: @aliases)
 
     cond do
       opts[:help] -> show_help()
@@ -433,7 +433,7 @@ defmodule Mix.Tasks.Livebook do
     end
   end
 
-  defp export_to_format(_content, "pdf", output_file) do
+  defp export_to_format(_content, "pdf", _output_file) do
     Mix.shell().info("📄 PDF export requires external tools (pandoc, wkhtmltopdf)")
     Mix.shell().info("💡 Consider using Livebook's built-in export feature instead")
     {:error, "PDF export not implemented"}
