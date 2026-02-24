@@ -34,10 +34,12 @@ defmodule PrismaticWeb.Components.Navigation do
   ## Examples
 
       <.main_navbar current_page={@current_page} />
+      <.main_navbar current_page={@current_page} show_hamburger={false} />
   """
   attr :current_page, :atom, default: nil
   attr :class, :string, default: ""
   attr :current_user, :map, default: nil
+  attr :show_hamburger, :boolean, default: true
 
   @topbar_link_base "flex items-center gap-1.5 px-2.5 py-2 text-sm font-medium rounded-md transition-colors"
   @topbar_link_active "text-white bg-indigo-600/20 ring-1 ring-indigo-500/30"
@@ -60,23 +62,25 @@ defmodule PrismaticWeb.Components.Navigation do
       <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto px-4 h-16">
         <%!-- Left: Sidebar hamburger + Brand --%>
         <div class="flex items-center gap-3">
-          <%!-- Hamburger for sidebar toggle (visible on small screens) --%>
-          <button
-            data-drawer-target="sidebar-navigation"
-            data-drawer-toggle="sidebar-navigation"
-            aria-controls="sidebar-navigation"
-            type="button"
-            class="inline-flex items-center p-2 text-gray-400 rounded-lg sm:hidden hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-white/10"
-          >
-            <span class="sr-only">Open sidebar</span>
-            <svg class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
-              <path
-                clip-rule="evenodd"
-                fill-rule="evenodd"
-                d="M2 4.75A.75.75 0 012.75 4h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 4.75zm0 10.5a.75.75 0 01.75-.75h7.5a.75.75 0 010 1.5h-7.5a.75.75 0 01-.75-.75zM2 10a.75.75 0 01.75-.75h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 10z"
-              />
-            </svg>
-          </button>
+          <%!-- Hamburger for sidebar toggle (visible on small screens, only when sidebar exists) --%>
+          <%= if @show_hamburger do %>
+            <button
+              data-drawer-target="sidebar-navigation"
+              data-drawer-toggle="sidebar-navigation"
+              aria-controls="sidebar-navigation"
+              type="button"
+              class="inline-flex items-center p-2 text-gray-400 rounded-lg sm:hidden hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-white/10"
+            >
+              <span class="sr-only">Open sidebar</span>
+              <svg class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
+                <path
+                  clip-rule="evenodd"
+                  fill-rule="evenodd"
+                  d="M2 4.75A.75.75 0 012.75 4h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 4.75zm0 10.5a.75.75 0 01.75-.75h7.5a.75.75 0 010 1.5h-7.5a.75.75 0 01-.75-.75zM2 10a.75.75 0 01.75-.75h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 10z"
+                />
+              </svg>
+            </button>
+          <% end %>
 
           <%!-- Brand (matches promo: white box + layered-lines SVG) --%>
           <.link navigate="/" class="flex items-center space-x-3 group">
