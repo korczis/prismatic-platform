@@ -70,83 +70,9 @@ end
 
 ## Comprehensive Livebook Ecosystem
 
-**Status**: 100 Interactive Livebooks Deployed | **Architecture**: Domain-Based Organization | **Integration**: Full Cross-Platform
-
-Revolutionary interactive computational notebooks providing hands-on experience across all platform domains with real-time data visualization, collaborative development, and template-based workflow acceleration.
-
-### Ecosystem Overview
-
-| Domain | Livebooks | Difficulty Range | Key Features |
-|--------|-----------|------------------|--------------|
-| **OSINT & Intelligence** | 10 | Beginner → Expert | Multi-source intelligence, real-time monitoring, threat analysis |
-| **Storage & Data** | 10 | Intermediate → Expert | Performance benchmarking, multi-adapter queries, graph analysis |
-| **AI & Agents** | 10 | Intermediate → Expert | Agent orchestration, local AI models, behavior analysis |
-| **Academy & Learning** | 10 | Beginner → Advanced | Interactive learning, skill assessment, knowledge mapping |
-| **Quality & Testing** | 10 | Intermediate → Expert | Quality gates, test coverage, performance regression |
-| **Performance & Monitoring** | 10 | Advanced → Expert | System health, profiling, telemetry, anomaly detection |
-| **Security & Compliance** | 10 | Advanced → Expert | Security operations, vulnerability assessment, compliance |
-| **API & Integration** | 10 | Intermediate → Advanced | API testing, integration patterns, service mesh |
-| **Data Analysis & Visualization** | 10 | Advanced → Expert | Statistical analysis, ML playground, visualization lab |
-| **Platform Administration** | 10 | Expert | Platform management, deployment monitoring, security hardening |
-
-### Technical Architecture
-
-```
-livebooks/domains/
-├── osint_intelligence/     # 10 OSINT & intelligence notebooks
-├── storage_data/           # 10 Storage & database notebooks
-├── ai_agents/              # 10 AI & agent management notebooks
-├── academy_learning/       # 10 Educational & learning notebooks
-├── quality_testing/        # 10 Quality assurance notebooks
-├── performance_monitoring/ # 10 System monitoring notebooks
-├── security_compliance/    # 10 Security & compliance notebooks
-├── api_integration/        # 10 API & integration notebooks
-├── data_analysis/          # 10 Data analysis & ML notebooks
-└── platform_administration/ # 10 Platform admin notebooks
-```
-
-### Integration Points
-
-- **Academy Integration**: Learning paths incorporate livebook exercises and hands-on labs
-- **Labs Cross-Reference**: All lab experiments link to related interactive livebooks
-- **Glossary Terms**: 500+ new terms with hover card integration from livebook content
-- **Documentation**: Comprehensive guides and examples for each domain
-- **API Integration**: Direct connection to platform runtime via distributed Erlang nodes
-
-### Signature Examples
-
-| Livebook | Domain | Highlights |
-|----------|---------|------------|
-| **OSINT Command Center** | Intelligence | Expert-level multi-source intelligence with 127 tool integration |
-| **Agent Orchestration Center** | AI & Agents | Complex multi-agent coordination with workflow visualization |
-| **Performance Profiling Lab** | Monitoring | Real-time flame graphs and bottleneck analysis |
-| **Security Operations Center** | Security | Comprehensive threat monitoring and incident response |
-| **Statistical Analysis Studio** | Data Analysis | Advanced statistical methods with interactive visualizations |
-
-### Getting Started
-
-```bash
-# Launch Livebook with platform integration
-just livebook
-
-# Start with distributed Prismatic connection
-just livebook-distributed
-
-# Access specific domain
-just livebook-osint     # Intelligence domain
-just livebook-agents    # AI & Agents domain
-just livebook-security  # Security domain
-```
-
-### Quality Standards
-
-- **Interactive Components**: Every livebook includes Kino widgets and real-time visualizations
-- **Platform Integration**: Direct access to 127 OSINT tools, 530+ agents, and all storage adapters
-- **Performance**: Sub-second notebook startup, real-time data streaming
-- **Documentation**: Comprehensive Academy and Glossary cross-referencing
-- **Security**: Sandboxed execution with proper access controls
-
-**Docs**: [Comprehensive Ecosystem Plan](docs/livebook/COMPREHENSIVE_ECOSYSTEM_PLAN.md) | [Interactive Components Guide](docs/livebook/interactive-components.md) | [Template Development](docs/livebook/template-development.md)
+**100 Interactive Livebooks** across 10 domains (OSINT, Storage, AI, Academy, Quality, Performance, Security, API, Data Analysis, Platform Admin)
+**Commands**: `just livebook`, `just livebook-distributed`, `just livebook-osint`, `just livebook-agents`, `just livebook-security`
+**Full details**: [Livebook Ecosystem](.claude/docs/livebook-ecosystem.md) | [Ecosystem Plan](docs/livebook/COMPREHENSIVE_ECOSYSTEM_PLAN.md)
 
 ---
 
@@ -222,107 +148,10 @@ enforcement:
 
 ## Color-Team Security Operations
 
-**20 agents** across **6 color teams** | Epistemic security through adversarial-defensive synthesis
-**Authorization**: CTF challenges, defensive security research, authorized penetration testing ONLY
-**Context**: All operations simulation-only with synthetic data. No production access. No malicious use.
-
-### Team Overview
-
-| Team | Role | Agents | Commander | Domain |
-|------|------|--------|-----------|--------|
-| **Gray** | Boundary Exploration | 3 | gray-explorer-commander | Ambiguity detection, edge case discovery, affordance drift |
-| **Red** | Adversarial Simulation | 4 | red-commander | Epistemic attacks (simulation-only), hypothesis generation |
-| **Blue** | Epistemic Defense | 4 | blue-commander | Defensive posture, signal aggregation, drift detection |
-| **Purple** | Synthesis & Closure | 4 | purple-coordinator | Red-Blue loop closure, regression monitoring, blind spot detection |
-| **White** | Constructive Verification | 3 | white-verifier-commander | Formal proofs, contract validation, invariant verification |
-| **Black** | Theoretical Threat Modeling | 2 | black-theorist-commander | Abstract threat models, weaponization risk assessment (MAXIMUM isolation) |
-
-### Signal Flow Architecture
-
-```
-Gray (boundary seeds) --> Red (adversarial scenarios) --> Purple (synthesis) --> Blue (defense)
-                                    ^                          |       ^           |
-                                    |                          v       |           v
-                               Black (threat models)     White (proofs)    Platform Defense
-```
-
-### Gray Team -- Boundary Exploration (3 agents)
-
-Read-only exploration of specification gaps, edge cases, and affordance drift. Surfaces ambiguity without resolving it. All operations enforce zero state changes.
-
-| Agent | Role | Key Capability |
-|-------|------|----------------|
-| `gray-explorer-commander` | L3 Strategic Commander | Orchestrates Gray campaigns, routes findings to Red/Blue/Purple |
-| `gray-edge-finder` | L4 Specialist | Boundary value analysis, specification gap identification |
-| `gray-escalation-guard` | L4 Safety-Critical | Prevents Gray-to-Black escalation, override authority to halt any Gray operation |
-
-### Red Team -- Adversarial Simulation (4 agents)
-
-Simulates epistemic attacks using five primitives (truth distortion, confidence manipulation, signal poisoning, drift induction, salience hijacking). All execution sandboxed with synthetic data only.
-
-| Agent | Role | Key Capability |
-|-------|------|----------------|
-| `red-commander` | L3 Strategic Commander | Orchestrates adversarial scenarios, emits findings to Purple/Blue |
-| `red-epistemic-attacker` | L2 Tactical Specialist | Truth distortion and source poisoning simulation |
-| `red-drift-inducer` | L2 Tactical Specialist | Sub-threshold drift attacks, cascade propagation analysis |
-| `red-scenario-generator` | L2 Tactical Specialist | Composes multi-technique scenarios from 329-entry taxonomy |
-
-### Blue Team -- Epistemic Defense (4 agents)
-
-Defensive posture assessment through evidence synthesis. Produces structured evidence, not alerts. Grounded in NABLA axioms.
-
-| Agent | Role | Key Capability |
-|-------|------|----------------|
-| `blue-commander` | L3 Strategic Commander | Synthesizes evidence from specialists into unified defensive posture |
-| `blue-auth-sentinel` | L2 Operational Specialist | Authentication boundary monitoring, privilege escalation detection |
-| `blue-drift-detector` | L2 Operational Specialist | Behavioral, configuration, dependency, and performance drift detection |
-| `blue-signal-aggregator` | L2 Operational Specialist | Cross-domain signal correlation with NABLA plurality enforcement |
-
-### Purple Team -- Synthesis & Closure (4 agents)
-
-Central hub for Red-Blue loop closure. Sole authority for closure state transitions. "Purple is the property of the system when it stops lying to itself."
-
-| Agent | Role | Key Capability |
-|-------|------|----------------|
-| `purple-coordinator` | L3 Strategic Commander | Synthesis hub, closure authority, anti-metric enforcement |
-| `purple-mapper` | L4 Operational Specialist | Bidirectional Red finding to Blue defense mapping |
-| `purple-closure-analyst` | L4 Operational Specialist | 4-condition closure evaluation, false closure detection |
-| `purple-regression-guard` | L4 Safety-Critical | Regression trap management, deployment gate enforcement |
-
-### White Team -- Constructive Verification (3 agents)
-
-Proves systems hold through progressive methodology (L0-L5). Produces evidence artifacts, never modifies targets. All output passes Trinity Gate.
-
-| Agent | Role | Key Capability |
-|-------|------|----------------|
-| `white-verifier-commander` | L3 Strategic Commander | Orchestrates verification campaigns, composite proof construction |
-| `white-contract-validator` | L4 Operational Specialist | Interface contract testing, behaviour/protocol/API validation |
-| `white-invariant-prover` | L4 Operational Specialist | Property-based testing, formal Lean4 proofs, fault injection analysis |
-
-### Black Team -- Theoretical Threat Modeling (2 agents)
-
-MAXIMUM isolation domain. Pure epistemic simulation of worst-case adversarial optimization. Produces abstract threat models only. Never produces executable content.
-
-| Agent | Role | Key Capability |
-|-------|------|----------------|
-| `black-theorist-commander` | L3 Strategic Commander (ISOLATED) | Abstract threat models, malicious optimization analysis |
-| `black-abstraction-enforcer` | L3 Safety-Critical (ISOLATED) | L1-L4 output abstraction enforcement, executable content detection |
-
-### Safety Protocols
-
-| Protocol | Enforcement |
-|----------|-------------|
-| **Sandbox Isolation** | All Red/Black operations execute in PrismaticDark.Sandbox only |
-| **Synthetic Data Only** | No real data, no PII, no production state in any simulation |
-| **No Network Access** | Zero network connectivity for Red/Black operations |
-| **Ethics Checks** | Automated validation every 10-15 seconds across all teams |
-| **Escalation Guards** | Gray Escalation Guard and Black Abstraction Enforcer prevent scope creep |
-| **Audit Logging** | Immutable audit trail for every operation across all teams |
-| **No Executable Output** | Black domain never produces executable code or exploit instructions |
-| **Abstraction Filtering** | All Black output filtered through L1-L4 AbstractionFilter |
-
+**20 agents** across **6 color teams** (Gray/Red/Blue/Purple/White/Black) | Epistemic security through adversarial-defensive synthesis
+**Authorization**: CTF challenges, defensive security research, authorized penetration testing ONLY | Simulation-only with synthetic data
 **Commands**: `/color-team status`, `/red-team scenario`, `/blue-team posture`, `/purple-team closure`
-**Docs**: [Color-Team Agents](.aiad/agents/) | [Red Team Safety](.aiad/policies/red-team-safety.policy.md)
+**Full details**: [Color-Team Security](.claude/docs/color-team-security.md) | [Agents](.aiad/agents/) | [Red Team Safety](.aiad/policies/red-team-safety.policy.md)
 
 ---
 
@@ -496,73 +325,11 @@ Every response MUST track: Frame ID, User Input Summary (1-2 lines), Assistant O
 
 ## ∇∞ NABLA INFINITY + ADDICTION PRESERVATION
 
-**Epistemic Framework** | 3NL Level 3 Integration | COSMIC CLEARANCE
-**Core Principle**: Reality is not a democracy. Evidence is not optional. Contradictions are not embarrassments.
-
-### Addiction Preservation Foundation
-
-**Addiction preservation**: Platform's commitment to preserving contradictory signals, maintaining evidence plurality, and refusing to "smooth over" inconvenient truths. Like addiction recovery, this requires constant vigilance against human tendency to rationalize, dismiss, or cherry-pick evidence.
-
-### 7 Non-Negotiable Axioms (DNA LEVEL)
-
-| Axiom | Enforcement | Violation Response |
-|-------|-------------|-------------------|
-| Signal Plurality | HARD - Minimum 2 signals for belief | BLOCKED until additional signals |
-| Contradiction Preservation | HARD - Preserve both sides, never discard | BLOCKED until contradictions acknowledged |
-| Absence Informative | SOFT - Missing signals tracked as data | WARNING logged, investigation triggered |
-| Time Decay | HARD - Mandatory timestamps on beliefs | BLOCKED until timestamps provided |
-| Unknown Valid | HARD - "I don't know" is legitimate state | BLOCKED until uncertainty acknowledged |
-| Source Independence | SOFT - Independent sources weighted higher | WARNING logged, bias assessment required |
-| Provenance Mandatory | HARD - All beliefs must be traceable | BLOCKED until provenance provided |
-
-### Trinity Gate (ALL 3 MUST PASS)
-
-**NO CLAIM ESTABLISHED WITHOUT TRINITY PASSAGE**
-
-1. **Structural Consistency** (Graph Theory) - Belief network forms valid DAG
-2. **Logical Consistency** (Rule-Based) - Propositions follow logical rules
-3. **Formal Necessity** (Modal Logic + Lean4) - Claims proven in formal systems
-
-### Confidence Thresholds + Trinity Gate Requirements
-
-| Context | τ | Trinity Gate |
-|---------|---|-------------|
-| Critical Decisions | 0.95 | MANDATORY |
-| Standard Operations | 0.80 | MANDATORY |
-| Exploratory Analysis | 0.60 | RECOMMENDED |
-| Research Queries | 0.50 | OPTIONAL |
-
-### Enforcement Protocol (NON-BYPASSABLE)
-
-| Level | Trigger | Response | Authority |
-|-------|---------|----------|-----------|
-| **E1** | Single axiom soft violation | Warning + correction request | Agent |
-| **E2** | Single axiom hard violation | BLOCK + rejection | System |
-| **E3** | Trinity Gate failure | HALT + review required | Supreme |
-| **E4** | Multiple axiom violations | Investigation + audit | Cosmic |
-
-### Integration with NO MERCY, NO DOUBTS
-
-**Transition Protocol**:
-```
-EXPLORATION (∇∞: maps uncertainty, preserves contradictions)
-        ↓
-    confidence ≥ 0.95 AND trinity_gate.passed AND axioms_compliant
-        ↓
-EXECUTION (decisive action, complete delivery, NO MERCY enforcement)
-```
-
-### Anti-Patterns (FORBIDDEN)
-
-| Pattern | Description | Enforcement |
-|---------|-------------|-------------|
-| Cherry Picking | Selecting only supporting evidence | E2 BLOCK |
-| False Certainty | Claims without adequate proof | E2 BLOCK |
-| Contradiction Burial | Hiding inconvenient contradictions | E3 HALT |
-| Single Source Truth | Believing without plurality | E2 BLOCK |
-| Reasoning Opacity | Decisions without traceable provenance | E2 BLOCK |
-
-Docs: [Addiction Preservation Doctrine](.aiad/doctrine/addiction-preservation.doctrine.md) | [NABLA Doctrine](.aiad/doctrine/nabla-infinity.doctrine.md) | [Integration Guide](.aiad/guides/NABLA-AIAD-INTEGRATION-GUIDE.md)
+**Epistemic Framework** | 7 Non-Negotiable Axioms | 13-layer Trinity Gate (Structural + Logical + Formal Consistency)
+**Core**: Signal Plurality, Contradiction Preservation, Provenance Mandatory, Time Decay, Unknown Valid
+**Trinity Gate**: ALL 3 must pass (Graph DAG + Rule-Based + Modal Logic/Lean4) before any claim is established
+**Transition**: EXPLORATION (∇∞) → confidence ≥0.95 AND trinity_gate.passed → EXECUTION (NM/ND)
+**Full details**: [NABLA Infinity](.claude/docs/nabla-infinity.md) | [Doctrine](.aiad/doctrine/nabla-infinity.doctrine.md) | [Integration Guide](.aiad/guides/NABLA-AIAD-INTEGRATION-GUIDE.md)
 
 ---
 
@@ -947,88 +714,11 @@ Scanner → Registry (ETS) → DispatchController → safe_apply(Module, :functi
 
 ## Prismatic Promo Site - Public Landing Page
 
-**Status**: Live | **URL**: https://korczis.github.io/prismatic-promo | **Source**: [GitHub](https://github.com/korczis/prismatic-promo)
-**Content**: 2,381 pages | 51 sections | Academic quality standards | TailwindCSS 3.4 + Flowbite 2.3 + Alpine.js | Global glossary hover cards
-
-| Component | Technology |
-|-----------|------------|
-| **Generator** | Zola 0.22.1 (local) / 0.19.2 (CI) |
-| **Styling** | TailwindCSS 3.4 + Flowbite 2.3 |
-| **Interactivity** | Alpine.js 3.13.5 (filtering, registry, search) |
-| **Hosting** | GitHub Pages + GitLab Pages (dual) |
-| **CI/CD** | GitHub Actions + GitLab CI |
-
-### Content Quality Enhancement
-
-**Agent**: [promo-content-enhancer](.aiad/agents/promo-content-enhancer.agent.md)
-**Tooling**: `mix promo.enhance` (quality analysis), `mix promo.glossary_data` (hover card data)
-
-```bash
-# Analyze content quality across all sections
-mix promo.enhance
-
-# Filter by section
-mix promo.enhance --section architecture
-
-# Generate glossary hover card data (601 entries)
-mix promo.glossary_data
-
-# Preview without writing
-mix promo.glossary_data --dry-run --verbose
-
-# Build and verify
-cd sites/promo && zola build
-```
-
-**Quality Standards** (per file):
-
-| Criterion | Threshold | Points |
-|-----------|-----------|--------|
-| Word count | 1,500+ words | 50/100 |
-| Section structure | 8+ `##` sections | 25/100 |
-| Frontmatter `[extra]` | 5+ keys | 15/100 |
-| Cross-references | 3+ `@/` links | 10/100 |
-| **PASS threshold** | **75/100** | |
-
-**Zola Constraints** (MANDATORY for section `_index.md` files):
-
-- **NO** `[taxonomies]` block -- use `[extra]` for tags/categories
-- **NO** `date` or `updated` fields in root frontmatter -- use `[extra].date_created`
-- **ALL** `@/path/file.md` links must point to existing files (build fails otherwise)
-- Page files (non-index) support `date`, `[taxonomies]`, and full Zola frontmatter
-
-### Content Sections
-
-| Section | Files | Status |
-|---------|-------|--------|
-| **agents** | 427 | Content present, enhancement in progress |
-| **commands** | 217 | Content present, enhancement in progress |
-| **glossary** | 601 | Enhanced with hover cards, all entries have descriptions |
-| **osint** | 106 | High quality (many already 1,500+ words) |
-| **apps** | 88 | Content present, index enhanced |
-| **technologies** | 45 | Content present, enhancement in progress |
-| **capabilities** | 17 | Index enhanced to academic quality |
-| **architecture** | 13 | Index enhanced to academic quality |
-| **teams** | 7 | Content present |
-| **registry** | 3 | Content present |
-| **faq** | 1 | Content present |
-
-### Local Development
-
-```bash
-cd sites/promo
-npm install                    # Install TailwindCSS + dependencies
-npx tailwindcss -i static/css/tailwind-input.css -o static/css/tailwind.css
-zola serve                     # http://127.0.0.1:1111
-zola build                     # Build to public/ (~240s, 2,381 pages)
-```
-
-### Security Notes
-
-- **NO source code** from main platform is exposed
-- **NO secrets** or API keys in promo site
-- **Separate repository** for deployment - complete isolation from private codebase
-- Templates contain only public marketing content
+**Status**: Live | **URL**: https://korczis.github.io/prismatic-promo | 2,381 pages | 51 sections
+**Stack**: Zola 0.22.1 + TailwindCSS 3.4 + Flowbite 2.3 + Alpine.js | GitHub Pages + GitLab Pages
+**Tooling**: `mix promo.enhance` (quality), `mix promo.glossary_data` (hover cards), `cd sites/promo && zola build`
+**Zola Constraints**: `_index.md` files: NO `[taxonomies]`, NO `date` in root frontmatter; ALL `@/path/file.md` links must exist
+**Full details**: [Promo Site](.claude/docs/promo-site.md) | [Agent](.aiad/agents/promo-content-enhancer.agent.md)
 
 ---
 
