@@ -2715,48 +2715,117 @@ defmodule PrismaticAlgorithms.Calibration do
     scores_list = Nx.to_list(scores)
     labels_list = Nx.to_list(labels)
 
-    # Initialize parameters
-    initial_a = 1.0
-    initial_b = 0.0
+    # Count positive/negative for Platt (2000) initialization and target smoothing
+    n_pos = Enum.count(labels_list, &(&1 == 1))
+    n_neg = length(labels_list) - n_pos
 
-    # Newton-Raphson optimization
-    newton_raphson_platt(scores_list, labels_list, initial_a, initial_b, max_iter, tolerance, reg)
+    # Platt (2000) recommended initialization:
+    # a = 0, b = log((N_neg + 1) / (N_pos + 1))
+    # This starts the sigmoid at the prior probability, preventing divergence
+    # for scores with arbitrary range.
+    initial_a = 0.0
+    initial_b = if n_pos > 0, do: :math.log((n_neg + 1) / (n_pos + 1)), else: 0.0
+
+    # Smoothed target labels per Platt (2000): prevents overfit on 0/1 boundaries
+    # t_pos = (N_pos + 1) / (N_pos + 2), t_neg = 1 / (N_neg + 2)
+    t_pos = (n_pos + 1) / (n_pos + 2)
+    t_neg = 1.0 / (n_neg + 2)
+    smoothed_labels = Enum.map(labels_list, fn l -> if l == 1, do: t_pos, else: t_neg end)
+
+    # Newton-Raphson optimization with smoothed targets
+    newton_raphson_platt(scores_list, smoothed_labels, initial_a, initial_b, max_iter, tolerance, reg)
   end
 
   defp newton_raphson_platt(scores, labels, a, b, max_iter, tolerance, reg) do
-    Enum.reduce_while(1..max_iter, {a, b}, fn _iter, params ->
-      # Compute gradient and Hessian
+    Enum.reduce_while(1..max_iter, {a, b}, fn _iter, {curr_a, curr_b} ->
       {grad_a, grad_b, hess_aa, hess_ab, hess_bb} =
-        compute_platt_derivatives(scores, labels, elem(params, 0), elem(params, 1), reg)
+        compute_platt_derivatives(scores, labels, curr_a, curr_b, reg)
 
-      grads = %{a: grad_a, b: grad_b}
-      hessians = %{aa: hess_aa, ab: hess_ab, bb: hess_bb}
+      grad_norm = :math.sqrt(grad_a * grad_a + grad_b * grad_b)
 
-      # Newton step
-      newton_step_result(params, grads, hessians, tolerance)
+      if grad_norm < tolerance do
+        {:halt, {curr_a, curr_b}}
+      else
+        det = hess_aa * hess_bb - hess_ab * hess_ab
+        current_loss = platt_objective(scores, labels, curr_a, curr_b, reg)
+
+        # Try Newton direction first, then fall back to gradient descent.
+        # For well-separated data, the Hessian becomes ill-conditioned and
+        # the Newton direction can be unreliable.
+        {da, db} =
+          if abs(det) > 1.0e-12 do
+            nda = -(hess_bb * grad_a - hess_ab * grad_b) / det
+            ndb = -(hess_aa * grad_b - hess_ab * grad_a) / det
+            {nda, ndb}
+          else
+            # Singular Hessian: use steepest descent
+            {-grad_a, -grad_b}
+          end
+
+        # Armijo backtracking line search
+        {step, new_a, new_b} =
+          armijo_search(scores, labels, curr_a, curr_b, da, db, grad_a, grad_b, current_loss, reg)
+
+        # If Newton direction failed line search, try gradient descent direction
+        {step, new_a, new_b} =
+          if step < 1.0e-10 and abs(det) > 1.0e-12 do
+            armijo_search(
+              scores, labels, curr_a, curr_b,
+              -grad_a, -grad_b, grad_a, grad_b, current_loss, reg
+            )
+          else
+            {step, new_a, new_b}
+          end
+
+        converged = step * (abs(da) + abs(db)) < tolerance
+
+        if converged, do: {:halt, {new_a, new_b}}, else: {:cont, {new_a, new_b}}
+      end
     end)
   end
 
-  defp newton_step_result(params, grads, hessians, tolerance) do
-    det = hessians.aa * hessians.bb - hessians.ab * hessians.ab
+  defp armijo_search(scores, labels, curr_a, curr_b, da, db, grad_a, grad_b, current_loss, reg) do
+    armijo_c = 1.0e-4
+    directional_deriv = grad_a * da + grad_b * db
 
-    if abs(det) < 1.0e-12 do
-      {:halt, params}
+    # If direction is not a descent direction, return zero step
+    if directional_deriv >= 0 do
+      {0.0, curr_a, curr_b}
     else
-      newton_update(params, grads, hessians, det, tolerance)
+      Enum.reduce_while(0..30, {1.0, curr_a + da, curr_b + db}, fn _, {alpha, _, _} ->
+        na = curr_a + alpha * da
+        nb = curr_b + alpha * db
+        new_loss = platt_objective(scores, labels, na, nb, reg)
+
+        if new_loss <= current_loss + armijo_c * alpha * directional_deriv do
+          {:halt, {alpha, na, nb}}
+        else
+          new_alpha = alpha * 0.5
+
+          if new_alpha < 1.0e-15 do
+            {:halt, {0.0, curr_a, curr_b}}
+          else
+            {:cont, {new_alpha, na, nb}}
+          end
+        end
+      end)
     end
   end
 
-  defp newton_update({curr_a, curr_b}, grads, hessians, det, tolerance) do
-    delta_a = -(hessians.bb * grads.a - hessians.ab * grads.b) / det
-    delta_b = -(hessians.aa * grads.b - hessians.ab * grads.a) / det
+  # Negative log-likelihood objective for Platt scaling
+  defp platt_objective(scores, labels, a, b, reg) do
+    data_loss =
+      Enum.zip(scores, labels)
+      |> Enum.reduce(0.0, fn {s, t}, acc ->
+        z = a * s + b
+        z_c = max(-500.0, min(500.0, z))
+        p = 1.0 / (1.0 + :math.exp(z_c))
+        p_safe = max(1.0e-15, min(1.0 - 1.0e-15, p))
+        acc - (t * :math.log(p_safe) + (1.0 - t) * :math.log(1.0 - p_safe))
+      end)
 
-    new_a = curr_a + delta_a
-    new_b = curr_b + delta_b
-
-    converged = abs(delta_a) < tolerance and abs(delta_b) < tolerance
-
-    if converged, do: {:halt, {new_a, new_b}}, else: {:cont, {new_a, new_b}}
+    # L2 regularization
+    data_loss + 0.5 * reg * (a * a + b * b)
   end
 
   defp compute_platt_derivatives(scores, labels, a, b, reg) do
@@ -2767,9 +2836,11 @@ defmodule PrismaticAlgorithms.Calibration do
         z_clamped = max(-500.0, min(500.0, z))
         p = 1.0 / (1.0 + :math.exp(z_clamped))
 
-        # Gradient
-        grad_a_i = (p - label) * score
-        grad_b_i = p - label
+        # Gradient of NLL: ∂NLL/∂a = Σ (t_i - p_i) * s_i
+        # In Platt's formulation p = 1/(1+exp(a*s+b)), the chain rule gives
+        # dp/da = -p(1-p)*s, leading to ∂NLL/∂a = (t - p)*s (NOT (p - t)*s).
+        grad_a_i = (label - p) * score
+        grad_b_i = label - p
 
         # Hessian
         pp = p * (1.0 - p)

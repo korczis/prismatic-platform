@@ -186,6 +186,57 @@ defmodule PrismaticAlgorithms.Calibration.PlattTest do
     end
   end
 
+  describe "regression: gradient sign fix" do
+    @tag :regression
+    test "wide score range produces non-degenerate parameters" do
+      # Regression test: before the gradient sign fix in compute_derivatives/5,
+      # the optimizer performed gradient ASCENT (error = p - label instead of
+      # label - p), causing degenerate parameters (a ≈ 1e8) and inverted
+      # or flat probabilities on wide score ranges.
+      no_drift = Nx.tensor(for _ <- 1..30, do: 0.31 + :rand.uniform() * 0.04)
+      drift = Nx.tensor(for _ <- 1..20, do: 1.0 + :rand.uniform() * 13.0)
+
+      scores = Nx.concatenate([no_drift, drift])
+      labels = Nx.concatenate([Nx.broadcast(0, {30}), Nx.broadcast(1, {20})])
+
+      assert {:ok, model} = Platt.fit(scores, labels)
+
+      # Parameters must be finite and not degenerate
+      assert abs(model.a) < 1000.0,
+             "Degenerate a=#{model.a}: gradient sign regression"
+
+      assert abs(model.b) < 1000.0,
+             "Degenerate b=#{model.b}: gradient sign regression"
+
+      # Calibrated probabilities must separate classes
+      assert {:ok, probs} = Platt.predict(model, scores)
+      prob_list = Nx.to_list(probs)
+      no_drift_probs = Enum.take(prob_list, 30)
+      drift_probs = Enum.drop(prob_list, 30)
+
+      avg_no_drift = Enum.sum(no_drift_probs) / 30
+      avg_drift = Enum.sum(drift_probs) / 20
+
+      assert avg_no_drift < avg_drift,
+             "NO_DRIFT avg P=#{avg_no_drift} >= DRIFT avg P=#{avg_drift}: inverted calibration"
+    end
+
+    @tag :regression
+    test "probabilities are not flat (sigmoid is not stuck at 0.5)" do
+      scores = Nx.tensor([0.31, 0.32, 0.33, 0.34, 0.35, 2.0, 5.0, 8.0, 11.0, 14.0])
+      labels = Nx.tensor([0, 0, 0, 0, 0, 1, 1, 1, 1, 1])
+
+      assert {:ok, model} = Platt.fit(scores, labels)
+      assert {:ok, probs} = Platt.predict(model, scores)
+
+      prob_list = Nx.to_list(probs)
+      range = Enum.max(prob_list) - Enum.min(prob_list)
+
+      assert range > 0.3,
+             "Probability range #{range} too narrow (flat sigmoid, optimizer not moving)"
+    end
+  end
+
   # Helper functions
 
   defp refute_tensors_equal(tensor1, tensor2, tolerance \\ 1.0e-6) do

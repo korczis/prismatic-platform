@@ -3,7 +3,11 @@ defmodule AiDrift.Calibrator.PlattAdapter do
   Adapter wrapping `PrismaticAlgorithms.Calibration.platt_scaling/3`.
 
   Trains Platt scaling parameters (a, b) from score-label pairs, then
-  applies them to convert raw confidence scores to calibrated probabilities.
+  applies them to convert raw magnitude scores to calibrated probabilities.
+
+  Scores are z-score standardized before fitting to prevent Newton-Raphson
+  divergence for scores outside [0, 1] range. The normalization parameters
+  (mean, std) are stored alongside a, b for use during calibration.
   """
 
   alias AiDrift.Calibrator.Params
@@ -11,6 +15,9 @@ defmodule AiDrift.Calibrator.PlattAdapter do
 
   @doc """
   Train Platt scaling parameters from labeled data.
+
+  Standardizes scores to z-scores before fitting to ensure numerical
+  stability of the Newton-Raphson optimizer for arbitrary score ranges.
 
   ## Parameters
 
@@ -26,7 +33,11 @@ defmodule AiDrift.Calibrator.PlattAdapter do
           {:ok, Params.t()} | {:error, String.t()}
   def train(scores, labels, opts \\ [])
       when is_list(scores) and is_list(labels) do
-    scores_tensor = Nx.tensor(scores, type: :f64)
+    # Z-score standardize scores before fitting.
+    # This prevents Newton-Raphson divergence for wide score ranges.
+    {standardized, mean, std} = standardize(scores)
+
+    scores_tensor = Nx.tensor(standardized, type: :f64)
     labels_tensor = Nx.tensor(labels, type: :s32)
 
     case Calibration.platt_scaling(scores_tensor, labels_tensor, opts) do
@@ -37,7 +48,9 @@ defmodule AiDrift.Calibrator.PlattAdapter do
         {:ok,
          Params.platt(a_val, b_val,
            n_samples: length(scores),
-           trained_at: DateTime.utc_now()
+           trained_at: DateTime.utc_now(),
+           score_mean: mean,
+           score_std: std
          )}
 
       {:error, reason} ->
@@ -48,9 +61,12 @@ defmodule AiDrift.Calibrator.PlattAdapter do
   @doc """
   Apply trained Platt parameters to calibrate a single score.
 
+  The score is standardized using the same mean/std from training
+  before applying the sigmoid transform.
+
   ## Parameters
 
-  - `score` — Raw confidence score in [0, 1]
+  - `score` — Raw magnitude score (any range)
   - `params` — Trained `Params.t()` with `:platt` method
 
   ## Returns
@@ -58,14 +74,50 @@ defmodule AiDrift.Calibrator.PlattAdapter do
   `{:ok, probability}` in [0, 1]
   """
   @spec calibrate(float(), Params.t()) :: {:ok, float()} | {:error, String.t()}
-  def calibrate(score, %Params{method: :platt, a: a, b: b})
+  def calibrate(score, %Params{method: :platt, a: a, b: b, score_mean: mean, score_std: std})
       when is_number(score) and is_number(a) and is_number(b) do
-    # p = 1 / (1 + exp(a * score + b))  [Platt sigmoid]
+    # Standardize using training normalization
+    z = standardize_single(score, mean, std)
+
+    # p = 1 / (1 + exp(a * z + b))  [Platt sigmoid]
+    logit = a * z + b
+    logit_clamped = max(-500.0, min(500.0, logit))
+    prob = 1.0 / (1.0 + :math.exp(logit_clamped))
+    {:ok, clamp(prob, 0.0, 1.0)}
+  end
+
+  # Fallback for legacy params without normalization
+  def calibrate(score, %Params{method: :platt, a: a, b: b, score_mean: nil})
+      when is_number(score) and is_number(a) and is_number(b) do
     logit = a * score + b
     logit_clamped = max(-500.0, min(500.0, logit))
     prob = 1.0 / (1.0 + :math.exp(logit_clamped))
     {:ok, clamp(prob, 0.0, 1.0)}
   end
+
+  # Z-score standardization: (x - mean) / std
+  @spec standardize([number()]) :: {[float()], float(), float()}
+  defp standardize(scores) do
+    n = length(scores)
+    mean = Enum.sum(scores) / n
+
+    variance =
+      scores
+      |> Enum.map(fn s -> (s - mean) * (s - mean) end)
+      |> Enum.sum()
+      |> Kernel./(n)
+
+    std = if variance > 1.0e-12, do: :math.sqrt(variance), else: 1.0
+
+    standardized = Enum.map(scores, fn s -> (s - mean) / std end)
+    {standardized, mean / 1.0, std / 1.0}
+  end
+
+  @spec standardize_single(number(), float() | nil, float() | nil) :: float()
+  defp standardize_single(score, nil, _std), do: score / 1.0
+  defp standardize_single(score, _mean, nil), do: score / 1.0
+  defp standardize_single(score, mean, std) when std > 1.0e-12, do: (score - mean) / std
+  defp standardize_single(score, mean, _std), do: score - mean
 
   @spec clamp(float(), float(), float()) :: float()
   defp clamp(val, lo, hi), do: max(lo, min(hi, val))

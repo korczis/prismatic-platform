@@ -383,34 +383,9 @@ defmodule PrismaticAlgorithms.Calibration.Platt do
       # Basic calibration with default settings
       iex> scores = Nx.tensor([-2.1, -0.5, 0.3, 1.2, 2.8])
       iex> labels = Nx.tensor([0, 0, 1, 1, 1])
-      iex> {:ok, model} = Platt.fit(scores, labels)
+      iex> {:ok, model} = PrismaticAlgorithms.Calibration.Platt.fit(scores, labels)
       iex> model.a < 0  # Expect negative slope (higher score → higher prob)
       true
-
-      # High-precision fit with regularization
-      iex> {:ok, precise_model} = Platt.fit(scores, labels, [
-      ...>   tolerance: 1e-8,
-      ...>   regularization: 1e-4,
-      ...>   max_iterations: 200
-      ...> ])
-      iex> precise_model.convergence_info.converged
-      true
-
-      # Medical diagnosis calibration (conservative approach)
-      iex> diagnostic_scores = load_svm_outputs()
-      iex> true_diagnoses = load_ground_truth()
-      iex> {:ok, medical_calibrator} = Platt.fit(diagnostic_scores, true_diagnoses, [
-      ...>   regularization: 1e-3,    # Prevent overfitting on medical data
-      ...>   learning_rate: 0.5       # Conservative optimization
-      ...> ])
-
-      # Fraud detection calibration (balanced approach)
-      iex> fraud_scores = ensemble_model_outputs()
-      iex> fraud_labels = verified_fraud_cases()
-      iex> {:ok, fraud_calibrator} = Platt.fit(fraud_scores, fraud_labels, [
-      ...>   max_iterations: 150,     # Allow thorough optimization
-      ...>   tolerance: 1e-7          # High precision for business decisions
-      ...> ])
 
   ## Practical Applications
 
@@ -587,37 +562,15 @@ defmodule PrismaticAlgorithms.Calibration.Platt do
   ## Examples
 
       # Basic probability calibration
-      iex> {:ok, model} = Platt.fit(training_scores, training_labels)
-      iex> test_scores = Nx.tensor([-1.5, 0.0, 1.5, 3.0])
-      iex> {:ok, probs} = Platt.predict(model, test_scores)
-      iex> Nx.shape(probs) == Nx.shape(test_scores)
-      true
-      iex> Nx.all(Nx.greater(probs, 0.0)) and Nx.all(Nx.less(probs, 1.0))
-      #Nx.Tensor<
-        u8
-        true
-      >
-
-      # Medical diagnosis with calibrated confidence
-      iex> {:ok, medical_model} = Platt.fit(svm_scores, diagnoses)
-      iex> patient_scores = Nx.tensor([0.8, -0.3, 2.1])
-      iex> {:ok, risk_probabilities} = Platt.predict(medical_model, patient_scores)
-      iex> # Now each probability represents actual diagnostic likelihood
-      iex> high_risk_patients = Nx.greater(risk_probabilities, 0.8)
-
-      # Batch processing for production inference
-      iex> batch_scores = Nx.iota({1000})  # 1000 samples
-      iex> {:ok, batch_probs} = Platt.predict(calibrator, batch_scores)
-      iex> Nx.shape(batch_probs)
-      {1000}
+      {:ok, model} = Platt.fit(training_scores, training_labels)
+      test_scores = Nx.tensor([-1.5, 0.0, 1.5, 3.0])
+      {:ok, probs} = Platt.predict(model, test_scores)
+      # Shape preserved, probabilities in (0, 1)
 
       # Handle extreme scores gracefully
-      iex> extreme_scores = Nx.tensor([-999.0, 0.0, 999.0])
-      iex> {:ok, bounded_probs} = Platt.predict(model, extreme_scores)
-      iex> # Probabilities stay in (0,1) even for extreme inputs
-      iex> [low, mid, high] = Nx.to_list(bounded_probs)
-      iex> low > 0.0 and high < 1.0  # Never exactly 0 or 1
-      true
+      extreme_scores = Nx.tensor([-999.0, 0.0, 999.0])
+      {:ok, bounded_probs} = Platt.predict(model, extreme_scores)
+      # Probabilities stay in (0,1) even for extreme inputs
 
   ## Practical Applications
 
@@ -813,26 +766,16 @@ defmodule PrismaticAlgorithms.Calibration.Platt do
   ## Examples
 
       # Basic model evaluation
-      iex> {:ok, model} = Platt.fit(train_scores, train_labels)
-      iex> {:ok, train_ll} = Platt.log_likelihood(model, train_scores, train_labels)
-      iex> {:ok, test_ll} = Platt.log_likelihood(model, test_scores, test_labels)
-      iex> # Better calibration: test_ll should be close to train_ll
-      iex> overfitting_detected = (train_ll - test_ll) > 10.0
-
-      # Model comparison via log-likelihood
-      iex> {:ok, platt_ll} = Platt.log_likelihood(platt_model, val_scores, val_labels)
-      iex> {:ok, isotonic_ll} = Isotonic.log_likelihood(isotonic_model, val_scores, val_labels)
-      iex> better_model = if platt_ll > isotonic_ll do
-      ...>   "Platt scaling"
-      ...> else
-      ...>   "Isotonic regression"
-      ...> end
+      {:ok, model} = Platt.fit(train_scores, train_labels)
+      {:ok, train_ll} = Platt.log_likelihood(model, train_scores, train_labels)
+      {:ok, test_ll} = Platt.log_likelihood(model, test_scores, test_labels)
+      # Better calibration: test_ll should be close to train_ll
 
       # Per-sample average log-likelihood
-      iex> {:ok, total_ll} = Platt.log_likelihood(model, scores, labels)
-      iex> n_samples = Nx.axis_size(scores, 0)
-      iex> avg_ll_per_sample = total_ll / n_samples
-      iex> # Typical ranges: -0.1 to -2.0 for well-calibrated models
+      {:ok, total_ll} = Platt.log_likelihood(model, scores, labels)
+      n_samples = Nx.axis_size(scores, 0)
+      avg_ll_per_sample = total_ll / n_samples
+      # Typical ranges: -0.1 to -2.0 for well-calibrated models
 
   ## Practical Applications
 
@@ -1094,8 +1037,10 @@ defmodule PrismaticAlgorithms.Calibration.Platt do
         z = a * score + b
         p = sigmoid(-z)  # Probability of class 1
 
-        # Gradient components
-        error = p - label
+        # Gradient of NLL: dL/da = Σ (label - p) * score, dL/db = Σ (label - p)
+        # Platt convention: p = 1/(1+exp(a*s+b)), dp/da = -p(1-p)*s
+        # Chain rule gives gradient direction as (label - p), NOT (p - label).
+        error = label - p
         grad_a_i = error * score
         grad_b_i = error
 

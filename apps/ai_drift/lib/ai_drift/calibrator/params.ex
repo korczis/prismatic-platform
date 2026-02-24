@@ -14,7 +14,9 @@ defmodule AiDrift.Calibrator.Params do
     :isotonic_points,
     :trained_at,
     :n_samples,
-    :ece
+    :ece,
+    :score_mean,
+    :score_std
   ]
 
   @type t :: %__MODULE__{
@@ -24,7 +26,9 @@ defmodule AiDrift.Calibrator.Params do
           isotonic_points: [{float(), float()}] | nil,
           trained_at: DateTime.t() | nil,
           n_samples: non_neg_integer() | nil,
-          ece: float() | nil
+          ece: float() | nil,
+          score_mean: float() | nil,
+          score_std: float() | nil
         }
 
   @doc """
@@ -38,7 +42,9 @@ defmodule AiDrift.Calibrator.Params do
       b: b / 1.0,
       trained_at: Keyword.get(opts, :trained_at, DateTime.utc_now()),
       n_samples: Keyword.get(opts, :n_samples),
-      ece: Keyword.get(opts, :ece)
+      ece: Keyword.get(opts, :ece),
+      score_mean: Keyword.get(opts, :score_mean),
+      score_std: Keyword.get(opts, :score_std)
     }
   end
 
