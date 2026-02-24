@@ -1389,7 +1389,7 @@ defmodule Prismatic.Registries.JusticeClient do
       ~r/\+420\s*\d{3}\s*\d{3}\s*\d{3}/,
       # +420XXXXXXXXX
       ~r/\+420\d{9}/,
-      # XXX XXX XXX
+      # NNN NNN NNN (9-digit phone without prefix)
       ~r/\d{3}\s*\d{3}\s*\d{3}/,
       # XXXXXXXXX
       ~r/\d{9}/

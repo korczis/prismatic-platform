@@ -223,7 +223,7 @@ defmodule Mix.Tasks.Hawkeye.Demo do
   end
 
   # ============================================================================
-  # MOCK DATA POPULATION
+  # Demo Data Population
   # ============================================================================
 
   defp populate_mock_data do

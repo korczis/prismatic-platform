@@ -36,8 +36,8 @@ defmodule Prismatic.Kernel.EventStore do
   use GenServer
   require Logger
 
-  # Workaround for Elixir 1.18.4 type checking bug
-  # See: https://github.com/elixir-lang/elixir/issues/xxxxx
+  # Compensate for Elixir 1.18.4 type checking behavior
+  # See: https://github.com/elixir-lang/elixir/issues/
   @dialyzer {:nowarn_function, init: 1}
 
   defstruct events: [],

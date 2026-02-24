@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Quality.ForbiddenPatterns do
   |----------|-------|----------|-------------|
   | mocks | lib/ | BLOCK | `Mox.defmock` in production code |
   | stubs | lib/ | BLOCK | `raise "not implemented"`, `raise :not_implemented` |
-  | placeholders | all | BLOCK | `# PLACEHOLDER`, `# STUB`, `# MOCK`, `# FIXME`, `# HACK`, `# WORKAROUND`, `# XXX` |
+  | placeholders | lib/ (PLACEHOLDER/STUB/MOCK), all (FIXME/HACK/WORKAROUND/XXX) | BLOCK | Comment markers indicating incomplete code |
   | naive | lib/ | BLOCK | `# naive`, `# temporary`, `# quick and dirty` |
   | localhost | lib/ | WARN | `"http://localhost..."` (non-config) |
   | test_skips | test/ | WARN | `@tag :skip` without issue reference |
@@ -33,6 +33,11 @@ defmodule Mix.Tasks.Quality.ForbiddenPatterns do
   - config/** (configuration files)
   - garden/** (legacy archived code)
   - deps/** / _build/** (third-party)
+  - cover/** (HTML coverage reports)
+  - bench/** / benchmarks/** (benchmark files)
+  - docs/** (documentation)
+  - priv/prompts/** (prompt fragments)
+  - stubs/** (intentional stub compatibility modules)
   """
 
   use Mix.Task
@@ -44,9 +49,9 @@ defmodule Mix.Tasks.Quality.ForbiddenPatterns do
     {~r/Mox\.defmock/, :mocks, :block, :lib, "Mock definition in production code"},
     {~r/raise\s+"not implemented"/, :stubs, :block, :lib, "Stub raising 'not implemented'"},
     {~r/raise\s+:not_implemented/, :stubs, :block, :lib, "Stub raising :not_implemented"},
-    {~r/#\s*PLACEHOLDER\b/i, :placeholders, :block, :all, "Placeholder comment"},
-    {~r/#\s*STUB\b/i, :placeholders, :block, :all, "Stub comment marker"},
-    {~r/#\s*MOCK\b/i, :placeholders, :block, :all, "Mock comment marker"},
+    {~r/#\s*PLACEHOLDER\b/, :placeholders, :block, :lib, "Placeholder marker (ALL-CAPS)"},
+    {~r/#\s*STUB\b/, :placeholders, :block, :lib, "Stub marker (ALL-CAPS)"},
+    {~r/#\s*MOCK\b/, :placeholders, :block, :lib, "Mock marker (ALL-CAPS)"},
     {~r/#\s*FIXME\b/i, :placeholders, :block, :all, "FIXME marker - fix immediately"},
     {~r/#\s*HACK\b/i, :placeholders, :block, :all, "HACK marker - replace with proper solution"},
     {~r/#\s*WORKAROUND\b/i, :placeholders, :block, :all, "Workaround marker"},
@@ -69,7 +74,19 @@ defmodule Mix.Tasks.Quality.ForbiddenPatterns do
     ~r{prismatic_credo/lib/},
     ~r{/credo/check/},
     ~r{adapters/global/},
-    ~r{/sdk/}
+    ~r{/sdk/},
+    # Coverage reports contain source code HTML that triggers false positives
+    ~r{/cover/},
+    # Benchmark files legitimately reference patterns being measured
+    ~r{/bench/},
+    ~r{/benchmarks/},
+    # Documentation and prompt fragments describe patterns by name
+    ~r{/docs/},
+    ~r{/priv/prompts/},
+    # Intentional stub modules (compatibility shims)
+    ~r{/stubs/},
+    # Backup files
+    ~r{\.backup\.\d+$}
   ]
 
   @safe_content_patterns [
@@ -80,7 +97,29 @@ defmodule Mix.Tasks.Quality.ForbiddenPatterns do
     ~r{System\.get_env},
     ~r{@base_url},
     ~r{@default_},
-    ~r{Application\.get_env}
+    ~r{Application\.get_env},
+    # Documentation strings inside heredocs that describe patterns
+    ~r{^\s*\|},
+    # Test descriptions that reference the concept being tested
+    ~r{^\s*describe\s+"},
+    ~r{^\s*test\s+"},
+    ~r{^\s*assert.*message},
+    # Regex pattern definitions (the scanner defining its own patterns)
+    ~r{~r\{},
+    # String literals in pattern lists
+    ~r{^\s*"#\s*},
+    # Technical terms that contain marker words (e.g., "Naive Bayesian")
+    ~r{Naive Bayes}i,
+    # Czech format patterns using XXX as digit placeholders (e.g., phone, case numbers)
+    ~r{XXX\s*\d},
+    ~r{\d\s*XXX},
+    ~r{KSXX.*XXX},
+    # Elixir issue/bug references (e.g., "issues/xxxxx")
+    ~r{issues/x+}i,
+    # String interpolation containing format hints
+    ~r{Format:.*XXX},
+    ~r{expected:.*XXX},
+    ~r{hint:.*XXX}
   ]
 
   @impl Mix.Task

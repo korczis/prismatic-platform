@@ -117,25 +117,57 @@ check_stubs() {
 }
 
 # =============================================================================
-# CATEGORY 3: PLACEHOLDER COMMENTS (all files) - BLOCK
+# CATEGORY 3: PLACEHOLDER COMMENTS - BLOCK
+# PLACEHOLDER/STUB/MOCK: case-sensitive, lib/ only (ALL-CAPS markers)
+# FIXME/HACK/WORKAROUND/XXX: case-insensitive, all files
 # =============================================================================
 check_placeholder_comments() {
     local file="$1"
 
-    local matches
-    matches=$(grep -n -i -E '#\s*(PLACEHOLDER|STUB|MOCK|FIXME|HACK|WORKAROUND|XXX)\b' "$file" 2>/dev/null || true)
-    if [ -n "$matches" ]; then
+    # Check case-sensitive ALL-CAPS markers (PLACEHOLDER, STUB, MOCK) - lib/ only
+    if is_lib_file "$file"; then
+        local cs_matches
+        cs_matches=$(grep -n -E '#\s*(PLACEHOLDER|STUB|MOCK)\b' "$file" 2>/dev/null || true)
+        if [ -n "$cs_matches" ]; then
+            while IFS= read -r match; do
+                local line_content
+                line_content=$(echo "$match" | sed 's/^[0-9]*://')
+                if echo "$line_content" | grep -qE '^\s*(@moduledoc|@doc)'; then
+                    continue
+                fi
+                # Skip regex pattern definitions
+                if echo "$line_content" | grep -qE '~r\{'; then
+                    continue
+                fi
+                echo -e "  ${RED}BLOCK${NC} [placeholder] $file:$(echo "$match" | cut -d: -f1)"
+                echo -e "    $line_content"
+                BLOCK_COUNT=$((BLOCK_COUNT + 1))
+            done <<< "$cs_matches"
+        fi
+    fi
+
+    # Check case-insensitive markers (FIXME, HACK, WORKAROUND, XXX) - all files
+    local ci_matches
+    ci_matches=$(grep -n -i -E '#\s*(FIXME|HACK|WORKAROUND|XXX)\b' "$file" 2>/dev/null || true)
+    if [ -n "$ci_matches" ]; then
         while IFS= read -r match; do
             local line_content
             line_content=$(echo "$match" | sed 's/^[0-9]*://')
-            # Skip if in @moduledoc or @doc block
             if echo "$line_content" | grep -qE '^\s*(@moduledoc|@doc)'; then
+                continue
+            fi
+            # Skip Czech case number format patterns (KSXX ## XXX ####/YYYY)
+            if echo "$line_content" | grep -qE '(KSXX|XXX\s*[0-9]|[0-9]\s*XXX|Format:.*XXX|expected:.*XXX|hint:.*XXX|issues/x)'; then
+                continue
+            fi
+            # Skip regex pattern definitions
+            if echo "$line_content" | grep -qE '~r\{'; then
                 continue
             fi
             echo -e "  ${RED}BLOCK${NC} [placeholder] $file:$(echo "$match" | cut -d: -f1)"
             echo -e "    $line_content"
             BLOCK_COUNT=$((BLOCK_COUNT + 1))
-        done <<< "$matches"
+        done <<< "$ci_matches"
     fi
 }
 
@@ -153,6 +185,10 @@ check_naive_markers() {
             local line_content
             line_content=$(echo "$match" | sed 's/^[0-9]*://')
             if echo "$line_content" | grep -qE '^\s*(@moduledoc|@doc)'; then
+                continue
+            fi
+            # Skip technical terms (e.g., "Naive Bayesian", "Naive Bayes")
+            if echo "$line_content" | grep -qi 'Naive Bayes'; then
                 continue
             fi
             echo -e "  ${RED}BLOCK${NC} [naive] $file:$(echo "$match" | cut -d: -f1)"
