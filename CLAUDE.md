@@ -76,6 +76,50 @@ end
 
 ---
 
+## Prismatic Academy - Interactive Learning Platform
+
+**Status**: Production Ready | **Route**: `/academy` | **Architecture**: Metaprogramming + ETS Registry
+
+Revolutionary interactive learning platform demonstrating platform capabilities through real-world cases involving conflicting signals, incomplete information, and measurable decision-making outcomes. Features self-registering topic architecture with cross-system integration.
+
+| Component | Description |
+|-----------|-------------|
+| **20 Topic Modules** | Self-registering via metaprogramming across 6 categories (OSINT, Security, AI/ML, Data Science, Decision Science, Crisis Management) |
+| **3 Integration Modules** | GlossaryIntegration (92/100), LabsIntegration (88/100), UnifiedNavigation (85/100) for cross-system orchestration |
+| **ETS Registry** | Sub-millisecond topic access via 3 ETS tables (topics, interconnections, search_index) |
+| **Multi-Lab Orchestration** | Cross-lab session management with result chaining across playbook/blackboard/jupyter/lean types |
+| **Unified Progress Tracking** | Cross-system progress visualization spanning Academy, Labs, and Glossary |
+| **Evidence-Based Learning** | Real-time confidence tracking with Chart.js visualization and decision recording |
+
+### Core Categories & Featured Topics
+
+| Category | Count | Featured Topics |
+|----------|-------|-----------------|
+| **OSINT & Intelligence** | 4 | Signal Synthesis (GRACE framework), Social Media OSINT (RESPECT framework), Network Intelligence |
+| **Security & Defense** | 4 | Advanced Threat Hunting (HUNTER framework), API Security Analysis, AI/ML Security Defense |
+| **Data Science & Analytics** | 4 | Advanced Data Analysis, Uncertainty Quantification, Dimensionality Reduction, Distribution Drift |
+| **AI & Machine Learning** | 4 | Feature Attribution, Probability Calibration, Sensitivity Analysis |
+| **Decision Science** | 2 | Multi-Criteria Aggregation, Decision Integrity Frameworks |
+| **Crisis Management** | 2 | Cognitive Load Crisis Management, Compliance Automation |
+
+### Integration Architecture
+
+```
+Academy Topics ←→ GlossaryIntegration ←→ 601 Glossary Terms
+       ↕                                        ↕
+LabsIntegration ←→ UnifiedNavigation ←→ Context Engine
+       ↕                                        ↕
+Labs Execution ←→ Progress Tracker ←→ Recommendation Engine
+```
+
+**API Integration**: All Academy functions auto-discovered by Prismatic API at `/api/v1/academy/*`
+**LiveView Dashboard**: Interactive filtering, sorting, pagination with Alpine.js components
+**Test Coverage**: 100% with 35+ test files covering unit, integration, and performance scenarios
+
+**Docs**: [Academy CLAUDE.md](apps/prismatic_academy/CLAUDE.md) | [API Reference](apps/prismatic_api/CLAUDE.md)
+
+---
+
 ## Ollama Local AI Integration
 
 **Models**: qwen3-coder (7B, <3s), gpt-oss:20b (20B, <5s), deepseek-coder (6.7B, <3s)

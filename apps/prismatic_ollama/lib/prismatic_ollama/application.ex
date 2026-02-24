@@ -5,7 +5,12 @@ defmodule PrismaticOllama.Application do
 
   @impl true
   def start(_type, _args) do
-    children = []
+    children = [
+      # Performance optimization services
+      {PrismaticOllama.PerformanceOptimizer, []},
+      {PrismaticOllama.IntelligentSelector, []},
+      {PrismaticOllama.FailoverManager, []}
+    ]
 
     opts = [strategy: :one_for_one, name: PrismaticOllama.Supervisor]
     Supervisor.start_link(children, opts)

@@ -1734,7 +1734,7 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
         slug: "io-test",
         title: "I/O Test Tool",
         large_binary: :crypto.strong_rand_bytes(1024 * 1024),  # 1MB binary data
-        file_paths: for i <- 1..100, do: "/tmp/test_file_#{i}.dat"
+        file_paths: (for i <- 1..100, do: "/tmp/test_file_#{i}.dat")
       })
 
       # Should handle large binary data without I/O issues

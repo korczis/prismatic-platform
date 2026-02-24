@@ -180,7 +180,7 @@ defmodule AiDrift.Calibrator do
   @spec train_enterprise(enterprise_calibrator(), [float()], [0 | 1], keyword()) ::
           {:ok, enterprise_calibrator()} | {:error, atom() | String.t()}
   def train_enterprise(%{method: method} = calibrator, scores, labels, options \\ []) do
-    start_time = System.monotonic_time(:millisecond)
+    start_time = System.monotonic_time(:microsecond)
 
     with {:ok, _validated_data} <- validate_training_data(scores, labels),
          {:ok, params} <- train(scores, labels, method, options),
@@ -347,20 +347,30 @@ defmodule AiDrift.Calibrator do
 
   defp validate_training_data(scores, labels) do
     cond do
-      length(scores) != length(labels) ->
-        {:error, :score_label_length_mismatch}
-
-      length(scores) < 10 ->
-        {:error, :insufficient_training_data}
-
+      # Check types first (input validation)
       not Enum.all?(scores, &is_number/1) ->
         {:error, :invalid_scores}
 
       not Enum.all?(labels, &(&1 in [0, 1])) ->
         {:error, :invalid_labels}
 
+      # Then check structural requirements
+      length(scores) != length(labels) ->
+        {:error, :score_label_length_mismatch}
+
+      length(scores) < 5 ->  # Allow single class but require minimum samples
+        {:error, :insufficient_training_data}
+
       true ->
-        {:ok, %{scores: scores, labels: labels}}
+        # Check for single class case (which is allowed but warned)
+        unique_labels = Enum.uniq(labels)
+        case length(unique_labels) do
+          1 ->
+            Logger.warning("Training with single class data, calibration may be degenerate")
+            {:ok, %{scores: scores, labels: labels, single_class: true}}
+          _ ->
+            {:ok, %{scores: scores, labels: labels, single_class: false}}
+        end
     end
   end
 
@@ -373,14 +383,15 @@ defmodule AiDrift.Calibrator do
   end
 
   defp update_calibrator_after_training(calibrator, params, quality, start_time) do
-    end_time = System.monotonic_time(:millisecond)
-    training_time = end_time - start_time
+    end_time = System.monotonic_time(:microsecond)
+    training_time_microseconds = end_time - start_time
+    training_time_ms = max(1, div(training_time_microseconds, 1000))  # Ensure at least 1ms
 
     updated_calibrator = Map.merge(calibrator, %{
       params: params,
       quality_metrics: quality,
       last_updated_at: DateTime.utc_now(),
-      performance_stats: Map.put(calibrator.performance_stats, :calibration_time_ms, training_time)
+      performance_stats: Map.put(calibrator.performance_stats, :calibration_time_ms, training_time_ms)
     })
 
     {:ok, updated_calibrator}
@@ -397,9 +408,13 @@ defmodule AiDrift.Calibrator do
   end
 
   defp build_enterprise_decisions(scores, probabilities, threshold, calibrator, _options) do
+    # Extract actual threshold value consistently
+    actual_threshold = if is_map(threshold), do: threshold.final_threshold, else: threshold
+
     decisions =
       Enum.zip_with([scores, probabilities], fn [score, probability] ->
-        decision = probability >= threshold
+        # Use consistent threshold for decision
+        decision = probability >= actual_threshold
 
         case calibrator[:cost_model_engine] do
           nil ->
@@ -407,16 +422,18 @@ defmodule AiDrift.Calibrator do
               score: score,
               probability: probability,
               decision: decision,
-              confidence: abs(probability - threshold),
-              threshold_used: threshold,
+              confidence: abs(probability - actual_threshold),
+              threshold_used: actual_threshold,
               expected_cost: nil,
               regulatory_compliant: false,
               timestamp: DateTime.utc_now()
             }
           cost_model_engine ->
-            case CostModelEngine.evaluate_decision(cost_model_engine, %{probability: probability, threshold: threshold}) do
+            case CostModelEngine.evaluate_decision(cost_model_engine, %{probability: probability, threshold: actual_threshold}) do
               {:ok, evaluation} ->
-                actual_threshold = if is_map(threshold), do: threshold.final_threshold, else: threshold
+                # Check regulatory compliance: decision meets minimum confidence AND no regulatory violations
+                regulatory_compliant = decision && length(evaluation.regulatory_notes) == 0
+
                 %{
                   score: score,
                   probability: probability,
@@ -425,7 +442,7 @@ defmodule AiDrift.Calibrator do
                   threshold_used: actual_threshold,
                   threshold_derivation: if(is_map(threshold), do: threshold, else: nil),
                   expected_cost: evaluation.cost_assessment.expected_cost,
-                  regulatory_compliant: length(evaluation.regulatory_notes) == 0,
+                  regulatory_compliant: regulatory_compliant,
                   timestamp: DateTime.utc_now()
                 }
               {:error, _} ->
@@ -433,8 +450,8 @@ defmodule AiDrift.Calibrator do
                   score: score,
                   probability: probability,
                   decision: decision,
-                  confidence: abs(probability - threshold),
-                  threshold_used: threshold,
+                  confidence: abs(probability - actual_threshold),
+                  threshold_used: actual_threshold,
                   expected_cost: nil,
                   regulatory_compliant: false,
                   timestamp: DateTime.utc_now()

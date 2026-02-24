@@ -21,6 +21,11 @@ import './prismatic-code';
 // Academy interactive components
 import './academy_components';
 import './academy_dashboard';
+
+// Advanced Alpine.js components
+import './advanced_alpine_components';
+import './visualization_components';
+import './ui_interaction_components';
 // Enterprise landing page hooks
 import { RiskGauge, CounterAnimation } from './hooks/enterprise_landing_hooks';
 // OSINT interactive hooks

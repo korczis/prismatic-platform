@@ -486,6 +486,10 @@ defmodule PrismaticWeb.Router do
       # Main Dashboard (keep existing)
       live "/dashboard", DashboardLive, :index
 
+      # Interactive Components Demo
+      live "/interactive-dashboard", InteractiveDashboardLive, :index
+      live "/data-table-demo", DataTableDemoLive, :index
+
       # CORE CONTROL INTERFACES - Flagship Living System Innovations
       # Real-Time Management UI for introspection, control, and management
       live "/core/adaptive-system", Core.AdaptiveSystemLive, :index
