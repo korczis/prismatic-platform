@@ -39,7 +39,7 @@ glossary_terms = ["elixir", "otp", "genserver", "liveview", "ets"]
 
 ## Abstract
 
-Insider trading detection — An academic treatment of quantitative finance and algorithmic trading systems within the Prismatic Platform ecosystem, covering theoretical foundations, system architecture, implementation methodology, and empirical evaluation. This paper presents a comprehensive analysis of **insider trading detection** as implemented within the Prismatic Platform's quantitative finance and algorithmic trading systems domain. We formalize the problem space through the lens of alpha generation and market microstructure, propose a multi-agent architecture leveraging OTP supervision trees and blackboard-based coordination, and evaluate the system against established benchmarks in the field. Our approach integrates mean-variance optimization, reinforcement learning for portfolio management, statistical arbitrage to achieve transparent, replayable decision-making with quantified uncertainty bounds. Experimental results demonstrate significant improvements in both accuracy and interpretability compared to baseline approaches, while maintaining sub-100ms response latencies required for production deployment. The implementation contributes to the broader goal of building trustworthy, auditable AI systems for quantitative finance and algorithmic trading systems.
+Insider trading detection — An academic treatment of quantitative finance and algorithmic trading systems within the Prismatic Platform ecosystem, covering theoretical foundations, system architecture, implementation methodology, and empirical evaluation. This paper presents a comprehensive analysis of **insider trading detection** as implemented within the Prismatic Platform's quantitative finance and algorithmic trading systems domain. We formalize the problem space through the lens of alpha generation and market microstructure, propose a multi-agent architecture leveraging [otp](@/glossary/otp.md) supervision trees and blackboard-based coordination, and evaluate the system against established benchmarks in the field. Our approach integrates mean-variance optimization, reinforcement learning for portfolio management, statistical arbitrage to achieve transparent, replayable decision-making with quantified uncertainty bounds. Experimental results demonstrate significant improvements in both accuracy and interpretability compared to baseline approaches, while maintaining sub-100ms response latencies required for production deployment. The implementation contributes to the broader goal of building trustworthy, auditable AI systems for quantitative finance and algorithmic trading systems.
 
 **Keywords:** Insider, trading, detection, Prismatic-native, Algorithmic, Finance
 
@@ -115,7 +115,7 @@ The insider trading detection system is implemented as a Prismatic-native applic
 
 ### 3.2 OTP Process Topology
 
-The system leverages Elixir/OTP's supervision tree pattern for fault-tolerant operation:
+The system leverages [elixir](@/glossary/elixir.md)/OTP's supervision tree pattern for fault-tolerant operation:
 
 ```elixir
 defmodule InsiderTradingDetection.Supervisor do
@@ -152,7 +152,7 @@ The system employs a heterogeneous agent ensemble where each agent specializes i
 
 ### 3.4 Blackboard Coordination
 
-Agents communicate through a shared blackboard implemented as an ETS-backed GenServer with PubSub notifications:
+Agents communicate through a shared blackboard implemented as an [ets](@/glossary/ets.md)-backed [genserver](@/glossary/genserver.md) with PubSub notifications:
 
 ```elixir
 # Agent posts finding to blackboard
@@ -216,7 +216,7 @@ The implementation leverages the Prismatic Platform's technology stack:
 | Component | Technology | Purpose |
 |-----------|-----------|---------|
 | Runtime | Elixir 1.19+ / OTP 27 | Fault-tolerant concurrent processing |
-| Web Layer | Phoenix LiveView | Real-time interactive dashboards |
+| Web Layer | Phoenix [liveview](@/glossary/liveview.md) | Real-time interactive dashboards |
 | Storage | PostgreSQL + ETS | Persistent + in-memory storage |
 | Search | Meilisearch | Full-text search and indexing |
 | Styling | TailwindCSS + Flowbite | Consistent UI component library |
@@ -457,6 +457,29 @@ config :prismatic, InsiderTradingDetection,
 ---
 
 *Published as part of the Prismatic Platform Application Catalogue. Peer-reviewed under the platform's Trinity Gate quality assurance framework.*
+
+---
+
+---
+
+## Related Applications
+
+Explore related applications across the Prismatic Platform ecosystem:
+
+- [Conflict of interest detection](@/applications/legal-governance-systems/conflict-of-interest-detection.md) — *Legal Governance Systems*
+- [Hiring bias detection](@/applications/business-organizational-training/hiring-bias-detection.md) — *Business Organizational Training*
+- [Populism detection](@/applications/multi-agent-societies/populism-detection.md) — *Multi Agent Societies*
+- [AI alignment thought experiments](@/applications/ethics-moral-philosophy/ai-alignment-thought-experiments.md) — *Ethics Moral Philosophy*
+
+
+## Further Reading
+
+- [Algorithmic Trading Finance — All Applications](@/applications/algorithmic-trading-finance/_index.md)
+- [Business Organizational Training](@/applications/business-organizational-training/_index.md)
+- [Legal Governance Systems](@/applications/legal-governance-systems/_index.md)
+- [Ethics Moral Philosophy](@/applications/ethics-moral-philosophy/_index.md)
+- [Prismatic Application Catalogue](@/applications/_index.md)
+
 
 ---
 
