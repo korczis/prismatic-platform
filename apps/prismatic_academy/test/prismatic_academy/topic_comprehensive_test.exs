@@ -690,7 +690,7 @@ defmodule PrismaticAcademy.TopicComprehensiveTest do
 
         # Should handle gracefully (validation focuses on core required fields)
         result = Topic.validate_config(config)
-        assert match?(:ok | {:error, _}, result)
+        assert match?(:ok, result) or match?({:error, _}, result)
       end
     end
 

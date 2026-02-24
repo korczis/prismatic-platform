@@ -567,7 +567,7 @@ defmodule PrismaticAcademy.TopicRegistryComprehensiveTest do
 
       # Should handle gracefully without crashing
       # Exact behavior depends on implementation
-      assert match?({:error, _} | :ok | {:ok, _}, result)
+      assert match?({:error, _}, result) or match?(:ok, result) or match?({:ok, _}, result)
 
       # GenServer should still be responsive
       assert {:ok, _topics} = TopicRegistry.list_topics()

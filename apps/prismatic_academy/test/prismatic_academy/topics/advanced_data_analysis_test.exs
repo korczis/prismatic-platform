@@ -227,7 +227,7 @@ defmodule PrismaticAcademy.Topics.AdvancedDataAnalysisTest do
       assert dashboard["integration"]["update_frequency"] == "real_time"
 
       workbench = components["statistical_workbench"]
-      assert dashboard["integration"]["chart_js"] == true
+      assert workbench["integration"]["chart_js"] == true
 
       builder = components["visualization_builder"]
       assert builder["integration"]["plotly_js"] == true

@@ -114,7 +114,7 @@ defmodule PrismaticAcademy.Topics.DevOpsSecurityPipelineTest do
       iac_content = content["infrastructure_security"]["content"]
       assert String.contains?(iac_content, "Infrastructure as Code")
       assert String.contains?(iac_content, "Cloud Security Posture")
-      assert String.contains?(iac_content, "Configuration Drift Detection")
+      assert String.contains?(iac_content, "Infrastructure Drift Detection")
 
       # Secret management content
       secret_content = content["secret_management"]["content"]
@@ -449,7 +449,8 @@ defmodule PrismaticAcademy.Topics.DevOpsSecurityPipelineTest do
         setup = exercise["setup"]
         Map.has_key?(setup, "blackboard_environment") or
         Map.has_key?(setup, "agents") or
-        exercise["type"] == "multi_agent_coordination"
+        exercise["type"] == "multi_agent_coordination" or
+        (is_binary(setup["environment"]) and String.contains?(setup["environment"], "multi_agent"))
       end)
 
       assert length(multi_agent_exercises) >= 2

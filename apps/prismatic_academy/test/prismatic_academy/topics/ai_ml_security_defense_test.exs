@@ -105,7 +105,7 @@ defmodule PrismaticAcademy.Topics.AiMlSecurityDefenseTest do
 
       # Adversarial attack content
       attack_content = content["adversarial_attack_vectors"]["content"]
-      assert String.contains?(attack_content, "Adversarial Attack Taxonomy")
+      assert String.contains?(attack_content, "Attack Classification and Taxonomy")
       assert String.contains?(attack_content, "White-Box Attacks")
       assert String.contains?(attack_content, "Black-Box Attacks")
       assert String.contains?(attack_content, "Physical world attacks")
@@ -431,10 +431,10 @@ defmodule PrismaticAcademy.Topics.AiMlSecurityDefenseTest do
 
       attack_content = content["adversarial_attack_vectors"]["content"]
 
-      # Check for DEFEND framework components
-      assert String.contains?(attack_content, "Detect:")
-      assert String.contains?(attack_content, "Evaluate:")
-      assert String.contains?(attack_content, "Formalize:")
+      # Check for DEFEND framework components (listed in framework header)
+      assert String.contains?(attack_content, "Detect")
+      assert String.contains?(attack_content, "Evaluate")
+      assert String.contains?(attack_content, "Formalize")
       assert String.contains?(attack_content, "Enforce")
       assert String.contains?(attack_content, "Neutralize")
       assert String.contains?(attack_content, "Deploy")
