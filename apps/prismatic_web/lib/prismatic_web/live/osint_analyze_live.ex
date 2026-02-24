@@ -2,6 +2,10 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   @moduledoc false
   use PrismaticWeb, :live_view
 
+  # PrismaticCrawler.StateManager is a planned module not yet implemented;
+  # calls are wrapped in rescue blocks for graceful fallback.
+  @compile {:no_warn_undefined, PrismaticCrawler.StateManager}
+
   alias PrismaticWeb.Contexts.Investigations
   alias PrismaticWeb.Contexts.Osint
 

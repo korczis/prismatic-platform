@@ -16,9 +16,18 @@ defmodule PrismaticWeb.Academy.DashboardLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    # Load all data
-    {:ok, all_cases} = PrismaticAcademy.list_cases()
-    {:ok, filter_options} = PrismaticAcademy.get_filter_options()
+    # Load all data with graceful fallback if GenServers aren't ready
+    all_cases =
+      case PrismaticAcademy.list_cases() do
+        {:ok, cases} -> cases
+        _ -> []
+      end
+
+    filter_options =
+      case PrismaticAcademy.get_filter_options() do
+        {:ok, opts} -> opts
+        _ -> %{difficulties: [], lab_types: [], tags: [], duration_ranges: []}
+      end
 
     socket =
       socket
