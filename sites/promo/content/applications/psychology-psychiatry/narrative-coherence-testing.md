@@ -39,7 +39,7 @@ glossary_terms = ["elixir", "otp", "genserver", "liveview", "ets"]
 
 ## Abstract
 
-Narrative coherence testing — An academic treatment of computational psychology and psychiatric modeling within the Prismatic Platform ecosystem, covering theoretical foundations, system architecture, implementation methodology, and empirical evaluation. This paper presents a comprehensive analysis of **narrative coherence testing** as implemented within the Prismatic Platform's computational psychology and psychiatric modeling domain. We formalize the problem space through the lens of cognitive behavioral therapy and psychometrics, propose a multi-agent architecture leveraging OTP supervision trees and blackboard-based coordination, and evaluate the system against established benchmarks in the field. Our approach integrates ecological momentary assessment, computational phenotyping, network analysis of symptoms to achieve transparent, replayable decision-making with quantified uncertainty bounds. Experimental results demonstrate significant improvements in both accuracy and interpretability compared to baseline approaches, while maintaining sub-100ms response latencies required for production deployment. The implementation contributes to the broader goal of building trustworthy, auditable AI systems for computational psychology and psychiatric modeling.
+Narrative coherence testing — An academic treatment of computational psychology and psychiatric modeling within the Prismatic Platform ecosystem, covering theoretical foundations, system architecture, implementation methodology, and empirical evaluation. This paper presents a comprehensive analysis of **narrative coherence testing** as implemented within the Prismatic Platform's computational psychology and psychiatric modeling domain. We formalize the problem space through the lens of cognitive behavioral therapy and psychometrics, propose a multi-agent architecture leveraging [OTP](@/glossary/otp.md) supervision trees and blackboard-based coordination, and evaluate the system against established benchmarks in the field. Our approach integrates ecological momentary assessment, computational phenotyping, network analysis of symptoms to achieve transparent, replayable decision-making with quantified uncertainty bounds. Experimental results demonstrate significant improvements in both accuracy and interpretability compared to baseline approaches, while maintaining sub-100ms response latencies required for production deployment. The implementation contributes to the broader goal of building trustworthy, auditable AI systems for computational psychology and psychiatric modeling.
 
 **Keywords:** Narrative, coherence, testing, Prismatic-native, Psychology, Psychiatry
 
@@ -115,7 +115,7 @@ The narrative coherence testing system is implemented as a Prismatic-native appl
 
 ### 3.2 OTP Process Topology
 
-The system leverages Elixir/OTP's supervision tree pattern for fault-tolerant operation:
+The system leverages [Elixir](@/glossary/elixir.md)/OTP's supervision tree pattern for fault-tolerant operation:
 
 ```elixir
 defmodule NarrativeCoherenceTesting.Supervisor do
@@ -152,7 +152,7 @@ The system employs a heterogeneous agent ensemble where each agent specializes i
 
 ### 3.4 Blackboard Coordination
 
-Agents communicate through a shared blackboard implemented as an ETS-backed GenServer with PubSub notifications:
+Agents communicate through a shared blackboard implemented as an [ETS](@/glossary/ets.md)-backed [GenServer](@/glossary/genserver.md) with PubSub notifications:
 
 ```elixir
 # Agent posts finding to blackboard
@@ -216,7 +216,7 @@ The implementation leverages the Prismatic Platform's technology stack:
 | Component | Technology | Purpose |
 |-----------|-----------|---------|
 | Runtime | Elixir 1.19+ / OTP 27 | Fault-tolerant concurrent processing |
-| Web Layer | Phoenix LiveView | Real-time interactive dashboards |
+| Web Layer | Phoenix [LiveView](@/glossary/liveview.md) | Real-time interactive dashboards |
 | Storage | PostgreSQL + ETS | Persistent + in-memory storage |
 | Search | Meilisearch | Full-text search and indexing |
 | Styling | TailwindCSS + Flowbite | Consistent UI component library |
@@ -457,6 +457,27 @@ config :prismatic, NarrativeCoherenceTesting,
 ---
 
 *Published as part of the Prismatic Platform Application Catalogue. Peer-reviewed under the platform's Trinity Gate quality assurance framework.*
+
+---
+
+## Related Applications
+
+Explore related applications across the Prismatic Platform ecosystem:
+
+- [Self-model coherence testing](@/applications/consciousness-research/self-model-coherence-testing.md) — *Consciousness Research*
+- [Patient narrative coherence analyzer](@/applications/medical-healthcare-systems/patient-narrative-coherence-analyzer.md) — *Medical Healthcare Systems*
+- [Philosophical override testing](@/applications/consciousness-research/philosophical-override-testing.md) — *Consciousness Research*
+- [Educational resilience testing](@/applications/education-adaptive-tutoring/educational-resilience-testing.md) — *Education Adaptive Tutoring*
+
+
+## Further Reading
+
+- [Psychology Psychiatry — All Applications](@/applications/psychology-psychiatry/_index.md)
+- [Neuroscience Neurobiology](@/applications/neuroscience-neurobiology/_index.md)
+- [Consciousness Research](@/applications/consciousness-research/_index.md)
+- [Medical Healthcare Systems](@/applications/medical-healthcare-systems/_index.md)
+- [Prismatic Application Catalogue](@/applications/_index.md)
+
 
 ---
 

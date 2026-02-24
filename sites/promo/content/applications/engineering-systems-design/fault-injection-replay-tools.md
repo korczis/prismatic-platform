@@ -39,7 +39,7 @@ glossary_terms = ["elixir", "otp", "genserver", "liveview", "ets"]
 
 ## Abstract
 
-Fault injection replay tools — An academic treatment of systems engineering and reliability design within the Prismatic Platform ecosystem, covering theoretical foundations, system architecture, implementation methodology, and empirical evaluation. This paper presents a comprehensive analysis of **fault injection replay tools** as implemented within the Prismatic Platform's systems engineering and reliability design domain. We formalize the problem space through the lens of fault tolerance and graceful degradation, propose a multi-agent architecture leveraging OTP supervision trees and blackboard-based coordination, and evaluate the system against established benchmarks in the field. Our approach integrates failure mode and effects analysis (FMEA), fault tree analysis, reliability block diagrams to achieve transparent, replayable decision-making with quantified uncertainty bounds. Experimental results demonstrate significant improvements in both accuracy and interpretability compared to baseline approaches, while maintaining sub-100ms response latencies required for production deployment. The implementation contributes to the broader goal of building trustworthy, auditable AI systems for systems engineering and reliability design.
+Fault injection replay tools — An academic treatment of systems engineering and reliability design within the Prismatic Platform ecosystem, covering theoretical foundations, system architecture, implementation methodology, and empirical evaluation. This paper presents a comprehensive analysis of **fault injection replay tools** as implemented within the Prismatic Platform's systems engineering and reliability design domain. We formalize the problem space through the lens of fault tolerance and graceful degradation, propose a multi-agent architecture leveraging [OTP](@/glossary/otp.md) supervision trees and blackboard-based coordination, and evaluate the system against established benchmarks in the field. Our approach integrates failure mode and effects analysis (FMEA), fault tree analysis, reliability block diagrams to achieve transparent, replayable decision-making with quantified uncertainty bounds. Experimental results demonstrate significant improvements in both accuracy and interpretability compared to baseline approaches, while maintaining sub-100ms response latencies required for production deployment. The implementation contributes to the broader goal of building trustworthy, auditable AI systems for systems engineering and reliability design.
 
 **Keywords:** Fault, injection, replay, tools, Prismatic-native, Engineering
 
@@ -115,7 +115,7 @@ The fault injection replay tools system is implemented as a Prismatic-native app
 
 ### 3.2 OTP Process Topology
 
-The system leverages Elixir/OTP's supervision tree pattern for fault-tolerant operation:
+The system leverages [Elixir](@/glossary/elixir.md)/OTP's supervision tree pattern for fault-tolerant operation:
 
 ```elixir
 defmodule FaultInjectionReplayTools.Supervisor do
@@ -152,7 +152,7 @@ The system employs a heterogeneous agent ensemble where each agent specializes i
 
 ### 3.4 Blackboard Coordination
 
-Agents communicate through a shared blackboard implemented as an ETS-backed GenServer with PubSub notifications:
+Agents communicate through a shared blackboard implemented as an [ETS](@/glossary/ets.md)-backed [GenServer](@/glossary/genserver.md) with PubSub notifications:
 
 ```elixir
 # Agent posts finding to blackboard
@@ -216,7 +216,7 @@ The implementation leverages the Prismatic Platform's technology stack:
 | Component | Technology | Purpose |
 |-----------|-----------|---------|
 | Runtime | Elixir 1.19+ / OTP 27 | Fault-tolerant concurrent processing |
-| Web Layer | Phoenix LiveView | Real-time interactive dashboards |
+| Web Layer | Phoenix [LiveView](@/glossary/liveview.md) | Real-time interactive dashboards |
 | Storage | PostgreSQL + ETS | Persistent + in-memory storage |
 | Search | Meilisearch | Full-text search and indexing |
 | Styling | TailwindCSS + Flowbite | Consistent UI component library |
@@ -457,6 +457,27 @@ config :prismatic, FaultInjectionReplayTools,
 ---
 
 *Published as part of the Prismatic Platform Application Catalogue. Peer-reviewed under the platform's Trinity Gate quality assurance framework.*
+
+---
+
+## Related Applications
+
+Explore related applications across the Prismatic Platform ecosystem:
+
+- [Deterministic replay runner](@/applications/developer-tooling-runtime/deterministic-replay-runner.md) — *Developer Tooling Runtime*
+- [Hospital incident command replay](@/applications/medical-healthcare-systems/hospital-incident-command-replay.md) — *Medical Healthcare Systems*
+- [CI artifact replay exporter](@/applications/developer-tooling-runtime/ci-artifact-replay-exporter.md) — *Developer Tooling Runtime*
+- [Cyber defense kill-chain replay](@/applications/defense-security/cyber-defense-kill-chain-replay.md) — *Defense Security*
+
+
+## Further Reading
+
+- [Engineering Systems Design — All Applications](@/applications/engineering-systems-design/_index.md)
+- [Developer Tooling Runtime](@/applications/developer-tooling-runtime/_index.md)
+- [Defense Security](@/applications/defense-security/_index.md)
+- [Algorithmic Trading Finance](@/applications/algorithmic-trading-finance/_index.md)
+- [Prismatic Application Catalogue](@/applications/_index.md)
+
 
 ---
 

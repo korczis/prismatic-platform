@@ -39,7 +39,7 @@ glossary_terms = ["elixir", "otp", "genserver", "liveview", "ets"]
 
 ## Abstract
 
-Talent retention risk analysis — An academic treatment of organizational learning and corporate training systems within the Prismatic Platform ecosystem, covering theoretical foundations, system architecture, implementation methodology, and empirical evaluation. This paper presents a comprehensive analysis of **talent retention risk analysis** as implemented within the Prismatic Platform's organizational learning and corporate training systems domain. We formalize the problem space through the lens of competency modeling and Kirkpatrick evaluation model, propose a multi-agent architecture leveraging OTP supervision trees and blackboard-based coordination, and evaluate the system against established benchmarks in the field. Our approach integrates instructional design frameworks (ADDIE, SAM), competency gap analysis, learning experience design to achieve transparent, replayable decision-making with quantified uncertainty bounds. Experimental results demonstrate significant improvements in both accuracy and interpretability compared to baseline approaches, while maintaining sub-100ms response latencies required for production deployment. The implementation contributes to the broader goal of building trustworthy, auditable AI systems for organizational learning and corporate training systems.
+Talent retention risk analysis — An academic treatment of organizational learning and corporate training systems within the Prismatic Platform ecosystem, covering theoretical foundations, system architecture, implementation methodology, and empirical evaluation. This paper presents a comprehensive analysis of **talent retention risk analysis** as implemented within the Prismatic Platform's organizational learning and corporate training systems domain. We formalize the problem space through the lens of competency modeling and Kirkpatrick evaluation model, propose a multi-agent architecture leveraging [OTP](@/glossary/otp.md) supervision trees and blackboard-based coordination, and evaluate the system against established benchmarks in the field. Our approach integrates instructional design frameworks (ADDIE, SAM), competency gap analysis, learning experience design to achieve transparent, replayable decision-making with quantified uncertainty bounds. Experimental results demonstrate significant improvements in both accuracy and interpretability compared to baseline approaches, while maintaining sub-100ms response latencies required for production deployment. The implementation contributes to the broader goal of building trustworthy, auditable AI systems for organizational learning and corporate training systems.
 
 **Keywords:** Talent, retention, risk, analysis, Prismatic-native, Business
 
@@ -115,7 +115,7 @@ The talent retention risk analysis system is implemented as a Prismatic-native a
 
 ### 3.2 OTP Process Topology
 
-The system leverages Elixir/OTP's supervision tree pattern for fault-tolerant operation:
+The system leverages [Elixir](@/glossary/elixir.md)/OTP's supervision tree pattern for fault-tolerant operation:
 
 ```elixir
 defmodule TalentRetentionRiskAnalysis.Supervisor do
@@ -152,7 +152,7 @@ The system employs a heterogeneous agent ensemble where each agent specializes i
 
 ### 3.4 Blackboard Coordination
 
-Agents communicate through a shared blackboard implemented as an ETS-backed GenServer with PubSub notifications:
+Agents communicate through a shared blackboard implemented as an [ETS](@/glossary/ets.md)-backed [GenServer](@/glossary/genserver.md) with PubSub notifications:
 
 ```elixir
 # Agent posts finding to blackboard
@@ -216,7 +216,7 @@ The implementation leverages the Prismatic Platform's technology stack:
 | Component | Technology | Purpose |
 |-----------|-----------|---------|
 | Runtime | Elixir 1.19+ / OTP 27 | Fault-tolerant concurrent processing |
-| Web Layer | Phoenix LiveView | Real-time interactive dashboards |
+| Web Layer | Phoenix [LiveView](@/glossary/liveview.md) | Real-time interactive dashboards |
 | Storage | PostgreSQL + ETS | Persistent + in-memory storage |
 | Search | Meilisearch | Full-text search and indexing |
 | Styling | TailwindCSS + Flowbite | Consistent UI component library |
@@ -457,6 +457,27 @@ config :prismatic, TalentRetentionRiskAnalysis,
 ---
 
 *Published as part of the Prismatic Platform Application Catalogue. Peer-reviewed under the platform's Trinity Gate quality assurance framework.*
+
+---
+
+## Related Applications
+
+Explore related applications across the Prismatic Platform ecosystem:
+
+- [LLM-driven risk metrics](@/applications/algorithmic-trading-finance/llm-driven-risk-metrics.md) — *Algorithmic Trading Finance*
+- [Legal risk graph analysis](@/applications/legal-governance-systems/legal-risk-graph-analysis.md) — *Legal Governance Systems*
+- [Live broadcast risk dashboard](@/applications/communication-media/live-broadcast-risk-dashboard.md) — *Communication Media*
+- [Epistemic risk models](@/applications/algorithmic-trading-finance/epistemic-risk-models.md) — *Algorithmic Trading Finance*
+
+
+## Further Reading
+
+- [Business Organizational Training — All Applications](@/applications/business-organizational-training/_index.md)
+- [Algorithmic Trading Finance](@/applications/algorithmic-trading-finance/_index.md)
+- [Legal Governance Systems](@/applications/legal-governance-systems/_index.md)
+- [Crisis Intervention Negotiation](@/applications/crisis-intervention-negotiation/_index.md)
+- [Prismatic Application Catalogue](@/applications/_index.md)
+
 
 ---
 

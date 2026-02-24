@@ -113,7 +113,7 @@ The epistemic risk models system is implemented as a Prismatic-native applicatio
 └─────────────────────────────────────────────────┘
 ```
 
-### 3.2 OTP Process Topology
+### 3.2 [OTP](@/glossary/otp.md) Process Topology
 
 The system leverages [elixir](@/glossary/elixir.md)/OTP's supervision tree pattern for fault-tolerant operation:
 
@@ -215,9 +215,9 @@ The implementation leverages the Prismatic Platform's technology stack:
 
 | Component | Technology | Purpose |
 |-----------|-----------|---------|
-| Runtime | Elixir 1.19+ / OTP 27 | Fault-tolerant concurrent processing |
+| Runtime | [Elixir](@/glossary/elixir.md) 1.19+ / OTP 27 | Fault-tolerant concurrent processing |
 | Web Layer | Phoenix [liveview](@/glossary/liveview.md) | Real-time interactive dashboards |
-| Storage | PostgreSQL + ETS | Persistent + in-memory storage |
+| Storage | PostgreSQL + [ETS](@/glossary/ets.md) | Persistent + in-memory storage |
 | Search | Meilisearch | Full-text search and indexing |
 | Styling | TailwindCSS + Flowbite | Consistent UI component library |
 | Graphs | KuzuDB | Relationship and network analysis |
@@ -263,7 +263,7 @@ defmodule Prismatic.Applications.EpistemicRiskModels do
 end
 ```
 
-### 5.3 LiveView Dashboard
+### 5.3 [LiveView](@/glossary/liveview.md) Dashboard
 
 The system includes a real-time LiveView dashboard providing:
 
@@ -457,8 +457,6 @@ config :prismatic, EpistemicRiskModels,
 ---
 
 *Published as part of the Prismatic Platform Application Catalogue. Peer-reviewed under the platform's Trinity Gate quality assurance framework.*
-
----
 
 ---
 

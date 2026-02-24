@@ -39,7 +39,7 @@ glossary_terms = ["elixir", "otp", "genserver", "liveview", "ets"]
 
 ## Abstract
 
-Reality-bending paradox events — An academic treatment of game AI and simulation systems within the Prismatic Platform ecosystem, covering theoretical foundations, system architecture, implementation methodology, and empirical evaluation. This paper presents a comprehensive analysis of **reality-bending paradox events** as implemented within the Prismatic Platform's game AI and simulation systems domain. We formalize the problem space through the lens of finite state machines and behavior trees, propose a multi-agent architecture leveraging OTP supervision trees and blackboard-based coordination, and evaluate the system against established benchmarks in the field. Our approach integrates hierarchical task networks, goal-oriented action planning, influence maps to achieve transparent, replayable decision-making with quantified uncertainty bounds. Experimental results demonstrate significant improvements in both accuracy and interpretability compared to baseline approaches, while maintaining sub-100ms response latencies required for production deployment. The implementation contributes to the broader goal of building trustworthy, auditable AI systems for game AI and simulation systems.
+Reality-bending paradox events — An academic treatment of game AI and simulation systems within the Prismatic Platform ecosystem, covering theoretical foundations, system architecture, implementation methodology, and empirical evaluation. This paper presents a comprehensive analysis of **reality-bending paradox events** as implemented within the Prismatic Platform's game AI and simulation systems domain. We formalize the problem space through the lens of finite state machines and behavior trees, propose a multi-agent architecture leveraging [OTP](@/glossary/otp.md) supervision trees and blackboard-based coordination, and evaluate the system against established benchmarks in the field. Our approach integrates hierarchical task networks, goal-oriented action planning, influence maps to achieve transparent, replayable decision-making with quantified uncertainty bounds. Experimental results demonstrate significant improvements in both accuracy and interpretability compared to baseline approaches, while maintaining sub-100ms response latencies required for production deployment. The implementation contributes to the broader goal of building trustworthy, auditable AI systems for game AI and simulation systems.
 
 **Keywords:** Reality-bending, paradox, events, Prismatic-native, Gaming, Simulation
 
@@ -115,7 +115,7 @@ The reality-bending paradox events system is implemented as a Prismatic-native a
 
 ### 3.2 OTP Process Topology
 
-The system leverages Elixir/OTP's supervision tree pattern for fault-tolerant operation:
+The system leverages [Elixir](@/glossary/elixir.md)/OTP's supervision tree pattern for fault-tolerant operation:
 
 ```elixir
 defmodule RealityBendingParadoxEvents.Supervisor do
@@ -152,7 +152,7 @@ The system employs a heterogeneous agent ensemble where each agent specializes i
 
 ### 3.4 Blackboard Coordination
 
-Agents communicate through a shared blackboard implemented as an ETS-backed GenServer with PubSub notifications:
+Agents communicate through a shared blackboard implemented as an [ETS](@/glossary/ets.md)-backed [GenServer](@/glossary/genserver.md) with PubSub notifications:
 
 ```elixir
 # Agent posts finding to blackboard
@@ -216,7 +216,7 @@ The implementation leverages the Prismatic Platform's technology stack:
 | Component | Technology | Purpose |
 |-----------|-----------|---------|
 | Runtime | Elixir 1.19+ / OTP 27 | Fault-tolerant concurrent processing |
-| Web Layer | Phoenix LiveView | Real-time interactive dashboards |
+| Web Layer | Phoenix [LiveView](@/glossary/liveview.md) | Real-time interactive dashboards |
 | Storage | PostgreSQL + ETS | Persistent + in-memory storage |
 | Search | Meilisearch | Full-text search and indexing |
 | Styling | TailwindCSS + Flowbite | Consistent UI component library |
@@ -457,6 +457,27 @@ config :prismatic, RealityBendingParadoxEvents,
 ---
 
 *Published as part of the Prismatic Platform Application Catalogue. Peer-reviewed under the platform's Trinity Gate quality assurance framework.*
+
+---
+
+## Related Applications
+
+Explore related applications across the Prismatic Platform ecosystem:
+
+- [Myth generation packs](@/applications/arts-creative-simulation/myth-generation-packs.md) — *Arts Creative Simulation*
+- [Visual learning preference detection](@/applications/education-adaptive-tutoring/visual-learning-preference-detection.md) — *Education Adaptive Tutoring*
+- [Interactive fejeton generation](@/applications/arts-creative-simulation/interactive-fejeton-generation.md) — *Arts Creative Simulation*
+- [Attention span simulation](@/applications/education-adaptive-tutoring/attention-span-simulation.md) — *Education Adaptive Tutoring*
+
+
+## Further Reading
+
+- [Gaming Simulation — All Applications](@/applications/gaming-simulation/_index.md)
+- [Arts Creative Simulation](@/applications/arts-creative-simulation/_index.md)
+- [Education Adaptive Tutoring](@/applications/education-adaptive-tutoring/_index.md)
+- [Multi Agent Societies](@/applications/multi-agent-societies/_index.md)
+- [Prismatic Application Catalogue](@/applications/_index.md)
+
 
 ---
 

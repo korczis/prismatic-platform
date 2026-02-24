@@ -39,7 +39,7 @@ glossary_terms = ["elixir", "otp", "genserver", "liveview", "ets"]
 
 ## Abstract
 
-Influence campaign resilience testing — An academic treatment of content safety and manipulation detection systems within the Prismatic Platform ecosystem, covering theoretical foundations, system architecture, implementation methodology, and empirical evaluation. This paper presents a comprehensive analysis of **influence campaign resilience testing** as implemented within the Prismatic Platform's content safety and manipulation detection systems domain. We formalize the problem space through the lens of adversarial content generation and deepfake detection, propose a multi-agent architecture leveraging OTP supervision trees and blackboard-based coordination, and evaluate the system against established benchmarks in the field. Our approach integrates multi-modal classification, adversarial training, provenance tracking to achieve transparent, replayable decision-making with quantified uncertainty bounds. Experimental results demonstrate significant improvements in both accuracy and interpretability compared to baseline approaches, while maintaining sub-100ms response latencies required for production deployment. The implementation contributes to the broader goal of building trustworthy, auditable AI systems for content safety and manipulation detection systems.
+Influence campaign resilience testing — An academic treatment of content safety and manipulation detection systems within the Prismatic Platform ecosystem, covering theoretical foundations, system architecture, implementation methodology, and empirical evaluation. This paper presents a comprehensive analysis of **influence campaign resilience testing** as implemented within the Prismatic Platform's content safety and manipulation detection systems domain. We formalize the problem space through the lens of adversarial content generation and deepfake detection, propose a multi-agent architecture leveraging [OTP](@/glossary/otp.md) supervision trees and blackboard-based coordination, and evaluate the system against established benchmarks in the field. Our approach integrates multi-modal classification, adversarial training, provenance tracking to achieve transparent, replayable decision-making with quantified uncertainty bounds. Experimental results demonstrate significant improvements in both accuracy and interpretability compared to baseline approaches, while maintaining sub-100ms response latencies required for production deployment. The implementation contributes to the broader goal of building trustworthy, auditable AI systems for content safety and manipulation detection systems.
 
 **Keywords:** Influence, campaign, resilience, testing, Prismatic-native, Content
 
@@ -115,7 +115,7 @@ The influence campaign resilience testing system is implemented as a Prismatic-n
 
 ### 3.2 OTP Process Topology
 
-The system leverages Elixir/OTP's supervision tree pattern for fault-tolerant operation:
+The system leverages [Elixir](@/glossary/elixir.md)/OTP's supervision tree pattern for fault-tolerant operation:
 
 ```elixir
 defmodule InfluenceCampaignResilienceTesting.Supervisor do
@@ -152,7 +152,7 @@ The system employs a heterogeneous agent ensemble where each agent specializes i
 
 ### 3.4 Blackboard Coordination
 
-Agents communicate through a shared blackboard implemented as an ETS-backed GenServer with PubSub notifications:
+Agents communicate through a shared blackboard implemented as an [ETS](@/glossary/ets.md)-backed [GenServer](@/glossary/genserver.md) with PubSub notifications:
 
 ```elixir
 # Agent posts finding to blackboard
@@ -216,7 +216,7 @@ The implementation leverages the Prismatic Platform's technology stack:
 | Component | Technology | Purpose |
 |-----------|-----------|---------|
 | Runtime | Elixir 1.19+ / OTP 27 | Fault-tolerant concurrent processing |
-| Web Layer | Phoenix LiveView | Real-time interactive dashboards |
+| Web Layer | Phoenix [LiveView](@/glossary/liveview.md) | Real-time interactive dashboards |
 | Storage | PostgreSQL + ETS | Persistent + in-memory storage |
 | Search | Meilisearch | Full-text search and indexing |
 | Styling | TailwindCSS + Flowbite | Consistent UI component library |
@@ -457,6 +457,27 @@ config :prismatic, InfluenceCampaignResilienceTesting,
 ---
 
 *Published as part of the Prismatic Platform Application Catalogue. Peer-reviewed under the platform's Trinity Gate quality assurance framework.*
+
+---
+
+## Related Applications
+
+Explore related applications across the Prismatic Platform ecosystem:
+
+- [Policy resilience testing](@/applications/legal-governance-systems/policy-resilience-testing.md) — *Legal Governance Systems*
+- [Critical infrastructure resilience](@/applications/defense-security/critical-infrastructure-resilience.md) — *Defense Security*
+- [Influence ops pattern mining](@/applications/intelligence-counter-intelligence/influence-ops-pattern-mining.md) — *Intelligence Counter Intelligence*
+- [Cell structure resilience test](@/applications/intelligence-counter-intelligence/cell-structure-resilience-test.md) — *Intelligence Counter Intelligence*
+
+
+## Further Reading
+
+- [Content Moderation Manipulation — All Applications](@/applications/content-moderation-manipulation/_index.md)
+- [Communication Media](@/applications/communication-media/_index.md)
+- [Intelligence Counter Intelligence](@/applications/intelligence-counter-intelligence/_index.md)
+- [Ethics Moral Philosophy](@/applications/ethics-moral-philosophy/_index.md)
+- [Prismatic Application Catalogue](@/applications/_index.md)
+
 
 ---
 

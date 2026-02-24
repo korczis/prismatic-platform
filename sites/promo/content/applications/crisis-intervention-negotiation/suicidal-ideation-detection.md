@@ -39,7 +39,7 @@ glossary_terms = ["elixir", "otp", "genserver", "liveview", "ets"]
 
 ## Abstract
 
-Suicidal ideation detection — An academic treatment of crisis management and negotiation science within the Prismatic Platform ecosystem, covering theoretical foundations, system architecture, implementation methodology, and empirical evaluation. This paper presents a comprehensive analysis of **suicidal ideation detection** as implemented within the Prismatic Platform's crisis management and negotiation science domain. We formalize the problem space through the lens of behavioral change stairway model and active listening, propose a multi-agent architecture leveraging OTP supervision trees and blackboard-based coordination, and evaluate the system against established benchmarks in the field. Our approach integrates motivational interviewing, cognitive behavioral intervention, behavioral threat assessment to achieve transparent, replayable decision-making with quantified uncertainty bounds. Experimental results demonstrate significant improvements in both accuracy and interpretability compared to baseline approaches, while maintaining sub-100ms response latencies required for production deployment. The implementation contributes to the broader goal of building trustworthy, auditable AI systems for crisis management and negotiation science.
+Suicidal ideation detection — An academic treatment of crisis management and negotiation science within the Prismatic Platform ecosystem, covering theoretical foundations, system architecture, implementation methodology, and empirical evaluation. This paper presents a comprehensive analysis of **suicidal ideation detection** as implemented within the Prismatic Platform's crisis management and negotiation science domain. We formalize the problem space through the lens of behavioral change stairway model and active listening, propose a multi-agent architecture leveraging [OTP](@/glossary/otp.md) supervision trees and blackboard-based coordination, and evaluate the system against established benchmarks in the field. Our approach integrates motivational interviewing, cognitive behavioral intervention, behavioral threat assessment to achieve transparent, replayable decision-making with quantified uncertainty bounds. Experimental results demonstrate significant improvements in both accuracy and interpretability compared to baseline approaches, while maintaining sub-100ms response latencies required for production deployment. The implementation contributes to the broader goal of building trustworthy, auditable AI systems for crisis management and negotiation science.
 
 **Keywords:** Suicidal, ideation, detection, Prismatic-native, Crisis, Intervention
 
@@ -115,7 +115,7 @@ The suicidal ideation detection system is implemented as a Prismatic-native appl
 
 ### 3.2 OTP Process Topology
 
-The system leverages Elixir/OTP's supervision tree pattern for fault-tolerant operation:
+The system leverages [Elixir](@/glossary/elixir.md)/OTP's supervision tree pattern for fault-tolerant operation:
 
 ```elixir
 defmodule SuicidalIdeationDetection.Supervisor do
@@ -152,7 +152,7 @@ The system employs a heterogeneous agent ensemble where each agent specializes i
 
 ### 3.4 Blackboard Coordination
 
-Agents communicate through a shared blackboard implemented as an ETS-backed GenServer with PubSub notifications:
+Agents communicate through a shared blackboard implemented as an [ETS](@/glossary/ets.md)-backed [GenServer](@/glossary/genserver.md) with PubSub notifications:
 
 ```elixir
 # Agent posts finding to blackboard
@@ -216,7 +216,7 @@ The implementation leverages the Prismatic Platform's technology stack:
 | Component | Technology | Purpose |
 |-----------|-----------|---------|
 | Runtime | Elixir 1.19+ / OTP 27 | Fault-tolerant concurrent processing |
-| Web Layer | Phoenix LiveView | Real-time interactive dashboards |
+| Web Layer | Phoenix [LiveView](@/glossary/liveview.md) | Real-time interactive dashboards |
 | Storage | PostgreSQL + ETS | Persistent + in-memory storage |
 | Search | Meilisearch | Full-text search and indexing |
 | Styling | TailwindCSS + Flowbite | Consistent UI component library |
@@ -457,6 +457,27 @@ config :prismatic, SuicidalIdeationDetection,
 ---
 
 *Published as part of the Prismatic Platform Application Catalogue. Peer-reviewed under the platform's Trinity Gate quality assurance framework.*
+
+---
+
+## Related Applications
+
+Explore related applications across the Prismatic Platform ecosystem:
+
+- [Insider threat detection](@/applications/defense-security/insider-threat-detection.md) — *Defense Security*
+- [Hiring bias detection](@/applications/business-organizational-training/hiring-bias-detection.md) — *Business Organizational Training*
+- [Spin detection & counterframes](@/applications/communication-media/spin-detection-counterframes.md) — *Communication Media*
+- [Depression detection from text](@/applications/psychology-psychiatry/depression-detection-from-text.md) — *Psychology Psychiatry*
+
+
+## Further Reading
+
+- [Crisis Intervention Negotiation — All Applications](@/applications/crisis-intervention-negotiation/_index.md)
+- [Defense Security](@/applications/defense-security/_index.md)
+- [Psychology Psychiatry](@/applications/psychology-psychiatry/_index.md)
+- [Medical Healthcare Systems](@/applications/medical-healthcare-systems/_index.md)
+- [Prismatic Application Catalogue](@/applications/_index.md)
+
 
 ---
 

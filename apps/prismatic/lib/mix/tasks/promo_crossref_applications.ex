@@ -628,7 +628,10 @@ defmodule Mix.Tasks.Promo.CrossrefApplications do
         |> Enum.reject(&is_nil/1)
         |> Enum.join("\n")
 
-      "#{before}\n#{sections}\n\n---\n\n## Connect & Contribute#{connect_section}"
+      result = "#{before}\n#{sections}\n\n---\n\n## Connect & Contribute#{connect_section}"
+
+      # Deduplicate consecutive --- separators
+      Regex.replace(~r/(\n---\n){2,}/, result, "\n---\n")
     else
       # Append at end
       sections =

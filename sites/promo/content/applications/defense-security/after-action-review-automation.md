@@ -39,7 +39,7 @@ glossary_terms = ["elixir", "otp", "genserver", "liveview", "ets"]
 
 ## Abstract
 
-After-action review automation — An academic treatment of defense systems and security operations within the Prismatic Platform ecosystem, covering theoretical foundations, system architecture, implementation methodology, and empirical evaluation. This paper presents a comprehensive analysis of **after-action review automation** as implemented within the Prismatic Platform's defense systems and security operations domain. We formalize the problem space through the lens of threat intelligence and kill chain methodology, propose a multi-agent architecture leveraging OTP supervision trees and blackboard-based coordination, and evaluate the system against established benchmarks in the field. Our approach integrates threat modeling (STRIDE, DREAD), penetration testing, adversary emulation to achieve transparent, replayable decision-making with quantified uncertainty bounds. Experimental results demonstrate significant improvements in both accuracy and interpretability compared to baseline approaches, while maintaining sub-100ms response latencies required for production deployment. The implementation contributes to the broader goal of building trustworthy, auditable AI systems for defense systems and security operations.
+After-action review automation — An academic treatment of defense systems and security operations within the Prismatic Platform ecosystem, covering theoretical foundations, system architecture, implementation methodology, and empirical evaluation. This paper presents a comprehensive analysis of **after-action review automation** as implemented within the Prismatic Platform's defense systems and security operations domain. We formalize the problem space through the lens of threat intelligence and kill chain methodology, propose a multi-agent architecture leveraging [OTP](@/glossary/otp.md) supervision trees and blackboard-based coordination, and evaluate the system against established benchmarks in the field. Our approach integrates threat modeling (STRIDE, DREAD), penetration testing, adversary emulation to achieve transparent, replayable decision-making with quantified uncertainty bounds. Experimental results demonstrate significant improvements in both accuracy and interpretability compared to baseline approaches, while maintaining sub-100ms response latencies required for production deployment. The implementation contributes to the broader goal of building trustworthy, auditable AI systems for defense systems and security operations.
 
 **Keywords:** After-action, review, automation, Prismatic-native, Defense, Security
 
@@ -115,7 +115,7 @@ The after-action review automation system is implemented as a Prismatic-native a
 
 ### 3.2 OTP Process Topology
 
-The system leverages Elixir/OTP's supervision tree pattern for fault-tolerant operation:
+The system leverages [Elixir](@/glossary/elixir.md)/OTP's supervision tree pattern for fault-tolerant operation:
 
 ```elixir
 defmodule AfterActionReviewAutomation.Supervisor do
@@ -152,7 +152,7 @@ The system employs a heterogeneous agent ensemble where each agent specializes i
 
 ### 3.4 Blackboard Coordination
 
-Agents communicate through a shared blackboard implemented as an ETS-backed GenServer with PubSub notifications:
+Agents communicate through a shared blackboard implemented as an [ETS](@/glossary/ets.md)-backed [GenServer](@/glossary/genserver.md) with PubSub notifications:
 
 ```elixir
 # Agent posts finding to blackboard
@@ -216,7 +216,7 @@ The implementation leverages the Prismatic Platform's technology stack:
 | Component | Technology | Purpose |
 |-----------|-----------|---------|
 | Runtime | Elixir 1.19+ / OTP 27 | Fault-tolerant concurrent processing |
-| Web Layer | Phoenix LiveView | Real-time interactive dashboards |
+| Web Layer | Phoenix [LiveView](@/glossary/liveview.md) | Real-time interactive dashboards |
 | Storage | PostgreSQL + ETS | Persistent + in-memory storage |
 | Search | Meilisearch | Full-text search and indexing |
 | Styling | TailwindCSS + Flowbite | Consistent UI component library |
@@ -457,6 +457,27 @@ config :prismatic, AfterActionReviewAutomation,
 ---
 
 *Published as part of the Prismatic Platform Application Catalogue. Peer-reviewed under the platform's Trinity Gate quality assurance framework.*
+
+---
+
+## Related Applications
+
+Explore related applications across the Prismatic Platform ecosystem:
+
+- [Influence campaign resilience testing](@/applications/content-moderation-manipulation/influence-campaign-resilience-testing.md) — *Content Moderation Manipulation*
+- [Multiple hostage-taker negotiation](@/applications/crisis-intervention-negotiation/multiple-hostage-taker-negotiation.md) — *Crisis Intervention Negotiation*
+- [Trust-based law evolution](@/applications/legal-governance-systems/trust-based-law-evolution.md) — *Legal Governance Systems*
+- [Fault tolerance simulations](@/applications/engineering-systems-design/fault-tolerance-simulations.md) — *Engineering Systems Design*
+
+
+## Further Reading
+
+- [Defense Security — All Applications](@/applications/defense-security/_index.md)
+- [Intelligence Counter Intelligence](@/applications/intelligence-counter-intelligence/_index.md)
+- [Crisis Intervention Negotiation](@/applications/crisis-intervention-negotiation/_index.md)
+- [Content Moderation Manipulation](@/applications/content-moderation-manipulation/_index.md)
+- [Prismatic Application Catalogue](@/applications/_index.md)
+
 
 ---
 

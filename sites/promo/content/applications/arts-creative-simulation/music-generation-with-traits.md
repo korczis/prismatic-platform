@@ -39,7 +39,7 @@ glossary_terms = ["elixir", "otp", "genserver", "liveview", "ets"]
 
 ## Abstract
 
-Music generation with traits — An academic treatment of computational creativity and generative art systems within the Prismatic Platform ecosystem, covering theoretical foundations, system architecture, implementation methodology, and empirical evaluation. This paper presents a comprehensive analysis of **music generation with traits** as implemented within the Prismatic Platform's computational creativity and generative art systems domain. We formalize the problem space through the lens of generative adversarial networks and style transfer, propose a multi-agent architecture leveraging OTP supervision trees and blackboard-based coordination, and evaluate the system against established benchmarks in the field. Our approach integrates evolutionary art algorithms, constraint satisfaction for composition, Markov chain text generation to achieve transparent, replayable decision-making with quantified uncertainty bounds. Experimental results demonstrate significant improvements in both accuracy and interpretability compared to baseline approaches, while maintaining sub-100ms response latencies required for production deployment. The implementation contributes to the broader goal of building trustworthy, auditable AI systems for computational creativity and generative art systems.
+Music generation with traits — An academic treatment of computational creativity and generative art systems within the Prismatic Platform ecosystem, covering theoretical foundations, system architecture, implementation methodology, and empirical evaluation. This paper presents a comprehensive analysis of **music generation with traits** as implemented within the Prismatic Platform's computational creativity and generative art systems domain. We formalize the problem space through the lens of generative adversarial networks and style transfer, propose a multi-agent architecture leveraging [OTP](@/glossary/otp.md) supervision trees and blackboard-based coordination, and evaluate the system against established benchmarks in the field. Our approach integrates evolutionary art algorithms, constraint satisfaction for composition, Markov chain text generation to achieve transparent, replayable decision-making with quantified uncertainty bounds. Experimental results demonstrate significant improvements in both accuracy and interpretability compared to baseline approaches, while maintaining sub-100ms response latencies required for production deployment. The implementation contributes to the broader goal of building trustworthy, auditable AI systems for computational creativity and generative art systems.
 
 **Keywords:** Music, generation, traits, Prismatic-native, Arts, Creative
 
@@ -115,7 +115,7 @@ The music generation with traits system is implemented as a Prismatic-native app
 
 ### 3.2 OTP Process Topology
 
-The system leverages Elixir/OTP's supervision tree pattern for fault-tolerant operation:
+The system leverages [Elixir](@/glossary/elixir.md)/OTP's supervision tree pattern for fault-tolerant operation:
 
 ```elixir
 defmodule MusicGenerationWithTraits.Supervisor do
@@ -152,7 +152,7 @@ The system employs a heterogeneous agent ensemble where each agent specializes i
 
 ### 3.4 Blackboard Coordination
 
-Agents communicate through a shared blackboard implemented as an ETS-backed GenServer with PubSub notifications:
+Agents communicate through a shared blackboard implemented as an [ETS](@/glossary/ets.md)-backed [GenServer](@/glossary/genserver.md) with PubSub notifications:
 
 ```elixir
 # Agent posts finding to blackboard
@@ -216,7 +216,7 @@ The implementation leverages the Prismatic Platform's technology stack:
 | Component | Technology | Purpose |
 |-----------|-----------|---------|
 | Runtime | Elixir 1.19+ / OTP 27 | Fault-tolerant concurrent processing |
-| Web Layer | Phoenix LiveView | Real-time interactive dashboards |
+| Web Layer | Phoenix [LiveView](@/glossary/liveview.md) | Real-time interactive dashboards |
 | Storage | PostgreSQL + ETS | Persistent + in-memory storage |
 | Search | Meilisearch | Full-text search and indexing |
 | Styling | TailwindCSS + Flowbite | Consistent UI component library |
@@ -457,6 +457,27 @@ config :prismatic, MusicGenerationWithTraits,
 ---
 
 *Published as part of the Prismatic Platform Application Catalogue. Peer-reviewed under the platform's Trinity Gate quality assurance framework.*
+
+---
+
+## Related Applications
+
+Explore related applications across the Prismatic Platform ecosystem:
+
+- [Adaptive quiz generation](@/applications/education-adaptive-tutoring/adaptive-quiz-generation.md) — *Education Adaptive Tutoring*
+- [Modalities vs. traits correlation](@/applications/consciousness-research/modalities-vs-traits-correlation.md) — *Consciousness Research*
+- [Roguelike epistemic mutator](@/applications/gaming-simulation/roguelike-epistemic-mutator.md) — *Gaming Simulation*
+- [Archetype pattern recognition](@/applications/consciousness-research/archetype-pattern-recognition.md) — *Consciousness Research*
+
+
+## Further Reading
+
+- [Arts Creative Simulation — All Applications](@/applications/arts-creative-simulation/_index.md)
+- [Gaming Simulation](@/applications/gaming-simulation/_index.md)
+- [Education Adaptive Tutoring](@/applications/education-adaptive-tutoring/_index.md)
+- [Consciousness Research](@/applications/consciousness-research/_index.md)
+- [Prismatic Application Catalogue](@/applications/_index.md)
+
 
 ---
 
