@@ -137,6 +137,133 @@ defmodule AiDrift.CalibratorTest do
     end
   end
 
+  describe "float labels regression" do
+    @tag :regression
+    test "platt training accepts float labels (0.0/1.0)" do
+      # Regression: Nx.tensor(labels, type: :s32) crashed with float labels
+      # because :s32 requires integers. The fix normalizes floats to ints.
+      scores = [0.31, 0.32, 0.33, 0.34, 0.35, 2.0, 5.0, 8.0, 11.0, 14.0]
+      float_labels = [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+
+      assert {:ok, params} = Calibrator.train(scores, float_labels, :platt)
+      assert params.method == :platt
+      assert is_number(params.a)
+      assert is_number(params.b)
+    end
+
+    @tag :regression
+    test "isotonic training accepts float labels (0.0/1.0)" do
+      scores = [0.31, 0.32, 0.33, 0.34, 0.35, 2.0, 5.0, 8.0, 11.0, 14.0]
+      float_labels = [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+
+      assert {:ok, params} = Calibrator.train(scores, float_labels, :isotonic)
+      assert params.method == :isotonic
+      assert is_list(params.isotonic_points)
+    end
+
+    @tag :regression
+    test "platt training produces equivalent results for int and float labels" do
+      scores = [0.31, 0.32, 0.33, 0.34, 0.35, 2.0, 5.0, 8.0, 11.0, 14.0]
+      int_labels = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1]
+      float_labels = [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+
+      {:ok, int_params} = Calibrator.train(scores, int_labels, :platt)
+      {:ok, float_params} = Calibrator.train(scores, float_labels, :platt)
+
+      assert_in_delta int_params.a, float_params.a, 1.0e-10
+      assert_in_delta int_params.b, float_params.b, 1.0e-10
+    end
+  end
+
+  describe "golden dataset calibration" do
+    test "full pipeline calibration on golden dataset produces valid decisions" do
+      alias AiDrift.{Ensemble, GoldenDataset, Pipeline, Policy}
+
+      {:ok, golden_cases} = GoldenDataset.load()
+      {:ok, policy} = Policy.new(GoldenData.default_policy_attrs())
+
+      # Collect ensemble scores with integer labels
+      training_data =
+        Enum.map(golden_cases, fn gc ->
+          {:ok, ensemble} = Ensemble.run(gc.reference, gc.observed, [:ks, :psi])
+          label = if gc.expected_drift, do: 1, else: 0
+          %{score: ensemble.aggregate_magnitude, label: label}
+        end)
+
+      scores = Enum.map(training_data, & &1.score)
+      labels = Enum.map(training_data, & &1.label)
+
+      {:ok, cal_params} = Calibrator.train(scores, labels, :platt)
+
+      # Run full pipeline
+      decisions =
+        Enum.map(golden_cases, fn gc ->
+          {:ok, d} = Pipeline.run_fast(gc.reference, gc.observed, policy, cal_params, skip_monitoring: true)
+          {gc, d}
+        end)
+
+      tp = Enum.count(decisions, fn {gc, d} -> gc.expected_drift and d.detected end)
+      tn = Enum.count(decisions, fn {gc, d} -> not gc.expected_drift and not d.detected end)
+      fp = Enum.count(decisions, fn {gc, d} -> not gc.expected_drift and d.detected end)
+      _fn = Enum.count(decisions, fn {gc, d} -> gc.expected_drift and not d.detected end)
+
+      total = length(decisions)
+
+      # NOT always-true (the original "pinata" bug)
+      assert tn > 0, "Must have at least one true negative"
+      assert not Enum.all?(decisions, fn {_, d} -> d.detected end), "Must not be always-true"
+
+      # All decisions must be consistent
+      assert Enum.all?(decisions, fn {_, d} -> d.detected == (d.probability >= d.threshold) end)
+
+      # All gates passed
+      assert Enum.all?(decisions, fn {_, d} -> d.gates_passed end)
+
+      # Reasonable accuracy
+      accuracy = (tp + tn) / total
+      assert accuracy >= 0.8, "Accuracy #{accuracy} below 0.8"
+
+      # FPR must be low
+      fpr = if fp + tn > 0, do: fp / (fp + tn), else: 0.0
+      assert fpr <= 0.1, "FPR #{fpr} exceeds 0.1"
+    end
+
+    test "calibrated probabilities separate classes" do
+      alias AiDrift.{Ensemble, GoldenDataset}
+
+      {:ok, golden_cases} = GoldenDataset.load()
+
+      training_data =
+        Enum.map(golden_cases, fn gc ->
+          {:ok, ensemble} = Ensemble.run(gc.reference, gc.observed, [:ks, :psi])
+          label = if gc.expected_drift, do: 1, else: 0
+          %{score: ensemble.aggregate_magnitude, label: label}
+        end)
+
+      scores = Enum.map(training_data, & &1.score)
+      labels = Enum.map(training_data, & &1.label)
+
+      {:ok, cal_params} = Calibrator.train(scores, labels, :platt)
+
+      # Calibrate all scores
+      calibrated =
+        Enum.map(training_data, fn %{score: s, label: l} ->
+          {:ok, result} = Calibrator.calibrate(s, cal_params)
+          %{prob: result.probability, label: l}
+        end)
+
+      no_drift_probs = calibrated |> Enum.filter(&(&1.label == 0)) |> Enum.map(& &1.prob)
+      drift_probs = calibrated |> Enum.filter(&(&1.label == 1)) |> Enum.map(& &1.prob)
+
+      no_drift_mean = Enum.sum(no_drift_probs) / length(no_drift_probs)
+      drift_mean = Enum.sum(drift_probs) / length(drift_probs)
+
+      # Classes must be separable
+      assert drift_mean > no_drift_mean, "Drift mean #{drift_mean} not > no-drift mean #{no_drift_mean}"
+      assert drift_mean - no_drift_mean > 0.3, "Class separation too small: #{drift_mean - no_drift_mean}"
+    end
+  end
+
   describe "Params" do
     test "platt constructor" do
       params = Params.platt(1.5, -0.3)
