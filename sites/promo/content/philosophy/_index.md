@@ -80,8 +80,8 @@ This philosophical framework covers:
 - **[General Honest License (GHL)](@/philosophy/ghl-framework.md)**: Revolutionary licensing model prioritizing authorial control
 - **[Intellectual Sovereignty](@/philosophy/intellectual-sovereignty.md)**: The author's inalienable right to creative independence
 - **[Ceremonial Computing](@/philosophy/ceremonial-computing.md)**: Software interaction as conscious ritual rather than casual consumption
-- **Epistemic Integrity**: Preservation of meaning and intent across time and context
-- **Boundary Ethics**: The moral imperative of technical and conceptual boundaries
+- **[Epistemic Integrity](@/philosophy/epistemic-integrity.md)**: Preservation of meaning and intent across time and context
+- **[Boundary Ethics](@/philosophy/boundary-ethics.md)**: The moral imperative of technical and conceptual boundaries
 
 ## Core Philosophical Principles
 

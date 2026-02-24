@@ -11,6 +11,8 @@ section_icon = "academic-cap"
 total_courses = 15
 learning_tracks = 3
 total_duration = "40+ hours"
+interactive_livebooks = 100
+livebook_domains = 10
 hands_on_ratio = "60%"
 certification_available = true
 prerequisites_enforced = true
@@ -265,6 +267,44 @@ Each track defines clear prerequisites that learners should satisfy before begin
 **Advanced Track Prerequisites**: Completion of the intermediate track or equivalent demonstrated knowledge. Ability to design multi-agent systems. Understanding of the NABLA Infinity axioms. Familiarity with at least two storage backends. Experience with LiveView or equivalent real-time web framework.
 
 The Academy provides a self-assessment tool that evaluates a learner's current skill level and recommends the appropriate starting point. Learners who believe they can skip a track can take the track's final assessment; a passing score grants credit and advancement.
+
+## Interactive Livebook Ecosystem
+
+The Academy is complemented by a **100-notebook interactive Livebook ecosystem** spanning all platform domains. These computational notebooks provide hands-on practice with real-time visualization, live BEAM VM introspection, and distributed node connectivity.
+
+### Livebook Learning Paths by Domain
+
+| Domain | Livebooks | Key Topics | Difficulty Range |
+|--------|-----------|------------|-----------------|
+| **OSINT & Intelligence** | 10 | Command Center, Social Media, Domain Intel, Financial Intel, Threat Feeds, Geolocation, Dark Web, Email Intel, Sanctions, Real-time Monitoring | Intermediate → Expert |
+| **Storage & Data** | 10 | Adapter Benchmarks, Multi-Query Studio, ETS Deep Dive, PostgreSQL Analytics, Meilisearch, KuzuDB Graph, Migration, Caching, Pipeline Monitor, Backup/Recovery | Beginner → Expert |
+| **AI & Agents** | 10 | Orchestration Center, Behavior Analysis, Color Team Ops, LLM Integration, NABLA Epistemic, Evolution Tracker, Supervision Trees, Prompt Engineering, AIAD Registry, Communication Monitor | Intermediate → Expert |
+| **Academy & Learning** | 10 | Learning Path Designer, Topic Registry, Quiz Builder, Progress Tracker, GRACE Framework, Knowledge Graph, Skill Assessment, Interconnection Mapper, Certification, Collaborative Notebook | Beginner → Expert |
+| **Quality & Testing** | 10 | Quality Gates Dashboard, Coverage Analyzer, Property-Based Testing, Credo Studio, Dialyzer Explorer, Regression Runner, Forbidden Patterns, Benchmarks, Mutation Testing, Quality DNA | Intermediate → Expert |
+| **Performance & Monitoring** | 10 | Telemetry Dashboard, Page Load Profiler, Process Inspector, Memory Profiler, Scheduler Utilization, DB Query Analyzer, HTTP Traffic, ETS Inspector, Distributed Nodes, Alerting Rules | Intermediate → Expert |
+| **Security & Compliance** | 10 | Security Audit, Vulnerability Scanner, OWASP Compliance, Auth Tester, Encryption Analyzer, RBAC Editor, NIS2 Dashboard, GDPR Mapper, Pentest Planner, Incident Responder | Intermediate → Expert |
+| **API & Integration** | 10 | Gateway Explorer, OpenAPI Builder, REST Tester, Webhooks, GraphQL Playground, Rate Limiter, Versioning, MCP Browser, Performance Profiler, Integration Health | Intermediate → Expert |
+| **Data Analysis** | 10 | Statistical Studio, Visualization Builder, CSV/JSON Transformer, Time Series, Anomaly Detection, Correlation Explorer, Report Generator, Pivot Tables, ML Evaluator, Data Quality | Beginner → Expert |
+| **Platform Administration** | 10 | System Health, User Management, Configuration, Deployment Pipeline, Log Analyzer, Database Admin, Release Manager, Environment Comparator, Audit Logs, Platform Diagnostics | Intermediate → Expert |
+
+### Livebook-Academy Integration
+
+Every livebook connects to the platform via distributed Erlang (`Node.connect/1`), enabling real-time introspection of running systems. Features include:
+
+- **Interactive Kino Widgets**: Dropdowns, sliders, buttons, text inputs for parameter configuration
+- **Real-time VegaLite Charts**: Live-updating visualizations with push-based data streaming
+- **BEAM VM Introspection**: Direct access to `:erlang.memory/0`, `Process.list/0`, `:ets.all/0`
+- **Cross-Domain References**: Each livebook links to related [Glossary](@/glossary/_index.md) terms, [Lab](@/lab/_index.md) experiments, and Academy courses
+- **Platform Connectivity**: `Node.connect(:"prismatic@127.0.0.1")` for live distributed operation
+
+### Recommended Livebook Sequences
+
+**For Beginners**: Start with Storage & Data → Platform Administration → Data Analysis
+**For Security Focus**: Security & Compliance → OSINT & Intelligence → AI & Agents (Color Team)
+**For Developers**: API & Integration → Quality & Testing → Performance & Monitoring
+**For Data Scientists**: Data Analysis → OSINT & Intelligence → Academy & Learning
+
+All livebooks are located in `livebooks/domains/` within the platform repository.
 
 ## Lab Integration
 
