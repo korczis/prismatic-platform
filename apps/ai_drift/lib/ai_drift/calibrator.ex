@@ -416,14 +416,16 @@ defmodule AiDrift.Calibrator do
           cost_model_engine ->
             case CostModelEngine.evaluate_decision(cost_model_engine, %{probability: probability, threshold: threshold}) do
               {:ok, evaluation} ->
+                actual_threshold = if is_map(threshold), do: threshold.final_threshold, else: threshold
                 %{
                   score: score,
                   probability: probability,
                   decision: decision,
-                  confidence: abs(probability - threshold),
-                  threshold_used: threshold,
-                  expected_cost: evaluation.expected_cost,
-                  regulatory_compliant: evaluation.regulatory_compliant,
+                  confidence: abs(probability - actual_threshold),
+                  threshold_used: actual_threshold,
+                  threshold_derivation: if(is_map(threshold), do: threshold, else: nil),
+                  expected_cost: evaluation.cost_assessment.expected_cost,
+                  regulatory_compliant: length(evaluation.regulatory_notes) == 0,
                   timestamp: DateTime.utc_now()
                 }
               {:error, _} ->

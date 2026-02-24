@@ -298,15 +298,31 @@ defmodule AiDrift.CalibratorTest do
 
     test "creates enterprise calibrator with cost model engine" do
       {:ok, cost_model} = CostModelEngine.create(%{
-        business_impact: %{cost_fn: 1000, cost_fp: 100},
-        regulatory_framework: :sox
+        framework: :sox,
+        business_impact: %{
+          false_negative: %{
+            financial_loss: 1000,
+            regulatory_fine: 0,
+            reputation_damage: 0
+          },
+          false_positive: %{
+            operational_cost: 100,
+            investigation_cost: 0,
+            resource_allocation: 0
+          }
+        },
+        confidence_requirements: %{
+          minimum_threshold: 0.95,
+          uncertainty_tolerance: 0.01,
+          confidence_level: 0.999
+        }
       })
 
       config = %{method: :platt, cost_model_engine: cost_model}
 
       assert {:ok, calibrator} = Calibrator.create_enterprise(config)
       assert calibrator.method == :platt
-      assert calibrator.cost_model_engine.business_impact.cost_fn == 1000
+      assert calibrator.cost_model_engine.cost_model.cost_fn == 1000.0
       assert calibrator.cost_model_engine.regulatory_constraints.framework == :sox
     end
 
@@ -390,8 +406,24 @@ defmodule AiDrift.CalibratorTest do
 
     test "records audit trail when cost model present" do
       {:ok, cost_model} = CostModelEngine.create(%{
-        business_impact: %{cost_fn: 1000, cost_fp: 100},
-        regulatory_framework: :sox
+        framework: :sox,
+        business_impact: %{
+          false_negative: %{
+            financial_loss: 1000,
+            regulatory_fine: 0,
+            reputation_damage: 0
+          },
+          false_positive: %{
+            operational_cost: 100,
+            investigation_cost: 0,
+            resource_allocation: 0
+          }
+        },
+        confidence_requirements: %{
+          minimum_threshold: 0.95,
+          uncertainty_tolerance: 0.01,
+          confidence_level: 0.999
+        }
       })
 
       config = %{method: :platt, cost_model_engine: cost_model}
@@ -409,8 +441,24 @@ defmodule AiDrift.CalibratorTest do
   describe "Enterprise API: make_enterprise_decisions/3" do
     setup do
       {:ok, cost_model} = CostModelEngine.create(%{
-        business_impact: %{cost_fn: 1000, cost_fp: 100},
-        regulatory_framework: :sox
+        framework: :sox,
+        business_impact: %{
+          false_negative: %{
+            financial_loss: 1000,
+            regulatory_fine: 0,
+            reputation_damage: 0
+          },
+          false_positive: %{
+            operational_cost: 100,
+            investigation_cost: 0,
+            resource_allocation: 0
+          }
+        },
+        confidence_requirements: %{
+          minimum_threshold: 0.95,
+          uncertainty_tolerance: 0.01,
+          confidence_level: 0.999
+        }
       })
 
       config = %{method: :platt, cost_model_engine: cost_model}
@@ -568,8 +616,24 @@ defmodule AiDrift.CalibratorTest do
   describe "Enterprise API: Regulatory Compliance Integration" do
     test "sox regulatory framework affects decision thresholds" do
       {:ok, sox_cost_model} = CostModelEngine.create(%{
-        business_impact: %{cost_fn: 1000, cost_fp: 100},
-        regulatory_framework: :sox
+        framework: :sox,
+        business_impact: %{
+          false_negative: %{
+            financial_loss: 1000,
+            regulatory_fine: 0,
+            reputation_damage: 0
+          },
+          false_positive: %{
+            operational_cost: 100,
+            investigation_cost: 0,
+            resource_allocation: 0
+          }
+        },
+        confidence_requirements: %{
+          minimum_threshold: 0.95,
+          uncertainty_tolerance: 0.01,
+          confidence_level: 0.999
+        }
       })
 
       config = %{method: :platt, cost_model_engine: sox_cost_model}
@@ -591,8 +655,24 @@ defmodule AiDrift.CalibratorTest do
 
     test "gdpr regulatory framework affects decision thresholds" do
       {:ok, gdpr_cost_model} = CostModelEngine.create(%{
-        business_impact: %{cost_fn: 1000, cost_fp: 100},
-        regulatory_framework: :gdpr
+        framework: :gdpr,
+        business_impact: %{
+          false_negative: %{
+            financial_loss: 1000,
+            regulatory_fine: 0,
+            reputation_damage: 0
+          },
+          false_positive: %{
+            operational_cost: 100,
+            investigation_cost: 0,
+            resource_allocation: 0
+          }
+        },
+        confidence_requirements: %{
+          minimum_threshold: 0.99,
+          uncertainty_tolerance: 0.01,
+          confidence_level: 0.999
+        }
       })
 
       config = %{method: :platt, cost_model_engine: gdpr_cost_model}

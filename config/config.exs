@@ -42,6 +42,9 @@ import_config "hawkeye_circuit_breakers.exs"
 # Import MCP coordination configuration
 # import_config "mcp_coordination.exs"  # TEMPORARILY DISABLED - causing recursive import
 
+# Import performance optimizations
+import_config "performance_optimizations.exs"
+
 # Configure ErrorTracker for production error monitoring
 config :error_tracker,
   repo: Prismatic.Repo,
