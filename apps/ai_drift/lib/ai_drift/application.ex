@@ -12,7 +12,9 @@ defmodule AiDrift.Application do
   @impl true
   @spec start(Application.start_type(), term()) :: {:ok, pid()} | {:error, term()}
   def start(_type, _args) do
-    children = []
+    children = [
+      AiDrift.Repo
+    ]
 
     opts = [strategy: :one_for_one, name: AiDrift.Supervisor]
     Supervisor.start_link(children, opts)

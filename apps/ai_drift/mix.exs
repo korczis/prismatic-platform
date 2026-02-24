@@ -33,6 +33,8 @@ defmodule AiDrift.MixProject do
     [
       {:prismatic_algorithms, in_umbrella: true},
       {:app_ai_evo_monitor, in_umbrella: true},
+      {:ecto_sql, "~> 3.11"},
+      {:postgrex, "~> 0.17"},
       {:jason, "~> 1.4"},
       {:stream_data, "~> 1.1", only: [:test, :dev]}
     ]

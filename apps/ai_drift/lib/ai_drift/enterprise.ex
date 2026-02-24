@@ -569,9 +569,8 @@ defmodule AiDrift.Enterprise do
   end
 
   defp generate_compliance_recommendations(checks) do
-    Enum.filter_map(checks,
-      fn {_check, result} -> result.status != :pass end,
-      fn {check, result} -> "#{check}: #{result.message}" end
-    )
+    checks
+    |> Enum.filter(fn {_check, result} -> result.status != :pass end)
+    |> Enum.map(fn {check, result} -> "#{check}: #{result.message}" end)
   end
 end
