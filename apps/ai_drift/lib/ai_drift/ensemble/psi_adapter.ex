@@ -3,19 +3,16 @@ defmodule AiDrift.Ensemble.PsiAdapter do
   Adapter wrapping `PrismaticAlgorithms.Drift.psi/3` for Population Stability Index.
 
   Computes PSI between reference and observed distributions via Nx tensors,
-  then converts the result to the standard `raw_score` format.
+  returning the raw PSI statistic without any detection threshold.
 
-  PSI interpretation:
-  - < 0.1  — no significant drift
-  - 0.1–0.2 — moderate drift
-  - > 0.2  — significant drift
+  The raw PSI magnitude flows to the calibration layer (L2), which maps it
+  to a calibrated P(drift). No magic thresholds here — interpretation is
+  deferred to the cost model in L4.
   """
 
   @behaviour AiDrift.Ensemble.TestAdapter
 
   alias PrismaticAlgorithms.Drift
-
-  @psi_significant_threshold 0.1
 
   @impl true
   @spec test_id() :: :psi
@@ -35,16 +32,7 @@ defmodule AiDrift.Ensemble.PsiAdapter do
 
     case Drift.psi(ref_tensor, obs_tensor) do
       {:ok, %{psi: psi_value}} ->
-        detected = psi_value >= @psi_significant_threshold
-        confidence = min(psi_value / 0.2, 1.0)
-
-        {:ok,
-         %{
-           test: :psi,
-           detected: detected,
-           magnitude: psi_value,
-           confidence: confidence
-         }}
+        {:ok, %{test: :psi, magnitude: psi_value}}
 
       {:error, reason} ->
         {:error, "PSI computation failed: #{reason}"}

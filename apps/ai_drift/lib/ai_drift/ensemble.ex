@@ -2,15 +2,15 @@ defmodule AiDrift.Ensemble do
   @moduledoc """
   Layer 1: Ensemble drift detection orchestrator.
 
-  Runs multiple statistical drift tests in parallel and aggregates their
-  raw scores into a unified ensemble result. Each test is executed via
-  its adapter implementing `AiDrift.Ensemble.TestAdapter`.
+  Runs multiple statistical drift tests and aggregates their raw magnitudes.
+  No detection decision is made here — L1 only measures. The aggregate
+  magnitude flows to L2 (calibration) which maps it to P(drift).
 
   ## Aggregation Strategy
 
-  The aggregate confidence is the weighted mean of individual test confidences,
-  where weights are determined by each test's detection status (detected tests
-  contribute full weight, undetected tests contribute reduced weight).
+  Simple mean of raw magnitudes. No biased weighting, no premature
+  detection booleans. The calibration layer handles the mapping from
+  raw statistics to calibrated probabilities.
   """
 
   alias AiDrift.Ensemble.{KsAdapter, PsiAdapter}
@@ -23,16 +23,7 @@ defmodule AiDrift.Ensemble do
   @doc """
   Run the ensemble of statistical tests.
 
-  ## Parameters
-
-  - `reference` — Baseline distribution
-  - `observed` — Current distribution
-  - `test_ids` — List of test identifiers to run (e.g., `[:ks, :psi]`)
-  - `opts` — Options passed through to adapters
-
-  ## Returns
-
-  `{:ok, ensemble_result}` with aggregated scores, or `{:error, reason}`.
+  Returns raw magnitudes from each test and their mean. No detection decisions.
   """
   @spec run([number()], [number()], [AiDrift.Types.test_id()], keyword()) ::
           {:ok, AiDrift.Types.ensemble_result()} | {:error, String.t()}
@@ -52,12 +43,7 @@ defmodule AiDrift.Ensemble do
         scores = Enum.map(results, fn {:ok, score} -> score end)
         aggregate = compute_aggregate(scores)
 
-        {:ok,
-         %{
-           scores: scores,
-           aggregate_confidence: aggregate,
-           any_detected: Enum.any?(scores, & &1.detected)
-         }}
+        {:ok, %{scores: scores, aggregate_magnitude: aggregate}}
     end
   end
 
@@ -80,12 +66,7 @@ defmodule AiDrift.Ensemble do
   defp compute_aggregate([]), do: 0.0
 
   defp compute_aggregate(scores) do
-    {weighted_sum, weight_total} =
-      Enum.reduce(scores, {0.0, 0.0}, fn score, {sum, total} ->
-        weight = if score.detected, do: 1.0, else: 0.5
-        {sum + score.confidence * weight, total + weight}
-      end)
-
-    if weight_total > 0, do: weighted_sum / weight_total, else: 0.0
+    magnitudes = Enum.map(scores, & &1.magnitude)
+    Enum.sum(magnitudes) / length(magnitudes)
   end
 end

@@ -12,7 +12,7 @@ defmodule AiDrift.InvariantGates do
   2. **Probability Bounds** — `probability` in [0, 1]
   3. **Threshold Bounds** — `threshold` in (0, 1)
   4. **Always-True Guard** — batch guard: if N >= 50 and all detected, FAIL
-  5. **Evidence Consistency** — ensemble must have at least one score
+  5. **Evidence Consistency** — ensemble scores must have numeric magnitudes
   6. **Type Correctness** — all fields are correct types
   """
 
@@ -160,10 +160,20 @@ defmodule AiDrift.InvariantGates do
   defp evidence_consistency(%Decision{ensemble: nil}), do: :pass
 
   defp evidence_consistency(%Decision{ensemble: ensemble}) do
-    if is_map(ensemble) and is_list(Map.get(ensemble, :scores, [])) do
-      :pass
-    else
-      {:fail, "evidence consistency: ensemble must contain a scores list"}
+    scores = Map.get(ensemble, :scores, [])
+
+    cond do
+      not is_map(ensemble) ->
+        {:fail, "evidence consistency: ensemble must be a map"}
+
+      not is_list(scores) ->
+        {:fail, "evidence consistency: ensemble must contain a scores list"}
+
+      scores != [] and not Enum.all?(scores, &(is_map(&1) and is_number(Map.get(&1, :magnitude)))) ->
+        {:fail, "evidence consistency: each score must have a numeric magnitude"}
+
+      true ->
+        :pass
     end
   end
 end

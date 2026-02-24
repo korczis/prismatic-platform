@@ -5,7 +5,7 @@ defmodule AiDrift.Pipeline do
   Composes the layers:
 
   ```
-  L1: Detection   → raw ensemble scores (KS, PSI, etc.)
+  L1: Detection   → raw ensemble magnitudes (KS, PSI) — no detection decision
   L2: Calibration → Platt/isotonic → P(drift) ∈ [0,1]
   L3: Uncertainty → bootstrap CI + threshold stability
   L4: Policy      → cost(FP)/cost(FN) → derived threshold
@@ -102,18 +102,18 @@ defmodule AiDrift.Pipeline do
   @spec layer2_calibration(AiDrift.Types.ensemble_result(), Params.t()) ::
           {:ok, AiDrift.Types.calibrated_result()} | {:error, String.t()}
   defp layer2_calibration(ensemble_result, cal_params) do
-    Calibrator.calibrate(ensemble_result.aggregate_confidence, cal_params)
+    Calibrator.calibrate(ensemble_result.aggregate_magnitude, cal_params)
   end
 
   @spec layer3_uncertainty(AiDrift.Types.calibrated_result(), Policy.t(), AiDrift.Types.ensemble_result(), keyword()) ::
           {:ok, AiDrift.Types.uncertainty_result()} | {:error, String.t()}
   defp layer3_uncertainty(calibrated, policy, ensemble_result, opts) do
-    raw_scores = Enum.map(ensemble_result.scores, & &1.confidence)
+    raw_magnitudes = Enum.map(ensemble_result.scores, & &1.magnitude)
 
     Uncertainty.quantify(
       calibrated.probability,
       policy.derived_threshold,
-      raw_scores,
+      raw_magnitudes,
       opts
     )
   end

@@ -9,7 +9,7 @@ defmodule AiDrift do
   ## Architecture
 
   ```
-  L1: Detection   → raw ensemble scores (KS, PSI)
+  L1: Detection   → raw ensemble magnitudes (KS, PSI) — no detection decision
   L2: Calibration → Platt/isotonic → P(drift) ∈ [0,1]
   L3: Uncertainty → bootstrap CI + threshold stability
   L4: Policy      → cost(FP)/cost(FN) → derived threshold

@@ -12,8 +12,7 @@ defmodule AiDrift.EnsembleTest do
       assert {:ok, result} = Ensemble.run(ref, obs, [:ks, :psi])
       assert is_list(result.scores)
       assert length(result.scores) == 2
-      assert is_float(result.aggregate_confidence)
-      assert is_boolean(result.any_detected)
+      assert is_float(result.aggregate_magnitude)
     end
 
     test "produces low confidence for identical distributions" do
@@ -32,9 +31,7 @@ defmodule AiDrift.EnsembleTest do
       [score] = result.scores
 
       assert is_atom(score.test)
-      assert is_boolean(score.detected)
       assert is_float(score.magnitude)
-      assert is_float(score.confidence)
     end
 
     test "rejects empty test list" do

@@ -18,19 +18,16 @@ defmodule AiDrift.Types do
   @typedoc "Statistical test identifier for the ensemble layer."
   @type test_id :: :ks | :psi | :adwin | :page_hinkley
 
-  @typedoc "Raw score from a single statistical test."
+  @typedoc "Raw score from a single statistical test. No detection decision — just the raw statistic."
   @type raw_score :: %{
           test: test_id(),
-          detected: boolean(),
-          magnitude: float(),
-          confidence: float()
+          magnitude: float()
         }
 
-  @typedoc "Ensemble result aggregating multiple test scores."
+  @typedoc "Ensemble result aggregating multiple test scores. No detection decision at this layer."
   @type ensemble_result :: %{
           scores: [raw_score()],
-          aggregate_confidence: float(),
-          any_detected: boolean()
+          aggregate_magnitude: float()
         }
 
   @typedoc "Calibrated probability output from Layer 2."

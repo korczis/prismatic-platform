@@ -3,22 +3,15 @@ defmodule AiDrift.Ensemble.TestAdapter do
   Behaviour for statistical drift test adapters.
 
   Each adapter wraps a single drift detection algorithm (KS, PSI, ADWIN, etc.)
-  and returns a standardized raw score. Adapters are stateless — all state
-  is passed in via the observation data and options.
+  and returns a raw magnitude — no detection decision. Detection is deferred
+  to the calibration and policy layers. Adapters are stateless.
   """
 
   @doc """
   Run the statistical test on the given observations.
 
-  ## Parameters
-
-  - `reference` — Reference (baseline) distribution as a list of numbers
-  - `observed` — Observed (current) distribution as a list of numbers
-  - `opts` — Adapter-specific options
-
-  ## Returns
-
-  `{:ok, raw_score}` or `{:error, reason}`
+  Returns `{:ok, %{test: atom, magnitude: float}}` — the raw test statistic.
+  No threshold comparisons, no detected booleans. Just the measurement.
   """
   @callback run(reference :: [number()], observed :: [number()], opts :: keyword()) ::
               {:ok, AiDrift.Types.raw_score()} | {:error, String.t()}

@@ -2,13 +2,15 @@ defmodule AiDrift.Ensemble.KsAdapter do
   @moduledoc """
   Adapter wrapping `AppAiEvoMonitor.DriftDetector.detect/2` with `:kswin` method.
 
-  Delegates to the KSWIN (Kolmogorov-Smirnov Windowed) test and normalizes
-  the output to the standard `raw_score` format.
+  Returns the raw KS magnitude without any detection decision. The detection
+  decision is deferred to the calibration (L2) and policy (L4) layers.
   """
 
   @behaviour AiDrift.Ensemble.TestAdapter
 
   alias AppAiEvoMonitor.DriftDetector
+
+  @min_observations 10
 
   @impl true
   @spec test_id() :: :ks
@@ -19,20 +21,13 @@ defmodule AiDrift.Ensemble.KsAdapter do
           {:ok, AiDrift.Types.raw_score()} | {:error, String.t()}
   def run(reference, observed, _opts \\ []) when is_list(reference) and is_list(observed) do
     combined = reference ++ observed
-    min_required = 10
 
-    if length(combined) < min_required do
-      {:error, "KS test requires at least #{min_required} observations, got #{length(combined)}"}
+    if length(combined) < @min_observations do
+      {:error, "KS test requires at least #{@min_observations} observations, got #{length(combined)}"}
     else
       result = DriftDetector.detect(combined, method: :kswin)
 
-      {:ok,
-       %{
-         test: :ks,
-         detected: result.detected,
-         magnitude: result.magnitude / 1.0,
-         confidence: result.confidence / 1.0
-       }}
+      {:ok, %{test: :ks, magnitude: result.magnitude / 1.0}}
     end
   end
 end
