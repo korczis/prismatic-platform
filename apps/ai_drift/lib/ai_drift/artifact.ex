@@ -12,6 +12,7 @@ defmodule AiDrift.Artifact do
   defstruct [
     :commit_sha,
     :config_hash,
+    :dataset_hash,
     :policy_version,
     :timestamp
   ]
@@ -19,6 +20,7 @@ defmodule AiDrift.Artifact do
   @type t :: %__MODULE__{
           commit_sha: String.t() | nil,
           config_hash: String.t() | nil,
+          dataset_hash: String.t() | nil,
           policy_version: String.t(),
           timestamp: DateTime.t()
         }
@@ -41,14 +43,32 @@ defmodule AiDrift.Artifact do
   def stamp(%AiDrift.Policy{} = policy, opts \\ []) do
     commit_sha = Keyword.get(opts, :commit_sha, detect_commit_sha())
     config_hash = Keyword.get(opts, :config_hash, compute_config_hash(policy))
+    dataset_hash = Keyword.get(opts, :dataset_hash)
 
     {:ok,
      %__MODULE__{
        commit_sha: commit_sha,
        config_hash: config_hash,
+       dataset_hash: dataset_hash,
        policy_version: policy.version,
        timestamp: DateTime.utc_now()
      }}
+  end
+
+  @doc """
+  Compute a SHA-256 hash of observation data for dataset provenance.
+
+  Accepts a list of numbers (reference or observed distributions) and returns
+  a truncated hex-encoded hash suitable for inclusion in artifact metadata.
+  """
+  @spec hash_observations([number()]) :: String.t()
+  def hash_observations(observations) when is_list(observations) do
+    observations
+    |> Enum.map(&to_string/1)
+    |> Enum.join(",")
+    |> then(&:crypto.hash(:sha256, &1))
+    |> Base.encode16(case: :lower)
+    |> binary_part(0, 16)
   end
 
   @doc """
@@ -59,6 +79,7 @@ defmodule AiDrift.Artifact do
     %{
       commit_sha: a.commit_sha,
       config_hash: a.config_hash,
+      dataset_hash: a.dataset_hash,
       policy_version: a.policy_version,
       timestamp: DateTime.to_iso8601(a.timestamp)
     }
@@ -66,7 +87,7 @@ defmodule AiDrift.Artifact do
 
   @spec detect_commit_sha() :: String.t() | nil
   defp detect_commit_sha do
-    case System.cmd("git", ["rev-parse", "--short", "HEAD"], stderr_to_stdout: true) do
+    case System.cmd("git", ["rev-parse", "HEAD"], stderr_to_stdout: true) do
       {sha, 0} -> String.trim(sha)
       _ -> nil
     end

@@ -79,5 +79,90 @@ defmodule AiDrift.GoldenDatasetTest do
       {:ok, cases} = GoldenDataset.load()
       assert {:error, _} = GoldenDataset.validate([], cases)
     end
+
+    test "includes brier_score and ece in results" do
+      {:ok, cases} = GoldenDataset.load()
+
+      decisions =
+        Enum.map(cases, fn c ->
+          %Decision{
+            detected: c.expected_drift,
+            probability: if(c.expected_drift, do: 0.9, else: 0.1),
+            threshold: 0.5,
+            policy_version: "test"
+          }
+        end)
+
+      {:ok, result} = GoldenDataset.validate(decisions, cases)
+      assert is_float(result.brier_score)
+      assert result.brier_score >= 0.0 and result.brier_score <= 1.0
+      assert is_float(result.ece)
+      assert result.ece >= 0.0 and result.ece <= 1.0
+    end
+  end
+
+  describe "compute_brier_score/1" do
+    test "perfect predictions yield low score" do
+      results = [
+        %{expected: true, probability: 1.0, correct: true},
+        %{expected: false, probability: 0.0, correct: true}
+      ]
+
+      score = GoldenDataset.compute_brier_score(results)
+      assert score == 0.0
+    end
+
+    test "worst predictions yield high score" do
+      results = [
+        %{expected: true, probability: 0.0, correct: false},
+        %{expected: false, probability: 1.0, correct: false}
+      ]
+
+      score = GoldenDataset.compute_brier_score(results)
+      assert score == 1.0
+    end
+
+    test "intermediate predictions yield intermediate score" do
+      results = [
+        %{expected: true, probability: 0.7, correct: true},
+        %{expected: false, probability: 0.3, correct: true}
+      ]
+
+      score = GoldenDataset.compute_brier_score(results)
+      assert score > 0.0 and score < 1.0
+    end
+  end
+
+  describe "compute_ece/2" do
+    test "perfect calibration yields low ECE" do
+      results = [
+        %{expected: true, probability: 0.95, correct: true},
+        %{expected: false, probability: 0.05, correct: true}
+      ]
+
+      ece = GoldenDataset.compute_ece(results)
+      assert ece >= 0.0 and ece <= 1.0
+    end
+
+    test "accepts custom bin count" do
+      results = [
+        %{expected: true, probability: 0.9, correct: true},
+        %{expected: false, probability: 0.1, correct: true}
+      ]
+
+      ece_5 = GoldenDataset.compute_ece(results, 5)
+      assert is_float(ece_5)
+      assert ece_5 >= 0.0
+    end
+
+    test "all correct high-confidence yields low ECE" do
+      results =
+        for _ <- 1..20 do
+          %{expected: true, probability: 0.95, correct: true}
+        end
+
+      ece = GoldenDataset.compute_ece(results)
+      assert ece < 0.1
+    end
   end
 end

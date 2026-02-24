@@ -63,6 +63,7 @@ defmodule AiDrift.GoldenDataset do
             id: golden.id,
             expected: golden.expected_drift,
             actual: decision.detected,
+            probability: decision.probability,
             correct: decision.detected == golden.expected_drift
           }
         end)
@@ -73,15 +74,75 @@ defmodule AiDrift.GoldenDataset do
 
       has_true_negatives = Enum.any?(results, fn r -> not r.expected and not r.actual end)
 
+      # Calibration quality metrics
+      brier_score = compute_brier_score(results)
+      ece = compute_ece(results)
+
       {:ok,
        %{
          accuracy: accuracy,
          total: length(results),
          correct: correct_count,
          errors: errors,
-         has_true_negatives: has_true_negatives
+         has_true_negatives: has_true_negatives,
+         brier_score: brier_score,
+         ece: ece
        }}
     end
+  end
+
+  @doc """
+  Compute Brier score: mean squared error between predicted probability and binary outcome.
+
+  Lower is better. Range [0, 1]. A perfect calibrated model on balanced data scores ~0.25.
+  """
+  @spec compute_brier_score([map()]) :: float()
+  def compute_brier_score(results) when is_list(results) and length(results) > 0 do
+    sum =
+      Enum.reduce(results, 0.0, fn r, acc ->
+        label = if r.expected, do: 1.0, else: 0.0
+        prob = r.probability || 0.0
+        acc + (prob - label) * (prob - label)
+      end)
+
+    sum / length(results)
+  end
+
+  @doc """
+  Compute Expected Calibration Error (ECE) with equal-width binning.
+
+  Measures how well predicted probabilities match actual frequencies.
+  Lower is better. Range [0, 1]. Enterprise target: ECE < 0.10.
+  """
+  @spec compute_ece([map()], pos_integer()) :: float()
+  def compute_ece(results, n_bins \\ 10)
+      when is_list(results) and length(results) > 0 do
+    n = length(results)
+
+    # Bin results by predicted probability
+    bins =
+      Enum.group_by(results, fn r ->
+        prob = r.probability || 0.0
+        bin = trunc(prob * n_bins)
+        min(bin, n_bins - 1)
+      end)
+
+    # ECE = sum over bins of (bin_size / n) * |avg_confidence - avg_accuracy|
+    Enum.reduce(0..(n_bins - 1), 0.0, fn bin_idx, acc ->
+      case Map.get(bins, bin_idx) do
+        nil ->
+          acc
+
+        bin_results ->
+          bin_size = length(bin_results)
+          avg_confidence = Enum.sum(Enum.map(bin_results, &(&1.probability || 0.0))) / bin_size
+
+          avg_accuracy =
+            Enum.count(bin_results, & &1.correct) / bin_size
+
+          acc + bin_size / n * abs(avg_confidence - avg_accuracy)
+      end
+    end)
   end
 
   @spec generate_golden_cases() :: [golden_case()]
