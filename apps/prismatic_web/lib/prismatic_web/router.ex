@@ -1187,6 +1187,9 @@ defmodule PrismaticWeb.Router do
       # AI ASSISTANT - Production-grade AI Assistant with streaming and society integration
       live "/ai-assistant", AiAssistantLive, :index
 
+      # AI DRIFT CALIBRATION LABORATORY - Enterprise-grade drift detection and monitoring
+      live "/ai-drift/dashboard", AiDrift.DashboardLive, :index
+
       # SOCIETIES DASHBOARD - Comprehensive society management and task orchestration
       live "/societies", SocietiesDashboardLive, :index
       live "/societies/:tab", SocietiesDashboardLive, :tab

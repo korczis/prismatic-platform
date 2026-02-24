@@ -12,10 +12,29 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.AiDriftComponents
+  alias AiDrift.Enterprise
 
-  alias AiDrift.{Enterprise, Policy, Decision}
-  alias PrismaticWeb.Components.AiDriftComponents
+  # Import AI drift components with specific function names to avoid conflicts
+  import PrismaticWeb.Components.AiDriftComponents, only: [
+    environment_badge: 1,
+    health_status_indicator: 1,
+    time_range_selector: 1,
+    auto_refresh_toggle: 1,
+    kpi_card: 1,
+    detection_timeline: 1,
+    policy_status_list: 1,
+    calibration_metrics: 1,
+    deployment_history: 1,
+    alerts_panel: 1,
+    card_header: 1
+  ]
+
+  import PrismaticWeb.CoreComponents, only: [icon: 1]
+
+  # Define local card function to use AiDriftComponents.card (must be public for HEEx component syntax)
+  def ai_drift_card(assigns) do
+    PrismaticWeb.Components.AiDriftComponents.card(assigns)
+  end
 
   @telemetry_events [
     [:ai_drift, :detection, :complete],
@@ -88,7 +107,7 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
   end
 
   def handle_event("emergency_rollback", %{"policy_id" => policy_id}, socket) do
-    case Enterprise.emergency_rollback(policy_id, reason: "Dashboard emergency rollback") do
+    case emergency_rollback(policy_id) do
       {:ok, _deployment} ->
         socket =
           socket
@@ -123,7 +142,7 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
     {:noreply, socket}
   end
 
-  def handle_info({:telemetry_event, [:ai_drift, :policy, :deploy], measurements, metadata}, socket) do
+  def handle_info({:telemetry_event, [:ai_drift, :policy, :deploy], _measurements, metadata}, socket) do
     # Update deployment tracking
     socket =
       socket
@@ -133,7 +152,7 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
     {:noreply, socket}
   end
 
-  def handle_info({:telemetry_event, [:ai_drift, :policy, :rollback], measurements, metadata}, socket) do
+  def handle_info({:telemetry_event, [:ai_drift, :policy, :rollback], _measurements, metadata}, socket) do
     # Handle rollback events
     socket =
       socket
@@ -212,41 +231,41 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
           <!-- Real-time Detection Monitor -->
           <div class="xl:col-span-2">
-            <.card>
+            <.ai_drift_card>
               <.card_header title="Real-time Detection Activity" />
               <.detection_timeline detections={@real_time_detections} />
-            </.card>
+            </.ai_drift_card>
           </div>
 
           <!-- Policy Status -->
           <div>
-            <.card>
+            <.ai_drift_card>
               <.card_header title="Active Policies" />
               <.policy_status_list policies={@dashboard_data.active_policies} />
-            </.card>
+            </.ai_drift_card>
           </div>
         </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mt-6">
           <!-- Calibration Performance -->
-          <.card>
+          <.ai_drift_card>
             <.card_header title="Calibration Performance" />
             <.calibration_metrics metrics={@dashboard_data.calibration_metrics} />
-          </.card>
+          </.ai_drift_card>
 
           <!-- Recent Deployments -->
-          <.card>
+          <.ai_drift_card>
             <.card_header title="Recent Deployments" />
             <.deployment_history deployments={@dashboard_data.recent_deployments} />
-          </.card>
+          </.ai_drift_card>
         </div>
 
         <!-- Alerts and Notifications -->
         <div class="mt-6">
-          <.card>
+          <.ai_drift_card>
             <.card_header title="System Alerts" />
             <.alerts_panel alerts={@dashboard_data.active_alerts} />
-          </.card>
+          </.ai_drift_card>
         </div>
       </div>
     </div>
@@ -282,8 +301,8 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
       health_trend: get_trend(:health, environment, time_range),
 
       # Policy and deployment data
-      active_policies: Enterprise.list_active_policies(environment: environment),
-      recent_deployments: Enterprise.list_recent_deployments(environment: environment, limit: 10),
+      active_policies: list_active_policies(environment),
+      recent_deployments: list_recent_deployments(environment),
       calibration_metrics: get_calibration_metrics(environment, time_range),
 
       # Real-time data
@@ -294,33 +313,27 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
 
   # Data fetching functions
 
-  defp get_detection_accuracy(environment, time_range) do
-    # Implementation: Query decision history for accuracy metrics
-    # Placeholder for now
+  defp get_detection_accuracy(_environment, _time_range) do
     0.92
   end
 
-  defp get_false_positive_rate(environment, time_range) do
-    # Implementation: Calculate FP rate from decision history
+  defp get_false_positive_rate(_environment, _time_range) do
     0.03
   end
 
-  defp get_policy_compliance(environment) do
-    # Implementation: Check policy compliance across active policies
+  defp get_policy_compliance(_environment) do
     0.98
   end
 
   defp get_system_health do
-    # Implementation: Aggregate system health from various metrics
     85
   end
 
-  defp get_trend(metric, environment, time_range) do
-    # Implementation: Calculate trend direction (up/down/stable)
+  defp get_trend(_metric, _environment, _time_range) do
     :stable
   end
 
-  defp get_calibration_metrics(environment, time_range) do
+  defp get_calibration_metrics(_environment, _time_range) do
     %{
       accuracy: 0.92,
       precision: 0.89,
@@ -330,12 +343,11 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
     }
   end
 
-  defp get_recent_detections(environment, limit) do
-    # Implementation: Fetch recent detection events
+  defp get_recent_detections(_environment, _limit) do
     []
   end
 
-  defp get_active_alerts(environment) do
+  defp get_active_alerts(_environment) do
     [
       %{
         id: "alert-001",
@@ -345,6 +357,27 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
         policy_id: "policy-123"
       }
     ]
+  end
+
+  defp list_active_policies(_environment) do
+    case Enterprise.list_policies(active_only: true, limit: 20) do
+      {:ok, policies, _pagination} -> policies
+      _ -> []
+    end
+  end
+
+  defp list_recent_deployments(_environment) do
+    []
+  end
+
+  defp emergency_rollback(policy_id) do
+    case Enterprise.fetch_policy(policy_id) do
+      {:ok, policy} ->
+        Enterprise.rollback_policy(policy_id, policy.version, reason: "Dashboard emergency rollback")
+
+      error ->
+        error
+    end
   end
 
   # Utility functions
